@@ -1,0 +1,70 @@
+# #919 Tester – skriptkörningar mot preview-emulatorn (2026-11-29)
+
+## 1. Torrkörning
+
+=== Matchdagen: namne-spelare i 4B (#919) – mål: EMULATOR ===
+LÄGE: TORRKÖRNING (ingen skrivning)
+
+Klass: 4b (4B) · 9 elever
+  + Bahja    11HaFN5J1TOWAJBTimPE6Jfu1m70 (Bahja Ali): läggs till – Bahja, ANF, nr 11, 1★, nytt id k9knfex
+  + Cindy    mbHEdZOLWPff44tx65qswZj14dpu (Cindy Berg): läggs till – Cindy, ANF, nr 11, 1★, nytt id kbewc0o
+  + David    o3p3Zx2TV6O4eIVZNZ7xkDCE5CTR (David Ek): läggs till – David, ANF, nr 11, 1★, nytt id ka6mufn
+  ✗ Elsa     o9JdHp7g4aeOUJoR0u1yfWcMOgtb (Elsa Lund): reserverna fulla (5) – hoppas över
+  ✗ Hiyab    pHfUO5kyoK7VCtwUwm3N1drT2njN (Hiyab Tesfaye): ingen Matchdagen-klubb – hoppas över
+  ✗ Idris    ingen elev i 4B med förnamnet
+  ✗ Kayden   ingen elev i 4B med förnamnet
+  ✗ Mayar    ingen elev i 4B med förnamnet
+  ✗ Munasar  ingen elev i 4B med förnamnet
+  ✗ Penny    ingen elev i 4B med förnamnet
+  ✗ Rivan    ingen elev i 4B med förnamnet
+  + Salihom  4IdAiWj5a1E2UiVMCOPr85T8GBT4 (Salihom Abdi): läggs till – Salihom, ANF, nr 11, 1★, nytt id kz3lkti
+
+Att lägga till: 4 · har redan: 0 · fulla reserver: 1 · ingen klubb: 1 · ingen elev: 6 · flera elever: 0
+
+Torrkörning klar. Kör med --skarpt för att skriva.
+
+## 2. --skarpt
+
+=== Matchdagen: namne-spelare i 4B (#919) – mål: EMULATOR ===
+LÄGE: SKARP (--skarpt)
+
+Klass: 4b (4B) · 9 elever
+  + Bahja    11HaFN5J1TOWAJBTimPE6Jfu1m70 (Bahja Ali): läggs till – Bahja, ANF, nr 11, 1★, nytt id k627y5p
+  + Cindy    mbHEdZOLWPff44tx65qswZj14dpu (Cindy Berg): läggs till – Cindy, ANF, nr 11, 1★, nytt id k95xom4
+  + David    o3p3Zx2TV6O4eIVZNZ7xkDCE5CTR (David Ek): läggs till – David, ANF, nr 11, 1★, nytt id kk3set3
+  ✗ Elsa     o9JdHp7g4aeOUJoR0u1yfWcMOgtb (Elsa Lund): reserverna fulla (5) – hoppas över
+  ✗ Hiyab    pHfUO5kyoK7VCtwUwm3N1drT2njN (Hiyab Tesfaye): ingen Matchdagen-klubb – hoppas över
+  ✗ Idris    ingen elev i 4B med förnamnet
+  ✗ Kayden   ingen elev i 4B med förnamnet
+  ✗ Mayar    ingen elev i 4B med förnamnet
+  ✗ Munasar  ingen elev i 4B med förnamnet
+  ✗ Penny    ingen elev i 4B med förnamnet
+  ✗ Rivan    ingen elev i 4B med förnamnet
+  + Salihom  4IdAiWj5a1E2UiVMCOPr85T8GBT4 (Salihom Abdi): läggs till – Salihom, ANF, nr 11, 1★, nytt id kham9h0
+
+Att lägga till: 4 · har redan: 0 · fulla reserver: 1 · ingen klubb: 1 · ingen elev: 6 · flera elever: 0
+
+Klart: 4 spelare tillagda. Kör en ny torrkörning – den ska visa "Att lägga till: 0".
+
+## 3. Torrkörning igen
+
+=== Matchdagen: namne-spelare i 4B (#919) – mål: EMULATOR ===
+LÄGE: TORRKÖRNING (ingen skrivning)
+
+Klass: 4b (4B) · 9 elever
+  = Bahja    11HaFN5J1TOWAJBTimPE6Jfu1m70 (Bahja Ali): har redan spelaren – Bahja, ANF, nr 11, 1★, id kyvygvq
+  = Cindy    mbHEdZOLWPff44tx65qswZj14dpu (Cindy Berg): har redan spelaren – Cindy, ANF, nr 11, 1★, id kaknqcu
+  = David    o3p3Zx2TV6O4eIVZNZ7xkDCE5CTR (David Ek): har redan spelaren – David, ANF, nr 11, 1★, id ks60rrg
+  ✗ Elsa     o9JdHp7g4aeOUJoR0u1yfWcMOgtb (Elsa Lund): reserverna fulla (5) – hoppas över
+  ✗ Hiyab    pHfUO5kyoK7VCtwUwm3N1drT2njN (Hiyab Tesfaye): ingen Matchdagen-klubb – hoppas över
+  ✗ Idris    ingen elev i 4B med förnamnet
+  ✗ Kayden   ingen elev i 4B med förnamnet
+  ✗ Mayar    ingen elev i 4B med förnamnet
+  ✗ Munasar  ingen elev i 4B med förnamnet
+  ✗ Penny    ingen elev i 4B med förnamnet
+  ✗ Rivan    ingen elev i 4B med förnamnet
+  = Salihom  4IdAiWj5a1E2UiVMCOPr85T8GBT4 (Salihom Abdi): har redan spelaren – Salihom, ANF, nr 11, 1★, id kxt0vbb
+
+Att lägga till: 0 · har redan: 4 · fulla reserver: 1 · ingen klubb: 1 · ingen elev: 6 · flera elever: 0
+
+Torrkörning klar. Kör med --skarpt för att skriva.

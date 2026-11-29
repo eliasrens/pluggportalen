@@ -27,6 +27,7 @@ elever** eller (#876, §19) för **hela klassen**. Det här dokumentet växer me
 | #899 | Matchdagen följer det som är synligt: aldrig frågor ur dolda områden, "Samma som Plugga" (ny standard), panelen visar vad som används (§24) | klar |
 | #903 | Matchdagen under en lektion (Veckoschema Del E): bara lektionens ämne, reserven "Samma som Plugga inom ämnet", spärren med gråad menylänk, samma regler på servern (§25) | klar |
 | #916 | Ett spelarnamn bytt: förnamnet Salihom på den gamla platsen i `FORNAMN`, de sparade spelarna döps om av ett skript (§27) | klar |
+| #919 | Tolv elever i 4B får en egen namne-spelare (1★ anfallare, grundpelare) bland reserverna – ett engångsskript (§28) | klar |
 
 ## 1. Moduler per elev (Etapp 1a)
 
@@ -1863,3 +1864,41 @@ En elev som har Matchdagen öppen under körningen sparar sin nästa match mot d
 den gamla truppen och `md-spara.js` lägger kön ovanpå serverns trupp (#871) – inget går förlorat. Ett köp ur en
 gammal marknad i en öppen flik nekas tills sidan laddas om. En sådan flik kan också spara tillbaka en gammal
 marknad med nästa match – kör torrkörningen igen dagen efter och `--skarpt` om den inte visar 0.
+
+## 28. Namne-spelare i 4B (#919)
+
+Tolv elever i klassen 4B – Bahja, Cindy, David, Elsa, Hiyab, Idris, Kayden, Mayar, Munasar, Penny, Rivan och
+Salihom – får var sin extra spelare som heter **bara elevens förnamn** (listans stavning). Engångsskriptet
+`admin/md-namne-spelare-4b.mjs` (kärnan `admin/md-namne-spelare-4b-core.mjs`) lägger den sist i `reserver`:
+
+```js
+{ id: "k" + bas 36, namn: "Bahja", pos: "ANF", nr: 11–99 (lägsta lediga, sedan 1–10), st: 1, xp: 0, grundpelare: true, kapten: false }
+```
+
+Id:t och tröjnumret krockar inte med truppen, reserverna eller marknaden. Eleven byter in spelaren (`bytIn`) och
+tränar hen i lägret som vilken spelare som helst – inget i appen eller reglerna ändras.
+
+**Varför `grundpelare: true`.** En grundpelare säljs aldrig: `kopInfo` släpper bara köpta reserver, och reglerna
+(`mdUnikaOk`) nekar varje skrivning där en grundpelare lämnar klubben. Det skyddar spelaren både mot ett misstag
+(släppa hen vid ett köp med fulla reserver) och mot **gammal lokal data**: en kö av osparade matcher
+(`md-lokal.js`) eller en öppen flik från före skriptet skriver reserverna utan spelaren – det nekas. Kön fastnar
+inte: `md-spara.js sparaKon` läser då serverns karriär och lägger kön ovanpå dess trupp och reserver (#871), så
+matchen sparas och spelaren står kvar. En öppen flik nekas vid köp, byte eller läger
+(felraden i appen) tills sidan laddas om – då läses karriären och allt går (samma som när truppen ändrats på en annan dator). Utan flaggan (som en
+köpt spelare) hade den gamla kön kunnat radera spelaren – därför behövs inget versionsfält. Följder att känna
+till: i Truppen står "Grundpelare" på kortet; har eleven fem grundpelare bland reserverna går inget köp som
+ersätter en grundpelare (`reserverFulla`, som förut); en legendklubb (§17.3) börjar om med sju nya grundpelare
+och tomma reserver – då försvinner också namne-spelaren, som alla spelare.
+
+**Vem.** Klassen är den enda i `classes` med namnet (eller id:t) "4B", stora/små bokstäver lika – är det ingen
+eller flera stoppar skriptet. Förnamnet är första ordet i `students/{uid}.namn`. Ett namn utan träff eller med
+**flera** träffar i klassen rapporteras och hoppas över (vi vet inte vem). Hoppas också över: ingen klubb (inget
+`matchdagen/{uid}`), fulla reserver (5 – ingen ersätts), och den som redan har en spelare som heter exakt
+förnamnet (idempotent; en slumpad "Salihom Berg" eller "Elsa Lind" ur `FORNAMN` räknas inte).
+
+**Köra:** `node admin/md-namne-spelare-4b.mjs` (torrkörning: varje elev – läggs till / har redan / reserverna
+fulla / ingen klubb / ingen elev / flera elever), `--skarpt` skriver (en transaktion per dokument, planerar om i
+transaktionen), en ny torrkörning ska visa "Att lägga till: 0". Inga regler, ingen webb. Testerna:
+`test/md-namne-spelare-4b.test.js` (kärnan) och `test/firestore-rules-matchdagen-namne-919.test.js` (i
+`test:rules`: kör det riktiga skriptet mot emulatorn och sedan elevens byte, läger, köp med fulla reserver,
+gammal kö och gammal flik mot reglerna). Förhandsvisningen: `preview/preview-matchdagen.html?omg=2&vy=trupp&namne=Bahja`.
