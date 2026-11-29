@@ -43,7 +43,9 @@
        #905:
          ?lastext=1  frågorna kommer från ett läsförståelseområde (frågor med en kort lästext ovanför frågan,
                      en text på 300 tecken, förklaringar efter fel svar) – "Visa lästext till frågorna" på
-         ?lastext=0  samma område med lästexten av (bara frågorna utan text)  · kombinera med ?klocka=30 (+15 s) -->
+         ?lastext=0  samma område med lästexten av (bara frågorna utan text)  · kombinera med ?klocka=30 (+15 s)
+       #919:
+         ?namne=Bahja  en namne-spelare sist bland reserverna, som admin/md-namne-spelare-4b.mjs lägger den (1★ ANF, grundpelare) -->
   <script type="importmap">
     { "imports": { "../src/game-shared.js": "./matchdagen-868/game-shared.js" } }
   </script>
@@ -221,6 +223,12 @@
       }
       if (mc === "vunnen" && mcMatch(K, UID)) spelaMc(n);
       if (p.has("kassa")) K.kassa = Math.max(0, Number(p.get("kassa")) || 0);
+      // ?namne=Bahja (#919): samma form som admin/md-namne-spelare-4b-core.mjs planeraSpelare.
+      if (p.get("namne") && (K.reserver || []).length < 5) {
+        const tagna = new Set([...K.trupp, ...(K.reserver || [])].map((x) => x.nr));
+        const nr = [...Array(89)].map((_, i) => 11 + i).find((x) => !tagna.has(x));
+        K.reserver = [...(K.reserver || []), { id: "knamne", namn: p.get("namne"), pos: "ANF", nr, st: 1, xp: 0, grundpelare: true, kapten: false }];
+      }
       skriv("karriar", K);
       // ?straffar=1: kvalet står 1 – 1 efter full tid och ligger som en pågående match (md-lokal.js).
       const kv = kvalMatch(K);
