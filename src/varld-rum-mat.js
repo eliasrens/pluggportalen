@@ -39,6 +39,7 @@ import { FLOOR_TOP } from "./art-room.js";
  * @param {HTMLElement} o.stage     rumsscenen (.room-stage) – klick placerar mat
  * @param {object} o.sd             studentData (läser appleCount + floorApples)
  * @param {() => number} [o.getRoom]  aktivt rum-index (maten läggs/ses per rum, #698)
+ * @param {() => {l:number, r:number}} [o.getRam]  aktiva rummets golv i sidled (#926)
  * @param {number} [o.roomCount=1]  antal rum (mat i ett rum huset saknar → rum 1)
  * @param {() => object[]} o.getPets  aktuell pets-lista (muteras vid matning)
  * @param {() => void} o.renderScene  rita om HELA rumsscenen (bara vid tillväxt –
@@ -56,7 +57,7 @@ import { FLOOR_TOP } from "./art-room.js";
  *   ät-callback åt AI:n, exitPlacing() = gemensam väg att avsluta mat-läget
  *   (panel-/menystängning), refresh() = rita om knappen (efter rumsbyte).
  */
-export function mountRumMat({ matBtn, stage, sd, getRoom = () => 0, roomCount = 1, getPets, renderScene, renderApples, renderPanel, isSelected, onActivate }) {
+export function mountRumMat({ matBtn, stage, sd, getRoom = () => 0, getRam = () => ({ l: 0, r: 100 }), roomCount = 1, getPets, renderScene, renderApples, renderPanel, isSelected, onActivate }) {
   // Speglar studentData: floorApples (på golvet, alla rum) + appleCount (outlagd mat).
   let floorApples = Array.isArray(sd.floorApples) ? sd.floorApples.map((a) => ({ ...a })) : [];
   /** Rummet en matbit ligger i – saknat/ogiltigt eller rum huset saknar → rum 1. */
@@ -159,13 +160,15 @@ export function mountRumMat({ matBtn, stage, sd, getRoom = () => 0, roomCount = 
     if (!rect.width || !rect.height) return;
     const x = ((e.clientX - rect.left) / rect.width) * 100;
     const y = ((e.clientY - rect.top) / rect.height) * 100;
-    // Golv-only: klick ovanför golvlinjen (på väggen) lägger ingen mat.
-    if (y < FLOOR_TOP + 2) {
+    // Golv-only: klick ovanför golvlinjen (på väggen) – eller utanför ett litet
+    // rums golv (#926, husväggen på sidorna) – lägger ingen mat.
+    const ram = getRam();
+    if (y < FLOOR_TOP + 2 || x < ram.l || x > ram.r) {
       flash("Klicka på golvet för att lägga ut Mysterymat! 🍎", true);
       return;
     }
     // Klampa in en bit från kanterna så maten alltid syns helt på golvet.
-    const cx = Math.min(96, Math.max(4, x));
+    const cx = Math.min(ram.r - 4, Math.max(ram.l + 4, x));
     const cy = Math.min(96, Math.max(FLOOR_TOP + 2, y));
     placeAt(cx, cy);
   }

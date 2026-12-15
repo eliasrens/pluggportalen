@@ -25,6 +25,38 @@ import { FLOOR_TOP } from "./art-room.js";
 /** Klampa ett tal till [min, max] (min vinner om intervallet är inverterat). */
 export const clampRange = (v, min, max) => Math.max(min, Math.min(max, v));
 
+// --- Rummets ram (#926: små rum) ---------------------------------------------
+// Ramen är rummets golv/vägg i SIDLED, i procent av scenbredden: { l, r }. Ett
+// normalt rum fyller scenen (0–100); ett litet rum (rooms[i].storlek "litet",
+// data-room.js) har halva golvet – mittenhalvan, med husväggen ritad på sidorna
+// (art-room.js). Djupet (golvlinjen FLOOR_TOP → botten) är detsamma. Allt som
+// klampar i sidled tar ramen; utan ram (eller normal ram) är matten exakt som förr.
+export const RAM_NORMAL = Object.freeze({ l: 0, r: 100 });
+export const RAM_LITET = Object.freeze({ l: 25, r: 75 });
+
+/** Ramen för en rumsstorlek ("litet" → RAM_LITET, annat/saknat → RAM_NORMAL). */
+export const rumRam = (storlek) => (storlek === "litet" ? RAM_LITET : RAM_NORMAL);
+
+/** Är ramen smalare än scenen (ett litet rum)? */
+export const arSmalRam = (ram) => !!ram && (ram.l > 0 || ram.r < 100);
+
+/** x (procent av ett helt rum, 0–100) mappat in i ramen – normal ram = oförändrat. */
+export const iRamen = (x, ram = RAM_NORMAL) => ram.l + (x * (ram.r - ram.l)) / 100;
+
+/**
+ * Ramen som klassen .rum-litet + CSS-variabler på scenen (--rum-l/--rum-r i
+ * procent, --rum-andel = golvets andel av bredden) åt det som klampar i CSS
+ * (fönstret, Bråkdraken i rum-drake.js). Ett normalt rum får varken klass eller
+ * variabler – exakt som förr. (Rör DOM:en.)
+ */
+export function applyRam(stage, ram) {
+  stage.classList.toggle("rum-litet", arSmalRam(ram));
+  for (const [k, v] of [["--rum-l", `${ram.l}%`], ["--rum-r", `${ram.r}%`], ["--rum-andel", String((ram.r - ram.l) / 100)]]) {
+    if (arSmalRam(ram)) stage.style.setProperty(k, v);
+    else stage.style.removeProperty(k);
+  }
+}
+
 /**
  * Golvzonen (i procent av scenen) ett djur får ha sitt CENTRUM i, utifrån dess
  * halva bredd/höjd (mätt på själva spriten, inte hela noden). Modellen: djuret
@@ -33,11 +65,12 @@ export const clampRange = (v, min, max) => Math.max(min, Math.min(max, v));
  * ett stort djurs ÖVERKANT (centrum − halfH) inte skjuts av skärmen.
  * @param {number} halfW  halva spritebredden i procent av scenen
  * @param {number} halfH  halva spritehöjden i procent av scenen
+ * @param {{l:number, r:number}} [ram]  rummets ram i sidled (#926, små rum)
  */
-export function petWalkZone(halfW, halfH) {
+export function petWalkZone(halfW, halfH, ram = RAM_NORMAL) {
   return {
-    minX: Math.max(3, halfW),
-    maxX: Math.min(97, 100 - halfW),
+    minX: Math.max(ram.l + 3, ram.l + halfW),
+    maxX: Math.min(ram.r - 3, ram.r - halfW),
     minY: Math.max(halfH, FLOOR_TOP + 4 - halfH),
     maxY: 100 - halfH,
   };
@@ -56,10 +89,11 @@ function klampa(n, min, max) {
  * Var en dragen sak får stå (procent av scenen). Hela saken hålls innanför
  * scenkanterna; golvsaker (zon "golv") nere i golvzonen, fönstret (zon
  * "fonster") med centrum ovanför golvlinjen, väggdekor (zon "vagg") får hela
- * väggen. halfW/halfH = halva sakens bredd/höjd i procent av scenen.
+ * väggen. halfW/halfH = halva sakens bredd/höjd i procent av scenen. ram =
+ * rummets ram i sidled (#926: ett litet rum håller saken inom mittenhalvan).
  */
-export function dragPos({ px, py, halfW, halfH, zon, golvTopp = FLOOR_TOP }) {
-  const x = klampa(px, halfW, 100 - halfW);
+export function dragPos({ px, py, halfW, halfH, zon, golvTopp = FLOOR_TOP, ram = RAM_NORMAL }) {
+  const x = klampa(px, ram.l + halfW, ram.r - halfW);
   let minY = halfH;
   let maxY = 100 - halfH;
   if (zon === "fonster") {
@@ -78,7 +112,7 @@ export function dragPos({ px, py, halfW, halfH, zon, golvTopp = FLOOR_TOP }) {
  */
 export const SNAPP_AVSTAND = 2.5;
 
-export function snappaRad(pos, { halfW, halfH }, grannar) {
+export function snappaRad(pos, { halfW, halfH, ram = RAM_NORMAL }, grannar) {
   const iRaden = (g) => Math.abs(pos.y + halfH - (g.y + g.halfH)) <= SNAPP_AVSTAND * 2;
   // En plats där en annan granne redan står (B intill A) är upptagen.
   const upptagen = (x, g) => grannar.some((o) => o !== g && iRaden(o) && Math.abs(o.x - x) < o.halfW + halfW - 0.5);
@@ -88,7 +122,7 @@ export function snappaRad(pos, { halfW, halfH }, grannar) {
     for (const sida of [-1, 1]) {
       const x = g.x + sida * (g.halfW + halfW);
       const d = Math.abs(pos.x - x);
-      if (d > SNAPP_AVSTAND || x < halfW || x > 100 - halfW || (bast && d >= bast.d) || upptagen(x, g)) continue;
+      if (d > SNAPP_AVSTAND || x < ram.l + halfW || x > ram.r - halfW || (bast && d >= bast.d) || upptagen(x, g)) continue;
       bast = { d, x, y: g.y + g.halfH - halfH };
     }
   }
@@ -111,10 +145,11 @@ export function ordnaNycklar(placements, rang) {
 // flera nyplacerade saker på exakt samma punkt ("klump mot mitten").
 const SPREAD_X = [50, 30, 70, 20, 80, 40, 60, 15, 85];
 
-/** Nästa lediga startplats i zonen (golv = true). arGolv(nyckel) → bool. */
-export function nastaPlats(placements, golv, arGolv) {
+/** Nästa lediga startplats i zonen (golv = true). arGolv(nyckel) → bool.
+ * Mönstret pressas in i rummets ram (#926) – ett litet rum sprider inom sin halva. */
+export function nastaPlats(placements, golv, arGolv, ram = RAM_NORMAL) {
   const n = Object.keys(placements).filter((k) => arGolv(k) === golv).length;
-  const x = SPREAD_X[n % SPREAD_X.length];
+  const x = iRamen(SPREAD_X[n % SPREAD_X.length], ram);
   const row = Math.floor(n / SPREAD_X.length);
   const y = golv ? 78 - (row % 2) * 8 : 32 + (row % 2) * 12;
   return { x, y };
@@ -141,16 +176,27 @@ export function nyPlaceringsNyckel(placements, id) {
  * faktiskt layoutmått, så drag-clampen (offsetWidth/Height) följer med.
  * taBort = false → ingen 🗑️ (läsläge). spegel = konsten visas spegelvänd
  * (↔ Vänd / andra sidan, #699) – bara bilden, inte 🗑️ eller noden.
+ * ram (#926): i ett litet rum klampas left i CSS så HELA saken (w/2 enheter åt
+ * var sida) står innanför ramen vid varje scenbredd; normal ram → bara x %.
  */
 export const RUM_ENHET = "min(var(--rum-koeff, 2.5) * 1cqw, var(--rum-cap, 25px))";
 
-export function rumSakHtml({ key, x, y, titel, art, w, h, vald = false, taBort = true, spegel = false }) {
+export function rumSakHtml({ key, x, y, titel, art, w, h, vald = false, taBort = true, spegel = false, ram = RAM_NORMAL }) {
   const enhet = RUM_ENHET;
   return `<div class="room-item${vald ? " selected" : ""}"
-        data-id="${key}" style="left:${x}%;top:${y}%" title="${titel}">
+        data-id="${key}" style="left:${ramLeft(x, w, ram, enhet)};top:${y}%" title="${titel}">
         <span class="ri-emoji${spegel ? " spegel" : ""}" style="width:calc(${w} * ${enhet});height:calc(${h} * ${enhet})">${art}</span>
         ${taBort ? `<button class="ri-remove" data-remove="${key}" title="Plocka bort">🗑️</button>` : ""}
       </div>`;
+}
+
+/**
+ * CSS-värdet för left på en sak som är w enheter bred (#926). Normal ram →
+ * "x%" (exakt som förr); smal ram → clamp så hela saken står innanför ramen.
+ */
+export function ramLeft(x, w, ram = RAM_NORMAL, enhet = RUM_ENHET) {
+  if (!arSmalRam(ram)) return `${x}%`;
+  return `clamp(${ram.l}% + ${w / 2} * ${enhet}, ${x}%, ${ram.r}% - ${w / 2} * ${enhet})`;
 }
 
 /**
@@ -208,9 +254,10 @@ export function kopplaVridTangenter(stage, { aktiv, gor }) {
  *        justerad plats om flytt ger en – bänkraden snäpper, #923)
  * @param {(drag:object) => void} h.slapp  drag.moved = false → det var ett klick
  * @param {number} [h.golvTopp]
+ * @param {() => {l:number, r:number}} [h.ram]  aktiva rummets ram (#926, små rum)
  * @returns {{ pagar: () => (object|null) }}  pågående drag (id, petId, node …)
  */
-export function kopplaRumDrag(stage, { zon, tomYta, flytt, slapp, golvTopp = FLOOR_TOP }) {
+export function kopplaRumDrag(stage, { zon, tomYta, flytt, slapp, golvTopp = FLOOR_TOP, ram = () => RAM_NORMAL }) {
   let drag = null;
   stage.addEventListener("pointerdown", (e) => {
     // ⟳/↔-knapparna (#699) är klick – inte tom yta (som skulle avmarkera).
@@ -232,6 +279,7 @@ export function kopplaRumDrag(stage, { zon, tomYta, flytt, slapp, golvTopp = FLO
       // innanför rummet (saker är centrerade med translate(-50%,-50%)).
       halfW: ((node.offsetWidth / rect.width) * 100) / 2,
       halfH: ((node.offsetHeight / rect.height) * 100) / 2,
+      ram: ram(),
     };
     node.setPointerCapture(e.pointerId);
     node.classList.add("dragging");
@@ -248,7 +296,7 @@ export function kopplaRumDrag(stage, { zon, tomYta, flytt, slapp, golvTopp = FLO
     const { x, y } = dragPos({
       px: ((e.clientX - drag.rect.left) / drag.rect.width) * 100,
       py: ((e.clientY - drag.rect.top) / drag.rect.height) * 100,
-      halfW: drag.halfW, halfH: drag.halfH, zon: drag.zon, golvTopp,
+      halfW: drag.halfW, halfH: drag.halfH, zon: drag.zon, golvTopp, ram: drag.ram,
     });
     const p = flytt(drag, x, y) || { x, y };
     drag.node.style.left = p.x + "%";

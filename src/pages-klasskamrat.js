@@ -24,6 +24,7 @@ import { petReadonlyNode } from "./pages-rum-pets.js";
 import { animalsFromData } from "./data-animals.js";
 import { farmFromData, homeRoomFor } from "./farm-core.js";
 import { mountRumVaxlare } from "./varld-rum-vaxlare.js";
+import { rumRam, ramLeft, applyRam, arSmalRam } from "./rum-promenad-golv.js";
 import { possessiv } from "./text-format.js";
 
 /** Minimal HTML-escape för elevnamn som kommer från Firestore. */
@@ -152,11 +153,18 @@ export async function pageElevKlasskamrat() {
   // Kompisens djur (READ-ONLY): mystery-djuren + vanliga djuren, var och ett i
   // sitt rum (#698: farm.placedAnimals "room:N", ingen post = rum 1) – precis
   // som i elevens eget rum. Byggs en gång och läggs in ovanpå möblerna.
+  // Ett djur i ett litet rum (#926) står innanför rummets ram (rumRam).
   const farm = farmFromData(sd);
+  const ramI = (rum) => rumRam(rooms[rum]?.storlek);
   const djurNodes = [
-    ...petsFromData(sd).map((pet) => [pet.id, petReadonlyNode(pet)]),
-    ...animalsFromData(sd).map((a) => [a.uid, animalReadonlyNode(a)]),
-  ].filter(([, node]) => node).map(([id, node]) => ({ node, room: homeRoomFor(farm, id, roomCount) ?? 0 }));
+    ...petsFromData(sd).map((pet) => [pet.id, petReadonlyNode(pet), pet.pos]),
+    ...animalsFromData(sd).map((a) => [a.uid, animalReadonlyNode(a), a.pos]),
+  ].filter(([, node]) => node).map(([id, node, pos]) => {
+    const room = homeRoomFor(farm, id, roomCount) ?? 0;
+    const ram = ramI(room);
+    if (arSmalRam(ram)) node.style.left = `${clamp(pos?.x ?? 50, ram.l + 8, ram.r - 8)}%`;
+    return { node, room };
+  });
   const djurI = (rum) => djurNodes.filter((d) => d.room === rum).map((d) => d.node);
 
   const view = el(`<div>
@@ -186,6 +194,7 @@ export async function pageElevKlasskamrat() {
           curRoom = clamp(i, 0, roomCount - 1);
           renderRoomStage();
         },
+        getRam: () => ramI(curRoom),
       })
     : null;
 
@@ -200,6 +209,9 @@ export async function pageElevKlasskamrat() {
     const pal = getPalette(room.paletteId); // rum 0:s palett = husets; extra rum egen
     stage.style.setProperty("--rum-wall", pal.wall);
     stage.style.setProperty("--rum-wall2", pal.wall2);
+    // Litet rum (#926): husväggen på sidorna och allt hålls innanför ramen.
+    const ram = ramI(curRoom);
+    applyRam(stage, ram);
 
     // Behåll bara placeringar för saker eleven fortfarande äger och som hör
     // hemma i rummet (inte kläder). Positioner i procent (0–100).
@@ -222,13 +234,13 @@ export async function pageElevKlasskamrat() {
       .map((key) => {
         const id = itemIdFromKey(key);
         const pos = placements[key];
-        if (hrPokaler.has(key)) return hrPokalMod.pokalLasHtml(hrPokaler.get(key), pos);
+        if (hrPokaler.has(key)) return hrPokalMod.pokalLasHtml(hrPokaler.get(key), pos, ram);
         const item = getItem(id);
         // Kamratens vridna/vända möbler (#699) ritas som de ställts, dekormaten
         // i sitt tuggsteg (#925) – bara att titta på, besökaren kan inte äta.
         const { rot, spegel } = itemRiktning(id, pos);
         const size = itemSize(id, rot);
-        return `<div class="room-item readonly" style="left:${pos.x}%;top:${pos.y}%" title="${esc(item.name)}">
+        return `<div class="room-item readonly" style="left:${ramLeft(pos.x, size.w, ram, "1rem")};top:${pos.y}%" title="${esc(item.name)}">
           <span class="ri-emoji${spegel ? " spegel" : ""}" style="width:${size.w}rem;height:${size.h}rem">${itemSvg(id, { rot, steg: data.matSteg(sd, id) }) || item.emoji}</span>
         </div>`;
       })
@@ -243,6 +255,7 @@ export async function pageElevKlasskamrat() {
             x: savedWin && Number.isFinite(savedWin.x) ? clamp(savedWin.x, 0, 100) : WINDOW_DEFAULT.x,
             y: savedWin && Number.isFinite(savedWin.y) ? clamp(savedWin.y, 0, 100) : WINDOW_DEFAULT.y,
             interactive: false,
+            ram,
           });
 
     const djurHar = djurI(curRoom);
@@ -250,7 +263,7 @@ export async function pageElevKlasskamrat() {
     const emptyHtml = empty
       ? `<div class="room-empty">${roomCount > 1 ? `Rum ${curRoom + 1} är fortfarande tomt. 🕸️` : "Det här rummet är fortfarande tomt. 🕸️"}</div>`
       : "";
-    stage.innerHTML = roomBackdropHtml() + windowHtml + itemsHtml + emptyHtml;
+    stage.innerHTML = roomBackdropHtml(ram) + windowHtml + itemsHtml + emptyHtml;
 
     // Djuren läggs in EFTER möblerna så de hamnar överst (rummets egna djur).
     for (const node of djurHar) stage.appendChild(node);
@@ -276,7 +289,7 @@ export async function pageElevKlasskamrat() {
   if (sd.brakdrake?.id) {
     import("./brakresan/rum-drake.js")
       .then((m) => {
-        const d = m.drakeLasNod(sd, roomCount, stage);
+        const d = m.drakeLasNod(sd, roomCount, stage, (rum) => { const r = ramI(rum); return (r.r - r.l) / 100; });
         if (!d || !stage.isConnected) return;
         djurNodes.unshift(d);
         renderRoomStage();
