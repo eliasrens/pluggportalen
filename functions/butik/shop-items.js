@@ -192,8 +192,8 @@ export const SHOP_ITEMS = [
   { id: "lada-bla", name: "Blå sjölada", emoji: "🌊", category: "hus", price: 350, barnSkin: true },
   { id: "lada-godis", name: "Godislada", emoji: "🍬", category: "hus", price: 700, barnSkin: true },
   { id: "lada-rymd", name: "Rymdlada", emoji: "🛸", category: "hus", price: 1200, barnSkin: true },
-  // Rums-uppgraderingar: varje köp låser upp ETT extra rum (dörr inne + rumslista).
-  // roomUpgrade:true → getRoomCount() ger +1 rum styck, köps i pris-ordning (data-room.js).
+  // Rums-uppgraderingar (roomUpgrade): varje köp = ETT extra rum (getRoomCount); köpordningen = rummens ordning, litet = halva golvet (#926, data-room.js).
+  ...[["rum-litet-1", "Litet rum", 100], ["rum-litet-2", "Kammare", 150], ["rum-litet-3", "Pentry", 200]].map(([id, name, price]) => ({ id, name, emoji: "🚪", category: "hus", price, roomUpgrade: true, litet: true })),
   { id: "rum-2", name: "Extra rum", emoji: "🚪", category: "hus", price: 250, roomUpgrade: true },
   { id: "rum-3", name: "Tredje rummet", emoji: "🚪", category: "hus", price: 500, roomUpgrade: true },
   { id: "rum-4", name: "Fjärde rummet", emoji: "🚪", category: "hus", price: 800, roomUpgrade: true },
@@ -302,9 +302,9 @@ export const KOP_AVATARER = [
 ].map((it) => ({ ...it, category: "avatar" }));
 SHOP_ITEMS.push(...KOP_AVATARER);
 
-// Rums-uppgraderingarnas id:n i pris-/upplåsningsordning; antalet ÄGDA = antal
+// Rums-uppgraderingarnas id:n (små rum sist, #926); antalet ÄGDA = antal
 // EXTRA rum utöver grundrummet (getRoomCount, data-room.js). Id:na STABILA.
-export const ROOM_UPGRADE_IDS = ["rum-2", "rum-3", "rum-4"];
+export const ROOM_UPGRADE_IDS = ["rum-2", "rum-3", "rum-4", "rum-litet-1", "rum-litet-2", "rum-litet-3"];
 
 /** Är saken en rums-uppgradering (låser upp ett extra rum)? */
 export function isRoomUpgrade(id) { return !!getItem(id)?.roomUpgrade; }

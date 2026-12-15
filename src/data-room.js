@@ -23,7 +23,7 @@ import {
   invalidateStudentData,
 } from "./data.js";
 import { mirrorStudentProjection } from "./projection-sync.js";
-import { roomUpgradeCount } from "./shop-items.js";
+import { roomUpgradeCount, ROOM_UPGRADE_IDS, getItem } from "./shop-items.js";
 
 // --- Avatar-påklädnad (burna klädsaker) ------------------------------------
 
@@ -131,6 +131,14 @@ export async function saveGarden(partial, studentId = currentStudentId()) {
 // [rum0, rum1, …] (rum -> rooms[0]) vars längd = getRoomCount(sd). Antalet
 // upplåsta rum härleds ur ägda rums-uppgraderingar (roomUpgradeCount), samma
 // mönster som husskalen härleds ur ownedItems – inget separat räknar-fält.
+//
+// RUMSSTORLEK (#926): rooms[i].storlek = "normal" | "litet". Härleds på samma
+// sätt – ur VILKET köp som låste upp rummet: extra rum i (≥1) hör till den i:te
+// rums-uppgraderingen i ownedItems-ordning (köpordningen; butikKop lägger alltid
+// till sist). Små rum (Litet rum/Kammare/Pentry, `litet: true` i katalogen) har
+// halva golvet (rumRam i rum-promenad-golv.js). Grundrummet och alla rum som
+// låsts upp av rum-2..rum-4 är "normal" – gamla elever påverkas inte.
+
 
 /** Tomt rum (nytt/oinrett extra rum). */
 function emptyRoom() {
@@ -161,19 +169,54 @@ export function getRoomCount(sd) {
 }
 
 /**
+ * De ägda rums-uppgraderingarna i upplåsningsordning (köpordningen i ownedItems):
+ * [0] låste upp rum 2, [1] rum 3 … Längden = roomUpgradeCount(ownedItems).
+ * @param {string[]|undefined} ownedItems
+ * @returns {string[]}
+ */
+export function roomUpgradeOrder(ownedItems) {
+  if (!Array.isArray(ownedItems)) return [];
+  return [...new Set(ownedItems.filter((id) => ROOM_UPGRADE_IDS.includes(id)))];
+}
+
+/**
+ * Rummets storlek (#926): "litet" om köpet som låste upp rum `index` var ett
+ * litet rum, annars "normal" (grundrummet, rum-2..rum-4, okänt index).
+ * @param {object|null|undefined} sd studentData
+ * @param {number} index rum-index (0 = grundrummet)
+ * @returns {"normal"|"litet"}
+ */
+export function getRoomSize(sd, index) {
+  const id = index >= 1 ? roomUpgradeOrder(sd && sd.ownedItems)[index - 1] : null;
+  return id && getItem(id)?.litet ? "litet" : "normal";
+}
+
+/**
+ * Butikskortets rad för en rums-uppgradering (#926): vilket rum köpet blir/är,
+ * så upplåsningsordningen syns i shoppen. "Blir rum 3 · litet rum" / "Rum 2".
+ * @param {string[]|undefined} ownedItems
+ * @param {string} id rums-uppgraderingens id
+ */
+export function roomUpgradeLabel(ownedItems, id) {
+  const i = roomUpgradeOrder(ownedItems).indexOf(id);
+  const litet = getItem(id)?.litet ? " · litet rum" : "";
+  return i >= 0 ? `Ditt rum ${i + 2}${litet}` : `Blir rum ${getRoomCount({ ownedItems }) + 1}${litet}`;
+}
+
+/**
  * Elevens rum som en 0-indexerad logisk lista [rum0, rum1, …] med längd
  * getRoomCount(sd). Ren hjälpare (ingen Firestore). rum0 = det gamla
  * studentData.room (bakåtkompatibelt); extra rum fylls ur studentData.extraRooms
  * och saknade/oinredda extra rum blir tomma rum (så de kan inredas).
  * @param {object|null|undefined} sd studentData
- * @returns {Array<{placements:object, paletteId:string|null, window:object|null, doors:object|null}>}
+ * @returns {Array<{placements:object, paletteId:string|null, window:object|null, doors:object|null, storlek:"normal"|"litet"}>}
  */
 export function getRooms(sd) {
   const count = getRoomCount(sd);
   const extra = (sd && sd.extraRooms && typeof sd.extraRooms === "object") ? sd.extraRooms : {};
-  const rooms = [normalizeRoom(sd && sd.room)];
+  const rooms = [{ ...normalizeRoom(sd && sd.room), storlek: "normal" }];
   for (let i = 1; i < count; i++) {
-    rooms.push(normalizeRoom(extra[String(i - 1)]));
+    rooms.push({ ...normalizeRoom(extra[String(i - 1)]), storlek: getRoomSize(sd, i) });
   }
   return rooms;
 }

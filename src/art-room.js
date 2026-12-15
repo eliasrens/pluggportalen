@@ -99,6 +99,12 @@ const windowSvg =
   `<path d="M212 200 L224 200 L222 190 L214 190 Z" fill="#F890B7" ${THIN}/>` +
   `</svg>`;
 
+// Litet rum (#926): fönstrets halva bredd – samma kurva som .rum-litet
+// .room-window-item i styles/55-sma-rum.css (clamp(96px, 18%, 150px)).
+const FONSTER_HALV = "clamp(48px, 9%, 75px)";
+const fonsterLeft = (x, ram) =>
+  ram && (ram.l > 0 || ram.r < 100) ? `clamp(${ram.l}% + ${FONSTER_HALV}, ${x}%, ${ram.r}% - ${FONSTER_HALV})` : `${x}%`;
+
 /**
  * Fönstret som ett INTERAKTIVT rums-objekt (samma .room-item-pipeline som
  * möbler/dekor). Centreras med translate(-50%,-50%) via CSS, moln-animationen
@@ -110,8 +116,10 @@ const windowSvg =
  * @param {boolean} [o.interactive=true] false = läs-läge (klasskamratens rum):
  *        ingen 🗑️-knapp, saken märks .readonly.
  * @param {boolean} [o.selected=false] rita valramen (visar 🗑️).
+ * @param {{l:number, r:number}|null} [o.ram] litet rum (#926): left klampas i CSS
+ *        så hela fönstret (halva bredden = FONSTER_HALV) sitter innanför ramen.
  */
-export function windowItemHtml({ x, y, interactive = true, selected = false }) {
+export function windowItemHtml({ x, y, interactive = true, selected = false, ram = null }) {
   const cls =
     "room-item room-window-item" +
     (interactive ? "" : " readonly") +
@@ -120,7 +128,7 @@ export function windowItemHtml({ x, y, interactive = true, selected = false }) {
     ? `<button class="ri-remove" data-remove="${WINDOW_ID}" title="Ta bort fönstret">🗑️</button>`
     : "";
   return (
-    `<div class="${cls}" data-id="${WINDOW_ID}" style="left:${x}%;top:${y}%" title="Fönster">` +
+    `<div class="${cls}" data-id="${WINDOW_ID}" style="left:${fonsterLeft(x, ram)};top:${y}%" title="Fönster">` +
     `<span class="rw-svg">${windowSvg}</span>${remove}</div>`
   );
 }
@@ -129,7 +137,13 @@ export function windowItemHtml({ x, y, interactive = true, selected = false }) {
  * Rummets bakgrundslager (plankgolvet) som HTML-sträng. Läggs FÖRST i
  * .room-stage (under alla placerade saker); tar inte emot pekhändelser.
  * Fönstret ritas numera separat som ett interaktivt objekt (se windowItemHtml).
+ * ram (#926): ett litet rum ({ l, r } i procent, rumRam i rum-promenad-golv.js)
+ * får husväggen ritad utanför ramen på båda sidor; normal ram → som förr.
  */
-export function roomBackdropHtml() {
-  return `<div class="room-bg" aria-hidden="true">${floorSvg}</div>`;
+export function roomBackdropHtml(ram = null) {
+  const smal = ram && (ram.l > 0 || ram.r < 100);
+  const vaggar = smal
+    ? `<div class="rum-sidovagg v" style="width:${ram.l}%"></div><div class="rum-sidovagg h" style="width:${100 - ram.r}%"></div>`
+    : "";
+  return `<div class="room-bg" aria-hidden="true">${floorSvg}${vaggar}</div>`;
 }

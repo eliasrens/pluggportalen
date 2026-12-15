@@ -451,7 +451,7 @@ avstängning gäller därför direkt, utan ny token.
 | `avatarItems`| array  | Id:n på klädsaker eleven bär på avataren (delmängd av `ownedItems`) |
 | `roomAnimals`| array  | **Vanliga djuren** (köpbara promenerande djur, `src/data-animals.js`): `{ uid, id, pos:{x,y}, name, stowed }`. `id` = arten (shop-id, "hund"), `uid` = unik **instans** – eleven får äga **flera** av samma art. Legacy-poster utan `uid` använder art-id:t som uid. |
 | `room`       | map    | **Grundrummet (rum 0)** – `{ placements: { [key]: { x, y } }, paletteId, window }` – `x`/`y` i **procent** (0–100) av rummet. `key` är ett sak-id ("soffa") för ett exemplar, eller `"<id>#<n>"` ("soffa#2") för **flera exemplar** av samma möbel/dekor (`itemIdFromKey` härleder sak-id:t). `paletteId` är elevens färgpalett för hus & väggar (`src/room-palettes.js`, default `"persika"`; golvet färgas aldrig om). `window` = fönstrets läge `{ x, y, removed }`. **Riktning (#699):** en placering kan även bära valfria `rot` (heltal 1–3: 1 = sidan, 2 = bakifrån, 3 = andra sidan) och `flip` (`true` = spegelvänd). Saknas fälten = framifrån och ovänd, precis som förr (0/false skrivs aldrig). `rot` gäller bara saker med extra vyer (`src/art-furniture-vyer*.js`), `flip` alla saker utom de med text (`text: true` i konsten) – annars ignoreras fälten vid ritning. Hjälpare i `src/art-items.js` (`itemRiktning`, `vridPlacering`, `riktningsFalt`). |
-| `extraRooms` | map    | **Fler rum** (husuppgradering, `src/data-room.js`): map keyad på `"0"`,`"1"`,… där `"0"` = rum **#2**. Varje värde har samma form som `room` (`{ placements, paletteId, window }`). Antalet upplåsta extra rum = antal ägda rums-uppgraderingar (`rum-2`/`rum-3`/`rum-4` i `ownedItems`, se `roomUpgradeCount`). `getRooms(sd)` presenterar allt som en 0-indexerad lista `[rum0, rum1, …]` (rum → rooms[0], bakåtkompatibelt: saknas `extraRooms` funkar enrums-hus oförändrat). Rum 0:s `paletteId` är även husets **exteriör**-palett; extra rums palett rör bara det rummets väggar. |
+| `extraRooms` | map    | **Fler rum** (husuppgradering, `src/data-room.js`): map keyad på `"0"`,`"1"`,… där `"0"` = rum **#2**. Varje värde har samma form som `room` (`{ placements, paletteId, window }`). Antalet upplåsta extra rum = antal ägda rums-uppgraderingar (`rum-2`/`rum-3`/`rum-4` och de små `rum-litet-1..3` i `ownedItems`, se `roomUpgradeCount`). **Rumsstorleken** (#926) sparas inte: `getRooms(sd)[i].storlek` (`"normal"` \| `"litet"`) härleds ur vilket köp som låste upp rummet – se "Små rum" under Rum nedan. `getRooms(sd)` presenterar allt som en 0-indexerad lista `[rum0, rum1, …]` (rum → rooms[0], bakåtkompatibelt: saknas `extraRooms` funkar enrums-hus oförändrat). Rum 0:s `paletteId` är även husets **exteriör**-palett; extra rums palett rör bara det rummets väggar. |
 | `garden`     | map    | **Trädgården** – köpta utomhussaker placerade runt huset i ute-vyn: `{ placements: { [key]: { x, y, scen?, rot?, flip? } } }`, `x`/`y` i **procent** (0–100) av scenen. `key` = sak-id ("trad") eller `"<id>#<n>"` för **flera exemplar** (kategori `tradgard`, se `MULTI_CATEGORIES`). `scen: "gard"` (#356) = saken står i **gårds-scenen** (baksidan, placerad via gård-vyns 🧰 Verktyg-låda); saknas fältet = framsidans ute-scen (**bakåtkompatibelt**). `rot`/`flip` (#699) = riktning som i `room.placements` (i dag bara `flip` för trädgårdssaker – ingen har extra vyer). Skilt från `room` (rör aldrig rummet). **Bakåtkompatibelt:** saknas fältet är trädgården tom. Ägande via `ownedItems`/`ownedCounts`; helpers `getGardenFrom`/`saveGarden` i `src/data-room.js`, rendering/placering i `src/varld-tradgard.js`. |
 | `husSkalId`  | string/null | Aktivt husskal (byter husets exteriör); `null` = default-stugan |
 | `husLast`    | bool   | `true` = huset är **låst**: en klasskamrats läs-vy (`src/pages-klasskamrat.js`) visar `🔒 Låst` i stället för rummet. Toggle i verktygsmenyn (`src/pages-varld.js`); delad hjälpare `isHouseLocked(studentData)` i `src/data-room.js`. Husets exteriör i byn påverkas inte. |
@@ -2320,6 +2320,32 @@ statusflöde och frågetypsregistret: [`docs/PROV.md`](PROV.md). Logiken bor i
   `index ≥ 1` → `extraRooms.<index-1>.*`. Bakåtkompatibelt: enrums-hus (bara `room`,
   inga rums-uppgraderingar) ger `getRoomCount = 1` och fungerar oförändrat.
   Husdjur/mat hör bara till rum 0; extra rum = möbler + väggfärg + fönster.
+- **Små rum** (#926): tre billigare rums-uppgraderingar i Hus – **Litet rum** (`rum-litet-1`,
+  100), **Kammare** (`rum-litet-2`, 150) och **Pentry** (`rum-litet-3`, 200), `roomUpgrade: true,
+  litet: true` i `src/shop-items.js` (`ROOM_UPGRADE_IDS` = de tre stora + de tre små; köps via
+  `butikKop` som vanliga single-saker). De ger ett extra rum precis som `rum-2..rum-4` men med
+  **halva golvet**.
+  - **Storleken är härledd, inget nytt fält:** extra rum `i` (≥ 1) hör till den `i`:te ägda
+    rums-uppgraderingen i `ownedItems`-ordning (`roomUpgradeOrder` – köpordningen; `butikKop`
+    lägger alltid till sist). `getRoomSize(sd, i)` = `"litet"` om det köpet har `litet: true`,
+    annars `"normal"`; `getRooms(sd)[i].storlek` bär samma värde (rum 0 alltid `"normal"`).
+    Saknad storlek = normal, så alla gamla elever (bara `rum-2..rum-4`) är oförändrade, och ett
+    nytt köp lägger alltid till ett rum SIST – befintliga rum byter aldrig index eller storlek.
+    Rummens innehåll ligger kvar i `extraRooms.<i-1>` som förut; inga regler ändrade.
+  - **Ramen:** ett litet rum är scenens mittenhalva i sidled (`rumRam("litet")` = `{ l: 25,
+    r: 75 }` i `src/rum-promenad-golv.js`, procent av scenbredden; djupet är detsamma), med
+    husets timmervägg ritad utanför (`roomBackdropHtml(ram)` i `src/art-room.js`,
+    `.rum-sidovagg` i `src/styles/55-sma-rum.css`). Allt som klampar i sidled tar ramen:
+    dragningen (`dragPos`/`kopplaRumDrag`), bänkraden (`snappaRad`), startplatsen ur lådan
+    (`nastaPlats`), djurens promenadzon (`petWalkZone`), golvmaten (`varld-rum-mat.js`), dörrarna
+    (`varld-rum-vaxlare.js`), fönstret (`varld-rum-fonster.js`, smalare i `.rum-litet`) och
+    Bråkdraken (`--rum-l`/`--rum-r` via `applyRam`). Sparade lägen som ligger utanför (t.ex. ett
+    djur flyttat hit från ett stort rum) ritas innanför: sakernas `left` klampas i CSS
+    (`ramLeft`) så hela saken står i rummet vid varje skärmbredd, djuren klampas vid ritning.
+    Kamratbesöket (`pages-klasskamrat.js`) ritar samma ram i läsläge. Klassprojektionen
+    (`classProjections`) innehåller inga rum och påverkas inte.
+  - **Butiken** visar på rumskortet vilket rum köpet blir/är (`roomUpgradeLabel`: "Blir rum 3
+    · litet rum" / "Ditt rum 2"), så upplåsningsordningen syns.
 
 **Trädgård (utomhussaker)**
 - `getGardenFrom(sd)` – ren hjälpare: `{ placements: { [key]: { x, y } } }` ur `sd.garden`

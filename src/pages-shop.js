@@ -382,13 +382,13 @@ function shopCardHtml(it, state) {
   const bild =
     (it.category === "klader" ? wearableSvg(it.id) : itemSvg(it.id)) || it.emoji;
   // Rebuyable-saker visar hur många man redan äger i stället för "Köpt".
-  // Mysteryboxen är en handling (öppnas), inte en ägd sak → ingen antal-rad.
+  // Mysteryboxen (en handling) har ingen antal-rad; rummen vilket rum köpet blir/är (#926).
   let have = 0;
   if (consumable) have = state.appleCount;
   else if (animal) have = state.animalCounts[it.id] || 0;
   else if (farmAnimal) have = state.farmAnimalCounts[it.id] || 0;
   else if (multi) have = data.ownedCount({ ownedCounts: state.ownedCounts, ownedItems: [...state.owned] }, it.id);
-  const antal = rebuyable && !box ? `<div class="shop-antal">Du har: ${have} st</div>` : "";
+  const antal = rebuyable && !box ? `<div class="shop-antal">Du har: ${have} st</div>` : it.roomUpgrade ? `<div class="shop-antal">${data.roomUpgradeLabel([...state.owned], it.id)}</div>` : "";
   return `<div class="shop-card${owned ? " is-owned" : ""}">
     <div class="shop-emoji">${bild}</div>
     <div class="shop-namn">${it.name}</div>
