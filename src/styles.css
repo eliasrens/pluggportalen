@@ -11499,3 +11499,18 @@ html.sz-paus .julv-vinkarm { animation-play-state: paused; }
 .room-stage.rum-litet .room-window-item {
   width: clamp(96px, 18%, 150px);
 }
+
+/* Dörrarna i ett litet rum står närmare mitten och – i kamratbesökets lägre
+   scen (360 px) – upp i rumslistans höjd. Listan läggs därför ovanpå dörrarna
+   så varje Rum N-flik går att klicka (eget rum: listan ligger redan fri). */
+.room-stage.rum-litet .rum-lista {
+  z-index: calc(var(--z-scen-objekt) + 1);
+}
+
+/* "Rum N är tomt …" står nere på det smala golvet, mellan husväggarna och
+   under dörrarna (som sitter uppe på väggen). */
+.room-stage.rum-litet .room-empty {
+  top: 80%;
+  width: 46%;
+  color: #3b3350; /* mörkare – står på plankgolvet, inte på väggen */
+}

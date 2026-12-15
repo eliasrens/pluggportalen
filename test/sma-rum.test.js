@@ -196,3 +196,14 @@ test("alla rummets sidled-klamrar tar ramen (varld-rum, vaxlare, mat, fönster, 
   assert.match(kamrat, /roomBackdropHtml\(ram\)/);
   assert.match(kamrat, /ramLeft\(pos\.x, size\.w, ram, "1rem"\)/);
 });
+
+test("litet rum: rumslistan ligger över dörrarna och tomt-texten på det smala golvet (#926 F1/F3)", () => {
+  const css = readFileSync(new URL("../src/styles/55-sma-rum.css", import.meta.url), "utf8");
+  assert.match(css, /\.room-stage\.rum-litet \.rum-lista \{\s*z-index: calc\(var\(--z-scen-objekt\) \+ 1\);/);
+  const tom = css.match(/\.room-stage\.rum-litet \.room-empty \{([^}]*)\}/)?.[1] || "";
+  assert.match(tom, /top: 80%/);
+  const bredd = Number(tom.match(/width: (\d+)%/)?.[1]);
+  assert.ok(bredd > 0 && bredd <= RAM_LITET.r - RAM_LITET.l, `tomt-texten (${bredd} %) ryms i ramen`);
+  // Bara små rum påverkas – inga regler på .rum-lista/.room-empty utan .rum-litet.
+  assert.doesNotMatch(css.replace(/\.room-stage\.rum-litet \.(rum-lista|room-empty)/g, ""), /\.(rum-lista|room-empty)\b/);
+});
