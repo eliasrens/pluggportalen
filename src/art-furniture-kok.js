@@ -205,9 +205,10 @@ export const FURNITURE_KOK = {
       lada(7, 73, 46, 11) + lada(7, 86, 46, 11),
   },
   // Kyl och frys: vit, kyldörr ovanpå två frysfack, magneter och en teckning med sol.
+  // viewBox beskuren till skåpets kanter → står kant i kant med bänkarna.
   "kok-kylfrys": {
-    viewBox: "0 0 66 112",
-    w: 3.96,
+    viewBox: "5 0 56 112",
+    w: 3.36,
     art:
       shadow(33, 106, 28) +
       limb("M14 102 L14 105", KROM_MORK, 3) + limb("M52 102 L52 105", KROM_MORK, 3) +

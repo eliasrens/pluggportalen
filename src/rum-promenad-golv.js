@@ -79,13 +79,16 @@ export function dragPos({ px, py, halfW, halfH, zon, golvTopp = FLOOR_TOP }) {
 export const SNAPP_AVSTAND = 2.5;
 
 export function snappaRad(pos, { halfW, halfH }, grannar) {
+  const iRaden = (g) => Math.abs(pos.y + halfH - (g.y + g.halfH)) <= SNAPP_AVSTAND * 2;
+  // En plats där en annan granne redan står (B intill A) är upptagen.
+  const upptagen = (x, g) => grannar.some((o) => o !== g && iRaden(o) && Math.abs(o.x - x) < o.halfW + halfW - 0.5);
   let bast = null;
   for (const g of grannar) {
-    if (Math.abs(pos.y + halfH - (g.y + g.halfH)) > SNAPP_AVSTAND * 2) continue;
+    if (!iRaden(g)) continue;
     for (const sida of [-1, 1]) {
       const x = g.x + sida * (g.halfW + halfW);
       const d = Math.abs(pos.x - x);
-      if (d > SNAPP_AVSTAND || x < halfW || x > 100 - halfW || (bast && d >= bast.d)) continue;
+      if (d > SNAPP_AVSTAND || x < halfW || x > 100 - halfW || (bast && d >= bast.d) || upptagen(x, g)) continue;
       bast = { d, x, y: g.y + g.halfH - halfH };
     }
   }

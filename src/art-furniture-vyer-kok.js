@@ -160,7 +160,7 @@ export const VYER_KOK = {
         `<rect x="33" y="90" width="4" height="6" rx="2" fill="${KROM_MORK}" ${THIN}/>`,
     },
     bak: {
-      viewBox: "0 0 66 112",
+      viewBox: "5 0 56 112",
       art:
         shadow(33, 106, 28) +
         limb("M14 102 L14 105", KROM_MORK, 3) + limb("M52 102 L52 105", KROM_MORK, 3) +

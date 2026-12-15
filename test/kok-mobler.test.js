@@ -134,6 +134,9 @@ test("snappaRad: kant i kant med samma underkant; långt bort eller utanför sce
   assert.deepEqual(snappaRad({ x: 40, y: 50 }, halv, [granne]), { x: 40, y: 50 }, "annan höjd");
   assert.deepEqual(snappaRad({ x: 96, y: 70 }, halv, [{ ...granne, x: 90 }]), { x: 96, y: 70 }, "skulle hamna utanför scenen");
   assert.deepEqual(snappaRad({ x: 40, y: 70 }, halv, []), { x: 40, y: 70 });
+  // A och B står redan kant i kant: C snäpper inte ovanpå B utan till B:s andra sida.
+  assert.deepEqual(snappaRad({ x: 40, y: 70 }, halv, [granne, { ...granne, x: 39 }]), { x: 40, y: 70 }, "upptagen plats");
+  assert.deepEqual(snappaRad({ x: 47, y: 70 }, halv, [granne, { ...granne, x: 39 }]), { x: 48, y: 70 });
   // Närmaste kandidaten vinner.
   assert.deepEqual(snappaRad({ x: 39.5, y: 70 }, halv, [granne, { ...granne, x: 49.5 }]), { x: 39, y: 70 });
   assert.deepEqual(dragPos({ px: 50, py: 20, halfW: 4, halfH: 5, zon: "vagg" }), { x: 50, y: 20 }, "väggzonen når högt");
