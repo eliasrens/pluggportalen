@@ -852,7 +852,19 @@ export function mountRumScen({ stage, petPanel, tray, trayHint, djurTray, djurHi
     stage.appendChild(bubbla);
     setTimeout(() => bubbla.remove(), 900);
     if (uppAten) flash(`😋 Mums! ${getItem(id).name} är uppäten – den ligger i lådan igen.`);
-    data.sparaMatTugga(id, steg, uppAten).catch(() => flash("Tuggan kunde inte sparas – försök igen."));
+    data.sparaMatTugga(id, steg, uppAten).catch(() => {
+      // Nekad/misslyckad: backa det lokala läget, annars stämmer nästa tugga inte med servern.
+      if (uppAten) {
+        matTugg[id] = 3;
+        if (remainingToPlace(id) > 0) uppAten.placements[key] = pos;
+        renderTray();
+      } else if (matTugg[id] === steg) {
+        if (steg > 1) matTugg[id] = steg - 1;
+        else delete matTugg[id];
+      }
+      renderStage();
+      flash("Tuggan kunde inte sparas – försök igen.");
+    });
   }
 
   // Bänkraden (#923): de placerade sakerna i samma `rad` som den dragna, som
