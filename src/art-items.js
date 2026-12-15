@@ -264,6 +264,10 @@ export function loadCollectionArt() {
       (m) => registerItemArt(m.FURNITURE_BADRUM), // badrumsmöblerna (#829)
       (err) => console.warn("Badrumsmöblerna kunde inte laddas", err)
     ),
+    import("./art-furniture-vyer-kok.js").then(
+      (m) => m.registreraKok(), // köksmöblerna (#923): katalog + konst + vyer
+      (err) => console.warn("Köksmöblerna kunde inte laddas", err)
+    ),
   ]);
   return samlingsKonst;
 }

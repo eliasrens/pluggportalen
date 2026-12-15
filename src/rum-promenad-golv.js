@@ -71,6 +71,28 @@ export function dragPos({ px, py, halfW, halfH, zon, golvTopp = FLOOR_TOP }) {
 }
 
 /**
+ * Bänkraden (#923): en dragen sak med `rad` (köksmodulerna) snäpper kant i kant
+ * mot en granne i samma rad när kanterna kommer nära – samma underkant, ingen
+ * glipa. Rutor i procent av scenen: centrum x/y + halfW/halfH. Ingen granne
+ * inom räckhåll (eller platsen skulle hamna utanför scenen) → pos oförändrad.
+ */
+export const SNAPP_AVSTAND = 2.5;
+
+export function snappaRad(pos, { halfW, halfH }, grannar) {
+  let bast = null;
+  for (const g of grannar) {
+    if (Math.abs(pos.y + halfH - (g.y + g.halfH)) > SNAPP_AVSTAND * 2) continue;
+    for (const sida of [-1, 1]) {
+      const x = g.x + sida * (g.halfW + halfW);
+      const d = Math.abs(pos.x - x);
+      if (d > SNAPP_AVSTAND || x < halfW || x > 100 - halfW || (bast && d >= bast.d)) continue;
+      bast = { d, x, y: g.y + g.halfH - halfH };
+    }
+  }
+  return bast ? { x: +bast.x.toFixed(2), y: +bast.y.toFixed(2) } : pos;
+}
+
+/**
  * Placeringarnas nycklar i ritordning: stigande rang(nyckel), lika rang
  * behåller nyckelordningen (stabil sortering). Mitt rum: platta golvsaker
  * (mattor) rang 0, resten 1; Klasscentret: sparat z.
@@ -178,8 +200,9 @@ export function kopplaVridTangenter(stage, { aktiv, gor }) {
  * @param {(node:HTMLElement) => ("golv"|"vagg"|"fonster"|null)} h.zon
  *        nodens zon; null = får inte dras (läsläge)
  * @param {() => void} [h.tomYta]  pointerdown utanför alla saker
- * @param {(drag:object, x:number, y:number) => void} h.flytt  ny klamrad plats
- *        (noden flyttas av kärnan efteråt)
+ * @param {(drag:object, x:number, y:number) => ({x:number, y:number}|void)} h.flytt
+ *        ny klamrad plats (noden flyttas av kärnan efteråt, till en returnerad
+ *        justerad plats om flytt ger en – bänkraden snäpper, #923)
  * @param {(drag:object) => void} h.slapp  drag.moved = false → det var ett klick
  * @param {number} [h.golvTopp]
  * @returns {{ pagar: () => (object|null) }}  pågående drag (id, petId, node …)
@@ -224,9 +247,9 @@ export function kopplaRumDrag(stage, { zon, tomYta, flytt, slapp, golvTopp = FLO
       py: ((e.clientY - drag.rect.top) / drag.rect.height) * 100,
       halfW: drag.halfW, halfH: drag.halfH, zon: drag.zon, golvTopp,
     });
-    flytt(drag, x, y);
-    drag.node.style.left = x + "%";
-    drag.node.style.top = y + "%";
+    const p = flytt(drag, x, y) || { x, y };
+    drag.node.style.left = p.x + "%";
+    drag.node.style.top = p.y + "%";
   });
 
   function endDrag() {

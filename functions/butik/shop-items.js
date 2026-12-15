@@ -90,7 +90,7 @@ export const SHOP_ITEMS = [
   { id: "matbord", name: "Matbord", emoji: "🍽️", category: "mobler", price: 115, undergrupp: "matplats" },
   { id: "gungstol", name: "Gungstol", emoji: "🪑", category: "mobler", price: 85, undergrupp: "vardagsrum" },
   { id: "garderob", name: "Garderob", emoji: "🚪", category: "mobler", price: 130, undergrupp: "forvaring" },
-  { id: "kylskap", name: "Kylskåp", emoji: "🧊", category: "mobler", price: 140, undergrupp: "kok" },
+  { id: "kylskap", name: "Kylskåp", emoji: "🧊", category: "mobler", price: 140, undergrupp: "kok", rad: "bank" },
   { id: "nattduksbord", name: "Nattduksbord", emoji: "🛎️", category: "mobler", price: 60, undergrupp: "sovrum" },
   // Badrumsmöbler (#829, elevönskemål) – konsten laddas lazy (art-furniture-badrum.js).
   { id: "badrumsmatta", name: "Badrumsmatta", emoji: "🧼", category: "mobler", price: 25, undergrupp: "badrum", flat: true },
