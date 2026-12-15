@@ -15,6 +15,7 @@
 //   src/jul/jul-kostymer.js             Jul-kostymernas katalog (#911, lazy i webben)
 //   src/jul/jul-djur-katalog.js         Jul-djurens julklappsägg (#912, lazy i webben)
 //   src/kok-katalog.js                  köksmöblerna (#923, lazy i webben)
+//   src/matplats-katalog.js             Matplatsens möbler (#924, lazy i webben)
 // Samma inbördes struktur (functions/butik/<sökväg under src/>), så de relativa
 // importerna fungerar oförändrade. Konsten och sidorna följer ALDRIG med – listan
 // FILER är uttrycklig.
@@ -38,6 +39,7 @@ export const FILER = [
   "jul/jul-kostymer.js", // #911
   "jul/jul-djur-katalog.js",
   "kok-katalog.js", // #923
+  "matplats-katalog.js", // #924
 ];
 
 export function sharedFiles() {

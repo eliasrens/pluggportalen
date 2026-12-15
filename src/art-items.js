@@ -268,6 +268,10 @@ export function loadCollectionArt() {
       (m) => m.registreraKok(), // köksmöblerna (#923): katalog + konst + vyer
       (err) => console.warn("Köksmöblerna kunde inte laddas", err)
     ),
+    import("./art-furniture-matplats.js").then(
+      (m) => m.registreraMatplats(), // matplatsens möbler (#924): varor + konst + vyer
+      (err) => console.warn("Matplatsens möbler kunde inte laddas", err)
+    ),
   ]);
   return samlingsKonst;
 }

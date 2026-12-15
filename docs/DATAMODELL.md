@@ -2259,6 +2259,16 @@ statusflöde och frågetypsregistret: [`docs/PROV.md`](PROV.md). Logiken bor i
   `"vagg"` = snäpper kant i kant mot en granne i samma rad när den dras nära (samma
   underkant; `snappaRad` i `rum-promenad-golv.js`). Kylskåpet är också `rad: "bank"`.
   Inget nytt sparas – placeringen är vanliga `{ x, y, rot?, flip? }`.
+- **Matplatsens möbler** (#924): 8 vanliga möbler i sub-fliken Matplats (bordslopare,
+  barstol, koksstol, barnstol, matbank, cafebord, rundbord, langbord; 30–180 mynt) i en
+  EGEN katalogfil [`src/matplats-katalog.js`](../src/matplats-katalog.js) (shop-items.js är
+  vid 400-radersgränsen). Webben slår in dem lazy (`registreraMatplats()` i
+  `art-furniture-matplats.js` via `loadCollectionArt()`, bootgrafen orörd); `butikKop` läser
+  samma rader (`LAZY_VAROR` i butik-core.js, kopian i functions/butik/). Köksstol, barnstol,
+  bänk och långbord har ⟳ fyra riktningar (`art-furniture-vyer-matplats.js`): sidan tittar
+  åt höger, så en stol till vänster om bordet vrids till `rot: 1`, till höger `rot: 3`,
+  framför `rot: 2`. Ritordningen i rummet är placeringsordningen – det som står bakom ett bord
+  ska placeras före bordet (ställ ut bordet ur lådan igen så ritas det överst). Inget nytt sparas: vanliga `ownedItems`/`ownedCounts`/`placements`.
 
 **Avatar-påklädnad**
 - `getAvatarItems()`, `saveAvatarItems(itemIds)` – vilka klädsaker som bärs på avataren.
