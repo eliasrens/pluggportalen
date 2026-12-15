@@ -204,6 +204,8 @@ export {
   getRooms,
   getRoomCount,
   saveRoomAt,
+  matSteg,
+  sparaMatTugga,
   getHusSkal,
   saveHusSkal,
   isHouseLocked,

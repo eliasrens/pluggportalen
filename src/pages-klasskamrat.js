@@ -214,19 +214,22 @@ export async function pageElevKlasskamrat() {
         placements[key] = { x: clamp(pos.x, 0, 100), y: clamp(pos.y, 0, 100), ...riktningsFalt(pos) };
       }
     }
-    // Platta golvsaker (mattor) ritas FÖRST så möbler/dekor staplas ovanpå dem.
+    // Platta golvsaker (mattor) ritas FÖRST så möbler/dekor staplas ovanpå dem;
+    // dekormaten (#925) sist, ovanpå bordet den står på – som i Mitt rum.
+    const rang = (k) => (isFlatItem(itemIdFromKey(k)) ? 0 : getItem(itemIdFromKey(k))?.mat ? 2 : 1);
     const itemsHtml = Object.keys(placements)
-      .sort((a, b) => (isFlatItem(itemIdFromKey(a)) ? 0 : 1) - (isFlatItem(itemIdFromKey(b)) ? 0 : 1))
+      .sort((a, b) => rang(a) - rang(b))
       .map((key) => {
         const id = itemIdFromKey(key);
         const pos = placements[key];
         if (hrPokaler.has(key)) return hrPokalMod.pokalLasHtml(hrPokaler.get(key), pos);
         const item = getItem(id);
-        // Kamratens vridna/vända möbler (#699) ritas som de ställts.
+        // Kamratens vridna/vända möbler (#699) ritas som de ställts, dekormaten
+        // i sitt tuggsteg (#925) – bara att titta på, besökaren kan inte äta.
         const { rot, spegel } = itemRiktning(id, pos);
         const size = itemSize(id, rot);
         return `<div class="room-item readonly" style="left:${pos.x}%;top:${pos.y}%" title="${esc(item.name)}">
-          <span class="ri-emoji${spegel ? " spegel" : ""}" style="width:${size.w}rem;height:${size.h}rem">${itemSvg(id, { rot }) || item.emoji}</span>
+          <span class="ri-emoji${spegel ? " spegel" : ""}" style="width:${size.w}rem;height:${size.h}rem">${itemSvg(id, { rot, steg: data.matSteg(sd, id) }) || item.emoji}</span>
         </div>`;
       })
       .join("");

@@ -1,7 +1,7 @@
 // ============================================================================
 // Tester: Möbler & prylar har sub-flikar (#922, epic Köket)
-//   • MOBLER_UNDERGRUPPER = Kök · Matplats · Vardagsrum · Sovrum · Badrum ·
-//     Förvaring & övrigt, i den ordningen
+//   • MOBLER_UNDERGRUPPER = Kök · Matplats · Mat (dekormaten, #925) · Vardagsrum ·
+//     Sovrum · Badrum · Förvaring & övrigt, i den ordningen
 //   • VARJE möbel i fliken (category "mobler", ej samlingsvara) har en giltig
 //     `undergrupp` – även de som registreras lazy. Nya möbler (B–D) MÅSTE taggas.
 //   • säsongsmöblerna (hw-*, jul-*) ligger kvar i sina samlingar, otaggade
@@ -24,10 +24,10 @@ function assertAllaTaggade() {
   }
 }
 
-test("sub-flikarna: sex stycken i rätt ordning, unika id:n, rubrik med namn", () => {
-  assert.deepEqual(IDN, ["kok", "matplats", "vardagsrum", "sovrum", "badrum", "forvaring"]);
+test("sub-flikarna: sju stycken i rätt ordning, unika id:n, rubrik med namn", () => {
+  assert.deepEqual(IDN, ["kok", "matplats", "mat", "vardagsrum", "sovrum", "badrum", "forvaring"]);
   const namn = MOBLER_UNDERGRUPPER.map((g) => g.rubrik.replace(/^\S+\s/, ""));
-  assert.deepEqual(namn, ["Kök", "Matplats", "Vardagsrum", "Sovrum", "Badrum", "Förvaring & övrigt"]);
+  assert.deepEqual(namn, ["Kök", "Matplats", "Mat", "Vardagsrum", "Sovrum", "Badrum", "Förvaring & övrigt"]);
 });
 
 test("varje möbel i fliken har exakt en giltig sub-flik", () => {

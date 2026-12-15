@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="sv">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Förhandsvisning – dekormat (#925)</title>
+    <style>
+      /* Fristående testyta för issue #925: de tio rätterna i alla fyra tuggsteg
+         (hel → 3/4 → 1/2 → 1/4), ritade med samma itemSvg/itemSize som rummet
+         (1 rem ≈ 26 px) och i dubbel storlek. Till vänster står rätten på
+         matbordet i seriens skala. Streckad linje = underkanten: rätten ska stå
+         på samma punkt i alla steg. ?stor=1 visar bara den stora raden. */
+      body { margin: 0; font-family: "Baloo 2", system-ui, sans-serif; background: #fdf6ec; color: #4a3b2a; }
+      header { padding: 16px 16px 4px; }
+      header h1 { margin: 0 0 4px; font-size: 1.3rem; }
+      header p { margin: 0; font-size: 0.9rem; opacity: 0.85; max-width: 70ch; }
+      .ratt { display: flex; flex-wrap: wrap; gap: 10px; padding: 8px 16px; align-items: flex-end; border-bottom: 1px solid #f0dcc0; }
+      .ratt h2 { width: 100%; margin: 0; font-size: 0.95rem; }
+      .kort { background: #fff; border: 3px solid #ffe0b3; border-radius: 14px; padding: 8px 8px 0; text-align: center; }
+      .golv { display: flex; align-items: flex-end; justify-content: center; min-width: 70px; border-bottom: 2px dashed #b0805a; }
+      .bild svg { display: block; width: 100%; height: 100%; }
+      .kort small { display: block; font-size: 0.72rem; padding: 3px 0 5px; }
+      .bord { position: relative; }
+      .bord .pa { position: absolute; left: 50%; transform: translate(-50%, -100%); }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>Dekormat (#925)</h1>
+      <p>Varje rad: rätten på matbordet (rummets skala), sedan hel → 3/4 → 1/2 → 1/4 i dubbel storlek.</p>
+    </header>
+    <div id="ratter"></div>
+    <script type="module">
+      import { itemSvg, itemSize, loadCollectionArt } from "../src/art-items.js";
+      import { getItem } from "../src/shop-items.js";
+      import { MAT_VAROR } from "../src/mat-katalog.js";
+
+      const REM = 26;
+      await loadCollectionArt();
+      const ut = document.getElementById("ratter");
+      const bord = itemSize("matbord");
+      for (const { id } of MAT_VAROR) {
+        const { w, h } = itemSize(id);
+        const it = getItem(id);
+        let html = `<div class="ratt" data-id="${id}"><h2>${it.name} · ${it.price} 🪙</h2>`;
+        // På matbordet: skivan står 49 av 80 enheter upp (art-furniture-matplats.js).
+        html += `<div class="kort"><div class="golv bord" style="height:${((bord.h + h) * REM).toFixed(0)}px">` +
+          `<span class="bild" style="width:${(bord.w * REM).toFixed(0)}px;height:${(bord.h * REM).toFixed(0)}px">${itemSvg("matbord")}</span>` +
+          `<span class="bild pa" style="top:${((h + bord.h * 0.3) * REM).toFixed(0)}px;width:${(w * REM).toFixed(0)}px;height:${(h * REM).toFixed(0)}px">${itemSvg(id)}</span>` +
+          `</div><small>på matbordet</small></div>`;
+        for (const [steg, txt] of [[0, "hel"], [1, "3/4"], [2, "1/2"], [3, "1/4"]]) {
+          html += `<div class="kort" data-steg="${steg}"><div class="golv">` +
+            `<span class="bild" style="width:${(w * REM * 2).toFixed(0)}px;height:${(h * REM * 2).toFixed(0)}px">${itemSvg(id, { steg })}</span>` +
+            `</div><small>${txt}</small></div>`;
+        }
+        ut.insertAdjacentHTML("beforeend", html + "</div>");
+      }
+      document.body.dataset.klar = "1";
+    </script>
+  </body>
+</html>

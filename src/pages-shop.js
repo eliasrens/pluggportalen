@@ -58,7 +58,7 @@ function baksidanSektioner() {
     .filter((s) => s.items.length > 0);
 }
 
-/** Möbelflikens sub-flikar (#922): alla sex, även tomma; en möbel utan giltig `undergrupp` hamnar i sista. */
+/** Möbelflikens sub-flikar (#922, Mat #925): alla, även tomma; en möbel utan giltig `undergrupp` hamnar i sista. */
 function moblerSektioner() {
   const sista = MOBLER_UNDERGRUPPER[MOBLER_UNDERGRUPPER.length - 1].id;
   const grupp = (it) => (MOBLER_UNDERGRUPPER.some((g) => g.id === it.undergrupp) ? it.undergrupp : sista);
