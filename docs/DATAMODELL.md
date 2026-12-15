@@ -2245,6 +2245,13 @@ statusflöde och frågetypsregistret: [`docs/PROV.md`](PROV.md). Logiken bor i
   och gårdsdjur skriver också ägarbeviset `agdaDjur.<uid> = <varu-id>` (läses från B4, epic #851).
 - `ownedCount(data, id)` – antal ägda exemplar av en sak (multi-medveten, bakåtkompat: id i `ownedItems` = 1).
 - Katalogen (kategorier, priser, emoji) ligger i [`src/shop-items.js`](../src/shop-items.js).
+- **Möbelflikens sub-flikar** (#922): Kök · Matplats · Vardagsrum · Sovrum · Badrum ·
+  Förvaring & övrigt = `MOBLER_UNDERGRUPPER` i `shop-items.js`. Varje möbel (`category:
+  "mobler"`, ej samlingsvara) har `undergrupp: "<id>"` (t.ex. `"kok"`). **En ny möbel
+  taggas med sin `undergrupp`** – annars faller `test/mobler-undergrupper.test.js` (i
+  butiken hamnar en otaggad möbel i "Förvaring & övrigt"). Ren UI-gruppering: inget sparas,
+  köp/placering oförändrade; vald sub-flik minns i `localStorage` (`pp:shop:moblerFlik`).
+  Säsongsmöbler (`collection`) taggas inte – de visas i sin samlingsflik.
 
 **Avatar-påklädnad**
 - `getAvatarItems()`, `saveAvatarItems(itemIds)` – vilka klädsaker som bärs på avataren.

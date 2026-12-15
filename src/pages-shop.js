@@ -9,7 +9,7 @@
 import * as data from "./data.js";
 import { app, el, go, loading, renderTopbar, pageError, flash } from "./ui.js";
 import { animalsFromData } from "./data-animals.js";
-import { CATEGORIES, SHOP_ITEMS, getItem, itemsInCategory, isConsumable, isAnimalItem, isFarmAnimalItem, isFarmUpgradeItem, isGardenItem, isMultiItem, isMysteryBox, isSeedItem } from "./shop-items.js";
+import { CATEGORIES, MOBLER_UNDERGRUPPER, SHOP_ITEMS, getItem, itemsInCategory, isConsumable, isAnimalItem, isFarmAnimalItem, isFarmUpgradeItem, isGardenItem, isMultiItem, isMysteryBox, isSeedItem } from "./shop-items.js";
 import { runMysteryBox } from "./pages-shop-mystery.js";
 import { wearableSvg } from "./art-wearables.js";
 import { itemSvg, categorySvg, loadCollectionArt } from "./art-items.js";
@@ -56,6 +56,14 @@ function baksidanSektioner() {
   return BAKSIDAN_SEKTIONER
     .map((s) => ({ id: s.id, rubrik: s.rubrik, items: SHOP_ITEMS.filter((it) => !it.mysteryOnly && !it.collection && s.match(it)) }))
     .filter((s) => s.items.length > 0);
+}
+
+/** Möbelflikens sub-flikar (#922): alla sex, även tomma; en möbel utan giltig `undergrupp` hamnar i sista. */
+function moblerSektioner() {
+  const sista = MOBLER_UNDERGRUPPER[MOBLER_UNDERGRUPPER.length - 1].id;
+  const grupp = (it) => (MOBLER_UNDERGRUPPER.some((g) => g.id === it.undergrupp) ? it.undergrupp : sista);
+  const varor = itemsInTab("mobler");
+  return MOBLER_UNDERGRUPPER.map((g) => ({ ...g, items: varor.filter((it) => grupp(it) === g.id) }));
 }
 
 export async function pageElevShop() {
@@ -119,9 +127,9 @@ export async function pageElevShop() {
   // Default: första kategorin med varor.
   let activeCat = readSavedCat(tabCats) || (tabCats[0] && tabCats[0].id) || null;
 
-  // Aktiv sub-flik per flik med sub-flikar (Baksidan #364, samlingarna #692). Rå-
+  // Aktiv sub-flik per flik med sub-flikar (Baksidan #364, samlingarna #692, möblerna #922). Rå-
   // läses; giltigheten avgörs i renderKatalog (default: första med varor).
-  const activeSub = Object.fromEntries([BAKSIDAN_TAB.id, ...samlingar.map((s) => s.samling)].map((id) => [id, readLS(subKey(id))]));
+  const activeSub = Object.fromEntries([BAKSIDAN_TAB.id, "mobler", ...samlingar.map((s) => s.samling)].map((id) => [id, readLS(subKey(id))]));
   let kcStopp = null; // Klasscentrum-flikens realtidsprenumeration (#488)
 
   // Rita flikraden + den aktiva kategorins varor. Anropas om vid varje köp så
@@ -151,10 +159,11 @@ export async function pageElevShop() {
       })
       .join("");
 
-    // Baksidan (#358) och samlingarna (#692) navigeras med sub-flikar (#364): en per
-    // sektion MED varor, bara den aktivas kort visas. Övriga flikar = ett grid.
+    // Baksidan (#358), möblerna (#922) och samlingarna (#692) navigeras med sub-flikar
+    // (#364), bara den aktivas kort visas. Övriga flikar = ett grid.
     let varor;
-    const sektioner = cat.id === BAKSIDAN_TAB.id ? baksidanSektioner() : samling(cat.id)?.sektioner() || null;
+    const sektioner = cat.id === BAKSIDAN_TAB.id ? baksidanSektioner()
+      : cat.id === "mobler" ? moblerSektioner() : samling(cat.id)?.sektioner() || null;
     if (sektioner) {
       const aktiv = sektioner.find((s) => s.id === activeSub[cat.id]) || sektioner[0];
       activeSub[cat.id] = aktiv ? aktiv.id : null;
@@ -165,7 +174,7 @@ export async function pageElevShop() {
             role="tab" aria-selected="${on ? "true" : "false"}" data-sub="${s.id}">${s.rubrik}</button>`;
         })
         .join("");
-      const cards = aktiv ? aktiv.items.map((it) => shopCardHtml(it, state)).join("") : "";
+      const cards = aktiv?.items.map((it) => shopCardHtml(it, state)).join("") || `<p class="hint">Inga saker här ännu.</p>`;
       varor = `<div class="shop-subtabs" role="tablist">${subtabs}</div>
         <div class="shop-grid">${cards}</div>`;
     } else if (cat.id === KC_TAB.id) {
@@ -295,7 +304,7 @@ export async function pageElevShop() {
 }
 
 // Nycklar som minns senast valda flik + sub-flik (#364, #692) mellan besök
-// ("pp:shop:baksidanFlik", "pp:shop:halloweenFlik", "pp:shop:julFlik").
+// ("pp:shop:baksidanFlik", "pp:shop:moblerFlik", "pp:shop:halloweenFlik", "pp:shop:julFlik").
 const ACTIVE_CAT_KEY = "pp:shop:aktivFlik";
 const subKey = (flikId) => `pp:shop:${flikId}Flik`;
 
