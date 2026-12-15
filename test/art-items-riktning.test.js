@@ -13,16 +13,19 @@ import {
   riktningsFalt, vridPlacering, loadCollectionArt,
 } from "../src/art-items.js";
 import { SHOP_ITEMS } from "../src/shop-items.js";
+import { KOK_VAROR } from "../src/kok-katalog.js";
 
 await loadCollectionArt();
 
-const FYRA = ["sang", "bokhylla", "dator", "tv", "byra", "skrivbord", "fatolj",
+const FYRA = [...KOK_VAROR.map((it) => it.id), "sang", "bokhylla", "dator", "tv", "byra", "skrivbord", "fatolj",
   "enkelsang", "soffa", "gungstol", "garderob", "kylskap", "nattduksbord",
   // Badrumsmöblerna (#829).
-  "badkar", "dusch", "toalett", "handfat", "handdukstork", "tvattkorg", "badrumsmatta", "tvattmaskin"];
+  "badkar", "dusch", "toalett", "handfat", "handdukstork", "tvattkorg", "badrumsmatta", "tvattmaskin",
+  // Matplatsen (#924): stolarna och bänken vänds mot bordet, långbordet på tvären.
+  "koksstol", "barnstol", "matbank", "langbord"];
 const TEXT = ["vaggklocka", "poster-varld", "parkering", "hw-buu-skylt"];
 
-test("de 21 utvalda möblerna har fyra riktningar, inga andra", () => {
+test("de utvalda möblerna har fyra riktningar, inga andra", () => {
   const rot = SHOP_ITEMS.map((i) => i.id).filter(kanRoteras).sort();
   assert.deepEqual(rot, [...FYRA].sort());
 });

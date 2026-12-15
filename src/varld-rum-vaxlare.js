@@ -19,6 +19,7 @@
 import { el, clamp } from "./ui.js";
 import { O, LINE, THIN } from "./art-style.js";
 import { FLOOR_TOP } from "./art-room.js";
+import { RAM_NORMAL, arSmalRam, iRamen } from "./rum-promenad-golv.js";
 
 // Dörrarnas snygga default-lägen på VÄGGEN (procent, centrum via translate).
 // Sitter uppe på väggen (ovanför golvlinjen FLOOR_TOP=62 %), inte på golvet
@@ -27,6 +28,9 @@ const DOOR_DEFAULTS = {
   prev: { x: 8, y: 38 },
   next: { x: 92, y: 38 },
 };
+// Halva dörrbredden (.rum-dorr-svg: clamp(48px, 13cqw, 90px); på smala scener är
+// rumsnummer-skylten bredare, ~68px → golvet 34px) – litet rum (#926).
+const DORR_HALV = "clamp(34px, 6.5cqw, 45px)";
 
 // En enkel, barnvänlig dörr i husvärldens SVG-stil (kontur + panel + handtag).
 const dorrSvg =
@@ -47,9 +51,11 @@ const dorrSvg =
  *        rummets sparade dörrläge för sidan (eller null → default-plats)
  * @param {(side: "prev"|"next", pos: {x:number,y:number}) => void} [o.saveDoorPos]
  *        spara ett nytt dörrläge för sidan i det aktiva rummet (debounce sköts där)
+ * @param {() => {l:number, r:number}} [o.getRam]  aktiva rummets ram i sidled (#926):
+ *        i ett litet rum står dörrarna på rummets vägg, aldrig på husväggen utanför
  * @returns {{ listBar: HTMLElement, doorsWrap: HTMLElement, render: () => void }}
  */
-export function mountRumVaxlare({ count, getCurrent, onPick, getDoorPos, saveDoorPos }) {
+export function mountRumVaxlare({ count, getCurrent, onPick, getDoorPos, saveDoorPos, getRam = () => RAM_NORMAL }) {
   // --- Rumslistan (pill-rad högst upp) --------------------------------------
   const listBar = el(`<div class="rum-lista" role="tablist" aria-label="Byt rum"></div>`);
   for (let i = 0; i < count; i++) {
@@ -83,9 +89,11 @@ export function mountRumVaxlare({ count, getCurrent, onPick, getDoorPos, saveDoo
   function applyDoorPos(btn) {
     const side = sideOf(btn);
     const saved = getDoorPos && getDoorPos(side);
+    const ram = getRam();
     const pos = saved && Number.isFinite(saved.x) && Number.isFinite(saved.y)
-      ? saved : DOOR_DEFAULTS[side];
-    btn.style.left = pos.x + "%";
+      ? saved : { ...DOOR_DEFAULTS[side], x: iRamen(DOOR_DEFAULTS[side].x, ram) };
+    // Litet rum: hela dörren (halva bredden = .rum-dorr-svg/2) innanför ramen.
+    btn.style.left = arSmalRam(ram) ? `clamp(${ram.l}% + ${DORR_HALV}, ${pos.x}%, ${ram.r}% - ${DORR_HALV})` : pos.x + "%";
     btn.style.top = pos.y + "%";
   }
 
@@ -106,6 +114,7 @@ export function mountRumVaxlare({ count, getCurrent, onPick, getDoorPos, saveDoo
       startX: e.clientX, startY: e.clientY,
       halfW: ((btn.offsetWidth / rect.width) * 100) / 2,
       halfH: ((btn.offsetHeight / rect.height) * 100) / 2,
+      ram: getRam(),
     };
     btn.setPointerCapture(e.pointerId);
   }
@@ -116,7 +125,7 @@ export function mountRumVaxlare({ count, getCurrent, onPick, getDoorPos, saveDoo
       drag.btn.classList.add("dragging");
     }
     if (!drag.moved) return;
-    const x = clamp(((e.clientX - drag.rect.left) / drag.rect.width) * 100, drag.halfW, 100 - drag.halfW);
+    const x = clamp(((e.clientX - drag.rect.left) / drag.rect.width) * 100, drag.ram.l + drag.halfW, drag.ram.r - drag.halfW);
     // Dörren hålls uppe på väggen: centrum aldrig nedanför golvlinjen.
     const y = clamp(((e.clientY - drag.rect.top) / drag.rect.height) * 100, drag.halfH, FLOOR_TOP);
     drag.pos = { x, y };

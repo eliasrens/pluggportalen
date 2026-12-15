@@ -82,14 +82,16 @@ const CATEGORY_ICONS = {
  * saknar konst (då visar anroparen emoji-fältet som fallback). Skalar med
  * CSS width/height och centreras (preserveAspectRatio="xMidYMid meet").
  */
-export function itemSvg(id, { rot = 0 } = {}) {
+export function itemSvg(id, { rot = 0, steg = 0 } = {}) {
   const it = ITEMS[id];
   if (!it) return null;
   const vy = itemVy(id, rot);
   const name = (getItem(id) || {}).name || id;
+  // Dekormat (#925): `steg` 1–3 = uppätet 1/4–3/4, samma viewBox (art-mat.js).
+  const art = (steg >= 1 && it.steg && it.steg[steg - 1]) || vy.art;
   return (
     `<svg viewBox="${vy.viewBox}" role="img" aria-label="${name}" ` +
-    `preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">${vy.art}</svg>`
+    `preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">${art}</svg>`
   );
 }
 
@@ -263,6 +265,18 @@ export function loadCollectionArt() {
     import("./art-furniture-badrum.js").then(
       (m) => registerItemArt(m.FURNITURE_BADRUM), // badrumsmöblerna (#829)
       (err) => console.warn("Badrumsmöblerna kunde inte laddas", err)
+    ),
+    import("./art-furniture-vyer-kok.js").then(
+      (m) => m.registreraKok(), // köksmöblerna (#923): katalog + konst + vyer
+      (err) => console.warn("Köksmöblerna kunde inte laddas", err)
+    ),
+    import("./art-furniture-matplats.js").then(
+      (m) => m.registreraMatplats(), // matplatsens möbler (#924): varor + konst + vyer
+      (err) => console.warn("Matplatsens möbler kunde inte laddas", err)
+    ),
+    import("./art-mat.js").then(
+      (m) => m.registreraMat(), // dekormaten (#925): varor + konst i fyra tuggsteg
+      (err) => console.warn("Dekormaten kunde inte laddas", err)
     ),
   ]);
   return samlingsKonst;

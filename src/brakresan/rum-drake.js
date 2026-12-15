@@ -80,7 +80,8 @@ function fotAndel(niva) {
  * Nodens HTML. pos är fötterna: noden (centrerad med translate(-50%,-50%)
  * som alla .room-item) flyttas en halv höjd upp och fötternas avstånd från
  * mitten åt sidan. Sidled hålls hela draken inne i rummet (clamp) – den sparade
- * platsen ändras inte för det. Namnskylten står under fötterna.
+ * platsen ändras inte för det; i ett litet rum (#926) inom ramen --rum-l/--rum-r
+ * (applyRam, rum-promenad-golv.js – saknas = hela scenen). Namnskylten står under fötterna.
  */
 function nodHtml(d, { w, h, enhet, vald, lasLage }) {
   const namn = escHtml(d.name);
@@ -88,7 +89,7 @@ function nodHtml(d, { w, h, enhet, vald, lasLage }) {
   const fa = fotAndel(d.level);
   const dx = Math.round((fa - 0.5) * w * 100) / 100;
   return `<div class="room-item room-pet room-drake${lasLage ? " readonly" : ""}${vald ? " selected" : ""}"
-      ${lasLage ? "" : `data-pet-id="${escHtml(d.id)}"`} style="left:clamp(${w / 2} * ${enhet}, ${d.pos.x}% - ${dx} * ${enhet}, 100% - ${w / 2} * ${enhet});top:calc(${d.pos.y}% - ${h / 2} * ${enhet});--fot:${Math.round(fa * 1000) / 10}%" title="${titel}">
+      ${lasLage ? "" : `data-pet-id="${escHtml(d.id)}"`} style="left:clamp(var(--rum-l, 0%) + ${w / 2} * ${enhet}, ${d.pos.x}% - ${dx} * ${enhet}, var(--rum-r, 100%) - ${w / 2} * ${enhet});top:calc(${d.pos.y}% - ${h / 2} * ${enhet});--fot:${Math.round(fa * 1000) / 10}%" title="${titel}">
       <span class="ri-emoji" style="width:calc(${w} * ${enhet});height:calc(${h} * ${enhet})">${drakeSvg(d.level, { hus: true, titel })}</span>
       <span class="rp-namn${lasLage ? "" : " rp-namn-tap"}"${lasLage ? "" : ` data-rename="${escHtml(d.id)}"`} title="${lasLage ? namn : "Öppna drakpanelen"}">${namn}</span>
     </div>`;
@@ -142,7 +143,9 @@ export function mountRumDrake({ sd, roomCount, stage }) {
     const cs = getComputedStyle(stage);
     const koeff = parseFloat(cs.getPropertyValue("--rum-koeff")) || 2.5;
     const cap = parseFloat(cs.getPropertyValue("--rum-cap")) || 25;
-    return { enhetPx: Math.min((koeff * scenW) / 100, cap), scenW, scenH };
+    // Litet rum (#926): draken passas mot rummets golvbredd, inte hela scenens.
+    const andel = parseFloat(cs.getPropertyValue("--rum-andel")) || 1;
+    return { enhetPx: Math.min((koeff * scenW) / 100, cap), scenW: scenW * andel, scenH };
   }
 
   function stageNode(vald) {
@@ -217,10 +220,11 @@ export function mountRumDrake({ sd, roomCount, stage }) {
 /**
  * Läsläget (klasskamratens hus): en stilla drake på sin plats, utan klick och
  * utan tomgång. pages-klasskamrat ritar i rem i stället för rums-enheter;
- * `stage` (utlagd) ger samma passning som i Mitt rum.
+ * `stage` (utlagd) ger samma passning som i Mitt rum; andelFor(rum) = golvets
+ * andel av scenbredden i drakens rum (#926: 0,5 i ett litet rum).
  * @returns {{ node: HTMLElement, room: number } | null}
  */
-export function drakeLasNod(sd, roomCount, stage = null) {
+export function drakeLasNod(sd, roomCount, stage = null, andelFor = () => 1) {
   if (!harHusdrake(sd) || sd.brakdrake.stowed) return null;
   installeraCss();
   const bd = sd.brakdrake;
@@ -230,7 +234,8 @@ export function drakeLasNod(sd, roomCount, stage = null) {
   };
   const m = husMatt(d.level);
   const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
-  const s = stage ? husPassning(m, d.pos.y, { enhetPx: rem, scenW: stage.offsetWidth, scenH: stage.offsetHeight }) : 1;
+  const room = rumFor(bd, roomCount);
+  const s = stage ? husPassning(m, d.pos.y, { enhetPx: rem, scenW: stage.offsetWidth * andelFor(room), scenH: stage.offsetHeight }) : 1;
   const w = Math.round(m.w * s * 100) / 100, h = Math.round(m.h * s * 100) / 100;
-  return { node: el(nodHtml(d, { w, h, enhet: "1rem", lasLage: true })), room: rumFor(bd, roomCount) };
+  return { node: el(nodHtml(d, { w, h, enhet: "1rem", lasLage: true })), room };
 }

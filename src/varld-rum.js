@@ -20,7 +20,7 @@ import { itemSvg, itemSize, itemRiktning, kanRoteras, kanVandas, riktningsFalt, 
 import { petStageNode, petBellyFlop, petPat, isPetBusy, petDisplayName, petArtThumb, setPetMood } from "./pages-rum-pets.js";
 import { renderPetPanel, animalNamePanel } from "./pages-rum-pet-panel.js";
 import { startPetPromenad } from "./rum-promenad.js";
-import { confetti } from "./fx.js";
+import { confetti, sound } from "./fx.js";
 import { roomBackdropHtml, FLOOR_TOP, WINDOW_ID } from "./art-room.js";
 import { mountRumFonster } from "./varld-rum-fonster.js";
 import { mountWearTray } from "./varld-rum-wear.js";
@@ -28,7 +28,8 @@ import { mountRumMat } from "./varld-rum-mat.js";
 import { mountRumDjurTray } from "./varld-rum-djurtray.js";
 import { mountRumVaxlare } from "./varld-rum-vaxlare.js";
 // Inrednings-kärnan (drag/klamring/ritning) delas med Klasscentrets rum (#490).
-import { kopplaRumDrag, ordnaNycklar, nastaPlats, nyPlaceringsNyckel, rumSakHtml, sakVerktygHtml, kopplaVridTangenter } from "./rum-promenad-golv.js";
+// Små rum (#926): rummets ram i sidled (rooms[i].storlek → rumRam → { l, r }).
+import { kopplaRumDrag, ordnaNycklar, nastaPlats, nyPlaceringsNyckel, rumSakHtml, sakVerktygHtml, kopplaVridTangenter, snappaRad, rumRam, arSmalRam, iRamen, petWalkZone, applyRam } from "./rum-promenad-golv.js";
 
 // Kartmästare-pokaler (Hitta rätt! #610): ingen ägd sak – de ritas ur
 // hittaRattMeta/ledare (src/hitta-ratt/hr-pokal-rum.js, laddas dynamiskt) och
@@ -37,12 +38,17 @@ const HR_POKAL = "hrpokal-";
 const arHrPokal = (id) => String(id).startsWith(HR_POKAL);
 const hrPokalAviserade = new Set(); // "ligger i Möbler"-tipset en gång per pokal och session
 
-/** Saker som står på golvet (möbler, husdjur, pokaler) – får inte hamna på väggen. */
+/** Saker som står på golvet (möbler, husdjur, pokaler) – får inte hamna på väggen.
+ * Köksmöbler med `vagg` (väggskåp, fläkt, hylla, #923) hänger på väggen som dekor.
+ * Dekormat (`mat`, #925) ställs fritt – på ett bord, en bänk eller golvet. */
 function isFloorItem(id) {
   if (arHrPokal(id)) return true;
   const it = getItem(id);
-  return !!(it && (it.category === "mobler" || it.category === "husdjur"));
+  return !!(it && ((it.category === "mobler" && !it.vagg && !it.mat) || it.category === "husdjur"));
 }
+
+/** Dekormat (#925): ett klick tar en tugga (mat-katalog.js). */
+const arMat = (id) => !!getItem(id)?.mat;
 
 /**
  * Montera rummet i `stage` (ett fullstort lager i husvärldens scen).
@@ -145,26 +151,29 @@ export function mountRumScen({ stage, petPanel, tray, trayHint, djurTray, djurHi
   // (isHouseItem) är exteriör, aldrig en golvsak i rummet.
   // Nyckeln kan vara ett rent sak-id (ett exemplar / äldre data) eller "<id>#<n>"
   // (extra exemplar av samma möbel/dekor). Sak-id:t härleds med itemIdFromKey.
-  function filterPlacements(saved) {
+  // Små rum (#926): x hålls inom rummets ram (ram.l + 3 … ram.r − 3; normal = 3–97).
+  function filterPlacements(saved, ram) {
     const out = {};
     for (const [key, pos] of Object.entries(saved || {})) {
       const id = itemIdFromKey(key);
       // Pokaler behålls tills ledarlistan lästs (laddaHusPokaler städar då).
       if (arHrPokal(key) && pos) {
-        out[key] = { x: clamp(pos.x, 3, 97), y: clamp(pos.y, FLOOR_TOP - 8, 96) };
+        out[key] = { x: clamp(pos.x, ram.l + 3, ram.r - 3), y: clamp(pos.y, FLOOR_TOP - 8, 96) };
       } else if (data.ownedCount(sd, id) > 0 && !isWearable(id) && !isAnimalItem(id) && !isHouseItem(id) && !isGardenItem(id) && id !== petData.EGG_ITEM_ID && pos) {
         // Golvsaker (möbler/husdjur) hålls nere i golvzonen även i gammal data.
         const minY = isFloorItem(id) ? FLOOR_TOP - 8 : 4;
         // rot/flip (#699) följer med; saknas = framifrån och ovänd.
-        out[key] = { x: clamp(pos.x, 3, 97), y: clamp(pos.y, minY, 96), ...riktningsFalt(pos) };
+        out[key] = { x: clamp(pos.x, ram.l + 3, ram.r - 3), y: clamp(pos.y, minY, 96), ...riktningsFalt(pos) };
       }
     }
     return out;
   }
   // Fönstret är ett flyttbart/raderbart VÄGG-objekt (inte en shop-sak) – egen
   // modul (varld-rum-fonster.js) per rum, som sparar till rätt rum via saveRoomAt.
+  // ram = rummets golv i sidled (#926): ett litet rum har halva golvet (mittenhalvan).
   const roomModels = roomsData.map((room, i) => ({
-    placements: filterPlacements(room.placements),
+    ram: rumRam(room.storlek),
+    placements: filterPlacements(room.placements, rumRam(room.storlek)),
     paletteId: room.paletteId || null,
     // Rums-dörrarnas sparade lägen per sida ({ prev:{x,y}, next:{x,y} }); saknas
     // → växlaren placerar dörren på sin snygga default-plats på väggen (#59).
@@ -172,11 +181,19 @@ export function mountRumScen({ stage, petPanel, tray, trayHint, djurTray, djurHi
     fonster: mountRumFonster({
       saved: room.window,
       save: (win) => data.saveRoomAt(i, { window: win }),
+      ram: rumRam(room.storlek),
     }),
   }));
   let currentRoom = clamp(startRoom, 0, roomCount - 1);
   let placements = roomModels[currentRoom].placements;
   let fonster = roomModels[currentRoom].fonster;
+  /** Aktiva rummets ram i sidled (#926) – normal = hela scenen. */
+  const ram = () => roomModels[currentRoom].ram;
+  /** Ett djur i ett litet rum hålls innanför ramen (t.ex. flyttat hit från ett stort rum). */
+  function iRam(pos) {
+    const r = ram();
+    if (pos && arSmalRam(r)) pos.x = clamp(pos.x, r.l + 8, r.r - 8);
+  }
 
   // Vanliga djur hör INTE hemma i lådan/placements längre – de promenerar.
   // Husskal (köpta hus) hör INTE hemma i lådan – de väljs separat i "Nytt hus"-
@@ -192,6 +209,10 @@ export function mountRumScen({ stage, petPanel, tray, trayHint, djurTray, djurHi
   // tomma tills ledarlistan lästs; en pokal utan ledning ritas aldrig.
   let hrPokaler = new Map();
   let hrPokalMod = null;
+
+  // Dekormatens tuggsteg (#925): { <id>: 1|2|3 }, saknas = hel. Rör aldrig djurens mat.
+  const matTugg = { ...(sd.matTugg && typeof sd.matTugg === "object" ? sd.matTugg : {}) };
+  const matSteg = (id) => data.matSteg({ matTugg }, id);
 
   let selectedId = null; // vald placerad sak (visar borttagningsknapp)
   let selectedPetId = null; // djur vars namn-/matnings-vy är öppen (via ✏️)
@@ -390,7 +411,7 @@ export function mountRumScen({ stage, petPanel, tray, trayHint, djurTray, djurHi
   // --- Rita rummets scen (saker + husdjur) ---------------------------------
   function renderStage() {
     stage.replaceChildren();
-    stage.insertAdjacentHTML("beforeend", roomBackdropHtml());
+    stage.insertAdjacentHTML("beforeend", roomBackdropHtml(ram()));
     // Fönstret (väggobjekt) ritas direkt ovanpå bakgrunden så golvsaker/möbler
     // kan staplas framför det. Borttaget fönster ritas inte alls.
     const winNode = fonster.stageNode(selectedId === WINDOW_ID);
@@ -398,12 +419,13 @@ export function mountRumScen({ stage, petPanel, tray, trayHint, djurTray, djurHi
     // Rita platta golvsaker (mattor) FÖRST så vanliga möbler, dekor och husdjur
     // alltid staplas ovanpå dem – oavsett i vilken ordning de placerats/flyttats.
     // Nycklar kan vara "<id>#<n>" för extra exemplar.
-    for (const key of ordnaNycklar(placements, (k) => (isFlatItem(itemIdFromKey(k)) ? 0 : 1))) {
+    // Dekormat (#925) ritas sist – ovanpå bordet eller bänken den står på.
+    for (const key of ordnaNycklar(placements, (k) => (isFlatItem(itemIdFromKey(k)) ? 0 : arMat(itemIdFromKey(k)) ? 2 : 1))) {
       const id = itemIdFromKey(key);
       const pos = placements[key];
       if (arHrPokal(key)) {
         const p = hrPokaler.get(key);
-        if (p && hrPokalMod) stage.appendChild(el(hrPokalMod.pokalSakHtml(p, { key, x: pos.x, y: pos.y, vald: selectedId === key })));
+        if (p && hrPokalMod) stage.appendChild(el(hrPokalMod.pokalSakHtml(p, { key, x: pos.x, y: pos.y, vald: selectedId === key, ram: ram() })));
         continue;
       }
       const item = getItem(id);
@@ -413,8 +435,9 @@ export function mountRumScen({ stage, petPanel, tray, trayHint, djurTray, djurHi
       const { rot, spegel } = itemRiktning(id, pos);
       const size = itemSize(id, rot);
       stage.appendChild(el(rumSakHtml({
-        key, x: pos.x, y: pos.y, titel: item.name, art: itemSvg(id, { rot }) || item.emoji,
-        w: size.w, h: size.h, vald: selectedId === key, spegel,
+        key, x: pos.x, y: pos.y, titel: item.mat ? `${item.name} – klicka för att ta en tugga!` : item.name,
+        art: itemSvg(id, { rot, steg: matSteg(id) }) || item.emoji,
+        w: size.w, h: size.h, vald: selectedId === key, spegel, ram: ram(),
       })));
     }
     // ⟳/↔ vid den markerade saken (#699) – egen nod så ritordningen är orörd.
@@ -435,10 +458,12 @@ export function mountRumScen({ stage, petPanel, tray, trayHint, djurTray, djurHi
     }
     for (const pet of roomPets()) {
       if (!pet.pos) pet.pos = { x: 50, y: 70 };
+      iRam(pet.pos);
       stage.appendChild(petStageNode(pet, selectedPetId === pet.id));
     }
     // Vanliga djur (fast storlek) promenerar bland mystery-djuren.
     for (const a of djur.list(currentRoom)) {
+      iRam(a.pos);
       stage.appendChild(djur.stageNode(a, selectedPetId === a.id));
     }
     const petsHere = djurHar().length > 0;
@@ -527,7 +552,7 @@ export function mountRumScen({ stage, petPanel, tray, trayHint, djurTray, djurHi
       // Visa antal kvar att ställa in när man äger flera exemplar.
       const namn = rem > 1 ? `${item.name} (${rem})` : item.name;
       tray.appendChild(el(`<button class="tray-item" data-place="${id}" title="${item.name}">
-        <span class="tray-emoji">${itemSvg(id) || item.emoji}</span>
+        <span class="tray-emoji">${itemSvg(id, { steg: matSteg(id) }) || item.emoji}</span>
         <span class="tray-namn">${namn}</span>
       </button>`));
     }
@@ -648,6 +673,7 @@ export function mountRumScen({ stage, petPanel, tray, trayHint, djurTray, djurHi
   const mat = mountRumMat({
     matBtn, stage, sd,
     getRoom: () => currentRoom,
+    getRam: ram,
     roomCount,
     getPets: () => pets,
     renderScene: () => renderStage(),
@@ -665,6 +691,7 @@ export function mountRumScen({ stage, petPanel, tray, trayHint, djurTray, djurHi
     const p = getPalette(roomModels[currentRoom].paletteId);
     stage.style.setProperty("--rum-wall", p.wall);
     stage.style.setProperty("--rum-wall2", p.wall2);
+    applyRam(stage, ram());
   }
   applyWallPalette();
 
@@ -698,6 +725,7 @@ export function mountRumScen({ stage, petPanel, tray, trayHint, djurTray, djurHi
         getCurrent: () => currentRoom,
         onPick: goToRoom,
         getDoorPos: (side) => roomModels[currentRoom].doors[side] || null,
+        getRam: ram,
         saveDoorPos: (side, pos) => {
           roomModels[currentRoom].doors[side] = pos;
           scheduleSaveDoors();
@@ -763,8 +791,9 @@ export function mountRumScen({ stage, petPanel, tray, trayHint, djurTray, djurHi
     // punkt väljs ur ett utspritt mönster utifrån hur många som redan står i
     // samma zon; positionen är fortfarande procent så den kan dras/sparas fritt.
     // En unik nyckel gör att flera exemplar av samma möbel/dekor kan samsas.
+    // Dekormaten startar nere vid golvet och dras sedan upp på ett bord (#925).
     placements[nyPlaceringsNyckel(placements, id)] =
-      nastaPlats(placements, isFloorItem(id), (k) => isFloorItem(itemIdFromKey(k)));
+      nastaPlats(placements, isFloorItem(id) || arMat(id), (k) => isFloorItem(itemIdFromKey(k)), ram());
     selectedId = null; // ny sak placeras utan ram – markeras först vid klick
     renderStage();
     renderTray();
@@ -812,9 +841,67 @@ export function mountRumScen({ stage, petPanel, tray, trayHint, djurTray, djurHi
     scheduleSaveRoom();
   });
 
+  // --- Dekormat (#925): klick = en tugga ------------------------------------
+  // hel → 3/4 → 1/2 → 1/4; tuggan efter 1/4 äter upp rätten och den ligger hel
+  // i lådan igen. Steget sparas med EN fältväg per tugga (data.sparaMatTugga);
+  // den sista tar bort placeringen i samma skrivning. Bara ägaren äter – i
+  // kamratbesöket (pages-klasskamrat.js) syns steget men inget går att klicka.
+  function tugga(key) {
+    const id = itemIdFromKey(key);
+    const pos = placements[key];
+    if (!pos) return;
+    const steg = matSteg(id) + 1;
+    let uppAten;
+    if (steg >= 4) {
+      flushRoomSave(); // en väntande flytt skrivs före tuggan
+      delete placements[key];
+      delete matTugg[id];
+      uppAten = { rum: currentRoom, placements };
+    } else {
+      matTugg[id] = steg;
+    }
+    if (selectedId === key) selectedId = null;
+    renderStage();
+    if (uppAten) renderTray();
+    sound.nom();
+    stage.querySelector(`.room-item[data-id="${key}"]`)?.classList.add("mat-nom");
+    const bubbla = el(`<div class="mat-nom-bubbla" style="left:${pos.x}%;top:${pos.y}%" aria-hidden="true">${uppAten ? "Mums!" : "Nom!"}</div>`);
+    stage.appendChild(bubbla);
+    setTimeout(() => bubbla.remove(), 900);
+    if (uppAten) flash(`😋 Mums! ${getItem(id).name} är uppäten – den ligger i lådan igen.`);
+    data.sparaMatTugga(id, steg, uppAten).catch(() => {
+      // Nekad/misslyckad: backa det lokala läget, annars stämmer nästa tugga inte med servern.
+      if (uppAten) {
+        matTugg[id] = 3;
+        if (remainingToPlace(id) > 0) uppAten.placements[key] = pos;
+        renderTray();
+      } else if (matTugg[id] === steg) {
+        if (steg > 1) matTugg[id] = steg - 1;
+        else delete matTugg[id];
+      }
+      renderStage();
+      flash("Tuggan kunde inte sparas – försök igen.");
+    });
+  }
+
+  // Bänkraden (#923): de placerade sakerna i samma `rad` som den dragna, som
+  // rutor i procent av scenen (måtten ur DOM:en – vyn/riktningen följer med).
+  function radGrannar(drag) {
+    const rad = getItem(itemIdFromKey(drag.id))?.rad;
+    if (!rad) return [];
+    const ut = [];
+    for (const [k, p] of Object.entries(placements)) {
+      if (k === drag.id || getItem(itemIdFromKey(k))?.rad !== rad) continue;
+      const n = stage.querySelector(`.room-item[data-id="${k}"]`);
+      if (n) ut.push({ x: p.x, y: p.y, halfW: (n.offsetWidth / drag.rect.width) * 50, halfH: (n.offsetHeight / drag.rect.height) * 50 });
+    }
+    return ut;
+  }
+
   // --- Dra-och-släpp i rummet (delad kärna, rum-promenad-golv.js) ----------
   // Samma pipeline för saker och husdjur: data-id = sak, data-pet-id = husdjur.
   const dragCtl = kopplaRumDrag(stage, {
+    ram, // litet rum (#926): saker och djur dras bara inom ramen
     // Möbler, husdjur-saker OCH levande husdjur hör hemma i golvzonen; fönstret
     // är ett väggobjekt (egen väggzon-clamp); övrig väggdekor får hela väggen.
     // data-id är en placerings-nyckel ("<id>#<n>" för extra exemplar) → härled id.
@@ -840,8 +927,11 @@ export function mountRumScen({ stage, petPanel, tray, trayHint, djurTray, djurHi
       } else if (drag.zon === "fonster") {
         fonster.setPos(x, y);
       } else {
+        // Köksmodulerna snäpper kant i kant mot grannar i samma rad (#923).
+        const p = snappaRad({ x, y }, drag, radGrannar(drag));
         // Behåll rot/flip (#699) – bara platsen flyttas.
-        placements[drag.id] = { ...placements[drag.id], x, y };
+        placements[drag.id] = { ...placements[drag.id], x: p.x, y: p.y };
+        return p;
       }
     },
     slapp: (drag) => {
@@ -869,6 +959,8 @@ export function mountRumScen({ stage, petPanel, tray, trayHint, djurTray, djurHi
         const pet = pets.find((p) => p.id === drag.petId);
         if (pet && pet.hatchedAt) petBellyFlop(pet);
         else if (djur.byId(drag.petId)) petPat(drag.petId);
+      } else if (arMat(itemIdFromKey(drag.id))) {
+        tugga(drag.id); // dekormat (#925): klick = en tugga (dra = flytta som vanligt)
       } else {
         // Ingen förflyttning = klick → markera/avmarkera (visar 🗑️).
         selectedId = selectedId === drag.id ? null : drag.id;
@@ -909,7 +1001,7 @@ export function mountRumScen({ stage, petPanel, tray, trayHint, djurTray, djurHi
     const djuret = djurHar().find((p) => p.id === drag.petId);
     if (!djuret || !djuret.hatchedAt || !placeraDjur(drag.petId, roomLocation(mal))) return false;
     // In genom grannrummets motsatta dörr: till vänster om man gick "framåt".
-    djuret.pos = { x: dorr.dataset.door === "next" ? 15 : 85, y: djuret.drake ? 92 : 80 };
+    djuret.pos = { x: iRamen(dorr.dataset.door === "next" ? 15 : 85, roomModels[mal].ram), y: djuret.drake ? 92 : 80 };
     sparaDjurPlats(drag.petId);
     return true;
   }
@@ -950,6 +1042,8 @@ export function mountRumScen({ stage, petPanel, tray, trayHint, djurTray, djurHi
     // Bara djuren och maten i AKTIVA rummet (#698) – mat lockar alltså bara
     // djur i samma rum.
     getPets: walkers,
+    // Golvzonen i aktiva rummets ram (#926) – normal ram = samma zon som förr.
+    zoneFor: (st) => petWalkZone(st.halfW, st.halfH, ram()),
     isPetPaused: (pet) => pet.id === selectedPetId || dragCtl.pagar()?.petId === pet.id || isPetBusy(pet.id),
     getApples: () => mat.apples(),
     onEat: mat.onEat,

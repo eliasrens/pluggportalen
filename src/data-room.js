@@ -14,6 +14,7 @@ import {
   doc,
   setDoc,
   updateDoc,
+  deleteField,
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import {
   currentStudentId,
@@ -22,7 +23,7 @@ import {
   invalidateStudentData,
 } from "./data.js";
 import { mirrorStudentProjection } from "./projection-sync.js";
-import { roomUpgradeCount } from "./shop-items.js";
+import { roomUpgradeCount, ROOM_UPGRADE_IDS, getItem } from "./shop-items.js";
 
 // --- Avatar-påklädnad (burna klädsaker) ------------------------------------
 
@@ -130,6 +131,14 @@ export async function saveGarden(partial, studentId = currentStudentId()) {
 // [rum0, rum1, …] (rum -> rooms[0]) vars längd = getRoomCount(sd). Antalet
 // upplåsta rum härleds ur ägda rums-uppgraderingar (roomUpgradeCount), samma
 // mönster som husskalen härleds ur ownedItems – inget separat räknar-fält.
+//
+// RUMSSTORLEK (#926): rooms[i].storlek = "normal" | "litet". Härleds på samma
+// sätt – ur VILKET köp som låste upp rummet: extra rum i (≥1) hör till den i:te
+// rums-uppgraderingen i ownedItems-ordning (köpordningen; butikKop lägger alltid
+// till sist). Små rum (Litet rum/Kammare/Pentry, `litet: true` i katalogen) har
+// halva golvet (rumRam i rum-promenad-golv.js). Grundrummet och alla rum som
+// låsts upp av rum-2..rum-4 är "normal" – gamla elever påverkas inte.
+
 
 /** Tomt rum (nytt/oinrett extra rum). */
 function emptyRoom() {
@@ -160,19 +169,54 @@ export function getRoomCount(sd) {
 }
 
 /**
+ * De ägda rums-uppgraderingarna i upplåsningsordning (köpordningen i ownedItems):
+ * [0] låste upp rum 2, [1] rum 3 … Längden = roomUpgradeCount(ownedItems).
+ * @param {string[]|undefined} ownedItems
+ * @returns {string[]}
+ */
+export function roomUpgradeOrder(ownedItems) {
+  if (!Array.isArray(ownedItems)) return [];
+  return [...new Set(ownedItems.filter((id) => ROOM_UPGRADE_IDS.includes(id)))];
+}
+
+/**
+ * Rummets storlek (#926): "litet" om köpet som låste upp rum `index` var ett
+ * litet rum, annars "normal" (grundrummet, rum-2..rum-4, okänt index).
+ * @param {object|null|undefined} sd studentData
+ * @param {number} index rum-index (0 = grundrummet)
+ * @returns {"normal"|"litet"}
+ */
+export function getRoomSize(sd, index) {
+  const id = index >= 1 ? roomUpgradeOrder(sd && sd.ownedItems)[index - 1] : null;
+  return id && getItem(id)?.litet ? "litet" : "normal";
+}
+
+/**
+ * Butikskortets rad för en rums-uppgradering (#926): vilket rum köpet blir/är,
+ * så upplåsningsordningen syns i shoppen. "Blir rum 3 · litet rum" / "Rum 2".
+ * @param {string[]|undefined} ownedItems
+ * @param {string} id rums-uppgraderingens id
+ */
+export function roomUpgradeLabel(ownedItems, id) {
+  const i = roomUpgradeOrder(ownedItems).indexOf(id);
+  const litet = getItem(id)?.litet ? " · litet rum" : "";
+  return i >= 0 ? `Ditt rum ${i + 2}${litet}` : `Blir rum ${getRoomCount({ ownedItems }) + 1}${litet}`;
+}
+
+/**
  * Elevens rum som en 0-indexerad logisk lista [rum0, rum1, …] med längd
  * getRoomCount(sd). Ren hjälpare (ingen Firestore). rum0 = det gamla
  * studentData.room (bakåtkompatibelt); extra rum fylls ur studentData.extraRooms
  * och saknade/oinredda extra rum blir tomma rum (så de kan inredas).
  * @param {object|null|undefined} sd studentData
- * @returns {Array<{placements:object, paletteId:string|null, window:object|null, doors:object|null}>}
+ * @returns {Array<{placements:object, paletteId:string|null, window:object|null, doors:object|null, storlek:"normal"|"litet"}>}
  */
 export function getRooms(sd) {
   const count = getRoomCount(sd);
   const extra = (sd && sd.extraRooms && typeof sd.extraRooms === "object") ? sd.extraRooms : {};
-  const rooms = [normalizeRoom(sd && sd.room)];
+  const rooms = [{ ...normalizeRoom(sd && sd.room), storlek: "normal" }];
   for (let i = 1; i < count; i++) {
-    rooms.push(normalizeRoom(extra[String(i - 1)]));
+    rooms.push({ ...normalizeRoom(extra[String(i - 1)]), storlek: getRoomSize(sd, i) });
   }
   return rooms;
 }
@@ -196,6 +240,44 @@ export async function saveRoomAt(index, partial, studentId = currentStudentId())
   await updateDoc(ref, updates);
   invalidateStudentData(studentId);
   return partial;
+}
+
+// --- Dekormat (#925): tuggsteget per rätt ------------------------------------
+// Dekormaten (mat-katalog.js, `mat: true`) köps EN gång, så rättens id ÄR dess
+// placering (nyckeln i placements). Steget bor därför i ETT top-level fält,
+// studentData.matTugg = { <id>: 1|2|3 } (saknas = hel), och skrivs som en
+// enda fältväg per tugga – inga placements skrivs om för en tugga, och
+// firestore.rules (matTuggOk) kan pröva just den ändrade nyckeln: bara +1,
+// bara ägda rätter, och bort ur kartan först efter steg 3. Den fjärde tuggan
+// tar bort nyckeln OCH placeringen i SAMMA skrivning → rätten ligger hel i
+// lådan. Läggs en halväten rätt i lådan med 🗑️ behåller den sitt steg (man
+// kan inte o-äta); den räknas aldrig som djurmat (appleCount/data-pet.js orörda).
+
+/** Rättens tuggsteg 0–3 (0 = hel) ur en redan inläst studentData. */
+export function matSteg(sd, id) {
+  const v = sd && sd.matTugg && typeof sd.matTugg === "object" ? sd.matTugg[id] : 0;
+  return Number.isInteger(v) && v >= 1 && v <= 3 ? v : 0;
+}
+
+/**
+ * Spara en tugga. steg 1–3 → matTugg.<id> = steg. steg 4 = uppäten → nyckeln
+ * bort och rummets placeringar (där rätten redan är borttagen) i samma skrivning.
+ * @param {string} id rättens id
+ * @param {number} steg nytt steg 1–4
+ * @param {{ rum: number, placements: object }} [uppAten] rummet rätten stod i (steg 4)
+ */
+export async function sparaMatTugga(id, steg, uppAten, studentId = currentStudentId()) {
+  if (!studentId) throw new Error("Ingen elev inloggad.");
+  const updates = {};
+  if (steg >= 4) {
+    updates[`matTugg.${id}`] = deleteField();
+    const rum = uppAten.rum === 0 ? "room" : `extraRooms.${uppAten.rum - 1}`;
+    updates[`${rum}.placements`] = uppAten.placements;
+  } else {
+    updates[`matTugg.${id}`] = steg;
+  }
+  await updateDoc(doc(db, "studentData", studentId), updates);
+  invalidateStudentData(studentId);
 }
 
 // --- Husskal (byter husets exteriör – "Köp nytt hus") -----------------------

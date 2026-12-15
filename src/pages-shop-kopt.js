@@ -33,7 +33,7 @@ export function kopMeddelande(item, state) {
     return `Du köpte ${item.name}! ${item.emoji} Laggården är uppgraderad – fler djur får plats i ladan.`;
   }
   if (item.roomUpgrade) {
-    return `Du köpte ${item.name}! 🚪 Ett nytt rum finns nu i ditt hus – gå in och byt rum via dörren eller rumslistan.`;
+    return `Du köpte ${item.name}! 🚪 Ett nytt ${item.litet ? "litet " : ""}rum finns nu i ditt hus – gå in och byt rum via dörren eller rumslistan.`;
   }
   // Lada-skins (#353): väljs på gården (🛖 Ny lada), inte i 🏠 Nytt hus.
   if (item.barnSkin) return `Du köpte ${item.name}! ${item.emoji} Byt till den via 🛖 Ny lada på gården bakom ditt hus.`;

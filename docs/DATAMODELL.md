@@ -451,7 +451,7 @@ avstängning gäller därför direkt, utan ny token.
 | `avatarItems`| array  | Id:n på klädsaker eleven bär på avataren (delmängd av `ownedItems`) |
 | `roomAnimals`| array  | **Vanliga djuren** (köpbara promenerande djur, `src/data-animals.js`): `{ uid, id, pos:{x,y}, name, stowed }`. `id` = arten (shop-id, "hund"), `uid` = unik **instans** – eleven får äga **flera** av samma art. Legacy-poster utan `uid` använder art-id:t som uid. |
 | `room`       | map    | **Grundrummet (rum 0)** – `{ placements: { [key]: { x, y } }, paletteId, window }` – `x`/`y` i **procent** (0–100) av rummet. `key` är ett sak-id ("soffa") för ett exemplar, eller `"<id>#<n>"` ("soffa#2") för **flera exemplar** av samma möbel/dekor (`itemIdFromKey` härleder sak-id:t). `paletteId` är elevens färgpalett för hus & väggar (`src/room-palettes.js`, default `"persika"`; golvet färgas aldrig om). `window` = fönstrets läge `{ x, y, removed }`. **Riktning (#699):** en placering kan även bära valfria `rot` (heltal 1–3: 1 = sidan, 2 = bakifrån, 3 = andra sidan) och `flip` (`true` = spegelvänd). Saknas fälten = framifrån och ovänd, precis som förr (0/false skrivs aldrig). `rot` gäller bara saker med extra vyer (`src/art-furniture-vyer*.js`), `flip` alla saker utom de med text (`text: true` i konsten) – annars ignoreras fälten vid ritning. Hjälpare i `src/art-items.js` (`itemRiktning`, `vridPlacering`, `riktningsFalt`). |
-| `extraRooms` | map    | **Fler rum** (husuppgradering, `src/data-room.js`): map keyad på `"0"`,`"1"`,… där `"0"` = rum **#2**. Varje värde har samma form som `room` (`{ placements, paletteId, window }`). Antalet upplåsta extra rum = antal ägda rums-uppgraderingar (`rum-2`/`rum-3`/`rum-4` i `ownedItems`, se `roomUpgradeCount`). `getRooms(sd)` presenterar allt som en 0-indexerad lista `[rum0, rum1, …]` (rum → rooms[0], bakåtkompatibelt: saknas `extraRooms` funkar enrums-hus oförändrat). Rum 0:s `paletteId` är även husets **exteriör**-palett; extra rums palett rör bara det rummets väggar. |
+| `extraRooms` | map    | **Fler rum** (husuppgradering, `src/data-room.js`): map keyad på `"0"`,`"1"`,… där `"0"` = rum **#2**. Varje värde har samma form som `room` (`{ placements, paletteId, window }`). Antalet upplåsta extra rum = antal ägda rums-uppgraderingar (`rum-2`/`rum-3`/`rum-4` och de små `rum-litet-1..3` i `ownedItems`, se `roomUpgradeCount`). **Rumsstorleken** (#926) sparas inte: `getRooms(sd)[i].storlek` (`"normal"` \| `"litet"`) härleds ur vilket köp som låste upp rummet – se "Små rum" under Rum nedan. `getRooms(sd)` presenterar allt som en 0-indexerad lista `[rum0, rum1, …]` (rum → rooms[0], bakåtkompatibelt: saknas `extraRooms` funkar enrums-hus oförändrat). Rum 0:s `paletteId` är även husets **exteriör**-palett; extra rums palett rör bara det rummets väggar. |
 | `garden`     | map    | **Trädgården** – köpta utomhussaker placerade runt huset i ute-vyn: `{ placements: { [key]: { x, y, scen?, rot?, flip? } } }`, `x`/`y` i **procent** (0–100) av scenen. `key` = sak-id ("trad") eller `"<id>#<n>"` för **flera exemplar** (kategori `tradgard`, se `MULTI_CATEGORIES`). `scen: "gard"` (#356) = saken står i **gårds-scenen** (baksidan, placerad via gård-vyns 🧰 Verktyg-låda); saknas fältet = framsidans ute-scen (**bakåtkompatibelt**). `rot`/`flip` (#699) = riktning som i `room.placements` (i dag bara `flip` för trädgårdssaker – ingen har extra vyer). Skilt från `room` (rör aldrig rummet). **Bakåtkompatibelt:** saknas fältet är trädgården tom. Ägande via `ownedItems`/`ownedCounts`; helpers `getGardenFrom`/`saveGarden` i `src/data-room.js`, rendering/placering i `src/varld-tradgard.js`. |
 | `husSkalId`  | string/null | Aktivt husskal (byter husets exteriör); `null` = default-stugan |
 | `husLast`    | bool   | `true` = huset är **låst**: en klasskamrats läs-vy (`src/pages-klasskamrat.js`) visar `🔒 Låst` i stället för rummet. Toggle i verktygsmenyn (`src/pages-varld.js`); delad hjälpare `isHouseLocked(studentData)` i `src/data-room.js`. Husets exteriör i byn påverkas inte. |
@@ -468,6 +468,7 @@ avstängning gäller därför direkt, utan ny token.
 | `amneslasning` | map | **Ämnesläsning** (#671, `docs/UTVECKLINGSUPPDRAG_AMNESLASNING.md`): `{ areas: { [areaId]: { subjectId, read: { [textId]: { count, lastAt } }, currentTextId, currentStartedAt, totals } }, totals, updatedAt }` – läst-lista med tidpunkt (`count` = antal läsningar, styr omläsningstrappan för mynten) och påbörjad text per område. Ämnesläsningen har INGEN egen nivå: den läser och uppdaterar `lasresa`s dolda nivå + streaks (tak 7 uppåt, fritt nedåt) men rör aldrig resan (`worldId`, `stepInWorld`, `seenTextIds`, `currentTextId`, totaler). `totals` (#674, per område + för all ämnesläsning) = `{ totalTexts, totalQuestions, totalCorrect, totalIncorrect, moneyEarned, catStats }` (samma namn som `lasresa`), denormaliserade i textavslutets transaktion så att lärarvyerna (Läsresans källfilter, Per område) klarar sig med detta dokument. Kärna `src/amneslasning/`, brygga `src/data-amneslasning.js`. |
 | `kcDonation` | string | Klasscentret (#500): `"<classId>/<donationId>"` för elevens senaste donation – skrivs i samma batch som myntavdraget så att ett avdrag bara kan betala EN donationspost (se Crowdfunding). Läses inte av appen. |
 | `schack` | map | **Schack** (#779, `docs/SCHACK.md` §12.5): `{ datorPartier, aktivtParti, lektioner, pussel, pokaler }`. `datorPartier` = antal avslutade partier mot datorn – eleven ökar räknaren själv med en skrivning (`schack-moln.js` `datorPartiKlart`, fältväg + `increment(1)`). `aktivtParti` = serverns spärr "ett parti mot kompis åt gången" (partiId medan partiet pågår, `null` annars) – sätts och nollas av Cloud Functions i samma transaktion som partiet skapas/avslutas. Regeln `schackOk` tillåter bara nycklarna `datorPartier` (heltal, aldrig nedåt, högst +1 per skrivning), `aktivtParti` (oförändrad), `lektioner` och `pussel` (nedan). Lärare (årskurskonto) skriver det aldrig. Kompispartier räknas i `schackKlass.tabell`. **`lektioner`** (#790, `docs/SCHACK.md` §15) = guiden "Lär dig schack": `{ "1": 3, "2": 1, … }` – lektionsnummer 1–12 → bästa antal stjärnor 1–3. Eleven skriver EN fältväg (`schack.lektioner.<nr>`) när en lektion blir klar med ett bättre resultat (`lektionKlar`); `schackOk` kräver en map med högst 12 kända nycklar, heltal 1–3, och att en lektions stjärnor aldrig sänks eller tas bort. **`pussel`** (#791, `docs/SCHACK.md` §16) = pusslen: `{ ett: { losta, senast }, tva: { losta, senast } }` (Matt i ett / Matt i två drag) – `senast` = numret (1, 2, …) på det senast lösta nya pusslet i den statiska banken `src/schack/pussel/*.json`, `losta` = antal lösta nya pussel. Eleven skriver EN gång per nytt löst pussel (nummer > `senast`): fältvägarna `schack.pussel.<sort>.losta` (`increment(1)`) och `.senast` (= numret) i samma `updateDoc` (`pusselLost`); att göra om ett gammalt pussel skriver inget. Var eleven står (även efter "Hoppa över") ligger bara i `localStorage`. `schackOk` → `schackPusselOk`: bara `ett`/`tva`, var och en bara `losta`/`senast` (heltal), `losta` ökar med högst 1 och sjunker aldrig, `senast` sjunker aldrig, `losta ≤ senast ≤ 1000`, en sort tas aldrig bort. **`pokaler`** (#798, `docs/SCHACK.md` §18) = schackets pokaler `{ damen: ms }` ("Damens besegrare", första vinsten mot Damen) – **bara Cloud Functions** skriver den, i samma transaktion som mynten och kvittot `schackMynt/{uid}`; `schackOk` nekar varje klientändring (`!('pokaler' in d)`). Huset ritar pokalen ur den (ingen extra läsning). |
+| `matTugg` | map | **Dekormatens tuggsteg** (#925): `{ "<rätt-id>": 1 \| 2 \| 3 }` – hur många fjärdedelar av rätten som är uppätna (1 = 3/4 kvar, 2 = 1/2, 3 = 1/4). Saknas id:t = hel. Se "Dekormat" under Shop nedan. Saknas fältet = inget är uppätet. |
 | `brakdrake` | map | **Bråkresans drake i huset** (#706/#714): `{ id, level, name, pos, stowed, room }` – servern skapar den vid kläckningen och håller `level`/`name` aktuella; eleven skriver bara placeringen (`pos`, `room`, `stowed` – reglerna nekar resten, #750). Se "Bråkresan" nedan. Saknas = ingen kläckt drake. |
 
 ### `studentData/{studentId}/lasresaAttempts/{autoId}` – Läsresan-försök (#399)
@@ -2245,6 +2246,63 @@ statusflöde och frågetypsregistret: [`docs/PROV.md`](PROV.md). Logiken bor i
   och gårdsdjur skriver också ägarbeviset `agdaDjur.<uid> = <varu-id>` (läses från B4, epic #851).
 - `ownedCount(data, id)` – antal ägda exemplar av en sak (multi-medveten, bakåtkompat: id i `ownedItems` = 1).
 - Katalogen (kategorier, priser, emoji) ligger i [`src/shop-items.js`](../src/shop-items.js).
+- **Möbelflikens sub-flikar** (#922): Kök · Matplats · Mat (#925) · Vardagsrum · Sovrum · Badrum ·
+  Förvaring & övrigt = `MOBLER_UNDERGRUPPER` i `shop-items.js`. Varje möbel (`category:
+  "mobler"`, ej samlingsvara) har `undergrupp: "<id>"` (t.ex. `"kok"`). **En ny möbel
+  taggas med sin `undergrupp`** – annars faller `test/mobler-undergrupper.test.js` (i
+  butiken hamnar en otaggad möbel i "Förvaring & övrigt"). Ren UI-gruppering: inget sparas,
+  köp/placering oförändrade; vald sub-flik minns i `localStorage` (`pp:shop:moblerFlik`).
+  Säsongsmöbler (`collection`) taggas inte – de visas i sin samlingsflik.
+- **Köksmöblerna** (#923): tolv `kok-*` i Kök, katalog i [`src/kok-katalog.js`](../src/kok-katalog.js)
+  (lazy: `registreraKok` i `art-furniture-vyer-kok.js` slår in dem via `loadCollectionArt`;
+  servern läser filen via `functions/butik/`). Två katalogflaggor: `vagg: true` = hänger
+  på väggen (väggzonen i rummet, som väggdekor; väggskåp, fläkt, hylla) och `rad: "bank"`/
+  `"vagg"` = snäpper kant i kant mot en granne i samma rad när den dras nära (samma
+  underkant; `snappaRad` i `rum-promenad-golv.js`). Kylskåpet är också `rad: "bank"`.
+  Inget nytt sparas – placeringen är vanliga `{ x, y, rot?, flip? }`.
+- **Matplatsens möbler** (#924): 8 vanliga möbler i sub-fliken Matplats (bordslopare,
+  barstol, koksstol, barnstol, matbank, cafebord, rundbord, langbord; 30–180 mynt) i en
+  EGEN katalogfil [`src/matplats-katalog.js`](../src/matplats-katalog.js) (shop-items.js är
+  vid 400-radersgränsen). Webben slår in dem lazy (`registreraMatplats()` i
+  `art-furniture-matplats.js` via `loadCollectionArt()`, bootgrafen orörd); `butikKop` läser
+  samma rader (`LAZY_VAROR` i butik-core.js, kopian i functions/butik/). Köksstol, barnstol,
+  bänk och långbord har ⟳ fyra riktningar (`art-furniture-vyer-matplats.js`): sidan tittar
+  åt höger, så en stol till vänster om bordet vrids till `rot: 1`, till höger `rot: 3`,
+  framför `rot: 2`. Ritordningen i rummet är placeringsordningen – det som står bakom ett bord
+  ska placeras före bordet (ställ ut bordet ur lådan igen så ritas det överst). Inget nytt sparas: vanliga `ownedItems`/`ownedCounts`/`placements`.
+- **Dekormat** (#925): tio rätter man ställer ut och **äter** (mat-kakor, mat-bullar,
+  mat-glass, mat-frukt, mat-mackor, mat-pannkakor, mat-soppa, mat-tacos, mat-pizza,
+  mat-tarta; 25–70 mynt) i den egna sub-fliken **🍰 Mat** (efter Matplats), katalog i
+  [`src/mat-katalog.js`](../src/mat-katalog.js) (lazy: `registreraMat()` i `src/art-mat.js` via
+  `loadCollectionArt()`, bootgrafen orörd; `butikKop` läser samma rader via `LAZY_VAROR`).
+  Katalogflaggan `mat: true` gör rätten till **single-sak** (`isMultiItem` nej, köps EN gång,
+  vanligt `ownedItems`, inget förbrukas) och låter den stå fritt i rummet (på ett bord, en
+  bänk eller golvet – inte golvzonen) och ritas ovanpå möblerna. Ingen djurmat: rör aldrig
+  `appleCount`, `floorApples`, `data-pet.js` eller djuren.
+  - **Klick på rätten i Mitt rum = en tugga** (`tugga` i `src/varld-rum.js`; dra = flytta som
+    vanligt, ↔ vänd går, ingen ⟳). Konsten har fyra steg: hel → 3/4 → 1/2 → 1/4
+    (`itemSvg(id, { steg })`, samma viewBox i alla steg), med "Nom!"-bubbla och ett kort
+    ljud (`sound.nom()` i fx.js, följer ljud av/på). Tuggan efter 1/4 äter upp rätten: den
+    försvinner ur rummet och ligger **hel i lådan** igen – kan ställas ut och ätas igen.
+  - **Datamodell – billigaste regelsäkra valet:** eftersom rätten köps en gång ÄR id:t dess
+    placering, så steget sparas per rätt i top-level-fältet `studentData.matTugg = { <id>:
+    1|2|3 }` (saknas = hel) i stället för på placeringen – en tugga är EN fältväg
+    (`matTugg.<id>`), placements skrivs inte om, och reglerna kan pröva just den ändrade
+    nyckeln. Fjärde tuggan skriver `matTugg.<id>` = `deleteField()` **och** rummets
+    `placements` (rätten borttagen) i samma `updateDoc` (`sparaMatTugga` i
+    `src/data-room.js`), så en omladdning aldrig ser en hel rätt kvar i rummet eller ett
+    steg på en rätt i lådan. Läggs en halväten rätt i lådan med 🗑️ behåller den sitt steg
+    (man kan inte o-äta) och visas så i lådan; `matSteg(sd, id)` läser steget (0–3).
+  - **Regler** (`matTuggOk` i firestore.rules, på elevens create/update): bara de tio id:na,
+    bara rätter i `ownedItems`, heltal; en ny/ändrad nyckel = exakt gamla steget + 1 (0 = hel)
+    och högst 3; en borttagen nyckel bara från 3 (uppäten). Hoppa över, backa, nollställa
+    fältet och främmande nycklar nekas. Bara ändrade nycklar prövas (gränsen 1000 uttryck).
+    Klasskamrater skriver aldrig studentData – **kamratbesöket** (`pages-klasskamrat.js`)
+    ritar rätten i sitt steg men har ingen tugga. Listan i reglerna = `MAT_VAROR`
+    (`test/dekormat.test.js`). Placeringen själv valideras inte (som alla placeringar).
+  - **Deploy:** rules → functions (`butikKop` säljer rätterna) → webb. De gamla reglerna
+    prövar inte `matTugg` alls, så reglerna ska ut först; utan functions-deployen säger
+    butiken att varan inte finns.
 
 **Avatar-påklädnad**
 - `getAvatarItems()`, `saveAvatarItems(itemIds)` – vilka klädsaker som bärs på avataren.
@@ -2262,6 +2320,32 @@ statusflöde och frågetypsregistret: [`docs/PROV.md`](PROV.md). Logiken bor i
   `index ≥ 1` → `extraRooms.<index-1>.*`. Bakåtkompatibelt: enrums-hus (bara `room`,
   inga rums-uppgraderingar) ger `getRoomCount = 1` och fungerar oförändrat.
   Husdjur/mat hör bara till rum 0; extra rum = möbler + väggfärg + fönster.
+- **Små rum** (#926): tre billigare rums-uppgraderingar i Hus – **Litet rum** (`rum-litet-1`,
+  100), **Kammare** (`rum-litet-2`, 150) och **Pentry** (`rum-litet-3`, 200), `roomUpgrade: true,
+  litet: true` i `src/shop-items.js` (`ROOM_UPGRADE_IDS` = de tre stora + de tre små; köps via
+  `butikKop` som vanliga single-saker). De ger ett extra rum precis som `rum-2..rum-4` men med
+  **halva golvet**.
+  - **Storleken är härledd, inget nytt fält:** extra rum `i` (≥ 1) hör till den `i`:te ägda
+    rums-uppgraderingen i `ownedItems`-ordning (`roomUpgradeOrder` – köpordningen; `butikKop`
+    lägger alltid till sist). `getRoomSize(sd, i)` = `"litet"` om det köpet har `litet: true`,
+    annars `"normal"`; `getRooms(sd)[i].storlek` bär samma värde (rum 0 alltid `"normal"`).
+    Saknad storlek = normal, så alla gamla elever (bara `rum-2..rum-4`) är oförändrade, och ett
+    nytt köp lägger alltid till ett rum SIST – befintliga rum byter aldrig index eller storlek.
+    Rummens innehåll ligger kvar i `extraRooms.<i-1>` som förut; inga regler ändrade.
+  - **Ramen:** ett litet rum är scenens mittenhalva i sidled (`rumRam("litet")` = `{ l: 25,
+    r: 75 }` i `src/rum-promenad-golv.js`, procent av scenbredden; djupet är detsamma), med
+    husets timmervägg ritad utanför (`roomBackdropHtml(ram)` i `src/art-room.js`,
+    `.rum-sidovagg` i `src/styles/55-sma-rum.css`). Allt som klampar i sidled tar ramen:
+    dragningen (`dragPos`/`kopplaRumDrag`), bänkraden (`snappaRad`), startplatsen ur lådan
+    (`nastaPlats`), djurens promenadzon (`petWalkZone`), golvmaten (`varld-rum-mat.js`), dörrarna
+    (`varld-rum-vaxlare.js`), fönstret (`varld-rum-fonster.js`, smalare i `.rum-litet`) och
+    Bråkdraken (`--rum-l`/`--rum-r` via `applyRam`). Sparade lägen som ligger utanför (t.ex. ett
+    djur flyttat hit från ett stort rum) ritas innanför: sakernas `left` klampas i CSS
+    (`ramLeft`) så hela saken står i rummet vid varje skärmbredd, djuren klampas vid ritning.
+    Kamratbesöket (`pages-klasskamrat.js`) ritar samma ram i läsläge. Klassprojektionen
+    (`classProjections`) innehåller inga rum och påverkas inte.
+  - **Butiken** visar på rumskortet vilket rum köpet blir/är (`roomUpgradeLabel`: "Blir rum 3
+    · litet rum" / "Ditt rum 2"), så upplåsningsordningen syns.
 
 **Trädgård (utomhussaker)**
 - `getGardenFrom(sd)` – ren hjälpare: `{ placements: { [key]: { x, y } } }` ur `sd.garden`

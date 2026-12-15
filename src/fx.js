@@ -110,6 +110,10 @@ export const sound = {
   finish() {
     tone([523, 659, 784, 1047], { type: "triangle", dur: 0.2, gain: 0.14, gap: 0.12 });
   },
+  // Dekormat (#925): ett litet "nom" – två snabba, låga tuggor.
+  nom() {
+    tone([330, 262], { type: "square", dur: 0.07, gain: 0.07, gap: 0.1 });
+  },
   click() {
     tone(520, { type: "sine", dur: 0.06, gain: 0.06 });
   },

@@ -210,8 +210,8 @@ service cloud.firestore {
     match /studentData/{studentId} {
       allow read:  if isSelf(studentId) || hasStudent(studentId) ||
         (signedIn() && !isTeacher() && resource.data.get('husLast', false) != true);
-      allow create: if (isSelf(studentId) && kopAvatarOk() && brakdrakeOk() && schackOk()) || isAdmin();
-      allow update: if (isSelf(studentId) && kopAvatarOk() && brakdrakeOk() && schackOk()) || isAdmin() ||
+      allow create: if (isSelf(studentId) && kopAvatarOk() && brakdrakeOk() && schackOk() && matTuggOk()) || isAdmin();
+      allow update: if (isSelf(studentId) && kopAvatarOk() && brakdrakeOk() && schackOk() && matTuggOk()) || isAdmin() ||
         (gradeStudent(studentId) && gradeStudentDataOk(studentId));
       allow delete: if isSelf(studentId) || isAdmin();
 
@@ -432,6 +432,50 @@ service cloud.firestore {
         (!('7' in c) || nl['7'] > ol['7']) && (!('8' in c) || nl['8'] > ol['8']) &&
         (!('9' in c) || nl['9'] > ol['9']) && (!('10' in c) || nl['10'] > ol['10']) &&
         (!('11' in c) || nl['11'] > ol['11']) && (!('12' in c) || nl['12'] > ol['12']));
+    }
+
+    // Dekormat (#925, docs/DATAMODELL.md "Dekormat"): studentData.matTugg =
+    // { <rätt-id>: 1|2|3 } är tuggsteget för varje dekormat (saknas = hel). Eleven
+    // får bara ta EN tugga i taget per rätt: ett steg upp (hel → 1 → 2 → 3) och
+    // bort ur kartan först när rätten är uppäten (efter steg 3 – webben lägger den
+    // i lådan i samma skrivning). Aldrig hoppa över, aldrig backa, bara ägda rätter
+    // och bara de tio id:na (= MAT_VAROR i src/mat-katalog.js, test/dekormat.test.js
+    // håller listan i synk). Klasskamrater skriver aldrig studentData (isSelf).
+    // ⚠️ Gränsen 1000 uttryck (#792 F1): bara de ändrade nycklarna prövas, och en
+    // skrivning som inte rör matTugg kostar ett par uttryck.
+    // ⚠️ DEPLOY: rules → functions → webb.
+    function matTuggOk() {
+      let n = request.resource.data;
+      let o = resource == null ? {} : resource.data;
+      return (!('matTugg' in n) && !('matTugg' in o)) ||
+        (n.get('matTugg', {}) is map &&
+          matTuggStegOk(n.get('matTugg', {}), schackMap(o, 'matTugg'), n.get('ownedItems', [])));
+    }
+    function matTuggStegOk(nt, ot, owned) {
+      return matTuggNycklarOk(nt, ot, nt.diff(ot).affectedKeys(), owned);
+    }
+    function matTuggNycklarOk(nt, ot, a, owned) {
+      return a.size() == 0 || (
+        a.hasOnly(['mat-kakor', 'mat-bullar', 'mat-glass', 'mat-frukt', 'mat-mackor',
+                   'mat-pannkakor', 'mat-soppa', 'mat-tacos', 'mat-pizza', 'mat-tarta']) &&
+        owned.toSet().hasAll(a) &&
+        (!('mat-kakor' in a) || matTuggEnOk(nt, ot, 'mat-kakor')) &&
+        (!('mat-bullar' in a) || matTuggEnOk(nt, ot, 'mat-bullar')) &&
+        (!('mat-glass' in a) || matTuggEnOk(nt, ot, 'mat-glass')) &&
+        (!('mat-frukt' in a) || matTuggEnOk(nt, ot, 'mat-frukt')) &&
+        (!('mat-mackor' in a) || matTuggEnOk(nt, ot, 'mat-mackor')) &&
+        (!('mat-pannkakor' in a) || matTuggEnOk(nt, ot, 'mat-pannkakor')) &&
+        (!('mat-soppa' in a) || matTuggEnOk(nt, ot, 'mat-soppa')) &&
+        (!('mat-tacos' in a) || matTuggEnOk(nt, ot, 'mat-tacos')) &&
+        (!('mat-pizza' in a) || matTuggEnOk(nt, ot, 'mat-pizza')) &&
+        (!('mat-tarta' in a) || matTuggEnOk(nt, ot, 'mat-tarta')));
+    }
+    // En ändrad rätt: ny/ändrad → exakt ett steg över det gamla (0 = hel) och högst 3;
+    // borttagen → det gamla steget var 3 (uppäten).
+    function matTuggEnOk(nt, ot, k) {
+      return k in nt ?
+        (nt[k] is int && nt[k] == ot.get(k, 0) + 1 && nt[k] <= 3) :
+        ot.get(k, 0) == 3;
     }
 
     // Årskurskontots skrivning i studentData (#678, §2.1) – bara ETT av:

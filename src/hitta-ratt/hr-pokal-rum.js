@@ -25,7 +25,7 @@
 
 import { db } from "../firebase-config.js";
 import { doc, getDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-import { rumSakHtml } from "../rum-promenad-golv.js";
+import { rumSakHtml, ramLeft } from "../rum-promenad-golv.js";
 import { kartmastareSvg, POKAL_STORLEK } from "./hr-pokal-art.js";
 import { minaPokaler, rensaPokaler, schackPokaler } from "./hr-pokal.js";
 
@@ -102,17 +102,17 @@ const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(
 const skylt = (p) => `<span class="hr-pokal-skylt" aria-hidden="true">🏆 ${esc(p.namn)}</span>`;
 
 /** Dragbar pokal i elevens eget rum (samma pipeline som möblerna). */
-export function pokalSakHtml(p, { key, x, y, vald = false }) {
+export function pokalSakHtml(p, { key, x, y, vald = false, ram }) {
   const html = rumSakHtml({
-    key, x, y, titel: esc(p.namn), w: POKAL_STORLEK.w, h: POKAL_STORLEK.h, vald,
+    key, x, y, titel: esc(p.namn), w: POKAL_STORLEK.w, h: POKAL_STORLEK.h, vald, ram, // ram: litet rum (#926)
     art: ritaPokal(p, { aria: p.namn }),
   });
   return html.replace('class="room-item', 'class="room-item hr-pokal').replace(/<\/div>\s*$/, `${skylt(p)}</div>`);
 }
 
 /** Pokal i kompisens rum (läsläge: inga knappar, samma rem-mått som vyns möbler). */
-export function pokalLasHtml(p, { x, y }) {
-  return `<div class="room-item readonly hr-pokal" style="left:${x}%;top:${y}%" title="${esc(p.namn)}">
+export function pokalLasHtml(p, { x, y }, ram) {
+  return `<div class="room-item readonly hr-pokal" style="left:${ramLeft(x, POKAL_STORLEK.w, ram, "1rem")};top:${y}%" title="${esc(p.namn)}">
     <span class="ri-emoji" style="width:${POKAL_STORLEK.w}rem;height:${POKAL_STORLEK.h}rem">${ritaPokal(p, { aria: p.namn })}</span>
     ${skylt(p)}
   </div>`;
