@@ -2252,6 +2252,13 @@ statusflöde och frågetypsregistret: [`docs/PROV.md`](PROV.md). Logiken bor i
   butiken hamnar en otaggad möbel i "Förvaring & övrigt"). Ren UI-gruppering: inget sparas,
   köp/placering oförändrade; vald sub-flik minns i `localStorage` (`pp:shop:moblerFlik`).
   Säsongsmöbler (`collection`) taggas inte – de visas i sin samlingsflik.
+- **Köksmöblerna** (#923): tolv `kok-*` i Kök, katalog i [`src/kok-katalog.js`](../src/kok-katalog.js)
+  (lazy: `registreraKok` i `art-furniture-vyer-kok.js` slår in dem via `loadCollectionArt`;
+  servern läser filen via `functions/butik/`). Två katalogflaggor: `vagg: true` = hänger
+  på väggen (väggzonen i rummet, som väggdekor; väggskåp, fläkt, hylla) och `rad: "bank"`/
+  `"vagg"` = snäpper kant i kant mot en granne i samma rad när den dras nära (samma
+  underkant; `snappaRad` i `rum-promenad-golv.js`). Kylskåpet är också `rad: "bank"`.
+  Inget nytt sparas – placeringen är vanliga `{ x, y, rot?, flip? }`.
 - **Matplatsens möbler** (#924): 8 vanliga möbler i sub-fliken Matplats (bordslopare,
   barstol, koksstol, barnstol, matbank, cafebord, rundbord, langbord; 30–180 mynt) i en
   EGEN katalogfil [`src/matplats-katalog.js`](../src/matplats-katalog.js) (shop-items.js är

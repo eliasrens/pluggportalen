@@ -28,7 +28,7 @@ import { mountRumMat } from "./varld-rum-mat.js";
 import { mountRumDjurTray } from "./varld-rum-djurtray.js";
 import { mountRumVaxlare } from "./varld-rum-vaxlare.js";
 // Inrednings-kärnan (drag/klamring/ritning) delas med Klasscentrets rum (#490).
-import { kopplaRumDrag, ordnaNycklar, nastaPlats, nyPlaceringsNyckel, rumSakHtml, sakVerktygHtml, kopplaVridTangenter } from "./rum-promenad-golv.js";
+import { kopplaRumDrag, ordnaNycklar, nastaPlats, nyPlaceringsNyckel, rumSakHtml, sakVerktygHtml, kopplaVridTangenter, snappaRad } from "./rum-promenad-golv.js";
 
 // Kartmästare-pokaler (Hitta rätt! #610): ingen ägd sak – de ritas ur
 // hittaRattMeta/ledare (src/hitta-ratt/hr-pokal-rum.js, laddas dynamiskt) och
@@ -37,11 +37,12 @@ const HR_POKAL = "hrpokal-";
 const arHrPokal = (id) => String(id).startsWith(HR_POKAL);
 const hrPokalAviserade = new Set(); // "ligger i Möbler"-tipset en gång per pokal och session
 
-/** Saker som står på golvet (möbler, husdjur, pokaler) – får inte hamna på väggen. */
+/** Saker som står på golvet (möbler, husdjur, pokaler) – får inte hamna på väggen.
+ * Köksmöbler med `vagg` (väggskåp, fläkt, hylla, #923) hänger på väggen som dekor. */
 function isFloorItem(id) {
   if (arHrPokal(id)) return true;
   const it = getItem(id);
-  return !!(it && (it.category === "mobler" || it.category === "husdjur"));
+  return !!(it && ((it.category === "mobler" && !it.vagg) || it.category === "husdjur"));
 }
 
 /**
@@ -812,6 +813,20 @@ export function mountRumScen({ stage, petPanel, tray, trayHint, djurTray, djurHi
     scheduleSaveRoom();
   });
 
+  // Bänkraden (#923): de placerade sakerna i samma `rad` som den dragna, som
+  // rutor i procent av scenen (måtten ur DOM:en – vyn/riktningen följer med).
+  function radGrannar(drag) {
+    const rad = getItem(itemIdFromKey(drag.id))?.rad;
+    if (!rad) return [];
+    const ut = [];
+    for (const [k, p] of Object.entries(placements)) {
+      if (k === drag.id || getItem(itemIdFromKey(k))?.rad !== rad) continue;
+      const n = stage.querySelector(`.room-item[data-id="${k}"]`);
+      if (n) ut.push({ x: p.x, y: p.y, halfW: (n.offsetWidth / drag.rect.width) * 50, halfH: (n.offsetHeight / drag.rect.height) * 50 });
+    }
+    return ut;
+  }
+
   // --- Dra-och-släpp i rummet (delad kärna, rum-promenad-golv.js) ----------
   // Samma pipeline för saker och husdjur: data-id = sak, data-pet-id = husdjur.
   const dragCtl = kopplaRumDrag(stage, {
@@ -840,8 +855,11 @@ export function mountRumScen({ stage, petPanel, tray, trayHint, djurTray, djurHi
       } else if (drag.zon === "fonster") {
         fonster.setPos(x, y);
       } else {
+        // Köksmodulerna snäpper kant i kant mot grannar i samma rad (#923).
+        const p = snappaRad({ x, y }, drag, radGrannar(drag));
         // Behåll rot/flip (#699) – bara platsen flyttas.
-        placements[drag.id] = { ...placements[drag.id], x, y };
+        placements[drag.id] = { ...placements[drag.id], x: p.x, y: p.y };
+        return p;
       }
     },
     slapp: (drag) => {
