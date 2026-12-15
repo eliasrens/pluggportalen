@@ -68,42 +68,39 @@ export const SHOP_ITEMS = [
   { id: "fiskespo", name: "Fiskespö", emoji: "🎣", category: "klader", slot: "hand", price: 65 },
   { id: "godisklubba", name: "Godisklubba", emoji: "🍭", category: "klader", slot: "hand", price: 18 },
 
-  // --- Möbler & prylar (placeras i rummet) ---------------------------------
-  { id: "stol", name: "Pall", emoji: "🪑", category: "mobler", price: 30 },
-  { id: "sang", name: "Säng", emoji: "🛏️", category: "mobler", price: 120 },
-  { id: "lampa", name: "Golvlampa", emoji: "🪔", category: "mobler", price: 50 },
-  { id: "bokhylla", name: "Bokhylla", emoji: "📚", category: "mobler", price: 100 },
-  { id: "dator", name: "Dator", emoji: "🖥️", category: "mobler", price: 200 },
-  { id: "tv", name: "TV", emoji: "📺", category: "mobler", price: 180 },
+  // --- Möbler & prylar (placeras i rummet; `undergrupp` = sub-flik, MÅSTE finnas – MOBLER_UNDERGRUPPER, #922) ---
+  { id: "stol", name: "Pall", emoji: "🪑", category: "mobler", price: 30, undergrupp: "matplats" },
+  { id: "sang", name: "Säng", emoji: "🛏️", category: "mobler", price: 120, undergrupp: "sovrum" },
+  { id: "lampa", name: "Golvlampa", emoji: "🪔", category: "mobler", price: 50, undergrupp: "vardagsrum" },
+  { id: "bokhylla", name: "Bokhylla", emoji: "📚", category: "mobler", price: 100, undergrupp: "forvaring" },
+  { id: "dator", name: "Dator", emoji: "🖥️", category: "mobler", price: 200, undergrupp: "forvaring" },
+  { id: "tv", name: "TV", emoji: "📺", category: "mobler", price: 180, undergrupp: "vardagsrum" },
   // `flat: true` = platt golvsak (matta) som alltid ritas UNDERST i rummet så
   // möbler/dekor/husdjur hamnar ovanpå; sätt flaggan på fler mattliknande saker.
-  { id: "matta", name: "Mysmatta", emoji: "🟦", category: "mobler", price: 40, flat: true },
-  // fler möbler
-  { id: "sittpuff", name: "Sittpuff", emoji: "🛋️", category: "mobler", price: 45 },
-  { id: "byra", name: "Byrå", emoji: "🗄️", category: "mobler", price: 95 },
-  { id: "skrivbord", name: "Skrivbord", emoji: "🪵", category: "mobler", price: 110 },
-  { id: "fatolj", name: "Fåtölj", emoji: "🛋️", category: "mobler", price: 150 },
-  // fler sängvarianter
-  { id: "enkelsang", name: "Enkelsäng", emoji: "🛏️", category: "mobler", price: 90 },
-  { id: "vaningsang", name: "Våningssäng", emoji: "🛏️", category: "mobler", price: 170 },
-  { id: "hangmatta", name: "Hängmatta", emoji: "🛖", category: "mobler", price: 75 },
-  { id: "golvmadrass", name: "Golvmadrass", emoji: "🛌", category: "mobler", price: 55 },
-  // ännu fler möbeltyper
-  { id: "soffa", name: "Soffa", emoji: "🛋️", category: "mobler", price: 160 },
-  { id: "matbord", name: "Matbord", emoji: "🍽️", category: "mobler", price: 115 },
-  { id: "gungstol", name: "Gungstol", emoji: "🪑", category: "mobler", price: 85 },
-  { id: "garderob", name: "Garderob", emoji: "🚪", category: "mobler", price: 130 },
-  { id: "kylskap", name: "Kylskåp", emoji: "🧊", category: "mobler", price: 140 },
-  { id: "nattduksbord", name: "Nattduksbord", emoji: "🛎️", category: "mobler", price: 60 },
+  { id: "matta", name: "Mysmatta", emoji: "🟦", category: "mobler", price: 40, undergrupp: "vardagsrum", flat: true },
+  { id: "sittpuff", name: "Sittpuff", emoji: "🛋️", category: "mobler", price: 45, undergrupp: "vardagsrum" },
+  { id: "byra", name: "Byrå", emoji: "🗄️", category: "mobler", price: 95, undergrupp: "forvaring" },
+  { id: "skrivbord", name: "Skrivbord", emoji: "🪵", category: "mobler", price: 110, undergrupp: "forvaring" },
+  { id: "fatolj", name: "Fåtölj", emoji: "🛋️", category: "mobler", price: 150, undergrupp: "vardagsrum" },
+  { id: "enkelsang", name: "Enkelsäng", emoji: "🛏️", category: "mobler", price: 90, undergrupp: "sovrum" },
+  { id: "vaningsang", name: "Våningssäng", emoji: "🛏️", category: "mobler", price: 170, undergrupp: "sovrum" },
+  { id: "hangmatta", name: "Hängmatta", emoji: "🛖", category: "mobler", price: 75, undergrupp: "sovrum" },
+  { id: "golvmadrass", name: "Golvmadrass", emoji: "🛌", category: "mobler", price: 55, undergrupp: "sovrum" },
+  { id: "soffa", name: "Soffa", emoji: "🛋️", category: "mobler", price: 160, undergrupp: "vardagsrum" },
+  { id: "matbord", name: "Matbord", emoji: "🍽️", category: "mobler", price: 115, undergrupp: "matplats" },
+  { id: "gungstol", name: "Gungstol", emoji: "🪑", category: "mobler", price: 85, undergrupp: "vardagsrum" },
+  { id: "garderob", name: "Garderob", emoji: "🚪", category: "mobler", price: 130, undergrupp: "forvaring" },
+  { id: "kylskap", name: "Kylskåp", emoji: "🧊", category: "mobler", price: 140, undergrupp: "kok" },
+  { id: "nattduksbord", name: "Nattduksbord", emoji: "🛎️", category: "mobler", price: 60, undergrupp: "sovrum" },
   // Badrumsmöbler (#829, elevönskemål) – konsten laddas lazy (art-furniture-badrum.js).
-  { id: "badrumsmatta", name: "Badrumsmatta", emoji: "🧼", category: "mobler", price: 25, flat: true },
-  { id: "tvattkorg", name: "Tvättkorg", emoji: "🧺", category: "mobler", price: 30 },
-  { id: "handdukstork", name: "Handdukstork", emoji: "🧻", category: "mobler", price: 45 },
-  { id: "toalett", name: "Toalett", emoji: "🚽", category: "mobler", price: 70 },
-  { id: "handfat", name: "Handfat med spegel", emoji: "🪞", category: "mobler", price: 90 },
-  { id: "dusch", name: "Duschhörna", emoji: "🚿", category: "mobler", price: 140 },
-  { id: "badkar", name: "Badkar", emoji: "🛁", category: "mobler", price: 150 },
-  { id: "tvattmaskin", name: "Tvättmaskin", emoji: "🫧", category: "mobler", price: 160 },
+  { id: "badrumsmatta", name: "Badrumsmatta", emoji: "🧼", category: "mobler", price: 25, undergrupp: "badrum", flat: true },
+  { id: "tvattkorg", name: "Tvättkorg", emoji: "🧺", category: "mobler", price: 30, undergrupp: "badrum" },
+  { id: "handdukstork", name: "Handdukstork", emoji: "🧻", category: "mobler", price: 45, undergrupp: "badrum" },
+  { id: "toalett", name: "Toalett", emoji: "🚽", category: "mobler", price: 70, undergrupp: "badrum" },
+  { id: "handfat", name: "Handfat med spegel", emoji: "🪞", category: "mobler", price: 90, undergrupp: "badrum" },
+  { id: "dusch", name: "Duschhörna", emoji: "🚿", category: "mobler", price: 140, undergrupp: "badrum" },
+  { id: "badkar", name: "Badkar", emoji: "🛁", category: "mobler", price: 150, undergrupp: "badrum" },
+  { id: "tvattmaskin", name: "Tvättmaskin", emoji: "🫧", category: "mobler", price: 160, undergrupp: "badrum" },
 
   // --- Husdjur (placeras i rummet) -----------------------------------------
   // Mystiskt ägg + värmelampa hör till de kläckbara husdjuren (bor i Mitt rum).
@@ -265,6 +262,9 @@ export const SHOP_ITEMS = [
   { id: "hw-skallehus", name: "Snällt döskallehus", emoji: "🏠", category: "hus", price: 4000, skalId: "hw-skallehus", collection: "halloween" },
 ];
 
+// Möbelflikens sub-flikar (#922) i visningsordning; test/mobler-undergrupper.test.js kräver giltig `undergrupp`.
+export const MOBLER_UNDERGRUPPER = [["kok", "🍳 Kök"], ["matplats", "🍽️ Matplats"], ["vardagsrum", "🛋️ Vardagsrum"], ["sovrum", "🛏️ Sovrum"],
+  ["badrum", "🛁 Badrum"], ["forvaring", "📦 Förvaring & övrigt"]].map(([id, rubrik]) => ({ id, rubrik }));
 // --- Mysteryboxarna (köp & öppna → slumpad kosmetik ur viktad pool) ---------
 // Tre nivåer (#186) med olika legendaryChance (mystery-items.js); köps hur många
 // gånger som helst, öppnas via openMysteryBox (data-mystery.js) + pages-shop-
