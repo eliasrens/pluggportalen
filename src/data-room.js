@@ -14,6 +14,7 @@ import {
   doc,
   setDoc,
   updateDoc,
+  deleteField,
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import {
   currentStudentId,
@@ -196,6 +197,44 @@ export async function saveRoomAt(index, partial, studentId = currentStudentId())
   await updateDoc(ref, updates);
   invalidateStudentData(studentId);
   return partial;
+}
+
+// --- Dekormat (#925): tuggsteget per rätt ------------------------------------
+// Dekormaten (mat-katalog.js, `mat: true`) köps EN gång, så rättens id ÄR dess
+// placering (nyckeln i placements). Steget bor därför i ETT top-level fält,
+// studentData.matTugg = { <id>: 1|2|3 } (saknas = hel), och skrivs som en
+// enda fältväg per tugga – inga placements skrivs om för en tugga, och
+// firestore.rules (matTuggOk) kan pröva just den ändrade nyckeln: bara +1,
+// bara ägda rätter, och bort ur kartan först efter steg 3. Den fjärde tuggan
+// tar bort nyckeln OCH placeringen i SAMMA skrivning → rätten ligger hel i
+// lådan. Läggs en halväten rätt i lådan med 🗑️ behåller den sitt steg (man
+// kan inte o-äta); den räknas aldrig som djurmat (appleCount/data-pet.js orörda).
+
+/** Rättens tuggsteg 0–3 (0 = hel) ur en redan inläst studentData. */
+export function matSteg(sd, id) {
+  const v = sd && sd.matTugg && typeof sd.matTugg === "object" ? sd.matTugg[id] : 0;
+  return Number.isInteger(v) && v >= 1 && v <= 3 ? v : 0;
+}
+
+/**
+ * Spara en tugga. steg 1–3 → matTugg.<id> = steg. steg 4 = uppäten → nyckeln
+ * bort och rummets placeringar (där rätten redan är borttagen) i samma skrivning.
+ * @param {string} id rättens id
+ * @param {number} steg nytt steg 1–4
+ * @param {{ rum: number, placements: object }} [uppAten] rummet rätten stod i (steg 4)
+ */
+export async function sparaMatTugga(id, steg, uppAten, studentId = currentStudentId()) {
+  if (!studentId) throw new Error("Ingen elev inloggad.");
+  const updates = {};
+  if (steg >= 4) {
+    updates[`matTugg.${id}`] = deleteField();
+    const rum = uppAten.rum === 0 ? "room" : `extraRooms.${uppAten.rum - 1}`;
+    updates[`${rum}.placements`] = uppAten.placements;
+  } else {
+    updates[`matTugg.${id}`] = steg;
+  }
+  await updateDoc(doc(db, "studentData", studentId), updates);
+  invalidateStudentData(studentId);
 }
 
 // --- Husskal (byter husets exteriör – "Köp nytt hus") -----------------------

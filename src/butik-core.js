@@ -12,7 +12,7 @@
 // sync:butik, predeploy) – redigera alltid här. Bara relativa importer av andra
 // rena filer i listan där (shop-items, mystery-items, season-config, farm-core,
 // klass-membership, halloween/hw-kostymer, halloween/hw-djur-katalog, jul/jul-katalog,
-// jul/jul-kostymer, jul/jul-djur-katalog, kok-katalog, matplats-katalog).
+// jul/jul-kostymer, jul/jul-djur-katalog, kok-katalog, matplats-katalog, mat-katalog).
 //
 // Nytt mot de gamla klientköpen: ägg (K3), vanliga djur (K6) och gårdsdjur (K7)
 // skriver ägarbeviset agdaDjur.<uid> = <varu-id> i samma skrivning – kartan som
@@ -31,6 +31,7 @@ import { JUL_KOSTYMER_KATALOG } from "./jul/jul-kostymer.js";
 import { JUL_DJUR_VAROR } from "./jul/jul-djur-katalog.js";
 import { KOK_VAROR } from "./kok-katalog.js";
 import { MATPLATS_VAROR } from "./matplats-katalog.js";
+import { MAT_VAROR } from "./mat-katalog.js";
 
 export const EGG_ITEM_ID = "mystery-egg";
 export const LAMP_ITEM_ID = "varmelampa";
@@ -42,6 +43,7 @@ const LAZY_VAROR = new Map([
   ...JUL_KOSTYMER_KATALOG, // #911
   ...KOK_VAROR, // köksmöblerna (#923)
   ...MATPLATS_VAROR, // matplatsens möbler (#924), året runt
+  ...MAT_VAROR, // dekormaten (#925), året runt, en gång (mat: true)
 ].map((it) => [it.id, it]));
 
 /** Katalogposten för ett varu-id (statiska katalogen + de lazy samlingsvarorna) eller null. */

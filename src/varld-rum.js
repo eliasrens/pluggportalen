@@ -20,7 +20,7 @@ import { itemSvg, itemSize, itemRiktning, kanRoteras, kanVandas, riktningsFalt, 
 import { petStageNode, petBellyFlop, petPat, isPetBusy, petDisplayName, petArtThumb, setPetMood } from "./pages-rum-pets.js";
 import { renderPetPanel, animalNamePanel } from "./pages-rum-pet-panel.js";
 import { startPetPromenad } from "./rum-promenad.js";
-import { confetti } from "./fx.js";
+import { confetti, sound } from "./fx.js";
 import { roomBackdropHtml, FLOOR_TOP, WINDOW_ID } from "./art-room.js";
 import { mountRumFonster } from "./varld-rum-fonster.js";
 import { mountWearTray } from "./varld-rum-wear.js";
@@ -38,12 +38,16 @@ const arHrPokal = (id) => String(id).startsWith(HR_POKAL);
 const hrPokalAviserade = new Set(); // "ligger i Möbler"-tipset en gång per pokal och session
 
 /** Saker som står på golvet (möbler, husdjur, pokaler) – får inte hamna på väggen.
- * Köksmöbler med `vagg` (väggskåp, fläkt, hylla, #923) hänger på väggen som dekor. */
+ * Köksmöbler med `vagg` (väggskåp, fläkt, hylla, #923) hänger på väggen som dekor.
+ * Dekormat (`mat`, #925) ställs fritt – på ett bord, en bänk eller golvet. */
 function isFloorItem(id) {
   if (arHrPokal(id)) return true;
   const it = getItem(id);
-  return !!(it && ((it.category === "mobler" && !it.vagg) || it.category === "husdjur"));
+  return !!(it && ((it.category === "mobler" && !it.vagg && !it.mat) || it.category === "husdjur"));
 }
+
+/** Dekormat (#925): ett klick tar en tugga (mat-katalog.js). */
+const arMat = (id) => !!getItem(id)?.mat;
 
 /**
  * Montera rummet i `stage` (ett fullstort lager i husvärldens scen).
@@ -193,6 +197,10 @@ export function mountRumScen({ stage, petPanel, tray, trayHint, djurTray, djurHi
   // tomma tills ledarlistan lästs; en pokal utan ledning ritas aldrig.
   let hrPokaler = new Map();
   let hrPokalMod = null;
+
+  // Dekormatens tuggsteg (#925): { <id>: 1|2|3 }, saknas = hel. Rör aldrig djurens mat.
+  const matTugg = { ...(sd.matTugg && typeof sd.matTugg === "object" ? sd.matTugg : {}) };
+  const matSteg = (id) => data.matSteg({ matTugg }, id);
 
   let selectedId = null; // vald placerad sak (visar borttagningsknapp)
   let selectedPetId = null; // djur vars namn-/matnings-vy är öppen (via ✏️)
@@ -399,7 +407,8 @@ export function mountRumScen({ stage, petPanel, tray, trayHint, djurTray, djurHi
     // Rita platta golvsaker (mattor) FÖRST så vanliga möbler, dekor och husdjur
     // alltid staplas ovanpå dem – oavsett i vilken ordning de placerats/flyttats.
     // Nycklar kan vara "<id>#<n>" för extra exemplar.
-    for (const key of ordnaNycklar(placements, (k) => (isFlatItem(itemIdFromKey(k)) ? 0 : 1))) {
+    // Dekormat (#925) ritas sist – ovanpå bordet eller bänken den står på.
+    for (const key of ordnaNycklar(placements, (k) => (isFlatItem(itemIdFromKey(k)) ? 0 : arMat(itemIdFromKey(k)) ? 2 : 1))) {
       const id = itemIdFromKey(key);
       const pos = placements[key];
       if (arHrPokal(key)) {
@@ -414,7 +423,8 @@ export function mountRumScen({ stage, petPanel, tray, trayHint, djurTray, djurHi
       const { rot, spegel } = itemRiktning(id, pos);
       const size = itemSize(id, rot);
       stage.appendChild(el(rumSakHtml({
-        key, x: pos.x, y: pos.y, titel: item.name, art: itemSvg(id, { rot }) || item.emoji,
+        key, x: pos.x, y: pos.y, titel: item.mat ? `${item.name} – klicka för att ta en tugga!` : item.name,
+        art: itemSvg(id, { rot, steg: matSteg(id) }) || item.emoji,
         w: size.w, h: size.h, vald: selectedId === key, spegel,
       })));
     }
@@ -528,7 +538,7 @@ export function mountRumScen({ stage, petPanel, tray, trayHint, djurTray, djurHi
       // Visa antal kvar att ställa in när man äger flera exemplar.
       const namn = rem > 1 ? `${item.name} (${rem})` : item.name;
       tray.appendChild(el(`<button class="tray-item" data-place="${id}" title="${item.name}">
-        <span class="tray-emoji">${itemSvg(id) || item.emoji}</span>
+        <span class="tray-emoji">${itemSvg(id, { steg: matSteg(id) }) || item.emoji}</span>
         <span class="tray-namn">${namn}</span>
       </button>`));
     }
@@ -764,8 +774,9 @@ export function mountRumScen({ stage, petPanel, tray, trayHint, djurTray, djurHi
     // punkt väljs ur ett utspritt mönster utifrån hur många som redan står i
     // samma zon; positionen är fortfarande procent så den kan dras/sparas fritt.
     // En unik nyckel gör att flera exemplar av samma möbel/dekor kan samsas.
+    // Dekormaten startar nere vid golvet och dras sedan upp på ett bord (#925).
     placements[nyPlaceringsNyckel(placements, id)] =
-      nastaPlats(placements, isFloorItem(id), (k) => isFloorItem(itemIdFromKey(k)));
+      nastaPlats(placements, isFloorItem(id) || arMat(id), (k) => isFloorItem(itemIdFromKey(k)));
     selectedId = null; // ny sak placeras utan ram – markeras först vid klick
     renderStage();
     renderTray();
@@ -812,6 +823,37 @@ export function mountRumScen({ stage, petPanel, tray, trayHint, djurTray, djurHi
     renderTray();
     scheduleSaveRoom();
   });
+
+  // --- Dekormat (#925): klick = en tugga ------------------------------------
+  // hel → 3/4 → 1/2 → 1/4; tuggan efter 1/4 äter upp rätten och den ligger hel
+  // i lådan igen. Steget sparas med EN fältväg per tugga (data.sparaMatTugga);
+  // den sista tar bort placeringen i samma skrivning. Bara ägaren äter – i
+  // kamratbesöket (pages-klasskamrat.js) syns steget men inget går att klicka.
+  function tugga(key) {
+    const id = itemIdFromKey(key);
+    const pos = placements[key];
+    if (!pos) return;
+    const steg = matSteg(id) + 1;
+    let uppAten;
+    if (steg >= 4) {
+      flushRoomSave(); // en väntande flytt skrivs före tuggan
+      delete placements[key];
+      delete matTugg[id];
+      uppAten = { rum: currentRoom, placements };
+    } else {
+      matTugg[id] = steg;
+    }
+    if (selectedId === key) selectedId = null;
+    renderStage();
+    if (uppAten) renderTray();
+    sound.nom();
+    stage.querySelector(`.room-item[data-id="${key}"]`)?.classList.add("mat-nom");
+    const bubbla = el(`<div class="mat-nom-bubbla" style="left:${pos.x}%;top:${pos.y}%" aria-hidden="true">${uppAten ? "Mums!" : "Nom!"}</div>`);
+    stage.appendChild(bubbla);
+    setTimeout(() => bubbla.remove(), 900);
+    if (uppAten) flash(`😋 Mums! ${getItem(id).name} är uppäten – den ligger i lådan igen.`);
+    data.sparaMatTugga(id, steg, uppAten).catch(() => flash("Tuggan kunde inte sparas – försök igen."));
+  }
 
   // Bänkraden (#923): de placerade sakerna i samma `rad` som den dragna, som
   // rutor i procent av scenen (måtten ur DOM:en – vyn/riktningen följer med).
@@ -887,6 +929,8 @@ export function mountRumScen({ stage, petPanel, tray, trayHint, djurTray, djurHi
         const pet = pets.find((p) => p.id === drag.petId);
         if (pet && pet.hatchedAt) petBellyFlop(pet);
         else if (djur.byId(drag.petId)) petPat(drag.petId);
+      } else if (arMat(itemIdFromKey(drag.id))) {
+        tugga(drag.id); // dekormat (#925): klick = en tugga (dra = flytta som vanligt)
       } else {
         // Ingen förflyttning = klick → markera/avmarkera (visar 🗑️).
         selectedId = selectedId === drag.id ? null : drag.id;

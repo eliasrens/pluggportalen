@@ -263,7 +263,7 @@ export const SHOP_ITEMS = [
 ];
 
 // Möbelflikens sub-flikar (#922) i visningsordning; test/mobler-undergrupper.test.js kräver giltig `undergrupp`.
-export const MOBLER_UNDERGRUPPER = [["kok", "🍳 Kök"], ["matplats", "🍽️ Matplats"], ["vardagsrum", "🛋️ Vardagsrum"], ["sovrum", "🛏️ Sovrum"],
+export const MOBLER_UNDERGRUPPER = [["kok", "🍳 Kök"], ["matplats", "🍽️ Matplats"], ["mat", "🍰 Mat"], ["vardagsrum", "🛋️ Vardagsrum"], ["sovrum", "🛏️ Sovrum"],
   ["badrum", "🛁 Badrum"], ["forvaring", "📦 Förvaring & övrigt"]].map(([id, rubrik]) => ({ id, rubrik }));
 // --- Mysteryboxarna (köp & öppna → slumpad kosmetik ur viktad pool) ---------
 // Tre nivåer (#186) med olika legendaryChance (mystery-items.js); köps hur många
@@ -364,7 +364,7 @@ const MULTI_CATEGORIES = new Set(["mobler", "dekor", "tradgard"]);
  * samlarobjekt (dubbletter → coins, data-mystery.js), uppgraderingar likaså. */
 export function isMultiItem(id) {
   const it = typeof id === "string" ? getItem(id) : id; // id eller katalogpost (lazy varor på servern, #910)
-  return !!(it && MULTI_CATEGORIES.has(it.category) && !it.mysteryOnly && !it.farmUpgrade);
+  return !!(it && MULTI_CATEGORIES.has(it.category) && !it.mysteryOnly && !it.farmUpgrade && !it.mat); // dekormat (#925): en gång
 }
 
 /** Är saken själva mysteryboxen (köp & öppna → slumpad kosmetik)? */

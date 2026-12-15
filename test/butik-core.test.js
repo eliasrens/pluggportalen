@@ -278,6 +278,7 @@ describe("synken till functions/butik/ (admin/sync-butik-functions.mjs)", () => 
       "jul/jul-djur-katalog.js",
       "kok-katalog.js", // #923
       "matplats-katalog.js",
+      "mat-katalog.js", // #925
     ]);
   });
   it("--check går igenom", () => {

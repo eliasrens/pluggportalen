@@ -468,6 +468,7 @@ avstängning gäller därför direkt, utan ny token.
 | `amneslasning` | map | **Ämnesläsning** (#671, `docs/UTVECKLINGSUPPDRAG_AMNESLASNING.md`): `{ areas: { [areaId]: { subjectId, read: { [textId]: { count, lastAt } }, currentTextId, currentStartedAt, totals } }, totals, updatedAt }` – läst-lista med tidpunkt (`count` = antal läsningar, styr omläsningstrappan för mynten) och påbörjad text per område. Ämnesläsningen har INGEN egen nivå: den läser och uppdaterar `lasresa`s dolda nivå + streaks (tak 7 uppåt, fritt nedåt) men rör aldrig resan (`worldId`, `stepInWorld`, `seenTextIds`, `currentTextId`, totaler). `totals` (#674, per område + för all ämnesläsning) = `{ totalTexts, totalQuestions, totalCorrect, totalIncorrect, moneyEarned, catStats }` (samma namn som `lasresa`), denormaliserade i textavslutets transaktion så att lärarvyerna (Läsresans källfilter, Per område) klarar sig med detta dokument. Kärna `src/amneslasning/`, brygga `src/data-amneslasning.js`. |
 | `kcDonation` | string | Klasscentret (#500): `"<classId>/<donationId>"` för elevens senaste donation – skrivs i samma batch som myntavdraget så att ett avdrag bara kan betala EN donationspost (se Crowdfunding). Läses inte av appen. |
 | `schack` | map | **Schack** (#779, `docs/SCHACK.md` §12.5): `{ datorPartier, aktivtParti, lektioner, pussel, pokaler }`. `datorPartier` = antal avslutade partier mot datorn – eleven ökar räknaren själv med en skrivning (`schack-moln.js` `datorPartiKlart`, fältväg + `increment(1)`). `aktivtParti` = serverns spärr "ett parti mot kompis åt gången" (partiId medan partiet pågår, `null` annars) – sätts och nollas av Cloud Functions i samma transaktion som partiet skapas/avslutas. Regeln `schackOk` tillåter bara nycklarna `datorPartier` (heltal, aldrig nedåt, högst +1 per skrivning), `aktivtParti` (oförändrad), `lektioner` och `pussel` (nedan). Lärare (årskurskonto) skriver det aldrig. Kompispartier räknas i `schackKlass.tabell`. **`lektioner`** (#790, `docs/SCHACK.md` §15) = guiden "Lär dig schack": `{ "1": 3, "2": 1, … }` – lektionsnummer 1–12 → bästa antal stjärnor 1–3. Eleven skriver EN fältväg (`schack.lektioner.<nr>`) när en lektion blir klar med ett bättre resultat (`lektionKlar`); `schackOk` kräver en map med högst 12 kända nycklar, heltal 1–3, och att en lektions stjärnor aldrig sänks eller tas bort. **`pussel`** (#791, `docs/SCHACK.md` §16) = pusslen: `{ ett: { losta, senast }, tva: { losta, senast } }` (Matt i ett / Matt i två drag) – `senast` = numret (1, 2, …) på det senast lösta nya pusslet i den statiska banken `src/schack/pussel/*.json`, `losta` = antal lösta nya pussel. Eleven skriver EN gång per nytt löst pussel (nummer > `senast`): fältvägarna `schack.pussel.<sort>.losta` (`increment(1)`) och `.senast` (= numret) i samma `updateDoc` (`pusselLost`); att göra om ett gammalt pussel skriver inget. Var eleven står (även efter "Hoppa över") ligger bara i `localStorage`. `schackOk` → `schackPusselOk`: bara `ett`/`tva`, var och en bara `losta`/`senast` (heltal), `losta` ökar med högst 1 och sjunker aldrig, `senast` sjunker aldrig, `losta ≤ senast ≤ 1000`, en sort tas aldrig bort. **`pokaler`** (#798, `docs/SCHACK.md` §18) = schackets pokaler `{ damen: ms }` ("Damens besegrare", första vinsten mot Damen) – **bara Cloud Functions** skriver den, i samma transaktion som mynten och kvittot `schackMynt/{uid}`; `schackOk` nekar varje klientändring (`!('pokaler' in d)`). Huset ritar pokalen ur den (ingen extra läsning). |
+| `matTugg` | map | **Dekormatens tuggsteg** (#925): `{ "<rätt-id>": 1 \| 2 \| 3 }` – hur många fjärdedelar av rätten som är uppätna (1 = 3/4 kvar, 2 = 1/2, 3 = 1/4). Saknas id:t = hel. Se "Dekormat" under Shop nedan. Saknas fältet = inget är uppätet. |
 | `brakdrake` | map | **Bråkresans drake i huset** (#706/#714): `{ id, level, name, pos, stowed, room }` – servern skapar den vid kläckningen och håller `level`/`name` aktuella; eleven skriver bara placeringen (`pos`, `room`, `stowed` – reglerna nekar resten, #750). Se "Bråkresan" nedan. Saknas = ingen kläckt drake. |
 
 ### `studentData/{studentId}/lasresaAttempts/{autoId}` – Läsresan-försök (#399)
@@ -2245,7 +2246,7 @@ statusflöde och frågetypsregistret: [`docs/PROV.md`](PROV.md). Logiken bor i
   och gårdsdjur skriver också ägarbeviset `agdaDjur.<uid> = <varu-id>` (läses från B4, epic #851).
 - `ownedCount(data, id)` – antal ägda exemplar av en sak (multi-medveten, bakåtkompat: id i `ownedItems` = 1).
 - Katalogen (kategorier, priser, emoji) ligger i [`src/shop-items.js`](../src/shop-items.js).
-- **Möbelflikens sub-flikar** (#922): Kök · Matplats · Vardagsrum · Sovrum · Badrum ·
+- **Möbelflikens sub-flikar** (#922): Kök · Matplats · Mat (#925) · Vardagsrum · Sovrum · Badrum ·
   Förvaring & övrigt = `MOBLER_UNDERGRUPPER` i `shop-items.js`. Varje möbel (`category:
   "mobler"`, ej samlingsvara) har `undergrupp: "<id>"` (t.ex. `"kok"`). **En ny möbel
   taggas med sin `undergrupp`** – annars faller `test/mobler-undergrupper.test.js` (i
@@ -2269,6 +2270,39 @@ statusflöde och frågetypsregistret: [`docs/PROV.md`](PROV.md). Logiken bor i
   åt höger, så en stol till vänster om bordet vrids till `rot: 1`, till höger `rot: 3`,
   framför `rot: 2`. Ritordningen i rummet är placeringsordningen – det som står bakom ett bord
   ska placeras före bordet (ställ ut bordet ur lådan igen så ritas det överst). Inget nytt sparas: vanliga `ownedItems`/`ownedCounts`/`placements`.
+- **Dekormat** (#925): tio rätter man ställer ut och **äter** (mat-kakor, mat-bullar,
+  mat-glass, mat-frukt, mat-mackor, mat-pannkakor, mat-soppa, mat-tacos, mat-pizza,
+  mat-tarta; 25–70 mynt) i den egna sub-fliken **🍰 Mat** (efter Matplats), katalog i
+  [`src/mat-katalog.js`](../src/mat-katalog.js) (lazy: `registreraMat()` i `src/art-mat.js` via
+  `loadCollectionArt()`, bootgrafen orörd; `butikKop` läser samma rader via `LAZY_VAROR`).
+  Katalogflaggan `mat: true` gör rätten till **single-sak** (`isMultiItem` nej, köps EN gång,
+  vanligt `ownedItems`, inget förbrukas) och låter den stå fritt i rummet (på ett bord, en
+  bänk eller golvet – inte golvzonen) och ritas ovanpå möblerna. Ingen djurmat: rör aldrig
+  `appleCount`, `floorApples`, `data-pet.js` eller djuren.
+  - **Klick på rätten i Mitt rum = en tugga** (`tugga` i `src/varld-rum.js`; dra = flytta som
+    vanligt, ↔ vänd går, ingen ⟳). Konsten har fyra steg: hel → 3/4 → 1/2 → 1/4
+    (`itemSvg(id, { steg })`, samma viewBox i alla steg), med "Nom!"-bubbla och ett kort
+    ljud (`sound.nom()` i fx.js, följer ljud av/på). Tuggan efter 1/4 äter upp rätten: den
+    försvinner ur rummet och ligger **hel i lådan** igen – kan ställas ut och ätas igen.
+  - **Datamodell – billigaste regelsäkra valet:** eftersom rätten köps en gång ÄR id:t dess
+    placering, så steget sparas per rätt i top-level-fältet `studentData.matTugg = { <id>:
+    1|2|3 }` (saknas = hel) i stället för på placeringen – en tugga är EN fältväg
+    (`matTugg.<id>`), placements skrivs inte om, och reglerna kan pröva just den ändrade
+    nyckeln. Fjärde tuggan skriver `matTugg.<id>` = `deleteField()` **och** rummets
+    `placements` (rätten borttagen) i samma `updateDoc` (`sparaMatTugga` i
+    `src/data-room.js`), så en omladdning aldrig ser en hel rätt kvar i rummet eller ett
+    steg på en rätt i lådan. Läggs en halväten rätt i lådan med 🗑️ behåller den sitt steg
+    (man kan inte o-äta) och visas så i lådan; `matSteg(sd, id)` läser steget (0–3).
+  - **Regler** (`matTuggOk` i firestore.rules, på elevens create/update): bara de tio id:na,
+    bara rätter i `ownedItems`, heltal; en ny/ändrad nyckel = exakt gamla steget + 1 (0 = hel)
+    och högst 3; en borttagen nyckel bara från 3 (uppäten). Hoppa över, backa, nollställa
+    fältet och främmande nycklar nekas. Bara ändrade nycklar prövas (gränsen 1000 uttryck).
+    Klasskamrater skriver aldrig studentData – **kamratbesöket** (`pages-klasskamrat.js`)
+    ritar rätten i sitt steg men har ingen tugga. Listan i reglerna = `MAT_VAROR`
+    (`test/dekormat.test.js`). Placeringen själv valideras inte (som alla placeringar).
+  - **Deploy:** rules → functions (`butikKop` säljer rätterna) → webb. De gamla reglerna
+    prövar inte `matTugg` alls, så reglerna ska ut först; utan functions-deployen säger
+    butiken att varan inte finns.
 
 **Avatar-påklädnad**
 - `getAvatarItems()`, `saveAvatarItems(itemIds)` – vilka klädsaker som bärs på avataren.
