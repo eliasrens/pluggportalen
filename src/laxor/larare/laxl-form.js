@@ -84,9 +84,9 @@ function formHtml(st) {
         : "Välj en eller flera klasser. Flera klasser = en läxa per klass – du väljer filen en gång."}</p>`)}
     ${del(2, "Läxan", `<div class="lxl-grid">
         <label class="lxl-falt lxl-falt-bred">Titel<input type="text" data-k="titel" maxlength="${GRANS.titel}" value="${esc(u.titel)}" placeholder="t.ex. Läsläxa v. 3" /></label>
-        <label class="lxl-falt">Ämne <span class="hint">(valfritt)</span><input type="text" data-k="amne" list="lxl-amnen" maxlength="${GRANS.amne}" value="${esc(u.amne)}" placeholder="t.ex. Svenska" /></label>
+        <label class="lxl-falt"><span>Ämne <span class="hint">(valfritt)</span></span><input type="text" data-k="amne" list="lxl-amnen" maxlength="${GRANS.amne}" value="${esc(u.amne)}" placeholder="t.ex. Svenska" /></label>
         <datalist id="lxl-amnen">${AMNEN.map((a) => `<option value="${esc(a)}"></option>`).join("")}</datalist>
-        <label class="lxl-falt lxl-falt-bred">Beskrivning <span class="hint">(valfri – eleven ser den överst)</span>
+        <label class="lxl-falt lxl-falt-bred"><span>Beskrivning <span class="hint">(valfri – eleven ser den överst)</span></span>
           <textarea data-k="beskrivning" rows="2" maxlength="${GRANS.beskrivning}">${esc(u.beskrivning)}</textarea></label>
       </div>`)}
     ${del(3, "Bilagor", `<ol class="lxl-bilagelista"></ol>

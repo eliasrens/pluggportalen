@@ -114,6 +114,7 @@ function ritaPdf(b, { ersatt }) {
     if (!k.ok) {
       fel.textContent = k.fel;
       fel.hidden = false;
+      input.value = ""; // samma fil igen ska ge en ny "change"
       return;
     }
     ersatt(medValdFil(b, fil, k.mime));
@@ -148,7 +149,7 @@ function ritaPdf(b, { ersatt }) {
 function ritaLank(b, { andra }) {
   const vy = el(`<div class="lxl-grid">
     <label class="lxl-falt lxl-falt-bred">Adress<input type="url" inputmode="url" data-k="url" maxlength="${GRANS.url}" value="${esc(b.url || "")}" placeholder="https://…" /></label>
-    <label class="lxl-falt lxl-falt-bred">Rubrik <span class="hint">(valfri – visas på elevens kort)</span><input type="text" data-k="rubrik" maxlength="${GRANS.rubrik}" value="${esc(b.rubrik || "")}" placeholder="t.ex. Lyssna på kapitel 3" /></label>
+    <label class="lxl-falt lxl-falt-bred"><span>Rubrik <span class="hint">(valfri – visas på elevens kort)</span></span><input type="text" data-k="rubrik" maxlength="${GRANS.rubrik}" value="${esc(b.rubrik || "")}" placeholder="t.ex. Lyssna på kapitel 3" /></label>
     <p class="lxl-fil-fel lxl-falt-bred" role="alert" hidden>Adressen måste börja med https://</p>
   </div>`);
   const url = vy.querySelector('[data-k="url"]');
@@ -203,7 +204,7 @@ function ritaPlugga(b, { andra }) {
   const vy = el(`<div class="lxl-grid">
     <label class="lxl-falt">Ämne<select data-k="subjectId"><option value="">Laddar…</option></select></label>
     <label class="lxl-falt">Område<select data-k="areaId" disabled><option value="">Välj ämne först</option></select></label>
-    <label class="lxl-falt">Spelläge <span class="hint">(valfritt)</span><select data-k="mode" disabled><option value="">Eleven väljer själv</option></select></label>
+    <label class="lxl-falt"><span>Spelläge <span class="hint">(valfritt)</span></span><select data-k="mode" disabled><option value="">Eleven väljer själv</option></select></label>
     <p class="lxl-fil-fel lxl-falt-bred" role="alert" hidden></p>
   </div>`);
   const [amne, omrade, lage] = ["subjectId", "areaId", "mode"].map((k) => vy.querySelector(`[data-k="${k}"]`));
