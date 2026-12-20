@@ -14,10 +14,12 @@ Klasser → Fokusläge). Målet är antingen ett Plugga-område eller en låsbar
 | Andra inlärningsmoduler (`learning: true`) | spärrade – meny **och** direktlänk | spärrade |
 | Hus/värld, Shoppen, profil, Live | öppna | dolda |
 | Avatarvalet (första inloggningen) | öppet | öppet |
+| Läxor (`#/elev/laxor`, #939) | öppet – utom under ett provlås | öppet – utom under ett provlås |
 
 Lägen *inom* ett Plugga-område (Quiz, Tidsjakten, Ämnesläsning, äventyr …) följer
 områdeslåset: målområdets lägen är öppna, alla andra områden spärrade. Live styrs
-som förut av sin egen synlighet och av "Dölj allt annat".
+som förut av sin egen synlighet och av "Dölj allt annat". Läxor är öppet även under
+veckoschemat (undantaget står först i `sparrMal`, [LAXOR.md](LAXOR.md)).
 
 ## Veckoschemat (#900, #902)
 
