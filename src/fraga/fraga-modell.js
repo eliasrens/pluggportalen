@@ -141,7 +141,9 @@ export function sammanstallFragestund(fragor, svarDocs) {
  * Autosparning (§6.2): `andra(svar)` efter varje tryck; sparar högst en gång
  * per `vantan` ms (§8), alltid det senaste svaret. `onStatus("sparar" |
  * "sparat" | "fel", err?)` för "Sparat ✓". `flush()` sparar direkt (Klar,
- * sidbyte) och `avbryt()` släpper det som väntar.
+ * sidbyte) och avvisas om sparningen misslyckas; ett svar som inte gick att
+ * spara ligger kvar och sparas vid nästa `andra`/`flush`. `avbryt()` släpper
+ * det som väntar.
  * @param {(svar: object) => Promise<unknown>} spara
  */
 export function autosparare(spara, { vantan = 600, onStatus } = {}) {
@@ -154,9 +156,16 @@ export function autosparare(spara, { vantan = 600, onStatus } = {}) {
     const svar = vantande.svar;
     vantande = null;
     onStatus?.("sparar");
-    pagaende = pagaende.then(() => spara(svar))
-      .then(() => { if (!vantande) onStatus?.("sparat"); }, (err) => onStatus?.("fel", err));
-    return pagaende;
+    const forsok = pagaende.then(() => spara(svar)).then(
+      () => { if (!vantande) onStatus?.("sparat"); },
+      (err) => {
+        if (!vantande) vantande = { svar }; // försök igen nästa gång (om inget nyare väntar)
+        onStatus?.("fel", err);
+        throw err;
+      },
+    );
+    pagaende = forsok.catch(() => {}); // kedjan går vidare efter ett fel
+    return forsok;
   };
   return {
     andra(svar) {

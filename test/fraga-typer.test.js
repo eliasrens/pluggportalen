@@ -262,12 +262,20 @@ describe("autosparare (§6.2, §8): högst en skrivning per ~600 ms", () => {
     await a.flush();
     assert.equal(sparat.length, 2, "avbrutet sparas inte");
   });
-  it("fel rapporteras", async () => {
+  it("fel: flush avvisas, svaret ligger kvar och sparas vid nästa försök", async () => {
     const status = [];
-    const a = autosparare(async () => { throw new Error("nekad"); }, { onStatus: (x) => status.push(x) });
-    a.andra({});
-    await a.flush();
+    const sparat = [];
+    let nekad = true;
+    const a = autosparare(async (s) => { if (nekad) throw new Error("nekad"); sparat.push(s); }, { onStatus: (x) => status.push(x) });
+    a.andra({ f1: [0] });
+    await assert.rejects(a.flush(), /nekad/);
     assert.deepEqual(status, ["sparar", "fel"]);
+    nekad = false;
+    await a.flush();
+    assert.deepEqual(sparat, [{ f1: [0] }]);
+    assert.deepEqual(status, ["sparar", "fel", "sparar", "sparat"]);
+    await a.flush();
+    assert.equal(sparat.length, 1, "inget kvar att spara");
   });
 });
 
