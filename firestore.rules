@@ -3299,6 +3299,90 @@ service cloud.firestore {
       allow write: if false;
     }
 
+    // ------------------------------------------------------------------
+    // LÄXOR (#937, epic #936, spec docs/UTVECKLINGSUPPDRAG_LAXOR.md §3, §7.1,
+    // docs/LAXOR.md). Testnyckel LX (test/firestore-rules-laxor.test.js).
+    //   laxor/{laxaId}             en läxa till EN klass. Läraren med klassen
+    //                              skriver; klassens elever läser den när
+    //                              synligFran <= nu och den inte är arkiverad
+    //   laxor/{laxaId}/elev/{uid}  elevens bock (Klar, glos-/tabellresultat,
+    //                              bonusar) – bara eleven själv skriver,
+    //                              läraren läser (och raderar med läxan)
+    // Filerna (PDF/bild) ligger i Storage, laxor/{classId}/{laxaId}/… –
+    // storage.rules. En pdf-bilaga pekar bara på en fil i läxans egen mapp.
+    // Mynten för läxträningen (källan "laxa", bonusarna) kopplas på i E3.
+    // ⚠️ DEPLOY: firestore:rules + storage före webben.
+    // ------------------------------------------------------------------
+    function lxLaxa(laxaId) { return get(/databases/$(database)/documents/laxor/$(laxaId)).data; }
+    function lxSynlig(l) { return l.synligFran <= request.time && l.arkiverad == false; }
+    // En bilaga: id (nyckel i bocken) och typ ur registret src/laxor/bilagetyper.js
+    // (typernas egna fält prövas i klienten, validateLaxa). pdf: sokvag =
+    // laxor/{classId}/{laxaId}/{fil} – aldrig en annan läxas eller klass fil.
+    function lxBilagaOk(b, classId, laxaId) {
+      return b is map && b.id is string && b.id.matches('^[A-Za-z0-9_-]{1,40}$') &&
+        b.typ in ['pdf', 'lank', 'text', 'glosor', 'tabell', 'plugga'] &&
+        (b.typ != 'pdf' || (b.sokvag is string && b.sokvag.split('/').size() == 4 &&
+          b.sokvag.split('/')[0] == 'laxor' && b.sokvag.split('/')[1] == classId &&
+          b.sokvag.split('/')[2] == laxaId));
+    }
+    function lxB(l, i, classId, laxaId) { return i >= l.size() || lxBilagaOk(l[i], classId, laxaId); }
+    function lxBilagorOk(l, classId, laxaId) {
+      return l is list && l.size() >= 1 && l.size() <= 6 &&
+        lxB(l, 0, classId, laxaId) && lxB(l, 1, classId, laxaId) && lxB(l, 2, classId, laxaId) &&
+        lxB(l, 3, classId, laxaId) && lxB(l, 4, classId, laxaId) && lxB(l, 5, classId, laxaId);
+    }
+    function lxLaxaOk(d, laxaId) {
+      return d.keys().hasOnly(['classId', 'createdBy', 'titel', 'amne', 'beskrivning', 'bilagor',
+          'synligFran', 'klarTill', 'arkiverad', 'myntPa', 'skapad', 'andrad']) &&
+        d.keys().hasAll(['classId', 'createdBy', 'titel', 'bilagor', 'synligFran', 'klarTill', 'arkiverad', 'myntPa']) &&
+        d.classId is string && d.createdBy is string &&
+        d.titel is string && d.titel.size() >= 1 && d.titel.size() <= 80 &&
+        (!('amne' in d) || d.amne == null || (d.amne is string && d.amne.size() <= 40)) &&
+        (!('beskrivning' in d) || (d.beskrivning is string && d.beskrivning.size() <= 500)) &&
+        lxBilagorOk(d.bilagor, d.classId, laxaId) &&
+        d.synligFran is timestamp && d.klarTill is timestamp &&
+        d.arkiverad is bool && d.myntPa is bool &&
+        (!('skapad' in d) || d.skapad is timestamp) && (!('andrad' in d) || d.andrad is timestamp);
+    }
+    // bonusar ("glosor80:<bilagaId>", "glosor100:…", "tabell:…") får bara växa:
+    // allt gammalt finns kvar, inga dubbletter, högst 18 (6 bilagor × 3 bonusar).
+    function lxBonusarOk(ny, gammal) {
+      return ny is list && ny.size() <= 18 && ny.toSet().size() == ny.size() && ny.hasAll(gammal);
+    }
+    // Elevens bock: eleven i läxans klass, läxan synlig (även efter slutdatum).
+    function lxBockOk(laxaId, d, old) {
+      let l = lxLaxa(laxaId);
+      return isClassMember(l.classId) && lxSynlig(l) &&
+        d.keys().hasOnly(['classId', 'klar', 'klarNar', 'glosor', 'tabell', 'bonusar', 'uppdaterad']) &&
+        d.keys().hasAll(['classId', 'klar', 'uppdaterad']) &&
+        d.classId == l.classId && d.klar is bool &&
+        (!('klarNar' in d) || d.klarNar == null || d.klarNar is timestamp) &&
+        (!('glosor' in d) || (d.glosor is map && d.glosor.size() <= 6)) &&
+        (!('tabell' in d) || (d.tabell is map && d.tabell.size() <= 6)) &&
+        lxBonusarOk(d.get('bonusar', []), old == null ? [] : old.data.get('bonusar', [])) &&
+        d.uppdaterad == request.time;
+    }
+    match /laxor/{laxaId} {
+      allow read: if hasClass(resource.data.classId) ||
+        (isClassMember(resource.data.classId) && lxSynlig(resource.data));
+      allow create: if hasClass(request.resource.data.classId) &&
+        lxLaxaOk(request.resource.data, laxaId) &&
+        request.resource.data.createdBy == request.auth.uid;
+      allow update: if hasClass(resource.data.classId) &&
+        lxLaxaOk(request.resource.data, laxaId) &&
+        request.resource.data.classId == resource.data.classId &&
+        request.resource.data.createdBy == resource.data.createdBy;
+      allow delete: if hasClass(resource.data.classId);
+
+      // Klasskamrater läser aldrig; läraren skriver aldrig (bara radering med
+      // läxan – classId i bocken gör att det går även när läxan redan är borta).
+      match /elev/{elevUid} {
+        allow read: if isSelf(elevUid) || hasClass(lxLaxa(laxaId).classId);
+        allow create, update: if isSelf(elevUid) && lxBockOk(laxaId, request.resource.data, resource);
+        allow delete: if hasClass(resource.data.classId);
+      }
+    }
+
     // Allt annat nekas.
     match /{document=**} {
       allow read, write: if false;

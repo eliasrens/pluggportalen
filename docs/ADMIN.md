@@ -222,6 +222,7 @@ node admin/migrate-passwords.mjs --commit
 
 ```bash
 npm run test:rules   # regel-tester mot Firestore-emulatorn (bevisar §3.4)
+npm run test:rules:storage   # Storage-reglerna (läxornas filer, §9) mot Firestore + Storage
 npm run test:e2e     # auth→regler→data end-to-end mot emulatorerna
 npm --prefix functions install   # en gång (Cloud Functions-beroenden)
 npm run test:functions           # updateStudentLogin + Guldrushen mot functions+auth+firestore
@@ -475,3 +476,68 @@ fungerar alltså även om lärarsidan inte gör det.
   Med de gamla reglerna gör alla lärare allt som förut. Fliken Lärarkonton och
   årskurskontona fungerar däremot inte, eftersom de gamla reglerna inte känner
   till `teacherAccounts`. Hitta felet och gör sedan om steg 2–4.
+
+---
+
+## 9. Firebase Storage – läxornas filer (#937, epic #936)
+
+Läxorna (`docs/LAXOR.md`) sparar PDF:er och bilder i **Firebase Storage** – det
+första Pluggporten lägger där. Regler: `storage.rules`. Bara vägen
+`laxor/{classId}/{laxaId}/{fil}` finns; allt annat nekas.
+
+**Läget (2026-12-20):**
+
+- Projektet har **Blaze-planen** (Cloud Functions kräver den, och Storage också).
+- **Storage är aktiverat.** Standardbucketen är
+  `pluggportalen-so-2026.firebasestorage.app` i **EUROPE-WEST1** – samma som
+  `storageBucket` i `src/firebase-config.js`. Ingen "Get started" behövs.
+- Bucketen är **låst med neka-allt-regler** tills riktiga `storage.rules`
+  deployas när epicen mergas. Läxsidan kan alltså inte visa filer före det.
+
+**Deployordning** när Läxor-epicen mergas:
+
+1. Firestore-regler (och index när C lagt till dem) och Storage-regler, **första
+   gången för hand och interaktivt, som projektägare**:
+   ```bash
+   firebase deploy --only firestore:rules,firestore:indexes,storage --project pluggportalen-so-2026
+   ```
+   ⚠️ `storage.rules` läser Firestore (`firestore.get()` – lärarkonton, klasser,
+   läxor). Det kräver att Storages tjänstekonto har rollen
+   `roles/firebaserules.firestoreServiceAgent`. CLI:t frågar första gången om det
+   ska ge rollen – svara **ja**. Utan rollen nekas ALLA filer, även för lärare.
+   Går frågan förbi (t.ex. `--non-interactive` i deploy.yml): ge rollen själv,
+   med projektnumret från Projektinställningar:
+   ```bash
+   gcloud projects add-iam-policy-binding pluggportalen-so-2026 \
+     --member="serviceAccount:service-<PROJEKTNUMMER>@gcp-sa-firebasestorage.iam.gserviceaccount.com" \
+     --role="roles/firebaserules.firestoreServiceAgent"
+   ```
+   Rök-test efter deployen: lägg upp en läxa med en PDF som lärare och öppna den
+   som elev i klassen.
+   (Mynten för läxträningen, E3, kan också kräva `functions` – se epicens PR.)
+2. Webben: merga till main. `.github/workflows/deploy.yml` deployar då
+   Storage-reglerna själv **före** Pages, felsäkert: om hemligheten saknas eller
+   deployen misslyckas blir det en varning i jobbet, och Pages deployas ändå.
+   Kolla varningen och kör steg 1 för hand om den syns.
+
+**Hemligheten för deploy.yml (engångs):** GitHub → repot → Settings → Secrets and
+variables → Actions → **New repository secret** `FIREBASE_SERVICE_ACCOUNT` = hela
+JSON-nyckeln för ett tjänstekonto med rollen **Firebase Rules Admin** (lägg till
+**Cloud Storage for Firebase Admin** om deployen klagar på bucketen). Utan
+hemligheten hoppas steget över med en varning.
+
+**Emulatorn:** Storage-emulatorn kör på port **9199** (`firebase.json`).
+`npm run test:rules:storage` startar Firestore + Storage och kör
+`test/storage-rules-laxor.test.js` (Storage-reglerna läser roller och klasser ur
+Firestore med `firestore.get()`). Kräver Java 21+ som de andra emulatortesterna.
+
+**Städning (manuell, inte automatisk i Etapp 1):** rensa arkiverade läxor äldre
+än ett läsår ungefär en gång per sommar. Lista dem i Firestore (`laxor` där
+`arkiverad == true` och `klarTill` före förra läsårets start), och radera för var
+och en filerna, bockarna och läxan:
+```bash
+gcloud storage rm -r gs://pluggportalen-so-2026.firebasestorage.app/laxor/<classId>/<laxaId>
+firebase firestore:delete laxor/<laxaId> --recursive --project pluggportalen-so-2026
+```
+(`--recursive` tar bockarna i `laxor/<laxaId>/elev` också.) Ett admin-skript som
+gör det i en körning skrivs när det behövs.

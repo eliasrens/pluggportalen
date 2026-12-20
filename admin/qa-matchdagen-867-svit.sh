@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # ============================================================================
 # Tester-rigg #867: kör ett npm-skript med emulators:exec (test:rules,
-# test:functions, test:e2e, test:rules:rtdb) på SLUMPPORTAR i stället för
+# test:functions, test:e2e, test:rules:rtdb, test:rules:storage) på SLUMPPORTAR i stället för
 # firebase.json:s fasta – flera checkouts delar nätverket. EN emulator åt
 # gången (flock /tmp/pp-emulator.lock, samma lås som förhandsvisningen).
 #   bash admin/qa-matchdagen-867-svit.sh test:rules [loggfil]
@@ -32,6 +32,7 @@ const fri = () => new Promise((r) => { const s = net.createServer().listen(0, "1
   const fs = await fri();
   d.emulators = { auth: { port: await fri() }, firestore: { port: fs, websocketPort: await fri() },
     functions: { port: await fri() }, database: { host: "127.0.0.1", port: await fri() },
+    storage: { host: "127.0.0.1", port: await fri() },
     hub: { port: await fri() }, logging: { port: await fri() }, eventarc: { port: await fri() },
     ui: { enabled: false }, singleProjectMode: true };
   require("fs").writeFileSync(cfg, JSON.stringify(d, null, 1));
