@@ -89,6 +89,17 @@ typen i registret – samma registry, men visningen i separata moduler.
 - **Storage-reglernas `firestore.get()`** läser emulatorns eget projekt
   (`pluggportalen-so-2026`) – därför använder `test/storage-rules-laxor.test.js`
   det projekt-id:t och körs i ett eget skript, `npm run test:rules:storage`.
+- **Storage läser Firestore** (`firestore.get()` i `storage.rules`). I produktion
+  kräver det rollen `roles/firebaserules.firestoreServiceAgent` för Storages
+  tjänstekonto – första `firebase deploy --only storage` frågar om den. Utan den
+  nekas alla filer (docs/ADMIN.md §9). Emulatorn märker inte det här.
+- **Bonusarna (E3):** reglerna i A kontrollerar bara att `bonusar` växer utan
+  dubbletter, inte vad posterna betyder – eleven kan själv lägga till
+  `"glosor100:b1"`. E3 får därför aldrig betala ut mynt bara för att listan växt:
+  myntregeln måste koppla bonusen till resultatet (`glosor.{id}.basta`,
+  `tabell.{id}.basta` mot läxans `mal`) och till läxans bilage-id.
+- **Länkar (C):** reglerna prövar inte typernas fält (beslut 7), så elevvyn kör
+  `arHttps` igen innan en `lank` visas – en `javascript:`-adress blir aldrig en länk.
 - I produktion kostar varje filläsning för en elev Firestore-läsningar
   (`classes/{classId}` och `laxor/{laxaId}`) – PDF:en laddas bara när eleven
   öppnar läxan (§9), så det är få.

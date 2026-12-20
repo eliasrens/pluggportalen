@@ -496,10 +496,24 @@ första Pluggporten lägger där. Regler: `storage.rules`. Bara vägen
 
 **Deployordning** när Läxor-epicen mergas:
 
-1. Firestore-regler (och index när C lagt till dem) och Storage-regler:
+1. Firestore-regler (och index när C lagt till dem) och Storage-regler, **första
+   gången för hand och interaktivt, som projektägare**:
    ```bash
    firebase deploy --only firestore:rules,firestore:indexes,storage --project pluggportalen-so-2026
    ```
+   ⚠️ `storage.rules` läser Firestore (`firestore.get()` – lärarkonton, klasser,
+   läxor). Det kräver att Storages tjänstekonto har rollen
+   `roles/firebaserules.firestoreServiceAgent`. CLI:t frågar första gången om det
+   ska ge rollen – svara **ja**. Utan rollen nekas ALLA filer, även för lärare.
+   Går frågan förbi (t.ex. `--non-interactive` i deploy.yml): ge rollen själv,
+   med projektnumret från Projektinställningar:
+   ```bash
+   gcloud projects add-iam-policy-binding pluggportalen-so-2026 \
+     --member="serviceAccount:service-<PROJEKTNUMMER>@gcp-sa-firebasestorage.iam.gserviceaccount.com" \
+     --role="roles/firebaserules.firestoreServiceAgent"
+   ```
+   Rök-test efter deployen: lägg upp en läxa med en PDF som lärare och öppna den
+   som elev i klassen.
    (Mynten för läxträningen, E3, kan också kräva `functions` – se epicens PR.)
 2. Webben: merga till main. `.github/workflows/deploy.yml` deployar då
    Storage-reglerna själv **före** Pages, felsäkert: om hemligheten saknas eller
