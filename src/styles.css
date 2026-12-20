@@ -11843,6 +11843,7 @@ html.sz-paus .julv-vinkarm { animation-play-state: paused; }
   overflow-wrap: anywhere;
   text-shadow: 0 3px 14px rgba(0, 0, 0, 0.35);
 }
+.fkp-fraga[data-lang] { font-size: clamp(22px, 4.4vh, 56px); }
 .fkp-uppmaning {
   display: inline-block;
   margin: 0;
@@ -11856,19 +11857,20 @@ html.sz-paus .julv-vinkarm { animation-play-state: paused; }
 
 /* Scenen: resultatet eller "17 har svarat" */
 .fkp-scen { display: flex; flex-direction: column; min-height: 0; padding: 2vh 6vw 1vh; }
-.fkp-resultat { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: center; }
+/* safe center: flödar något över hamnar det nedåt (och passa() i JS krymper --k tills det får plats) */
+.fkp-resultat { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: safe center; overflow: hidden; }
 .fkp-tomt { margin: 0; text-align: center; font-size: clamp(20px, 4.2vh, 52px); font-weight: 700; opacity: 0.75; }
 
 /* Staplar (rosta + skala) */
 .fkp-rosta,
 .fkp-skala { display: grid; gap: 1.7vh; width: 100%; max-width: 1600px; margin: 0 auto; }
-.fkp-medel { margin: 0 0 0.6vh; text-align: center; font-size: clamp(20px, 4.6vh, 58px); font-weight: 800; color: #ffd23d; }
+.fkp-medel { margin: 0 0 0.6vh; text-align: center; font-size: calc(var(--k, 1) * clamp(20px, 4.6vh, 58px)); font-weight: 800; color: #ffd23d; }
 .fkp-stapel {
   display: grid;
   grid-template-columns: minmax(0, 32%) minmax(0, 1fr) auto;
   align-items: center;
   gap: 1.4vw;
-  font-size: clamp(16px, 3.6vh, 46px);
+  font-size: calc(var(--k, 1) * clamp(16px, 3.6vh, 46px));
   font-weight: 800;
 }
 .fkp-stapel-text { text-align: right; line-height: 1.1; overflow-wrap: anywhere; }
@@ -11924,6 +11926,7 @@ html.sz-paus .julv-vinkarm { animation-play-state: paused; }
 .fkp-ord[data-niva="5"] { --s: 10.8vmin; }
 .fkp-ny { animation: fkp-pop 0.65s cubic-bezier(0.2, 0.9, 0.3, 1.35) both; }
 .fkp-vaxer { animation: fkp-vax 0.7s ease-out; }
+.fkp-matning .fkp-ord { animation: none; }
 @keyframes fkp-pop {
   0% { transform: scale(0); opacity: 0; }
   60% { transform: scale(1.2); opacity: 1; }

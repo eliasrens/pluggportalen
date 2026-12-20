@@ -31,23 +31,31 @@ function kopieraAttribut(gammal, ny) {
   for (const { name, value } of [...ny.attributes]) if (gammal.getAttribute(name) !== value) gammal.setAttribute(name, value);
 }
 
-/** Nya staplar växer fram från noll (bredden har en transition i CSS:en). */
-function intro(rot) {
-  const staplar = [...(rot.matches?.(".fkp-stapel") ? [rot] : []), ...rot.querySelectorAll(".fkp-stapel")];
-  const andelar = staplar.map((s) => s.style.getPropertyValue("--andel"));
-  for (const s of staplar) s.style.setProperty("--andel", "0%");
-  requestAnimationFrame(() => requestAnimationFrame(() => staplar.forEach((s, i) => {
-    // En morf hann sätta det riktiga värdet – rör det inte.
-    if (s.style.getPropertyValue("--andel") === "0%") s.style.setProperty("--andel", andelar[i]);
-  })));
-}
-
 const animera = (e, klass) => {
   e.classList.remove(klass);
   void e.offsetWidth; // starta om animationen
   e.classList.add(klass);
   e.addEventListener("animationend", () => e.classList.remove(klass), { once: true });
 };
+
+/**
+ * Nytt innehåll: staplarna växer fram från noll (bredden har en transition i
+ * CSS:en) och orden poppar in. data-intro håller stapelns riktiga längd tills
+ * den sätts – en morf däremellan tar bort attributet (och har redan satt längden).
+ */
+function intro(rot) {
+  const staplar = [...(rot.matches?.(".fkp-stapel") ? [rot] : []), ...rot.querySelectorAll(".fkp-stapel")];
+  for (const s of staplar) {
+    s.dataset.intro = s.style.getPropertyValue("--andel");
+    s.style.setProperty("--andel", "0%");
+  }
+  requestAnimationFrame(() => requestAnimationFrame(() => staplar.forEach((s) => {
+    if (s.dataset.intro == null) return;
+    s.style.setProperty("--andel", s.dataset.intro);
+    delete s.dataset.intro;
+  })));
+  for (const o of [...(rot.matches?.(".fkp-ord") ? [rot] : []), ...rot.querySelectorAll(".fkp-ord")]) animera(o, "fkp-ny");
+}
 
 /**
  * Ordmolnet: nyckel för nyckel (data-nyckel). Kvarvarande ord behåller sin
@@ -107,18 +115,24 @@ function farglagg(rot) {
 }
 
 /**
- * Molnet får plats på skärmen: krymp alla ord lika mycket (--k) tills det
- * inte flödar över (stora ord först – nivåerna står kvar sinsemellan).
+ * Resultatet får plats på skärmen: krymp allt lika mycket (--k) tills det
+ * inte flödar över – ordmolnet i sin ruta, staplarna i resultatytan.
+ * Nivåerna/raderna står kvar sinsemellan. Mäts utan pågående pop-animationer
+ * (en uppskalad önskan ska inte krympa hela molnet).
  */
-function passaMoln(rot) {
-  const moln = rot.querySelector(".fkp-ordmoln");
-  if (!moln) return;
+function passa(resultat) {
+  const mal = resultat.querySelector(".fkp-ordmoln, .fkp-rosta, .fkp-skala");
+  if (!mal) return;
+  const ruta = mal.classList.contains("fkp-ordmoln") ? mal : resultat;
+  const flodar = () => ruta.scrollHeight > ruta.clientHeight + 1 || ruta.scrollWidth > ruta.clientWidth + 1;
+  mal.classList.add("fkp-matning");
   let k = 1;
-  moln.style.setProperty("--k", "1");
-  while (k > 0.35 && (moln.scrollHeight > moln.clientHeight + 1 || moln.scrollWidth > moln.clientWidth + 1)) {
+  mal.style.setProperty("--k", "1");
+  while (k > 0.35 && flodar()) {
     k *= 0.88;
-    moln.style.setProperty("--k", k.toFixed(3));
+    mal.style.setProperty("--k", k.toFixed(3));
   }
+  mal.classList.remove("fkp-matning");
 }
 
 // ---------------------------------------------------------------- vyn
@@ -194,6 +208,7 @@ export async function renderProjektor(ctx, host, { id, route = window.location.h
     const flera = fragor.length > 1;
     $("[data-nr]").textContent = [fragaNrText(i, fragor.length), `${typ.ikon} ${typ.namn}`].filter(Boolean).join(" · ");
     $("[data-fraga]").textContent = f.text;
+    $("[data-fraga]").toggleAttribute("data-lang", f.text.length > 90);
     $('[data-act="forra"]').hidden = !flera;
     $('[data-act="nasta"]').hidden = !flera;
     $('[data-act="forra"]').disabled = i === 0;
@@ -218,10 +233,9 @@ export async function renderProjektor(ctx, host, { id, route = window.location.h
     else {
       resultat.replaceChildren(ny);
       intro(ny);
-      ny.querySelectorAll(".fkp-ord").forEach((o) => animera(o, "fkp-ny"));
     }
     visad = f.id;
-    passaMoln(resultat);
+    passa(resultat);
   };
 
   const ga = (steg) => {
@@ -263,10 +277,10 @@ export async function renderProjektor(ctx, host, { id, route = window.location.h
   const onFs = () => {
     const pa = document.fullscreenElement === host;
     $('[data-act="fs"]').textContent = pa ? "⛶ Lämna fullskärm" : "⛶ Fullskärm";
-    if (resultat.firstElementChild) passaMoln(resultat);
+    if (resultat.firstElementChild) passa(resultat);
   };
   document.addEventListener("fullscreenchange", onFs);
-  const onResize = () => passaMoln(resultat);
+  const onResize = () => passa(resultat);
   window.addEventListener("resize", onResize);
   // Raden överst tonas bort när musen står still (ren projektorbild), som i Live.
   let idleT = 0;
