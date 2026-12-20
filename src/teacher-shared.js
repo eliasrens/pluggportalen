@@ -171,10 +171,8 @@ function lazyPage(load, fn, admin = false) {
 
 function loadFailed(ctx, err) {
   ctx.renderTopbar();
-  ctx.app.replaceChildren(
-    el(`<div class="teacher-page teacher-dark"><div class="panel"><div class="msg error">
-      Kunde inte ladda lärarsidan – ladda om sidan om en stund. (${esc(err.message)})</div></div></div>`)
-  );
+  ctx.app.replaceChildren(el(`<div class="teacher-page teacher-dark"><div class="panel"><div class="msg error">
+      Kunde inte ladda lärarsidan – ladda om sidan om en stund. (${esc(err.message)})</div></div></div>`));
 }
 
 /** Vänligt besked när servern nekar (#679): aldrig ett tekniskt felmeddelande. */
@@ -216,8 +214,7 @@ export const TEACHER_GROUPS = [
  * TEACHER_GROUPS), admin (bara admin, #679) och page (lat import(), #271).
  * Var varje flik hamnar efter omgörningen (#802) står i teacher-struktur.js.
  */
-const tab = (key, hash, group, label, title, icon, load, fn, admin = false) =>
-  ({ key, hash, group, label, title, icon, admin, page: lazyPage(load, fn, admin) });
+const tab = (key, hash, group, label, title, icon, load, fn, admin = false) => ({ key, hash, group, label, title, icon, admin, page: lazyPage(load, fn, admin) });
 export const TEACHER_TABS = [
   // Hem (#807): Kom igång, Att göra, Snabbval och Mina klasser (ersätter översikten).
   tab("hem", "#/larare/hem", "hem", "Hem", "Hem", "home", () => import("./teacher-hem.js"), "pageLarareHem"),
@@ -229,9 +226,8 @@ export const TEACHER_TABS = [
   // Prov (epic #737): Mina prov (#739, skapa/redigera) + Provtillfällen (#740, öppna/stäng/översikt). Lat.
   tab("prov", "#/larare/prov", "prov", "Mina prov", "Mina prov", "clipboard", () => import("./prov/larare/page-larare-prov.js"), "pageLarareProv"),
   tab("provtillfallen", "#/larare/prov/tillfallen", "prov", "Provtillfällen", "Provtillfällen", "inbox", () => import("./prov/prov-tillfallen-sida.js"), "pageProvTillfallen"),
-  // Live (#460): realtidsmatch klass mot klass. ?id=<sid> = projektorvyn.
+  // Live (#460): realtidsmatch klass mot klass. ?id=<sid> = projektorvyn. Fråga klassen (#931): rösta/önska/tyck till.
   tab("live", "#/larare/live", "live", "Live", "Live", "bolt", () => import("./live/teacher-live.js"), "pageLarareLive"),
-  // Fråga klassen (epic #929, #931): rösta/önska/tyck till. Lista + skapa; resultat/projektor (D/E) under /fraga/.
   tab("fraga", "#/larare/fraga", "live", "Fråga klassen", "Fråga klassen", "chat", () => import("./fraga/larare/page-larare-fraga.js"), "pageLarareFraga"),
   // Mattematchen (#459): skapa/styr tävlingsperioder – bara admin (§2.2).
   tab("mattematchen", "#/larare/mattematchen", "live", "Mattematchen", "Mattematchen", "trophy", () => import("./tavling/teacher-mattematchen.js"), "pageLarareMattematchen", true),
