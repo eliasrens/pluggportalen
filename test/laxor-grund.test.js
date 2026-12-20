@@ -56,7 +56,7 @@ describe("bootgrafen (#271)", () => {
 });
 
 describe("de rena modulerna", () => {
-  const filer = ["bilagetyper.js", "veckans-laxor.js", "laxa-validera.js",
+  const filer = ["bilagetyper.js", "veckans-laxor.js", "laxa-validera.js", "glosor-inklistring.js",
     ...readdirSync(join(LAXOR, "typer")).filter((f) => f.endsWith(".js")).map((f) => `typer/${f}`)];
   it("importerar bara ur src/laxor/ (ingen DOM, ingen Firebase)", () => {
     for (const f of filer) {

@@ -1,15 +1,18 @@
 // ============================================================================
 // Läxor B (#938, spec §2, §6.3 punkt 3): bilagornas redigerare i formuläret.
 //
-//   LAGG_TILL  knapparna "+ PDF/bild", "+ Länk", "+ Text", "+ Öva i Plugga"
+//   LAGG_TILL  knapparna "+ PDF/bild", "+ Länk", "+ Text", "+ Glosor" (D, #940,
+//              laxl-glosor.js, lat), "+ Öva i Plugga"
 //              i formulärets ordning. ⚠️ KROKEN för D och E2: en ny bilagetyp i
 //              formuläret = EN rad här med { typ, text, ladda } där ladda()
 //              ger redigeraren – samma kontrakt som de fyra nedan. D lägger
 //              "+ Glosor" och E2 "+ Gångertabell" på de markerade platserna.
 //   redigerare(typ) → Promise<rita | null>
-//              rita(b, { andra, ersatt, nu }) → HTMLElement
+//              rita(b, { andra, ersatt, klasser, laxaId }) → HTMLElement
 //                andra(patch)  slå ihop fält i bilagan (formuläret ritar inte om)
 //                ersatt(b)     byt hela bilagan och rita om kortet
+//                klasser()     formulärets valda klasser just nu
+//                laxaId        läxan som redigeras (null = ny)
 //              Saknas en redigerare (t.ex. en glosbilaga innan D finns) visar
 //              formuläret en sammanfattning och behåller bilagan som den är.
 // ============================================================================
@@ -29,7 +32,7 @@ export const LAGG_TILL = [
   { typ: "pdf", text: "PDF/bild", ladda: egna(ritaPdf) },
   { typ: "lank", text: "Länk", ladda: egna(ritaLank) },
   { typ: "text", text: "Text", ladda: egna(ritaText) },
-  // D (glosor): { typ: "glosor", text: "Glosor", ladda: () => import("./laxl-glosor.js").then((m) => m.ritaGlosor) },
+  { typ: "glosor", text: "Glosor", ladda: () => import("./laxl-glosor.js").then((m) => m.ritaGlosor) },
   // E2 (tabell): { typ: "tabell", text: "Gångertabell", ladda: () => import("./laxl-tabell.js").then((m) => m.ritaTabell) },
   { typ: "plugga", text: "Öva i Plugga", ladda: egna(ritaPlugga) },
 ];

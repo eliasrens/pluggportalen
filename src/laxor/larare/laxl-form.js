@@ -128,8 +128,9 @@ function ritaForm(ctx, host, st) {
   const $ = (s) => vy.querySelector(s);
   const ny = !st.id && !st.kopiaAv;
 
-  // --- Osparat-läge (lämna-vakten). Ett nytt formulär är "sparat" när det är tomt. --
-  const sparadBild = ny ? utkastBild(nyttUtkast({ klasser: st.utkast.klasser })) : utkastBild(st.utkast);
+  // --- Osparat-läge (lämna-vakten). Ett nytt formulär är "sparat" som det ritades:
+  // tomt, eller mallen Läsläxa som ingen har rört (en kopia är alltid osparad). --
+  const sparadBild = utkastBild(st.utkast);
   let avarmera = null;
   const slappVakt = () => {
     avarmera?.();
@@ -160,7 +161,7 @@ function ritaForm(ctx, host, st) {
   });
 
   // --- 3: bilagorna ---------------------------------------------------------------
-  const bilagor = kopplaBilagor($(".lxl-bilagelista").closest("section"), { utkast: () => st.utkast, andrad });
+  const bilagor = kopplaBilagor($(".lxl-bilagelista").closest("section"), { utkast: () => st.utkast, andrad, laxaId: st.id });
 
   // --- 4: slutdatum ----------------------------------------------------------------
   const klarDatum = $('[data-k="klarDatum"]');

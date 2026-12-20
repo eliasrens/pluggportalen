@@ -14,6 +14,8 @@ import {
   arrayUnion, collection, deleteDoc, doc, getDoc, getDocs, query, serverTimestamp, setDoc, updateDoc, where, Timestamp,
 } from "firebase/firestore";
 import { createRollerEnv, seedRoller } from "./helpers/roller-env.js";
+import { tolkaGlosor } from "../src/laxor/glosor-inklistring.js";
+import glosor from "../src/laxor/typer/glosor.js";
 
 let env;
 const DAG = 24 * 60 * 60 * 1000;
@@ -97,6 +99,12 @@ describe("laxor/{id}: skapa, ändra, radera", () => {
     await assertFails(setDoc(doc(env.ak4(), "laxor", "N4"), laxaDok({ createdBy: "ak5" })));
     await assertSucceeds(setDoc(doc(env.admin(), "laxor", "N5"), laxaDok({ classId: "5a", createdBy: "admin1" })));
     await assertFails(setDoc(doc(env.ak4av(), "laxor", "N6"), laxaDok({ createdBy: "ak4av" })));
+  });
+  it("D (#940): PDF + en inklistrad gloslista (40 ordpar, egna rubriker) går igenom", async () => {
+    const text = Array.from({ length: 40 }, (_, i) => `ord ${i + 1}\tpalabra ${i + 1}`).join("\n");
+    const g = glosor.validera({ fran: "Svenska", till: "Spanska", par: tolkaGlosor(text).par });
+    assert.equal(g.ok, true);
+    await assertSucceeds(setDoc(doc(env.ak4(), "laxor", "G1"), laxaDok({ bilagor: [pdf("4a", "G1", "b1"), { id: "b2", typ: "glosor", ...g.value }] })));
   });
   it("eleven kan aldrig skapa, ändra eller radera en läxa", async () => {
     await assertFails(setDoc(doc(elev("e4a"), "laxor", "N1"), laxaDok({ createdBy: "e4a" })));
