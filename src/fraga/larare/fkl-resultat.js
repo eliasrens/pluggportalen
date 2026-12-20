@@ -48,11 +48,13 @@ function fragaSektion(f, i, antalFragor, s) {
  * Resultatvyn i lärarfliken (`host` = fliken under menyn).
  * @param {object} ctx teacherCtx
  * @param {HTMLElement} host
- * @param {{ id: string }} o
+ * @param {{ id: string, route?: string }} o route = hashen när sidan öppnades (före den lata importen)
  */
-export async function renderResultat(ctx, host, { id }) {
+export async function renderResultat(ctx, host, { id, route = window.location.hash }) {
+  // Kvar på samma vy? Hashen kan vara densamma igen efter fram och tillbaka – då är host utbytt.
+  const kvar = () => window.location.hash === route && host.isConnected;
+  if (!kvar()) return;
   host.replaceChildren(el(`<div class="spinner">Laddar resultatet…</div>`));
-  const route = window.location.hash;
   const tillbaka = `<a class="fkl-lank" data-hash="${esc(HASH)}">← Fråga klassen</a>`;
   const visaFel = (text) => {
     host.replaceChildren(el(`<div class="panel fkl-besked"><div class="msg error">${esc(text)}</div><p>${tillbaka}</p></div>`));
@@ -69,14 +71,15 @@ export async function renderResultat(ctx, host, { id }) {
     namn = fs.anonym !== false ? null
       : Object.fromEntries((await getStudentsByIds(klass?.studentIds || [])).map((e) => [e.id, elevNamn(e)]));
   } catch (err) {
-    if (window.location.hash === route) visaFel(errText(err));
+    if (kvar()) visaFel(errText(err));
     return;
   }
-  if (window.location.hash !== route) return;
+  if (!kvar()) return;
 
   const anonym = namn === null;
   const fragor = (fs.fragor || []).filter((f) => fragetyp(f.typ));
-  const elever = (klass?.studentIds || []).length;
+  const klassens = new Set(klass?.studentIds || []);
+  const elever = klassens.size;
   const klassNamn = klass?.name || fs.classId;
   const vy = el(`<div class="fkl-res">
     <div class="panel fkl-res-huvud">
@@ -102,7 +105,9 @@ export async function renderResultat(ctx, host, { id }) {
 
   const rita = () => {
     const svarade = svaradeUid(svar, fragor);
-    $("[data-svarat]").textContent = svaratText(svarade.size, elever);
+    // "av 22" räknar klassens elever – en elev som flyttat ur klassen räknas inte där.
+    const iKlassen = elever ? [...svarade].filter((uid) => klassens.has(uid)).length : svarade.size;
+    $("[data-svarat]").textContent = svaratText(iKlassen, elever);
     exportera.disabled = svarade.size === 0;
     exportera.title = svarade.size ? "Alla svar som en CSV-fil (Excel)" : "Inga svar än";
     const s = sammanstallFragestund(fragor, svar);
@@ -146,7 +151,7 @@ export async function renderResultat(ctx, host, { id }) {
     $("[data-fel]").replaceChildren(el(`<div class="msg error">Svaren kunde inte läsas: ${esc(errText(err))}</div>`));
   });
   const lamnat = () => {
-    if (window.location.hash === route && vy.isConnected) return;
+    if (kvar() && vy.isConnected) return;
     avsluta();
     window.removeEventListener("hashchange", lamnat);
   };

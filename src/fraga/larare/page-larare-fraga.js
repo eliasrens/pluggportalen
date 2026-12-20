@@ -55,13 +55,14 @@ export async function pageFragaResultat(ctx) {
   ctx.renderTopbar();
   if (!isTeacher()) return renderGate(ctx);
   const p = getParams();
+  const route = window.location.hash;
   const sida = el(`<div class="teacher-page teacher-dark fkl-sida"></div>`);
   sida.append(teacherNav(ctx, "fraga"), teacherHead(ctx, "fraga"));
   const host = el(`<div class="fkl-host"><div class="spinner">Laddar…</div></div>`);
   sida.append(host);
   ctx.app.replaceChildren(sida);
   const { renderResultat } = await import("./fkl-resultat.js");
-  return renderResultat(ctx, host, { id: p.id });
+  return renderResultat(ctx, host, { id: p.id, route });
 }
 
 /**
