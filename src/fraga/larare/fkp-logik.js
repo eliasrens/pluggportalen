@@ -38,9 +38,10 @@ export function harSvaratText(n) {
 
 /** En färg per önskan, alltid samma för samma önskan (nyckeln från ordmoln.js). */
 export function ordFarg(nyckel) {
-  let x = 0;
-  for (const c of String(nyckel ?? "")) x = (x * 31 + c.codePointAt(0)) >>> 0;
-  return classColor(x);
+  // FNV-1a + en sista blandning – de låga bitarna (färgvalet) sprids jämnt.
+  let x = 2166136261;
+  for (const c of String(nyckel ?? "")) x = Math.imul(x ^ c.codePointAt(0), 16777619);
+  return classColor((x ^ (x >>> 15)) >>> 0);
 }
 
 /** Staplarnas färg i ordning: alternativ/steg nr i (samma palett som Live). */

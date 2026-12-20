@@ -31,11 +31,15 @@ function kopieraAttribut(gammal, ny) {
   for (const { name, value } of [...ny.attributes]) if (gammal.getAttribute(name) !== value) gammal.setAttribute(name, value);
 }
 
+// Klassen tas bort med en timer (inte animationend): passa() stänger av
+// animationerna en kort stund när den mäter, och då kommer inget animationend.
+const ANIM_MS = 800;
 const animera = (e, klass) => {
   e.classList.remove(klass);
   void e.offsetWidth; // starta om animationen
   e.classList.add(klass);
-  e.addEventListener("animationend", () => e.classList.remove(klass), { once: true });
+  clearTimeout(e[`_${klass}`]);
+  e[`_${klass}`] = setTimeout(() => e.classList.remove(klass), ANIM_MS);
 };
 
 /**
