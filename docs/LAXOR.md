@@ -80,7 +80,7 @@ typen i registret – samma registry, men visningen i separata moduler.
 | `src/laxor/laxor-storage.js` | **Enda** modulen som laddar Storage-SDK:t: `storage()`, `laddaUpp(fil, sokvag, { mime, onProgress, signal })` (uploadBytesResumable), `filUrl(sokvag)`, `raderaFil`, `raderaMapp(classId, laxaId)`, `storageFelText(err)`. Delas med C. |
 | `src/laxor/laxtext.js` | Text-bilagans formatering, ren: `laxTextHtml(text)` (`**fetstil**`, rader med `- `/`* `/`• ` = punktlista, `1. ` = numrerad, tom rad = nytt stycke, HTML escapas alltid) och `laxTextKort(text, max)`. Delas med C. |
 | `src/laxor/larare/page-larare-laxor.js` | Fliken `#/larare/laxor` (`TEACHER_TABS`, gruppen Läxor): listan, eller formuläret med `?vy=ny` (`&id=` redigera, `&kopia=` kopiera, `&mall=laslaxa`, `&klass=`). |
-| `src/laxor/larare/laxl-lista.js` | Listan per klass (samma klassval som Mina klasser, `pp:larare:klass`), vecka för vecka efter slutdatum, nyast först; äldre än förra veckan hopfällt; arkiverade bara med kryssrutan. Platsen för "18 av 24 klara" är `<span class="lxl-klara" data-laxa="…" hidden>` – **F fyller den**. |
+| `src/laxor/larare/laxl-lista.js` | Listan per klass (samma klassval som Mina klasser, `pp:larare:klass`), vecka för vecka efter slutdatum, nyast först; äldre än förra veckan hopfällt; arkiverade bara med kryssrutan. Platsen för "18 av 24 klara" är `<span class="lxl-klara" data-laxa="…" hidden>` – F fyller den (`laxl-klara.js`, #941). |
 | `src/laxor/larare/laxl-form.js` + `laxl-form-bilagor.js` | Formuläret (§6.3) och bilagedelen (ordning med ⋮⋮ eller ↑/↓). |
 | `src/laxor/larare/laxl-bilagor.js` | Redigerarna för pdf, länk, text och Plugga + **kroken `LAGG_TILL`**: D lägger `{ typ: "glosor", text: "Glosor", ladda }` och E2 `{ typ: "tabell", … }` på de markerade raderna – `ladda()` ger `rita(b, { andra, ersatt })`. Saknas en redigerare visas en sammanfattning och bilagan sparas som den är. |
 | `src/laxor/larare/laxl-ops.js`, `laxl-fil-ops.js` | Ren logik (test/laxor-larare.test.js): datum/snabbval, mallen, utkasten, `valideraUtkast` (en plan per klass), filvalet (typen ur filens första byte), listans veckor. |
@@ -235,6 +235,36 @@ läxor med PDF och bild.
 
 QA: läraren skapar en läxa med "+ Gångertabell" → 2:an i `qa-laxor-939-preview.sh`
 (`qaadmin`), eleven `4a01` öppnar den (seeden har även `qa-tabell`, 2:an + 5:an).
+
+## Klar-bockar och lärarens översikt (sub-issue F, #941)
+
+| Fil | Vad |
+| --- | --- |
+| `src/laxor/larare/laxl-klara.js` | `klaraRaknare(klass)` → `{ fyll(rot, laxor) }`: fyller listans `.lxl-klara` med knappen "18 av 24 klara"; klick fäller ut översikten under kortet (elev, ✓ + när, en kolumn per glos-/tabellbilaga, Uppdatera). Laddas lat från `laxl-lista.js` (en rad där). |
+| `src/laxor/larare/laxl-klara-logik.js` | Ren logik (`test/laxor-klara.test.js`): `klaraText`, `kapaAntal`, `raknaKlara`, `skaRaknas`, `resultatBilagor`, `lasGlos`/`lasTabell` (defensivt), `resultatText`, `klarNarText`, `oversikt`. |
+| `src/styles/59-laxor-oversikt.css` | `.lxl-klara-knapp`, `.lxl-oversikt`, `.lxl-ov-*`. |
+
+### Beslut och antaganden (F)
+
+1. **Siffran = en räknefråga per läxa** (`getCountFromServer(elev where klar == true)`,
+   en läsning per läxa i stället för en per elev). Reglerna släpper igenom den för
+   läraren med klassen (`test/firestore-rules-laxor-oversikt-941.test.js`). Bara för
+   läxor som syns i listan: de öppna veckorna direkt, "Äldre läxor" när den fälls ut.
+   Schemalagda läxor får ingen siffra (ingen elev kan ha bockat). Svaren sparas
+   medan listan visas (Arkivera/Radera läser inte om dem).
+2. **N = klassens `studentIds`.** Räknefrågan kan inte filtrera på klassens elever,
+   så en elev som lämnat klassen men bockat räknas med – siffran kläms till N.
+   Översikten (klick) läser läxans bockar (≤ en per elev) och elevernas namn (en
+   gång per klass och listvisning, `getStudentsByIds`) och räknar exakt; den
+   siffran ersätter räknefrågans. "Alla 24 klara" när alla är klara.
+3. **Resultaten läses defensivt.** Reglerna prövar inte `glosor`/`tabell`-fälten,
+   så fel typ → "–" och talen kläms (glosor 0–100 %, övriga ≥ 0). Grönt = målet
+   nått (glosor 100 %, tabell lärarens mål i rad, standard 20).
+4. **Elevens sida (fix från #942:s test):** `hamtaLaxa(id)` läser en läxa som inte
+   finns i bevakningen med REST (`GET laxor/{id}`, `hamtaRestLaxa`), inte SDK:ts
+   `getDoc` – den går över Listen-strömmen och nekas för en läxa som blivit synlig
+   efter att strömmen öppnades ("Läxan finns inte" tills omladdning). En sådan
+   läxa läggs in i bevakningen (listan och bubblan). Offline → SDK:t som reserv.
 
 ## Att tänka på i nästa sub-issues
 

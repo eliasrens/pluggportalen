@@ -12352,3 +12352,58 @@ html.sz-paus .julv-vinkarm { animation-play-state: paused; }
 .teacher-dark .lxl-tabell-kryss .lxl-chip { min-width: 74px; justify-content: center; }
 .teacher-dark .lxl-tabell-mal input { max-width: 120px; }
 .teacher-dark .lxl-tabell-sammanfattning { margin: 0; }
+
+/* ── src/styles/59-laxor-oversikt.css ── */
+/* ==========================================================================
+   Läxor F – "18 av 24 klara" och översikten per elev (#941, spec
+   docs/UTVECKLINGSUPPDRAG_LAXOR.md §6.2). Knappen i listans kort och panelen
+   under den (src/laxor/larare/laxl-klara.js). Mörka lärardesignen (--t-*),
+   prefix .lxl-.
+   ========================================================================== */
+
+.teacher-dark .lxl-klara-knapp {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 30px;
+  padding: 3px 11px;
+  border: 1px solid var(--t-border-strong);
+  border-radius: 999px;
+  background: var(--t-surface-2);
+  color: var(--t-text);
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.teacher-dark .lxl-klara-knapp:hover,
+.teacher-dark .lxl-klara-knapp[aria-expanded="true"] { border-color: var(--t-accent); }
+.teacher-dark .lxl-klara-knapp:focus-visible { outline: 2px solid var(--t-accent); outline-offset: 2px; }
+.teacher-dark .lxl-klara-alla { background: var(--t-accent-soft); border-color: var(--t-accent); }
+
+.teacher-dark .lxl-oversikt {
+  min-width: 0;
+  padding: 10px 12px 12px;
+  border: 1px solid var(--t-border);
+  border-radius: 12px;
+  background: var(--t-surface-2);
+}
+.teacher-dark .lxl-ov-topp { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+.teacher-dark .lxl-ov-summa { margin: 0; }
+.teacher-dark .lxl-ov-rulla { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.teacher-dark .lxl-ov-tabell { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
+.teacher-dark .lxl-ov-tabell th,
+.teacher-dark .lxl-ov-tabell td {
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--t-border);
+  text-align: left;
+  white-space: nowrap;
+}
+.teacher-dark .lxl-ov-tabell thead th { font-weight: 600; font-size: 0.84rem; }
+.teacher-dark .lxl-ov-tabell tbody th { color: var(--t-text); font-weight: 500; }
+.teacher-dark .lxl-ov-tabell tbody tr:last-child > * { border-bottom: 0; }
+.teacher-dark .lxl-ov-ja { color: var(--t-accent); font-weight: 700; }
+.teacher-dark .lxl-ov-nej,
+.teacher-dark .lxl-ov-tom { color: var(--t-muted); }
+.teacher-dark .lxl-ov-natt { color: var(--t-accent); font-weight: 600; }
+.teacher-dark .lxl-ov-fot { margin: 8px 0 0; font-size: 0.84rem; }

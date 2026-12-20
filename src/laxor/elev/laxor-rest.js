@@ -15,23 +15,37 @@
 // ============================================================================
 
 import { auth, db } from "../../firebase-config.js";
-import { byggFraga, franSvar } from "./laxor-rest-form.js";
+import { byggFraga, franDok, franSvar } from "./laxor-rest-form.js";
 
-/** Kör frågan. Nekad/fel → kastar ett fel med `code` (som SDK:t: "permission-denied" …). */
-export async function hamtaRest(arg) {
+/** fetch mot Firestores REST-API (samma värd som SDK:t) med elevens ID-token. Fel → kastar med `code`. */
+async function anrop(sokvag, init = {}) {
   const s = db.toJSON?.().settings || db._settings || {};
   const bas = s.host ? `${s.ssl === false ? "http" : "https"}://${s.host}` : "https://firestore.googleapis.com";
   const token = await auth.currentUser?.getIdToken();
   if (!token) throw Object.assign(new Error("Inte inloggad."), { code: "unauthenticated" });
-  const res = await fetch(`${bas}/v1/projects/${db.app.options.projectId}/databases/(default)/documents:runQuery`, {
-    method: "POST",
+  const res = await fetch(`${bas}/v1/projects/${db.app.options.projectId}/databases/(default)/documents${sokvag}`, {
+    ...init,
     headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
-    body: JSON.stringify(byggFraga(arg)),
   });
   const svar = await res.json().catch(() => null);
   if (!res.ok) {
     const status = String((Array.isArray(svar) ? svar[0] : svar)?.error?.status || res.status);
-    throw Object.assign(new Error(`Läxorna kunde inte hämtas (${status}).`), { code: status === "PERMISSION_DENIED" ? "permission-denied" : status });
+    const code = status === "PERMISSION_DENIED" ? "permission-denied" : status === "NOT_FOUND" ? "not-found" : status;
+    throw Object.assign(new Error(`Läxorna kunde inte hämtas (${status}).`), { code });
   }
-  return franSvar(svar);
+  return svar;
+}
+
+/** Kör frågan. Nekad/fel → kastar ett fel med `code` (som SDK:t: "permission-denied" …). */
+export async function hamtaRest(arg) {
+  return franSvar(await anrop(":runQuery", { method: "POST", body: JSON.stringify(byggFraga(arg)) }));
+}
+
+/**
+ * EN läxa (#941): GET laxor/{id} med request.time = nu – en läxa som blivit
+ * synlig efter att SDK:ts ström öppnades nekas annars (se ovan). Nekad eller
+ * saknas → kastar ("permission-denied" / "not-found").
+ */
+export async function hamtaRestLaxa(id) {
+  return franDok(await anrop(`/laxor/${encodeURIComponent(id)}`));
 }

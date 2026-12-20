@@ -51,6 +51,7 @@ echo "▶ seed…"
 node admin/qa-larkonton-seed.mjs
 node admin/qa-larkonton-roller-seed.mjs
 node admin/qa-laxor-939-seed.mjs
+node admin/qa-laxor-941-seed.mjs   # lärarens översikt (#941)
 echo "▶ proxy på http://127.0.0.1:$PORT/ (Ctrl-C stoppar allt; loggar i $DIR)"
 echo "FS=$FIRESTORE_EMULATOR_HOST AUTH=$FIREBASE_AUTH_EMULATOR_HOST STORAGE=$FIREBASE_STORAGE_EMULATOR_HOST" | tee "$DIR/portar.txt"
 PORT=$PORT node admin/qa-emulator-proxy.mjs
