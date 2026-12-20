@@ -26,6 +26,8 @@ export const PLACERING = {
     prov: { roll: "alla", efter: "Prov → Mina prov (med Att rätta överst)", del: "E" },
     provtillfallen: { roll: "alla", efter: "Prov → Provtillfällen", del: "–" },
     live: { roll: "alla", efter: "Live", del: "–" },
+    // #931 (epic #929 Fråga klassen): ny flik, kom efter epic #802.
+    fraga: { roll: "alla", efter: "Live → Fråga klassen (och Snabbval på Hem)", del: "–" },
     mattematchen: { roll: "admin", efter: "Live → Mattematchen (och kort på Admin)", del: "–" },
     // #805: förr adminklasser (#/larare/admin/klasser, omdirigeras) – nu Admin-sidan med kort.
     admin: { roll: "admin", efter: "Admin → kort: Skapa klass · Döp om klass · Ta bort klass · Lärarkonton · Säsong · Hitta rätt! · Mattematchen", del: "C" },
