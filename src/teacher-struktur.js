@@ -15,7 +15,7 @@
 // ============================================================================
 
 /** Toppmenyns val efter omgörningen (DEL 1.1) + profilmenyn (DEL 1.2). */
-export const NYA_PLATSER = ["Hem", "Mina klasser", "Material", "Prov", "Live", "Admin", "Profilmenyn"];
+export const NYA_PLATSER = ["Hem", "Mina klasser", "Material", "Prov", "Läxor", "Live", "Admin", "Profilmenyn"];
 
 export const PLACERING = {
   flikar: {
@@ -25,6 +25,8 @@ export const PLACERING = {
     material: { roll: "alla", efter: "Material (underflikarna nedan)", del: "D" },
     prov: { roll: "alla", efter: "Prov → Mina prov (med Att rätta överst)", del: "E" },
     provtillfallen: { roll: "alla", efter: "Prov → Provtillfällen", del: "–" },
+    // #938 (epic #936 Läxor): ny toppflik, kom efter epic #802.
+    laxor: { roll: "alla", efter: "Läxor (listan per klass och vecka, Ny läxa, Läsläxa; snabbval på Hem)", del: "–" },
     live: { roll: "alla", efter: "Live", del: "–" },
     mattematchen: { roll: "admin", efter: "Live → Mattematchen (och kort på Admin)", del: "–" },
     // #805: förr adminklasser (#/larare/admin/klasser, omdirigeras) – nu Admin-sidan med kort.

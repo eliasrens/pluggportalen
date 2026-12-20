@@ -13,6 +13,9 @@
 // Functions-emulatorn (5001, europe-west1) om den körs (--only functions,auth,
 // firestore); config-varianten sätter globalThis.__PP_FUNCTIONS_URL = origin
 // (data-student-login.js; SDK:t använder bara originet av en custom-domän).
+// Storage (#938, Läxor): med FIREBASE_STORAGE_EMULATOR_HOST går /v0/… till
+// Storage-emulatorn och config-varianten sätter globalThis.__PP_STORAGE_URL =
+// origin (src/laxor/laxor-storage.js kopplar då SDK:t dit).
 //
 //   firebase emulators:start --only auth,firestore --project pluggportalen-so-2026
 //   FIRESTORE_EMULATOR_HOST=127.0.0.1:8080 FIREBASE_AUTH_EMULATOR_HOST=127.0.0.1:9099 \
@@ -30,6 +33,7 @@ const PORT = Number(process.env.PORT || 8000);
 const FS = (process.env.FIRESTORE_EMULATOR_HOST || "127.0.0.1:8080").split(":");
 const AUTH = (process.env.FIREBASE_AUTH_EMULATOR_HOST || "127.0.0.1:9099").split(":");
 const FN = (process.env.FUNCTIONS_EMULATOR_HOST || "127.0.0.1:5001").split(":");
+const STORAGE = process.env.FIREBASE_STORAGE_EMULATOR_HOST ? process.env.FIREBASE_STORAGE_EMULATOR_HOST.split(":") : null;
 const FN_BASE = `/${process.env.GCLOUD_PROJECT || "pluggportalen-so-2026"}/europe-west1`;
 const FN_NAMES = new Set(["/updateStudentLogin", "/guldrushAnswer", "/guldrushOpenChest", "/guldrushChooseVictim", "/hittaRattSubmit",
   "/hittaRattSparaPack", "/hittaRattRaderaPack", "/hittaRattSattTopplista",
@@ -58,7 +62,7 @@ async function emulatorConfig() {
     .replace(/export const db = getFirestore\(app\);/,
       `export const db = initializeFirestore(app, { host: location.host, ssl: location.protocol === "https:", experimentalForceLongPolling: true });`)
     .replace(/export const auth = getAuth\(app\);/,
-      `export const auth = getAuth(app);\n__cae(auth, location.origin, { disableWarnings: true });\nglobalThis.__PP_FUNCTIONS_URL = location.origin;\nconsole.info("[QA] Firebase → emulatorer via", location.origin);`);
+      `export const auth = getAuth(app);\n__cae(auth, location.origin, { disableWarnings: true });\nglobalThis.__PP_FUNCTIONS_URL = location.origin;\n${STORAGE ? "globalThis.__PP_STORAGE_URL = location.origin;\n" : ""}console.info("[QA] Firebase → emulatorer via", location.origin);`);
 }
 
 // QA_RAKNA=1 (#743): räkna dokument som Firestore levererar (Listen = debiterade
@@ -87,6 +91,12 @@ const SKRIV_RE = /"(?:update|delete)":\s*(?:\{\s*"name":\s*)?"projects\/[^/]+\/d
 
 function proxy(req, res, [host, port], path = req.url) {
   const up = request({ agent: false, host, port: Number(port), method: req.method, path, headers: { ...req.headers, host: `${host}:${port}` } }, (r) => {
+    // Storage-emulatorns resumable-uppladdning pekar nästa steg på sin egen adress
+    // (x-goog-upload-url) – peka om den till sidans origin så att den går via proxyn.
+    if (r.headers["x-goog-upload-url"] && req.headers.host) {
+      const proto = String(req.headers["x-forwarded-proto"] || "http").split(",")[0];
+      r.headers["x-goog-upload-url"] = r.headers["x-goog-upload-url"].replace(/^https?:\/\/[^/]+/, `${proto}://${req.headers.host}`);
+    }
     res.writeHead(r.statusCode || 502, r.headers);
     if (RAKNA && path.includes("/Listen/channel")) {
       let rest = "";
@@ -142,6 +152,7 @@ createServer(async (req, res) => {
     return proxy(req, res, AUTH);
   }
   if (FN_NAMES.has(url.split("?")[0])) return proxy(req, res, FN, FN_BASE + url);
+  if (STORAGE && url.startsWith("/v0/")) return proxy(req, res, STORAGE); // Läxornas filer (#938)
   try {
     let p = decodeURIComponent(new URL(url, "http://x").pathname);
     if (p.endsWith("/")) p += "index.html";
