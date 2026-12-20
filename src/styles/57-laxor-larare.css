@@ -1,0 +1,253 @@
+/* ==========================================================================
+   === Läxor – lärarfliken (#938, epic #936, docs/LAXOR.md) ===
+   --------------------------------------------------------------------------
+   src/laxor/larare/: listan per klass och vecka, formuläret (klasser, bilagor
+   med dra-och-släpp och uppladdning med förlopp, slutdatum, synlig från) och
+   projektorvyn #/larare/laxor/visa. Mörka lärardesignen (--t-*), prefix .lxl-
+   (elevens läxsida har .lxe-). Inga horisontella scrollbars ner till 320 px.
+   ========================================================================== */
+.teacher-dark .lxl-sida { padding-bottom: 48px; }
+.teacher-dark .lxl-msg:empty { display: none; }
+.teacher-dark .lxl-msg { margin-bottom: 12px; }
+.teacher-dark .lxl-knappar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.teacher-dark .lxl-knappar .btn,
+.teacher-dark .lxl-kort-knappar .btn,
+.teacher-dark .lxl-lagg-till .btn,
+.teacher-dark .lxl-bilaga-topp .btn { display: inline-flex; align-items: center; gap: 6px; }
+.teacher-dark .lxl-spacer { flex: 1; }
+.teacher-dark .lxl-fel { max-width: 640px; }
+
+/* Klass- och datumknappar ("chips") */
+.teacher-dark .lxl-klassval,
+.teacher-dark .lxl-snabbval { display: flex; flex-wrap: wrap; gap: 8px; }
+.teacher-dark .lxl-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 38px;
+  padding: 6px 14px;
+  border: 1px solid var(--t-border-strong);
+  border-radius: 999px;
+  background: var(--t-surface);
+  color: var(--t-text);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.teacher-dark .lxl-chip:hover { border-color: var(--t-accent); }
+.teacher-dark .lxl-chip-pa,
+.teacher-dark .lxl-chip-check:has(input:checked) {
+  border-color: var(--t-accent);
+  background: var(--t-accent-soft);
+  color: var(--t-text);
+}
+.teacher-dark .lxl-chip-check input { width: 17px; height: 17px; margin: 0; accent-color: var(--t-accent); }
+.teacher-dark .lxl-chip-check:has(input:disabled) { cursor: default; opacity: 0.8; }
+.teacher-dark .lxl-chip-datum input { padding: 4px 8px; font: inherit; font-weight: 400; max-width: 100%; }
+.teacher-dark .lxl-check { display: flex; gap: 9px; align-items: flex-start; cursor: pointer; }
+.teacher-dark .lxl-check input { margin-top: 3px; width: 17px; height: 17px; flex: none; accent-color: var(--t-accent); }
+
+/* --- Listan -------------------------------------------------------------------- */
+.teacher-dark .lxl-topp { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+.teacher-dark .lxl-visa-arkiv { margin: 4px 0 14px; color: var(--t-muted); }
+.teacher-dark .lxl-vecka { margin: 0 0 18px; }
+.teacher-dark .lxl-vecka-rubrik { margin: 0 0 8px; font-size: 1.05rem; }
+.teacher-dark .lxl-vecka-rubrik .hint { font-weight: 400; font-size: 0.88rem; }
+.teacher-dark .lxl-kortlista { display: grid; gap: 10px; }
+.teacher-dark .lxl-kort {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+  padding: 12px 14px;
+  border: 1px solid var(--t-border);
+  border-radius: 14px;
+  background: var(--t-surface);
+}
+.teacher-dark .lxl-kort-arkiv { opacity: 0.65; border-style: dashed; }
+.teacher-dark .lxl-kort-topp { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: baseline; }
+.teacher-dark .lxl-kort-titel { margin: 0; font-size: 1.05rem; overflow-wrap: anywhere; }
+.teacher-dark .lxl-amne {
+  display: inline-block;
+  padding: 1px 9px;
+  border-radius: 999px;
+  background: var(--t-surface-2);
+  color: var(--t-muted);
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+.teacher-dark .lxl-kort-meta { display: flex; flex-wrap: wrap; gap: 4px 14px; align-items: center; margin: 0; color: var(--t-muted); }
+.teacher-dark .lxl-till { color: var(--t-text); font-weight: 600; }
+.teacher-dark .lxl-ikoner { letter-spacing: 0.1em; }
+.teacher-dark .lxl-status { font-size: 0.86rem; }
+.teacher-dark .lxl-status-sen { color: var(--t-accent); }
+.teacher-dark .lxl-klara:empty { display: none; }
+.teacher-dark .lxl-kort-knappar { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 2px; }
+.teacher-dark .lxl-bekrafta { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; justify-content: space-between; margin: 6px 0 0; }
+.teacher-dark .lxl-aldre { margin-top: 8px; }
+.teacher-dark .lxl-aldre summary { cursor: pointer; padding: 4px 0 10px; }
+
+/* --- Formuläret ------------------------------------------------------------------ */
+.teacher-dark .lxl-form { display: grid; gap: 14px; min-width: 0; }
+.teacher-dark .lxl-form-topp { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; justify-content: space-between; }
+.teacher-dark .lxl-form-topp .subhead { margin: 0; overflow-wrap: anywhere; }
+.teacher-dark .lxl-del { display: grid; gap: 10px; margin: 0; min-width: 0; }
+.teacher-dark .lxl-del-rubrik { display: flex; align-items: center; gap: 10px; margin: 0; font-size: 1.05rem; }
+.teacher-dark .lxl-del-rubrik .hint { font-weight: 400; font-size: 0.88rem; }
+.teacher-dark .lxl-nr {
+  display: inline-grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--t-accent-soft);
+  color: var(--t-accent);
+  font-size: 0.9rem;
+  font-weight: 800;
+  flex: none;
+}
+.teacher-dark .lxl-del-hint { margin: 0; }
+.teacher-dark .lxl-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 12px 16px; align-items: start; }
+.teacher-dark .lxl-falt { display: grid; gap: 6px; min-width: 0; font-weight: 650; }
+.teacher-dark .lxl-falt .hint { font-weight: 400; }
+.teacher-dark .lxl-falt-bred { grid-column: 1 / -1; }
+.teacher-dark .lxl-falt input,
+.teacher-dark .lxl-falt select,
+.teacher-dark .lxl-falt textarea,
+.teacher-dark .lxl-text textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 9px 11px;
+  font: inherit;
+  font-weight: 400;
+}
+.teacher-dark .lxl-falt textarea,
+.teacher-dark .lxl-text textarea { resize: vertical; }
+
+/* Bilagorna */
+.teacher-dark .lxl-bilagelista { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.teacher-dark .lxl-bilagelista.lxl-slapp { box-shadow: inset 0 -3px 0 var(--t-accent); }
+.teacher-dark .lxl-bilaga {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  padding: 10px 12px 12px;
+  border: 1px solid var(--t-border-strong);
+  border-radius: 12px;
+  background: var(--t-surface-2);
+}
+.teacher-dark .lxl-bilaga.lxl-drar { opacity: 0.45; }
+.teacher-dark .lxl-bilaga.lxl-slapp { box-shadow: 0 -3px 0 var(--t-accent); }
+.teacher-dark .lxl-bilaga-topp { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.teacher-dark .lxl-bilaga-ikon { font-size: 1.15rem; }
+.teacher-dark .lxl-handtag {
+  border: 0;
+  background: none;
+  color: var(--t-muted);
+  font-size: 1.1rem;
+  line-height: 1;
+  padding: 6px 4px;
+  cursor: grab;
+  touch-action: none;
+}
+.teacher-dark .lxl-handtag:hover { color: var(--t-text); }
+.teacher-dark .lxl-tom { padding: 6px 2px; }
+.teacher-dark .lxl-lagg-till { display: flex; flex-wrap: wrap; gap: 8px; }
+
+/* PDF / bild: släppytan och den valda filen */
+.teacher-dark .lxl-fil { display: grid; gap: 8px; }
+.teacher-dark .lxl-drop {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  padding: 18px 14px;
+  border: 2px dashed var(--t-border-strong);
+  border-radius: 12px;
+  text-align: center;
+  cursor: pointer;
+}
+.teacher-dark .lxl-drop[hidden] { display: none; }
+.teacher-dark .lxl-drop:hover,
+.teacher-dark .lxl-drop:focus-visible,
+.teacher-dark .lxl-drop-over { border-color: var(--t-accent); background: var(--t-accent-soft); }
+.teacher-dark .lxl-drop-ic { color: var(--t-accent); }
+.teacher-dark .lxl-fil-vald { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; min-width: 0; }
+.teacher-dark .lxl-fil-ikon { font-size: 1.6rem; }
+.teacher-dark .lxl-fil-bild { width: 56px; height: 56px; object-fit: cover; border-radius: 8px; border: 1px solid var(--t-border); }
+.teacher-dark .lxl-fil-namn { flex: 1 1 180px; min-width: 0; overflow-wrap: anywhere; }
+.teacher-dark .lxl-fil-fel { margin: 0; color: #f0a07a; }
+.teacher-dark .lxl-fil-fel[hidden] { display: none; }
+
+/* Text: verktygsraden och förhandsvisningen */
+.teacher-dark .lxl-text { display: grid; gap: 8px; }
+.teacher-dark .lxl-verktyg { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; }
+.teacher-dark .lxl-forhand:empty { display: none; }
+.teacher-dark .lxl-forhand { padding: 8px 12px; border-left: 3px solid var(--t-border-strong); }
+.teacher-dark .lxl-forhand p,
+.teacher-dark .lxl-forhand ul,
+.teacher-dark .lxl-forhand ol { margin: 4px 0; }
+
+/* Slutdatum, synlig från */
+.teacher-dark .lxl-valt { margin: 0; color: var(--t-muted); }
+.teacher-dark .lxl-synlig { display: grid; gap: 8px; }
+.teacher-dark .lxl-synlig-nar { display: flex; flex-wrap: wrap; gap: 8px; margin-left: 26px; }
+.teacher-dark .lxl-synlig-nar input { padding: 7px 10px; font: inherit; }
+.teacher-dark .lxl-synlig-nar input:disabled { opacity: 0.5; }
+
+/* Spara: felraden och förloppet */
+.teacher-dark .lxl-fel-rad[hidden],
+.teacher-dark .lxl-forlopp[hidden] { display: none; }
+.teacher-dark .lxl-forlopp { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; }
+.teacher-dark .lxl-forlopp progress { flex: 1 1 220px; height: 14px; accent-color: var(--t-accent); }
+.teacher-dark .lxl-forlopp-text { font-variant-numeric: tabular-nums; }
+.teacher-dark .lxl-spara-rad { padding-top: 2px; }
+
+/* --- Projektorvyn (§0.1): stort och lugnt --------------------------------------- */
+.teacher-dark.lxl-visa { padding: 12px 16px 48px; }
+.teacher-dark .lxl-visa-yta { max-width: 1200px; margin: 0 auto; display: grid; gap: 18px; background: var(--t-bg); }
+.teacher-dark .lxl-visa-yta:fullscreen { max-width: none; padding: 20px 28px; overflow: auto; }
+.teacher-dark .lxl-visa-rad { display: flex; align-items: center; gap: 10px; }
+.teacher-dark .lxl-helskarm { display: inline-flex; align-items: center; gap: 6px; }
+.teacher-dark .lxl-visa-huvud { display: grid; gap: 6px; }
+.teacher-dark .lxl-visa-titel { margin: 0; font-size: clamp(1.8rem, 4vw, 3rem); line-height: 1.15; overflow-wrap: anywhere; }
+.teacher-dark .lxl-visa-meta { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 0; font-size: clamp(1.1rem, 2vw, 1.5rem); font-weight: 700; }
+.teacher-dark .lxl-visa-meta .lxl-amne { font-size: 0.8em; }
+.teacher-dark .lxl-visa-beskrivning { margin: 0; font-size: clamp(1.05rem, 1.8vw, 1.4rem); }
+.teacher-dark .lxl-visa-bilagor { display: grid; gap: 18px; }
+.teacher-dark .lxl-visa-bilaga { min-width: 0; }
+.teacher-dark .lxl-visa-text { font-size: clamp(1.15rem, 2.2vw, 1.8rem); line-height: 1.45; }
+.teacher-dark .lxl-visa-text p,
+.teacher-dark .lxl-visa-text ul,
+.teacher-dark .lxl-visa-text ol { margin: 0.3em 0; }
+.teacher-dark .lxl-visa-stor { margin: 0; font-size: clamp(1.15rem, 2.2vw, 1.8rem); }
+.teacher-dark .lxl-visa-pdf {
+  display: block;
+  width: 100%;
+  height: 80vh;
+  border: 1px solid var(--t-border);
+  border-radius: 10px;
+  background: #fff;
+}
+.teacher-dark .lxl-visa-yta:fullscreen .lxl-visa-pdf { height: calc(100vh - 140px); }
+.teacher-dark .lxl-visa-img { display: block; max-width: 100%; max-height: 80vh; margin: 0 auto; border-radius: 10px; }
+.teacher-dark .lxl-visa-lank {
+  display: grid;
+  gap: 4px;
+  padding: 16px 18px;
+  border: 1px solid var(--t-border-strong);
+  border-radius: 14px;
+  background: var(--t-surface);
+  color: var(--t-text);
+  font-size: clamp(1.1rem, 2vw, 1.6rem);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+.teacher-dark .lxl-visa-lank small { color: var(--t-muted); font-size: 0.6em; }
+.teacher-dark .lxl-visa-glosor { width: 100%; border-collapse: collapse; font-size: clamp(1.15rem, 2.4vw, 2rem); }
+.teacher-dark .lxl-visa-glosor th { text-align: left; color: var(--t-muted); font-size: 0.7em; text-transform: uppercase; letter-spacing: 0.04em; }
+.teacher-dark .lxl-visa-glosor th,
+.teacher-dark .lxl-visa-glosor td { padding: 6px 12px; border-bottom: 1px solid var(--t-border); overflow-wrap: anywhere; }
+
+@media (max-width: 560px) {
+  .teacher-dark .lxl-bilaga-topp .btn[data-flytt] { padding-inline: 8px; }
+  .teacher-dark .lxl-kort-knappar .btn span { white-space: nowrap; }
+}

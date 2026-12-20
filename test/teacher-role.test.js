@@ -41,16 +41,16 @@ test("createdByLabel tål saknade fält (före #680)", () => {
   assert.equal(createdByLabel({ createdBy: "u4", createdByName: "Årskurs 4" }), "Årskurs 4");
 });
 
-test("toppnaven: Hem, Mina klasser, Material, Prov, Live, Admin (#803), admin-flikar markerade", () => {
+test("toppnaven: Hem, Mina klasser, Material, Prov, Läxor (#938), Live, Admin (#803), admin-flikar markerade", () => {
   const src = readFileSync(join(SRC, "teacher-shared.js"), "utf8");
   const groups = [...src.matchAll(/\{ key: "(\w+)", label: "([^"]+)", icon:/g)].map((m) => m[2]);
-  assert.deepEqual(groups, ["Hem", "Mina klasser", "Material", "Prov", "Live", "Admin"]);
+  assert.deepEqual(groups, ["Hem", "Mina klasser", "Material", "Prov", "Läxor", "Live", "Admin"]);
   for (const key of ["mattematchen", "admin", "konton", "sasong"]) {
     assert.match(src, new RegExp(`tab\\("${key}",[^\\n]*, true\\),`), `${key} är bara för admin`);
   }
   // Hitta rätt! är en admin-flik under Material (#806); Material i sig syns för alla.
   assert.match(readFileSync(join(SRC, "teacher-material-flikar.js"), "utf8"), /key: "hitta-ratt"[^\n]*admin: true/);
-  for (const key of ["hem", "klasser", "material", "prov", "provtillfallen", "live", "statistik"]) {
+  for (const key of ["hem", "klasser", "material", "prov", "provtillfallen", "laxor", "live", "statistik"]) {
     assert.doesNotMatch(src, new RegExp(`tab\\("${key}",[^\\n]*, true\\),`), `${key} syns för alla`);
   }
 });

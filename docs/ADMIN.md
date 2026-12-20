@@ -526,6 +526,21 @@ JSON-nyckeln för ett tjänstekonto med rollen **Firebase Rules Admin** (lägg t
 **Cloud Storage for Firebase Admin** om deployen klagar på bucketen). Utan
 hemligheten hoppas steget över med en varning.
 
+**CORS för "Kopiera till annan klass" (#938, engångs):** kopian hämtar
+originalets fil i webbläsaren (`fetch` på nedladdningsadressen) och laddar upp
+den i den nya läxans mapp – en fil per klass (docs/LAXOR.md beslut 2). Det kräver
+att bucketen tillåter GET från sajten. Utan det säger formuläret "Filen gick
+inte att kopiera. Välj filen igen." och läraren väljer filen på nytt – inget går
+sönder. Sätt det en gång:
+```bash
+cat > /tmp/cors.json <<'JSON'
+[{ "origin": ["https://www.pluggporten.se", "https://pluggporten.se", "http://localhost:8000"], "method": ["GET"], "maxAgeSeconds": 3600 }]
+JSON
+gcloud storage buckets update gs://pluggportalen-so-2026.firebasestorage.app --cors-file=/tmp/cors.json
+```
+(Domänen står i `CNAME`; byt `origin` om den ändras.) Visning (`<iframe>`, `<img>`,
+"Öppna i ny flik") och uppladdning behöver ingen CORS-regel.
+
 **Emulatorn:** Storage-emulatorn kör på port **9199** (`firebase.json`).
 `npm run test:rules:storage` startar Firestore + Storage och kör
 `test/storage-rules-laxor.test.js` (Storage-reglerna läser roller och klasser ur

@@ -5,7 +5,7 @@
 //     flik/sektion utan rad gör testet rött
 //   * rollen i kartan stämmer med registryn, och allt går att nå i den nya
 //     toppmenyn för samma roller (årskurslärare: Hem, Mina klasser, Material,
-//     Prov, Live; admin: samma + Admin)
+//     Prov, Läxor (#938), Live; admin: samma + Admin)
 //   * gamla adresser (DEL 7) hamnar rätt; ?prov= följer med till Hitta rätt!
 //   * docs/LARARSIDAN_INVENTERING.md nämner varje rad
 // Registry-modulerna importeras på riktigt med Firebase-SDK:t stubbat.
@@ -48,11 +48,11 @@ function sektionsRoll(key) {
 }
 
 describe("toppmenyn (DEL 1.1)", () => {
-  it("årskurslärare ser exakt Hem, Mina klasser, Material, Prov, Live", () => {
-    assert.deepEqual(meny(ROLLER.arskurs).map((g) => g.label), ["Hem", "Mina klasser", "Material", "Prov", "Live"]);
+  it("årskurslärare ser exakt Hem, Mina klasser, Material, Prov, Läxor, Live", () => {
+    assert.deepEqual(meny(ROLLER.arskurs).map((g) => g.label), ["Hem", "Mina klasser", "Material", "Prov", "Läxor", "Live"]);
   });
   it("admin ser samma val + Admin", () => {
-    assert.deepEqual(meny(ROLLER.admin).map((g) => g.label), ["Hem", "Mina klasser", "Material", "Prov", "Live", "Admin"]);
+    assert.deepEqual(meny(ROLLER.admin).map((g) => g.label), ["Hem", "Mina klasser", "Material", "Prov", "Läxor", "Live", "Admin"]);
   });
   it("Statistik är inget eget val längre, och ingen admin-flik syns för årskurslärare", () => {
     assert.ok(!shared.TEACHER_GROUPS.some((g) => g.label === "Statistik"));
