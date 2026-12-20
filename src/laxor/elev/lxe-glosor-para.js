@@ -6,11 +6,12 @@
 // ============================================================================
 
 import { STANG_KNAPP, klartRuta } from "./lxe-glosor-delat.js";
-import { paraOmgangar } from "./lxe-glosor-logik.js";
+import { paraOmgangar, paraPar } from "./lxe-glosor-logik.js";
 
 export function paraIhop({ yta, g }) {
   let avbruten = false;
-  let bradena = paraOmgangar(g.kort);
+  const allaPar = paraPar(g.kort);
+  let bradena = paraOmgangar(allaPar);
   let nr = 0;
   let fel = 0;
   let timer = 0;
@@ -31,8 +32,7 @@ export function paraIhop({ yta, g }) {
       return;
     }
     if (avbruten) return;
-    const par = bradena[nr].map((k) => ({ id: k.id, term: k.fram, definition: k.bak }));
-    mountPara(yta.querySelector("[data-brade]"), par, {
+    mountPara(yta.querySelector("[data-brade]"), bradena[nr], {
       hint: `Klicka på ett ord på ${g.fran.toLocaleLowerCase("sv")} och sedan på ordet på ${g.till.toLocaleLowerCase("sv")} som betyder samma sak.`,
       onDone: ({ mistakes }) => {
         fel += mistakes;
@@ -64,7 +64,7 @@ export function paraIhop({ yta, g }) {
       nr++;
       rita();
     } else if (act === "para-igen") {
-      bradena = paraOmgangar(g.kort);
+      bradena = paraOmgangar(allaPar);
       nr = 0;
       fel = 0;
       rita();

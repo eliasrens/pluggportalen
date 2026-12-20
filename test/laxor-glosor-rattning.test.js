@@ -162,6 +162,22 @@ describe("facit med alternativ och parentes", () => {
     ratt("big", "big/large");
     nastan("lyckig", "glad, lycklig");
   });
+  it("hela facit godtas också", () => {
+    ratt("glad, lycklig", "glad, lycklig");
+    ratt("big/large", "big/large");
+  });
+  it("komma i en fras är inga alternativ", () => {
+    fel("hej", "Hej, hur mår du?");
+    fel("hur mår du", "Hej, hur mår du?");
+    ratt("hej, hur mår du", "Hej, hur mår du?");
+    ratt("dog", "a dog, a hound");
+    ratt("hound", "a dog, a hound");
+  });
+  it("¿ och ¡ först spelar ingen roll", () => {
+    ratt("cómo estás", "¿Cómo estás?");
+    ratt("¡hola!", "hola");
+    ratt("hola", "¡Hola!");
+  });
   it("parentes är valfri", () => {
     ratt("hund", "(en) hund");
     ratt("en hund", "(en) hund");

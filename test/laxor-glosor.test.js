@@ -11,7 +11,7 @@ import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import {
-  PARA_MAX, TILLBAKA_EFTER, blanda, glosKort, lekInteAn, lekKan, lekKort, nyLek, nyttResultat, paraOmgangar,
+  PARA_MAX, TILLBAKA_EFTER, blanda, glosKort, lekInteAn, lekKan, lekKort, nyLek, nyttResultat, paraOmgangar, paraPar,
   procent, skrivOmgang, sprakKod,
 } from "../src/laxor/elev/lxe-glosor-logik.js";
 
@@ -127,6 +127,25 @@ describe("Para ihop – bräden", () => {
     }
   });
   it("inga ord → inga bräden", () => assert.deepEqual(paraOmgangar([]), []));
+  it("paraPar: ett par per ord", () => {
+    assert.deepEqual(paraPar(glosKort(bilaga(2)).kort), [
+      { id: 0, term: "ord0", definition: "word0" }, { id: 1, term: "ord1", definition: "word1" },
+    ]);
+  });
+  it("paraPar: samma ord flera gånger (på någon sida) blir ett par – inga likadana kort", () => {
+    const g = glosKort({ par: [
+      { a: "glad", b: "happy" }, { a: "Glad", b: "cheerful" }, { a: "lycklig", b: "happy" },
+      { a: "hund", b: "dog" }, { a: "hund", b: "dog" }, { a: "katt", b: "cat" },
+    ] });
+    assert.deepEqual(paraPar(g.kort), [
+      { id: 0, term: "glad / lycklig", definition: "happy / cheerful" },
+      { id: 3, term: "hund", definition: "dog" },
+      { id: 5, term: "katt", definition: "cat" },
+    ]);
+    // en→sv: samma grupper, sidorna byter plats
+    assert.deepEqual(paraPar(glosKort({ par: [{ a: "glad", b: "happy" }, { a: "glad", b: "cheerful" }] }, true).kort),
+      [{ id: 0, term: "happy / cheerful", definition: "glad" }]);
+  });
 });
 
 describe("Skriv – omgångarna", () => {

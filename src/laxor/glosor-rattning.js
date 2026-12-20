@@ -13,7 +13,10 @@
 //   • "to run" = "run" (och "att springa" = "springa") – åt båda hållen
 //   • a/an/the före ett ord: "a dog" = "dog" = "the dog" – åt båda hållen
 //   • punkt/utropstecken/frågetecken sist spelar ingen roll
-//   • facit med alternativ ("glad, lycklig" eller "glad / lycklig"): ett räcker
+//   • facit med alternativ: "glad / lycklig" (snedstreck) eller "glad, lycklig"
+//     (komma – bara när varje del är ETT ord, så att "Hej, hur mår du?" inte godtar
+//     "hej"): ett räcker, och hela facit godtas också
+//   • ¿ ¡ först (spanska) spelar ingen roll
 //   • parentes i facit är valfri: "(en) hund" godtar "hund" och "en hund"
 //   • å/ä/ö, ñ, ü är egna bokstäver: "hast" för "häst" är nästan rätt, inte rätt
 // ============================================================================
@@ -29,6 +32,7 @@ export function normalisera(s) {
     .replace(/[‘’ʼ]/g, "'")
     .replace(/\s+/g, " ")
     .trim()
+    .replace(/^[¿¡]+\s*/, "")
     .replace(/\s*[.!?]+$/, "")
     .trim();
 }
@@ -43,8 +47,17 @@ function karna(s) {
 /** Facitets godtagbara former (normaliserade, utan to/att/artikel). */
 export function facitFormer(facit) {
   const former = new Set();
-  const delar = String(facit ?? "").split(/[,/]/).map((d) => d.trim()).filter(Boolean);
-  for (const d of delar.length ? delar : [String(facit ?? "")]) {
+  const hela = String(facit ?? "");
+  const delar = new Set([hela]);
+  for (const d of hela.split("/")) {
+    delar.add(d);
+    const komma = d.split(",");
+    // Komma = alternativ bara när varje del är ett ord (artikel/to får stå före).
+    if (komma.length > 1 && komma.every((k) => karna(normalisera(k.replace(/[()]/g, ""))).split(" ").length === 1)) {
+      for (const k of komma) delar.add(k);
+    }
+  }
+  for (const d of [...delar].map((x) => x.trim()).filter(Boolean)) {
     const utan = d.replace(/\([^)]*\)/g, " ");     // "(en) hund" → "hund"
     const med = d.replace(/[()]/g, "");            // "(en) hund" → "en hund"
     for (const v of [utan, med]) {

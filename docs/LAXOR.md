@@ -253,15 +253,18 @@ QA: läraren skapar en läxa med "+ Gångertabell" → 2:an i `qa-laxor-939-prev
 
 1. **Bockens fält:** `glosor[bilagaId] = { basta, forsok, senast }` – `basta` = bästa
    "Skriv"-omgången i procent (0–100), `forsok` = antal **färdiga** Skriv-omgångar
-   (`increment`). En skrivning per färdig omgång och när vyn stängs om en skrivning
-   misslyckats. Lär dig och Para ihop sparas inte (och ger inga mynt, §4.4).
+   (`increment`). En skrivning per färdig omgång; misslyckas den görs ett nytt
+   försök efter 5 s (och annars med nästa omgång). `basta` skrivs som vyns största
+   värde – en äldre flik kan skriva ett lägre (som E2, ofarligt). Lär dig och Para ihop sparas inte (och ger inga mynt, §4.4).
    En omgång som avbryts mitt i räknas inte.
 2. **En omgång i Skriv** = alla ord en gång i blandad ordning + en extra gång för
    varje ord eleven svarade fel på i förra omgången (aldrig två gånger i rad).
    Procenten = rätt / antal frågor i omgången, så 100 % kräver även de extra.
 3. **Rättningen** (utöver specen): dubbla mellanslag, `.`/`!`/`?` sist och
-   NFC/NFD spelar ingen roll; `att springa` = `springa` som `to run` = `run`;
-   facit med alternativ (`glad, lycklig` eller `big/large`) godtar vart och ett;
+   NFC/NFD spelar ingen roll, inte heller `¿`/`¡` först; `att springa` = `springa`
+   som `to run` = `run`; facit med alternativ godtar vart och ett och hela facit:
+   snedstreck (`big/large`) alltid, komma (`glad, lycklig`) bara när varje del är
+   ett ord – `Hej, hur mår du?` godtar inte `hej`;
    parentes i facit är valfri (`(en) hund`). Bara engelskans `a`/`an`/`the` tas
    bort – `el`/`la`/`der`/`le` hör till ordet (genus är en del av glosan).
    "Nästan" = ett tecken bytt, saknat, extra eller två bokstäver i fel ordning,
@@ -270,7 +273,9 @@ QA: läraren skapar en läxa med "+ Gångertabell" → 2:an i `qa-laxor-939-prev
 4. **Riktningen** gäller alla tre stegen och startar om steget. Standard är
    lärarens ordning (`fran` → `till`).
 5. **Para ihop** = Plugga-brädet (`mountPara`), högst 6 par per bräde som i Plugga;
-   längre listor delas jämnt i flera bräden (13 ord = 5 + 5 + 3).
+   längre listor delas jämnt i flera bräden (13 ord = 5 + 5 + 3). Står ett ord
+   flera gånger (på någon sida) blir raderna ETT par (`glad` ↔ `happy / cheerful`)
+   – annars vore två likadana kort ett "fel" par (`paraPar`).
 6. **Lär dig:** "Inte än" lägger kortet efter 3 andra kort (sist om färre är kvar).
 7. **Uppläsning:** språket ur kolumnrubriken – svenska/engelska/spanska/tyska/franska
    på svenska, engelska eller språket självt ("Español"). Rösten väljs exakt

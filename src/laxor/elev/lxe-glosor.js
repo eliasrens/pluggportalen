@@ -19,7 +19,10 @@
 // forsok = antal FÄRDIGA Skriv-omgångar (increment). En skrivning per färdig
 // omgång via lxe-bock.js (klar rörs aldrig; meId = eleven när vyn ritades).
 // Lär dig och Para ihop sparas inte. Misslyckas skrivningen fortsätter
-// övningen, och omgången räknas med i nästa skrivning.
+// övningen; ett nytt försök görs efter OMFORSOK_MS (en gång), annars räknas
+// omgången med i nästa skrivning. basta skrivs som vyns största värde – en
+// äldre flik kan i värsta fall skriva ett lägre basta (som E2:s tabell, ofarligt;
+// E3:s bonusar ska ändå kontrolleras mot resultatet).
 //
 // ⚠️ KROKEN FÖR PLUGGMYNT (E3, §4.4): glosorMynt nedan. E3 sätter
 //   glosorMynt.ratt       = ({ laxa, bilaga, myntRad }) => …   varje rätt svar i Skriv
@@ -46,6 +49,7 @@ export const glosorMynt = { ratt: null, omgangKlar: null };
 // Bästa i den här sessionen ({uid}/{laxaId}/{bilagaId} → procent): bocken i
 // bevakningen läses bara en gång. uid:t i nyckeln – delad dator i klassrummet.
 const sparatHar = new Map();
+const OMFORSOK_MS = 5000;
 
 const STEG = [
   { id: "lar", nr: 1, namn: "Lär dig", ikon: "🃏", starta: larDig },
@@ -72,6 +76,7 @@ export async function glosVy(b, { laxa, meId }) {
   let borta = false;
   let skriver = Promise.resolve();
   let osparade = 0;    // färdiga Skriv-omgångar som inte sparats än
+  let omforsok = 0;    // timern för ett nytt försök (bara ett per vy)
 
   const rot = document.createElement("section");
   rot.className = "lxe-bilaga lxe-bilaga-glosor lxe-glos";
@@ -159,6 +164,9 @@ export async function glosVy(b, { laxa, meId }) {
       .catch((err) => {
         console.warn("Läxor: glosresultatet kunde inte sparas", err);
         osparade += ut.forsok;
+        // Ett nytt försök om en stund (även efter destroy – meId är vyns elev).
+        // Misslyckas det också följer omgångarna med nästa färdiga omgång.
+        if (!omforsok) omforsok = setTimeout(() => spara(), OMFORSOK_MS);
       });
     return skriver;
   }

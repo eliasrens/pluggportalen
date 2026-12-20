@@ -14,7 +14,10 @@
 //   Lär dig:  nyLek(kort, rng?) · lekKort(lek) · lekKan(lek) · lekInteAn(lek)
 //             Ett "Inte än"-kort kommer tillbaka efter TILLBAKA_EFTER andra kort
 //             (eller sist när färre är kvar). Leken är slut när alla är "Kan".
-//   Para ihop: paraOmgangar(kort, rng?) → [[kort…], …] högst PARA_MAX per bräde
+//   Para ihop: paraPar(kort) → [{ id, term, definition }] – ord som står flera
+//             gånger (samma ord på någon sida) slås ihop till ETT par ("glad" →
+//             "happy / cheerful"), annars vore två likadana kort "fel" par.
+//             paraOmgangar(par, rng?) → [[par…], …] högst PARA_MAX per bräde
 //             (games-match.js håller brädet på 6 par), jämnt fördelade.
 //   Skriv:    skrivOmgang(kort, missade, rng?) → [id…] alla ord en gång i
 //             blandad ordning + en extra gång för varje ord eleven svarade fel på
@@ -93,6 +96,32 @@ export function lekInteAn(lek) {
 }
 
 // --- Para ihop ---------------------------------------------------------------
+
+export function paraPar(kort) {
+  const grupp = kort.map((_, i) => i);
+  const rot = (i) => (grupp[i] === i ? i : (grupp[i] = rot(grupp[i])));
+  for (const sida of ["fram", "bak"]) {
+    const forst = new Map();
+    kort.forEach((k, i) => {
+      const n = normalisera(k[sida]);
+      if (forst.has(n)) grupp[rot(i)] = rot(forst.get(n));
+      else forst.set(n, i);
+    });
+  }
+  const per = new Map();
+  kort.forEach((k, i) => {
+    const r = rot(i);
+    if (!per.has(r)) per.set(r, []);
+    per.get(r).push(k);
+  });
+  // Varje ord en gång, i den stavning det först stod.
+  const unika = (lista) => {
+    const sett = new Map();
+    for (const t of lista) if (!sett.has(normalisera(t))) sett.set(normalisera(t), t);
+    return [...sett.values()].join(" / ");
+  };
+  return [...per.values()].map((g) => ({ id: g[0].id, term: unika(g.map((k) => k.fram)), definition: unika(g.map((k) => k.bak)) }));
+}
 
 export function paraOmgangar(kort, rng = Math.random) {
   const alla = blanda(kort, rng);
