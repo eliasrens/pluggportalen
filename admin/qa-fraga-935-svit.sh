@@ -4,7 +4,8 @@
 # test:functions, test:e2e, test:rules:rtdb) på SLUMPPORTAR i stället för
 # firebase.json:s fasta – flera checkouts delar nätverket. EN emulator åt
 # gången – kolla `pgrep -af "firebase[.]js emulators:"` först.
-#   bash admin/qa-fraga-935-svit.sh test:rules [loggfil]
+#   bash admin/qa-fraga-935-svit.sh test:rules
+#   FILER="test/x.test.mjs …" bash admin/qa-fraga-935-svit.sh test:functions   (bara de filerna)
 # Kräver Java 21 (~/.cache/pp-rig/jre) och firebase-tools (PATH eller natt-CLI:n).
 # ============================================================================
 set -euo pipefail
@@ -23,6 +24,8 @@ const s = require("./package.json").scripts[process.argv[1]];
 const m = s.match(/emulators:exec --only (\S+) "(.*)"$/);
 if (!m) { console.error("okänt skript: " + s); process.exit(1); }
 console.log(m[1] + " " + m[2]);' "$SKRIPT")
+# FILER="test/a.test.mjs test/b.test.mjs" kör bara de filerna (samma --only, en i taget).
+[ -n "${FILER:-}" ] && KMD="node --test --test-concurrency=1 $FILER"
 node -e '
 const cfg = process.argv[1];
 const net = require("net");
