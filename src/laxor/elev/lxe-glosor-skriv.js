@@ -113,8 +113,7 @@ export function skrivSteg({ yta, g, ritaTal, basta, ratt: vidRatt, omgangKlar: v
         <p class="lxe-glos-mynt" data-mynt hidden></p>
         ${fel.length ? `<div class="lxe-glos-ova-mer"><p>Öva lite mer på:</p><ul>${fel.map((k) => `<li><b>${escHtml(k.fram)}</b> – ${escHtml(k.bak)}</li>`).join("")}</ul>
           <p class="lxe-tyst">De kommer en gång extra i nästa omgång.</p></div>` : ""}`,
-      knappar: `<button type="button" class="lxe-knapp lxe-knapp-stor" data-act="skriv-igen">Kör igen</button>
-        <button type="button" class="lxe-knapp lxe-knapp-stor lxe-knapp-ljus" data-act="lista">Klar</button>`,
+      knappar: `<button type="button" class="lxe-knapp lxe-knapp-stor" data-act="skriv-igen">Kör igen</button>`,
     });
     vidKlar(pr, yta.querySelector("[data-mynt]"));
     yta.querySelector('[data-act="skriv-igen"]').focus();

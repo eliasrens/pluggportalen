@@ -12436,6 +12436,8 @@ html.sz-paus .julv-vinkarm { animation-play-state: paused; }
 
 .lxe-bilaga.lxe-glos {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
   gap: 12px;
   padding: 14px 18px 18px;
 }
@@ -12579,7 +12581,7 @@ html.sz-paus .julv-vinkarm { animation-play-state: paused; }
 .lxe-glos-knappar { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 14px; }
 .lxe-glos-stang { justify-self: start; margin-top: 14px; }
 
-.lxe-glos-klart { display: grid; justify-items: center; gap: 8px; text-align: center; font-size: 1.1rem; }
+.lxe-glos-klart { justify-items: center; gap: 8px; text-align: center; font-size: 1.1rem; }
 .lxe-glos-klart .lxe-glos-stang { justify-self: center; }
 .lxe-glos-klart-emoji { font-size: 2.6rem; line-height: 1; }
 .lxe-glos-klart-rubrik { font-size: 1.35rem; font-weight: 800; }
@@ -12598,9 +12600,11 @@ html.sz-paus .julv-vinkarm { animation-play-state: paused; }
 
 /* --- 1. Lär dig: vändkortet -------------------------------------------------- */
 
+/* minmax(0, 1fr): barnen med width: min(100%, …) får inte blåsa upp spåret. */
 .lxe-glos-lar,
 .lxe-glos-skriv,
-.lxe-glos-para { display: grid; }
+.lxe-glos-para,
+.lxe-glos-klart { display: grid; grid-template-columns: minmax(0, 1fr); }
 
 .lxe-glos-kort {
   justify-self: center;
@@ -12608,6 +12612,7 @@ html.sz-paus .julv-vinkarm { animation-play-state: paused; }
   height: 210px;
   padding: 0;
   border: none;
+  border-radius: 18px;
   background: none;
   font-family: var(--font);
   perspective: 900px;
@@ -12668,7 +12673,7 @@ html.sz-paus .julv-vinkarm { animation-play-state: paused; }
 .lxe-glos-fraga-ord { display: inline-flex; align-items: center; gap: 8px; }
 .lxe-glos-fraga-ord b { font-size: clamp(1.6rem, 5vw, 2.3rem); overflow-wrap: anywhere; }
 
-.lxe-glos-svar { display: grid; gap: 6px; justify-self: center; width: min(100%, 460px); }
+.lxe-glos-svar { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; justify-self: center; width: min(100%, 460px); }
 .lxe-glos-svar-etikett { font-weight: 700; color: var(--text-svag); }
 .lxe-glos-svar-rad { display: flex; gap: 8px; }
 

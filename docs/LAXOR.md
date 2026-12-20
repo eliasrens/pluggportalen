@@ -236,6 +236,53 @@ läxor med PDF och bild.
 QA: läraren skapar en läxa med "+ Gångertabell" → 2:an i `qa-laxor-939-preview.sh`
 (`qaadmin`), eleven `4a01` öppnar den (seeden har även `qa-tabell`, 2:an + 5:an).
 
+## Glosor för eleven (sub-issue E, #943)
+
+| Fil | Vad |
+| --- | --- |
+| `src/laxor/glosor-rattning.js` | Ren rättning för "Skriv": `rattaGlosa(svar, facit)` → `{ ratt, nastan, facit }` (`test/laxor-glosor-rattning.test.js`). Inga beroenden, ligger bredvid `glosor-inklistring.js` |
+| `src/laxor/elev/lxe-glosor.js` | Övningen (`OVNINGAR.glosor`): ordlistan med 🔊, riktningen (⇄), stegknapparna 1–3, sparningen och **myntkroken `glosorMynt`** för E3 (se filhuvudet) |
+| `src/laxor/elev/lxe-glosor-lar.js`, `-para.js`, `-skriv.js` | Ett steg per fil: `(ctx) → städa()` med `ctx = { yta, g, ritaTal }` (Skriv även `basta`, `ratt`, `omgangKlar`) |
+| `src/laxor/elev/lxe-glosor-delat.js` | Uppläsningen (`speechSynthesis`, `rostFor`, `lasUpp`, `talKnapp`) och stegens gemensamma markup |
+| `src/laxor/elev/lxe-glosor-logik.js` | Ren logik (`test/laxor-glosor.test.js`): `glosKort` (riktningen), `sprakKod`, vändkortsleken, Para ihop-bräden, `skrivOmgang`, `procent`, `nyttResultat` |
+| `src/laxor/elev/lxe-bock.js` | `skrivBock(laxa, meId, falt)` – bockskrivningen som E2 hade i `lxe-tabell.js`, nu delad av tabell och glosor (klar rörs aldrig; saknas bocken görs skrivningen om med `klar: false`) |
+| `src/games-match.js` | `mountPara(body, pairs, { hint, onDone })` – Para ihop-brädet utbrutet ur `startPara`; Plugga-läget går genom samma bräde och visar resultatet med mynt som förut |
+| `src/styles/59-laxor-glosor.css` | `.lxe-glos-*` (bygg om `src/styles.css` med `npm run build:css`) |
+
+### Beslut och antaganden (E)
+
+1. **Bockens fält:** `glosor[bilagaId] = { basta, forsok, senast }` – `basta` = bästa
+   "Skriv"-omgången i procent (0–100), `forsok` = antal **färdiga** Skriv-omgångar
+   (`increment`). En skrivning per färdig omgång och när vyn stängs om en skrivning
+   misslyckats. Lär dig och Para ihop sparas inte (och ger inga mynt, §4.4).
+   En omgång som avbryts mitt i räknas inte.
+2. **En omgång i Skriv** = alla ord en gång i blandad ordning + en extra gång för
+   varje ord eleven svarade fel på i förra omgången (aldrig två gånger i rad).
+   Procenten = rätt / antal frågor i omgången, så 100 % kräver även de extra.
+3. **Rättningen** (utöver specen): dubbla mellanslag, `.`/`!`/`?` sist och
+   NFC/NFD spelar ingen roll; `att springa` = `springa` som `to run` = `run`;
+   facit med alternativ (`glad, lycklig` eller `big/large`) godtar vart och ett;
+   parentes i facit är valfri (`(en) hund`). Bara engelskans `a`/`an`/`the` tas
+   bort – `el`/`la`/`der`/`le` hör till ordet (genus är en del av glosan).
+   "Nästan" = ett tecken bytt, saknat, extra eller två bokstäver i fel ordning,
+   aldrig för ord på ett tecken. Har läraren samma ord två gånger med olika
+   översättning godtas båda.
+4. **Riktningen** gäller alla tre stegen och startar om steget. Standard är
+   lärarens ordning (`fran` → `till`).
+5. **Para ihop** = Plugga-brädet (`mountPara`), högst 6 par per bräde som i Plugga;
+   längre listor delas jämnt i flera bräden (13 ord = 5 + 5 + 3).
+6. **Lär dig:** "Inte än" lägger kortet efter 3 andra kort (sist om färre är kvar).
+7. **Uppläsning:** språket ur kolumnrubriken – svenska/engelska/spanska/tyska/franska
+   på svenska, engelska eller språket självt ("Español"). Rösten väljs exakt
+   (`en-GB`) eller samma språk (`en-US`); ingen röst = ingen 🔊. I Skriv kan bara
+   frågeordet (och facit efter svaret) läsas upp. Okänd rubrik ("Ord") = ingen 🔊.
+8. **Specialtecken:** för spanska, tyska och franska visas knappar med språkets
+   bokstäver under svarsrutan (en svensk Chromebook saknar ñ, ß, ç …).
+
+QA: `PORT=8943 bash admin/qa-laxor-939-preview.sh` – seeden har `qa-glosor`
+(4 ord, Svenska → Engelska) och `qa-glosor-es` (9 ord, Svenska → Spanska, två
+Para ihop-bräden). Elev `4a01` / `lilla123`.
+
 ## Att tänka på i nästa sub-issues
 
 - **Elevens lyssnare (C):** frågan måste vara `where("classId", "==", k)`,

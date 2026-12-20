@@ -30,8 +30,12 @@ export function lasUpp(text, lang) {
   if (!rost) return;
   tal.cancel();
   const u = new SpeechSynthesisUtterance(text);
-  u.voice = rost;
-  u.lang = rost.lang || lang;
+  u.lang = String(rost.lang || lang).replace("_", "-");
+  try {
+    u.voice = rost;
+  } catch {
+    // Ingen riktig SpeechSynthesisVoice (t.ex. en testmiljö) – språket räcker.
+  }
   u.rate = 0.9;
   tal.speak(u);
 }
