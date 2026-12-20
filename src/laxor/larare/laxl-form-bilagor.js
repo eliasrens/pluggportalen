@@ -3,10 +3,11 @@
 // knapparna "+ PDF/bild" … (LAGG_TILL i laxl-bilagor.js, där D/E2 lägger till
 // sina), Ta bort och ordningen: dra i ⋮⋮ (mus) eller ↑/↓ (tangentbord, finger).
 //
-//   kopplaBilagor(sektion, { utkast, andrad }) → { rita(fokusId?) }
+//   kopplaBilagor(sektion, { utkast, andrad, laxaId }) → { rita(fokusId?) }
 //     sektion  elementet med .lxl-bilagelista, .lxl-antal och [data-ny]-knapparna
 //     utkast() formulärets utkast just nu (bilagor-listan kan bytas ut)
 //     andrad() formuläret räknar om "osparat"
+//     laxaId   läxan som redigeras (null = ny) – till redigerarna
 // ============================================================================
 
 import { el, esc, icon } from "../../teacher-shared.js";
@@ -19,7 +20,7 @@ import { LAGG_TILL, redigerare, sammanfattning } from "./laxl-bilagor.js";
 export const laggTillHtml = () =>
   LAGG_TILL.map((r) => `<button type="button" class="btn small" data-ny="${esc(r.typ)}">${icon("plus", 15)}<span>${esc(r.text)}</span></button>`).join("");
 
-export function kopplaBilagor(sektion, { utkast, andrad }) {
+export function kopplaBilagor(sektion, { utkast, andrad, laxaId = null }) {
   const lista = sektion.querySelector(".lxl-bilagelista");
   const bilagor = () => utkast().bilagor;
 
@@ -63,6 +64,8 @@ export function kopplaBilagor(sektion, { utkast, andrad }) {
         andrad();
         rita();
       },
+      klasser: () => [...utkast().klasser],
+      laxaId,
     };
     redigerare(b.typ).then((r) => {
       kropp.replaceChildren(r ? r(b, api) : el(`<p class="hint">${sammanfattning(b) || "Bilagan sparas som den är."}</p>`));

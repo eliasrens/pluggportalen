@@ -85,10 +85,13 @@ export const deps = {
   raderaFil: async (s) => (await lagring()).raderaFil(s),
 };
 
-/** Vänlig text för ett Firestore-fel (aldrig en teknisk kod). */
-export function felText(err, vad = "Läxan") {
+/**
+ * Vänlig text för ett Firestore-fel (aldrig en teknisk kod).
+ * @param {string} [vadHande] hela meningen om vad som inte gick: "Läxan kunde inte raderas"
+ */
+export function felText(err, vadHande = "Läxan kunde inte sparas") {
   const code = String(err?.code || "").replace(/^firestore\//, "");
-  if (code === "permission-denied") return `${vad} kunde inte sparas – du har inte den klassen. Kontakta admin om det är fel.`;
-  if (code === "unavailable") return "Ingen kontakt med servern. Kontrollera nätet och försök igen.";
-  return `${vad}: något gick fel (${err?.message || err}). Försök igen.`;
+  if (code === "permission-denied") return `${vadHande} – du har inte den klassen. Kontakta admin om det är fel.`;
+  if (code === "unavailable") return `${vadHande} – ingen kontakt med servern. Kontrollera nätet och försök igen.`;
+  return `${vadHande} – något gick fel (${err?.message || err}). Försök igen.`;
 }
