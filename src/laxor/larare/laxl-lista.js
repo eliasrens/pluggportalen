@@ -1,8 +1,8 @@
 // ============================================================================
 // Läxor B (#938, spec §6.2): listan – per klass, vecka för vecka (efter
 // slutdatum, nyast först; äldre än förra veckan hopfällt). Varje läxa: titel,
-// ämne, slutdatum, bilageikoner, platsen för "18 av 24 klara" (.lxl-klara –
-// F fyller den) och knapparna Redigera, Visa på tavlan, Kopiera till annan
+// ämne, slutdatum, bilageikoner, "18 av 24 klara" (.lxl-klara – fylls av
+// laxl-klara.js, F #941) och knapparna Redigera, Visa på tavlan, Kopiera till annan
 // klass, Arkivera/Återställ och Radera (bekräftas i en ruta på sidan).
 // Klassvalet delas med Mina klasser (pp:larare:klass).
 // ============================================================================
@@ -74,7 +74,12 @@ export async function renderLista(ctx, host, { klass = "", meddelande = "" } = {
     return;
   }
   const arkivRuta = vy.querySelector('[data-act="arkiv"]');
-  const rita = () => ritaVeckor(ctx, vy, { laxor, klass: vald, visaArkiv: arkivRuta.checked, msg, omrita: rita });
+  // "18 av 24 klara" (F, #941) – räknarna läses lat och sparas medan listan visas.
+  const klara = await import("./laxl-klara.js").then((m) => m.klaraRaknare(vald)).catch(() => null);
+  const rita = () => {
+    ritaVeckor(ctx, vy, { laxor, klass: vald, visaArkiv: arkivRuta.checked, msg, omrita: rita });
+    klara?.fyll(vy.querySelector(".lxl-veckor"), laxor);
+  };
   arkivRuta.addEventListener("change", () => {
     try {
       localStorage.setItem(ARKIV_KEY, arkivRuta.checked ? "1" : "0");

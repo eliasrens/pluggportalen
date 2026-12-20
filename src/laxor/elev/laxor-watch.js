@@ -43,7 +43,7 @@ import { arSynlig } from "../veckans-laxor.js";
 import {
   FRAGA_MAX, NYA_INTERVALL_MS, NYA_TIMER_MS, behoverBock, fragaGranser, menyInfo, nyaAttFlasha, nyaGranser,
 } from "./laxor-elev-logik.js";
-import { hamtaRest } from "./laxor-rest.js";
+import { hamtaRest, hamtaRestLaxa } from "./laxor-rest.js";
 
 const SAMLING = "laxor";
 
@@ -258,19 +258,37 @@ export async function laxorForMe(meId) {
 
 /**
  * En läxa: ur bevakningen; okänd → leta nya läxor (REST) och sist en läsning
- * (en äldre läxa via länk). Ej synlig/saknas → null.
+ * av just den läxan (en äldre läxa via länk, eller en som blev synlig för
+ * mindre än en minut sedan). Ej synlig/saknas → null.
+ *
+ * Läsningen går via REST (#941): SDK:ts getDoc går över samma Listen-ström
+ * som lyssnaren, och en läxa som blivit synlig efter att strömmen öppnades
+ * nekas där ("Läxan finns inte" tills eleven laddar om). Bara om REST-anropet
+ * inte når fram (offline o.d.) provas SDK:t.
  */
 export async function hamtaLaxa(id) {
   const w = watch;
   if (w && !alla(w).has(id)) await kollaNya(w, true);
   if (w && alla(w).has(id)) return alla(w).get(id);
+  let l;
   try {
-    const snap = await getDoc(doc(db, SAMLING, id));
-    const l = snap.exists() ? { id: snap.id, ...snap.data() } : null;
-    return l && arSynlig(l, serverNow()) ? l : null;
-  } catch {
-    return null; // nekad (annan klass, inte synlig än) = finns inte för eleven
+    l = await hamtaRestLaxa(id);
+  } catch (err) {
+    if (err?.code === "permission-denied" || err?.code === "not-found") return null; // annan klass, inte synlig än, borttagen
+    try {
+      const snap = await getDoc(doc(db, SAMLING, id));
+      l = snap.exists() ? { id: snap.id, ...snap.data() } : null;
+    } catch {
+      return null;
+    }
   }
+  if (!l || !arSynlig(l, serverNow())) return null;
+  // En ny läxa i elevens klass: in i bevakningen (listan och bubblan), som REST-frågans läxor.
+  if (w && watch === w && w.classIds.includes(l.classId) && !alla(w).has(id)) {
+    w.extra.set(id, l);
+    queueMicrotask(meddela);
+  }
+  return l;
 }
 
 /**

@@ -3,6 +3,7 @@
 // ingen Firebase), används av laxor-rest.js och testas i test/laxor-elev.test.js.
 //   byggFraga({ classIds, fran, till, max }) → runQuery-kroppen
 //   franRest(värde) / franSvar(svar)         → JS (tider blir Date)
+//   franDok(dokument)                        → { id, ...fält } (GET av en läxa, #941)
 // ============================================================================
 
 const iso = (ms) => new Date(ms).toISOString();
@@ -47,9 +48,12 @@ export function franRest(v) {
 
 const franFalt = (fields) => Object.fromEntries(Object.entries(fields || {}).map(([k, v]) => [k, franRest(v)]));
 
+/** Ett REST-dokument ({ name, fields }) → { id, ...fält }, annars null. */
+export function franDok(dok) {
+  return typeof dok?.name === "string" && dok.name ? { id: dok.name.split("/").pop(), ...franFalt(dok.fields) } : null;
+}
+
 /** runQuery-svaret → [{ id, ...fält }] (rader utan document = bara readTime, t.ex. tom träff). */
 export function franSvar(svar) {
-  return (Array.isArray(svar) ? svar : [])
-    .filter((r) => r?.document?.name)
-    .map((r) => ({ id: r.document.name.split("/").pop(), ...franFalt(r.document.fields) }));
+  return (Array.isArray(svar) ? svar : []).map((r) => franDok(r?.document)).filter(Boolean);
 }
