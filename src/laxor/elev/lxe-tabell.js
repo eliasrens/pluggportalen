@@ -29,11 +29,11 @@
 // ============================================================================
 
 import { escHtml } from "../../ui.js";
-import { db } from "../../firebase-config.js";
-import { doc, increment, serverTimestamp, setDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { increment, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import { checkMultAnswer } from "../../mult/generator.js";
 import { mountFastAnswer } from "../../mult/fast-answer.js";
 import { laxorForMe } from "./laxor-watch.js";
+import { skrivBock } from "./lxe-bock.js";
 import { tabellNamn } from "../typer/tabell.js";
 import { attSpara, angraSpara, nyOmgang, nyRaknare, registrera, tabellKalla } from "./lxe-tabell-logik.js";
 
@@ -46,8 +46,6 @@ const SPARA_MS = 5000;
 // bevakningen läses bara en gång, så en ny visning av läxan börjar härifrån. uid:t
 // i nyckeln – en utloggning laddar inte om sidan (delad dator i klassrummet).
 const sparatHar = new Map();
-// Bockar ({uid}/{laxaId}) som vi vet finns – då behövs aldrig klar i skrivningen.
-const bockFinns = new Set();
 
 /** fast-answer.css en gång (samma mönster som Mattematchen). */
 function laddaCss() {
@@ -73,28 +71,11 @@ function kalla(fn, info) {
   }
 }
 
-/**
- * Skriv ökningarna i bocken (merge) – klar rörs inte. Saknas bocken kräver
- * reglerna klar: då nekas skrivningen och görs om med klar: false. (Bevakningens
- * null betyder "fanns inte" ELLER "gick inte att läsa" – därför aldrig klar: false
- * på chans, det kunde ta bort en Klar!-bock från en annan flik.)
- */
-async function skriv(laxa, meId, bid, ut) {
-  const ref = doc(db, "laxor", laxa.id, "elev", meId);
-  const data = {
-    classId: laxa.classId,
+/** Ökningarna i bocken (merge, klar rörs inte – se lxe-bock.js). */
+function skriv(laxa, meId, bid, ut) {
+  return skrivBock(laxa, meId, {
     tabell: { [bid]: { basta: ut.basta, ratt: increment(ut.ratt), forsok: increment(ut.forsok), senast: serverTimestamp() } },
-    uppdaterad: serverTimestamp(),
-  };
-  const nyckel = `${meId}/${laxa.id}`;
-  try {
-    await setDoc(ref, data, { merge: true });
-  } catch (err) {
-    const { bock } = await laxorForMe(meId);
-    if (err?.code !== "permission-denied" || bockFinns.has(nyckel) || bock(laxa.id)) throw err;
-    await setDoc(ref, { ...data, klar: false }, { merge: true });
-  }
-  bockFinns.add(nyckel);
+  });
 }
 
 export async function tabellVy(b, { laxa, meId }) {

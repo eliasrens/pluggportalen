@@ -112,6 +112,17 @@ await laxa("qa-glosor", "4a", {
     { id: "b2", typ: "lank", url: "https://www.example.com/djur", rubrik: "Lyssna på orden" },
   ],
 });
+// #943 (glosövningen): en längre lista på spanska – två Para ihop-bräden, ñ/á i Skriv.
+await laxa("qa-glosor-es", "4a", {
+  titel: "Spanska: mat", amne: "Spanska", klarTill: ts(slut(NU + 4 * DAG)),
+  bilagor: [{
+    id: "b1", typ: "glosor", fran: "Svenska", till: "Spanska", par: [
+      { a: "äpple", b: "la manzana" }, { a: "bröd", b: "el pan" }, { a: "ost", b: "el queso" },
+      { a: "mjölk", b: "la leche" }, { a: "vatten", b: "el agua" }, { a: "kaka", b: "el pastel" },
+      { a: "frukost", b: "el desayuno" }, { a: "år", b: "el año" }, { a: "kyckling", b: "el pollo" },
+    ],
+  }],
+});
 await laxa("qa-tabell", "4a", {
   titel: "2:ans och 5:ans tabell", amne: "Matte", klarTill: ts(slut(NU - DAG)),
   bilagor: [
