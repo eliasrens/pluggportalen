@@ -199,6 +199,40 @@ QA mot emulatorn: `PORT=8939 bash admin/qa-laxor-939-preview.sh` (auth, firestor
 storage) – elev `4a01` / `lilla123`; seeden `admin/qa-laxor-939-seed.mjs` lägger in
 läxor med PDF och bild.
 
+## Gångertabeller (sub-issue E2, #942)
+
+| Fil | Vad |
+| --- | --- |
+| `src/mult/generator.js` | `opts.tabeller` (faktorer) + `opts.division`: påsen har varje par med minst en faktor ur listan EN gång i slumpad ordning (2×7 eller 7×2, aldrig båda i samma påse), med division även `t·k ÷ t` (`op: "div"`, nyckel `"14:2"`). Utan `tabeller` är strömmen byte för byte densamma som före #942 (avtryck i `test/mult-generator.test.js`). Kopian i `functions/matchdagen/kallor/` synkas med `npm run sync:matchdagen`. |
+| `src/laxor/larare/laxl-tabell.js` | Redigeraren bakom "+ Gångertabell" (`LAGG_TILL`): snabbvalen ur `TABELL_SNABBVAL` (ersätter kryssen), kryssrutor 0–10, "Även division", mål (1–100, tomt = 20) och en rad som säger vad eleverna tränar. |
+| `src/laxor/elev/lxe-tabell.js` | Övningen (`OVNINGAR.tabell`): "Börja öva" → snabbsvaret (`src/mult/fast-answer.js`, CSS:en laddas lat) → "Du klarade 20 rätt i rad!" → "Vill du köra en gång till?". Räknaren: rätt i rad, stapel mot målet, bästa hittills. **Myntkroken för E3:** `tabellMynt.ratt` / `tabellMynt.malNatt` (se filhuvudet). |
+| `src/laxor/elev/lxe-tabell-logik.js` | Ren logik (`test/laxor-tabell.test.js`): frågekällan (generatorn + missade tal tillbaka med två frågor emellan) och räknaren (`registrera`, `nyOmgang`, `attSpara`). |
+| `src/styles/58-laxor-tabell.css` | `.lxe-tabell-*` och `.lxl-tabell-*` (bygg om `src/styles.css` med `npm run build:css`). |
+
+### Beslut och antaganden (E2)
+
+1. **Bockens fält:** `tabell[bilagaId] = { basta, ratt, forsok, senast }` – `basta` =
+   flest rätt i rad någonsin, `ratt` = rätt svar totalt, `forsok` = antal **omgångar**
+   med minst ett svar (som glosornas "Skriv"-omgångar), inte antal svar.
+2. **Skrivningar:** `ratt`/`forsok` som `increment()` i en `setDoc(merge)` – ingen
+   läsning först. Högst en skrivning var 5:e sekund under övningen, direkt när målet
+   nås, när eleven slutar (knapp/Esc), lämnar sidan eller döljer fliken. Saknas
+   bocken skrivs `klar: false` med (reglerna kräver fältet). Misslyckas skrivningen
+   (läxan arkiverad) fortsätter övningen och ökningarna följer med nästa skrivning.
+   `basta` skrivs som klientens största värde – två enheter samtidigt kan i värsta
+   fall skriva ett lägre `basta` (ofarligt; E3:s bonus ska ändå kontrolleras mot målet).
+3. **Påsen i tabelläget** viktar inte (varje par en gång) – vikten i standardläget ger
+   två kopior, vilket här skulle bli spegeldubbletter. Division = nämnaren ur listan
+   (`14 ÷ 2` för 2:an, inte `14 ÷ 7`), ingen division med 0; "Alla" + division blir
+   alltså mest division (66 par + 110 divisioner per påse).
+4. **Målet stoppar omgången:** efter "X rätt i rad" räknas inget förrän eleven väljer
+   "Ja, kör igen" (rätt i rad börjar om på 0, bästa hittills står kvar).
+5. **Övningen startar på knapptryck:** snabbsvaret tar tillbaka fokus hela tiden, så
+   den får inte vara igång medan eleven läser PDF:en eller bockar Klar!.
+
+QA: läraren skapar en läxa med "+ Gångertabell" → 2:an i `qa-laxor-939-preview.sh`
+(`qaadmin`), eleven `4a01` öppnar den (seeden har även `qa-tabell`, 2:an + 5:an).
+
 ## Att tänka på i nästa sub-issues
 
 - **Elevens lyssnare (C):** frågan måste vara `where("classId", "==", k)`,
