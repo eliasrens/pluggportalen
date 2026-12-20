@@ -215,16 +215,16 @@ describe("laxor/{id}/elev/{uid}: bocken", () => {
     await assertFails(upd(["glosor100:b3"]), "glosor80 togs bort");
     await assertFails(upd([]), "allt togs bort");
     await assertFails(upd(["glosor80:b3", "glosor100:b3", "glosor100:b3"]), "dubblett");
-    await assertSucceeds(updateDoc(ref, { bonusar: arrayUnion("tabell:b4"), uppdaterad: serverTimestamp() }));
+    await assertSucceeds(updateDoc(ref, { bonusar: arrayUnion("tabellmal:b4"), uppdaterad: serverTimestamp() }));
     await assertFails(updateDoc(ref, { klar: true, bonusar: null, uppdaterad: serverTimestamp() }));
     const s = await getDoc(ref);
-    assert.deepEqual(s.data().bonusar, ["glosor80:b3", "glosor100:b3", "tabell:b4"]);
+    assert.deepEqual(s.data().bonusar, ["glosor80:b3", "glosor100:b3", "tabellmal:b4"]);
     // Att ta bort fältet helt = att ta bort bonusarna.
     await assertFails(setDoc(ref, bock({ classId: "4a", klar: true })));
     // Ny bock: högst 18, inga dubbletter.
     const ny = (bonusar) => setDoc(bockRef(elev("e4a"), "Lgammal", "e4a"), bock({ bonusar }));
     await assertFails(ny(["glosor80:b1", "glosor80:b1"]));
-    await assertFails(ny(Array.from({ length: 19 }, (_, i) => `tabell:b${i}`)));
-    await assertSucceeds(ny(Array.from({ length: 18 }, (_, i) => `tabell:b${i}`)));
+    await assertFails(ny(Array.from({ length: 19 }, (_, i) => `tabellmal:b${i}`)));
+    await assertSucceeds(ny(Array.from({ length: 18 }, (_, i) => `tabellmal:b${i}`)));
   });
 });

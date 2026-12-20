@@ -444,3 +444,8 @@
   .lxe-detalj-huvud h1 { font-size: 1.5rem; }
   .lxe-pdf-ram { height: 70vh; }
 }
+
+/* Pluggmynt för läxträningen (E3 #944): myntraden under glosornas Skriv och tabellen. */
+.lxe-mynt-rad > span { display: block; }
+.lxe-mynt-rad .lxe-mynt-bonus { color: var(--orange); }
+.lxe-mynt-rad .lxe-mynt-tak { font-weight: 600; color: var(--text-svag); }

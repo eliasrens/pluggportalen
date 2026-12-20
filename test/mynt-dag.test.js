@@ -32,6 +32,7 @@ import {
 import { validateReadingTexts } from "../src/amneslasning/content.js";
 import { amnesCoinsFor } from "../src/amneslasning/progress.js";
 import { COINS } from "../src/ekvationsresan/config.js";
+import { BONUS, delaUpp } from "../src/laxor/laxor-mynt.js";
 import { installeraFirebaseStubbe } from "./helpers/firebase-stub-loader.js";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -151,11 +152,18 @@ describe("taken skär aldrig en legitim utbetalning", () => {
   it("Ekvationsresan: högsta beloppet = PER_GANG.ekv", () => {
     assert.equal(Math.max(COINS.extraChallenge, ...COINS.byLevel.map((r) => r.coins)), PER_GANG.ekv);
   });
+  it("Läxor (#944): största bonusen och varje del av mynten per rätt ≤ PER_GANG.laxa", () => {
+    assert.ok(Math.max(...Object.values(BONUS)) <= PER_GANG.laxa);
+    kod("src/laxor/elev/lxe-mynt.js", "res = await tjana(KALLA, m, { studentId: p.meId });");
+    kod("src/laxor/laxor-mynt.js", "const m = Math.min(kassa.vantar, PER_GANG.laxa);");
+    assert.ok(delaUpp(1000).every((d) => d <= PER_GANG.laxa));
+  });
   it("dagstaket rymmer en tung men normal dag (§9 F1, #853)", () => {
     assert.ok(PER_DAG.ovning >= 30 * 50, "30 perfekta quiz");
     assert.ok(PER_DAG.lasresa >= 25 * QUESTIONS_MAX * COINS_PER_CORRECT, "25 texter med flest frågor, alla rätt");
     assert.ok(PER_DAG.amnes >= 20 * 7 * AMNES_COINS_PER_CORRECT, "20 nya nivå 3-texter, alla rätt");
     assert.ok(PER_DAG.ekv >= 80 * Math.max(COINS.extraChallenge, ...COINS.byLevel.map((r) => r.coins)), "80 uppgifter med högsta beloppet");
+    assert.ok(PER_DAG.laxa >= 200 + BONUS.glosor80 + BONUS.glosor100 + BONUS.tabellmal, "läxor: 200 rätt + en lista med alla bonusar");
   });
   it("dagstaket rymmer minst en utbetalning per gång för varje källa", () => {
     for (const k of Object.keys(PER_GANG)) assert.ok(PER_DAG[k] >= PER_GANG[k], k);
