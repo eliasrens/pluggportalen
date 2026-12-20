@@ -5,10 +5,11 @@
 //   #/larare/fraga?vy=ny[&mall=<key>]    ny frågestund, ev. med en mall ifylld (fkl-formular.js)
 //   #/larare/fraga?vy=ny&id=<fsId>       redigera en förberedd frågestund
 //   #/larare/fraga/resultat?id=          resultatvyn (#933, §5.4) – live, Exportera CSV (fkl-resultat.js)
-//   #/larare/fraga/projektor?id=         projektorvyn (E) – routen i app.js; ett besked tills E finns
+//   #/larare/fraga/projektor?id=         projektorvyn (#934, §5.5) – helskärm, live (fkp-projektor.js)
 // Registreras i TEACHER_TABS (teacher-shared.js) med lazyPage – allt i
 // src/fraga/ laddas DYNAMISKT, bootgrafen ändras inte (#271). CSS: .fkl- i
-// src/styles/56-larare-fraga.css.
+// src/styles/56-larare-fraga.css
+// (projektorn .fkp-).
 // ============================================================================
 
 import { el, isTeacher, renderGate, teacherHead, teacherNav } from "../../teacher-shared.js";
@@ -66,18 +67,16 @@ export async function pageFragaResultat(ctx) {
 }
 
 /**
- * Projektorvyn (§5.5) byggs i E – den ersätter den här med sin egen sida.
- * Tills dess: ett vänligt besked i fliken.
+ * Route-handler: projektorvyn (§5.5, #934) – helskärmsytan över hela sidan
+ * (ingen lärarmeny), live (fkp-projektor.js).
  */
-function snartHar(ctx, vad) {
+export async function pageFragaProjektor(ctx) {
   ctx.renderTopbar();
   if (!isTeacher()) return renderGate(ctx);
-  const sida = el(`<div class="teacher-page teacher-dark fkl-sida">
-    <div class="panel fkl-besked"><p>${vad} är på väg. Så länge ser du svaren under Visa resultat.</p>
-      <p><button type="button" class="btn ghost small" data-act="tillbaka">← Tillbaka till listan</button></p></div>
-  </div>`);
-  sida.prepend(teacherNav(ctx, "fraga"), teacherHead(ctx, "fraga"));
-  sida.querySelector('[data-act="tillbaka"]').addEventListener("click", () => ctx.go("#/larare/fraga"));
-  ctx.app.replaceChildren(sida);
+  const p = getParams();
+  const route = window.location.hash;
+  const host = el(`<div class="fkp"><div class="fkp-besked"><p>Laddar…</p></div></div>`);
+  ctx.app.replaceChildren(host);
+  const { renderProjektor } = await import("./fkp-projektor.js");
+  return renderProjektor(ctx, host, { id: p.id, route });
 }
-export const pageFragaProjektor = (ctx) => snartHar(ctx, "Projektorvyn");

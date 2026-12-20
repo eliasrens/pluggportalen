@@ -247,3 +247,238 @@
 .teacher-dark .fkl-onskelista { margin: 0; padding-left: 1.4em; }
 .teacher-dark .fkl-onskelista li { margin: 2px 0; overflow-wrap: anywhere; }
 .teacher-dark .fkl-antal { color: var(--t-muted); font-weight: 700; }
+
+/* ==========================================================================
+   Projektorvyn #934 (§5.5) – #/larare/fraga/projektor?id=. Helskärmsyta över
+   hela sidan i Live-projektorns stil (src/live/projector.css .lp: samma
+   bakgrund, verktygsrad och knappar). Allt skalar med fönstret (vh/vmin) så
+   att det fyller projektorn. Färgerna (--farg) sätts i JS ur proj-scale.js.
+   Bara transform, opacitet och staplarnas bredd animeras.
+   ========================================================================== */
+.fkp {
+  position: fixed;
+  inset: 0;
+  z-index: calc(var(--z-hamburger, 40) + 1);
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  overflow: hidden;
+  color: #fff;
+  font-family: var(--font, "Baloo 2", system-ui, sans-serif);
+  background: radial-gradient(ellipse at 50% 120%, #2b5fd9 0%, #18235e 45%, #0b0f2e 100%);
+  -webkit-font-smoothing: antialiased;
+}
+.fkp *, .fkp *::before, .fkp *::after { box-sizing: border-box; }
+.fkp [hidden] { display: none !important; }
+
+/* Verktygsraden (som .lp-bar) – tonas bort när musen står still */
+.fkp-rad {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px 18px;
+  background: linear-gradient(rgba(5, 8, 30, 0.55), transparent);
+  transition: opacity 0.4s;
+}
+.fkp-idle .fkp-rad { opacity: 0; pointer-events: none; }
+.fkp-idle { cursor: none; }
+.fkp-titel {
+  flex: 1;
+  min-width: 0;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  opacity: 0.85;
+}
+.fkp-knapp {
+  font: inherit;
+  font-weight: 700;
+  font-size: 15px;
+  color: #fff;
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  border-radius: 999px;
+  padding: 5px 14px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.15s;
+}
+.fkp-knapp:hover { background: rgba(255, 255, 255, 0.26); }
+.fkp-knapp:focus-visible,
+.fkp-pil:focus-visible,
+.fkp-avsloja:focus-visible { outline: 3px solid #ffd23d; outline-offset: 2px; }
+
+/* Frågan överst */
+.fkp-huvud { padding: max(58px, 6vh) 5vw 1vh; text-align: center; }
+.fkp-nr { margin: 0; font-size: clamp(15px, 2.4vh, 30px); font-weight: 700; opacity: 0.8; }
+.fkp-fraga {
+  margin: 0.15em 0 0.25em;
+  font-size: clamp(26px, 6.2vh, 80px);
+  font-weight: 800;
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+  text-shadow: 0 3px 14px rgba(0, 0, 0, 0.35);
+}
+.fkp-fraga[data-lang] { font-size: clamp(22px, 4.4vh, 56px); }
+.fkp-uppmaning {
+  display: inline-block;
+  margin: 0;
+  padding: 0.15em 0.9em;
+  border-radius: 999px;
+  font-size: clamp(16px, 3vh, 38px);
+  font-weight: 700;
+  background: rgba(255, 255, 255, 0.13);
+}
+.fkp-uppmaning b { color: #ffd23d; }
+
+/* Scenen: resultatet eller "17 har svarat" */
+.fkp-scen { display: flex; flex-direction: column; min-height: 0; padding: 2vh 6vw 1vh; }
+/* safe center: flödar något över hamnar det nedåt (och passa() i JS krymper --k tills det får plats) */
+.fkp-resultat { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: safe center; overflow: hidden; }
+.fkp-tomt { margin: 0; text-align: center; font-size: clamp(20px, 4.2vh, 52px); font-weight: 700; opacity: 0.75; }
+
+/* Staplar (rosta + skala) */
+.fkp-rosta,
+.fkp-skala { display: grid; gap: 1.7vh; width: 100%; max-width: 1600px; margin: 0 auto; }
+.fkp-medel { margin: 0 0 0.6vh; text-align: center; font-size: calc(var(--k, 1) * clamp(20px, 4.6vh, 58px)); font-weight: 800; color: #ffd23d; }
+.fkp-stapel {
+  display: grid;
+  grid-template-columns: minmax(0, 32%) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 1.4vw;
+  font-size: calc(var(--k, 1) * clamp(16px, 3.6vh, 46px));
+  font-weight: 800;
+}
+.fkp-stapel-text { text-align: right; line-height: 1.1; overflow-wrap: anywhere; }
+.fkp-stapel-fyll {
+  position: relative;
+  height: 1.35em;
+  border-radius: 0.68em;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.1);
+}
+.fkp-stapel-fyll::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: var(--andel, 0%);
+  border-radius: inherit;
+  background: var(--farg, #3d9bff);
+  box-shadow: inset 0 -0.2em 0 rgba(0, 0, 0, 0.18);
+  transition: width 0.9s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.fkp-stapel-tal { min-width: 4.6em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.fkp-vinnare .fkp-stapel-text::after { content: " 🏆"; }
+.fkp-vinnare .fkp-stapel-fyll { box-shadow: 0 0 0 0.1em #ffd23d, 0 0 1em rgba(255, 210, 61, 0.45); }
+
+/* Ordmolnet (onska): hela fraser, vanliga större (data-niva 1–5), --k krymper allt så att det får plats */
+.fkp-onska { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: center; }
+.fkp-ordmoln {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-content: center;
+  align-items: center;
+  gap: 1.2vh 2.6vw;
+  overflow: hidden;
+}
+.fkp-ord {
+  --s: 3.4vmin;
+  display: inline-block;
+  max-width: 100%;
+  font-size: calc(var(--k, 1) * var(--s));
+  font-weight: 800;
+  line-height: 1.05;
+  text-align: center;
+  overflow-wrap: anywhere;
+  color: var(--farg, #9fc9ff);
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+}
+.fkp-ord[data-niva="2"] { --s: 4.7vmin; }
+.fkp-ord[data-niva="3"] { --s: 6.3vmin; }
+.fkp-ord[data-niva="4"] { --s: 8.3vmin; }
+.fkp-ord[data-niva="5"] { --s: 10.8vmin; }
+.fkp-ny { animation: fkp-pop 0.65s cubic-bezier(0.2, 0.9, 0.3, 1.35) both; }
+.fkp-vaxer { animation: fkp-vax 0.7s ease-out; }
+.fkp-matning .fkp-ord { animation: none; }
+@keyframes fkp-pop {
+  0% { transform: scale(0); opacity: 0; }
+  60% { transform: scale(1.2); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+@keyframes fkp-vax {
+  0% { transform: scale(0.85); }
+  45% { transform: scale(1.22); }
+  100% { transform: scale(1); }
+}
+
+/* Dolt resultat: bara antalet + avslöja */
+.fkp-dolt { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4vh; }
+.fkp-dolt-antal { margin: 0; font-size: clamp(40px, 12vh, 150px); font-weight: 800; text-shadow: 0 4px 18px rgba(0, 0, 0, 0.35); }
+.fkp-avsloja {
+  font: inherit;
+  font-size: clamp(20px, 3.6vh, 44px);
+  font-weight: 800;
+  color: #1b2559;
+  background: #ffd23d;
+  border: 0;
+  border-radius: 999px;
+  padding: 0.3em 1.3em;
+  cursor: pointer;
+  box-shadow: 0 8px 26px rgba(0, 0, 0, 0.35);
+}
+
+/* Foten: ← antal → */
+.fkp-fot { display: flex; align-items: center; justify-content: center; gap: 3vw; padding: 1vh 2vw 2.4vh; }
+.fkp-antal { min-width: 8em; text-align: center; font-size: clamp(16px, 3.2vh, 40px); font-weight: 800; font-variant-numeric: tabular-nums; }
+.fkp-antal:empty { min-width: 0; }
+.fkp-pil {
+  font: inherit;
+  font-size: clamp(22px, 4vh, 48px);
+  width: 1.8em;
+  height: 1.8em;
+  line-height: 1;
+  color: #fff;
+  background: rgba(255, 255, 255, 0.14);
+  border: 2px solid rgba(255, 255, 255, 0.28);
+  border-radius: 50%;
+  cursor: pointer;
+}
+.fkp-pil:hover:not(:disabled) { background: rgba(255, 255, 255, 0.26); }
+.fkp-pil:disabled { opacity: 0.3; cursor: default; }
+
+/* Laddar/fel och meddelanden */
+.fkp-besked {
+  grid-row: 1 / -1;
+  align-self: center;
+  justify-self: center;
+  max-width: min(90vw, 720px);
+  text-align: center;
+  font-size: clamp(20px, 3.6vh, 40px);
+  font-weight: 700;
+}
+.fkp-besked p { margin: 0 0 0.8em; }
+.fkp-msg {
+  position: absolute;
+  left: 50%;
+  bottom: 18px;
+  z-index: 7;
+  transform: translateX(-50%);
+  max-width: 90vw;
+  padding: 10px 18px;
+  border-radius: 12px;
+  background: rgba(200, 40, 40, 0.92);
+  font-weight: 700;
+}
+@media (prefers-reduced-motion: reduce) {
+  .fkp-ny, .fkp-vaxer { animation: none; }
+  .fkp-stapel-fyll::before { transition: none; }
+}
