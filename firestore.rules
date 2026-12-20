@@ -3299,6 +3299,91 @@ service cloud.firestore {
       allow write: if false;
     }
 
+    // ------------------------------------------------------------------
+    // FRÅGA KLASSEN (#930, epic #929, spec docs/UTVECKLINGSUPPDRAG_FRAGA_KLASSEN.md
+    // §3–§4, testnyckel FK). Inga Cloud Functions – klientskrivningar:
+    //   fragestunder/{fsId}                 en eller flera frågor till EN klass
+    //   fragestunder/{fsId}/svar/{elevUid}  elevens svar på alla frågorna
+    // Eleven läser frågestunden först när den är öppen eller stängd, och läser
+    // aldrig kamraternas svar. Därför skriver läraren sammanställningen (utan
+    // uid) i `resultat` när frågestunden stängs och eleverna ska se den – bara
+    // tillåtet när den är stängd och visaForElever == true. `fragor` låses när
+    // frågestunden öppnas (då kan det finnas svar). Frågornas id är f1 … f10
+    // (src/fraga/fraga-modell.js FRAGA_IDS); svarets nycklar måste vara bland
+    // dem och varje värde ha en av typernas former med en storleksgräns – så
+    // kan ett svar aldrig bli ett enormt dokument. Den exakta formen rensas i
+    // klienten (rensaSvar) och räknas om vid sammanställningen.
+    // ⚠️ DEPLOY KRÄVS: `firebase deploy --only firestore:rules` (före webben).
+    // ------------------------------------------------------------------
+    function fkStatusOk(fore, efter) {
+      return fore == efter || (fore == 'forberedd' && efter == 'oppen') ||
+        (fore == 'oppen' && efter == 'stangd') || (fore == 'stangd' && efter == 'oppen');
+    }
+    function fkFragestundOk(d) {
+      return d.keys().hasOnly(['classId', 'createdBy', 'titel', 'fragor', 'visning', 'anonym', 'visaForElever',
+          'status', 'skapad', 'oppnad', 'stangd', 'resultat']) &&
+        d.classId is string && d.createdBy is string &&
+        d.titel is string && d.titel.size() >= 1 && d.titel.size() <= 80 &&
+        d.fragor is list && d.fragor.size() >= 1 && d.fragor.size() <= 10 &&
+        d.visning in ['live', 'tyst'] && d.anonym is bool && d.visaForElever is bool &&
+        d.status in ['forberedd', 'oppen', 'stangd'] &&
+        (!('resultat' in d) || (d.resultat is map && d.status == 'stangd' && d.visaForElever == true));
+    }
+    function fragestund(fsId) {
+      return get(/databases/$(database)/documents/fragestunder/$(fsId)).data;
+    }
+    // Ett svarsvärde: skala 1–5 (null = inte svarat), röstens index 0–7 (≤ 8)
+    // eller önskningarna (≤ 3 texter, generöst ≤ 200 – klienten klipper vid 80).
+    function fkVardeOk(v) {
+      return v == null || v in [1, 2, 3, 4, 5] ||
+        (v is list && v.size() <= 8 && (v.hasOnly([0, 1, 2, 3, 4, 5, 6, 7]) || fkTexterOk(v)));
+    }
+    function fkTexterOk(v) {
+      return v.size() <= 3 &&
+        (v.size() < 1 || (v[0] is string && v[0].size() <= 200)) &&
+        (v.size() < 2 || (v[1] is string && v[1].size() <= 200)) &&
+        (v.size() < 3 || (v[2] is string && v[2].size() <= 200));
+    }
+    function fkSvarMapOk(s) {
+      return s is map && s.size() <= 10 &&
+        s.keys().hasOnly(['f1', 'f2', 'f3', 'f4', 'f5', 'f6', 'f7', 'f8', 'f9', 'f10']) &&
+        (!('f1' in s) || fkVardeOk(s.f1)) && (!('f2' in s) || fkVardeOk(s.f2)) &&
+        (!('f3' in s) || fkVardeOk(s.f3)) && (!('f4' in s) || fkVardeOk(s.f4)) &&
+        (!('f5' in s) || fkVardeOk(s.f5)) && (!('f6' in s) || fkVardeOk(s.f6)) &&
+        (!('f7' in s) || fkVardeOk(s.f7)) && (!('f8' in s) || fkVardeOk(s.f8)) &&
+        (!('f9' in s) || fkVardeOk(s.f9)) && (!('f10' in s) || fkVardeOk(s.f10));
+    }
+    // Eleven själv, i klassen, frågestunden öppen; classId = frågestundens.
+    function fkSvarOk(fsId, d) {
+      let fs = fragestund(fsId);
+      return fs.status == 'oppen' && isClassMember(fs.classId) &&
+        d.keys().hasOnly(['classId', 'svar', 'uppdaterad']) &&
+        d.classId == fs.classId && d.uppdaterad == request.time && fkSvarMapOk(d.svar);
+    }
+    match /fragestunder/{fsId} {
+      allow read: if hasClass(resource.data.classId) ||
+        (resource.data.status in ['oppen', 'stangd'] && isClassMember(resource.data.classId));
+      allow create: if hasClass(request.resource.data.classId) &&
+        fkFragestundOk(request.resource.data) &&
+        request.resource.data.createdBy == request.auth.uid &&
+        request.resource.data.status in ['forberedd', 'oppen'];
+      allow update: if hasClass(resource.data.classId) &&
+        fkFragestundOk(request.resource.data) &&
+        request.resource.data.classId == resource.data.classId &&
+        request.resource.data.createdBy == resource.data.createdBy &&
+        fkStatusOk(resource.data.status, request.resource.data.status) &&
+        (resource.data.status == 'forberedd' || request.resource.data.fragor == resource.data.fragor);
+      allow delete: if hasClass(resource.data.classId);
+
+      // Svaret bär classId så att raderingen (klientbatch) går även om
+      // frågestunden redan är borta.
+      match /svar/{elevUid} {
+        allow read: if isSelf(elevUid) || hasClass(fragestund(fsId).classId);
+        allow create, update: if isSelf(elevUid) && fkSvarOk(fsId, request.resource.data);
+        allow delete: if hasClass(resource.data.classId);
+      }
+    }
+
     // Allt annat nekas.
     match /{document=**} {
       allow read, write: if false;

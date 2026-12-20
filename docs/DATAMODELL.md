@@ -49,6 +49,7 @@ classCenters/{classId}/…                 ← Klasscentret (#476–): Klass-EXP
 teacherAccounts/{uid}                    ← lärarkonto: admin eller årskurskonto (#677)
 prov/{provId}                            ← Prov (#738): provet MED facit – bara lärare
 provTillfallen/{t}/…                     ← Prov: ett prov i en klass, elevernas svar och rättningen
+fragestunder/{fsId}(/svar/{elevUid})     ← Fråga klassen (#930): frågor till en klass + elevernas svar – läraren och eleven skriver (inga Functions)
 config/season                            ← säsong + tillägg (Halloween, Jul) – bara admin skriver, alla läser (se nedan)
 ```
 
@@ -2207,6 +2208,61 @@ statusflöde och frågetypsregistret: [`docs/PROV.md`](PROV.md). Logiken bor i
   det URSPRUNGLIGA tillfället (`omprovAv`); ett omprov skriver ursprungets kvitto
   med `senast` = omprovet och betalar bara det som överstiger `total`.
 - ⚠️ DEPLOY KRÄVS: `firebase deploy --only firestore:rules,firestore:indexes`.
+
+---
+
+## Fråga klassen (#930–, epic #929)
+
+Spec: [`docs/UTVECKLINGSUPPDRAG_FRAGA_KLASSEN.md`](UTVECKLINGSUPPDRAG_FRAGA_KLASSEN.md) §2–§4.
+Logiken bor i `src/fraga/` (laddas bara med `import()`, `test/fraga-grund.test.js`).
+Inga Cloud Functions – allt är klientskrivningar som reglerna släpper in (testnyckel FK).
+
+| Dokument | Fält | Skriver |
+| --- | --- | --- |
+| `fragestunder/{fsId}` | `classId`, `createdBy` (lärarens uid; båda byts aldrig), `titel` (1–80; tom i formuläret = första frågans text), `fragor` (1–10, `[{ id, typ, text, …typens fält }]`, se nedan – ändras bara medan `status == "forberedd"`), `visning` (`live`/`tyst`), `anonym` (bool, standard true – lärar-UI:t visar aldrig namn), `visaForElever` (bool, standard false), `status` (`forberedd` → `oppen` → `stangd`, `stangd` → `oppen`), `skapad`, `oppnad?`, `stangd?` (serverns tid), `resultat?` (sammanställningen `{ antalSvar, fragor: { [fragaId]: … } }` utan uid – skrivs av läraren när frågestunden stängs med `visaForElever`; bara tillåtet när den är stängd och `visaForElever == true`, tas bort vid Öppna igen) | lärare med klassen |
+| `fragestunder/{fsId}/svar/{elevUid}` | `classId` (= frågestundens, för raderingen), `svar: { [fragaId]: typens svarsvärde }` (nycklarna `f1`–`f10`), `uppdaterad` (serverns tid vid varje skrivning). Inga andra fält. Ett dokument per elev = en röst per elev; eleven ändrar sig så länge frågestunden är öppen | eleven själv |
+
+Frågorna och svaren per typ (`src/fraga/typer/<typ>.js`, registret `src/fraga/fragetyper.js`):
+
+| Typ | Frågans fält | Elevens svar | `sammanstall` ger |
+| --- | --- | --- | --- |
+| `rosta` 🗳️ Rösta | `alternativ: [{ text (≤ 60), emoji? }]` (2–8, unika), `flera` (bool) | `[index, …]` stigande, högst ett utan `flera` (`[]` = inte svarat) | `{ antal, alternativ: [{ index, text, emoji, antal, procent }], vinnare: [index] }` |
+| `onska` 💭 Önska | `exempel?` (≤ 80) | `["önskan", …]` högst 3 à 80 tecken, inga dubbletter | `{ antal, totalt, grupper: [{ nyckel, text, antal }] }` – identiska önskningar sammanslagna |
+| `skala` ⭐ Tyck till | `minEtikett?`, `maxEtikett?` (≤ 30), `stil` (`stjarnor`/`smileys`) | `1`–`5` eller `null` | `{ antal, fordelning: [n1 … n5], medel }` |
+
+- Frågornas `id` är `f1` … `f10` efter plats; numreringen görs om vid varje sparning
+  (frågorna kan bara ändras när det inte finns svar). Reglerna känner igen exakt de nycklarna.
+- Formen på varje svar rensas i klienten (`rensaSvar`) och räknas om vid
+  sammanställningen, så trasiga värden syns aldrig. Reglerna begränsar bara storleken.
+- Radera = klientbatch: alla `svar` först, frågestunden sist (som Prov).
+- Inga listor i listor någonstans (Firestore) – inte heller i `resultat`.
+- ⚠️ DEPLOY KRÄVS: `firebase deploy --only firestore:rules` före webben.
+
+### API för sidorna (B–E)
+
+Allt importeras med `import()`. DOM-fritt och testat (`test/fraga-typer.test.js`, `test/fraga-ordmoln.test.js`):
+
+- `fragetyper.js`: `FRAGETYPER`, `TYP_IDS`, `fragetyp(id)`. Varje typ: `id, namn, ikon, beskrivning,
+  validera(fraga) → { ok, fel: { [fält]: text }, value }, tomtSvar(), rensaSvar(svar, fraga),
+  arBesvarad(svar), sammanstall(allaSvar, fraga), renderElev(fraga, svar, { onChange }) → element (.fkv-),
+  renderResultat(fraga, sammanstallning, { projektor }) → element (.fkl-, projektorn .fkp-)`.
+- `fraga-modell.js`: `SAMLING`, `SVAR`, `STATUS`, `VISNING`, `FRAGA_IDS`,
+  `validateFragestund(formulär) → { ok, fel, value }` (felen per fält med sökväg: `classId`, `titel`,
+  `visning`, `fragor`, `fragor.0.text`, `fragor.1.alternativ.3` …), `statusOvergangOk(före, efter)`,
+  `kanAndraFragor(fs)`, `kopiaAv(fs, classId)`, `tomtSvar(fragor)`, `rensaSvar(svar, fragor)`,
+  `harSvarat(svar, fragor)`, `besvarade(svar, fragor)`, `sammanstallFragestund(fragor, svarDocs)
+  → { antalSvar, fragor: { [id]: … } }`, `autosparare(spara, { vantan: 600, onStatus })
+  → { andra(svar), flush(), avbryt() }` (status `sparar`/`sparat`/`fel`).
+- `ordmoln.js`: `normOnskan(text)`, `grupperaOnskningar(texter)`, `byggOrdmoln(grupper, { max })
+  → { ord: [{ nyckel, text, antal, niva 1–5, vikt 0–1 }], ovriga }`, `molnOrdning(ord)`.
+- `fraga-data.js` (Firestore). Läraren: `skapaFragestund(formulär, uid, { oppna })` → id (kastar
+  `err.fel` vid valideringsfel), `sparaFragestund(fs, formulär)` (bara förberedd), `listaFragestunder(classIds)`,
+  `hamtaFragestund(id)`, `lyssnaFragestund(id, cb)`, `oppnaFragestund(fs)`, `stangFragestund(fs)`
+  (publicerar `resultat` om `visaForElever`), `publiceraResultat(fs)`, `sattVisaForElever(fs, pa)`,
+  `sattVal(fs, { anonym, visning })`, `kopieraFragestund(fs, classId, uid)` → id,
+  `raderaFragestund(fs)`, `hamtaSvar(fsId)`, `lyssnaSvar(fsId, cb)` (EN lyssnare, §8).
+  Eleven: `lyssnaOppnaFragestunder(classIds, cb)` (menyns EN lyssnare), `hamtaMittSvar(fsId, uid)`,
+  `sparaSvar(fs, uid, svar)` (via `autosparare`).
 
 ---
 
