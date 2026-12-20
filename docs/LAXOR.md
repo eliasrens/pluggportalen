@@ -216,8 +216,11 @@ läxor med PDF och bild.
    med minst ett svar (som glosornas "Skriv"-omgångar), inte antal svar.
 2. **Skrivningar:** `ratt`/`forsok` som `increment()` i en `setDoc(merge)` – ingen
    läsning först. Högst en skrivning var 5:e sekund under övningen, direkt när målet
-   nås, när eleven slutar (knapp/Esc), lämnar sidan eller döljer fliken. Saknas
-   bocken skrivs `klar: false` med (reglerna kräver fältet). Misslyckas skrivningen
+   nås, när eleven slutar (knapp/Esc), lämnar sidan eller döljer fliken. `klar`
+   skrivs aldrig på chans (bevakningens `null` kan betyda "gick inte att läsa"):
+   saknas bocken nekar reglerna skrivningen, och den görs om med `klar: false`.
+   "Bästa hittills" i sessionen hålls per elev (en utloggning laddar inte om
+   sidan på en delad dator). Misslyckas skrivningen
    (läxan arkiverad) fortsätter övningen och ökningarna följer med nästa skrivning.
    `basta` skrivs som klientens största värde – två enheter samtidigt kan i värsta
    fall skriva ett lägre `basta` (ofarligt; E3:s bonus ska ändå kontrolleras mot målet).

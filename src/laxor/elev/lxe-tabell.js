@@ -42,9 +42,12 @@ export const tabellMynt = { ratt: null, malNatt: null };
 
 const SPARA_MS = 5000;
 
-// Det som sparats i den här sessionen ({laxaId}/{bilagaId} → bästa): bocken i
-// bevakningen läses bara en gång, så en ny visning av läxan börjar härifrån.
+// Det som sparats i den här sessionen ({uid}/{laxaId}/{bilagaId} → bästa): bocken i
+// bevakningen läses bara en gång, så en ny visning av läxan börjar härifrån. uid:t
+// i nyckeln – en utloggning laddar inte om sidan (delad dator i klassrummet).
 const sparatHar = new Map();
+// Bockar ({uid}/{laxaId}) som vi vet finns – då behövs aldrig klar i skrivningen.
+const bockFinns = new Set();
 
 /** fast-answer.css en gång (samma mönster som Mattematchen). */
 function laddaCss() {
@@ -70,20 +73,32 @@ function kalla(fn, info) {
   }
 }
 
-/** Skriv ökningarna i bocken (merge). Bocken saknas → Klar-fälten som reglerna kräver. */
+/**
+ * Skriv ökningarna i bocken (merge) – klar rörs inte. Saknas bocken kräver
+ * reglerna klar: då nekas skrivningen och görs om med klar: false. (Bevakningens
+ * null betyder "fanns inte" ELLER "gick inte att läsa" – därför aldrig klar: false
+ * på chans, det kunde ta bort en Klar!-bock från en annan flik.)
+ */
 async function skriv(laxa, meId, bid, ut) {
-  const { bock } = await laxorForMe(meId);
+  const ref = doc(db, "laxor", laxa.id, "elev", meId);
   const data = {
     classId: laxa.classId,
     tabell: { [bid]: { basta: ut.basta, ratt: increment(ut.ratt), forsok: increment(ut.forsok), senast: serverTimestamp() } },
     uppdaterad: serverTimestamp(),
   };
-  if (!bock(laxa.id)) data.klar = false;
-  await setDoc(doc(db, "laxor", laxa.id, "elev", meId), data, { merge: true });
+  const nyckel = `${meId}/${laxa.id}`;
+  try {
+    await setDoc(ref, data, { merge: true });
+  } catch (err) {
+    const { bock } = await laxorForMe(meId);
+    if (err?.code !== "permission-denied" || bockFinns.has(nyckel) || bock(laxa.id)) throw err;
+    await setDoc(ref, { ...data, klar: false }, { merge: true });
+  }
+  bockFinns.add(nyckel);
 }
 
 export async function tabellVy(b, { laxa, meId }) {
-  const nyckel = `${laxa.id}/${b.id}`;
+  const nyckel = `${meId}/${laxa.id}/${b.id}`;
   const { bock } = await laxorForMe(meId);
   const franBock = bock(laxa.id)?.tabell?.[b.id] || null;
   const r = nyRaknare(b.mal, { basta: Math.max(Number(franBock?.basta) || 0, sparatHar.get(nyckel) || 0) });
@@ -125,6 +140,7 @@ export async function tabellVy(b, { laxa, meId }) {
 
   let fa = null;
   let timer = 0;
+  let klartTimer = 0;
   let borta = false;
   let skriver = Promise.resolve();
 
@@ -155,6 +171,7 @@ export async function tabellVy(b, { laxa, meId }) {
   };
 
   function stang() {
+    clearTimeout(klartTimer);
     fa?.destroy();
     fa = null;
     rot.removeEventListener("keydown", vidEsc);
@@ -186,8 +203,7 @@ export async function tabellVy(b, { laxa, meId }) {
       sparaNu();
       // Låt "✅ RÄTT!" synas ett ögonblick innan frågan byts mot beskedet.
       fa?.setEnabled(false, "");
-      setTimeout(() => {
-        if (borta || !r.klar) return;
+      klartTimer = setTimeout(() => {
         stang();
         visaSteg("klart");
         $('[data-act="igen"]').focus();
