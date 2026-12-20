@@ -1,0 +1,123 @@
+/* ==========================================================================
+   Läxor E2 – gångertabeller (#942, spec docs/UTVECKLINGSUPPDRAG_LAXOR.md §4.3)
+   Elevens övning (src/laxor/elev/lxe-tabell.js, .lxe-tabell) och lärarens
+   kryssrutor (src/laxor/larare/laxl-tabell.js, .lxl-tabell). Snabbsvaret har
+   sin egen fil (src/mult/fast-answer.css, laddas av övningen) – här skalas
+   det bara ned så att det ryms i läxans kort.
+   ========================================================================== */
+
+/* --- Eleven -------------------------------------------------------------------- */
+
+.lxe-bilaga.lxe-tabell {
+  padding: 14px 18px 18px;
+  border-radius: 14px;
+  background: #f7f8fc;
+}
+
+.lxe-tabell-start,
+.lxe-tabell-klart {
+  display: grid;
+  justify-items: start;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.lxe-tabell p { margin: 0; font-size: 1.1rem; }
+.lxe-tabell-basta-text:empty { display: none; }
+
+.lxe-tabell-ovning {
+  display: grid;
+  gap: 12px;
+  margin-top: 10px;
+}
+
+.lxe-tabell-raknare {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 14px;
+}
+
+.lxe-tabell-irad,
+.lxe-tabell-bast {
+  display: grid;
+  justify-items: center;
+  min-width: 92px;
+  padding: 6px 12px;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.06);
+}
+
+.lxe-tabell-irad b,
+.lxe-tabell-bast b {
+  font-size: 2rem;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.lxe-tabell-irad b { color: var(--gron-mork); }
+.lxe-tabell-bast b { color: var(--bla-mork); }
+.lxe-tabell-irad span,
+.lxe-tabell-bast span { font-size: 0.9rem; font-weight: 700; color: var(--text-svag); }
+
+.lxe-tabell-mot { display: grid; gap: 4px; min-width: 0; }
+.lxe-tabell-mot small { justify-self: end; font-weight: 700; color: var(--text-svag); }
+
+.lxe-tabell-stapel {
+  height: 14px;
+  border-radius: 999px;
+  background: #e3e8f1;
+  overflow: hidden;
+}
+
+.lxe-tabell-stapel i {
+  display: block;
+  width: 0;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--gron);
+  transition: width 200ms ease-out;
+}
+
+.lxe-tabell-mynt { font-weight: 700; color: var(--text-svag); }
+
+/* Snabbsvaret i kortet: mindre än i Mattematchens helskärm. */
+.lxe-tabell .fa-question { font-size: clamp(40px, min(9vh, 11vw), 84px); }
+.lxe-tabell .fa-input { font-size: clamp(32px, min(7vh, 9vw), 64px); }
+.lxe-tabell .fa-skicka { font-size: clamp(22px, min(5vh, 6vw), 40px); }
+.lxe-tabell .fa-feedback { font-size: clamp(20px, min(4vh, 5vw), 32px); }
+
+.lxe-tabell-sluta { justify-self: center; }
+
+.lxe-tabell-klart { justify-items: center; text-align: center; }
+.lxe-tabell-klart-emoji { font-size: 3rem; line-height: 1; }
+.lxe-tabell .lxe-tabell-klart-rubrik { font-size: 1.5rem; font-weight: 800; color: var(--gron-mork); }
+.lxe-tabell-knappar { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+
+@media (max-width: 480px) {
+  .lxe-tabell-raknare { grid-template-columns: 1fr 1fr; }
+  .lxe-tabell-mot { grid-column: 1 / -1; grid-row: 2; }
+  .lxe-tabell-irad, .lxe-tabell-bast { min-width: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lxe-tabell-stapel i { transition: none; }
+}
+
+/* --- Läraren (mörka lärarsidan, samma chips som formuläret) ---------------------- */
+
+.teacher-dark .lxl-tabell { display: grid; gap: 12px; }
+.teacher-dark .lxl-tabell-kryss {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+.teacher-dark .lxl-tabell-kryss legend { padding: 0; margin-bottom: 6px; font-weight: 650; }
+.teacher-dark .lxl-tabell-kryss .lxl-chip { min-width: 74px; justify-content: center; }
+.teacher-dark .lxl-tabell-mal input { max-width: 120px; }
+.teacher-dark .lxl-tabell-sammanfattning { margin: 0; }

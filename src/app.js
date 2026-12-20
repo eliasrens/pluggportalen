@@ -20,6 +20,7 @@
 //   #/elev/prov       Prov (#740): pågående/tillbakalämnade prov, /skriv?t= själva provet – DYNAMISK
 //   #/elev/brakresan       Bråkresan (#705): 50 bråkutmaningar, ?u=NN = utmaningsvyn – DYNAMISK
 //   #/elev/schack          Schack (#776): mot datorn, ?vy=dator = partiet – opt-in per klass, DYNAMISK
+//   #/elev/laxor      Läxor (#939): veckans läxor, ?id= en läxa med PDF-visaren – DYNAMISK
 //   #/elev/shop       shoppen (köp saker för pluggcoins) – pages-shop.js
 //   #/elev/by         husvärlden, by-nivån (klassbyn: alla elevers hus) – pages-varld.js
 //   #/elev/hus        husvärlden, ute-nivån (huset utifrån) – pages-varld.js
@@ -206,6 +207,8 @@ const pageElevHittaRatt = dynSida(async () => (await import("./hitta-ratt/page-h
 const pageElevEkvationsresan = dynSida(async () => (await import("./ekvationsresan/page-ekvationsresan.js")).pageEkvationsresan(), "⚖️", "Ekvationsresan");
 // Prov (#740): elevens provsidor – dynamisk import (#271), länken syns bara när ett prov pågår.
 const provSida = (fn) => dynSida(async () => (await import("./prov/prov-elev-sida.js"))[fn](), "📝", "Provet");
+// Läxor (#939, docs/LAXOR.md): listan och en läxa (?id=) – src/laxor/ laddas bara med import().
+const pageElevLaxor = dynSida(async () => (await import("./laxor/elev/laxor-elev-sida.js")).pageLaxor(), "🎒", "Läxor");
 
 // --- Router -----------------------------------------------------------------
 
@@ -237,6 +240,7 @@ const routes = {
   "/elev/prov": provSida("pageProvLista"),
   "/elev/prov/skriv": provSida("pageProvSkriv"),
   "/elev/prov/resultat": provSida("pageProvResultat"),
+  "/elev/laxor": pageElevLaxor, // #939
   "/elev/brakresan": dynSida(async () => (await import("./brakresan/page-brakresan.js")).pageBrakresan(), "🐉", "Bråkresan"), // #709
   // Schack (#776): opt-in per klass (enabledModules), hela modulen i src/schack/ laddas lazy.
   "/elev/schack": dynSida(async () => (await import("./schack/page-schack.js")).pageSchack(), SCHACK_IKON, "Schack"),
@@ -306,8 +310,12 @@ function aktuellRutt() {
  *  - Veckoschemat (#902) under en lektion: det som inte hör till lektionens ämne
  *    → Plugga-listan (grindens home); dolda moduler → hem som vanligt.
  *  - Annars modul-grinden (#412): dold modul (classes/{id}.hiddenModules) → hem.
+ *  - Läxor (#939) är ingen modul och spärras bara av ett provlås.
  */
 function sparrMal(path, query, las, dolda) {
+  // Läxor (#939) nås alltid – även under fokusläge och veckoschema – utom när
+  // klassen är låst till ett prov (test/laxor-grind.test.js).
+  if (path === "/elev/laxor" && las?.lock?.mal?.typ !== "prov") return null;
   const modul = moduleForRoute(path);
   const modulOk = !modul || !dolda.includes(modul);
   // Veckoschemat (#902): dold modul → hem som vanligt (schemat visar aldrig något dolt);

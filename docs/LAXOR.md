@@ -127,6 +127,115 @@ Hem har snabbvalet **"Lägg upp läxa"** (`#/larare/laxor?vy=ny`).
     Storage-emulatorn när `FIREBASE_STORAGE_EMULATOR_HOST` är satt och ger sidan
     `globalThis.__PP_STORAGE_URL`; `laxor-storage.js` kopplar då SDK:t dit.
 
+## Elevens sida (sub-issue C, #939)
+
+| Fil | Vad |
+| --- | --- |
+| `src/laxor/elev/laxor-watch.js` | Bevakaren (som Prov): EN lyssnare på klassens synliga läxor + REST-frågan efter nya läxor + elevens bockar, menyns svar `false \| { antal }`, `sattKlar`, "ny läxa"-flashen. Laddas med `import()` från `ui.js` (`getLaxorVisible`) |
+| `src/laxor/elev/laxor-rest.js`, `laxor-rest-form.js` | Nya läxor via Firestores REST-API (`documents:runQuery` med elevens ID-token) – se beslut 3. Formen (frågan, svaret) är ren och testad |
+| `src/laxor/elev/laxor-elev-logik.js` | Ren logik: bubblan, menyn, frågans fönster, vilka bockar som läses, ämnesfärg, datumraden (`test/laxor-elev.test.js`) |
+| `src/laxor/elev/laxor-elev-sida.js` | `#/elev/laxor` (Den här veckan + Senare + Tidigare läxor hopfällt) och `#/elev/laxor?id=` (en läxa) |
+| `src/laxor/elev/lxe-bilagor.js` | En vy per bilagetyp. **Kroken för E/E2:** `OVNINGAR.glosor` / `OVNINGAR.tabell` = `() => import("./lxe-glosor.js").then((m) => m.glosVy)`; vyn får `(bilaga, { laxa, meId })` och returnerar `{ el, destroy? }`. Tills dess visar en platshållare orden/tabellerna |
+| `src/laxor/elev/lxe-pdf.js` | PDF-visaren: `<iframe>` (PDF) eller `<img>` (bild) från `filUrl`, "Öppna i ny flik", "Ladda ner", "Helskärm" (`helskarm.js`); reserven (stora knappar) när `navigator.pdfViewerEnabled === false`. Ingen pdf.js |
+| `src/styles/56-laxor-elev.css` | `.lxe-` (även sidomenyns bubbla `.lxe-meny-bubbla`) |
+
+Menyn: länken `{ villkor: "laxor", oppen: true }` står i `ui.js` `NAV_LANKAR` (grupp
+"mitt", efter Hem) – Läxor är ingen modul i `STUDENT_MODULES` (inget att slå av/på,
+inget låsmål). Routen är undantagen i `sparrMal` (`app.js`, `test/laxor-grind.test.js`).
+
+### Beslut och antaganden (C)
+
+1. **Läxor nås under fokusläge och veckoschema – men inte under ett provlås.**
+   §5.1 säger "även under fokusläge"; ett prov är också ett fokuslås, och en PDF
+   eller en länk under provet vore ett fusk-hål. Så `sparrMal` och menyn släpper
+   igenom `/elev/laxor` utom när `las.lock.mal.typ === "prov"` (även efter
+   inlämning med "Bara övning"/"Välj själv"; "klassens vanliga läge" ger ingen grind).
+2. **Lyssnarens fönster:** `synligFran` mellan 6 veckor bakåt och 60 sekunder
+   före serverns nu (`serverNow`, klockan synkas innan), `orderBy synligFran desc`,
+   `limit 60`, `classId in` elevens klasser (≤ 30). Indexet (`classId`,
+   `arkiverad`, `synligFran` desc) ligger i `firestore.indexes.json` ⚠️ deploy
+   `firestore:indexes`. **En läxa vars `synligFran` ligger mer än 6 veckor bakåt
+   syns inte**, även om slutdatumet ligger framåt (fönstret är §9:s; en läxa
+   publiceras normalt nära sitt slutdatum).
+3. **Nya läxor medan eleven är inne (F1 i testet):** SDK:ts frågor (onSnapshot,
+   getDocs, getDocsFromServer) går över EN långlivad Listen-ström, och reglerna
+   prövar `synligFran <= request.time` mot tiden då **strömmen öppnades** –
+   verifierat mot emulatorn: efter ~3 minuter nekas en fråga med gränsen
+   "nu − 60 s" medan samma fråga med gränsen vid strömmens start går. Lyssnaren
+   kan alltså aldrig flyttas fram, inte heller genom att startas om. Därför:
+   - lyssnaren startas EN gång (gräns = bevakningens start) och ger ändringar live;
+   - nya och schemalagda läxor hämtas med ett eget REST-anrop (`documents:runQuery`,
+     request.time = nu): `synligFran` efter förra gränsen till "nu − 60 s", samma
+     index och regler, en läsning när inget är nytt. Högst var 3:e minut vid
+     sidbyte, var 10:e minut medan fliken syns och när fliken blir synlig igen;
+   - nekas lyssnaren redan från start (strömmen var äldre än gränsen) hämtar
+     REST-frågan hela 6-veckorsfönstret; ett misslyckat REST-anrop provas igen
+     med samma fönster nästa gång.
+   Läxor som kommit via REST är inte live: arkiverar läraren en sådan läxa
+   försvinner den hos eleven först vid nästa inloggning/omladdning.
+4. **Flashen** visas en gång per läxa och session för läxor som inte är klara,
+   har slutdatum framåt och inte setts på läxsidan (`localStorage`
+   `pp-laxor-sedda:<uid>`, bara läxor som finns i bevakningen sparas). En läxa
+   räknas som flashad först när flashen faktiskt visats – på avatarvalet, på
+   läxsidan och under ett provlås väntar den till nästa sidbyte.
+5. **Bockarna** (`laxor/{id}/elev/{uid}`) läses en gång per läxa: direkt för
+   läxor med slutdatum den här veckan eller senare (bubblan behöver dem), för
+   äldre först när "Tidigare läxor" fälls ut. Klar!-knappen skriver `classId`,
+   `klar`, `klarNar` (serverTimestamp eller null) och `uppdaterad` med `merge`.
+6. **Bubblan** = synliga läxor som inte är klara och vars `klarTill` inte passerat
+   (försenade räknas inte – de står kvar lugnt orange på sidan). Länken syns så
+   fort klassen har en synlig läxa, även när bubblan är 0.
+7. **"Den här veckan" = slutdatum till och med söndag i veckan som nu ligger i**
+   (även försenade från tidigare i veckan, §5.2). Nästa vecka och framåt står
+   under en egen rubrik, **Senare** (`delaAktuella`). Inget den här veckan men
+   något senare → "Inga läxor den här veckan."
+8. **Ämnesfärgen** tas ur ämnesetiketten med Plugga-kortens tabell (svenska =
+   lila, engelska = rosa, matte = orange, NO = grön, SO = blå); okänt ämne får en
+   fast färg ur listan, inget ämne = neutral grå.
+9. **Felen i PDF-visaren** har egna elevtexter (`storageFelText` är skriven för
+   lärarens uppladdning).
+
+QA mot emulatorn: `PORT=8939 bash admin/qa-laxor-939-preview.sh` (auth, firestore,
+storage) – elev `4a01` / `lilla123`; seeden `admin/qa-laxor-939-seed.mjs` lägger in
+läxor med PDF och bild.
+
+## Gångertabeller (sub-issue E2, #942)
+
+| Fil | Vad |
+| --- | --- |
+| `src/mult/generator.js` | `opts.tabeller` (faktorer) + `opts.division`: påsen har varje par med minst en faktor ur listan EN gång i slumpad ordning (2×7 eller 7×2, aldrig båda i samma påse), med division även `t·k ÷ t` (`op: "div"`, nyckel `"14:2"`). Utan `tabeller` är strömmen byte för byte densamma som före #942 (avtryck i `test/mult-generator.test.js`). Kopian i `functions/matchdagen/kallor/` synkas med `npm run sync:matchdagen`. |
+| `src/laxor/larare/laxl-tabell.js` | Redigeraren bakom "+ Gångertabell" (`LAGG_TILL`): snabbvalen ur `TABELL_SNABBVAL` (ersätter kryssen), kryssrutor 0–10, "Även division", mål (1–100, tomt = 20) och en rad som säger vad eleverna tränar. |
+| `src/laxor/elev/lxe-tabell.js` | Övningen (`OVNINGAR.tabell`): "Börja öva" → snabbsvaret (`src/mult/fast-answer.js`, CSS:en laddas lat) → "Du klarade 20 rätt i rad!" → "Vill du köra en gång till?". Räknaren: rätt i rad, stapel mot målet, bästa hittills. **Myntkroken för E3:** `tabellMynt.ratt` / `tabellMynt.malNatt` (se filhuvudet). |
+| `src/laxor/elev/lxe-tabell-logik.js` | Ren logik (`test/laxor-tabell.test.js`): frågekällan (generatorn + missade tal tillbaka med två frågor emellan) och räknaren (`registrera`, `nyOmgang`, `attSpara`). |
+| `src/styles/58-laxor-tabell.css` | `.lxe-tabell-*` och `.lxl-tabell-*` (bygg om `src/styles.css` med `npm run build:css`). |
+
+### Beslut och antaganden (E2)
+
+1. **Bockens fält:** `tabell[bilagaId] = { basta, ratt, forsok, senast }` – `basta` =
+   flest rätt i rad någonsin, `ratt` = rätt svar totalt, `forsok` = antal **omgångar**
+   med minst ett svar (som glosornas "Skriv"-omgångar), inte antal svar.
+2. **Skrivningar:** `ratt`/`forsok` som `increment()` i en `setDoc(merge)` – ingen
+   läsning först. Högst en skrivning var 5:e sekund under övningen, direkt när målet
+   nås, när eleven slutar (knapp/Esc), lämnar sidan eller döljer fliken. `klar`
+   skrivs aldrig på chans (bevakningens `null` kan betyda "gick inte att läsa"):
+   saknas bocken nekar reglerna skrivningen, och den görs om med `klar: false`.
+   "Bästa hittills" i sessionen hålls per elev (en utloggning laddar inte om
+   sidan på en delad dator). Misslyckas skrivningen
+   (läxan arkiverad) fortsätter övningen och ökningarna följer med nästa skrivning.
+   `basta` skrivs som klientens största värde – två enheter samtidigt kan i värsta
+   fall skriva ett lägre `basta` (ofarligt; E3:s bonus ska ändå kontrolleras mot målet).
+3. **Påsen i tabelläget** viktar inte (varje par en gång) – vikten i standardläget ger
+   två kopior, vilket här skulle bli spegeldubbletter. Division = nämnaren ur listan
+   (`14 ÷ 2` för 2:an, inte `14 ÷ 7`), ingen division med 0; "Alla" + division blir
+   alltså mest division (66 par + 110 divisioner per påse).
+4. **Målet stoppar omgången:** efter "X rätt i rad" räknas inget förrän eleven väljer
+   "Ja, kör igen" (rätt i rad börjar om på 0, bästa hittills står kvar).
+5. **Övningen startar på knapptryck:** snabbsvaret tar tillbaka fokus hela tiden, så
+   den får inte vara igång medan eleven läser PDF:en eller bockar Klar!.
+
+QA: läraren skapar en läxa med "+ Gångertabell" → 2:an i `qa-laxor-939-preview.sh`
+(`qaadmin`), eleven `4a01` öppnar den (seeden har även `qa-tabell`, 2:an + 5:an).
+
 ## Att tänka på i nästa sub-issues
 
 - **Elevens lyssnare (C):** frågan måste vara `where("classId", "==", k)`,

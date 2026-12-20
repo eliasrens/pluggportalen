@@ -2,7 +2,8 @@
 // Läxor B (#938, spec §2, §6.3 punkt 3): bilagornas redigerare i formuläret.
 //
 //   LAGG_TILL  knapparna "+ PDF/bild", "+ Länk", "+ Text", "+ Glosor" (D, #940,
-//              laxl-glosor.js, lat), "+ Öva i Plugga"
+//              laxl-glosor.js, lat), "+ Gångertabell" (E2, laxl-tabell.js,
+//              lat), "+ Öva i Plugga"
 //              i formulärets ordning. ⚠️ KROKEN för D och E2: en ny bilagetyp i
 //              formuläret = EN rad här med { typ, text, ladda } där ladda()
 //              ger redigeraren – samma kontrakt som de fyra nedan. D lägger
@@ -33,7 +34,7 @@ export const LAGG_TILL = [
   { typ: "lank", text: "Länk", ladda: egna(ritaLank) },
   { typ: "text", text: "Text", ladda: egna(ritaText) },
   { typ: "glosor", text: "Glosor", ladda: () => import("./laxl-glosor.js").then((m) => m.ritaGlosor) },
-  // E2 (tabell): { typ: "tabell", text: "Gångertabell", ladda: () => import("./laxl-tabell.js").then((m) => m.ritaTabell) },
+  { typ: "tabell", text: "Gångertabell", ladda: () => import("./laxl-tabell.js").then((m) => m.ritaTabell) },
   { typ: "plugga", text: "Öva i Plugga", ladda: egna(ritaPlugga) },
 ];
 

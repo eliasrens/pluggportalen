@@ -10,8 +10,13 @@
 //     opts.rng       () => [0,1) (default Math.random; ge seededRng(n) i test)
 //     opts.weight    (a, b) => heltal ≥ 1, antal kopior per påse (default
 //                    DEFAULT_WEIGHT: ×0/×1 en gång, övriga två gånger)
+//     opts.tabeller  (#942, Läxor) lista med faktorer, t.ex. [2] eller [2, 5, 10]
+//                    – se TABELLER nedan. Utelämnad/null = som förut (allt ovan
+//                    oförändrat, samma ström för samma frö).
+//     opts.division  (bara med tabeller) true → divisionsfrågor blandas in
 //     next()         → MultQuestion { key, a, b, answer, tables, text }
 //   makeQuestion(a, b)       → MultQuestion (samma form, för tester/återspel)
+//   makeDivQuestion(p, d)    → divisionsfrågan p ÷ d (op: "div", se TABELLER)
 //   tablesOf(a, b)           → [a, b] utan dubblett (7×7 → [7])
 //   isMirror(q1, q2)         → true om 7×8 / 8×7 (olika ordning, samma par)
 //   checkMultAnswer(q, raw)  → { valid, correct, given, correctAnswer }
@@ -33,6 +38,16 @@
 // tredje fråga ×0 eller ×1. DEFAULT_WEIGHT ger varje kombination där en
 // faktor är 0 eller 1 vikt 1 och övriga vikt 2 → ca 20 % lätta frågor, men
 // alla 121 kombinationer förekommer i varje påse.
+//
+// TABELLER (#942, Läxor §4.3): med opts.tabeller innehåller påsen varje
+// kombination där MINST EN faktor finns i listan (2:an = 2×0 … 2×10 och 0×2 …
+// 10×2), men varje par bara EN gång per påse i en slumpad ordning – 2×7 eller
+// 7×2, aldrig båda i samma påse (ingen spegeldubblett). Vikten används inte
+// här (varje par en gång). Med division: true läggs t·k ÷ t = k in för varje
+// tabell t ≠ 0 och k i intervallet (14 ÷ 2 = 7), en gång per påse. En
+// divisionsfråga har op: "div", key "14:2", a = 14, b = 2, tables [2]; den är
+// aldrig spegel till något och krockar bara med exakt samma divisionsfråga.
+// checkMultAnswer fungerar för båda (den läser bara answer).
 //
 // FLERVAL (#552): felalternativen ska vara RIMLIGA, inte slumptal. I tur och
 // ordning: (1) grannar i tabellen a×(b±1), (a±1)×b; (2) andra produkter i
@@ -81,14 +96,19 @@ export function makeQuestion(a, b) {
   return { key: `${a}x${b}`, a, b, answer: a * b, tables: tablesOf(a, b), text: `${a} × ${b}` };
 }
 
-/** Samma fråga (exakt samma ordning). */
-function sameQ(p, q) {
-  return !!p && !!q && p.a === q.a && p.b === q.b;
+/** Divisionsfrågan p ÷ d (d ≠ 0, p delbart med d) – tabellen är nämnaren. */
+export function makeDivQuestion(p, d) {
+  return { key: `${p}:${d}`, a: p, b: d, answer: p / d, tables: [d], text: `${p} ÷ ${d}`, op: "div" };
 }
 
-/** Spegelvänd fråga: 7×8 ↔ 8×7 (7×7 räknas inte som spegel, det är samma). */
+/** Samma fråga (exakt samma ordning och räknesätt). */
+function sameQ(p, q) {
+  return !!p && !!q && p.a === q.a && p.b === q.b && p.op === q.op;
+}
+
+/** Spegelvänd fråga: 7×8 ↔ 8×7 (7×7 räknas inte som spegel, det är samma; division har ingen spegel). */
 export function isMirror(p, q) {
-  return !!p && !!q && p.a === q.b && p.b === q.a && p.a !== p.b;
+  return !!p && !!q && !p.op && !q.op && p.a === q.b && p.b === q.a && p.a !== p.b;
 }
 
 /** Krockar kandidaten med förra frågan (samma eller spegel)? */
@@ -112,7 +132,8 @@ export function checkMultAnswer(q, raw) {
 
 /**
  * Skapa en frågeström.
- * @param {{min?:number, max?:number, rng?:() => number, weight?:(a:number,b:number)=>number}} [opts]
+ * @param {{min?:number, max?:number, rng?:() => number, weight?:(a:number,b:number)=>number,
+ *          tabeller?:number[]|null, division?:boolean}} [opts]
  */
 export function createMultGenerator(opts = {}) {
   const min = opts.min ?? 0;
@@ -122,13 +143,17 @@ export function createMultGenerator(opts = {}) {
   if (!(Number.isInteger(min) && Number.isInteger(max) && min <= max)) {
     throw new Error(`createMultGenerator: ogiltigt intervall ${min}–${max}`);
   }
-  const single = min === max; // 7×7 enda kombinationen → upprepning oundviklig
+  const tabeller = opts.tabeller == null ? null : tabellLista(opts.tabeller, min, max);
+  const division = tabeller !== null && opts.division === true;
+  // 7×7 enda kombinationen → upprepning oundviklig (med division finns även 49 ÷ 7).
+  const single = min === max && !(division && tabeller.some((t) => t !== 0));
 
   let bag = [];
   let prev = null;
   let drawn = 0;
 
   function freshBag() {
+    if (tabeller) return tabellBag(tabeller, division, min, max, rng);
     const out = [];
     for (let a = min; a <= max; a++) {
       for (let b = min; b <= max; b++) {
@@ -172,6 +197,33 @@ export function createMultGenerator(opts = {}) {
     peekBagSize: () => bag.length,
     get drawn() { return drawn; },
   };
+}
+
+/** opts.tabeller → sorterad lista utan dubbletter, alla heltal i intervallet. */
+function tabellLista(lista, min, max) {
+  if (!Array.isArray(lista) || !lista.length || lista.some((t) => !Number.isInteger(t) || t < min || t > max)) {
+    throw new Error(`createMultGenerator: tabeller måste vara heltal ${min}–${max} (minst ett)`);
+  }
+  return [...new Set(lista)].sort((x, y) => x - y);
+}
+
+/** En påse i tabelläget (se TABELLER ovan): varje par en gång i slumpad ordning, ev. division. */
+function tabellBag(tabeller, division, min, max, rng) {
+  const ingar = new Set(tabeller);
+  const out = [];
+  for (let a = min; a <= max; a++) {
+    for (let b = a; b <= max; b++) {
+      if (!ingar.has(a) && !ingar.has(b)) continue;
+      out.push(a === b || rng() < 0.5 ? makeQuestion(a, b) : makeQuestion(b, a));
+    }
+  }
+  if (division) {
+    for (const t of tabeller) {
+      if (t === 0) continue;
+      for (let k = min; k <= max; k++) out.push(makeDivQuestion(t * k, t));
+    }
+  }
+  return shuffleInPlace(out, rng);
 }
 
 /** Alla produkter i 0–10-tabellen (0, 1, 2 … 100), sorterade. */
