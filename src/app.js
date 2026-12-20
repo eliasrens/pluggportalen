@@ -280,6 +280,12 @@ const routes = {
   // Prov (#741): rättningen av ett tillfälle (?t=, per fråga / per elev).
   "/larare/prov/ratta": async () =>
     (await import("./prov/prov-ratta-sida.js")).pageProvRatta(teacherCtx),
+  // Fråga klassen (#931): resultat- och projektorvyn för en frågestund (?id=).
+  // Vyerna byggs i #929 D/E – tills dess ett vänligt besked i fliken.
+  "/larare/fraga/resultat": async () =>
+    (await import("./fraga/larare/page-larare-fraga.js")).pageFragaResultat(teacherCtx),
+  "/larare/fraga/projektor": async () =>
+    (await import("./fraga/larare/page-larare-fraga.js")).pageFragaProjektor(teacherCtx),
 };
 // Lärarflikarna ur registryn (#440): en ny lärarmodul = en rad i TEACHER_TABS.
 for (const tab of TEACHER_TABS) routes[tab.hash.slice(1)] = () => tab.page(teacherCtx);

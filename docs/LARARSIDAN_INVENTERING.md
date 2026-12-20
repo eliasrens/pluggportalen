@@ -30,6 +30,7 @@ Godkänd förhandsvisning: [`preview/preview-lararsida-struktur.html`](../previe
 | Mina prov `flikar.prov` (`#/larare/prov`) | Prov → Mina prov | alla | Prov → Mina prov, "Att rätta" överst [E] | 1 → 1 |
 | Provtillfällen `flikar.provtillfallen` (`#/larare/prov/tillfallen`) | Prov → Provtillfällen | alla | Prov → Provtillfällen | 2 → 2 |
 | Live `flikar.live` (`#/larare/live`) | Live och tävlingar → Live | alla | **Live** (byter namn) | 1 → 1 |
+| Fråga klassen `flikar.fraga` (`#/larare/fraga`, `?vy=ny` = formuläret) | – (ny i #931, epic #929) | alla | Live → **Fråga klassen**: lista per klass + skapa-formulär; Snabbval på Hem | – → 2 (Snabbval: 1) |
 | Mattematchen `flikar.mattematchen` (`#/larare/mattematchen`) | Live och tävlingar → Mattematchen | admin | Live → Mattematchen + kort på Admin [C] | 2 → 2 |
 | Klasser & elevkonton (förr `flikar.adminklasser`, `#/larare/admin/klasser`) | Admin → Klasser & elevkonton | admin | **Borta som flik i C:** skapa/döp om/ta bort klass = kort på Admin-sidan, elever/mynt/Klasscentret = Mina klasser → Elever. Adressen omdirigeras (§10) | 1 → C: 2 (Admin → kort) |
 | Admin-sidan `flikar.admin` (`#/larare/admin`) | – (ny i C) | admin | **Admin** → kort: Skapa klass · Döp om klass · Ta bort klass · Lärarkonton · Säsong · Hitta rätt! · Mattematchen; underraden Översikt · Lärarkonton · Säsong [C] | – → 1 |
@@ -136,7 +137,7 @@ Alla ligger i dag under Statistik → klass → underflik, och efter B under Min
 | Skapa Live-match | Översikt | alla | Hem → Snabbval: Starta Live [E] | 1 → 1 |
 | Kom igång (4 steg som bockas av, Gör det nu, Dölj) | – (nytt) | årskurs (aldrig admin) | Hem överst [E] | – |
 | Att göra: prov att rätta → Rätta, öppet prov → Öppna, fokusläge → Stäng av, Live → Öppna, elever som inte övat på 2 veckor → Visa | – (nytt) | alla | Hem [E] | – → 1 |
-| Snabbval: Välj områden åt en klass, Skapa nytt område, Skapa ett prov, Starta Live | – (nytt) | alla | Hem [E] | – → 1 |
+| Snabbval: Välj områden åt en klass, Skapa nytt område, Skapa ett prov, Starta Live, Fråga klassen (#931) | – (nytt) | alla | Hem [E] | – → 1 |
 | Dölj klass / Visa alla (testklasser) | – (nytt) | admin | Hem → Mina klasser (sparas per lärare i webbläsarens localStorage) [E] | – → 1 |
 | Märket "Prov 18" (prov som väntar på rättning) | – (nytt) | alla | Toppmenyn → Prov [E] | – |
 

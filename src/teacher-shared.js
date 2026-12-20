@@ -100,6 +100,7 @@ const ICONS = {
   trophy:
     '<path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5a3 3 0 0 0 3 4.5M16 6h3a3 3 0 0 1-3 4.5"/><path d="M12 13v4"/><path d="M8.5 20h7l-.8-3H9.3z"/>',
   bolt: '<path d="M13 3 5 13.5h6L10 21l8-10.5h-6L13 3z"/>',
+  chat: '<path d="M5.5 4.5h13A1.5 1.5 0 0 1 20 6v9a1.5 1.5 0 0 1-1.5 1.5H11L6.5 20v-3.5h-1A1.5 1.5 0 0 1 4 15V6a1.5 1.5 0 0 1 1.5-1.5z"/><path d="M8.5 10.5h.01M12 10.5h.01M15.5 10.5h.01"/>',
   x: '<path d="M6 6l12 12M18 6 6 18"/>',
   check: '<path d="M5 12.5 10 17.5 19 6.5"/>',
   sparkle:
@@ -230,6 +231,8 @@ export const TEACHER_TABS = [
   tab("provtillfallen", "#/larare/prov/tillfallen", "prov", "Provtillfällen", "Provtillfällen", "inbox", () => import("./prov/prov-tillfallen-sida.js"), "pageProvTillfallen"),
   // Live (#460): realtidsmatch klass mot klass. ?id=<sid> = projektorvyn.
   tab("live", "#/larare/live", "live", "Live", "Live", "bolt", () => import("./live/teacher-live.js"), "pageLarareLive"),
+  // Fråga klassen (epic #929, #931): rösta/önska/tyck till. Lista + skapa; resultat/projektor (D/E) under /fraga/.
+  tab("fraga", "#/larare/fraga", "live", "Fråga klassen", "Fråga klassen", "chat", () => import("./fraga/larare/page-larare-fraga.js"), "pageLarareFraga"),
   // Mattematchen (#459): skapa/styr tävlingsperioder – bara admin (§2.2).
   tab("mattematchen", "#/larare/mattematchen", "live", "Mattematchen", "Mattematchen", "trophy", () => import("./tavling/teacher-mattematchen.js"), "pageLarareMattematchen", true),
   // Admin (#805): sida med kort – skapa/döp om/ta bort klass + genvägar till verktygen.
