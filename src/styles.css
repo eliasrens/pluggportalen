@@ -11640,6 +11640,16 @@ html.sz-paus .julv-vinkarm { animation-play-state: paused; }
 }
 .teacher-dark .lxl-falt textarea,
 .teacher-dark .lxl-text textarea { resize: vertical; }
+/* url/date/time har inget mörkt standardutseende i 05-larare-mork.css */
+.teacher-dark .lxl-form input[type="url"],
+.teacher-dark .lxl-form input[type="date"],
+.teacher-dark .lxl-form input[type="time"] {
+  background: var(--t-surface-2);
+  border: 1.5px solid var(--t-border-strong);
+  border-radius: 10px;
+  color: var(--t-text);
+  color-scheme: dark;
+}
 
 /* Bilagorna */
 .teacher-dark .lxl-bilagelista { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
