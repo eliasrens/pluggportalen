@@ -64,6 +64,9 @@ export default {
 
   arBesvarad: (svar) => Array.isArray(svar) && svar.length > 0,
 
+  /** CSV-cellen (#933): de valda alternativens text, " | " mellan flera ("" = inte svarat). */
+  svarText: (svar, f) => rensaSvar(svar, f).map((i) => altText(f.alternativ[i])).join(" | "),
+
   /** @param {unknown[]} allaSvar ett värde per elev (rensas här) */
   sammanstall(allaSvar, f) {
     const alt = Array.isArray(f?.alternativ) ? f.alternativ : [];

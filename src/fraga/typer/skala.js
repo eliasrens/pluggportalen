@@ -46,6 +46,9 @@ export default {
   rensaSvar,
   arBesvarad: (svar) => rensaSvar(svar) !== null,
 
+  /** CSV-cellen (#933): "1"–"5" ("" = inte svarat). */
+  svarText: (svar) => String(rensaSvar(svar) ?? ""),
+
   /** @param {unknown[]} allaSvar ett värde per elev (rensas här) */
   sammanstall(allaSvar) {
     const fordelning = STEG.map(() => 0);

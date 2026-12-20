@@ -2244,7 +2244,7 @@ Allt importeras med `import()`. DOM-fritt och testat (`test/fraga-typer.test.js`
 
 - `fragetyper.js`: `FRAGETYPER`, `TYP_IDS`, `fragetyp(id)`. Varje typ: `id, namn, ikon, beskrivning,
   validera(fraga) → { ok, fel: { [fält]: text }, value }, tomtSvar(), rensaSvar(svar, fraga),
-  arBesvarad(svar), sammanstall(allaSvar, fraga), renderElev(fraga, svar, { onChange }) → element (.fkv-),
+  arBesvarad(svar), svarText(svar, fraga) → CSV-cellen ("" = inte svarat), sammanstall(allaSvar, fraga), renderElev(fraga, svar, { onChange }) → element (.fkv-),
   renderResultat(fraga, sammanstallning, { projektor }) → element (.fkl-, projektorn .fkp-)`.
 - `fraga-modell.js`: `SAMLING`, `SVAR`, `STATUS`, `VISNING`, `FRAGA_IDS`,
   `validateFragestund(formulär) → { ok, fel, value }` (felen per fält med sökväg: `classId`, `titel`,
@@ -2253,6 +2253,9 @@ Allt importeras med `import()`. DOM-fritt och testat (`test/fraga-typer.test.js`
   `harSvarat(svar, fragor)`, `besvarade(svar, fragor)`, `sammanstallFragestund(fragor, svarDocs)
   → { antalSvar, fragor: { [id]: … } }`, `autosparare(spara, { vantan: 600, onStatus })
   → { andra(svar), flush(), avbryt() }` (status `sparar`/`sparat`/`fel`).
+- `fraga-csv.js` (#933): `resultatCsv({ fragor, svarDocs, anonym, namn }) → text` (en rad per svar,
+  semikolon, UTF-8 BOM, CRLF; anonym = ingen namnkolumn och raderna sorterade på innehållet),
+  `csvFalt(v)`, `csvFilnamn(titel, klass)`.
 - `ordmoln.js`: `normOnskan(text)`, `grupperaOnskningar(texter)`, `byggOrdmoln(grupper, { max })
   → { ord: [{ nyckel, text, antal, niva 1–5, vikt 0–1 }], ovriga }`, `molnOrdning(ord)`.
 - `fraga-data.js` (Firestore). Läraren: `skapaFragestund(formulär, uid, { oppna })` → id (kastar
@@ -2263,6 +2266,14 @@ Allt importeras med `import()`. DOM-fritt och testat (`test/fraga-typer.test.js`
   `raderaFragestund(fs)`, `hamtaSvar(fsId)`, `lyssnaSvar(fsId, cb)` (EN lyssnare, §8).
   Eleven: `lyssnaOppnaFragestunder(classIds, cb)` (menyns EN lyssnare), `hamtaMittSvar(fsId, uid)`,
   `sparaSvar(fs, uid, svar)` (via `autosparare`).
+
+### Resultatvyn (#933, §5.4)
+
+- `#/larare/fraga/resultat?id=` (`src/fraga/larare/fkl-resultat.js`, lat via `page-larare-fraga.js`):
+  frågestunden + klasslistan läses en gång, sedan EN `lyssnaSvar` som stängs vid hash-byte.
+  "14 av 22 har svarat" (klassens `studentIds`), en sektion per fråga med typens `renderResultat`.
+  Med namn (`anonym == false`): elevernas namn läses en gång och vyn listar vilka som inte svarat.
+  Anonym: namnen läses aldrig – varken i vyn eller i CSV:n. **Exportera** → `resultatCsv`.
 
 ### Eleven (#932, §6)
 

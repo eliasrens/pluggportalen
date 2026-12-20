@@ -47,6 +47,9 @@ export default {
   rensaSvar,
   arBesvarad: (svar) => Array.isArray(svar) && svar.some((v) => normOnskan(v)),
 
+  /** CSV-cellen (#933): önskningarna som eleven skrev dem, " | " mellan ("" = inte svarat). */
+  svarText: (svar) => rensaSvar(svar).join(" | "),
+
   /** @param {unknown[]} allaSvar ett värde per elev (rensas här) */
   sammanstall(allaSvar) {
     const alla = [];

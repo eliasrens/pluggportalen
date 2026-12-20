@@ -2,11 +2,12 @@
 // Fråga klassen (#931, spec §5.2–§5.3): lärarsidans logik utan DOM och utan
 // Firestore – formulärets tillstånd (nya frågor, mallar, formulär → det
 // validateFragestund vill ha), listans gruppering, statustexter och vilka
-// knappar en frågestund har. Testat i test/fraga-larare.test.js.
+// knappar en frågestund har, och resultatvyns räknare (#933). Testat i
+// test/fraga-larare.test.js.
 // ============================================================================
 
 import { GRANS } from "../delat.js";
-import { STATUS, VISNING } from "../fraga-modell.js";
+import { STATUS, VISNING, harSvarat } from "../fraga-modell.js";
 
 export const HASH = "#/larare/fraga";
 export const NY_HASH = `${HASH}?vy=ny`;
@@ -186,4 +187,28 @@ export function knappar(fs) {
   if (fs.status !== STATUS.FORBEREDD) k.push("resultat", "projektor");
   k.push("kopiera", "radera");
   return k;
+}
+
+// ---------------------------------------------------------------- resultatvyn (#933, §5.4)
+
+/** "14 av 22 har svarat" (utan elevantal: "14 har svarat"). */
+export const svaratText = (svarat, elever) => (elever ? `${svarat} av ${elever} har svarat` : `${svarat} har svarat`);
+
+/** Uid för eleverna som besvarat minst en fråga (svarsdokumentens id). */
+export function svaradeUid(svarDocs, fragor) {
+  return new Set((svarDocs || []).filter((d) => d && harSvarat(d.svar, fragor)).map((d) => d.id));
+}
+
+/**
+ * Klassens elever som inte svarat än, A–Ö (bara när frågestunden inte är
+ * anonym – vyn anropar den aldrig annars). Elever utan namn heter "Okänd elev".
+ * @param {string[]} studentIds klassens elever
+ * @param {Set<string>} svarade svaradeUid(...)
+ * @param {Record<string, string>} namn uid → namn
+ * @returns {{ id: string, namn: string }[]}
+ */
+export function harInteSvarat(studentIds, svarade, namn) {
+  return [...new Set(studentIds || [])].filter((id) => !svarade.has(id))
+    .map((id) => ({ id, namn: namn[id] || "Okänd elev" }))
+    .sort((a, b) => a.namn.localeCompare(b.namn, "sv"));
 }

@@ -11517,10 +11517,11 @@ html.sz-paus .julv-vinkarm { animation-play-state: paused; }
 
 /* ── src/styles/56-larare-fraga.css ── */
 /* ==========================================================================
-   === Fråga klassen – lärarfliken #931 (docs/UTVECKLINGSUPPDRAG_FRAGA_KLASSEN.md §5.2–5.3) ===
+   === Fråga klassen – lärarfliken #931 (docs/UTVECKLINGSUPPDRAG_FRAGA_KLASSEN.md §5.2–5.4) ===
    --------------------------------------------------------------------------
-   Listan (per klass, status, knappar, rutorna Kopiera/Radera) och skapa-
-   formuläret (tre stora typknappar, alternativrader, visning, anonym).
+   Listan (per klass, status, knappar, rutorna Kopiera/Radera), skapa-
+   formuläret (tre stora typknappar, alternativrader, visning, anonym) och
+   resultatvyn #933 (typernas renderResultat: staplar, ordmoln, medel).
    Prefix .fkl-, samma mörka tema som resten av lärarsidan (scopat under
    .teacher-dark). Inga horisontella scrollbars ner till 320 px.
    ========================================================================== */
@@ -11694,6 +11695,76 @@ html.sz-paus .julv-vinkarm { animation-play-state: paused; }
 
 .teacher-dark .fkl-spara-rad { display: flex; gap: 8px 10px; margin-bottom: 24px; }
 .teacher-dark .fkl-fel-summa { flex-basis: 100%; }
+
+/* --- Resultatvyn #933 (§5.4) ------------------------------------------------ */
+.teacher-dark .fkl-res { max-width: 860px; }
+.teacher-dark .fkl-lank { color: var(--t-accent); cursor: pointer; font-weight: 600; }
+.teacher-dark .fkl-res-huvud { margin-bottom: 14px; }
+.teacher-dark .fkl-res-rad { display: flex; align-items: center; gap: 6px 12px; flex-wrap: wrap; margin: 8px 0 4px; }
+.teacher-dark .fkl-res-titel { margin: 0; font-size: 1.25rem; overflow-wrap: anywhere; }
+.teacher-dark .fkl-res-klass { color: var(--t-muted); font-weight: 600; }
+.teacher-dark .fkl-res-svarat { margin: 6px 0 2px; font-size: 1.35rem; font-weight: 800; color: var(--t-text); }
+.teacher-dark .fkl-res-val { margin: 0 0 10px; }
+.teacher-dark .fkl-res-knappar { margin-bottom: 4px; }
+.teacher-dark .fkl-res-huvud .fkl-msg { margin: 10px 0 0; }
+.teacher-dark .fkl-res-vem { margin-bottom: 14px; }
+.teacher-dark .fkl-res-vem-rubrik { margin: 0 0 8px; font-size: 1.05rem; }
+.teacher-dark .fkl-res-namn { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.teacher-dark .fkl-res-namn li {
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--t-surface-2);
+  border: 1px solid var(--t-border-strong);
+  overflow-wrap: anywhere;
+}
+.teacher-dark .fkl-res-alla { margin: 0; font-weight: 700; color: #7ee2a8; }
+.teacher-dark .fkl-res-fraga { margin-bottom: 14px; }
+.teacher-dark .fkl-res-typ { margin: 0 0 4px; color: var(--t-muted); font-size: 0.88rem; font-weight: 600; }
+.teacher-dark .fkl-res-fragetext { margin: 0 0 4px; font-size: 1.15rem; overflow-wrap: anywhere; }
+.teacher-dark .fkl-res-antal { margin: 0 0 12px; }
+
+/* Typernas renderResultat (klasserna kommer från src/fraga/typer/) */
+.teacher-dark .fkl-tomt { margin: 0; color: var(--t-muted); }
+.teacher-dark .fkl-medel { margin: 0 0 8px; font-weight: 800; }
+.teacher-dark .fkl-rosta,
+.teacher-dark .fkl-skala { display: grid; gap: 10px; }
+.teacher-dark .fkl-stapel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 3px 10px;
+  align-items: center;
+}
+.teacher-dark .fkl-stapel-text { font-weight: 700; overflow-wrap: anywhere; }
+.teacher-dark .fkl-stapel-tal { color: var(--t-muted); font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.teacher-dark .fkl-stapel-fyll {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  height: 14px;
+  border-radius: 7px;
+  background: linear-gradient(90deg, #5aa9ff var(--andel, 0%), rgba(255, 255, 255, 0.08) var(--andel, 0%));
+}
+.teacher-dark .fkl-vinnare .fkl-stapel-fyll { background: linear-gradient(90deg, var(--t-accent) var(--andel, 0%), rgba(255, 255, 255, 0.08) var(--andel, 0%)); }
+.teacher-dark .fkl-vinnare .fkl-stapel-text::after { content: " 🏆"; }
+.teacher-dark .fkl-ordmoln {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 4px 16px;
+  margin-bottom: 12px;
+  padding: 12px;
+  border-radius: 12px;
+  background: var(--t-surface-2);
+}
+.teacher-dark .fkl-ord { font-weight: 800; color: #9fc9ff; line-height: 1.2; overflow-wrap: anywhere; }
+.teacher-dark .fkl-ord[data-niva="1"] { font-size: 1rem; opacity: 0.8; }
+.teacher-dark .fkl-ord[data-niva="2"] { font-size: 1.2rem; }
+.teacher-dark .fkl-ord[data-niva="3"] { font-size: 1.45rem; color: #c3a6ff; }
+.teacher-dark .fkl-ord[data-niva="4"] { font-size: 1.75rem; color: #7ee2a8; }
+.teacher-dark .fkl-ord[data-niva="5"] { font-size: 2.1rem; color: #ffa3c7; }
+.teacher-dark .fkl-onskelista { margin: 0; padding-left: 1.4em; }
+.teacher-dark .fkl-onskelista li { margin: 2px 0; overflow-wrap: anywhere; }
+.teacher-dark .fkl-antal { color: var(--t-muted); font-weight: 700; }
 
 /* ── src/styles/57-elev-fraga.css ── */
 /* ==========================================================================
