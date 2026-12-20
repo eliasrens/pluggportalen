@@ -25,7 +25,7 @@ const SKALA = { id: "f3", typ: "skala", text: "Hur kändes lektionen?", minEtike
 describe("registret (§2)", () => {
   it("tre typer i formulärets ordning, med hela kontraktet", () => {
     assert.deepEqual(TYP_IDS, ["rosta", "onska", "skala"]);
-    const KONTRAKT = ["validera", "tomtSvar", "rensaSvar", "arBesvarad", "sammanstall", "renderElev", "renderResultat"];
+    const KONTRAKT = ["validera", "tomtSvar", "rensaSvar", "arBesvarad", "svarText", "sammanstall", "renderElev", "renderResultat"];
     for (const t of FRAGETYPER) {
       for (const k of ["id", "namn", "ikon", "beskrivning"]) assert.equal(typeof t[k], "string", `${t.id}.${k}`);
       for (const k of KONTRAKT) assert.equal(typeof t[k], "function", `${t.id}.${k}`);

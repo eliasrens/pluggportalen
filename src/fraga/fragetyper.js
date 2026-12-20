@@ -13,6 +13,7 @@
 //   tomtSvar()             → startvärdet för elevens svar
 //   rensaSvar(svar, fraga) → svaret i giltig form (klippt, okända val bort)
 //   arBesvarad(svar)       → true/false ("14 av 22 har svarat")
+//   svarText(svar, fraga)  → elevens svar som text i CSV-exporten ("" = inte svarat)
 //   sammanstall(allaSvar, fraga) → typens sammanställning (allaSvar = ett värde
 //                            per elev, rensas i typen – trasiga värden syns aldrig)
 //   renderElev(fraga, svar, { onChange }) → HTMLElement, elevens svarsruta (.fkv-)
