@@ -1,0 +1,444 @@
+/* ==========================================================================
+   Läxor – elevens sida (#939, spec docs/UTVECKLINGSUPPDRAG_LAXOR.md §5)
+   #/elev/laxor (src/laxor/elev/laxor-elev-sida.js), PDF-visaren (lxe-pdf.js),
+   bilagorna (lxe-bilagor.js) och sidomenyns sifferbubbla (ui.js).
+   Prefix .lxe-. Försenat är lugnt orange – aldrig rött.
+   ========================================================================== */
+
+.lxe-rot {
+  --lxe-farg: #8aa0bd;
+  --lxe-ljus: #f1f5fa;
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 4px 0 32px;
+}
+
+:is(.lxe-kort, .lxe-detalj)[data-farg="bla"] { --lxe-farg: var(--bla); --lxe-ljus: #e8f2ff; }
+:is(.lxe-kort, .lxe-detalj)[data-farg="gron"] { --lxe-farg: var(--gron); --lxe-ljus: #e6f7ee; }
+:is(.lxe-kort, .lxe-detalj)[data-farg="lila"] { --lxe-farg: var(--lila); --lxe-ljus: #f3eafc; }
+:is(.lxe-kort, .lxe-detalj)[data-farg="rosa"] { --lxe-farg: var(--rosa); --lxe-ljus: #ffedf3; }
+:is(.lxe-kort, .lxe-detalj)[data-farg="orange"] { --lxe-farg: var(--orange); --lxe-ljus: #fff2e6; }
+:is(.lxe-kort, .lxe-detalj)[data-farg="neutral"] { --lxe-farg: #8aa0bd; --lxe-ljus: #f1f5fa; }
+
+.lxe-huvud h1 {
+  margin: 0;
+  font-size: 2rem;
+}
+
+.lxe-huvud p {
+  margin: 2px 0 18px;
+  color: var(--text-svag);
+  font-weight: 600;
+}
+
+.lxe-sektion h2,
+.lxe-tidigare summary {
+  margin: 0 0 10px;
+  font-size: 1.3rem;
+  font-weight: 800;
+}
+
+.lxe-lista {
+  display: grid;
+  gap: 12px;
+}
+
+/* --- Läxkortet ------------------------------------------------------------ */
+.lxe-kort {
+  display: flex;
+  align-items: stretch;
+  gap: 12px;
+  background: var(--panel);
+  border-radius: var(--radie);
+  border-left: 8px solid var(--lxe-farg);
+  box-shadow: var(--skugga-mjuk);
+  padding: 10px 12px 10px 0;
+}
+
+.lxe-kort-lank {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 6px 0 6px 16px;
+  color: var(--text);
+  text-decoration: none;
+  border-radius: 12px;
+}
+
+.lxe-kort-lank:hover .lxe-kort-titel { text-decoration: underline; }
+.lxe-kort-lank:focus-visible { outline: 3px solid var(--bla); outline-offset: 2px; }
+
+.lxe-kort-titel {
+  margin: 0;
+  font-size: 1.25rem;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.lxe-kort-fot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 14px;
+}
+
+.lxe-amne {
+  align-self: flex-start;
+  padding: 1px 10px;
+  border-radius: 999px;
+  background: var(--lxe-ljus);
+  color: var(--text);
+  font-size: 0.85rem;
+  font-weight: 800;
+}
+
+.lxe-datum {
+  font-weight: 700;
+  color: var(--text-svag);
+}
+
+/* Försenad: lugn orange, ingen skam. */
+.lxe-datum-forsenad { color: #b8661c; }
+.lxe-datum-klar { color: var(--gron-mork); }
+
+.lxe-ikoner {
+  display: inline-flex;
+  gap: 4px;
+  font-size: 1.1rem;
+}
+
+.lxe-kort[data-status="klar"] { opacity: 0.78; }
+.lxe-kort[data-status="klar"] .lxe-kort-titel { text-decoration: line-through; text-decoration-thickness: 2px; }
+
+/* --- Klar!-bocken --------------------------------------------------------- */
+.lxe-klar {
+  flex-shrink: 0;
+  align-self: center;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 52px;
+  padding: 8px 18px 8px 10px;
+  border: 3px solid #c9d6e6;
+  border-radius: 16px;
+  background: #fff;
+  color: var(--text);
+  font-family: var(--font);
+  font-size: 1.15rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: background 160ms ease, border-color 160ms ease, transform 80ms ease;
+}
+
+.lxe-klar:hover { border-color: var(--gron); }
+.lxe-klar:active { transform: scale(0.96); }
+.lxe-klar:focus-visible { outline: 3px solid var(--bla); outline-offset: 2px; }
+.lxe-klar:disabled { cursor: progress; }
+
+.lxe-klar-bock {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: 3px solid #c9d6e6;
+  border-radius: 10px;
+  font-size: 1.2rem;
+  line-height: 1;
+}
+
+.lxe-klar[aria-pressed="true"] {
+  background: var(--gron);
+  border-color: var(--gron-mork);
+  color: #fff;
+}
+
+.lxe-klar[aria-pressed="true"] .lxe-klar-bock {
+  border-color: #fff;
+  background: #fff;
+  color: var(--gron-mork);
+}
+
+.lxe-klar-stor {
+  min-height: 60px;
+  padding: 10px 24px 10px 12px;
+  font-size: 1.3rem;
+}
+
+/* --- Tomt läge och Tidigare läxor ----------------------------------------- */
+.lxe-tom {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 18px 20px;
+  border-radius: var(--radie);
+  background: var(--panel);
+  box-shadow: var(--skugga-mjuk);
+  font-weight: 700;
+  font-size: 1.15rem;
+}
+
+.lxe-tom span { font-size: 2rem; }
+.lxe-tom p { margin: 0; }
+
+.lxe-tidigare {
+  margin-top: 28px;
+}
+
+.lxe-tidigare summary {
+  cursor: pointer;
+  padding: 8px 0;
+  color: var(--text-svag);
+}
+
+.lxe-tidigare summary span { font-weight: 700; }
+
+.lxe-vecka > h3 {
+  margin: 12px 0 8px;
+  font-size: 1rem;
+  color: var(--text-svag);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+/* --- En läxa ---------------------------------------------------------------- */
+.lxe-tillbaka {
+  display: inline-block;
+  margin-bottom: 10px;
+  font-weight: 800;
+  color: var(--bla-mork);
+  text-decoration: none;
+}
+
+.lxe-tillbaka:hover { text-decoration: underline; }
+
+.lxe-detalj {
+  background: var(--panel);
+  border-radius: var(--radie);
+  border-top: 10px solid var(--lxe-farg);
+  box-shadow: var(--skugga-mjuk);
+  padding: 18px 22px 22px;
+}
+
+.lxe-detalj-huvud {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 20px;
+}
+
+.lxe-detalj-huvud h1 {
+  margin: 4px 0 0;
+  font-size: 1.8rem;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.lxe-detalj-datum { margin: 2px 0 0; font-size: 1.1rem; }
+
+.lxe-beskrivning {
+  margin: 14px 0 0;
+  font-size: 1.15rem;
+  line-height: 1.5;
+}
+
+.lxe-bilagor {
+  display: grid;
+  gap: 16px;
+  margin-top: 18px;
+}
+
+.lxe-bilaga-rubrik {
+  margin: 0;
+  font-size: 1.15rem;
+  overflow-wrap: anywhere;
+}
+
+.lxe-bilaga-rubrik small {
+  margin-left: 6px;
+  font-weight: 700;
+  color: var(--text-svag);
+}
+
+.lxe-tyst { margin: 0; color: var(--text-svag); font-weight: 600; }
+
+/* Knappar i visaren och reserven */
+.lxe-knapp {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: none;
+  border-radius: 12px;
+  background: var(--bla);
+  color: #fff;
+  font-family: var(--font);
+  font-weight: 800;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.lxe-knapp[aria-disabled="true"] { opacity: 0.5; pointer-events: none; }
+.lxe-knapp:focus-visible { outline: 3px solid var(--bla-mork); outline-offset: 2px; }
+.lxe-knapp-liten { min-height: 40px; padding: 6px 14px; font-size: 0.95rem; }
+.lxe-knapp-stor { min-height: 60px; padding: 12px 26px; font-size: 1.25rem; box-shadow: 0 5px 0 var(--bla-mork); }
+.lxe-knapp-ljus { background: #fff; color: var(--bla-mork); border: 3px solid var(--bla); box-shadow: none; }
+.lxe-helskarm svg { font-size: 1.1rem; }
+
+/* --- PDF-visaren -------------------------------------------------------------- */
+.lxe-pdf-rad {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  margin-bottom: 8px;
+}
+
+.lxe-pdf-knappar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.lxe-pdf-yta {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 200px;
+  border-radius: 14px;
+  background: #eef2f7;
+  overflow: hidden;
+}
+
+.lxe-pdf-ram {
+  display: block;
+  width: 100%;
+  height: max(480px, calc(100vh - 230px));
+  border: 0;
+  background: #fff;
+}
+
+.lxe-pdf-img {
+  display: block;
+  max-width: 100%;
+  max-height: max(480px, calc(100vh - 230px));
+  object-fit: contain;
+}
+
+.lxe-pdf-laddar,
+.lxe-pdf-fel p,
+.lxe-pdf-reserv p {
+  margin: 0;
+  padding: 24px;
+  font-weight: 700;
+  color: var(--text-svag);
+  text-align: center;
+}
+
+.lxe-pdf-reserv {
+  flex-direction: column;
+  padding-bottom: 24px;
+}
+
+.lxe-reserv-knappar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 14px;
+}
+
+/* Helskärm: visaren fyller skärmen. */
+.lxe-pdf-yta:fullscreen { border-radius: 0; background: #fff; }
+.lxe-pdf-yta:fullscreen .lxe-pdf-ram { height: 100vh; }
+.lxe-pdf-yta:fullscreen .lxe-pdf-img { max-height: 100vh; }
+.lxe-pdf-yta:-webkit-full-screen { border-radius: 0; background: #fff; }
+.lxe-pdf-yta:-webkit-full-screen .lxe-pdf-ram { height: 100vh; }
+
+/* --- Länk-, Plugga- och textbilagor ---------------------------------------- */
+.lxe-lank {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 72px;
+  padding: 12px 18px;
+  border: 3px solid #d7e3f2;
+  border-radius: 16px;
+  background: #f7fbff;
+  color: var(--text);
+  text-decoration: none;
+  transition: border-color 160ms ease, transform 160ms ease;
+}
+
+.lxe-lank:hover { border-color: var(--bla); transform: translateY(-2px); }
+.lxe-lank:focus-visible { outline: 3px solid var(--bla); outline-offset: 2px; }
+.lxe-lank-ikon { font-size: 1.8rem; }
+.lxe-lank-text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.lxe-lank-text b { font-size: 1.2rem; overflow-wrap: anywhere; }
+.lxe-lank-text small { color: var(--text-svag); font-weight: 700; overflow-wrap: anywhere; }
+.lxe-lank-pil { font-size: 1.5rem; font-weight: 800; color: var(--bla); }
+.lxe-lank-plugga { background: #f2fbf5; border-color: #cdebd8; }
+.lxe-lank-plugga:hover { border-color: var(--gron); }
+
+.lxe-text {
+  padding: 12px 18px;
+  border-radius: 14px;
+  background: var(--lxe-ljus);
+  font-size: 1.15rem;
+  line-height: 1.5;
+}
+
+.lxe-text p { margin: 0 0 8px; }
+.lxe-text p:last-child, .lxe-text ul:last-child, .lxe-text ol:last-child { margin-bottom: 0; }
+.lxe-text ul, .lxe-text ol { margin: 0 0 8px; padding-left: 1.4em; }
+
+/* Glosor/tabell: platshållaren tills övningarna (E/E2) kopplas in. */
+.lxe-bilaga-glosor,
+.lxe-bilaga-tabell {
+  padding: 12px 18px;
+  border-radius: 14px;
+  background: #f7f8fc;
+}
+
+.lxe-bilaga-tabell p { margin: 6px 0 0; font-size: 1.1rem; }
+
+.lxe-glosor {
+  margin-top: 8px;
+  border-collapse: collapse;
+  font-size: 1.05rem;
+}
+
+.lxe-glosor td { padding: 3px 18px 3px 0; border-bottom: 1px solid #e4e9f2; }
+.lxe-glosor td:first-child { font-weight: 700; }
+
+/* --- Sidomenyns sifferbubbla (ui.js) ----------------------------------------- */
+.lxe-meny-bubbla {
+  margin-left: auto;
+  min-width: 26px;
+  height: 26px;
+  padding: 0 8px;
+  border-radius: 999px;
+  background: var(--orange);
+  color: #fff;
+  font-size: 0.9rem;
+  font-weight: 800;
+  line-height: 26px;
+  text-align: center;
+  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.12);
+}
+
+/* Aktiv länk: glödpunkten (02-layout-meny.css) sitter längst till höger – bubblan flyttar in. */
+.sido-nav-lank.aktiv .lxe-meny-bubbla { margin-right: 18px; background: #fff; color: var(--bla-mork); }
+
+/* Mobil */
+@media (max-width: 640px) {
+  .lxe-kort { flex-wrap: wrap; padding-left: 0; }
+  .lxe-kort .lxe-klar { margin-left: 16px; }
+  .lxe-detalj { padding: 14px 14px 18px; }
+  .lxe-detalj-huvud h1 { font-size: 1.5rem; }
+  .lxe-pdf-ram { height: 70vh; }
+}

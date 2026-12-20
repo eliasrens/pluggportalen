@@ -260,14 +260,33 @@ export async function getProvVisible() {
   }
 }
 
+// --- Läxor (#939, docs/LAXOR.md) ---------------------------------------------------
+// Synlig när klassen har en synlig läxa; svaret { antal } = bubblan. Bevakaren
+// (laxor-watch.js, DYNAMISK #271) flashar nya läxor och ritar om menyn själv.
+let laxorModP = null;
+async function getLaxorVisible() {
+  const meId = data.currentStudentId();
+  if (!meId && !laxorModP) return false;
+  try {
+    laxorModP ||= import("./laxor/elev/laxor-watch.js").then((m) => (m.kopplaMeny({ flash, renderTopbar }), m));
+    return await (await laxorModP).laxorMenyFor(meId);
+  } catch (err) {
+    console.warn("Läxorna kunde inte läsas:", err);
+    laxorModP = null;
+    return false;
+  }
+}
+
 // Villkorade menylänkar (#458/#460): `villkor` i NAV_LANKAR = nyckel här. Länken
 // syns bara när villkoret (en dynamiskt laddad bevakare som själv ritar om
 // menyn vid ändring) svarar sant – eller när eleven står på sidan (ej Live, #824).
+// Ett svar { antal } (Läxor) ritar dessutom en sifferbubbla på länken.
 // Nästa villkorade modul = en rad här + `villkor` på sin rad i STUDENT_MODULES.
 const NAV_VILLKOR = {
   mattematchen: async () => !!(await getMattematch()),
   live: getLiveVisible,
   prov: getProvVisible,
+  laxor: getLaxorVisible,
 };
 export const villkorSynlig = (l, v, path) => !l.villkor || !!v[l.villkor] || (l.grupp !== "live" && l.hash.slice(1) === path);
 
@@ -283,12 +302,16 @@ export const villkorSynlig = (l, v, path) => !l.villkor || !!v[l.villkor] || (l.
 // (opt-in-moduler (#605) är dolda tills klassen aktiverat dem).
 // `villkor` (#458/#460): länken syns bara när NAV_VILLKOR[villkor] svarar sant.
 // Live ritas inte som länk utan som Live-ruta överst (#701) – samma synlighet.
+// `oppen` (#939): länken syns även under fokusläge/veckoschema (sparrMal i app.js),
+// utom när klassen är låst till ett prov.
 const NAV_GRUPPER = [
   { id: "mitt", rubrik: "" },
   { id: "ova", rubrik: "Öva" },
 ];
 const NAV_LANKAR = [
   { hash: "#/elev/hus", ikon: "🏠", label: "Hem", grupp: "mitt" },
+  // Läxor (#939): bara när klassen har en synlig läxa, med bubbla (NAV_VILLKOR.laxor).
+  { hash: "#/elev/laxor", ikon: "🎒", label: "Läxor", grupp: "mitt", villkor: "laxor", oppen: true },
   // Shoppen, Plugga, Läsresan, Mattematchen (villkor), Hitta rätt!, Ekvationsresan …
   ...STUDENT_MODULES.map((m) => ({
     hash: `#${m.routes[0]}`, ikon: m.ikon, label: m.label, grupp: m.grupp,
@@ -354,6 +377,7 @@ export async function renderTopbar() {
     if (!villkorSynlig(l, villkor, path)) return false;
     const synlig = !l.modul || !dolda.has(l.modul);
     if (!las) return synlig;
+    if (l.oppen && las.lock?.mal?.typ !== "prov") return true;
     const p = l.hash.slice(1);
     return (las.allows(p) || (gratt(l) && synlig)) && (las.isTarget(p) || synlig);
   });
@@ -366,6 +390,7 @@ export async function renderTopbar() {
       </a>`
     : "";
   const oppnar = String(las?.klockslag || "").replace(/^0(?=\d)/, "").replace(":", ".");
+  const bubbla = (n) => n > 0 ? `<span class="lxe-meny-bubbla" aria-label="${n} att göra">${n > 9 ? "9+" : n}</span>` : "";
   const lankHtml = (l) => gratt(l)
     ? `<span class="sido-nav-lank sido-nav-gratt" aria-disabled="true" title="Just nu är det ${escHtml(las.label)}-lektion">
         <span class="sido-nav-ikon" aria-hidden="true">${l.ikon}</span>
@@ -373,7 +398,7 @@ export async function renderTopbar() {
       </span>`
     : `<a class="sido-nav-lank${l.hash.slice(1) === path ? " aktiv" : ""}" href="${l.hash}">
         <span class="sido-nav-ikon" aria-hidden="true">${l.ikon}</span>
-        <span class="sido-nav-text">${l.label}</span>
+        <span class="sido-nav-text">${l.label}</span>${bubbla(villkor[l.villkor]?.antal)}
       </a>`;
   const navHtml = NAV_GRUPPER.map((g) => {
     const iGrupp = lankar.filter((l) => l.grupp === g.id);

@@ -73,6 +73,57 @@ typen i registret – samma registry, men visningen i separata moduler.
 8. **Ingen mynt-regel här.** Källan `laxa`, bonusarnas mynt och taken kommer i E3;
    reglerna i A säger bara att `bonusar` växer utan dubbletter.
 
+## Elevens sida (sub-issue C, #939)
+
+| Fil | Vad |
+| --- | --- |
+| `src/laxor/elev/laxor-watch.js` | Bevakaren (som Prov): EN lyssnare på klassens synliga läxor + elevens bockar, menyns svar `false \| { antal }`, `sattKlar`, "ny läxa"-flashen. Laddas med `import()` från `ui.js` (`getLaxorVisible`) |
+| `src/laxor/elev/laxor-elev-logik.js` | Ren logik: bubblan, menyn, frågans fönster, vilka bockar som läses, ämnesfärg, datumraden (`test/laxor-elev.test.js`) |
+| `src/laxor/elev/laxor-elev-sida.js` | `#/elev/laxor` (Den här veckan + Tidigare läxor hopfällt) och `#/elev/laxor?id=` (en läxa) |
+| `src/laxor/elev/lxe-bilagor.js` | En vy per bilagetyp. **Kroken för E/E2:** `OVNINGAR.glosor` / `OVNINGAR.tabell` = `() => import("./lxe-glosor.js").then((m) => m.glosVy)`; vyn får `(bilaga, { laxa, meId })` och returnerar `{ el, destroy? }`. Tills dess visar en platshållare orden/tabellerna |
+| `src/laxor/elev/lxe-pdf.js` | PDF-visaren: `<iframe>` (PDF) eller `<img>` (bild) från `filUrl`, "Öppna i ny flik", "Ladda ner", "Helskärm" (`helskarm.js`); reserven (stora knappar) när `navigator.pdfViewerEnabled === false`. Ingen pdf.js |
+| `src/styles/56-laxor-elev.css` | `.lxe-` (även sidomenyns bubbla `.lxe-meny-bubbla`) |
+
+Menyn: länken `{ villkor: "laxor", oppen: true }` står i `ui.js` `NAV_LANKAR` (grupp
+"mitt", efter Hem) – Läxor är ingen modul i `STUDENT_MODULES` (inget att slå av/på,
+inget låsmål). Routen är undantagen i `sparrMal` (`app.js`, `test/laxor-grind.test.js`).
+
+### Beslut och antaganden (C)
+
+1. **Läxor nås under fokusläge och veckoschema – men inte under ett provlås.**
+   §5.1 säger "även under fokusläge"; ett prov är också ett fokuslås, och en PDF
+   eller en länk under provet vore ett fusk-hål. Så `sparrMal` och menyn släpper
+   igenom `/elev/laxor` utom när `las.lock.mal.typ === "prov"` (även efter
+   inlämning med "Bara övning"/"Välj själv"; "klassens vanliga läge" ger ingen grind).
+2. **Lyssnarens fönster:** `synligFran` mellan 6 veckor bakåt och 2 minuter före
+   nu (klockmarginalen ur A:s not), `orderBy synligFran desc`, `limit 60`,
+   `classId in` elevens klasser (≤ 30). Indexet (`classId`, `arkiverad`,
+   `synligFran` desc) ligger i `firestore.indexes.json` ⚠️ deploy `firestore:indexes`.
+3. **Nya läxor medan eleven är inne:** lyssnarens övre gräns kan inte ligga i
+   framtiden (reglerna), så nya och schemalagda läxor letas efter med en fråga
+   `limit 1` (en läsning) högst var 3:e minut vid sidbyte och var 10:e minut när
+   fliken syns. Träff → lyssnaren startas om med ny gräns. Så kommer flashen
+   "Du har fått en ny läxa" inom några minuter, inte direkt.
+4. **Flashen** visas en gång per läxa och session för läxor som inte är klara,
+   har slutdatum framåt och inte setts på läxsidan (`localStorage`
+   `pp-laxor-sedda:<uid>`, bara läxor som finns i lyssnaren sparas).
+5. **Bockarna** (`laxor/{id}/elev/{uid}`) läses en gång per läxa: direkt för
+   läxor med slutdatum den här veckan eller senare (bubblan behöver dem), för
+   äldre först när "Tidigare läxor" fälls ut. Klar!-knappen skriver `classId`,
+   `klar`, `klarNar` (serverTimestamp eller null) och `uppdaterad` med `merge`.
+6. **Bubblan** = synliga läxor som inte är klara och vars `klarTill` inte passerat
+   (försenade räknas inte – de står kvar lugnt orange på sidan). Länken syns så
+   fort klassen har en synlig läxa, även när bubblan är 0.
+7. **Ämnesfärgen** tas ur ämnesetiketten med Plugga-kortens tabell (svenska =
+   lila, engelska = rosa, matte = orange, NO = grön, SO = blå); okänt ämne får en
+   fast färg ur listan, inget ämne = neutral grå.
+8. **Felen i PDF-visaren** har egna elevtexter (`storageFelText` är skriven för
+   lärarens uppladdning).
+
+QA mot emulatorn: `PORT=8939 bash admin/qa-laxor-939-preview.sh` (auth, firestore,
+storage) – elev `4a01` / `lilla123`; seeden `admin/qa-laxor-939-seed.mjs` lägger in
+läxor med PDF och bild.
+
 ## Att tänka på i nästa sub-issues
 
 - **Elevens lyssnare (C):** frågan måste vara `where("classId", "==", k)`,
