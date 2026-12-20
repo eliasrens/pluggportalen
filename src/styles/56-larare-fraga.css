@@ -84,6 +84,16 @@
 .teacher-dark .fkl-falt { display: flex; flex-direction: column; gap: 5px; min-width: 0; margin: 0 0 8px; }
 .teacher-dark .fkl-falt input,
 .teacher-dark .fkl-falt select { width: 100%; box-sizing: border-box; }
+.teacher-dark .fkl-form input[type="text"],
+.teacher-dark .fkl-form select,
+.teacher-dark .fkl-ruta select {
+  min-height: 42px;
+  padding: 8px 12px;
+  box-sizing: border-box;
+  font: inherit;
+  font-size: 1rem;
+}
+.teacher-dark .fkl-form select:disabled { opacity: 0.7; }
 .teacher-dark .fkl-etikett { font-weight: 600; color: var(--t-text); }
 .teacher-dark .fkl-etikett .hint { font-weight: 400; }
 .teacher-dark .fkl-fel { color: #ff9d9d; font-size: 0.9rem; }
