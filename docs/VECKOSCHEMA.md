@@ -192,7 +192,7 @@ din klass just nu." – schemat visar aldrig något som annars är dolt.
 | --- | --- |
 | Menyn (sidomenyn, Live-rutan) | `renderTopbar` filtrerar länkarna med `gate.allows` (samma väg som låset) |
 | Plugga-listan | `pageElevPlugga` listar bara `gate.allowsArea` (andra ämnen läses inte ens) |
-| Områdessidan, spelen, äventyren (`/elev/omrade`, `/elev/spela`, `/elev/aventyr` med `subj`/`area`) | routern (`sparrMal` i `app.js`) → `schemaAllowsRoute` prövar området |
+| Områdessidan, spelen, äventyren (`/elev/omrade`, `/elev/spela`, `/elev/aventyr` med `subj`/`area`) | routern (`sparrMal` i `gamemode-visibility.js`, anropas av `app.js`) → `schemaAllowsRoute` prövar området |
 | Modulerna (Läsresan, Bråkresan, Ekvationsresan, Hitta rätt!, Mattematchen, Schack, Matchdagen) | routern – bara moduler kopplade till lektionens ämne öppnas |
 | Genvägar på Hem/i husvärlden, "fortsätt där du var", områdeskort, länkar inne i modulerna | alla byter hash → routern grindar varje ny route |
 | Grindbyte medan eleven står kvar | `onLockChange` i `app.js` grindar om den aktuella routen |
