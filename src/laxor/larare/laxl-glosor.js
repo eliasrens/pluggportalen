@@ -57,7 +57,7 @@ export function ritaGlosor(b, { andra, klasser = () => [], laxaId = null }) {
       <button type="button" class="btn small ghost" data-act="ny-rad">${icon("plus", 15)}<span>Lägg till ord</span></button>
       <span class="hint lxl-glos-antal" aria-live="polite"></span>
     </div>
-    <p class="lxl-glos-varning" role="status" hidden></p>
+    <p class="lxl-glos-varning" data-listvarning role="status" hidden></p>
   </div>`);
   const $ = (s) => vy.querySelector(s);
   const raderEl = $(".lxl-glos-rader");
@@ -93,8 +93,8 @@ export function ritaGlosor(b, { andra, klasser = () => [], laxaId = null }) {
       dubbel.length ? `Samma ord finns flera gånger: ${dubbel.join(", ")}. Det går att spara, men eleven kan bli osäker.` : "",
       st.par.length >= MAX ? `Listan är full (högst ${MAX} ordpar).` : "",
     ].filter(Boolean);
-    $(".lxl-glos-varning").textContent = varn.join(" ");
-    $(".lxl-glos-varning").hidden = !varn.length;
+    $("[data-listvarning]").textContent = varn.join(" ");
+    $("[data-listvarning]").hidden = !varn.length;
     if (oppenForhand) forhand(...oppenForhand);
   }
   function nyRad(fokusSida = "a") {
@@ -179,7 +179,7 @@ export function ritaGlosor(b, { andra, klasser = () => [], laxaId = null }) {
     const rub = rubriker || { fran: st.fran, till: st.till };
     const vy2 = el(`<div class="lxl-glos-forhand-inner">
       <p class="lxl-glos-forhand-rubrik"><b>${par.length ? `Förhandsgranskning: ${ordpar(par.length)}` : "Inga ordpar hittades"}</b>
-        ${tomma ? `<span class="hint">· ${tomma} tomma rader hoppades över</span>` : ""}
+        ${tomma ? `<span class="hint">· ${tomma === 1 ? "1 tom rad" : `${tomma} tomma rader`} hoppades över</span>` : ""}
         ${rubriker ? `<span class="hint">· rubrikerna blir ${esc(rubriker.fran)} | ${esc(rubriker.till)}</span>` : ""}</p>
       ${par.length ? `<div class="lxl-glos-tabellram"><table class="lxl-glos-tabell">
         <thead><tr><th scope="col">${esc(rub.fran)}</th><th scope="col">${esc(rub.till)}</th></tr></thead>

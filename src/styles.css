@@ -11752,7 +11752,8 @@ html.sz-paus .julv-vinkarm { animation-play-state: paused; }
 .teacher-dark .lxl-visa-text ul,
 .teacher-dark .lxl-visa-text ol { margin: 0.3em 0; }
 .teacher-dark .lxl-visa-stor { margin: 0; font-size: clamp(1.15rem, 2.2vw, 1.8rem); }
-.teacher-dark .lxl-visa-pdf {
+/* iframe/table: bilagans <section> har också klassen lxl-visa-{typ} */
+.teacher-dark iframe.lxl-visa-pdf {
   display: block;
   width: 100%;
   height: 80vh;
@@ -11760,7 +11761,7 @@ html.sz-paus .julv-vinkarm { animation-play-state: paused; }
   border-radius: 10px;
   background: #fff;
 }
-.teacher-dark .lxl-visa-yta:fullscreen .lxl-visa-pdf { height: calc(100vh - 140px); }
+.teacher-dark .lxl-visa-yta:fullscreen iframe.lxl-visa-pdf { height: calc(100vh - 140px); }
 .teacher-dark .lxl-visa-img { display: block; max-width: 100%; max-height: 80vh; margin: 0 auto; border-radius: 10px; }
 .teacher-dark .lxl-visa-lank {
   display: grid;
@@ -11775,7 +11776,7 @@ html.sz-paus .julv-vinkarm { animation-play-state: paused; }
   overflow-wrap: anywhere;
 }
 .teacher-dark .lxl-visa-lank small { color: var(--t-muted); font-size: 0.6em; }
-.teacher-dark .lxl-visa-glosor { width: 100%; border-collapse: collapse; font-size: clamp(1.15rem, 2.4vw, 2rem); }
+.teacher-dark table.lxl-visa-glosor { width: 100%; border-collapse: collapse; font-size: clamp(1.15rem, 2.4vw, 2rem); }
 .teacher-dark .lxl-visa-glosor th { text-align: left; color: var(--t-muted); font-size: 0.7em; text-transform: uppercase; letter-spacing: 0.04em; }
 .teacher-dark .lxl-visa-glosor th,
 .teacher-dark .lxl-visa-glosor td { padding: 6px 12px; border-bottom: 1px solid var(--t-border); overflow-wrap: anywhere; }
@@ -11846,4 +11847,8 @@ html.sz-paus .julv-vinkarm { animation-play-state: paused; }
 @media (max-width: 560px) {
   .teacher-dark .lxl-bilaga-topp .btn[data-flytt] { padding-inline: 8px; }
   .teacher-dark .lxl-kort-knappar .btn span { white-space: nowrap; }
+  .teacher-dark .lxl-glos-rad { grid-template-columns: 1.6ch minmax(0, 1fr) minmax(0, 1fr) 30px; gap: 5px; }
+  .teacher-dark .lxl-glos-rad input { padding: 7px 7px; }
+  .teacher-dark .lxl-glos-rubrik input { font-size: 0.92rem; }
+  .teacher-dark .lxl-glos-bort { width: 30px; height: 30px; }
 }
