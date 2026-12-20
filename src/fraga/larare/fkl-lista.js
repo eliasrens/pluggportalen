@@ -199,6 +199,8 @@ function raderaRuta(li, fs, omRita) {
       <button type="button" class="btn small ghost" data-act="nej">Avbryt</button>
     </span>`, "Radera frågan");
   ruta.classList.add("warn");
+  // Destruktivt: fokus på Avbryt, så att Enter inte raderar.
+  ruta.querySelector('[data-act="nej"]').focus();
   const ja = ruta.querySelector('[data-act="ja"]');
   ja.addEventListener("click", async () => {
     ja.disabled = true;

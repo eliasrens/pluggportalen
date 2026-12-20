@@ -20,7 +20,7 @@
 .fkv-rubrik { font-size: 1.6rem; margin: 0 0 10px; line-height: 1.25; }
 .fkv-ingress { margin: 0 0 14px; color: var(--text-svag); }
 .fkv-tom { margin: 0 0 18px; font-size: 1.15rem; color: var(--text-svag); }
-.fkv-hem { margin-top: 4px; }
+.fkv-hem { margin-top: 4px; text-decoration: none; }
 
 /* --- Listan (flera öppna) ------------------------------------------------- */
 .fkv-lista { display: grid; gap: 12px; margin-bottom: 18px; }
