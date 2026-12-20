@@ -2264,6 +2264,18 @@ Allt importeras med `import()`. DOM-fritt och testat (`test/fraga-typer.test.js`
   Eleven: `lyssnaOppnaFragestunder(classIds, cb)` (menyns EN lyssnare), `hamtaMittSvar(fsId, uid)`,
   `sparaSvar(fs, uid, svar)` (via `autosparare`).
 
+### Eleven (#932, §6)
+
+- Menylänken **Fråga klassen** 💬 (`NAV_LANKAR` i `ui.js`, `villkor: "fraga"`) syns bara när
+  klassen har en öppen frågestund: `getFragaVisible` laddar `src/fraga/fraga-watch.js` lat
+  (`fragaForMe(meId)`, `onFragaChange(fn)`, EN `lyssnaOppnaFragestunder`). Ny öppen → flash.
+- Ingen modul i `STUDENT_MODULES` (inte av/på-bar, inte opt-in). `ALLTID_OPPNA` i
+  `gamemode-visibility.js` gör att `sparrMal` (routerns grind, samma fil) och menyns lås-filter
+  alltid släpper igenom `#/elev/fraga` – fokusläge och veckoschema inräknade (`test/fraga-grind.test.js`).
+- Svarssidan `#/elev/fraga[?id=]` (`src/fraga/elev/page-elev-fraga.js`, val i `fkv-logik.js`):
+  läser elevens eget svar en gång, sparar med `autosparare`. Stängd: läser frågestunden en gång
+  och visar `resultat` om `visaForElever` (aldrig namn). Eleven läser aldrig `svar` från andra.
+
 ---
 
 ## Datamodulens API (`src/data.js`)

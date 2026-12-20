@@ -18,6 +18,7 @@
 //   #/elev/hitta-ratt Hitta rätt!: geografi på karta (#605) – opt-in per klass, DYNAMISK
 //   #/elev/ekvationsresan  Ekvationsresan: adaptiva ekvationer (#618) – opt-in per klass, DYNAMISK
 //   #/elev/prov       Prov (#740): pågående/tillbakalämnade prov, /skriv?t= själva provet – DYNAMISK
+//   #/elev/fraga      Fråga klassen (#932): svara på lärarens frågestund (?id=) – DYNAMISK, aldrig grindad
 //   #/elev/brakresan       Bråkresan (#705): 50 bråkutmaningar, ?u=NN = utmaningsvyn – DYNAMISK
 //   #/elev/schack          Schack (#776): mot datorn, ?vy=dator = partiet – opt-in per klass, DYNAMISK
 //   #/elev/shop       shoppen (köp saker för pluggcoins) – pages-shop.js
@@ -41,7 +42,7 @@
 import {
   app, el, go, renderTopbar, loading, flash, getHiddenModules, getLockGate, onLockChange, escHtml,
 } from "./ui.js";
-import { moduleForRoute, SCHACK_IKON, MATCHDAGEN_IKON } from "./gamemode-visibility.js";
+import { moduleForRoute, sparrMal, SCHACK_IKON, MATCHDAGEN_IKON } from "./gamemode-visibility.js";
 import { whenAuthReady, onSessionLost, takeSessionLostNotice } from "./auth.js";
 import {
   pageElevLogin,
@@ -237,6 +238,8 @@ const routes = {
   "/elev/prov": provSida("pageProvLista"),
   "/elev/prov/skriv": provSida("pageProvSkriv"),
   "/elev/prov/resultat": provSida("pageProvResultat"),
+  // Fråga klassen (#932): bara när klassen har en öppen frågestund; sparrMal släpper alltid igenom den.
+  "/elev/fraga": dynSida(async () => (await import("./fraga/elev/page-elev-fraga.js")).pageElevFraga(), "💬", "Fråga klassen"),
   "/elev/brakresan": dynSida(async () => (await import("./brakresan/page-brakresan.js")).pageBrakresan(), "🐉", "Bråkresan"), // #709
   // Schack (#776): opt-in per klass (enabledModules), hela modulen i src/schack/ laddas lazy.
   "/elev/schack": dynSida(async () => (await import("./schack/page-schack.js")).pageSchack(), SCHACK_IKON, "Schack"),
@@ -299,27 +302,6 @@ function aktuellRutt() {
   const raw = (window.location.hash || "#/").slice(1) || "/";
   const [path, q] = raw.split("?");
   return { path: path || "/", query: new URLSearchParams(q || "") };
-}
-
-/**
- * Elev-grinden: vart ska eleven skickas i stället för `path`? null = får öppnas.
- *  - Fokusläget (#436, lärarens klass-lås) styr när det är aktivt: målet nås
- *    alltid (även om modulen är dold), resten bara om låset OCH modul-valet
- *    tillåter – annars till låsets mål (som alltid är öppet → ingen loop).
- *  - Veckoschemat (#902) under en lektion: det som inte hör till lektionens ämne
- *    → Plugga-listan (grindens home); dolda moduler → hem som vanligt.
- *  - Annars modul-grinden (#412): dold modul (classes/{id}.hiddenModules) → hem.
- */
-function sparrMal(path, query, las, dolda) {
-  const modul = moduleForRoute(path);
-  const modulOk = !modul || !dolda.includes(modul);
-  // Veckoschemat (#902): dold modul → hem som vanligt (schemat visar aldrig något dolt);
-  // annars spärrat under lektionen → Plugga-listan.
-  if (las?.schema) return !modulOk ? "#/elev/hus" : las.allows(path, query) ? null : las.home;
-  if (las) {
-    return las.allows(path, query) && (las.isTarget(path, query) || modulOk) ? null : las.home;
-  }
-  return modulOk ? null : "#/elev/hus";
 }
 
 /** Schemats klockslag "09:00" → "9.00" (svensk skrivning, som lärarens vecka). */

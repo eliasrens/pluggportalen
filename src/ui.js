@@ -8,7 +8,7 @@
 import * as data from "./data.js";
 import { avatarMarkup, DEFAULT_AVATAR, avatarArtReady, loadAvatarArt } from "./avatars.js";
 import { coinIcon, starIcon } from "./icons.js";
-import { modulesHiddenForStudent, OPT_IN_MODULES, STUDENT_MODULES } from "./gamemode-visibility.js";
+import { ALLTID_OPPNA, modulesHiddenForStudent, OPT_IN_MODULES, STUDENT_MODULES } from "./gamemode-visibility.js";
 
 export const app = document.getElementById("app");
 export const sidebar = document.getElementById("sidebar");
@@ -260,6 +260,37 @@ export async function getProvVisible() {
   }
 }
 
+// --- Fråga klassen (#932) ---------------------------------------------------------
+// "Fråga klassen" syns bara när elevens klass har en ÖPPEN frågestund (EN
+// onSnapshot, som Prov). Bevakaren laddas DYNAMISKT (#271). Aldrig grindad
+// (ALLTID_OPPNA) – varken fokusläget eller veckoschemat döljer den.
+let fragaModP = null;
+
+/** Ska Fråga klassen synas i elevens meny? */
+export async function getFragaVisible() {
+  const meId = data.currentStudentId();
+  try {
+    if (!meId) {
+      if (fragaModP) (await fragaModP).stopFragaWatch();
+      return false;
+    }
+    fragaModP ||= import("./fraga/fraga-watch.js").then((mod) => {
+      mod.onFragaChange(({ nyOppen, andrat }) => {
+        const path = (window.location.hash || "#/").slice(1).split("?")[0];
+        if (!path.startsWith("/elev/") || (!nyOppen && !andrat)) return;
+        if (nyOppen && path !== "/elev/fraga") flash("💬 Din lärare vill fråga klassen något – tryck på <b>Fråga klassen</b>.");
+        renderTopbar();
+      });
+      return mod;
+    });
+    return await (await fragaModP).fragaVisibleFor(meId);
+  } catch (err) {
+    console.warn("Fråga klassen kunde inte läsas:", err);
+    fragaModP = null;
+    return false;
+  }
+}
+
 // Villkorade menylänkar (#458/#460): `villkor` i NAV_LANKAR = nyckel här. Länken
 // syns bara när villkoret (en dynamiskt laddad bevakare som själv ritar om
 // menyn vid ändring) svarar sant – eller när eleven står på sidan (ej Live, #824).
@@ -268,6 +299,7 @@ const NAV_VILLKOR = {
   mattematchen: async () => !!(await getMattematch()),
   live: getLiveVisible,
   prov: getProvVisible,
+  fraga: getFragaVisible,
 };
 export const villkorSynlig = (l, v, path) => !l.villkor || !!v[l.villkor] || (l.grupp !== "live" && l.hash.slice(1) === path);
 
@@ -289,6 +321,8 @@ const NAV_GRUPPER = [
 ];
 const NAV_LANKAR = [
   { hash: "#/elev/hus", ikon: "🏠", label: "Hem", grupp: "mitt" },
+  // Fråga klassen (#932): bara när klassen har en öppen frågestund – ingen modul.
+  { hash: "#/elev/fraga", ikon: "💬", label: "Fråga klassen", grupp: "mitt", villkor: "fraga" },
   // Shoppen, Plugga, Läsresan, Mattematchen (villkor), Hitta rätt!, Ekvationsresan …
   ...STUDENT_MODULES.map((m) => ({
     hash: `#${m.routes[0]}`, ikon: m.ikon, label: m.label, grupp: m.grupp,
@@ -352,6 +386,7 @@ export async function renderTopbar() {
   const gratt = (l) => las?.schema?.matchdagen === false && l.modul === "matchdagen";
   const lankar = NAV_LANKAR.filter((l) => {
     if (!villkorSynlig(l, villkor, path)) return false;
+    if (ALLTID_OPPNA.includes(l.hash.slice(1))) return true; // Fråga klassen (#932)
     const synlig = !l.modul || !dolda.has(l.modul);
     if (!las) return synlig;
     const p = l.hash.slice(1);
