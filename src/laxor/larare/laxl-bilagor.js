@@ -30,7 +30,7 @@ export const LAGG_TILL = [
   { typ: "lank", text: "Länk", ladda: egna(ritaLank) },
   { typ: "text", text: "Text", ladda: egna(ritaText) },
   // D (glosor): { typ: "glosor", text: "Glosor", ladda: () => import("./laxl-glosor.js").then((m) => m.ritaGlosor) },
-  // E2 (tabell): { typ: "tabell", text: "Gångertabell", ladda: () => import("./laxl-tabell.js").then((m) => m.ritaTabell) },
+  { typ: "tabell", text: "Gångertabell", ladda: () => import("./laxl-tabell.js").then((m) => m.ritaTabell) },
   { typ: "plugga", text: "Öva i Plugga", ladda: egna(ritaPlugga) },
 ];
 
