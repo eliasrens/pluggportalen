@@ -17,6 +17,7 @@ export const TEXT = Object.freeze({
   sparar: "Sparar …",
   sparat: "Sparat ✓",
   fel: "Kunde inte spara – vi försöker igen.",
+  lasfel: "Dina svar kunde inte hämtas just nu. Försök igen om en stund.",
   resultatSnart: "Resultatet kommer strax …",
 });
 

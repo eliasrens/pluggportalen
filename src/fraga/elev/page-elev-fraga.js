@@ -79,20 +79,33 @@ export async function pageElevFraga() {
 
 // --- Svara ------------------------------------------------------------------------
 
-async function visaSvara(g, fs, meId, oppna) {
+/** `kollaOppen` = false när frågestunden nyss lästes som öppen direkt ur Firestore (visaStangd). */
+async function visaSvara(g, fs, meId, oppna, kollaOppen = true) {
   // Visa adressen till just den här frågestunden (en omladdning efter att den
   // stängts visar då "Frågan är stängd." + resultatet). Ingen ny routning.
   if (!location.hash.includes("?id=")) history.replaceState(null, "", sidaFor(fs.id));
-  const sparat = await hamtaMittSvar(fs.id, meId).catch((err) => {
+  let sparat;
+  try {
+    sparat = await hamtaMittSvar(fs.id, meId);
+  } catch (err) {
+    // Aldrig autospara ovanpå en start som inte gick att läsa – då skrivs de gamla svaren över.
     console.warn("Fråga klassen: ditt svar kunde inte läsas", err);
-    return null;
-  });
+    if (!aktuell(g)) return;
+    sida(h("div", { class: "panel fkv-panel" }, rubrik(fs.titel || "Fråga klassen"),
+      h("p", { class: "fkv-tom", text: TEXT.lasfel }),
+      h("button", { type: "button", class: "btn", on: { click: () => pageElevFraga() } }, "Försök igen")));
+    return;
+  }
+  if (!aktuell(g)) return;
+  // Stängd medan svaret lästes (bevakaren hann före lyssnaren nedan)?
+  if (kollaOppen && !(await fragaForMe(meId)).oppna.some((x) => x.id === fs.id)) return void (aktuell(g) && visaStangd(g, fs.id, meId));
   if (!aktuell(g)) return;
 
   const fragor = (fs.fragor || []).filter((f) => fragetyp(f.typ));
   const svar = startSvar(fs, sparat);
   let index = 0;
   let forsok = 0;
+  let stangd = false; // läraren har stängt – reglerna tar inte emot fler svar
 
   const status = h("p", { class: "fkv-status", role: "status", "aria-live": "polite" });
   const sparare = autosparare((s) => sparaSvar(fs, meId, s), {
@@ -102,7 +115,7 @@ async function visaSvara(g, fs, meId, oppna) {
       status.dataset.lage = lage;
       if (lage === "sparat") forsok = 0;
       // Ett misslyckat försök sparas om efter en stund (högst tre gånger i rad).
-      if (lage === "fel" && forsok < 3) {
+      if (lage === "fel" && !stangd && forsok < 3) {
         forsok += 1;
         const t = setTimeout(() => sparare.flush().catch(() => {}), 3000);
         vidStad(() => clearTimeout(t));
@@ -110,7 +123,7 @@ async function visaSvara(g, fs, meId, oppna) {
     },
   });
   // Lämnar eleven sidan: spara det som väntar direkt.
-  vidStad(() => sparare.flush().catch(() => {}));
+  vidStad(() => { if (!stangd) sparare.flush().catch(() => {}); });
 
   const fler = h("a", { class: "fkv-fler", href: SIDA, hidden: oppna.length < 2, text: "← Alla frågor" });
   const ruta = h("div", { class: "fkv-fraga-ruta" });
@@ -162,7 +175,8 @@ async function visaSvara(g, fs, meId, oppna) {
     fler.hidden = nu.length < 2;
     if (!nu.some((x) => x.id === fs.id)) {
       av();
-      sparare.avbryt(); // stängd – reglerna tar inte emot fler svar
+      stangd = true;
+      sparare.avbryt();
       visaStangd(g, fs.id, meId);
     }
   });
@@ -178,7 +192,7 @@ async function visaStangd(g, id, meId) {
   let fs = await hamtaFragestund(id).catch(() => null);
   if (!aktuell(g)) return;
   // Öppen igen (eller bevakaren hann inte med): svara som vanligt.
-  if (fs?.status === STATUS.OPPEN) return visaSvara(g, fs, meId, (await fragaForMe(meId)).oppna);
+  if (fs?.status === STATUS.OPPEN) return visaSvara(g, fs, meId, (await fragaForMe(meId)).oppna, false);
 
   // Öppnar läraren den igen medan eleven står här → tillbaka till svaren.
   vidStad(onFragaChange(({ oppna }) => { if (aktuell(g) && oppna.some((x) => x.id === id)) pageElevFraga(); }));
