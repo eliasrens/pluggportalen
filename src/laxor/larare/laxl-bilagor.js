@@ -42,7 +42,7 @@ export async function redigerare(typ) {
 /** Bilagor utan redigerare (än): en rad som säger vad som finns. */
 export function sammanfattning(b) {
   if (b.typ === "glosor") return `${Array.isArray(b.par) ? b.par.length : 0} ordpar (${esc(b.fran || "")} – ${esc(b.till || "")})`;
-  if (b.typ === "tabell") return `Tabellerna ${(b.tabeller || []).join(", ")}${b.division ? " + division" : ""}`;
+  if (b.typ === "tabell") return `Tabellerna ${esc((b.tabeller || []).join(", "))}${b.division ? " + division" : ""}`;
   return "";
 }
 

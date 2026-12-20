@@ -31,6 +31,7 @@ import { raderaRuta, renderLista } from "./laxl-lista.js";
 import { HASH } from "./page-larare-laxor.js";
 
 const LAMNA_TEXT = "Du har ändringar i läxan som inte är sparade. Vill du lämna utan att spara?";
+const SPARAR_TEXT = "Läxan sparas just nu. Om du går härifrån avbryts uppladdningen. Vill du lämna?";
 
 export async function renderForm(ctx, host, { id, kopia, mall, klass } = {}) {
   host.replaceChildren(el(`<div class="spinner">Laddar läxan…</div>`));
@@ -216,6 +217,16 @@ function ritaForm(ctx, host, st) {
     avbrytare = new AbortController();
     knapp.disabled = true;
     knapp.lastElementChild.textContent = "Sparar…";
+    // Under sparningen: lämnar läraren sidan avbryts uppladdningen (annars sparas läxan ändå).
+    slappVakt();
+    const slappSparVakt = armeraLamnaVakt({
+      text: SPARAR_TEXT,
+      fraga: (t) => {
+        const ga = window.confirm(t);
+        if (ga) avbrytare?.abort();
+        return ga;
+      },
+    });
     const staller = (andel) => {
       if (!harFil) return;
       forlopp.hidden = false;
@@ -225,7 +236,7 @@ function ritaForm(ctx, host, st) {
     try {
       const r = await sparaUtkast(st.utkast, { original: st.original, onProgress: staller, signal: avbrytare.signal, deps });
       if (!r.ok) return visaFel(r.errors);
-      slappVakt();
+      if (!vy.isConnected) return; // läraren gick vidare – rör inte den nya sidans adress
       const namn = st.utkast.klasser.map((k) => st.mina.find((c) => c.id === k)?.name || k);
       const varn = r.warnings.length ? `<ul class="error-list">${r.warnings.map((w) => `<li>${esc(w)}</li>`).join("")}</ul>` : "";
       const text = r.ids.length > 1 ? `${r.ids.length} läxor är sparade – en för varje klass (${esc(namn.join(", "))}).` : `”${esc(st.utkast.titel.trim())}” är sparad.`;
@@ -242,17 +253,26 @@ function ritaForm(ctx, host, st) {
         bilagor.rita();
         return visaFel([err.message]);
       }
-      const sparade = err?.sparade?.length ? ` (${err.sparade.length} av ${st.utkast.klasser.length} läxor hann sparas – se listan)` : "";
+      let sparade = "";
+      if (err?.sparade?.length && !st.id) {
+        // Klasserna sparas i ordning: de första är klara – ett nytt försök gäller bara resten.
+        const klara = st.utkast.klasser.slice(0, err.sparade.length);
+        sparade = ` (Läxan är redan sparad för ${klara.map((k) => st.mina.find((c) => c.id === k)?.name || k).join(", ")} – ett nytt försök sparar bara resten.)`;
+        st.utkast.klasser = st.utkast.klasser.filter((k) => !klara.includes(k));
+        vy.querySelectorAll("[data-klass]").forEach((x) => (x.checked = st.utkast.klasser.includes(x.dataset.klass)));
+      }
       if (String(err?.code || "").startsWith("storage/")) {
         const { storageFelText } = await import("../laxor-storage.js");
         return visaFel([storageFelText(err) + sparade]);
       }
       visaFel([felText(err) + sparade]);
     } finally {
+      slappSparVakt();
       avbrytare = null;
       forlopp.hidden = true;
       knapp.disabled = false;
       knapp.lastElementChild.textContent = "Spara läxan";
+      if (vy.isConnected) andrad(); // osparat igen (sparningen misslyckades) → vakten tillbaka
     }
   });
 
