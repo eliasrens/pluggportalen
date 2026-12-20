@@ -12480,3 +12480,306 @@ html.sz-paus .julv-vinkarm { animation-play-state: paused; }
 .teacher-dark .lxl-ov-tom { color: var(--t-muted); }
 .teacher-dark .lxl-ov-natt { color: var(--t-accent); font-weight: 600; }
 .teacher-dark .lxl-ov-fot { margin: 8px 0 0; font-size: 0.84rem; }
+
+/* ── src/styles/60-laxor-glosor.css ── */
+/* ==========================================================================
+   Läxor E – glosor för eleven (#943, spec docs/UTVECKLINGSUPPDRAG_LAXOR.md §4.2)
+   src/laxor/elev/lxe-glosor*.js: ordlistan, riktningen, stegen Lär dig
+   (vändkort), Para ihop (Plugga-brädet .para-grid ur games.css) och Skriv.
+   Bygg om src/styles.css med npm run build:css.
+   ========================================================================== */
+
+.lxe-bilaga.lxe-glos {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+  gap: 12px;
+  padding: 14px 18px 18px;
+}
+
+.lxe-glos p { margin: 0; }
+
+/* --- Riktningen och stegen --------------------------------------------------- */
+
+.lxe-glos-topp { display: flex; flex-wrap: wrap; gap: 8px; }
+
+.lxe-glos-riktning {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 6px 16px;
+  border: 2px solid #d5deeb;
+  border-radius: 999px;
+  background: #fff;
+  color: var(--text);
+  font-family: var(--font);
+  font-size: 1.05rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.lxe-glos-riktning:hover { border-color: var(--bla); }
+.lxe-glos-byt { font-size: 1.3rem; color: var(--bla-mork); }
+
+.lxe-glos-steg {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.lxe-glos-stegknapp {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-areas: "nr namn" "nr basta";
+  align-items: center;
+  column-gap: 10px;
+  min-height: 64px;
+  padding: 8px 12px;
+  border: 3px solid #d5deeb;
+  border-radius: 14px;
+  background: #fff;
+  color: var(--text);
+  font-family: var(--font);
+  text-align: left;
+  cursor: pointer;
+}
+
+.lxe-glos-stegknapp:hover { border-color: var(--bla); }
+.lxe-glos-stegknapp[aria-pressed="true"] { border-color: var(--bla); background: #e8f2ff; }
+.lxe-glos-stegknapp:focus-visible,
+.lxe-glos-riktning:focus-visible,
+.lxe-glos-kort:focus-visible { outline: 3px solid var(--bla-mork); outline-offset: 2px; }
+
+.lxe-glos-nr {
+  grid-area: nr;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--bla);
+  color: #fff;
+  font-weight: 800;
+}
+
+.lxe-glos-stegnamn { grid-area: namn; font-size: 1.1rem; font-weight: 800; }
+.lxe-glos-stegknapp small { grid-area: basta; font-weight: 700; color: var(--gron-mork); }
+.lxe-glos-stegknapp small:empty { display: none; }
+
+/* --- Ytan, ordlistan och gemensamt ------------------------------------------- */
+
+.lxe-glos-yta {
+  padding: 14px;
+  border-radius: 14px;
+  background: #fff;
+}
+
+.lxe-glos-intro { color: var(--text-svag); font-weight: 600; }
+
+.lxe-glos-lista {
+  width: 100%;
+  margin-top: 10px;
+  border-collapse: collapse;
+  font-size: 1.1rem;
+}
+
+.lxe-glos-lista th {
+  padding: 4px 8px 6px 0;
+  border-bottom: 2px solid #d5deeb;
+  color: var(--text-svag);
+  font-size: 0.95rem;
+  text-align: left;
+}
+
+.lxe-glos-lista td { width: 50%; padding: 4px 8px 4px 0; border-bottom: 1px solid #e4e9f2; }
+.lxe-glos-lista td:first-child { font-weight: 700; }
+.lxe-glos-ord { display: inline-flex; align-items: center; gap: 6px; overflow-wrap: anywhere; }
+
+.lxe-glos-tal {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: #eef3fa;
+  font-size: 1.05rem;
+  cursor: pointer;
+}
+
+.lxe-glos-tal:hover { background: #dce8f8; }
+.lxe-glos-tal[hidden],
+.lxe-glos-gomd { display: none; }
+
+.lxe-glos-status { font-weight: 700; color: var(--text-svag); }
+.lxe-glos-status b { color: var(--text); }
+
+.lxe-glos-stapel {
+  height: 10px;
+  margin: 6px 0 12px;
+  border-radius: 999px;
+  background: #e3e8f1;
+  overflow: hidden;
+}
+
+.lxe-glos-stapel i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--gron);
+  transition: width 200ms ease-out;
+}
+
+.lxe-glos-knappar { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 14px; }
+.lxe-glos-stang { justify-self: start; margin-top: 14px; }
+
+.lxe-glos-klart { justify-items: center; gap: 8px; text-align: center; font-size: 1.1rem; }
+.lxe-glos-klart .lxe-glos-stang { justify-self: center; }
+.lxe-glos-klart-emoji { font-size: 2.6rem; line-height: 1; }
+.lxe-glos-klart-rubrik { font-size: 1.35rem; font-weight: 800; }
+.lxe-glos-mynt { font-weight: 800; color: var(--orange); }
+
+.lxe-glos-ova-mer {
+  display: grid;
+  gap: 4px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: #fff6ea;
+  text-align: left;
+}
+
+.lxe-glos-ova-mer ul { margin: 0; padding-left: 20px; }
+
+/* --- 1. Lär dig: vändkortet -------------------------------------------------- */
+
+/* minmax(0, 1fr): barnen med width: min(100%, …) får inte blåsa upp spåret. */
+.lxe-glos-lar,
+.lxe-glos-skriv,
+.lxe-glos-para,
+.lxe-glos-klart { display: grid; grid-template-columns: minmax(0, 1fr); }
+
+.lxe-glos-kort {
+  justify-self: center;
+  width: min(100%, 460px);
+  height: 210px;
+  padding: 0;
+  border: none;
+  border-radius: 18px;
+  background: none;
+  font-family: var(--font);
+  perspective: 900px;
+  cursor: pointer;
+}
+
+.lxe-glos-kort-inre {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 350ms ease;
+}
+
+.lxe-glos-kort.vand .lxe-glos-kort-inre { transform: rotateY(180deg); }
+
+.lxe-glos-sida {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 6px;
+  padding: 14px;
+  border: 3px solid #d5deeb;
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: 0 6px 0 rgba(0, 0, 0, 0.08);
+  backface-visibility: hidden;
+  color: var(--text);
+}
+
+.lxe-glos-bak { transform: rotateY(180deg); border-color: var(--bla); background: #e8f2ff; }
+.lxe-glos-sida small { font-size: 0.9rem; font-weight: 800; color: var(--text-svag); text-transform: uppercase; letter-spacing: 0.04em; }
+.lxe-glos-sida b { font-size: clamp(1.6rem, 5vw, 2.3rem); line-height: 1.15; overflow-wrap: anywhere; }
+.lxe-glos-sida em { font-style: normal; font-size: 0.9rem; color: var(--text-svag); }
+
+.lxe-glos-tal-rad { display: flex; justify-content: center; min-height: 36px; margin-top: 10px; }
+
+.lxe-glos-kan { background: var(--gron); box-shadow: 0 5px 0 var(--gron-mork); }
+.lxe-glos-inte { background: #fff; color: var(--text); border: 3px solid #d5deeb; box-shadow: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .lxe-glos-kort-inre,
+  .lxe-glos-stapel i { transition: none; }
+}
+
+/* --- 2. Para ihop: Plugga-brädet i läxans kort ------------------------------- */
+
+.lxe-glos-para-brade { margin-top: 8px; }
+.lxe-glos-para-brade .hint { margin: 0 0 10px; color: var(--text-svag); font-weight: 600; }
+
+/* --- 3. Skriv -------------------------------------------------------------------- */
+
+.lxe-glos-fraga { display: grid; justify-items: center; gap: 4px; margin: 6px 0 14px; }
+.lxe-glos-fraga small { font-size: 0.9rem; font-weight: 800; color: var(--text-svag); text-transform: uppercase; letter-spacing: 0.04em; }
+.lxe-glos-fraga-ord { display: inline-flex; align-items: center; gap: 8px; }
+.lxe-glos-fraga-ord b { font-size: clamp(1.6rem, 5vw, 2.3rem); overflow-wrap: anywhere; }
+
+.lxe-glos-svar { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; justify-self: center; width: min(100%, 460px); }
+.lxe-glos-svar-etikett { font-weight: 700; color: var(--text-svag); }
+.lxe-glos-svar-rad { display: flex; gap: 8px; }
+
+.lxe-glos-in {
+  flex: 1;
+  min-width: 0;
+  min-height: 52px;
+  padding: 8px 14px;
+  border: 3px solid #d5deeb;
+  border-radius: 12px;
+  font-family: var(--font);
+  font-size: 1.35rem;
+}
+
+.lxe-glos-in:focus { outline: none; border-color: var(--bla); }
+.lxe-glos-in.ratt { border-color: var(--gron); background: #e6f7ee; }
+.lxe-glos-in.nastan { border-color: var(--gul); background: #fff8e1; }
+.lxe-glos-in.fel { border-color: var(--rod); background: #fdecec; }
+.lxe-glos-svar-rad .lxe-knapp { min-width: 104px; padding: 0 16px; font-size: 1.1rem; }
+
+.lxe-glos-tecken { display: flex; flex-wrap: wrap; gap: 6px; }
+
+.lxe-glos-tecken-knapp {
+  min-width: 38px;
+  min-height: 38px;
+  border: 2px solid #d5deeb;
+  border-radius: 10px;
+  background: #fff;
+  font-family: var(--font);
+  font-size: 1.1rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.lxe-glos-tecken-knapp:disabled { opacity: 0.5; cursor: default; }
+
+.lxe-glos-besked { justify-self: center; min-height: 44px; margin-top: 10px; font-size: 1.2rem; font-weight: 800; text-align: center; }
+.lxe-glos-besked p { display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px; }
+.lxe-glos-ratt { color: var(--gron-mork); }
+.lxe-glos-ratt span { font-weight: 600; color: var(--text-svag); }
+.lxe-glos-nastan { color: #9a6b00; }
+.lxe-glos-fel { color: #b83737; }
+
+/* --- Smal skärm ------------------------------------------------------------------- */
+
+@media (max-width: 560px) {
+  .lxe-bilaga.lxe-glos { padding: 12px; }
+  .lxe-glos-yta { padding: 10px; }
+  .lxe-glos-steg { gap: 6px; }
+  .lxe-glos-stegknapp { grid-template-columns: minmax(0, 1fr); grid-template-areas: "nr" "namn" "basta"; justify-items: center; padding: 6px; text-align: center; }
+  .lxe-glos-nr { width: 26px; height: 26px; font-size: 0.9rem; }
+  .lxe-glos-stegnamn { font-size: 0.95rem; }
+  .lxe-glos-kort { height: 180px; }
+}
