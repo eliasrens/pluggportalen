@@ -33,7 +33,8 @@ Kolumnen **Test** pekar ut testet som bevisar raden (nyckel + testnummer i spec 
 eller testets namn). Kontrolltestet `test/behorigheter-doc.test.js` fäller om en
 samling i `firestore.rules` eller en callable i `functions/index.js` saknas i
 tabellerna, om en rad saknar test, eller om en testfil inte körs av
-`npm run test:rules` / `npm run test:rules:rtdb` (Realtime Database) / `npm run test:functions`.
+`npm run test:rules` / `npm run test:rules:rtdb` (Realtime Database) / `npm run test:rules:storage`
+(Storage) / `npm run test:functions`.
 
 | Nyckel | Testfil |
 | --- | --- |
@@ -89,6 +90,8 @@ tabellerna, om en rad saknar test, eller om en testfil inte körs av
 | VF | `test/functions-matchdagen-vanskap-anrop.test.mjs` |
 | MP | `test/firestore-rules-matchdagen-topplista.test.js` |
 | TF | `test/functions-matchdagen-topplista.test.mjs` |
+| LX | `test/firestore-rules-laxor.test.js` |
+| LS | `test/storage-rules-laxor.test.js` (Storage, `npm run test:rules:storage`) |
 
 Admin-kolumnen bevisas dessutom av OG test 25 (lärare utan roll gör allt som
 admin) och av alla äldre regeltester, som kör sina lärare som admin (§7 test 26).
@@ -149,6 +152,8 @@ admin, eller ett årskurskonto med minst en egen klass i sessionens
 | `studentData/{uid}/mmMynt` (Mattematchens pluggmynt, dagsräknare per svenskt datum, #846) | L/radera | L: egna elever (eleven läser sitt eget). S: aldrig – bara eleven själv, och bara +1 i samma batch som ett NYTT rätt MM-svar (`answers/{lastAttemptId}` under `cid`) med `coins` +1 i samma batch, högst 50 per dag, bara dagens dokument-id, aldrig sänkt eller raderat (`mmMyntOk`). | MY |
 | `studentData/{uid}/myntDag` (dagskvittot för elevens intjäning i klienten: övningar, Läsresan, Ämnesläsning, Ekvationsresan, gårdens gåva – #853, SAKERHET-MYNT §6 B1) | L/radera | L: egna elever (eleven läser sitt eget). S: aldrig – bara eleven själv, en källa per skrivning, räknaren ökar exakt `senastMynt` (och `xp` med `senastXp`, bara övningar) i samma skrivning som `coins`/`xp` i `studentData` ökar lika mycket, inom tak per gång och per dag, bara dagens dokument-id. Gåvan: 8 för ett ägt gårdsdjur i `agdaDjur`, en gång per djur och dag. Aldrig sänkt eller raderat (`myntDagOk`). | MD |
 | `studentData/{uid}/provMynt` (pluggmynt per prov, #746) | L/S (som årskurskontot; S kontrolleras även för admin) | L: egna elever (eleven läser sitt eget). Skapa/ändra: bara läraren med tillfällets klass, `total` bara uppåt, högst 200 och högst vad tillfällets `installningar.mynt` ger; rättningen tillbakalämnad med `myntUtbetalt` = `total`, elevens `svar` inlämnat och `coins` ökar med exakt skillnaden – allt i samma skrivning. Omprov (#748): kvittot är alltid ursprungets (`provMynt/{omprovAv}`) med `senast` = omprovet, vars rättning, svar och inställning då gäller; ett omprov får aldrig ett eget kvitto, så taket 200 gäller provet som helhet. Radera: bara admin. Eleven skriver aldrig. | PM, PO |
+| `laxor` (en läxa till en klass, #937 – spec `docs/UTVECKLINGSUPPDRAG_LAXOR.md` §3, §7.1) | L/S/radera (alla klasser) | L/S/radera: egna klasser (även dolda och arkiverade). Skapa: `createdBy` = sig själv; `classId` och `createdBy` byts aldrig. Bara kända fält; `titel` 1–80, `amne` ≤ 40 eller null, `beskrivning` ≤ 500, `bilagor` 1–6 med `id` och känd `typ` (pdf-bilagans `sokvag` = läxans egen mapp `laxor/{classId}/{laxaId}/…`), `synligFran`/`klarTill` tider, `arkiverad`/`myntPa` true/false. Eleven i klassen läser när `synligFran <= nu` och läxan inte är arkiverad (även efter slutdatum) – lyssnaren måste fråga med `synligFran <= nu`; skriver aldrig. | LX |
+| `laxor/{laxaId}/elev` (elevens bock: Klar, glos- och tabellresultat, bonusar) | L/radera (aldrig skriva) | L/radera: egna klasser (radera med läxan, går även när läxan är borta – `classId` i bocken). Skriva: aldrig. Eleven själv skapar och ändrar sin egen bock när läxan syns och hen står i klassens `studentIds`: bara kända fält, `classId` = läxans, `uppdaterad` = serverns tid, `glosor`/`tabell` ≤ 6 nycklar, `bonusar` får bara växa (inget tas bort, inga dubbletter, ≤ 18). Klasskamrater läser aldrig. Mynten (källan `laxa`) kopplas på i E3. | LX |
 | `brakresaSecrets` (Bråkresans facit) | nekas (bara Cloud Functions) | nekas | BR |
 | `schackKlass` (lobbyn, pågående partier, topplistan – #779) | L (Cloud Functions skriver; inte ens admin skriver direkt) | L: egna klasser. S: aldrig. Eleven läser sin klass (`isClassMember`). | SK |
 | `schackMynt` (kvittot för schackets pluggmynt – #798) | L (Cloud Functions skriver; inte ens admin skriver direkt) | L: egna elever. S: aldrig. Eleven läser sitt eget kvitto (bockarna); mynten betalas bara av `schackDatorVinst`/`schackLektionMynt`/`schackPusselMynt`. | SY |
@@ -194,6 +199,17 @@ Utloggad nekas allt. `kgAvsluta` tar bort hela `/kg/{sid}`.
 
 Migreringsskriptet `admin/migrate-teacher-admins.mjs` (Admin SDK, förbi reglerna)
 bevisas av FM test 24.
+
+## Storage (Läxornas filer, #937)
+
+Filerna ligger i Firebase Storage (`storage.rules`, spec `docs/UTVECKLINGSUPPDRAG_LAXOR.md`
+§7.2). Rollerna speglar Firestore-reglerna med `firestore.get()`/`exists()` på
+`teacherAccounts/{uid}` (admin, årskurskonto, övergången, #682 H3) och
+`classes/{classId}.studentIds` (klassmedlem). Allt utanför vägen nedan nekas.
+
+| Väg | Admin | Årskurskonto | Elev | Test |
+| --- | --- | --- | --- | --- |
+| `laxor/{classId}/{laxaId}/{filnamn}` | L/S/radera (alla klasser) | L/S/radera: egna klasser. Skriva bara under 15 MB och med `contentType` `application/pdf` eller `image/jpeg`/`png`/`webp` (filnamnet spelar ingen roll) | L: när hen står i klassens `studentIds` och läxan `laxor/{laxaId}` finns, hör till samma klass, syns (`synligFran <= nu`) och inte är arkiverad. S: aldrig | LS |
 
 ## Val där spec §2 var oklar (det strängaste valdes)
 

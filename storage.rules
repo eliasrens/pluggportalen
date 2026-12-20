@@ -1,0 +1,73 @@
+rules_version = '2';
+// ============================================================================
+// Firebase Storage – Pluggporten (#937, epic #936 Läxor, spec
+// docs/UTVECKLINGSUPPDRAG_LAXOR.md §7.2, docs/LAXOR.md). Testerna:
+// test/storage-rules-laxor.test.js (npm run test:rules:storage, testnyckel LS).
+//
+// Det enda som finns i Storage är läxornas filer:
+//   laxor/{classId}/{laxaId}/{filnamn}   PDF eller bild, < 15 MB
+// Skriva (ladda upp, byta, radera): läraren med klassen. Läsa: läraren med
+// klassen, eller en elev i klassen när läxan syns (synligFran <= nu, inte
+// arkiverad – samma som laxor/{laxaId} i firestore.rules). Allt annat nekas.
+//
+// Rollerna speglar firestore.rules (isAdmin/gradeClass/hasClass, #678 + #682
+// H3) med firestore.get()/exists() på teacherAccounts/{uid}; klassmedlem =
+// uid i classes/{classId}.studentIds. ÄNDRAS rollerna där – ändra här också.
+// ⚠️ DEPLOY: `firebase deploy --only storage` (deploy.yml gör det, felsäkert).
+// ============================================================================
+service firebase.storage {
+  match /b/{bucket}/o {
+    function signedIn() { return request.auth != null; }
+    function isTeacher() { return signedIn() && request.auth.token.get('teacher', false) == true; }
+    function konto() { return /databases/(default)/documents/teacherAccounts/$(request.auth.uid); }
+    // ⚠️ ÖVERGÅNG – tas bort tillsammans med isLegacyTeacher i firestore.rules.
+    function isLegacyTeacher() {
+      return !('role' in request.auth.token) && !('admin' in request.auth.token);
+    }
+    // Finns kontodokumentet måste det vara aktivt med role "admin" (#682 H3).
+    function adminAccountOk() {
+      return !firestore.exists(konto()) ||
+        (firestore.get(konto()).data.get('active', false) == true &&
+          firestore.get(konto()).data.get('role', '') == 'admin');
+    }
+    function isAdmin() {
+      return isTeacher() && (request.auth.token.get('admin', false) == true || isLegacyTeacher()) &&
+        adminAccountOk();
+    }
+    // Årskurskonto med ett AKTIVT kontodokument som har klassen.
+    function gradeClass(classId) {
+      return isTeacher() && request.auth.token.get('admin', false) != true &&
+        request.auth.token.get('role', '') == 'arskurs' &&
+        firestore.exists(konto()) &&
+        firestore.get(konto()).data.get('active', false) == true &&
+        firestore.get(konto()).data.get('role', '') == 'arskurs' &&
+        classId in firestore.get(konto()).data.get('classIds', []);
+    }
+    function hasClass(classId) { return isAdmin() || gradeClass(classId); }
+    function isClassMember(classId) {
+      return signedIn() &&
+        firestore.exists(/databases/(default)/documents/classes/$(classId)) &&
+        request.auth.uid in firestore.get(/databases/(default)/documents/classes/$(classId)).data.get('studentIds', []);
+    }
+    // Läxan finns, hör till klassen i sökvägen och syns för eleverna.
+    function laxanSyns(classId, laxaId) {
+      return firestore.exists(/databases/(default)/documents/laxor/$(laxaId)) &&
+        firestore.get(/databases/(default)/documents/laxor/$(laxaId)).data.classId == classId &&
+        firestore.get(/databases/(default)/documents/laxor/$(laxaId)).data.synligFran <= request.time &&
+        firestore.get(/databases/(default)/documents/laxor/$(laxaId)).data.arkiverad == false;
+    }
+
+    match /laxor/{classId}/{laxaId}/{filnamn} {
+      allow read: if hasClass(classId) || (isClassMember(classId) && laxanSyns(classId, laxaId));
+      allow create, update: if hasClass(classId) &&
+        request.resource.size < 15 * 1024 * 1024 &&
+        request.resource.contentType.matches('application/pdf|image/(jpeg|png|webp)');
+      allow delete: if hasClass(classId);
+    }
+
+    // Allt annat nekas.
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}
