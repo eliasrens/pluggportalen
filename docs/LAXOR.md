@@ -73,6 +73,60 @@ typen i registret – samma registry, men visningen i separata moduler.
 8. **Ingen mynt-regel här.** Källan `laxa`, bonusarnas mynt och taken kommer i E3;
    reglerna i A säger bara att `bonusar` växer utan dubbletter.
 
+## Lärarsidan (sub-issue B, #938)
+
+| Fil | Vad |
+| --- | --- |
+| `src/laxor/laxor-storage.js` | **Enda** modulen som laddar Storage-SDK:t: `storage()`, `laddaUpp(fil, sokvag, { mime, onProgress, signal })` (uploadBytesResumable), `filUrl(sokvag)`, `raderaFil`, `raderaMapp(classId, laxaId)`, `storageFelText(err)`. Delas med C. |
+| `src/laxor/laxtext.js` | Text-bilagans formatering, ren: `laxTextHtml(text)` (`**fetstil**`, rader med `- `/`* `/`• ` = punktlista, `1. ` = numrerad, tom rad = nytt stycke, HTML escapas alltid) och `laxTextKort(text, max)`. Delas med C. |
+| `src/laxor/larare/page-larare-laxor.js` | Fliken `#/larare/laxor` (`TEACHER_TABS`, gruppen Läxor): listan, eller formuläret med `?vy=ny` (`&id=` redigera, `&kopia=` kopiera, `&mall=laslaxa`, `&klass=`). |
+| `src/laxor/larare/laxl-lista.js` | Listan per klass (samma klassval som Mina klasser, `pp:larare:klass`), vecka för vecka efter slutdatum, nyast först; äldre än förra veckan hopfällt; arkiverade bara med kryssrutan. Platsen för "18 av 24 klara" är `<span class="lxl-klara" data-laxa="…" hidden>` – **F fyller den**. |
+| `src/laxor/larare/laxl-form.js` + `laxl-form-bilagor.js` | Formuläret (§6.3) och bilagedelen (ordning med ⋮⋮ eller ↑/↓). |
+| `src/laxor/larare/laxl-bilagor.js` | Redigerarna för pdf, länk, text och Plugga + **kroken `LAGG_TILL`**: D lägger `{ typ: "glosor", text: "Glosor", ladda }` och E2 `{ typ: "tabell", … }` på de markerade raderna – `ladda()` ger `rita(b, { andra, ersatt })`. Saknas en redigerare visas en sammanfattning och bilagan sparas som den är. |
+| `src/laxor/larare/laxl-ops.js`, `laxl-fil-ops.js` | Ren logik (test/laxor-larare.test.js): datum/snabbval, mallen, utkasten, `valideraUtkast` (en plan per klass), filvalet (typen ur filens första byte), listans veckor. |
+| `src/laxor/larare/laxl-spara.js` | Spara (ren, Firebase via `deps`): validera allt → ladda upp filerna med gemensamt förlopp → skriv läxorna → (redigering) radera filer som inte används. Går något fel raderas filerna som aldrig fick en läxa. |
+| `src/laxor/larare/laxl-data.js` | Firestore: `listaLaxor(classId)` (en fråga `classId ==` – inget sammansatt index), `hamtaLaxa`, `sparaLaxa`, `sattArkiverad`, `raderaLaxa` (bockar → filer → läxan). Laddar Storage-SDK:t först när en fil behövs. |
+| `src/laxor/larare/laxl-visa.js` | Projektorvyn `#/larare/laxor/visa?id=` (route i `app.js`, som `/larare/prov/tillfalle`): titel, slutdatum och bilagorna stort; PDF i `<iframe>`, bild i `<img>`, glosorna som tabell, tabellerna som text; Helskärm. |
+| `src/styles/57-laxor-larare.css` | Stilarna (`.lxl-`), `npm run build:css`. |
+
+Hem har snabbvalet **"Lägg upp läxa"** (`#/larare/laxor?vy=ny`).
+
+### Beslut och antaganden (B)
+
+1. **Flera klasser = filen laddas upp en gång per klass.** Läraren väljer filen
+   en gång; Spara laddar upp samma `File` till `laxor/{klass}/{läxa}/{filId}.pdf`
+   för varje vald klass (beslut 2) – förloppet räknar alla uppladdningarna som en.
+   Samma `filId` i alla klasser, olika mappar.
+2. **Kopiera till annan klass = nytt utkast, filen kopieras vid Spara.** Formuläret
+   öppnas med originalets innehåll, ingen klass vald, synlig nu (ett passerat
+   slutdatum blir "Till fredag"). Spara hämtar originalets fil i webbläsaren
+   (`fetch` på `getDownloadURL`, en gång även till flera klasser) och laddar upp
+   den i den nya läxans mapp. **Kräver CORS på bucketen** (docs/ADMIN.md §9);
+   utan den ber formuläret läraren välja filen igen.
+3. **Läxan sparas efter filerna.** Läxans id skapas i klienten
+   (`doc(collection(db, "laxor")).id`) så att sökvägen finns före uppladdningen;
+   storage.rules kräver ingen läxa för läraren (beslut 4). Avbryt stoppar
+   uppladdningen (AbortSignal → `task.cancel()`) och städar.
+4. **Filtypen kontrolleras på innehållet.** Filens första byte (`%PDF-`, PNG,
+   JPEG, WebP) avgör `contentType` – en .exe som heter .pdf nekas redan i
+   formuläret (storage.rules ser bara den typ klienten anger). WebP godtas men
+   nämns inte i texten (§2: "PDF, JPG, PNG").
+5. **Redigering byter aldrig klass** (reglerna, §7.1) – klassvalet är låst; för fler
+   klasser finns Kopiera. En ny fil får ett nytt `filId`; den gamla raderas först
+   när läxan är sparad.
+6. **"Synlig från: Nu"** = klientens klocka när läxan sparas. En läxa som redan
+   syns behåller sin tid när den redigeras.
+7. **Ämnet** är fri text med förslag (`<datalist>`: Svenska, Engelska, Matte, SO,
+   NO …), högst 40 tecken.
+8. **Listan läser klassens alla läxor** (en fråga per klassbyte, inga lyssnare).
+   Läraren lägger upp några läxor i veckan, så det är få dokument; vill vi
+   begränsa senare krävs ett index (`classId`, `klarTill`).
+9. **Mallen Läsläxa:** titeln "Läsläxa v. N" (veckan för slutdatumet), Svenska,
+   PDF + texten "Läs sidorna och svara på frågorna", slutdatum nästa fredag.
+10. **QA mot emulatorn:** `admin/qa-emulator-proxy.mjs` skickar `/v0/…` till
+    Storage-emulatorn när `FIREBASE_STORAGE_EMULATOR_HOST` är satt och ger sidan
+    `globalThis.__PP_STORAGE_URL`; `laxor-storage.js` kopplar då SDK:t dit.
+
 ## Elevens sida (sub-issue C, #939)
 
 | Fil | Vad |

@@ -284,6 +284,9 @@ const routes = {
   // Prov (#741): rättningen av ett tillfälle (?t=, per fråga / per elev).
   "/larare/prov/ratta": async () =>
     (await import("./prov/prov-ratta-sida.js")).pageProvRatta(teacherCtx),
+  // Läxor (#938, §0.1): projektorvyn av en läxa (?id=) – fast adress för Klassrumsverktyget.
+  "/larare/laxor/visa": async () =>
+    (await import("./laxor/larare/laxl-visa.js")).pageLaxaVisa(teacherCtx),
 };
 // Lärarflikarna ur registryn (#440): en ny lärarmodul = en rad i TEACHER_TABS.
 for (const tab of TEACHER_TABS) routes[tab.hash.slice(1)] = () => tab.page(teacherCtx);
