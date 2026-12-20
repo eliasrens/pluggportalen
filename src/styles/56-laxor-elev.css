@@ -43,6 +43,8 @@
   gap: 12px;
 }
 
+.lxe-sektion + .lxe-sektion { margin-top: 24px; }
+
 /* --- Läxkortet ------------------------------------------------------------ */
 .lxe-kort {
   display: flex;

@@ -3,48 +3,56 @@
 // bevakare – samma mönster som Prov (prov-watch.js). Laddas DYNAMISKT av ui.js
 // (getLaxorVisible) – aldrig i bootgrafen (#271).
 //
-// Kvoten (§9):
-//   • EN lyssnare: klassens synliga läxor, synligFran inom de senaste
-//     FRAGA_VECKOR veckorna, högst FRAGA_MAX. Reglerna kräver villkoren
-//     classId, arkiverad == false och synligFran <= nu (docs/LAXOR.md) – den
-//     övre gränsen ligger KLOCK_MARGINAL_MS före nu och flyttas inte av sig
-//     själv. Nya läxor (och schemalagda som blivit synliga) letas därför efter
-//     med en liten fråga (limit 1, kostar en läsning) högst var 3:e minut vid
-//     sidbyte och var 10:e minut medan fliken syns; hittas en startas
-//     lyssnaren om med ny gräns.
-//   • Elevens egna bock-dokument (laxor/{id}/elev/{uid}) läses en gång per
-//     läxa och bara för läxor som visas: den här veckan och framåt direkt
-//     (bubblan behöver dem), äldre först när "Tidigare läxor" fälls ut.
-//   • PDF:en hämtas aldrig här – bara när eleven öppnar läxan (lxe-pdf.js).
+// Två källor (docs/LAXOR.md, "Nya läxor medan eleven är inne"):
+//   • EN lyssnare (onSnapshot) på klassens synliga läxor i fönstret (6 veckor
+//     bakåt → "serverns nu − marginal" när bevakningen startar). Den ger
+//     ändringar live (läraren arkiverar/ändrar). Gränsen kan aldrig flyttas:
+//     SDK:ts frågor går över en långlivad Listen-ström och reglerna prövar
+//     synligFran <= request.time mot när strömmen öppnades, så en senare
+//     gräns – också vid en omstart av lyssnaren – nekas.
+//   • NYA läxor (även schemalagda som blivit synliga) hämtas med ett eget
+//     REST-anrop (laxor-rest.js, request.time = nu): synligFran efter förra
+//     gränsen, högst FRAGA_MAX. Tom träff = en läsning. Högst var 3:e minut vid
+//     sidbyte, var 10:e minut medan fliken syns och när fliken blir synlig igen.
+//     Nekas lyssnaren (strömmen var redan gammal när bevakningen startade)
+//     hämtar REST-frågan hela fönstret i stället.
+// Kvoten (§9) är densamma: en lyssnare + egna bockar för läxor som visas
+// (den här veckan och framåt direkt, äldre när "Tidigare läxor" fälls ut).
+// PDF:en hämtas aldrig här – bara när eleven öppnar läxan (lxe-pdf.js).
 //
 // API
 //   laxorMenyFor(meId)   → Promise<false | { antal }> (startar bevakningen)
 //   laxorForMe(meId)     → Promise<{ laxor, klara, bock(id) }>
 //   hamtaBockar(ids)     → Promise (läser de bockar som saknas)
-//   hamtaLaxa(id)        → Promise<läxa|null> (ur lyssnaren, annars en läsning)
+//   hamtaLaxa(id)        → Promise<läxa|null> (ur bevakningen, annars en läsning)
 //   sattKlar(laxa, klar) → Promise (elevens Klar!-bock)
 //   arKlar(id)           → bool (ur den lästa bocken)
 //   markeraSedda(ids)    – läxor eleven sett (ingen "ny läxa"-flash för dem)
-//   onLaxorChange(fn)    → fn({ meny, nya, andrat })
+//   onLaxorChange(fn)    → fn({ meny, nya: id[], andrat })
+//   kopplaMeny({ flash, renderTopbar, getLockGate })
 //   stopLaxorWatch()
 // ============================================================================
 
 import { db } from "../../firebase-config.js";
 import {
-  Timestamp, collection, doc, getDoc, getDocs, limit, onSnapshot, orderBy, query, serverTimestamp, setDoc, where,
+  Timestamp, collection, doc, getDoc, limit, onSnapshot, orderBy, query, serverTimestamp, setDoc, where,
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import { getClasses } from "../../data-classes.js";
 import { serverNow, syncServerClock } from "../../data-class-lock.js";
 import { arSynlig } from "../veckans-laxor.js";
-import { FRAGA_MAX, NYA_INTERVALL_MS, bubblaAntal, fragaGranser, menyInfo, behoverBock } from "./laxor-elev-logik.js";
+import {
+  FRAGA_MAX, NYA_INTERVALL_MS, NYA_TIMER_MS, behoverBock, fragaGranser, menyInfo, nyaAttFlasha, nyaGranser,
+} from "./laxor-elev-logik.js";
+import { hamtaRest } from "./laxor-rest.js";
 
 const SAMLING = "laxor";
-const NYA_TIMER_MS = 10 * 60 * 1000;
 
-let watch = null; // { meId, classIds, laxor: Map, bockar: Map, unsub, ready, grans, senastKoll, timer }
+// { meId, classIds, laxor: Map (lyssnaren), extra: Map (REST), bockar: Map, unsub, ready,
+//   grans (senast hämtade övre gräns), lyssnarFel, senastKoll, timer, vidSynlig }
+let watch = null;
 let senastMeny = "false";
 const lyssnare = new Set();
-const flashade = new Set(); // läxor som redan gett "ny läxa"-flash i den här sessionen
+const flashade = new Set(); // läxor vars "ny läxa"-flash faktiskt visats i den här sessionen
 
 export function onLaxorChange(fn) {
   lyssnare.add(fn);
@@ -52,17 +60,22 @@ export function onLaxorChange(fn) {
 }
 
 /**
- * Sidomenyn (ui.js getLaxorVisible, en gång): ny läxa → flash (inte på
- * läxsidan), ändrad länk/bubbla → rita om menyn. ui.js skickar in sina
- * funktioner så att den här filen inte importerar menyn tillbaka.
+ * Sidomenyn (ui.js getLaxorVisible, en gång): ny läxa → flash, ändrad
+ * länk/bubbla → rita om menyn. ui.js skickar in sina funktioner så att den här
+ * filen inte importerar menyn tillbaka. En läxa räknas som flashad först när
+ * flashen visats – på avatarvalet, läxsidan eller under ett provlås väntar den
+ * till nästa sidbyte (laxorMenyFor frågar igen).
  */
 export function kopplaMeny({ flash, renderTopbar, getLockGate }) {
   onLaxorChange(async ({ nya, andrat }) => {
     const path = (window.location.hash || "#/").slice(1).split("?")[0];
     if (!path.startsWith("/elev/") || path === "/elev/avatar") return;
     if (andrat) renderTopbar();
+    const ids = nya.filter((id) => !flashade.has(id));
+    if (!ids.length || path === "/elev/laxor") return;
+    ids.forEach((id) => flashade.add(id)); // direkt – två samtidiga anrop flashar inte två gånger
     // Under ett provlås är Läxor stängt (sparrMal) – ingen flash som pekar på en länk som inte finns.
-    if (!nya || path === "/elev/laxor" || (await getLockGate())?.lock?.mal?.typ === "prov") return;
+    if ((await getLockGate())?.lock?.mal?.typ === "prov") return void ids.forEach((id) => flashade.delete(id));
     flash("🎒 Du har fått en ny läxa – titta under <b>Läxor</b>.");
   });
 }
@@ -77,14 +90,18 @@ function lasSedda(meId) {
   }
 }
 
+/** Alla läxor bevakningen känner till: REST-läxorna, med lyssnarens version där den finns. */
+const alla = (w) => new Map([...w.extra, ...w.laxor]);
+
 /** Eleven har sett läxorna (läxsidan) – ingen "ny läxa"-flash för dem. */
 export function markeraSedda(ids) {
-  if (!watch) return;
-  const sedda = lasSedda(watch.meId);
-  for (const id of ids) sedda.add(id), flashade.add(id);
-  // Bara läxor som fortfarande finns i lyssnaren sparas (listan växer aldrig obegränsat).
-  const kvar = [...sedda].filter((id) => watch.laxor.has(id));
-  try { localStorage.setItem(seddaNyckel(watch.meId), JSON.stringify(kvar)); } catch {}
+  const w = watch;
+  if (!w) return;
+  const sedda = lasSedda(w.meId);
+  for (const id of ids) sedda.add(id);
+  // Bara läxor som fortfarande finns i bevakningen sparas (listan växer aldrig obegränsat).
+  const finns = alla(w);
+  try { localStorage.setItem(seddaNyckel(w.meId), JSON.stringify([...sedda].filter((id) => finns.has(id)))); } catch {}
 }
 
 const klaraIds = (w) => new Set([...w.bockar].filter(([, b]) => b?.klar === true).map(([id]) => id));
@@ -93,17 +110,13 @@ function meddela() {
   const w = watch;
   if (!w) return;
   const nu = serverNow();
-  const laxor = [...w.laxor.values()];
+  const laxor = [...alla(w).values()];
   const klara = klaraIds(w);
   const meny = menyInfo(laxor, klara, nu);
-  // "Ny läxa" = synlig, inte klar, slutdatum framåt, aldrig sedd på läxsidan och inte redan flashad.
-  const sedda = lasSedda(w.meId);
-  const nya = laxor.filter((l) => bubblaAntal([l], klara, nu) && !sedda.has(l.id) && !flashade.has(l.id));
-  nya.forEach((l) => flashade.add(l.id));
   const nyckel = JSON.stringify(meny);
   const andrat = nyckel !== senastMeny;
   senastMeny = nyckel;
-  const info = { meny, nya: nya.length > 0, andrat };
+  const info = { meny, nya: nyaAttFlasha(laxor, klara, lasSedda(w.meId), flashade, nu), andrat };
   lyssnare.forEach((fn) => { try { fn(info); } catch (e) { console.warn(e); } });
 }
 
@@ -133,52 +146,53 @@ export async function hamtaBockar(ids) {
   }));
 }
 
-function fraga(w, fran, till, max) {
-  return query(collection(db, SAMLING),
-    where("classId", "in", w.classIds), where("arkiverad", "==", false),
-    where("synligFran", ">", Timestamp.fromMillis(fran)), where("synligFran", "<=", Timestamp.fromMillis(till)),
-    orderBy("synligFran", "desc"), limit(max));
-}
+const bockarFor = (laxor, nu) => hamtaBockar(laxor.filter((l) => behoverBock(l, nu)).map((l) => l.id));
 
-/** (Om)starta lyssnaren med gränsen "nu". Löftet löses vid första svaret. */
-function lyssna(w) {
-  w.unsub?.();
-  const nu = serverNow();
-  const { fran, till } = fragaGranser(nu);
-  w.grans = till;
-  w.senastKoll = Date.now();
+/** Lyssnaren – startas EN gång per bevakning. Löftet löses vid första svaret eller felet. */
+function lyssna(w, fran, till) {
   return new Promise((resolve) => {
-    w.unsub = onSnapshot(fraga(w, fran, till, FRAGA_MAX), async (snap) => {
+    const q = query(collection(db, SAMLING),
+      where("classId", "in", w.classIds), where("arkiverad", "==", false),
+      where("synligFran", ">", Timestamp.fromMillis(fran)), where("synligFran", "<=", Timestamp.fromMillis(till)),
+      orderBy("synligFran", "desc"), limit(FRAGA_MAX));
+    w.unsub = onSnapshot(q, async (snap) => {
       if (watch !== w) return resolve();
-      w.fel = false;
       w.laxor = new Map(snap.docs.map((d) => [d.id, { id: d.id, ...d.data() }]));
-      const nuNu = serverNow();
-      await hamtaBockar([...w.laxor.values()].filter((l) => behoverBock(l, nuNu)).map((l) => l.id));
+      await bockarFor([...w.laxor.values()], serverNow());
       if (watch !== w) return resolve();
       meddela();
       resolve();
     }, (err) => {
-      // T.ex. permission-denied om klockan ändå gick före servern – kollaNya startar om lyssnaren.
-      console.warn("Läxor: kunde inte bevaka läxorna", err);
-      w.fel = true;
+      // Strömmen var äldre än gränsen (eller klockan fel): REST-frågan tar hela fönstret.
+      console.warn("Läxor: lyssnaren nekades – hämtar med REST i stället", err?.code || err);
+      w.lyssnarFel = true;
+      w.unsub = null;
       resolve();
     });
   });
 }
 
-/** Har en ny läxa blivit synlig sedan lyssnaren startade? (limit 1 = en läsning.) Då startas den om. */
+/**
+ * Hämta läxor som blivit synliga efter förra gränsen (REST, request.time = nu).
+ * Fel (offline, nekad) → gränsen står kvar, nästa försök tar samma fönster.
+ */
 async function kollaNya(w, tvinga = false) {
   if (watch !== w || !w.classIds.length || document.visibilityState === "hidden") return;
   if (!tvinga && Date.now() - w.senastKoll < NYA_INTERVALL_MS) return;
   w.senastKoll = Date.now();
-  if (w.fel) return void (await lyssna(w));
-  const { till } = fragaGranser(serverNow());
-  if (till <= w.grans) return;
+  const g = nyaGranser(w.grans, w.lyssnarFel, serverNow());
+  if (!g) return;
   try {
-    const snap = await getDocs(fraga(w, w.grans, till, 1));
-    if (watch === w && !snap.empty) await lyssna(w);
+    const nya = await hamtaRest({ classIds: w.classIds, fran: g.fran, till: g.till, max: FRAGA_MAX });
+    if (watch !== w) return;
+    w.grans = g.till;
+    w.lyssnarFel = false; // fönstret före g.till är hämtat
+    if (!nya.length) return;
+    for (const l of nya) w.extra.set(l.id, l);
+    await bockarFor(nya, serverNow());
+    if (watch === w) meddela();
   } catch (err) {
-    console.warn("Läxor: kunde inte leta efter nya läxor", err);
+    console.warn("Läxor: kunde inte leta efter nya läxor", err?.code || err);
   }
 }
 
@@ -190,7 +204,10 @@ async function starta(meId) {
   }
   if (watch?.meId !== meId) {
     stopLaxorWatch();
-    const w = { meId, classIds: [], laxor: new Map(), bockar: new Map(), unsub: null, grans: 0, senastKoll: 0, timer: null };
+    const w = {
+      meId, classIds: [], laxor: new Map(), extra: new Map(), bockar: new Map(),
+      unsub: null, grans: 0, lyssnarFel: false, senastKoll: 0, timer: null,
+    };
     watch = w;
     w.vidSynlig = () => { if (document.visibilityState === "visible") kollaNya(w); };
     w.ready = (async () => {
@@ -201,8 +218,12 @@ async function starta(meId) {
       // "in" tar högst 30 värden – en elev går i långt färre klasser.
       w.classIds = klasser.filter((c) => Array.isArray(c.studentIds) && c.studentIds.includes(meId)).map((c) => c.id).slice(0, 30);
       if (!w.classIds.length) return;
+      const { fran, till } = fragaGranser(serverNow());
+      w.grans = till;
+      w.senastKoll = Date.now();
       // Sidomenyn väntar på svaret – häng aldrig mer än 4 s (offline o.d.).
-      await Promise.race([new Promise((r) => setTimeout(r, 4000)), lyssna(w)]);
+      await Promise.race([new Promise((r) => setTimeout(r, 4000)), lyssna(w, fran, till)]);
+      if (watch === w && w.lyssnarFel) await kollaNya(w, true);
       w.timer = setInterval(() => kollaNya(w, true), NYA_TIMER_MS);
       document.addEventListener("visibilitychange", w.vidSynlig);
     })();
@@ -212,27 +233,37 @@ async function starta(meId) {
   return w;
 }
 
-/** Menylänken: false (dold) eller { antal } (bubblan). Sidbyten letar också efter nya läxor. */
+/**
+ * Menylänken: false (dold) eller { antal } (bubblan). Varje sidbyte letar
+ * också efter nya läxor och visar en flash som väntat (t.ex. från avatarvalet).
+ */
 export async function laxorMenyFor(meId) {
   const w = await starta(meId);
   if (!w) return false;
   kollaNya(w);
-  const meny = menyInfo([...w.laxor.values()], klaraIds(w), serverNow());
+  const nu = serverNow();
+  const laxor = [...alla(w).values()];
+  const meny = menyInfo(laxor, klaraIds(w), nu);
   senastMeny = JSON.stringify(meny);
+  if (nyaAttFlasha(laxor, klaraIds(w), lasSedda(w.meId), flashade, nu).length) queueMicrotask(meddela);
   return meny;
 }
 
-/** Läxsidan: läxorna ur lyssnaren, elevens klara läxor och bocken per läxa. */
+/** Läxsidan: läxorna ur bevakningen, elevens klara läxor och bocken per läxa. */
 export async function laxorForMe(meId) {
   const w = await starta(meId);
   if (!w) return { laxor: [], klara: new Set(), bock: () => null };
-  return { laxor: [...w.laxor.values()], klara: klaraIds(w), bock: (id) => w.bockar.get(id) ?? null };
+  return { laxor: [...alla(w).values()], klara: klaraIds(w), bock: (id) => w.bockar.get(id) ?? null };
 }
 
-/** En läxa: ur lyssnaren, annars en läsning (äldre läxa via länk). Ej synlig/saknas → null. */
+/**
+ * En läxa: ur bevakningen; okänd → leta nya läxor (REST) och sist en läsning
+ * (en äldre läxa via länk). Ej synlig/saknas → null.
+ */
 export async function hamtaLaxa(id) {
   const w = watch;
-  if (w?.laxor.has(id)) return w.laxor.get(id);
+  if (w && !alla(w).has(id)) await kollaNya(w, true);
+  if (w && alla(w).has(id)) return alla(w).get(id);
   try {
     const snap = await getDoc(doc(db, SAMLING, id));
     const l = snap.exists() ? { id: snap.id, ...snap.data() } : null;

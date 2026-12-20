@@ -1,7 +1,8 @@
 // ============================================================================
 // Läxor (#939, spec docs/UTVECKLINGSUPPDRAG_LAXOR.md §5.2): elevens läxsida.
-//   #/elev/laxor          Den här veckan (sorterat på klarTill) + Tidigare
-//                         läxor hopfällt (4 veckor, perVecka-formen)
+//   #/elev/laxor          Den här veckan + Senare (nästa vecka och framåt),
+//                         sorterat på klarTill, + Tidigare läxor hopfällt
+//                         (4 veckor, perVecka-formen)
 //   #/elev/laxor?id=<id>  en läxa: beskrivningen och bilagorna i ordning
 // Routen ligger i app.js med DYNAMISK import (#271) och nås även under
 // fokusläge och veckoschema (sparrMal, test/laxor-grind.test.js).
@@ -14,7 +15,7 @@ import { currentStudentId } from "../../auth.js";
 import { serverNow } from "../../data-class-lock.js";
 import { bilageIkon, bilagetyp } from "../bilagetyper.js";
 import { grupperaElevLaxor } from "../veckans-laxor.js";
-import { amneFarg, kortStatus } from "./laxor-elev-logik.js";
+import { amneFarg, delaAktuella, kortStatus } from "./laxor-elev-logik.js";
 import { arKlar, hamtaBockar, hamtaLaxa, laxorForMe, markeraSedda, onLaxorChange, sattKlar } from "./laxor-watch.js";
 import { bilagaVy } from "./lxe-bilagor.js";
 
@@ -123,6 +124,10 @@ async function visaLista() {
       <h2 id="lxe-vecka-rubrik">Den här veckan</h2>
       <div class="lxe-lista" data-aktuella></div>
     </section>
+    <section class="lxe-sektion lxe-senare" aria-labelledby="lxe-senare-rubrik" hidden>
+      <h2 id="lxe-senare-rubrik">Senare</h2>
+      <div class="lxe-lista" data-senare></div>
+    </section>
     <details class="lxe-tidigare" hidden>
       <summary>Tidigare läxor <span data-antal></span></summary>
       <div data-tidigare></div>
@@ -137,9 +142,12 @@ async function visaLista() {
     if (!paSidan(null)) return;
     const nu = serverNow();
     const { aktuella, tidigare: veckor } = grupperaElevLaxor(info.laxor, nu);
-    rot.querySelector("[data-aktuella]").innerHTML = aktuella.length
-      ? aktuella.map((l) => kortHtml(l, info.klara.has(l.id), nu)).join("")
-      : `<div class="lxe-tom"><span aria-hidden="true">🌟</span><p>Inga läxor just nu.</p></div>`;
+    const { veckan, senare } = delaAktuella(aktuella, nu);
+    const kort = (lista) => lista.map((l) => kortHtml(l, info.klara.has(l.id), nu)).join("");
+    rot.querySelector("[data-aktuella]").innerHTML = veckan.length ? kort(veckan)
+      : `<div class="lxe-tom"><span aria-hidden="true">🌟</span><p>${senare.length ? "Inga läxor den här veckan." : "Inga läxor just nu."}</p></div>`;
+    rot.querySelector(".lxe-senare").hidden = !senare.length;
+    rot.querySelector("[data-senare]").innerHTML = kort(senare);
     const antal = veckor.reduce((s, v) => s + v.laxor.length, 0);
     tidigare.hidden = !antal;
     tidigare.querySelector("[data-antal]").textContent = antal ? `(${antal})` : "";

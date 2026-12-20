@@ -13,8 +13,10 @@ import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import {
-  FRAGA_VECKOR, KLOCK_MARGINAL_MS, amneFarg, behoverBock, bubblaAntal, fragaGranser, kortStatus, menyInfo,
+  FRAGA_VECKOR, KLOCK_MARGINAL_MS, amneFarg, behoverBock, bubblaAntal, delaAktuella, fragaGranser, kortStatus, menyInfo,
+  nyaAttFlasha, nyaGranser,
 } from "../src/laxor/elev/laxor-elev-logik.js";
+import { byggFraga, franRest, franSvar } from "../src/laxor/elev/laxor-rest-form.js";
 
 const DAG = 24 * 60 * 60 * 1000;
 const NU = new Date(2027, 0, 20, 12, 0).getTime(); // onsdag 20/1 2027 12:00 lokal tid
@@ -53,6 +55,98 @@ describe("lyssnarens fönster (§9)", () => {
     assert.equal(NU - fran, 6 * 7 * DAG);
     assert.equal(NU - till, KLOCK_MARGINAL_MS);
     assert.ok(till < NU, "reglerna nekar en fråga vars gräns ligger efter request.time");
+  });
+});
+
+describe("nya läxor medan sidan är öppen (F1, REST-frågan)", () => {
+  it("fönstret börjar vid förra gränsen och slutar en marginal före serverns nu", () => {
+    const grans = NU - 10 * 60_000;
+    assert.deepEqual(nyaGranser(grans, false, NU), { fran: grans, till: NU - KLOCK_MARGINAL_MS });
+    assert.ok(KLOCK_MARGINAL_MS <= 60_000);
+  });
+  it("ingen fråga när gränsen redan ligger där (två snabba anrop)", () => {
+    assert.equal(nyaGranser(NU - KLOCK_MARGINAL_MS, false, NU), null);
+    assert.equal(nyaGranser(NU, false, NU), null);
+  });
+  it("nekad lyssnare: hela 6-veckorsfönstret; en uråldrig gräns kläms till fönstret", () => {
+    assert.deepEqual(nyaGranser(NU - 60_000, true, NU), fragaGranser(NU));
+    assert.deepEqual(nyaGranser(0, false, NU), fragaGranser(NU));
+  });
+  it("runQuery-kroppen: classId in, arkiverad == false, fran < synligFran <= till, nyast först, limit", () => {
+    const q = byggFraga({ classIds: ["4a", "4b"], fran: Date.UTC(2027, 0, 1), till: Date.UTC(2027, 0, 2), max: 60 }).structuredQuery;
+    assert.deepEqual(q.from, [{ collectionId: "laxor" }]);
+    const f = q.where.compositeFilter.filters.map((x) => x.fieldFilter);
+    assert.equal(q.where.compositeFilter.op, "AND");
+    assert.deepEqual(f.map((x) => [x.field.fieldPath, x.op]), [
+      ["classId", "IN"], ["arkiverad", "EQUAL"], ["synligFran", "GREATER_THAN"], ["synligFran", "LESS_THAN_OR_EQUAL"],
+    ]);
+    assert.deepEqual(f[0].value.arrayValue.values, [{ stringValue: "4a" }, { stringValue: "4b" }]);
+    assert.deepEqual(f[1].value, { booleanValue: false });
+    assert.equal(f[2].value.timestampValue, "2027-01-01T00:00:00.000Z");
+    assert.equal(f[3].value.timestampValue, "2027-01-02T00:00:00.000Z");
+    assert.deepEqual(q.orderBy, [{ field: { fieldPath: "synligFran" }, direction: "DESCENDING" }]);
+    assert.equal(q.limit, 60);
+  });
+  it("svaret → läxor (tider som Date, bilagor som listor av objekt); tom träff = []", () => {
+    const svar = [{
+      document: {
+        name: "projects/p/databases/(default)/documents/laxor/L9",
+        fields: {
+          classId: { stringValue: "4a" }, arkiverad: { booleanValue: false }, amne: { nullValue: null },
+          klarTill: { timestampValue: "2027-01-22T22:59:59.999Z" },
+          bilagor: { arrayValue: { values: [{ mapValue: { fields: { id: { stringValue: "b1" }, typ: { stringValue: "tabell" },
+            tabeller: { arrayValue: { values: [{ integerValue: "2" }, { integerValue: "5" }] } }, division: { booleanValue: true } } } }] } },
+        },
+      },
+      readTime: "2027-01-20T12:00:00Z",
+    }];
+    const [l] = franSvar(svar);
+    assert.equal(l.id, "L9");
+    assert.equal(l.amne, null);
+    assert.ok(l.klarTill instanceof Date);
+    assert.deepEqual(l.bilagor, [{ id: "b1", typ: "tabell", tabeller: [2, 5], division: true }]);
+    assert.deepEqual(franSvar([{ readTime: "2027-01-20T12:00:00Z" }]), []);
+    assert.deepEqual(franSvar(null), []);
+    assert.equal(franRest({ doubleValue: 1.5 }), 1.5);
+    assert.deepEqual(franRest({ arrayValue: {} }), []);
+  });
+  it("en REST-läxa fungerar i menyn och kortet som en SDK-läxa", () => {
+    const [l] = franSvar([{ document: { name: "x/laxor/R1", fields: {
+      classId: { stringValue: "4a" }, arkiverad: { booleanValue: false },
+      synligFran: { timestampValue: new Date(NU - 60_000).toISOString() }, klarTill: { timestampValue: new Date(dag(2)).toISOString() },
+    } } }]);
+    assert.deepEqual(menyInfo([l], inga, NU), { antal: 1 });
+    assert.equal(kortStatus(l, false, NU).text, "Till fredag 22/1");
+  });
+});
+
+describe('"ny läxa"-flashen (F2)', () => {
+  it("bara synliga, inte klara, slutdatum framåt, inte sedda och inte redan visade", () => {
+    const laxor = [L("ny"), L("sedd"), L("visad"), L("klar"), L("forsenad", { klarTill: dag(-1) }), L("snart", { synligFran: NU + DAG })];
+    assert.deepEqual(nyaAttFlasha(laxor, new Set(["klar"]), new Set(["sedd"]), new Set(["visad"]), NU), ["ny"]);
+  });
+  it("en läxa som inte flashats (t.ex. på avatarvalet) är kvar till nästa gång", () => {
+    const flashade = new Set();
+    assert.deepEqual(nyaAttFlasha([L("a")], inga, inga, flashade, NU), ["a"]);
+    assert.deepEqual(nyaAttFlasha([L("a")], inga, inga, flashade, NU), ["a"], "inget markeras av att bara fråga");
+    flashade.add("a");
+    assert.deepEqual(nyaAttFlasha([L("a")], inga, inga, flashade, NU), []);
+  });
+});
+
+describe("Den här veckan och Senare (F4)", () => {
+  it("söndag kväll: nästa veckas läxor hamnar under Senare", () => {
+    const son = new Date(2027, 0, 24, 18, 0).getTime(); // söndag 24/1
+    const sonSlut = new Date(2027, 0, 24, 23, 59, 59, 999).getTime();
+    const laxor = [L("idag", { klarTill: sonSlut }), L("man", { klarTill: sonSlut + 1 }), L("fre", { klarTill: sonSlut + 5 * DAG })];
+    const { veckan, senare } = delaAktuella(laxor, son);
+    assert.deepEqual(veckan.map((l) => l.id), ["idag"]);
+    assert.deepEqual(senare.map((l) => l.id), ["man", "fre"]);
+  });
+  it("onsdag: försenad måndag och fredag samma vecka = Den här veckan", () => {
+    const { veckan, senare } = delaAktuella([L("man", { klarTill: dag(-2) }), L("fre"), L("nasta", { klarTill: dag(7) })], NU);
+    assert.deepEqual(veckan.map((l) => l.id), ["man", "fre"]);
+    assert.deepEqual(senare.map((l) => l.id), ["nasta"]);
   });
 });
 

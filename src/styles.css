@@ -11561,6 +11561,8 @@ html.sz-paus .julv-vinkarm { animation-play-state: paused; }
   gap: 12px;
 }
 
+.lxe-sektion + .lxe-sektion { margin-top: 24px; }
+
 /* --- Läxkortet ------------------------------------------------------------ */
 .lxe-kort {
   display: flex;
