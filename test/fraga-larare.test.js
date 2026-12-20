@@ -85,6 +85,17 @@ describe("formuläret (§5.3)", () => {
     const { status: _status, ...utanStatus } = sparad;
     assert.deepEqual(igen.value, utanStatus);
   });
+  it("redigera: auto-fylld titel (= första frågan) följer med när frågan ändras (#935)", () => {
+    const input = formularTillInput(medMall(nyttFormular("4a"), "lara"));
+    const sparad = { ...validateFragestund(input).value, status: STATUS.FORBEREDD };
+    assert.equal(sparad.titel, sparad.fragor[0].text, "tom titel sparas som första frågans text");
+    const form = fsTillFormular(sparad);
+    assert.equal(form.titel, "", "auto-titeln blir tom i formuläret");
+    form.fragor[0].text = "Ny fråga?";
+    assert.equal(validateFragestund(formularTillInput(form)).value.titel, "Ny fråga?");
+    const egen = fsTillFormular({ ...sparad, titel: "Egen titel" });
+    assert.equal(egen.titel, "Egen titel", "en egen titel ligger kvar");
+  });
   it("anonym-texten är ordagrant som i specen §3", () => {
     assert.equal(ANONYM_TEXT, "Anonymt för klassen och på projektorn. Du som lärare kan inte se vem som svarat vad.");
   });

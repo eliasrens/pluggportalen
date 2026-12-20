@@ -6,7 +6,7 @@
 // test/fraga-larare.test.js.
 // ============================================================================
 
-import { GRANS } from "../delat.js";
+import { GRANS, klipp } from "../delat.js";
 import { STATUS, VISNING, harSvarat } from "../fraga-modell.js";
 
 export const HASH = "#/larare/fraga";
@@ -102,10 +102,16 @@ function fragaTillForm(f) {
   return tom;
 }
 
-/** En sparad frågestund → formulärets tillstånd. */
+/**
+ * En sparad frågestund → formulärets tillstånd. En titel som bara är första
+ * frågans text (auto-fylld vid sparning) blir tom igen, så att den följer med
+ * när frågan redigeras (#935).
+ */
 export function fsTillFormular(fs) {
+  const forsta = klipp(fs.fragor?.[0]?.text || "", GRANS.titel).trim();
+  const titel = fs.titel && fs.titel !== forsta ? fs.titel : "";
   return {
-    classId: fs.classId, titel: fs.titel || "", fragor: (fs.fragor || []).map(fragaTillForm),
+    classId: fs.classId, titel, fragor: (fs.fragor || []).map(fragaTillForm),
     visning: fs.visning || VISNING.LIVE, anonym: fs.anonym !== false, visaForElever: fs.visaForElever === true,
   };
 }
