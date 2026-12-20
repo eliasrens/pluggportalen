@@ -154,6 +154,12 @@ function panelHtml(ov) {
       ${r.resultat.map((x) => `<td class="${x.natt ? "lxl-ov-natt" : x.finns ? "" : "lxl-ov-tom"}">${esc(x.text)}</td>`).join("")}
     </tr>`).join("");
   const inte = ov.rader.filter((r) => !r.klar).length;
+  const typer = new Set(ov.bilagor.map((b) => b.typ));
+  const fot = [
+    typer.has("glosor") && "Glosor: bästa resultat i procent.",
+    typer.has("tabell") && "Gångertabell: flest rätt i rad och rätt svar totalt.",
+    typer.size && "Grönt = målet nått.",
+  ].filter(Boolean).join(" ");
   return `<div>
     <div class="lxl-ov-topp">
       <p class="lxl-ov-summa"><b>${esc(klaraText(ov.antal, ov.totalt))}</b>${inte && inte < ov.totalt ? ` <span class="hint">· ${inte} inte klara än</span>` : ""}</p>
@@ -165,6 +171,6 @@ function panelHtml(ov) {
         <tbody>${rader}</tbody>
       </table>
     </div>
-    ${ov.bilagor.length ? `<p class="hint lxl-ov-fot">Glosor: bästa resultat i procent. Gångertabell: flest rätt i rad och rätt svar totalt. Grönt = målet nått.</p>` : ""}
+    ${fot ? `<p class="hint lxl-ov-fot">${fot}</p>` : ""}
   </div>`;
 }
