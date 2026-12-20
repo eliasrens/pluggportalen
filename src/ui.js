@@ -268,7 +268,7 @@ async function getLaxorVisible() {
   const meId = data.currentStudentId();
   if (!meId && !laxorModP) return false;
   try {
-    laxorModP ||= import("./laxor/elev/laxor-watch.js").then((m) => (m.kopplaMeny({ flash, renderTopbar }), m));
+    laxorModP ||= import("./laxor/elev/laxor-watch.js").then((m) => (m.kopplaMeny({ flash, renderTopbar, getLockGate }), m));
     return await (await laxorModP).laxorMenyFor(meId);
   } catch (err) {
     console.warn("Läxorna kunde inte läsas:", err);

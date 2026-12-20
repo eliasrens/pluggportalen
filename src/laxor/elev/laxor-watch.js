@@ -56,12 +56,14 @@ export function onLaxorChange(fn) {
  * läxsidan), ändrad länk/bubbla → rita om menyn. ui.js skickar in sina
  * funktioner så att den här filen inte importerar menyn tillbaka.
  */
-export function kopplaMeny({ flash, renderTopbar }) {
-  onLaxorChange(({ nya, andrat }) => {
+export function kopplaMeny({ flash, renderTopbar, getLockGate }) {
+  onLaxorChange(async ({ nya, andrat }) => {
     const path = (window.location.hash || "#/").slice(1).split("?")[0];
     if (!path.startsWith("/elev/") || path === "/elev/avatar") return;
-    if (nya && path !== "/elev/laxor") flash("🎒 Du har fått en ny läxa – titta under <b>Läxor</b>.");
     if (andrat) renderTopbar();
+    // Under ett provlås är Läxor stängt (sparrMal) – ingen flash som pekar på en länk som inte finns.
+    if (!nya || path === "/elev/laxor" || (await getLockGate())?.lock?.mal?.typ === "prov") return;
+    flash("🎒 Du har fått en ny läxa – titta under <b>Läxor</b>.");
   });
 }
 
@@ -148,6 +150,7 @@ function lyssna(w) {
   return new Promise((resolve) => {
     w.unsub = onSnapshot(fraga(w, fran, till, FRAGA_MAX), async (snap) => {
       if (watch !== w) return resolve();
+      w.fel = false;
       w.laxor = new Map(snap.docs.map((d) => [d.id, { id: d.id, ...d.data() }]));
       const nuNu = serverNow();
       await hamtaBockar([...w.laxor.values()].filter((l) => behoverBock(l, nuNu)).map((l) => l.id));
@@ -155,7 +158,9 @@ function lyssna(w) {
       meddela();
       resolve();
     }, (err) => {
+      // T.ex. permission-denied om klockan ändå gick före servern – kollaNya startar om lyssnaren.
       console.warn("Läxor: kunde inte bevaka läxorna", err);
+      w.fel = true;
       resolve();
     });
   });
@@ -166,6 +171,7 @@ async function kollaNya(w, tvinga = false) {
   if (watch !== w || !w.classIds.length || document.visibilityState === "hidden") return;
   if (!tvinga && Date.now() - w.senastKoll < NYA_INTERVALL_MS) return;
   w.senastKoll = Date.now();
+  if (w.fel) return void (await lyssna(w));
   const { till } = fragaGranser(serverNow());
   if (till <= w.grans) return;
   try {
@@ -188,9 +194,10 @@ async function starta(meId) {
     watch = w;
     w.vidSynlig = () => { if (document.visibilityState === "visible") kollaNya(w); };
     w.ready = (async () => {
-      syncServerClock();
-      const klasser = await getClasses().catch(() => []);
+      // Klockan synkas FÖRE frågan: frågans övre gräns måste ligga före serverns nu (reglerna).
+      const [klasser] = await Promise.all([getClasses().catch(() => null), syncServerClock()]);
       if (watch !== w) return;
+      if (!klasser) return void (watch = null); // försök igen vid nästa sidbyte
       // "in" tar högst 30 värden – en elev går i långt färre klasser.
       w.classIds = klasser.filter((c) => Array.isArray(c.studentIds) && c.studentIds.includes(meId)).map((c) => c.id).slice(0, 30);
       if (!w.classIds.length) return;

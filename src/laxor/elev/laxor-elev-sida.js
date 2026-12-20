@@ -149,19 +149,21 @@ async function visaLista() {
       </section>`).join("");
     markeraSedda(aktuella.map((l) => l.id));
   };
+  // Städningen registreras innan något mer väntas in (annars kan en sen registrering
+  // på en route eleven redan lämnat stänga nästa sidas lyssnare).
+  vidByte(onLaxorChange(() => rita()));
   await rita();
 
   // Tidigare läxors bockar läses först när eleven fäller ut listan (§9).
   tidigare.addEventListener("toggle", async () => {
-    if (!tidigare.open) return;
+    if (!tidigare.open || !info) return;
     const { tidigare: veckor } = grupperaElevLaxor(info.laxor, serverNow());
     const ids = veckor.flatMap((v) => v.laxor.map((l) => l.id)).filter((id) => info.bock(id) === null);
     if (!ids.length) return;
     await hamtaBockar(ids);
     rita();
   });
-  kopplaKlar(rot, (knapp) => info.laxor.find((l) => l.id === knapp.closest("[data-id]")?.dataset.id));
-  vidByte(onLaxorChange(() => rita()));
+  kopplaKlar(rot, (knapp) => info?.laxor.find((l) => l.id === knapp.closest("[data-id]")?.dataset.id));
 }
 
 // --- #/elev/laxor?id= ---------------------------------------------------------------------
@@ -203,16 +205,6 @@ async function visaLaxa(id) {
   app.replaceChildren(rot);
   markeraSedda([id]);
 
-  // Bilagorna i lärarens ordning – PDF:en hämtas först nu (§9).
-  const vyer = [];
-  const lista = rot.querySelector("[data-bilagor]");
-  const platser = (laxa.bilagor || []).map(() => lista.appendChild(document.createElement("div")));
-  await Promise.all((laxa.bilagor || []).map(async (b, i) => {
-    const vy = await bilagaVy(b, { laxa, meId });
-    vyer.push(vy);
-    platser[i].replaceWith(vy.el);
-  }));
-
   kopplaKlar(rot, () => laxa);
   // Bocken ändrad (här eller i en annan flik som startat om bevakaren): rita om knappen och datumraden.
   const slutaLyssna = onLaxorChange(() => {
@@ -222,8 +214,22 @@ async function visaLaxa(id) {
     knapp.outerHTML = klarKnapp(nuKlar, true);
     rot.querySelector("[data-datum]").innerHTML = datumRad(laxa, nuKlar, serverNow());
   });
+  const vyer = [];
+  let borta = false;
   vidByte(() => {
+    borta = true;
     slutaLyssna();
     vyer.forEach((v) => v.destroy?.());
   });
+
+  // Bilagorna i lärarens ordning – PDF:en hämtas först nu (§9). En vy som blir klar
+  // efter att eleven lämnat sidan städas direkt.
+  const lista = rot.querySelector("[data-bilagor]");
+  const platser = (laxa.bilagor || []).map(() => lista.appendChild(document.createElement("div")));
+  await Promise.all((laxa.bilagor || []).map(async (b, i) => {
+    const vy = await bilagaVy(b, { laxa, meId });
+    if (borta) return void vy.destroy?.();
+    vyer.push(vy);
+    platser[i].replaceWith(vy.el);
+  }));
 }
