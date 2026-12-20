@@ -61,6 +61,7 @@ export function ritaGlosor(b, { andra, klasser = () => [], laxaId = null }) {
   </div>`);
   const $ = (s) => vy.querySelector(s);
   const raderEl = $(".lxl-glos-rader");
+  let oppenForhand = null; // [host, data, efter] – ritas om när listan ändras
 
   const spara = () => andra({ fran: st.fran.trim() || STANDARD_FRAN, till: st.till.trim() || STANDARD_TILL, par: st.par.map((p) => ({ a: p.a, b: p.b })) });
 
@@ -94,6 +95,7 @@ export function ritaGlosor(b, { andra, klasser = () => [], laxaId = null }) {
     ].filter(Boolean);
     $(".lxl-glos-varning").textContent = varn.join(" ");
     $(".lxl-glos-varning").hidden = !varn.length;
+    if (oppenForhand) forhand(...oppenForhand);
   }
   function nyRad(fokusSida = "a") {
     if (st.par.length >= MAX) return;
@@ -132,7 +134,7 @@ export function ritaGlosor(b, { andra, klasser = () => [], laxaId = null }) {
     const text = e.clipboardData?.getData("text/plain") || "";
     if (!/[\n\t]/.test(text.trim())) return;
     e.preventDefault();
-    oppna("klistra");
+    if ($('[data-panel="klistra"]').hidden) oppna("klistra");
     $('[data-k="klistra"]').value = text;
     visaKlistrat();
   });
@@ -142,11 +144,17 @@ export function ritaGlosor(b, { andra, klasser = () => [], laxaId = null }) {
       spara();
     });
     $(`[data-k="${k}"]`).addEventListener("change", () => ritaRader()); // etiketterna på raderna
+    $(`[data-k="${k}"]`).addEventListener("keydown", (e) => {
+      if (e.key !== "Enter") return;
+      e.preventDefault(); // Enter i en rubrik sparar inte läxan – vidare till första ordet
+      raderEl.querySelector('[data-sida="a"]')?.focus();
+    });
   }
   $('[data-act="ny-rad"]').addEventListener("click", () => nyRad());
 
   // --- Panelerna: Klistra in / Hämta ---------------------------------------------------
   function oppna(vilken) {
+    oppenForhand = null;
     vy.querySelectorAll("[data-panel]").forEach((p) => {
       const pa = p.dataset.panel === vilken && p.hidden;
       p.hidden = !pa;
@@ -155,12 +163,14 @@ export function ritaGlosor(b, { andra, klasser = () => [], laxaId = null }) {
     return !$(`[data-panel="${vilken}"]`).hidden;
   }
   const stang = () => vy.querySelectorAll("[data-panel]").forEach((p) => {
+    oppenForhand = null;
     p.hidden = true;
     $(`[data-act="${p.dataset.panel}"]`).setAttribute("aria-expanded", "false");
   });
 
   /** Förhandsgranskningen: nya ordpar + vad som händer med listan, knapparna Lägg till / Ersätt. */
   function forhand(host, { par, rubriker = null, fel = [], tomma = 0 }, efter) {
+    oppenForhand = par.length ? [host, { par, rubriker, fel, tomma }, efter] : null;
     if (!par.length && !fel.length) return host.replaceChildren();
     const finns = st.par.filter(ifylld).length;
     const sist = slaIhop(st.par, par);
@@ -187,8 +197,10 @@ export function ritaGlosor(b, { andra, klasser = () => [], laxaId = null }) {
       </div>
     </div>`);
     vy2.querySelectorAll("[data-gor]").forEach((k) => k.addEventListener("click", () => {
+      oppenForhand = null;
       if (k.dataset.gor !== "avbryt") {
-        st.par = (k.dataset.gor === "sist" ? sist : ersatt).par;
+        // räknas om nu – läraren kan ha ändrat listan medan förhandsgranskningen var öppen
+        st.par = slaIhop(st.par, par, { ersatt: k.dataset.gor === "ersatt" }).par;
         if (st.par.length < GRANS.glosparMin) while (st.par.length < GRANS.glosparMin) st.par.push(tomRad());
         if (rubriker) {
           st.fran = rubriker.fran;
@@ -216,7 +228,9 @@ export function ritaGlosor(b, { andra, klasser = () => [], laxaId = null }) {
   }
   klistra.addEventListener("input", visaKlistrat);
   $('[data-act="klistra"]').addEventListener("click", () => {
-    if (oppna("klistra")) klistra.focus();
+    if (!oppna("klistra")) return;
+    visaKlistrat();
+    klistra.focus();
   });
 
   const hamtaForhand = $('[data-panel="hamta"] .lxl-glos-forhand');

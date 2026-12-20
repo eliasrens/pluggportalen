@@ -33,32 +33,34 @@ export const SPRAKNAMN = Object.freeze([
 ]);
 const SPRAK = new Set(SPRAKNAMN.map((s) => s.toLocaleLowerCase("sv")));
 
-const SKILJE = [
-  /\t+/,
-  /\s*;\s*/,
-  /\s+-\s*|\s*-\s+|\s*[–—]\s*/,
-  /\s*[=:]\s*/,
-  / {2,}/,
-];
+// Bindestreck med mellanslag på minst en sida (ice-cream är ett ord), – och —;
+// = och : – raden delas vid det första.
+const STRECK = /\s+-\s*|\s*-\s+|\s*[–—]\s*/;
+const LIKA = /\s*[=:]\s*/;
 // "1. ", "12) ", "• ", "- ", "* " först på raden
 const NUMMER = /^\s*(?:\d{1,3}[.)]\s+|[•·*\-–]\s+)/;
+// en numrerings- eller "Nr"-kolumn först i en tabell
+const NUMMERCELL = /^(?:\d{1,3}[.)]?|nr\.?|#)$/i;
 
 const stad = (s) => trimmad(String(s ?? "").replace(/^"(.*)"$/s, "$1"));
 
-/** En rad → [a, b] eller null (inget skiljetecken). Tab: de två första icke-tomma cellerna. */
+/** Kolumner: de två första icke-tomma cellerna efter en ev. nummerkolumn. */
+function kolumner(r, re) {
+  let celler = r.split(re).map(stad).filter(Boolean);
+  while (celler.length > 2 && NUMMERCELL.test(celler[0])) celler = celler.slice(1);
+  return celler.length >= 2 ? [celler[0], celler[1]] : null;
+}
+
+/** En rad → [a, b] eller null (inget skiljetecken / bara ett ord). */
 export function delaRad(rad) {
   const r = rad.replace(NUMMER, "").trim();
-  if (r.includes("\t")) {
-    let celler = r.split("\t").map(stad).filter(Boolean);
-    // Excel med en nummerkolumn först: "1  hund  dog"
-    while (celler.length > 2 && /^\d+[.)]?$/.test(celler[0])) celler = celler.slice(1);
-    return celler.length >= 2 ? [celler[0], celler[1]] : null;
-  }
-  for (const re of SKILJE.slice(1)) {
+  if (r.includes("\t")) return kolumner(r, /\t/);
+  if (r.includes(";")) return kolumner(r, /;/);
+  for (const re of [STRECK, LIKA]) {
     const m = re.exec(r);
     if (m && m.index > 0) return [stad(r.slice(0, m.index)), stad(r.slice(m.index + m[0].length))];
   }
-  return null;
+  return / {2,}/.test(r) ? kolumner(r, / {2,}/) : null;
 }
 
 const arRubrik = (a, b) => SPRAK.has(a.toLocaleLowerCase("sv")) && SPRAK.has(b.toLocaleLowerCase("sv"));

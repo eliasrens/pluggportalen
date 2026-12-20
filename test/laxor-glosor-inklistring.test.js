@@ -28,6 +28,12 @@ describe("inklistringsformaten (§4.1)", () => {
     assert.deepEqual(delaRad("hund\tdog\tanteckning"), ["hund", "dog"]);
     assert.equal(delaRad("hund\t"), null);
   });
+  it("en nummerkolumn först tas bort i alla kolumnformat", () => {
+    assert.deepEqual(delaRad("1;hund;dog"), ["hund", "dog"]);
+    assert.deepEqual(delaRad("12  hund  dog"), ["hund", "dog"]);
+    assert.deepEqual(delaRad("hund;dog;anteckning"), ["hund", "dog"]);
+    assert.deepEqual(delaRad("3 ; three"), ["3", "three"], "ett tal som ord behålls när det bara finns två celler");
+  });
   it("semikolon, med och utan mellanslag", () => {
     assert.deepEqual(tolkaGlosor("hund;dog\nkatt ; cat").par, par(["hund", "dog"], ["katt", "cat"]));
   });
@@ -106,6 +112,11 @@ describe("tomma rader, numrering och rubriker", () => {
     const r = tolkaGlosor("SVENSKA\tspanska\nhund\tperro\nkatt\tgato");
     assert.deepEqual(r.rubriker, { fran: "Svenska", till: "Spanska" });
     assert.deepEqual(r.par, par(["hund", "perro"], ["katt", "gato"]));
+  });
+  it("rubrikrad med en Nr-kolumn först", () => {
+    const r = tolkaGlosor("Nr\tSvenska\tEngelska\n1\thund\tdog\n2\tkatt\tcat");
+    assert.deepEqual(r.rubriker, { fran: "Svenska", till: "Engelska" });
+    assert.deepEqual(r.par, par(["hund", "dog"], ["katt", "cat"]));
   });
   it("rubriker i blockformatet", () => {
     const r = tolkaGlosor("Svenska\nhund\nkatt\n\nTyska\nHund\nKatze");
