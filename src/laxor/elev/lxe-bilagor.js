@@ -23,7 +23,7 @@ import { laxTextHtml } from "../laxtext.js";
 /** Övningsvyerna (E/E2) – null = platshållaren nedan. */
 export const OVNINGAR = {
   glosor: null,
-  tabell: null,
+  tabell: () => import("./lxe-tabell.js").then((m) => m.tabellVy),
 };
 
 const ruta = (typ, html) => {
