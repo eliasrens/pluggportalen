@@ -91,6 +91,12 @@ const SKRIV_RE = /"(?:update|delete)":\s*(?:\{\s*"name":\s*)?"projects\/[^/]+\/d
 
 function proxy(req, res, [host, port], path = req.url) {
   const up = request({ agent: false, host, port: Number(port), method: req.method, path, headers: { ...req.headers, host: `${host}:${port}` } }, (r) => {
+    // Storage-emulatorns resumable-uppladdning pekar nästa steg på sin egen adress
+    // (x-goog-upload-url) – peka om den till sidans origin så att den går via proxyn.
+    if (r.headers["x-goog-upload-url"] && req.headers.host) {
+      const proto = String(req.headers["x-forwarded-proto"] || "http").split(",")[0];
+      r.headers["x-goog-upload-url"] = r.headers["x-goog-upload-url"].replace(/^https?:\/\/[^/]+/, `${proto}://${req.headers.host}`);
+    }
     res.writeHead(r.statusCode || 502, r.headers);
     if (RAKNA && path.includes("/Listen/channel")) {
       let rest = "";
