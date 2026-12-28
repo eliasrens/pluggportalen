@@ -15,6 +15,7 @@
 //   klarNarText(v, nu)            "idag 14:05", "igår 9:12", "fre 18/12"
 //   oversikt({ laxa, studentIds, namn, bockar, nu })
 //                                 { antal, totalt, rader: [{ uid, namn, klar, nar, resultat }] }
+//   skaUppdatera(senast, nu, synlig) räknarna läses om medan listan visas (#945)
 // ============================================================================
 
 import { tillMs, VECKODAGAR } from "../veckans-laxor.js";
@@ -158,4 +159,12 @@ export function oversikt({ laxa, studentIds, namn = {}, bockar, nu = Date.now() 
     };
   }).sort((a, b) => a.namn.localeCompare(b.namn, "sv"));
   return { antal, totalt, bilagor, rader };
+}
+
+/** Räknarna läses om så här ofta medan listan och fliken syns (#945) – en räknefråga per läxa. */
+export const UPPDATERA_MS = 60 * 1000;
+
+/** Läsa om räknarna nu? Bara när fliken syns och senaste läsningen är minst UPPDATERA_MS gammal. */
+export function skaUppdatera(senast, nu, synlig) {
+  return !!synlig && nu - (Number(senast) || 0) >= UPPDATERA_MS;
 }

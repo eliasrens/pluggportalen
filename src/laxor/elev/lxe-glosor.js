@@ -132,8 +132,11 @@ export async function glosVy(b, { laxa, meId }) {
     steg = g.kort.length >= 2 ? nytt : null;
     ritaHuvud();
     const s = STEG.find((x) => x.id === steg);
-    if (s) stad = s.starta({ yta, g, ritaTal, basta: () => basta, ratt: vidRatt, omgangKlar: vidOmgangKlar });
-    else ordlistan();
+    if (s) {
+      stad = s.starta({ yta, g, ritaTal, basta: () => basta, ratt: vidRatt, omgangKlar: vidOmgangKlar });
+      // Stegraden överst: kortet och Kan/Inte än syns utan att skrolla på en Chromebook (#945).
+      rot.querySelector(".lxe-glos-steg")?.scrollIntoView?.({ block: "start" });
+    } else ordlistan();
     ritaTal();
   }
 

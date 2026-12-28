@@ -27,14 +27,14 @@ import { serverNow } from "../../data-class-lock.js";
 import { laxorForMe } from "./laxor-watch.js";
 import {
   KALLA, MYNT_DAG_TAK_TEXT, attBetala, bonusBelopp, bonusFalt, efterBetalning, glosBonusar, laxaGerMynt,
-  noteraTak, nyKassa, rattSvar, tabellBonusar, takIdag, visatSaldo,
+  myntRadDelar, noteraTak, nyKassa, rattSvar, tabellBonusar, takIdag,
 } from "../laxor-mynt.js";
 
 const BETALA_MS = 10000;
 const OMFORSOK_MS = 30000;
 const BONUS_TEXT = { glosor80: "Bonus för 80 % rätt", glosor100: "Bonus för alla rätt", tabellmal: "Bonus för målet" };
 
-// `${meId}/${laxaId}/${bilagaId}` → { meId, laxaId, kassa, rad, timer, pagar, bonusMynt, bonusRader }
+// `${meId}/${laxaId}/${bilagaId}` → { meId, laxaId, kassa, rad, timer, pagar, bonusRader }
 const poster = new Map();
 // meId → svenska dagen då dagstaket nåddes (gäller alla bilagor).
 const takDagar = new Map();
@@ -47,7 +47,7 @@ function post({ laxa, bilaga, meId, myntRad }) {
   const nyckel = `${meId}/${laxa.id}/${bilaga.id}`;
   let p = poster.get(nyckel);
   if (!p) {
-    p = { meId, laxaId: laxa.id, kassa: nyKassa(), rad: null, timer: 0, pagar: null, bonusMynt: 0, bonusRader: [] };
+    p = { meId, laxaId: laxa.id, kassa: nyKassa(), rad: null, timer: 0, pagar: null, bonusRader: [] };
     poster.set(nyckel, p);
   }
   if (myntRad) p.rad = myntRad;
@@ -74,20 +74,26 @@ async function givna(meId, laxaId) {
 function rita(p) {
   const rad = p.rad;
   if (!rad?.isConnected) return;
-  const nu = serverNow();
-  const n = visatSaldo(p.kassa, nu) + p.bonusMynt;
-  const tak = takIdag(p.kassa, nu);
-  if (!n && !tak) {
+  const { mynt: n, bonusar, tak } = myntRadDelar(p.kassa, p.bonusRader, serverNow());
+  if (!n && !bonusar.length && !tak) {
     rad.hidden = true;
     return;
   }
   rad.classList.add("lxe-mynt-rad");
   rad.innerHTML = [
     n ? `<span>${coinIcon("1em")} +${n} Pluggmynt</span>` : "",
-    ...p.bonusRader.map((t) => `<span class="lxe-mynt-bonus">⭐ ${escHtml(t)}</span>`),
+    ...bonusar.map((t) => `<span class="lxe-mynt-bonus">⭐ ${escHtml(t)}</span>`),
     tak ? `<span class="lxe-mynt-tak">${escHtml(MYNT_DAG_TAK_TEXT)}</span>` : "",
   ].join("");
   rad.hidden = false;
+}
+
+/** Sidomenyns myntsaldo direkt efter en utbetalning (annars först vid nästa navigering, #945). */
+function visaSaldo(res) {
+  const saldo = Number(res?.saldo);
+  const span = document.querySelector("[data-sido-mynt]");
+  if (!span || !Number.isFinite(saldo) || !(res.mynt > 0)) return;
+  span.innerHTML = `${coinIcon(18)} ${Math.max(0, Math.floor(saldo)).toLocaleString("sv-SE")}`;
 }
 
 /** Betala det som väntar i kassan (i delar ≤ PER_GANG.laxa), en utbetalning i taget. */
@@ -108,6 +114,7 @@ function betala(p) {
         console.warn("Läxor: mynten kunde inte betalas", err?.code || err);
       }
       efterBetalning(p.kassa, m, res, serverNow());
+      visaSaldo(res);
       if (res?.tak) takDagar.set(p.meId, p.kassa.takDag);
       rita(p);
       if (!res) {
@@ -152,7 +159,7 @@ async function geBonusar(p, bilagaId, nycklar) {
       har.add(k); // redan given (en annan flik eller dator)
     } else if (res.mynt > 0) {
       har.add(k);
-      p.bonusMynt += res.mynt;
+      visaSaldo(res);
       p.bonusRader.push(`${BONUS_TEXT[k.split(":")[0]]}: +${res.mynt}!`);
     }
     rita(p);
@@ -162,6 +169,7 @@ async function geBonusar(p, bilagaId, nycklar) {
 async function vidRatt(info) {
   if (!info?.meId || !info.laxa) return;
   const p = post(info);
+  p.bonusRader = []; // en ny omgång: förra omgångens bonusar visas inte igen (#945)
   const laxa = await aktuell(p.meId, p.laxaId);
   if (rattSvar(p.kassa, laxa, serverNow())) betalaSnart(p);
   rita(p);

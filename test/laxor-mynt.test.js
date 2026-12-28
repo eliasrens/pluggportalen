@@ -15,7 +15,7 @@ import { readFileSync } from "node:fs";
 import { PER_DAG, PER_GANG, myntDag, planTjana } from "../src/mynt-dag.js";
 import {
   BONUS, BONUSAR_MAX, KALLA, MYNT_DAG_TAK_TEXT, attBetala, bonusBelopp, bonusFalt, bonusNyckel, delaUpp,
-  efterBetalning, glosBonusar, laxaGerMynt, noteraTak, nyKassa, rattSvar, tabellBonusar, takIdag, visatSaldo,
+  efterBetalning, glosBonusar, laxaGerMynt, myntRadDelar, noteraTak, nyKassa, rattSvar, tabellBonusar, takIdag, visatSaldo,
 } from "../src/laxor/laxor-mynt.js";
 import { installeraFirebaseStubbe } from "./helpers/firebase-stub-loader.js";
 
@@ -203,6 +203,30 @@ describe("tjanaMyntMed: bonusen och mynten i samma transaktion", () => {
     const f = fejk({ "studentData/a": { coins: 3 } });
     const r = await tjanaMyntMed(f.sdk, "laxa", 25, { studentId: "a" });
     assert.deepEqual([r.mynt, r.saldo, f.lager.has(BOCK), f.antal()], [25, 28, false, 1]);
+  });
+});
+
+describe("myntraden (#945)", () => {
+  it("summan = mynten för rätt svar – bonusarna står bara på sina egna rader", () => {
+    const k = nyKassa();
+    for (let i = 0; i < 4; i++) rattSvar(k, laxa(), NU);
+    const m = attBetala(k, NU);
+    efterBetalning(k, m, { mynt: m, tak: false }, NU);
+    const d = myntRadDelar(k, ["Bonus för 80 % rätt: +10!", "Bonus för alla rätt: +20!"], NU);
+    assert.deepEqual(d, { mynt: 4, bonusar: ["Bonus för 80 % rätt: +10!", "Bonus för alla rätt: +20!"], tak: false });
+  });
+  it("lxe-mynt.js tömmer bonusraderna vid nästa rätt svar (ny omgång) och räknar inte in dem i summan", () => {
+    const mynt = kalla("laxor/elev/lxe-mynt.js");
+    const vidRatt = /async function vidRatt\(info\) \{([\s\S]*?)\n\}/.exec(mynt)[1];
+    assert.match(vidRatt, /p\.bonusRader = \[\];/);
+    assert.doesNotMatch(mynt, /bonusMynt/);
+    assert.match(mynt, /myntRadDelar\(p\.kassa, p\.bonusRader, serverNow\(\)\)/);
+  });
+  it("sidomenyns saldo uppdateras efter en utbetalning (data-sido-mynt i ui.js)", () => {
+    assert.match(kalla("ui.js"), /title="Dina pluggcoins" data-sido-mynt>/);
+    const mynt = kalla("laxor/elev/lxe-mynt.js");
+    assert.match(mynt, /querySelector\("\[data-sido-mynt\]"\)/);
+    assert.equal((mynt.match(/visaSaldo\(res\);/g) || []).length, 2, "kassan och bonusen");
   });
 });
 
