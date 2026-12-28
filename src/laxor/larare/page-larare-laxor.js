@@ -9,7 +9,7 @@
 //   #/larare/laxor/visa?id=<laxaId>      projektorvyn (laxl-visa.js, route i app.js)
 // Registreras i TEACHER_TABS (teacher-shared.js, gruppen "Läxor") med lazyPage –
 // allt i src/laxor/ laddas DYNAMISKT, bootgrafen ändras inte (#271).
-// Stilarna: src/styles/57-laxor-larare.css (prefix .lxl-).
+// Stilarna: src/styles/59-laxor-larare.css (prefix .lxl-).
 // ============================================================================
 
 import { el, isTeacher, renderGate, teacherHead, teacherNav } from "../../teacher-shared.js";

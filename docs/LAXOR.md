@@ -87,7 +87,7 @@ typen i registret – samma registry, men visningen i separata moduler.
 | `src/laxor/larare/laxl-spara.js` | Spara (ren, Firebase via `deps`): validera allt → ladda upp filerna med gemensamt förlopp → skriv läxorna → (redigering) radera filer som inte används. Går något fel raderas filerna som aldrig fick en läxa. |
 | `src/laxor/larare/laxl-data.js` | Firestore: `listaLaxor(classId)` (en fråga `classId ==` – inget sammansatt index), `hamtaLaxa`, `sparaLaxa`, `sattArkiverad`, `raderaLaxa` (bockar → filer → läxan). Laddar Storage-SDK:t först när en fil behövs. |
 | `src/laxor/larare/laxl-visa.js` | Projektorvyn `#/larare/laxor/visa?id=` (route i `app.js`, som `/larare/prov/tillfalle`): titel, slutdatum och bilagorna stort; PDF i `<iframe>`, bild i `<img>`, glosorna som tabell, tabellerna som text; Helskärm. |
-| `src/styles/57-laxor-larare.css` | Stilarna (`.lxl-`), `npm run build:css`. |
+| `src/styles/59-laxor-larare.css` | Stilarna (`.lxl-`), `npm run build:css`. |
 
 Hem har snabbvalet **"Lägg upp läxa"** (`#/larare/laxor?vy=ny`).
 
@@ -137,7 +137,7 @@ Hem har snabbvalet **"Lägg upp läxa"** (`#/larare/laxor?vy=ny`).
 | `src/laxor/elev/laxor-elev-sida.js` | `#/elev/laxor` (Den här veckan + Senare + Tidigare läxor hopfällt) och `#/elev/laxor?id=` (en läxa) |
 | `src/laxor/elev/lxe-bilagor.js` | En vy per bilagetyp. **Kroken för E/E2:** `OVNINGAR.glosor` / `OVNINGAR.tabell` = `() => import("./lxe-glosor.js").then((m) => m.glosVy)`; vyn får `(bilaga, { laxa, meId })` och returnerar `{ el, destroy? }`. Tills dess visar en platshållare orden/tabellerna |
 | `src/laxor/elev/lxe-pdf.js` | PDF-visaren: `<iframe>` (PDF) eller `<img>` (bild) från `filUrl`, "Öppna i ny flik", "Ladda ner", "Helskärm" (`helskarm.js`); reserven (stora knappar) när `navigator.pdfViewerEnabled === false`. Ingen pdf.js |
-| `src/styles/56-laxor-elev.css` | `.lxe-` (även sidomenyns bubbla `.lxe-meny-bubbla`) |
+| `src/styles/58-laxor-elev.css` | `.lxe-` (även sidomenyns bubbla `.lxe-meny-bubbla`) |
 
 Menyn: länken `{ villkor: "laxor", oppen: true }` står i `ui.js` `NAV_LANKAR` (grupp
 "mitt", efter Hem) – Läxor är ingen modul i `STUDENT_MODULES` (inget att slå av/på,
@@ -207,7 +207,7 @@ läxor med PDF och bild.
 | `src/laxor/larare/laxl-tabell.js` | Redigeraren bakom "+ Gångertabell" (`LAGG_TILL`): snabbvalen ur `TABELL_SNABBVAL` (ersätter kryssen), kryssrutor 0–10, "Även division", mål (1–100, tomt = 20) och en rad som säger vad eleverna tränar. |
 | `src/laxor/elev/lxe-tabell.js` | Övningen (`OVNINGAR.tabell`): "Börja öva" → snabbsvaret (`src/mult/fast-answer.js`, CSS:en laddas lat) → "Du klarade 20 rätt i rad!" → "Vill du köra en gång till?". Räknaren: rätt i rad, stapel mot målet, bästa hittills. **Myntkroken för E3:** `tabellMynt.ratt` / `tabellMynt.malNatt` (se filhuvudet). |
 | `src/laxor/elev/lxe-tabell-logik.js` | Ren logik (`test/laxor-tabell.test.js`): frågekällan (generatorn + missade tal tillbaka med två frågor emellan) och räknaren (`registrera`, `nyOmgang`, `attSpara`). |
-| `src/styles/58-laxor-tabell.css` | `.lxe-tabell-*` och `.lxl-tabell-*` (bygg om `src/styles.css` med `npm run build:css`). |
+| `src/styles/60-laxor-tabell.css` | `.lxe-tabell-*` och `.lxl-tabell-*` (bygg om `src/styles.css` med `npm run build:css`). |
 
 ### Beslut och antaganden (E2)
 
@@ -247,7 +247,7 @@ QA: läraren skapar en läxa med "+ Gångertabell" → 2:an i `qa-laxor-939-prev
 | `src/laxor/elev/lxe-glosor-logik.js` | Ren logik (`test/laxor-glosor.test.js`): `glosKort` (riktningen), `sprakKod`, vändkortsleken, Para ihop-bräden, `skrivOmgang`, `procent`, `nyttResultat` |
 | `src/laxor/elev/lxe-bock.js` | `skrivBock(laxa, meId, falt)` – bockskrivningen som E2 hade i `lxe-tabell.js`, nu delad av tabell och glosor (klar rörs aldrig; saknas bocken görs skrivningen om med `klar: false`) |
 | `src/games-match.js` | `mountPara(body, pairs, { hint, onDone })` – Para ihop-brädet utbrutet ur `startPara`; Plugga-läget går genom samma bräde och visar resultatet med mynt som förut |
-| `src/styles/60-laxor-glosor.css` | `.lxe-glos-*` (bygg om `src/styles.css` med `npm run build:css`) |
+| `src/styles/62-laxor-glosor.css` | `.lxe-glos-*` (bygg om `src/styles.css` med `npm run build:css`) |
 
 ### Beslut och antaganden (E)
 
@@ -294,7 +294,7 @@ Para ihop-bräden). Elev `4a01` / `lilla123`.
 | --- | --- |
 | `src/laxor/larare/laxl-klara.js` | `klaraRaknare(klass)` → `{ fyll(rot, laxor) }`: fyller listans `.lxl-klara` med knappen "18 av 24 klara"; klick fäller ut översikten under kortet (elev, ✓ + när, en kolumn per glos-/tabellbilaga, Uppdatera). Laddas lat från `laxl-lista.js` (en rad där). |
 | `src/laxor/larare/laxl-klara-logik.js` | Ren logik (`test/laxor-klara.test.js`): `klaraText`, `kapaAntal`, `raknaKlara`, `skaRaknas`, `resultatBilagor`, `lasGlos`/`lasTabell` (defensivt), `resultatText`, `klarNarText`, `oversikt`. |
-| `src/styles/59-laxor-oversikt.css` | `.lxl-klara-knapp`, `.lxl-oversikt`, `.lxl-ov-*`. |
+| `src/styles/61-laxor-oversikt.css` | `.lxl-klara-knapp`, `.lxl-oversikt`, `.lxl-ov-*`. |
 
 ### Beslut och antaganden (F)
 

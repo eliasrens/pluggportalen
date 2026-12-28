@@ -1,0 +1,201 @@
+/* ==========================================================================
+   === Fråga klassen – elevens svarssida #932 (docs/UTVECKLINGSUPPDRAG_FRAGA_KLASSEN.md §6) ===
+   --------------------------------------------------------------------------
+   #/elev/fraga: lista över öppna frågestunder, en fråga i taget med stora
+   tryckytor (Chromebook, surfplatta, mobil 375 px), "Sparat ✓", tack-rutan och
+   den stängda frågestundens resultat. Prefix .fkv-. Resultatet ritas av
+   typernas renderResultat (klasserna .fkl-*) – här stylat ljust, bara inne i
+   .fkv-resultat (lärarens mörka .fkl- ligger under .teacher-dark).
+   ========================================================================== */
+.fkv-rot {
+  --fkv-accent: var(--bla);
+  --fkv-accent-mork: var(--bla-mork);
+  --fkv-kant: #d6e3f5;
+  --fkv-yta: #f4f8ff;
+  --fkv-vald: #e3f0ff;
+  max-width: 760px;
+  margin: 0 auto;
+}
+.fkv-panel { padding: 24px 28px; }
+.fkv-rubrik { font-size: 1.6rem; margin: 0 0 10px; line-height: 1.25; }
+.fkv-ingress { margin: 0 0 14px; color: var(--text-svag); }
+.fkv-tom { margin: 0 0 18px; font-size: 1.15rem; color: var(--text-svag); }
+.fkv-hem { margin-top: 4px; text-decoration: none; }
+
+/* --- Listan (flera öppna) ------------------------------------------------- */
+.fkv-lista { display: grid; gap: 12px; margin-bottom: 18px; }
+.fkv-val {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  width: 100%;
+  min-height: 64px;
+  padding: 14px 18px;
+  border: 2px solid var(--fkv-kant);
+  border-radius: 14px;
+  background: var(--fkv-yta);
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.fkv-val:hover { border-color: var(--fkv-accent); }
+.fkv-val-titel { font-size: 1.25rem; font-weight: 800; overflow-wrap: anywhere; }
+.fkv-val-fakta { color: var(--text-svag); }
+
+/* --- Svara: en fråga i taget ---------------------------------------------- */
+.fkv-topp {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 14px;
+  flex-wrap: wrap;
+  margin-bottom: 6px;
+}
+.fkv-titel { margin: 0; color: var(--text-svag); font-weight: 700; overflow-wrap: anywhere; }
+.fkv-fler { color: var(--fkv-accent-mork); font-weight: 700; white-space: nowrap; }
+.fkv-steg { margin: 0 0 2px; font-weight: 800; color: var(--fkv-accent-mork); }
+.fkv-fragetext { font-size: 1.7rem; line-height: 1.25; margin: 0 0 16px; overflow-wrap: anywhere; }
+.fkv-tips { margin: 0 0 10px; color: var(--text-svag); }
+
+/* Rösta: stora kort (aria-pressed = valt). */
+.fkv-rosta { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; }
+.fkv-rosta > .fkv-tips { grid-column: 1 / -1; margin: 0; }
+.fkv-kort {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 76px;
+  padding: 14px 18px;
+  border: 3px solid var(--fkv-kant);
+  border-radius: 16px;
+  background: #fff;
+  color: var(--text);
+  font: inherit;
+  font-size: 1.2rem;
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+  box-shadow: 0 4px 0 var(--fkv-kant);
+}
+.fkv-kort:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--fkv-kant); }
+.fkv-kort[aria-pressed="true"] {
+  border-color: var(--fkv-accent);
+  background: var(--fkv-vald);
+  box-shadow: 0 4px 0 var(--fkv-accent);
+}
+.fkv-kort[aria-pressed="true"]::after { content: "✓"; margin-left: auto; color: var(--fkv-accent-mork); font-size: 1.4rem; }
+.fkv-emoji { font-size: 1.9rem; line-height: 1; }
+.fkv-kort-text { overflow-wrap: anywhere; min-width: 0; }
+
+/* Önska: tre korta textrutor. */
+.fkv-onska { display: grid; gap: 10px; }
+.fkv-onska > .fkv-tips { margin: 0; }
+.fkv-onskan {
+  width: 100%;
+  min-height: 56px;
+  padding: 12px 16px;
+  border: 3px solid var(--fkv-kant);
+  border-radius: 14px;
+  font: inherit;
+  font-size: 1.2rem;
+  color: var(--text);
+  background: #fff;
+  box-sizing: border-box;
+}
+.fkv-onskan:focus { outline: none; border-color: var(--fkv-accent); }
+
+/* Tyck till: fem stora knappar, etiketterna under ändarna. */
+.fkv-skala { max-width: 520px; }
+.fkv-skala-rad { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+.fkv-skala-knapp {
+  min-height: 72px;
+  border: 3px solid var(--fkv-kant);
+  border-radius: 16px;
+  background: #fff;
+  font-size: 2.2rem;
+  line-height: 1;
+  cursor: pointer;
+  filter: grayscale(1);
+  opacity: 0.45;
+}
+.fkv-skala-knapp.fkv-fylld { filter: none; opacity: 1; border-color: var(--gul); background: #fff8e1; }
+.fkv-skala-knapp[aria-pressed="true"] { border-color: var(--fkv-accent); box-shadow: 0 0 0 3px var(--fkv-vald); }
+.fkv-skala-etiketter {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 6px;
+  color: var(--text-svag);
+  font-weight: 700;
+}
+.fkv-skala-etiketter span:last-child { text-align: right; }
+
+/* Nästa/Tillbaka/Klar + "Sparat ✓". */
+.fkv-nav { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-top: 24px; }
+.fkv-nav-knapp { min-height: 56px; min-width: 140px; }
+.fkv-nav-knapp:disabled { opacity: 0.4; cursor: default; transform: none; }
+.fkv-nav-knapp:only-child { margin-left: auto; }
+.fkv-status { min-height: 1.5em; margin: 12px 0 0; text-align: right; color: var(--text-svag); font-weight: 700; }
+.fkv-status[data-lage="sparat"] { color: var(--gron-mork); }
+.fkv-status[data-lage="fel"] { color: var(--rod); }
+
+.fkv-tack { text-align: center; padding: 12px 0; }
+.fkv-tack-emoji { font-size: 3.4rem; line-height: 1; }
+.fkv-tack-text { font-size: 1.35rem; font-weight: 700; margin: 10px 0 0; }
+.fkv-tack .fkv-nav { justify-content: center; }
+
+/* --- Stängd: resultatet (renderResultat, klasserna .fkl-*) ---------------- */
+.fkv-resultat { margin-bottom: 18px; }
+.fkv-resultat-fraga { margin: 0 0 18px; padding: 16px 18px; border-radius: 14px; background: var(--fkv-yta); }
+.fkv-resultat-rubrik { font-size: 1.25rem; margin: 0 0 10px; overflow-wrap: anywhere; }
+.fkv-resultat .fkl-tomt { margin: 0; color: var(--text-svag); }
+.fkv-resultat .fkl-medel { margin: 0 0 8px; font-weight: 800; }
+.fkv-resultat .fkl-rosta,
+.fkv-resultat .fkl-skala { display: grid; gap: 8px; }
+.fkv-resultat .fkl-stapel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 2px 10px;
+  align-items: center;
+}
+.fkv-resultat .fkl-stapel-text { font-weight: 700; overflow-wrap: anywhere; }
+.fkv-resultat .fkl-stapel-tal { color: var(--text-svag); font-weight: 700; white-space: nowrap; }
+.fkv-resultat .fkl-stapel-fyll {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  height: 14px;
+  border-radius: 7px;
+  background: linear-gradient(90deg, var(--fkv-accent) var(--andel, 0%), #dfe8f5 var(--andel, 0%));
+}
+.fkv-resultat .fkl-vinnare .fkl-stapel-fyll { background: linear-gradient(90deg, var(--gron) var(--andel, 0%), #dfe8f5 var(--andel, 0%)); }
+.fkv-resultat .fkl-vinnare .fkl-stapel-text::after { content: " 🏆"; }
+.fkv-resultat .fkl-ordmoln {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 4px 14px;
+  margin-bottom: 10px;
+}
+.fkv-resultat .fkl-ord { font-weight: 800; color: var(--fkv-accent-mork); line-height: 1.2; overflow-wrap: anywhere; }
+.fkv-resultat .fkl-ord[data-niva="1"] { font-size: 1rem; opacity: 0.8; }
+.fkv-resultat .fkl-ord[data-niva="2"] { font-size: 1.2rem; }
+.fkv-resultat .fkl-ord[data-niva="3"] { font-size: 1.45rem; color: var(--lila); }
+.fkv-resultat .fkl-ord[data-niva="4"] { font-size: 1.75rem; color: var(--gron-mork); }
+.fkv-resultat .fkl-ord[data-niva="5"] { font-size: 2.1rem; color: var(--rosa); }
+.fkv-resultat .fkl-onskelista { margin: 0; padding-left: 1.4em; }
+.fkv-resultat .fkl-antal { color: var(--text-svag); font-weight: 700; }
+
+/* --- Liten skärm (mobil, 375 px) ------------------------------------------ */
+@media (max-width: 560px) {
+  .fkv-panel { padding: 18px 16px; }
+  .fkv-rubrik { font-size: 1.35rem; }
+  .fkv-fragetext { font-size: 1.4rem; }
+  .fkv-rosta { grid-template-columns: 1fr; }
+  .fkv-skala-rad { gap: 6px; }
+  .fkv-skala-knapp { min-height: 60px; font-size: 1.8rem; border-radius: 12px; }
+  .fkv-nav-knapp { flex: 1 1 0; min-width: 0; padding-left: 12px; padding-right: 12px; }
+  .fkv-nav-knapp:only-child { flex: 0 1 auto; min-width: 140px; }
+}
