@@ -8,7 +8,7 @@
 import * as data from "./data.js";
 import { avatarMarkup, DEFAULT_AVATAR, avatarArtReady, loadAvatarArt } from "./avatars.js";
 import { coinIcon, starIcon } from "./icons.js";
-import { modulesHiddenForStudent, OPT_IN_MODULES, STUDENT_MODULES } from "./gamemode-visibility.js";
+import { ALLTID_OPPNA, modulesHiddenForStudent, OPT_IN_MODULES, STUDENT_MODULES } from "./gamemode-visibility.js";
 
 export const app = document.getElementById("app");
 export const sidebar = document.getElementById("sidebar");
@@ -277,6 +277,37 @@ async function getLaxorVisible() {
   }
 }
 
+// --- Fråga klassen (#932) ---------------------------------------------------------
+// "Fråga klassen" syns bara när elevens klass har en ÖPPEN frågestund (EN
+// onSnapshot, som Prov). Bevakaren laddas DYNAMISKT (#271). Aldrig grindad
+// (ALLTID_OPPNA) – varken fokusläget eller veckoschemat döljer den.
+let fragaModP = null;
+
+/** Ska Fråga klassen synas i elevens meny? */
+export async function getFragaVisible() {
+  const meId = data.currentStudentId();
+  try {
+    if (!meId) {
+      if (fragaModP) (await fragaModP).stopFragaWatch();
+      return false;
+    }
+    fragaModP ||= import("./fraga/fraga-watch.js").then((mod) => {
+      mod.onFragaChange(({ nyOppen, andrat }) => {
+        const path = (window.location.hash || "#/").slice(1).split("?")[0];
+        if (!path.startsWith("/elev/") || (!nyOppen && !andrat)) return;
+        if (nyOppen && path !== "/elev/fraga") flash("💬 Din lärare vill fråga klassen något – tryck på <b>Fråga klassen</b>.");
+        renderTopbar();
+      });
+      return mod;
+    });
+    return await (await fragaModP).fragaVisibleFor(meId);
+  } catch (err) {
+    console.warn("Fråga klassen kunde inte läsas:", err);
+    fragaModP = null;
+    return false;
+  }
+}
+
 // Villkorade menylänkar (#458/#460): `villkor` i NAV_LANKAR = nyckel här. Länken
 // syns bara när villkoret (en dynamiskt laddad bevakare som själv ritar om
 // menyn vid ändring) svarar sant – eller när eleven står på sidan (ej Live, #824).
@@ -287,6 +318,7 @@ const NAV_VILLKOR = {
   live: getLiveVisible,
   prov: getProvVisible,
   laxor: getLaxorVisible,
+  fraga: getFragaVisible,
 };
 export const villkorSynlig = (l, v, path) => !l.villkor || !!v[l.villkor] || (l.grupp !== "live" && l.hash.slice(1) === path);
 
@@ -302,7 +334,7 @@ export const villkorSynlig = (l, v, path) => !l.villkor || !!v[l.villkor] || (l.
 // (opt-in-moduler (#605) är dolda tills klassen aktiverat dem).
 // `villkor` (#458/#460): länken syns bara när NAV_VILLKOR[villkor] svarar sant.
 // Live ritas inte som länk utan som Live-ruta överst (#701) – samma synlighet.
-// `oppen` (#939): länken syns även under fokusläge/veckoschema (sparrMal i app.js),
+// `oppen` (#939): länken syns även under fokusläge/veckoschema (sparrMal i gamemode-visibility.js),
 // utom när klassen är låst till ett prov.
 const NAV_GRUPPER = [
   { id: "mitt", rubrik: "" },
@@ -312,6 +344,8 @@ const NAV_LANKAR = [
   { hash: "#/elev/hus", ikon: "🏠", label: "Hem", grupp: "mitt" },
   // Läxor (#939): bara när klassen har en synlig läxa, med bubbla (NAV_VILLKOR.laxor).
   { hash: "#/elev/laxor", ikon: "🎒", label: "Läxor", grupp: "mitt", villkor: "laxor", oppen: true },
+  // Fråga klassen (#932): bara när klassen har en öppen frågestund – ingen modul.
+  { hash: "#/elev/fraga", ikon: "💬", label: "Fråga klassen", grupp: "mitt", villkor: "fraga" },
   // Shoppen, Plugga, Läsresan, Mattematchen (villkor), Hitta rätt!, Ekvationsresan …
   ...STUDENT_MODULES.map((m) => ({
     hash: `#${m.routes[0]}`, ikon: m.ikon, label: m.label, grupp: m.grupp,
@@ -375,6 +409,7 @@ export async function renderTopbar() {
   const gratt = (l) => las?.schema?.matchdagen === false && l.modul === "matchdagen";
   const lankar = NAV_LANKAR.filter((l) => {
     if (!villkorSynlig(l, villkor, path)) return false;
+    if (ALLTID_OPPNA.includes(l.hash.slice(1))) return true; // Fråga klassen (#932)
     const synlig = !l.modul || !dolda.has(l.modul);
     if (!las) return synlig;
     if (l.oppen && las.lock?.mal?.typ !== "prov") return true;

@@ -21,7 +21,7 @@ import {
   schemaInfoBehov,
 } from "../src/klass-schema.js";
 import { gateFor, lockForStudent } from "../src/class-lock.js";
-import { moduleForRoute } from "../src/gamemode-visibility.js";
+import { sparrMal } from "../src/gamemode-visibility.js";
 import { vidareHtml } from "../src/prov/prov-vidare.js";
 
 const MIN = 60_000;
@@ -419,11 +419,7 @@ describe("elevens bevakare (#902): vad som behöver hämtas", () => {
   });
 });
 
-describe("routerns spärrmål under en lektion (app.js sparrMal)", () => {
-  // sparrMal bor i app.js (bootgrafen) – funktionen plockas ur källan och körs med registrets moduleForRoute.
-  const kalla = readFileSync(new URL("../src/app.js", import.meta.url), "utf8");
-  const fn = kalla.slice(kalla.indexOf("function sparrMal("), kalla.indexOf("\n}\n", kalla.indexOf("function sparrMal(")) + 2);
-  const sparrMal = new Function("moduleForRoute", `${fn}; return sparrMal;`)(moduleForRoute);
+describe("routerns spärrmål under en lektion (sparrMal, gamemode-visibility.js)", () => {
   const k = klass(pa([L({ amne: "so" })]), { hiddenModules: [] });
   const gate = kombineradGrind(null, schemaForStudent([k], "e1", MAN_VINTER + 5 * MIN, { subjects: SUBJECTS }));
   it("dold modul → huset (som utan schema), inte Plugga-listan", () => {

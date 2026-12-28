@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fråga klassen – projektorn (stub #934)</title>
+<link rel="stylesheet" href="../../src/styles.css">
+<script type="importmap">
+{ "imports": {
+  "/src/fraga/fraga-data.js": "/preview/fraga-934/fraga-data.js",
+  "/src/teacher-shared.js": "/preview/fraga-934/teacher-shared.js"
+} }
+</script>
+</head>
+<body>
+<div id="app"></div>
+<script type="module">
+// Förhandsvisning UTAN Firebase (#934): ?id=qa-fp-live|qa-fp-tyst&n=<antal svar från början>.
+// Konsolen: fkpSvar(docs(5)) skickar en ny snapshot; fkpLagg() lägger till ett svar i taget.
+import { docs } from "./data.js";
+const p = new URLSearchParams(location.search);
+const id = p.get("id") || "qa-fp-live";
+let n = Number(p.get("n") ?? 18);
+window.docs = docs;
+window.fkpStart = () => docs(n);
+window.fkpLagg = () => window.fkpSvar(docs(++n));
+location.hash = `#/larare/fraga/projektor?id=${id}`;
+const { renderProjektor } = await import("../../src/fraga/larare/fkp-projektor.js");
+const host = document.createElement("div");
+host.className = "fkp";
+document.getElementById("app").replaceChildren(host);
+renderProjektor({ go: (h) => { location.hash = h; } }, host, { id, route: location.hash });
+</script>
+</body>
+</html>

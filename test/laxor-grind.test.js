@@ -1,12 +1,10 @@
 // ============================================================================
 // Läxor (#939, spec docs/UTVECKLINGSUPPDRAG_LAXOR.md §5.1 + §8): grinden.
-//   • routerns sparrMal (app.js) släpper igenom /elev/laxor under fokusläget
+//   • routerns sparrMal (gamemode-visibility.js) släpper igenom /elev/laxor under fokusläget
 //     (även "Dölj allt annat") och under en lektion i veckoschemat – men inte
 //     när klassen är låst till ett prov
 //   • allt annat grindas som förut (Läxor öppnar inget annat)
 //   • sidomenyn (ui.js) följer samma regel för länken (`oppen`)
-// sparrMal bor i app.js (bootgrafen) – funktionen plockas ur källan och körs
-// med registrets moduleForRoute, som i test/klass-schema.test.mjs.
 // Ren Node: node --test test/laxor-grind.test.js
 // ============================================================================
 
@@ -15,11 +13,9 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { buildLock, gateFor, lockEfterInlamning } from "../src/class-lock.js";
 import { kombineradGrind, schemaForStudent } from "../src/klass-schema.js";
-import { moduleForRoute } from "../src/gamemode-visibility.js";
+import { moduleForRoute, sparrMal } from "../src/gamemode-visibility.js";
 
 const kalla = readFileSync(new URL("../src/app.js", import.meta.url), "utf8");
-const start = kalla.indexOf("function sparrMal(");
-const sparrMal = new Function("moduleForRoute", `${kalla.slice(start, kalla.indexOf("\n}\n", start) + 2)}; return sparrMal;`)(moduleForRoute);
 
 const MIN = 60_000;
 const NU = Date.parse("2026-11-23T08:05:00Z"); // måndag 09:05 svensk tid
