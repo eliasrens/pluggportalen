@@ -11963,6 +11963,11 @@ html.sz-paus .julv-vinkarm { animation-play-state: paused; }
   .lxe-pdf-ram { height: 70vh; }
 }
 
+/* Pluggmynt för läxträningen (E3 #944): myntraden under glosornas Skriv och tabellen. */
+.lxe-mynt-rad > span { display: block; }
+.lxe-mynt-rad .lxe-mynt-bonus { color: var(--orange); }
+.lxe-mynt-rad .lxe-mynt-tak { font-weight: 600; color: var(--text-svag); }
+
 /* ── src/styles/57-laxor-larare.css ── */
 /* ==========================================================================
    === Läxor – lärarfliken (#938, epic #936, docs/LAXOR.md) ===

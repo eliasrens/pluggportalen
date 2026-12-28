@@ -146,7 +146,8 @@ describe("tabellNamn", () => {
 
 describe("kopplingarna (#942)", () => {
   it("elevens krok laddar övningen lat, och övningen använder snabbsvaret + generatorn", () => {
-    assert.match(kalla("laxor/elev/lxe-bilagor.js"), /tabell: \(\) => import\("\.\/lxe-tabell\.js"\)\.then\(\(m\) => m\.tabellVy\)/);
+    // E3 (#944) laddar mynten ihop med övningen och fyller krokarna.
+    assert.match(kalla("laxor/elev/lxe-bilagor.js"), /tabell: \(\) => Promise\.all\(\[import\("\.\/lxe-tabell\.js"\), import\("\.\/lxe-mynt\.js"\)\]\)\s*\.then\(\(\[m, mynt\]\) => \(mynt\.kopplaTabell\(m\.tabellMynt\), m\.tabellVy\)\)/);
     const vy = kalla("laxor/elev/lxe-tabell.js");
     assert.match(vy, /from "\.\.\/\.\.\/mult\/fast-answer\.js"/);
     assert.match(vy, /export const tabellMynt = \{ ratt: null, malNatt: null \}/, "myntkroken för E3");

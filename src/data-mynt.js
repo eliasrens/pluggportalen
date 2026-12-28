@@ -3,7 +3,8 @@
 // ----------------------------------------------------------------------------
 // tjanaMynt är den ENDA vägen för elevens egen intjäning i klienten: övningar
 // (game-shared.js), Läsresan och Ämnesläsning (lasresan/rewards.js),
-// Ekvationsresan (ekvationsresan/mynt.js) och gårdens gåva (data-farm.js).
+// Ekvationsresan (ekvationsresan/mynt.js), gårdens gåva (data-farm.js) och
+// läxträningen (laxor/elev/lxe-mynt.js, #944 – bonusen i bocken via medDok).
 // EN transaktion läser studentData + dagens kvitto myntDag/{dag}, klipper
 // beloppet mot taken (mynt-dag.js planTjana) och skriver båda – reglerna
 // (myntDagOk) binder kvittots ökning till saldots. Lärarens Ge mynt går kvar
@@ -30,12 +31,16 @@ const nekad = (err) => err && (err.code === "permission-denied" || /permission/i
 
 /**
  * Tjäna mynt (och XP för övningar) med dagskvitto.
- * @param {"ovning"|"lasresa"|"amnes"|"ekv"|"gard"} kalla
+ * @param {"ovning"|"lasresa"|"amnes"|"ekv"|"gard"|"laxa"} kalla
  * @param {number} mynt önskat belopp (klipps mot taken)
- * @param {{xp?:number, extra?:(object|function), gardUid?:string, studentId?:string}} [opts]
+ * @param {{xp?:number, extra?:(object|function), gardUid?:string, studentId?:string,
+ *   medDok?:{vag:string[], falt:function}}} [opts]
  *   `extra` = fältvägar som skrivs i samma skrivning (gåvans `farm.animals`),
  *   eller en funktion (studentData före) → fältvägar | null (null = avbryt,
  *   ingenting skrivs). Kräver att studentData finns.
+ *   `medDok` = ett dokument till i samma transaktion (läxbonusen i bocken):
+ *   `falt(data före | null, plan)` → fälten att skriva (set merge) | null
+ *   (null = avbryt, ingenting skrivs). plan = { mynt, tak } efter klippningen.
  * @returns {Promise<{mynt:number, xp:number, tak:boolean, xpTak:boolean, saldo:(number|null),
  *   xpTotal:(number|null), avbrutet?:boolean, nekad?:boolean}>}
  */
@@ -51,13 +56,13 @@ export async function tjanaMynt(kalla, mynt, opts = {}) {
  * Nekas kvittot försöker den EN gång till med dagen på andra sidan midnatt
  * (om klockan ligger nära den), annars { mynt: 0, nekad: true }.
  */
-export async function tjanaMyntMed(sdk, kalla, mynt, { xp = 0, extra = null, gardUid = null, studentId = currentStudentId() } = {}) {
+export async function tjanaMyntMed(sdk, kalla, mynt, { xp = 0, extra = null, gardUid = null, medDok = null, studentId = currentStudentId() } = {}) {
   if (!studentId) throw new Error("Ingen elev inloggad.");
   const forsta = myntDag(sdk.nu());
   let dag = forsta;
   for (let forsok = 0; forsok < 2 && dag; forsok++) {
     try {
-      return await skriv(sdk, { kalla, mynt, xp, extra, gardUid, studentId, dag });
+      return await skriv(sdk, { kalla, mynt, xp, extra, gardUid, medDok, studentId, dag });
     } catch (err) {
       if (!nekad(err)) throw err;
       console.warn(`[mynt] kvittot ${dag} nekades`, err);
@@ -69,16 +74,20 @@ export async function tjanaMyntMed(sdk, kalla, mynt, { xp = 0, extra = null, gar
   return { mynt: 0, xp: 0, tak: false, xpTak: false, saldo: null, xpTotal: null, nekad: true };
 }
 
-function skriv(sdk, { kalla, mynt, xp, extra, gardUid, studentId, dag }) {
+function skriv(sdk, { kalla, mynt, xp, extra, gardUid, medDok, studentId, dag }) {
   const sRef = sdk.doc(sdk.db, "studentData", studentId);
   const kRef = sdk.doc(sdk.db, "studentData", studentId, MYNT_DAG_KVITTON, dag);
+  const mRef = medDok ? sdk.doc(sdk.db, ...medDok.vag) : null;
   return sdk.runTransaction(sdk.db, async (tx) => {
-    const [sSnap, kSnap] = await Promise.all([tx.get(sRef), tx.get(kRef)]);
+    const [sSnap, kSnap, mSnap] = await Promise.all([tx.get(sRef), tx.get(kRef), mRef ? tx.get(mRef) : null]);
     const sd = sSnap.exists() ? sSnap.data() : null;
     const ext = typeof extra === "function" ? extra(sd) : extra;
     if (extra && (!ext || !sd)) return { mynt: 0, xp: 0, tak: false, xpTak: false, saldo: null, xpTotal: null, avbrutet: true };
     const p = planTjana({ kalla, mynt, xp, sd, kvitto: kSnap.exists() ? kSnap.data() : null, gardUid });
     if (p.xpSaknas) console.warn("[mynt] studentData saknar xp – mynten betalas, XP väntar på migreringen (SAKERHET-MYNT §7).");
+    const mFalt = mRef ? medDok.falt(mSnap.exists() ? mSnap.data() : null, { mynt: p.mynt, tak: p.tak }) : null;
+    if (mRef && !mFalt) return { mynt: 0, xp: 0, tak: p.tak, xpTak: false, saldo: null, xpTotal: null, avbrutet: true };
+    if (mFalt) tx.set(mRef, mFalt, { merge: true });
     if (p.kvitto) {
       tx.set(kRef, { ...p.kvitto, dag, lastAt: sdk.serverTimestamp() }, { merge: true });
     }

@@ -24,11 +24,12 @@
 // äldre flik kan i värsta fall skriva ett lägre basta (som E2:s tabell, ofarligt;
 // E3:s bonusar ska ändå kontrolleras mot resultatet).
 //
-// ⚠️ KROKEN FÖR PLUGGMYNT (E3, §4.4): glosorMynt nedan. E3 sätter
-//   glosorMynt.ratt       = ({ laxa, bilaga, myntRad }) => …   varje rätt svar i Skriv
-//   glosorMynt.omgangKlar = ({ laxa, bilaga, procent, forsta80, forsta100, myntRad }) => …
+// KROKEN FÖR PLUGGMYNT (E3 #944, §4.4): glosorMynt nedan, fylls av
+// lxe-mynt.js (kopplaGlosor, via OVNINGAR i lxe-bilagor.js):
+//   glosorMynt.ratt       = ({ laxa, bilaga, meId, myntRad }) => …   varje rätt svar i Skriv
+//   glosorMynt.omgangKlar = ({ laxa, bilaga, meId, procent, forsta80, forsta100, myntRad }) => …
 // forsta80/forsta100 = bästa hittills var under 80/100 innan (bonusarna
-// "glosor80:<id>"/"glosor100:<id>" ska ändå kontrolleras av E3/reglerna).
+// "glosor80:<id>"/"glosor100:<id>" avgörs av bocken, inte av dem).
 // myntRad är en tom, dold rad i Skriv (E3 skriver i den och visar den).
 // Lär dig och Para ihop ger inga mynt. Mynt rörs inte här.
 // ============================================================================
@@ -139,7 +140,7 @@ export async function glosVy(b, { laxa, meId }) {
   // --- Skriv: mynt och sparning -------------------------------------------------
 
   function vidRatt(myntRad) {
-    kalla(glosorMynt.ratt, { laxa, bilaga: b, myntRad });
+    kalla(glosorMynt.ratt, { laxa, bilaga: b, meId, myntRad });
   }
 
   function vidOmgangKlar(pr, myntRad) {
@@ -149,7 +150,7 @@ export async function glosVy(b, { laxa, meId }) {
     osparade++;
     spara();
     ritaHuvud();
-    kalla(glosorMynt.omgangKlar, { laxa, bilaga: b, procent: pr, forsta80: res.forsta80, forsta100: res.forsta100, myntRad });
+    kalla(glosorMynt.omgangKlar, { laxa, bilaga: b, meId, procent: pr, forsta80: res.forsta80, forsta100: res.forsta100, myntRad });
     return res;
   }
 

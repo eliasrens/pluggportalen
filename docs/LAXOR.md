@@ -318,6 +318,53 @@ Para ihop-bräden). Elev `4a01` / `lilla123`.
    efter att strömmen öppnades ("Läxan finns inte" tills omladdning). En sådan
    läxa läggs in i bevakningen (listan och bubblan). Offline → SDK:t som reserv.
 
+## Pluggmynt för läxträningen (sub-issue E3, #944)
+
+| Fil | Vad |
+| --- | --- |
+| `src/laxor/laxor-mynt.js` | Ren logik (`test/laxor-mynt.test.js`): `laxaGerMynt`, bonusarna (`BONUS`, `glosBonusar`, `tabellBonusar`, `bonusFalt`), kassan för mynten per rätt (`rattSvar`, `attBetala`, `efterBetalning`, `noteraTak`, `visatSaldo`), `delaUpp`. |
+| `src/laxor/elev/lxe-mynt.js` | Kopplingen: `kopplaGlosor`/`kopplaTabell` fyller krokarna `glosorMynt`/`tabellMynt` (laddas lat ihop med övningen i `OVNINGAR`), betalar via `data-mynt.js` `tjanaMynt("laxa", …)` och ritar myntraden. |
+| `src/mynt-dag.js` + `firestore.rules` | Källan `laxa`: `PER_GANG.laxa = 80`, `PER_DAG.laxa = 300`. |
+| `src/data-mynt.js` | `tjanaMynt(…, { medDok })`: ett dokument till (bocken) i samma transaktion. |
+
+### Beslut och antaganden (E3)
+
+1. **Mynten per rätt betalas i klump**, inte en transaktion per svar (§9): kassan
+   per bilaga betalas högst var 10:e sekund, direkt när en Skriv-omgång är klar
+   eller målet i tabellen nås, och när fliken döljs. Varje utbetalning ≤ 80
+   (`delaUpp`/`attBetala`), så taket per gång skär aldrig en legitim utbetalning.
+   Timern betalar även när vyn redan stängts; `pagehide` gör ett sista försök
+   (laddas sidan om kan högst 10 s mynt gå förlorade). Offline → mynten ligger
+   kvar i kassan och provas igen efter 30 s.
+2. **Bonusarna:** en egen utbetalning per bonus (10, 20, 15 – alla ≤ 80), med
+   posten i bockens `bonusar` i SAMMA transaktion (`medDok`). Bocken – inte
+   "första gången" ur `basta` – avgör: finns posten betalas ingenting. Klipper
+   dagstaket bonusen skrivs ingenting, och bonusen ges nästa gång eleven når
+   gränsen. 100 % första gången = två utbetalningar (glosor80, sedan glosor100).
+3. **Vad reglerna kan bevisa (säkerhet):** `myntDagOk` ser bara källan och
+   beloppet, inte varför. En förfalskad klient kan alltså ta ut 80 per skrivning
+   upp till dagstaket 300 – lika mycket som en ivrig elev får på riktigt. Att
+   binda bonusen hårdare (t.ex. mot `basta`) skulle inte hjälpa: `glosor`/`tabell`
+   skrivs också av eleven. Reglerna för bonusarna: rätt form
+   (`glosor80|glosor100|tabellmal:<bilage-id>`, prövat med `join` + regex), bara
+   växa, inga dubbletter, ≤ 18, en ny post bara när `myntPa` är på, och bocken
+   bara när läxan syns – så en bonustransaktion för en dold eller arkiverad
+   läxa, eller med mynten av, nekas i sin helhet. `myntDagOk` är orörd utom
+   källan och talen (PR #860 ska kunna rebasa).
+4. **Mynt bara för synliga läxor med `myntPa`:** läxan läses ur bevakningen vid
+   varje rätt svar (lärarens ändringar live); finns den inte där längre
+   (arkiverad) → inga mynt. Gäller även efter slutdatum.
+5. **Dagstaket nått:** raden visar `MYNT_DAG_TAK_TEXT`, inga fler utbetalningar
+   i dag för eleven (i sessionen), övningen och sparningen fortsätter.
+6. **Myntraden:** mynten från bilagan i sessionen ("+12 Pluggmynt", `coinIcon`
+   – inte mynt-emojin), bonusarna och takraden. Tabellens bonus visas i
+   "Du klarade …"-beskedet (`data-mynt-klart`).
+7. **`meId` i krokarna:** E/E2 skickar med vyns elev; en utbetalning efter en
+   utloggning på en delad dator nekas (isSelf) och släpps.
+
+**Deploy:** `firebase deploy --only firestore:rules` FÖRE webben (källan `laxa`
+och bonusregeln). Inga functions.
+
 ## Att tänka på i nästa sub-issues
 
 - **Elevens lyssnare (C):** frågan måste vara `where("classId", "==", k)`,
@@ -338,11 +385,9 @@ Para ihop-bräden). Elev `4a01` / `lilla123`.
   kräver det rollen `roles/firebaserules.firestoreServiceAgent` för Storages
   tjänstekonto – första `firebase deploy --only storage` frågar om den. Utan den
   nekas alla filer (docs/ADMIN.md §9). Emulatorn märker inte det här.
-- **Bonusarna (E3):** reglerna i A kontrollerar bara att `bonusar` växer utan
-  dubbletter, inte vad posterna betyder – eleven kan själv lägga till
-  `"glosor100:b1"`. E3 får därför aldrig betala ut mynt bara för att listan växt:
-  myntregeln måste koppla bonusen till resultatet (`glosor.{id}.basta`,
-  `tabell.{id}.basta` mot läxans `mal`) och till läxans bilage-id.
+- **Bonusarna:** se E3 nedan (beslut 3) – posterna prövas till formen, men
+  reglerna kan inte veta att eleven faktiskt nådde 80 % eller målet. Dagstaket
+  för källan `laxa` är det som håller.
 - **Länkar (C):** reglerna prövar inte typernas fält (beslut 7), så elevvyn kör
   `arHttps` igen innan en `lank` visas – en `javascript:`-adress blir aldrig en länk.
 - I produktion kostar varje filläsning för en elev Firestore-läsningar

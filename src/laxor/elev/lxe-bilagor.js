@@ -20,10 +20,12 @@ import { arHttps } from "../typer/lank.js";
 import { pluggaAdress } from "../typer/plugga.js";
 import { laxTextHtml } from "../laxtext.js";
 
-/** Övningsvyerna (E/E2) – null = platshållaren nedan. */
+/** Övningsvyerna (E/E2) – null = platshållaren nedan. Mynten (E3, #944) kopplas på i krokarna. */
 export const OVNINGAR = {
-  glosor: () => import("./lxe-glosor.js").then((m) => m.glosVy),
-  tabell: () => import("./lxe-tabell.js").then((m) => m.tabellVy),
+  glosor: () => Promise.all([import("./lxe-glosor.js"), import("./lxe-mynt.js")])
+    .then(([m, mynt]) => (mynt.kopplaGlosor(m.glosorMynt), m.glosVy)),
+  tabell: () => Promise.all([import("./lxe-tabell.js"), import("./lxe-mynt.js")])
+    .then(([m, mynt]) => (mynt.kopplaTabell(m.tabellMynt), m.tabellVy)),
 };
 
 const ruta = (typ, html) => {

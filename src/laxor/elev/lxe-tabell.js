@@ -20,12 +20,14 @@
 // fliken döljs. Fel vid skrivningen (t.ex. läxan arkiverad) stoppar aldrig
 // övningen – ökningarna sparas med nästa skrivning.
 //
-// ⚠️ KROKEN FÖR PLUGGMYNT (E3, §4.4): tabellMynt nedan. E3 sätter
-//   tabellMynt.ratt    = ({ laxa, bilaga, iRad, myntRad }) => …   varje rätt svar
-//   tabellMynt.malNatt = ({ laxa, bilaga, forstaGangen, myntRad }) => …  målet nått
-// myntRad är en tom rad under räknaren (dold tills E3 skriver i den).
-// forstaGangen = bästa hittills var under målet innan (bonusen "tabell:<id>"
-// kontrolleras ändå av E3/reglerna). Mynt rörs inte här.
+// KROKEN FÖR PLUGGMYNT (E3 #944, §4.4): tabellMynt nedan, fylls av
+// lxe-mynt.js (kopplaTabell, via OVNINGAR i lxe-bilagor.js):
+//   tabellMynt.ratt    = ({ laxa, bilaga, meId, iRad, myntRad }) => …   varje rätt svar
+//   tabellMynt.malNatt = ({ laxa, bilaga, meId, forstaGangen, myntRad }) => …  målet nått
+// myntRad är en tom rad under räknaren (dold tills E3 skriver i den) – vid
+// malNatt raden i "Du klarade …"-beskedet.
+// forstaGangen = bästa hittills var under målet innan (bonusen "tabellmal:<id>"
+// avgörs av bocken, inte av den). Mynt rörs inte här.
 // ============================================================================
 
 import { escHtml } from "../../ui.js";
@@ -109,6 +111,7 @@ export async function tabellVy(b, { laxa, meId }) {
     <div class="lxe-tabell-klart" data-steg="klart" hidden>
       <div class="lxe-tabell-klart-emoji" aria-hidden="true">🎉</div>
       <p class="lxe-tabell-klart-rubrik">Du klarade ${mal} rätt i rad!</p>
+      <p class="lxe-tabell-mynt" data-mynt-klart hidden></p>
       <p>Vill du köra en gång till?</p>
       <div class="lxe-tabell-knappar">
         <button type="button" class="lxe-knapp lxe-knapp-stor" data-act="igen">Ja, kör igen</button>
@@ -178,9 +181,9 @@ export async function tabellVy(b, { laxa, meId }) {
     const { malNatt } = registrera(r, ratt);
     if (!ratt) kallan.missad(attempt.question);
     ritaRaknare();
-    if (ratt) kalla(tabellMynt.ratt, { laxa, bilaga: b, iRad: r.iRad, myntRad });
+    if (ratt) kalla(tabellMynt.ratt, { laxa, bilaga: b, meId, iRad: r.iRad, myntRad });
     if (malNatt) {
-      kalla(tabellMynt.malNatt, { laxa, bilaga: b, forstaGangen: fore < mal, myntRad });
+      kalla(tabellMynt.malNatt, { laxa, bilaga: b, meId, forstaGangen: fore < mal, myntRad: $("[data-mynt-klart]") });
       sparaNu();
       // Låt "✅ RÄTT!" synas ett ögonblick innan frågan byts mot beskedet.
       fa?.setEnabled(false, "");

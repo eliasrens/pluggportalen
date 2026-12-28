@@ -308,7 +308,7 @@ service cloud.firestore {
 
       // Myntsäkerhet B1 (#853, docs/SAKERHET-MYNT.md §6 B1): dagskvittot
       // myntDag/{dag} för elevens intjäning i klienten (övningar, Läsresan,
-      // Ämnesläsning, Ekvationsresan, gårdens gåva). Samma mönster som mmMynt:
+      // Ämnesläsning, Ekvationsresan, gårdens gåva, läxträningen #944). Samma mönster som mmMynt:
       // räknaren för källan får bara öka i SAMMA skrivning som saldot (och XP)
       // ökar exakt lika mycket, inom tak per gång och per dag (myntDagOk).
       // Talen speglas i src/mynt-dag.js (test/mynt-dag.test.js).
@@ -554,14 +554,14 @@ service cloud.firestore {
 
     // Myntsäkerhet B1 (#853): dagskvittot studentData/{uid}/myntDag/{dag}.
     // { dag, kalla, lastAt, senastMynt, senastXp, ovning, lasresa, amnes, ekv,
-    // gard, xp, gardUid, gavor }. EN källa per skrivning: bara dess räknare
+    // gard, laxa, xp, gardUid, gavor }. EN källa per skrivning: bara dess räknare
     // (och xp) får ändras, med exakt senastMynt/senastXp, och saldot/XP i
     // studentData ökar lika mycket i samma skrivning. Tak per gång och dag
     // nedan (= src/mynt-dag.js). XP bara från övningar. Gåvan (gard) = 8 för
     // ett ÄGT gårdsdjur (agdaDjur, bara servern skriver) som inte fått sin gåva
     // i dag – listan farm.animals räknas inte (den är fritt skrivbar).
-    function myntPerGang() { return {'ovning': 500, 'lasresa': 60, 'amnes': 100, 'ekv': 7}; }
-    function myntPerDag() { return {'ovning': 1500, 'lasresa': 800, 'amnes': 800, 'ekv': 600}; }
+    function myntPerGang() { return {'ovning': 500, 'lasresa': 60, 'amnes': 100, 'ekv': 7, 'laxa': 80}; }
+    function myntPerDag() { return {'ovning': 1500, 'lasresa': 800, 'amnes': 800, 'ekv': 600, 'laxa': 300}; }
     function myntDagOk(uid, dag) {
       let d = request.resource.data;
       let o = resource == null ? {} : resource.data;
@@ -573,7 +573,7 @@ service cloud.firestore {
       let efter = getAfter(sd).data;
       return isSelf(uid) &&
         dag == svenskDag(request.time) && d.dag == dag && d.lastAt == request.time &&
-        k in ['ovning', 'lasresa', 'amnes', 'ekv', 'gard'] &&
+        k in ['ovning', 'lasresa', 'amnes', 'ekv', 'gard', 'laxa'] &&
         changedOnly(k == 'gard'
           ? ['dag', 'kalla', 'lastAt', 'senastMynt', 'senastXp', 'xp', k, 'gardUid', 'gavor']
           : ['dag', 'kalla', 'lastAt', 'senastMynt', 'senastXp', 'xp', k]) &&
@@ -3310,7 +3310,8 @@ service cloud.firestore {
     //                              läraren läser (och raderar med läxan)
     // Filerna (PDF/bild) ligger i Storage, laxor/{classId}/{laxaId}/… –
     // storage.rules. En pdf-bilaga pekar bara på en fil i läxans egen mapp.
-    // Mynten för läxträningen (källan "laxa", bonusarna) kopplas på i E3.
+    // Mynten för läxträningen (#944): källan "laxa" i myntDag (myntDagOk);
+    // en bonus skrivs i bocken i SAMMA transaktion som mynten (lxBonusarOk).
     // ⚠️ DEPLOY: firestore:rules + storage före webben.
     // ------------------------------------------------------------------
     function lxLaxa(laxaId) { return get(/databases/$(database)/documents/laxor/$(laxaId)).data; }
@@ -3344,10 +3345,16 @@ service cloud.firestore {
         d.arkiverad is bool && d.myntPa is bool &&
         (!('skapad' in d) || d.skapad is timestamp) && (!('andrad' in d) || d.andrad is timestamp);
     }
-    // bonusar ("glosor80:<bilagaId>", "glosor100:…", "tabell:…") får bara växa:
-    // allt gammalt finns kvar, inga dubbletter, högst 18 (6 bilagor × 3 bonusar).
-    function lxBonusarOk(ny, gammal) {
-      return ny is list && ny.size() <= 18 && ny.toSet().size() == ny.size() && ny.hasAll(gammal);
+    // bonusar ("glosor80:<bilagaId>", "glosor100:<id>", "tabellmal:<id>", #944)
+    // får bara växa: allt gammalt finns kvar, inga dubbletter, högst 18
+    // (6 bilagor × 3 bonusar), varje post på formen (prövas på en gång via
+    // join – ett tal eller en map i listan gör join till ett fel = nekas; en
+    // post med komma ger fler delar än poster). En NY bonus bara när läraren
+    // har mynten på (myntPa).
+    function lxBonusarOk(ny, gammal, l) {
+      return ny is list && ny.size() <= 18 && ny.toSet().size() == ny.size() && ny.hasAll(gammal) &&
+        (ny.size() == 0 || ny.join(',').split(',').size() == ny.size() && ny.join(',').matches('^(glosor80|glosor100|tabellmal):[A-Za-z0-9_-]{1,40}(,(glosor80|glosor100|tabellmal):[A-Za-z0-9_-]{1,40})*$')) &&
+        (ny.size() == gammal.size() || l.myntPa == true);
     }
     // Elevens bock: eleven i läxans klass, läxan synlig (även efter slutdatum).
     function lxBockOk(laxaId, d, old) {
@@ -3359,7 +3366,7 @@ service cloud.firestore {
         (!('klarNar' in d) || d.klarNar == null || d.klarNar is timestamp) &&
         (!('glosor' in d) || (d.glosor is map && d.glosor.size() <= 6)) &&
         (!('tabell' in d) || (d.tabell is map && d.tabell.size() <= 6)) &&
-        lxBonusarOk(d.get('bonusar', []), old == null ? [] : old.data.get('bonusar', [])) &&
+        lxBonusarOk(d.get('bonusar', []), old == null ? [] : old.data.get('bonusar', []), l) &&
         d.uppdaterad == request.time;
     }
     match /laxor/{laxaId} {
