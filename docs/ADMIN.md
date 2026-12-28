@@ -514,7 +514,8 @@ första Pluggporten lägger där. Regler: `storage.rules`. Bara vägen
    ```
    Rök-test efter deployen: lägg upp en läxa med en PDF som lärare och öppna den
    som elev i klassen.
-   (Mynten för läxträningen, E3, kan också kräva `functions` – se epicens PR.)
+   Mynten för läxträningen (E3, #944) behöver **ingen** functions-deploy – källan
+   `laxa` finns i `firestore.rules` (myntDagOk) och följer med i steget ovan.
 2. Webben: merga till main. `.github/workflows/deploy.yml` deployar då
    Storage-reglerna själv **före** Pages, felsäkert: om hemligheten saknas eller
    deployen misslyckas blir det en varning i jobbet, och Pages deployas ändå.

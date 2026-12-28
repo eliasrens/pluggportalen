@@ -365,6 +365,18 @@ Para ihop-bräden). Elev `4a01` / `lilla123`.
 **Deploy:** `firebase deploy --only firestore:rules` FÖRE webben (källan `laxa`
 och bonusregeln). Inga functions.
 
+## Slut-QA och finputs (sub-issue G, #945)
+
+Rapport: `docs/QA-RAPPORT-laxor.md` (skärmdumpar i `docs/laxor-qa/`). Finputsen:
+
+| Var | Ändring |
+| --- | --- |
+| `laxor-mynt.js` `myntRadDelar` + `elev/lxe-mynt.js` | Myntradens summa = mynten för rätt svar; bonusarna bara på egna rader och bara i omgången de gavs (töms vid nästa rätt svar). Sidomenyns saldo (`[data-sido-mynt]` i `ui.js`) skrivs direkt efter varje utbetalning. |
+| `elev/lxe-glosor-logik.js` `rekordText`, `lxe-glosor.js` | Aldrig "Bästa hittills: 0 %". Ett valt steg skrollar stegraden överst (Kan/Inte än syns i 1366×768). |
+| `glosor-inklistring.js` | "hund dog" utan skiljetecken: "skriv ett streck mellan orden …" (inte "bara ett ord"). |
+| `larare/laxl-klara.js` `uppdatera` + `laxl-lista.js` | "X av N klara" läses om högst en gång per minut medan listan och fliken syns (`UPPDATERA_MS`), och när fliken blir synlig igen. |
+| `elev/laxor-elev-logik.js` `delaAktuella` | Lördag och söndag: den kommande veckan hör till "Den här veckan". |
+
 ## Att tänka på i nästa sub-issues
 
 - **Elevens lyssnare (C):** frågan måste vara `where("classId", "==", k)`,
