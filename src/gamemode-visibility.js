@@ -536,3 +536,37 @@ export function modulesHiddenForStudent(classes, meId) {
 
 /** Opt-in-modulernas id (även per elev) – dolda när klasslistan inte gick att läsa. */
 export const OPT_IN_MODULES = GRINDADE_MODULES.filter((m) => m.optIn).map((m) => m.id);
+
+/**
+ * Elev-routes som ALDRIG grindas (#932): Fråga klassen (#/elev/fraga) nås även
+ * under fokusläget och veckoschemat – att läraren öppnar en frågestund är redan
+ * valet. Ingen modul i registret (inte av/på-bar, inte opt-in i enabledModules);
+ * menylänken styrs av NAV_VILLKOR.fraga i ui.js.
+ */
+export const ALLTID_OPPNA = Object.freeze(["/elev/fraga"]);
+
+/**
+ * Elev-grinden (app.js-routern): vart ska eleven skickas i stället för `path`?
+ * null = får öppnas.
+ *  - ALLTID_OPPNA (#932) släpps alltid igenom.
+ *  - Fokusläget (#436, lärarens klass-lås) styr när det är aktivt: målet nås
+ *    alltid (även om modulen är dold), resten bara om låset OCH modul-valet
+ *    tillåter – annars till låsets mål (som alltid är öppet → ingen loop).
+ *  - Veckoschemat (#902) under en lektion: det som inte hör till lektionens ämne
+ *    → Plugga-listan (grindens home); dolda moduler → hem som vanligt.
+ *  - Annars modul-grinden (#412): dold modul (classes/{id}.hiddenModules) → hem.
+ * @param {string} path  @param {URLSearchParams} query
+ * @param {object|null} las grinden (gateFor/gateForSchema)  @param {string[]} dolda
+ */
+export function sparrMal(path, query, las, dolda) {
+  if (ALLTID_OPPNA.includes(path)) return null;
+  const modul = moduleForRoute(path);
+  const modulOk = !modul || !dolda.includes(modul);
+  // Veckoschemat (#902): dold modul → hem som vanligt (schemat visar aldrig något dolt);
+  // annars spärrat under lektionen → Plugga-listan.
+  if (las?.schema) return !modulOk ? "#/elev/hus" : las.allows(path, query) ? null : las.home;
+  if (las) {
+    return las.allows(path, query) && (las.isTarget(path, query) || modulOk) ? null : las.home;
+  }
+  return modulOk ? null : "#/elev/hus";
+}

@@ -89,6 +89,7 @@ tabellerna, om en rad saknar test, eller om en testfil inte körs av
 | VF | `test/functions-matchdagen-vanskap-anrop.test.mjs` |
 | MP | `test/firestore-rules-matchdagen-topplista.test.js` |
 | TF | `test/functions-matchdagen-topplista.test.mjs` |
+| FK | `test/firestore-rules-fragestunder.test.js` |
 
 Admin-kolumnen bevisas dessutom av OG test 25 (lärare utan roll gör allt som
 admin) och av alla äldre regeltester, som kör sina lärare som admin (§7 test 26).
@@ -154,6 +155,8 @@ admin, eller ett årskurskonto med minst en egen klass i sessionens
 | `schackMynt` (kvittot för schackets pluggmynt – #798) | L (Cloud Functions skriver; inte ens admin skriver direkt) | L: egna elever. S: aldrig. Eleven läser sitt eget kvitto (bockarna); mynten betalas bara av `schackDatorVinst`/`schackLektionMynt`/`schackPusselMynt`. | SY |
 | `schackPartier` (ett parti elev mot elev) | L (servern skriver) | L: partier i egna klasser (fråga filtrerad på `classId`). S: aldrig. De två spelarna läser sitt parti; andra elever i klassen nekas. Ett saknat dokument får varje inloggad hämta (tomt). | SK |
 | `brakresaRecommendations` | L/S | L/S: rekommendationer till egna klasser och elever, med `teacherId` = sig själv och exakt ett av `classId`/`studentId`. Ändra bara `active`, `endedAt`, `comment` och `challengeIds`. | BR |
+| `fragestunder` (Fråga klassen – en eller flera frågor till en klass, #930) | L/S (status bara `forberedd → oppen → stangd`, `stangd → oppen`) | L/S: egna klasser. Skapa som `forberedd` eller `oppen` med `createdBy` = sig själv; `classId` och `createdBy` byts aldrig. Fälten valideras (bara kända fält, `titel` 1–80, `fragor` 1–10, `visning` live/tyst, `anonym`/`visaForElever` bool). `fragor` ändras bara medan frågestunden är `forberedd`. `resultat` (sammanställningen utan uid, för eleverna) bara när den är stängd och `visaForElever == true`. Eleven i klassen läser öppna och stängda, aldrig förberedda. | FK |
+| `fragestunder/{fs}/svar` | L/radera (S: aldrig – bara eleven själv) | L/radera: egna klasser. Eleven läser och skriver bara sitt eget (`isSelf`), i klassen, när frågestunden är `oppen`; bara `classId` (= frågestundens), `svar` och `uppdaterad` (= serverns tid). `svar` har bara nycklarna `f1`–`f10` och varje värde en av typernas former med tak (skala 1–5, röst-index 0–7 ≤ 8, ≤ 3 önskningar ≤ 200 tecken). Klasskamrater läser aldrig varandras svar. | FK |
 | `config/season` (bara det dokumentet; läses av alla, även utloggade) | L/S (fälten valideras) | L. S: aldrig. | SA test 3 |
 | allt annat (`{document=**}`) | nekas | nekas | RO allt annat |
 
@@ -224,6 +227,14 @@ bevisas av FM test 24.
    svarat kan alltså få högst `firstPrize` + `cap` per match. Kontrollerna
    gäller även admin. Riktiga utbetalningar uppfyller dem redan
    (`computeRewards` tar bara med deltagare med svar).
+
+10. **Fråga klassen – anonymt** (#930, spec §3): svaren lagras per uid även när
+    `anonym == true` (behövs för "en röst per elev"). Läraren med klassen kan
+    alltså tekniskt läsa vem som svarat vad; lärar-UI:t visar det aldrig när
+    frågestunden är anonym. Riktig anonymitet valdes bort (kräver en Cloud Function).
+11. **Fråga klassen – resultat för eleverna**: eleverna läser aldrig kamraternas
+    svar, så läraren skriver sammanställningen (utan uid) i frågestundens
+    `resultat` när den stängs och `visaForElever` är på. Fältet tillåts bara då.
 
 ## Att tänka på i klienten
 

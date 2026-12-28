@@ -8,7 +8,7 @@
 //   * Att göra: prov att rätta, öppna prov, fokusläge på (Stäng av), Live som
 //     pågår (Öppna), elever som inte övat på 2 veckor (Visa); annars
 //     "Inget att göra just nu 👍"
-//   * Snabbval: fyra genvägar
+//   * Snabbval: fem genvägar (Fråga klassen sedan #931)
 //   * Mina klasser: kompakta kort; admin kan dölja klasser (localStorage per lärare)
 // Logiken: teacher-hem-logik.js. Läsningarna: teacher-hem-data.js (högst en per
 // klass, docs/LARARSIDAN_HEM_LASNINGAR.md). Laddas med import() ur TEACHER_TABS

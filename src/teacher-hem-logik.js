@@ -48,6 +48,8 @@ export const SNABBVAL = [
   { key: "omrade", titel: "Skapa nytt område", text: "Frågor, par och texter", hash: "#/larare/material?flik=plugga", icon: "book" },
   { key: "prov", titel: "Skapa ett prov", text: "Blandade frågetyper", hash: "#/larare/prov?vy=ny", icon: "clipboard" },
   { key: "live", titel: "Starta Live", text: "Tävling i klassen eller mot en annan", hash: "#/larare/live", icon: "bolt" },
+  // Fråga klassen (#931): direkt till formuläret.
+  { key: "fraga", titel: "Fråga klassen", text: "Rösta, önska eller tyck till", hash: "#/larare/fraga?vy=ny", icon: "chat" },
 ];
 
 // --- Datum ("YYYY-MM-DD", lokal tid – samma form som ovatIdag) -----------------
