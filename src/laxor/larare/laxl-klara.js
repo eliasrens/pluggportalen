@@ -11,7 +11,8 @@
 //     namn (en gång per klass och listvisning) – den exakta siffran ersätter
 //     räknefrågans (bara klassens nuvarande elever räknas).
 //   • Svaren sparas så länge listan visas: Arkivera/Radera ritar om korten
-//     utan att läsa något igen.
+//     utan att läsa något igen. Siffrorna läses om högst en gång i minuten
+//     medan listan och fliken syns (uppdatera, #945).
 // ============================================================================
 
 import { db } from "../../firebase-config.js";
@@ -20,7 +21,7 @@ import {
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import { getStudentsByIds } from "../../data-content.js";
 import { el, esc, icon } from "../../teacher-shared.js";
-import { kapaAntal, klaraText, oversikt, skaRaknas } from "./laxl-klara-logik.js";
+import { kapaAntal, klaraText, oversikt, skaRaknas, skaUppdatera } from "./laxl-klara-logik.js";
 import { SAMLING } from "./laxl-data.js";
 
 const bockarRef = (laxaId) => collection(db, SAMLING, laxaId, "elev");
@@ -33,7 +34,9 @@ export function klaraRaknare(klass) {
   const elever = [...new Set(Array.isArray(klass?.studentIds) ? klass.studentIds.filter(Boolean) : [])];
   const totalt = elever.length;
   const antal = new Map(); // laxaId → Promise<number> (räknefrågan eller översiktens exakta)
+  const kopplade = new Map(); // laxaId → knappen (siffran) i listan
   let namnLofte = null;
+  let senast = Date.now();
 
   const raknaAntal = (laxaId) => {
     if (!antal.has(laxaId)) {
@@ -119,6 +122,7 @@ export function klaraRaknare(klass) {
       ${icon("users", 15)}<span class="lxl-klara-text">Räknar…</span>
     </button>`);
     plats.replaceChildren(knapp);
+    kopplade.set(laxa.id, knapp);
     knapp.addEventListener("click", () => oppna(kort, knapp, laxa));
     visaSiffra(knapp, laxa.id);
   }
@@ -138,7 +142,26 @@ export function klaraRaknare(klass) {
     }));
   }
 
-  return { fyll };
+  /**
+   * Läs om siffrorna i listan (#945: eleverna bockar medan läraren tittar).
+   * Anropas av listan med jämna mellanrum och när fliken syns igen; läser bara
+   * om det gått UPPDATERA_MS sedan sist och fliken syns. Öppna översikter rörs inte.
+   */
+  function uppdatera(nu = Date.now(), synlig = document.visibilityState === "visible") {
+    if (!skaUppdatera(senast, nu, synlig)) return false;
+    senast = nu;
+    for (const [laxaId, knapp] of kopplade) {
+      if (!knapp.isConnected) {
+        kopplade.delete(laxaId);
+        continue;
+      }
+      antal.delete(laxaId);
+      visaSiffra(knapp, laxaId);
+    }
+    return true;
+  }
+
+  return { fyll, uppdatera };
 }
 
 function panelHtml(ov) {

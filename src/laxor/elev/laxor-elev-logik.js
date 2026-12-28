@@ -110,10 +110,13 @@ export function kortStatus(laxa, klar, nu) {
 /**
  * Läxsidans övre del (§5.2): "Den här veckan" = slutdatum till och med söndag i
  * veckan som nu ligger i (även försenade från tidigare i veckan), "Senare" =
- * nästa vecka och framåt. `aktuella` kommer från grupperaElevLaxor (sorterade).
+ * nästa vecka och framåt. På lördag och söndag räknas även den kommande veckan
+ * in (#945) – annars hamnar söndagskvällens läxor till fredag under "Senare".
+ * `aktuella` kommer från grupperaElevLaxor (sorterade).
  */
 export function delaAktuella(aktuella, nu) {
-  const nastaVecka = veckoStart(veckoStart(nu) + 8 * 24 * 60 * 60 * 1000);
+  const helg = [0, 6].includes(new Date(nu).getDay());
+  const nastaVecka = veckoStart(veckoStart(nu) + (helg ? 15 : 8) * 24 * 60 * 60 * 1000);
   const veckan = [];
   const senare = [];
   for (const l of aktuella || []) (tillMs(l.klarTill) < nastaVecka ? veckan : senare).push(l);

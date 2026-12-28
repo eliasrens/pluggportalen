@@ -12,7 +12,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import {
   PARA_MAX, TILLBAKA_EFTER, blanda, glosKort, lekInteAn, lekKan, lekKort, nyLek, nyttResultat, paraOmgangar, paraPar,
-  procent, skrivOmgang, sprakKod,
+  procent, rekordText, skrivOmgang, sprakKod,
 } from "../src/laxor/elev/lxe-glosor-logik.js";
 
 /** Deterministisk slump (mulberry32). */
@@ -231,5 +231,23 @@ describe("Para ihop återanvänds ur Plugga (games-match.js)", () => {
     const para = readFileSync(new URL("../src/laxor/elev/lxe-glosor-para.js", import.meta.url), "utf8");
     assert.match(para, /await import\("\.\.\/\.\.\/games-match\.js"\)/);
     assert.doesNotMatch(para, /^import .*games-match/m);
+  });
+});
+
+describe("raden under resultatet (#945)", () => {
+  it("nytt rekord, bästa hittills – aldrig 'Bästa hittills: 0 %'", () => {
+    assert.equal(rekordText(60, 0), "Nytt rekord!");
+    assert.equal(rekordText(60, 80), "Bästa hittills: 80 %");
+    assert.equal(rekordText(80, 80), "Bästa hittills: 80 %");
+    assert.equal(rekordText(0, 0), "Kör igen – det går bättre för varje gång!");
+    assert.doesNotMatch(rekordText(0, 0), /0 %/);
+  });
+});
+
+describe("övningen syns utan att skrolla (#945)", () => {
+  it("ett valt steg skrollar stegraden överst", () => {
+    const src = readFileSync(new URL("../src/laxor/elev/lxe-glosor.js", import.meta.url), "utf8");
+    const byt = /function byt\(nytt\) \{([\s\S]*?)\n  \}/.exec(src)[1];
+    assert.match(byt, /if \(s\) \{[\s\S]*querySelector\("\.lxe-glos-steg"\)\?\.scrollIntoView\?\.\(\{ block: "start" \}\)/);
   });
 });

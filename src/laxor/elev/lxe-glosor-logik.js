@@ -169,3 +169,13 @@ export function nyttResultat(sparat, pr) {
     forsta100: p === 100 && fore < 100,
   };
 }
+
+/**
+ * Raden under omgångens resultat (#945): nytt rekord, det bästa hittills – men
+ * aldrig "Bästa hittills: 0 %" (inget rekord än = en uppmuntran i stället).
+ */
+export function rekordText(pr, fore) {
+  if (pr > fore) return "Nytt rekord!";
+  if (fore > 0) return `Bästa hittills: ${fore} %`;
+  return "Kör igen – det går bättre för varje gång!";
+}

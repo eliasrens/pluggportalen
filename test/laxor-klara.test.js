@@ -16,7 +16,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import {
   kapaAntal, klamTal, klaraText, klarNarText, lasGlos, lasResultat, lasTabell, oversikt, raknaKlara, resultatBilagor,
-  resultatNatt, resultatText, skaRaknas,
+  resultatNatt, resultatText, skaRaknas, skaUppdatera, UPPDATERA_MS,
 } from "../src/laxor/larare/laxl-klara-logik.js";
 import { franDok } from "../src/laxor/elev/laxor-rest-form.js";
 
@@ -182,5 +182,22 @@ describe("ren modul", () => {
     const imp = [...src.matchAll(/from\s+["']([^"']+)["']/g)].map((m) => m[1]);
     assert.ok(imp.length);
     for (const i of imp) assert.match(i, /^\.\.?\/(?!\.\.\/)/, i);
+  });
+});
+
+describe("räknarna läses om medan listan syns (#945)", () => {
+  it("högst en gång per UPPDATERA_MS och bara när fliken syns", () => {
+    const t0 = 1_000_000;
+    assert.equal(UPPDATERA_MS, 60_000);
+    assert.equal(skaUppdatera(t0, t0 + 59_999, true), false);
+    assert.equal(skaUppdatera(t0, t0 + 60_000, true), true);
+    assert.equal(skaUppdatera(t0, t0 + 10 * 60_000, false), false, "dold flik läser inget");
+  });
+  it("listan kopplar uppdatera till en timer och visibilitychange, och slutar när listan lämnas", () => {
+    const src = readFileSync(new URL("../src/laxor/larare/laxl-lista.js", import.meta.url), "utf8");
+    assert.match(src, /klara\.uppdatera\(\)/);
+    assert.match(src, /addEventListener\("visibilitychange", vidSynlig\)/);
+    assert.match(src, /removeEventListener\("visibilitychange", vidSynlig\)/);
+    assert.match(src, /if \(!vy\.isConnected\) return sluta\(\)/);
   });
 });

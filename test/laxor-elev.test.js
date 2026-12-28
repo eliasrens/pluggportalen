@@ -135,13 +135,21 @@ describe('"ny läxa"-flashen (F2)', () => {
 });
 
 describe("Den här veckan och Senare (F4)", () => {
-  it("söndag kväll: nästa veckas läxor hamnar under Senare", () => {
+  it("söndag kväll: den kommande veckans läxor hör till Den här veckan (#945)", () => {
     const son = new Date(2027, 0, 24, 18, 0).getTime(); // söndag 24/1
     const sonSlut = new Date(2027, 0, 24, 23, 59, 59, 999).getTime();
-    const laxor = [L("idag", { klarTill: sonSlut }), L("man", { klarTill: sonSlut + 1 }), L("fre", { klarTill: sonSlut + 5 * DAG })];
+    const laxor = [L("idag", { klarTill: sonSlut }), L("man", { klarTill: sonSlut + 1 }), L("fre", { klarTill: sonSlut + 5 * DAG }),
+      L("om2", { klarTill: sonSlut + 7 * DAG + 1 })];
     const { veckan, senare } = delaAktuella(laxor, son);
-    assert.deepEqual(veckan.map((l) => l.id), ["idag"]);
-    assert.deepEqual(senare.map((l) => l.id), ["man", "fre"]);
+    assert.deepEqual(veckan.map((l) => l.id), ["idag", "man", "fre"]);
+    assert.deepEqual(senare.map((l) => l.id), ["om2"]);
+  });
+  it("lördag: samma (kommande veckan med), fredag före: bara den här veckan", () => {
+    const lor = new Date(2027, 0, 23, 10, 0).getTime(); // lördag 23/1
+    const fre = new Date(2027, 0, 22, 10, 0).getTime(); // fredag 22/1
+    const nastaFre = L("nastaFre", { klarTill: new Date(2027, 0, 29, 23, 59, 59, 999).getTime() });
+    assert.deepEqual(delaAktuella([nastaFre], lor).veckan.map((l) => l.id), ["nastaFre"]);
+    assert.deepEqual(delaAktuella([nastaFre], fre).senare.map((l) => l.id), ["nastaFre"]);
   });
   it("onsdag: försenad måndag och fredag samma vecka = Den här veckan", () => {
     const { veckan, senare } = delaAktuella([L("man", { klarTill: dag(-2) }), L("fre"), L("nasta", { klarTill: dag(7) })], NU);

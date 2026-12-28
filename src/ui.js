@@ -429,7 +429,7 @@ export async function renderTopbar() {
       </div>
       <div class="sido-valuta">
         <span title="Dina stjärnor">${starIcon(18)} ${tal(stjarnor)}</span>
-        <span title="Dina pluggcoins">${coinIcon(18)} ${tal(coins)}</span>
+        <span title="Dina pluggcoins" data-sido-mynt>${coinIcon(18)} ${tal(coins)}</span>
       </div>
     </div>
 

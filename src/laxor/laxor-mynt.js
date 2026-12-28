@@ -124,3 +124,14 @@ export function noteraTak(kassa, nu = Date.now()) {
 /** Mynten eleven ser på raden: betalda + på väg (taket nått → bara betalda). */
 export const visatSaldo = (kassa, nu = Date.now()) =>
   kassa.intjanat + (takIdag(kassa, nu) ? 0 : kassa.vantar + kassa.betalas);
+
+/**
+ * Myntradens innehåll (lxe-mynt.js rita, #945): `mynt` = mynten för rätt svar
+ * i sessionen – bonusarna står på egna rader och räknas inte in i summan
+ * (annars syns samma bonus två gånger). `bonusar` = raderna från den senaste
+ * omgången (lxe-mynt.js tömmer dem vid nästa rätt svar, så de inte visas igen
+ * i nästa omgång).
+ */
+export function myntRadDelar(kassa, bonusRader = [], nu = Date.now()) {
+  return { mynt: visatSaldo(kassa, nu), bonusar: [...bonusRader], tak: takIdag(kassa, nu) };
+}

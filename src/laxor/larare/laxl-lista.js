@@ -87,6 +87,20 @@ export async function renderLista(ctx, host, { klass = "", meddelande = "" } = {
     rita();
   });
   rita();
+  // Siffrorna följer elevernas bockar medan listan syns (#945): en gång i minuten
+  // och när läraren kommer tillbaka till fliken. Slutar när listan lämnas.
+  if (klara?.uppdatera) {
+    const vidSynlig = () => {
+      if (!vy.isConnected) return sluta();
+      klara.uppdatera();
+    };
+    const timer = setInterval(vidSynlig, 15 * 1000);
+    const sluta = () => {
+      clearInterval(timer);
+      document.removeEventListener("visibilitychange", vidSynlig);
+    };
+    document.addEventListener("visibilitychange", vidSynlig);
+  }
 }
 
 function ritaVeckor(ctx, vy, { laxor, klass, visaArkiv, msg, omrita }) {

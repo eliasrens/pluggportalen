@@ -97,10 +97,17 @@ export function tolkaGlosor(text) {
   }
   ut.format = "rader";
   for (const x of delade) {
-    if (!x.d) ut.fel.push({ rad: x.nr, text: x.r.trim(), orsak: "hittade bara ett ord – skriv t.ex. hund - dog" });
+    if (!x.d) ut.fel.push({ rad: x.nr, text: x.r.trim(), orsak: utanSkiljetecken(x.r) });
     else laggTill(ut, x.nr, x.d[0], x.d[1]);
   }
   return medRubrik(ut);
+}
+
+/** Orsaken när en rad inte gick att dela: ett ord, eller två ord utan skiljetecken ("hund dog", #945). */
+function utanSkiljetecken(rad) {
+  return /\S\s+\S/.test(rad.replace(NUMMER, "").trim())
+    ? "skriv ett streck mellan orden, t.ex. hund - dog"
+    : "bara ett ord – skriv t.ex. hund - dog";
 }
 
 function laggTill(ut, nr, a, b) {

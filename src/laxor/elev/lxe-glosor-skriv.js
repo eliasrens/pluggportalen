@@ -11,7 +11,7 @@
 
 import { escHtml } from "../../ui.js";
 import { rattaGlosa } from "../glosor-rattning.js";
-import { procent, skrivOmgang } from "./lxe-glosor-logik.js";
+import { procent, rekordText, skrivOmgang } from "./lxe-glosor-logik.js";
 import { STANG_KNAPP, klartRuta, langAttr, langFran, langTill, stapel, talKnapp } from "./lxe-glosor-delat.js";
 
 // Specialtecken under svarsrutan för språk vars bokstäver inte finns på en svensk Chromebook.
@@ -109,7 +109,7 @@ export function skrivSteg({ yta, g, ritaTal, basta, ratt: vidRatt, omgangKlar: v
     yta.innerHTML = klartRuta({
       emoji: pr === 100 ? "🏆" : pr >= 80 ? "🎉" : "💪",
       rubrik: `${ratt} av ${lista.length} rätt – <b>${pr} %</b>`,
-      mer: `<p>${pr > fore ? "Nytt rekord!" : `Bästa hittills: ${fore} %`}</p>
+      mer: `<p>${rekordText(pr, fore)}</p>
         <p class="lxe-glos-mynt" data-mynt hidden></p>
         ${fel.length ? `<div class="lxe-glos-ova-mer"><p>Öva lite mer på:</p><ul>${fel.map((k) => `<li><b>${escHtml(k.fram)}</b> – ${escHtml(k.bak)}</li>`).join("")}</ul>
           <p class="lxe-tyst">De kommer en gång extra i nästa omgång.</p></div>` : ""}`,

@@ -98,6 +98,13 @@ describe("tomma rader, numrering och rubriker", () => {
     assert.deepEqual(r.par, par(["hund", "dog"], ["häst", "horse"]));
     assert.deepEqual(r.fel.map((f) => [f.rad, f.text]), [[2, "katt"]]);
   });
+  it("orsaken: ett ord, eller två ord utan skiljetecken (#945)", () => {
+    const r = tolkaGlosor("hund - dog\nkatt\nhäst horse");
+    assert.deepEqual(r.fel.map((f) => [f.rad, f.orsak]), [
+      [2, "bara ett ord – skriv t.ex. hund - dog"],
+      [3, "skriv ett streck mellan orden, t.ex. hund - dog"],
+    ]);
+  });
   it("ett tomt ord på ena sidan är ett fel", () => {
     const r = tolkaGlosor("hund;\n;dog\nkatt;cat");
     assert.deepEqual(r.par, par(["katt", "cat"]));
