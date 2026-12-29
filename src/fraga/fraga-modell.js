@@ -5,7 +5,7 @@
 // ligger i fraga-data.js. API-översikten: docs/DATAMODELL.md "Fråga klassen".
 // ============================================================================
 
-import { GRANS, klipp, text } from "./delat.js";
+import { GRANS, KARNA_VERSION, klipp, text } from "./delat.js";
 import { FRAGETYPER, fragetyp } from "./fragetyper.js";
 
 export const SAMLING = "fragestunder";
@@ -62,6 +62,7 @@ export function validateFragestund(fs) {
       classId, titel, fragor, visning,
       anonym: fs?.anonym !== false,            // standard: anonymt
       visaForElever: fs?.visaForElever === true, // standard: nej
+      karnaVersion: KARNA_VERSION,             // alltid kärnans egen, aldrig formulärets
     } : null,
   };
 }

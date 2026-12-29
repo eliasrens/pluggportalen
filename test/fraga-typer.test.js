@@ -8,6 +8,7 @@
 
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
+import { KARNA_VERSION } from "../src/fraga/delat.js";
 import { FRAGETYPER, TYP_IDS, fragetyp } from "../src/fraga/fragetyper.js";
 import {
   FRAGA_IDS, autosparare, besvarade, harSvarat, kanAndraFragor, kopiaAv, rensaSvar, sammanstallFragestund, tomtSvar,
@@ -176,7 +177,14 @@ describe("frågestunden (§2–§3, fraga-modell.js)", () => {
     assert.deepEqual(r.fel, {});
     assert.deepEqual(r.value.fragor.map((f) => [f.id, f.typ]), [["f1", "skala"], ["f2", "rosta"]]);
     assert.deepEqual([r.value.visning, r.value.anonym, r.value.visaForElever], ["live", true, false]);
-    assert.deepEqual(Object.keys(r.value).sort(), ["anonym", "classId", "fragor", "titel", "visaForElever", "visning"]);
+    assert.deepEqual(Object.keys(r.value).sort(), ["anonym", "classId", "fragor", "karnaVersion", "titel", "visaForElever", "visning"]);
+  });
+  it("#951: karnaVersion är alltid kärnans egen, också för en kopia av en äldre frågestund", () => {
+    assert.equal(KARNA_VERSION, 1);
+    assert.equal(validateFragestund(giltig()).value.karnaVersion, KARNA_VERSION);
+    assert.equal(validateFragestund(giltig({ karnaVersion: 99 })).value.karnaVersion, KARNA_VERSION);
+    const { karnaVersion, ...aldre } = validateFragestund(giltig()).value;
+    assert.equal(validateFragestund(kopiaAv(aldre, "4b")).value.karnaVersion, KARNA_VERSION);
   });
   it("tom titel = första frågans text (högst 80 tecken)", () => {
     assert.equal(validateFragestund(giltig({ titel: "  " })).value.titel, ROSTA.text);

@@ -5,6 +5,14 @@
 // funktion anropas, så resten går att testa i ren Node.
 // ============================================================================
 
+/**
+ * Kärnans version (#951). Klassrumsverktyget kör en kopia av kärnan
+ * (admin/sync-fraga-karna.mjs) och jämför sin version med frågestundens
+ * `karnaVersion` (saknas = 1). HÖJ den när en ändring gör att sammanställningen
+ * eller fälten ändras. Reglerna godtar 1–1000.
+ */
+export const KARNA_VERSION = 1;
+
 export const GRANS = Object.freeze({
   fragor: 10,        // frågor per frågestund
   fragetext: 200,    // frågans text
