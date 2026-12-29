@@ -99,4 +99,13 @@ describe("2D-reserven startar när WebGL saknas (kg-scen.js mot mini-DOM)", () =
     scen.destroy();
     assert.ok(!yta.classList.contains("kg-scen"));
   });
+
+  it("elevens sparade nivå läses på samma nyckel som före #955 (pp:kg:niva)", async () => {
+    const { skapaKgScen, NIVA_NYCKEL } = await import("../src/live/formats/kurragomma/scen/kg-scen.js");
+    assert.equal(NIVA_NYCKEL, "pp:kg:niva");
+    const storage = { getItem: (k) => (k === "pp:kg:niva" ? "2" : "0"), setItem() {} };
+    const scen = await skapaKgScen({ yta: element("div"), storage, auto: false });
+    assert.equal(scen.nivaInfo().niva, 2);
+    scen.destroy();
+  });
 });

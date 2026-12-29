@@ -1,6 +1,6 @@
 // ============================================================================
 // Kurragömma (#837): FIGURERNA i 3D (spec §4.3) – elevens avatar som
-// billboard (sprite) med texturen ur kg-avatar-bild.js (EN canvas per elev),
+// billboard (sprite) med texturen ur src/tre/avatar-bild.js (EN canvas per elev),
 // en liten studs när figuren går, blob-skugga (ett InstancedMesh för alla) och
 // en blå namnskylt ovanför sökare när namn är på. Ett hopp (egen vissling)
 // styrs med `hopp` 0..1.

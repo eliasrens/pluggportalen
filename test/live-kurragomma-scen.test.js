@@ -1,7 +1,7 @@
 // Enhetstester: Kurragömma B – 3D-scenen (#837, spec §3, §4, §13.4).
 //   • rörelsen (kg-rorelse.js): yaw-kontraktet, kollisionen ur motorn, "gå dit", interpoleringen ~150 ms
 //   • kameran (kg-kamera.js): 8,5 m bakom / 4,5 m upp, aldrig inne i ett träd eller en vägg, glidningen, reduced motion
-//   • nivåerna (kg-niva.js): Låg/Mellan/Hög, automatisk sänkning < 24 fps i 3 s, localStorage i try/catch
+//   • nivåerna (src/tre/niva.js): Låg/Mellan/Hög, automatisk sänkning < 24 fps i 3 s, localStorage i try/catch
 //   • 2D-reserven startar när WebGL saknas (§13.4) – valet, nivåvakten och hela kg-scen.js mot en mini-DOM
 //   • modellerna täcker alla typer i kartan, färgerna är palettens
 //   • filerna: three.js bara via import(), ≤ 400 rader, inga emojier från Emoji 13+
@@ -15,7 +15,7 @@ import { stegaJag, skapaInterpolering, vridMot, normVinkel, vinkelMot } from "..
 import { kameraHinder, placeraKamera, projektorKamera, skapaGlid, KAMERA_MIN_M } from "../src/live/formats/kurragomma/scen/kg-kamera.js";
 import {
   NIVAER, valjRitare, skapaNivavakt, lasSparadNiva, sparaNiva, pixelfaktor, SANK_FPS, RESERV_FPS,
-} from "../src/live/formats/kurragomma/scen/kg-niva.js";
+} from "../src/tre/niva.js";
 import { delarFor, onDelar, TYPER, F } from "../src/live/formats/kurragomma/scen/kg-modeller.js";
 
 const SCEN = "src/live/formats/kurragomma/scen";
@@ -147,7 +147,7 @@ describe("kameran (kg-kamera.js)", () => {
   });
 });
 
-describe("prestandanivåerna och 2D-reserven (kg-niva.js, spec §4.4, §13.4)", () => {
+describe("prestandanivåerna och 2D-reserven (src/tre/niva.js, spec §4.4, §13.4)", () => {
   it("Låg/Mellan/Hög: ×0,6 utan kontur och dekor, ×1, upp till skärmen men högst ×2", () => {
     assert.deepEqual(NIVAER.map((n) => n.namn), ["Låg", "Mellan", "Hög"]);
     assert.equal(pixelfaktor(0, 3), 0.6); assert.equal(pixelfaktor(1, 3), 1); assert.equal(pixelfaktor(2, 3), 2); assert.equal(pixelfaktor(2, 1.5), 1.5);
@@ -179,16 +179,17 @@ describe("prestandanivåerna och 2D-reserven (kg-niva.js, spec §4.4, §13.4)", 
   });
 
   it("valet sparas i localStorage i try/catch – ett trasigt lager stoppar inget", () => {
+    const NYCKEL = "pp:test:niva";
     const lager = new Map();
     const storage = { getItem: (k) => (lager.has(k) ? lager.get(k) : null), setItem: (k, v) => lager.set(k, v) };
-    assert.equal(lasSparadNiva(storage), null);
-    sparaNiva(storage, 2);
-    assert.equal(lasSparadNiva(storage), 2);
+    assert.equal(lasSparadNiva(storage, NYCKEL), null);
+    sparaNiva(storage, NYCKEL, 2);
+    assert.equal(lasSparadNiva(storage, NYCKEL), 2);
     const trasigt = { getItem() { throw new Error("privat läge"); }, setItem() { throw new Error("fullt"); } };
-    assert.equal(lasSparadNiva(trasigt), null);
-    assert.doesNotThrow(() => sparaNiva(trasigt, 1));
-    assert.equal(lasSparadNiva(null), null);
-    assert.equal(lasSparadNiva({ getItem: () => "9" }), 1, "ogiltigt värde → standard");
+    assert.equal(lasSparadNiva(trasigt, NYCKEL), null);
+    assert.doesNotThrow(() => sparaNiva(trasigt, NYCKEL, 1));
+    assert.equal(lasSparadNiva(null, NYCKEL), null);
+    assert.equal(lasSparadNiva({ getItem: () => "9" }, NYCKEL), 1, "ogiltigt värde → standard");
   });
 });
 

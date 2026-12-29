@@ -29,13 +29,15 @@
 import { ON } from "../delat/kg-karta.js";
 import { skydd as skyddNiva, kollidera } from "../delat/kg-geometri.js";
 import { VISSLING_MARKOR_MS } from "../delat/kg-config.js";
-import { skapaAvatarBilder } from "./kg-avatar-bild.js";
+import { skapaAvatarBilder } from "../../../../tre/avatar-bild.js";
 import { skapaStyrning } from "./kg-styrning.js";
 import { stegaJag, skapaInterpolering, normVinkel } from "./kg-rorelse.js";
 import { skapaGlid } from "./kg-kamera.js";
-import { NIVAER, NIVA_STANDARD, normNiva, valjRitare, lasSparadNiva, sparaNiva, skapaNivavakt } from "./kg-niva.js";
+import { NIVAER, NIVA_STANDARD, normNiva, valjRitare, lasSparadNiva, sparaNiva, skapaNivavakt } from "../../../../tre/niva.js";
 import { skapaOverlagg } from "./kg-overlagg.js";
 
+/** Elevens sparade nivå i localStorage – byt inte namn, då tappas sparade val. */
+export const NIVA_NYCKEL = "pp:kg:niva";
 export const LAGEN = Object.freeze(["elev-gom", "elev-gomd", "elev-sokare", "projektor"]);
 const ELEV = (l) => l !== "projektor";
 
@@ -61,7 +63,7 @@ export async function skapaKgScen({
   const { harWebGL } = await import("./kg-tre.js");
   let typ = valjRitare({ harWebGL: harWebGL(), tvinga2d });
   const bilder = skapaAvatarBilder({ roster });
-  let aktuellNiva = normNiva(niva ?? lasSparadNiva(lagret) ?? NIVA_STANDARD);
+  let aktuellNiva = normNiva(niva ?? lasSparadNiva(lagret, NIVA_NYCKEL) ?? NIVA_STANDARD);
 
   async function skapaRitare(t) {
     if (t === "3d") {
@@ -130,7 +132,7 @@ export async function skapaKgScen({
     aktuellNiva = normNiva(n);
     vakt.satt(aktuellNiva, performance.now());
     ritare.nivaSatt(aktuellNiva);
-    if (sparad && typ === "3d") sparaNiva(lagret, aktuellNiva); // 2D-reservens nivå är inget 3D-val
+    if (sparad && typ === "3d") sparaNiva(lagret, NIVA_NYCKEL, aktuellNiva); // 2D-reservens nivå är inget 3D-val
     emit("niva", { niva: aktuellNiva, namn: NIVAER[aktuellNiva].namn, automatisk });
   }
 

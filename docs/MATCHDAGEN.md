@@ -480,7 +480,7 @@ Vänskapsmatcher: Etapp 4.
   reklamskyltar PLUGGPORTEN/MATCHDAGEN, läktare med publik som jublar, kvällsljus med strålkastarmaster.
 - **Spelarna** (`md-tre-figur.js`): ben, skor, strumpor, shorts, tröja, armar, huvud och hår ur enkla former,
   sammanslagna med vertexfärger till **6 ritanrop per spelare**, blob-skugga, springanimation, vänder sig mot
-  bollen, målvakter i egna färger, kaptensbindel och elevens avatarbricka (`kg-avatar-bild.js`) över kaptenen.
+  bollen, målvakter i egna färger, kaptensbindel och elevens avatarbricka (`src/tre/avatar-bild.js`) över kaptenen.
 - **Kameran** (`md-tre-kamera.js`, ren): tv-kamera från långsidan som mjukt följer bollen – dit den är på väg – längs
   planen och på tvären, och zoomar in kort vid mål. #882: bollen och spelarna runt den ska alltid synas, också vid den
   närmaste långsidan och i alla ytors proportioner (`test/matchdagen-kamera-882.test.js` projicerar med three).

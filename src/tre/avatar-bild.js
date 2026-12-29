@@ -1,5 +1,5 @@
 // ============================================================================
-// Kurragömma (#837): AVATARBILDEN – elevens riktiga avatar med kläder
+// AVATARBILDEN (#837, utbruten ur Kurragömma i #955, delas med Matchdagen) – elevens riktiga avatar med kläder
 // (avatarMarkup ur src/avatars.js) ritad EN gång per elev till en canvas
 // (spec §4.3). Canvasen blir billboard-textur i 3D och sprite i 2D-reserven.
 // Ingen three.js här, så 2D-reserven kan använda samma cache.
@@ -20,7 +20,7 @@
 //   }
 // ============================================================================
 
-import { avatarMarkup, avatarSvg, DEFAULT_AVATAR } from "../../../../avatars.js";
+import { avatarMarkup, avatarSvg, DEFAULT_AVATAR } from "../avatars.js";
 
 export const BILD_BREDD = 256;
 export const BILD_HOJD = 308; // 100 × 120 i viewBox-mått
@@ -111,7 +111,7 @@ export function skapaAvatarBilder({ roster, bredd = BILD_BREDD } = {}) {
   const hojd = Math.round((bredd * BILD_HOJD) / BILD_BREDD);
   const bilder = new Map(); // uid → { canvas, klar: bool, version }
   const lyssnare = new Set();
-  const emit = (uid) => { for (const fn of lyssnare) { try { fn(uid); } catch (e) { console.warn("Kurragömma avatarbild:", e); } } };
+  const emit = (uid) => { for (const fn of lyssnare) { try { fn(uid); } catch (e) { console.warn("Avatarbilden:", e); } } };
 
   function info(uid) {
     const i = roster && roster.info ? roster.info(uid) : null;
@@ -122,7 +122,7 @@ export function skapaAvatarBilder({ roster, bredd = BILD_BREDD } = {}) {
     const v = ++post.version;
     ritaAvatar(post.canvas, info(uid))
       .then(() => { if (v === post.version) { post.klar = true; emit(uid); } })
-      .catch((e) => console.warn("Kurragömma: avataren kunde inte ritas", uid, e));
+      .catch((e) => console.warn("Avatarbilden: avataren kunde inte ritas", uid, e));
   }
 
   function bild(uid) {

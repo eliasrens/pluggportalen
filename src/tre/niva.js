@@ -1,6 +1,6 @@
 // ============================================================================
-// Kurragömma (#837): PRESTANDANIVÅERNA och valet av ritare (spec §4.4) – ren
-// logik utan DOM, testad i test/live-kurragomma-scen.test.js.
+// PRESTANDANIVÅERNA och valet av ritare (#837, utbrutna ur Kurragömma i #955) – ren
+// logik utan DOM, testad i test/live-kurragomma-scen.test.js och test/tre-delat.test.js.
 //
 //   NIVAER                      Låg / Mellan / Hög med upplösningsfaktor m.m.
 //   valjRitare({ harWebGL, tvinga2d }) → "3d" | "2d"
@@ -8,7 +8,8 @@
 //     .bildruta(nu) → händelse | null  ("sankt" med ny nivå, eller "2d" när
 //                                        Låg ligger under 15 fps)
 //     .fps(), .niva(), .satt(n)
-//   lasSparadNiva(storage) / sparaNiva(storage, n)   (try/catch runt localStorage)
+//   lasSparadNiva(storage, nyckel) / sparaNiva(storage, nyckel, n)   (try/catch runt
+//     localStorage). Varje spel har sin egen nyckel, så att valen inte skriver över varandra.
 // ============================================================================
 
 export const NIVAER = Object.freeze([
@@ -19,7 +20,6 @@ export const NIVAER = Object.freeze([
   Object.freeze({ id: 2, namn: "Hög", upplosning: 2, kontur: true, dekor: true }),
 ]);
 export const NIVA_STANDARD = 1;
-export const LAGRINGSNYCKEL = "pp:kg:niva";
 
 /** Automatisk sänkning: under så här många fps i så här många sekunder. */
 export const SANK_FPS = 24;
@@ -43,18 +43,18 @@ export function valjRitare({ harWebGL, tvinga2d = false } = {}) {
   return !harWebGL || tvinga2d ? "2d" : "3d";
 }
 
-export function lasSparadNiva(storage) {
+export function lasSparadNiva(storage, nyckel) {
   try {
-    const v = storage && storage.getItem(LAGRINGSNYCKEL);
+    const v = storage && storage.getItem(nyckel);
     return v == null || v === "" ? null : normNiva(v);
   } catch {
     return null;
   }
 }
 
-export function sparaNiva(storage, niva) {
+export function sparaNiva(storage, nyckel, niva) {
   try {
-    storage && storage.setItem(LAGRINGSNYCKEL, String(normNiva(niva)));
+    storage && storage.setItem(nyckel, String(normNiva(niva)));
   } catch {
     /* privat läge eller fullt lager – valet gäller bara den här sidan */
   }

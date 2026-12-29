@@ -7,12 +7,12 @@
 //
 // Elevlägena: kartan centrerad på den egna figuren (norr uppåt, figurens
 // riktning som en liten pil). Projektorn: hela ön, och glidningen zoomar
-// mot platsen. Avatarerna är samma canvas-bilder som i 3D (kg-avatar-bild.js).
+// mot platsen. Avatarerna är samma canvas-bilder som i 3D (src/tre/avatar-bild.js).
 // ============================================================================
 
 import { F } from "./kg-modeller.js";
 import { VISSLING_MARKOR_MS } from "../delat/kg-config.js";
-import { NIVAER, normNiva } from "./kg-niva.js";
+import { NIVAER, normNiva } from "../../../../tre/niva.js";
 
 const PX_PER_M = 16;
 const FIGUR_PX = 46;
