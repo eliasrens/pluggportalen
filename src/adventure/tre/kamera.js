@@ -3,7 +3,7 @@
 // ----------------------------------------------------------------------------
 // Kameran som följer mjukt bakom figuren (uppdragets §5). Ren matte i 3D-enheter.
 // Den SVÄNGER runt figuren i en båge i stället för att glida rakt mot sin nya plats:
-// annars hade den farit genom figuren varje gång eleven vänder om. Ingen gungning.
+// annars hade den farit genom figuren när fingret vänt den om. Ingen gungning.
 //
 // Vinklar: radianer i världen, 0 = höger (öster), växer medurs sett uppifrån –
 // samma som kompassen och kartan. `yaw` = hållet kameran tittar åt, alltså "framåt".

@@ -13,24 +13,25 @@ import { bilder, duk, renderare } from "./helpers/tre-rig.js";
 import { SPAWN_CANDIDATES, WORLD } from "../src/adventure/themes/gruvan-map.js";
 import { rng } from "../src/adventure/themes/gruvan-scen-svg.js";
 import { gruvanTheme } from "../src/adventure/themes/gruvan.js";
+import { glidSteg } from "../src/adventure/movement.js";
 import { createImageWorld } from "../src/adventure/world.js";
 import { laddaThree } from "../src/tre/tre-ladda.js";
 import { skapaTreScen } from "../src/adventure/tre/scen-tre.js";
 import { BREDD, HOJD } from "../src/adventure/tre/figur.js";
-import { SVANG_FART } from "../src/adventure/tre/styrning.js";
+import { BACK_FART, SVANG_FART } from "../src/adventure/tre/styrning.js";
 import { tillVarld } from "../src/adventure/tre/skala.js";
 
 const PLATSER = 150;
 // [andel av halva bredden, andel av höjden]: hatten, ansiktet, axlarna, magen och fötterna
 const PUNKTER = [[0, 0.97], [0, 0.7], [-0.8, 0.5], [0.8, 0.5], [0, 0.35], [-0.5, 0.05], [0.5, 0.05]];
 
-let T, rig, scen;
+let T, rig, scen, world;
 before(async () => { T = await laddaThree(); });
 beforeEach(async () => {
   rig = await skapaRigg();
   duk(rig.doc);
   // Alla 18 kristaller på en gång, i stället för tio slumpade: hårdare och lika varje gång.
-  const world = createImageWorld(Object.create(gruvanTheme, { stationsAt: { value: SPAWN_CANDIDATES } }));
+  world = createImageWorld(Object.create(gruvanTheme, { stationsAt: { value: SPAWN_CANDIDATES } }));
   scen = skapaTreScen({ T, bilder: bilder(), skapaRenderare: () => renderare({}), world, progressIcon: "", goal: 10 });
   scen.begin();
   scen.spawnGoal(world.goal);
@@ -104,6 +105,39 @@ test(`${PLATSER} slumpade platser och riktningar, 7 strålar: 0 träffar på fas
   assert.ok(matningar >= PLATSER * 6);
   assert.deepEqual(skymda.berg, []);
   assert.deepEqual(skymda.annat, [], "stöttor, lyktor, kristaller, svampar och stenar");
+});
+
+test(`backa in i väggen från ${PLATSER} platser: aldrig skymd, kameran ovanför berget och inga hopp`, () => {
+  const { kamera, gruva, figur, styrning } = scen.tre;
+  const dt = 0.04, skymda = [];
+  let stannade = 0;
+  for (let i = 0; i < PLATSER; i++) {
+    const p = slumpadPlats();
+    stall(p, slump() * Math.PI * 2);
+    const riktning = styrning.riktning, steg = world.speed * BACK_FART * dt;
+    let stilla = 0;
+    for (let n = 0; n < 60; n++) {
+      const fore = kamera.position.clone(), dir = scen.styr({ x: 0, y: 1 }, dt);
+      const till = glidSteg(p, dir, { speed: world.speed * dir.fart, dt, blockedAt: scen.blockedAt, margin: world.margin, maxX: world.maxX, maxY: world.maxY });
+      stilla = till.moving ? 0 : stilla + 1;
+      Object.assign(p, { x: till.x, y: till.y });
+      scen.placePlayer(p);
+      scen.frame(p, dt);
+      const flytt = tillVarld(kamera.position.clone().sub(fore));
+      assert.ok(Math.hypot(flytt.x, flytt.y) <= steg + 1e-6, `kameran hoppade ${Math.hypot(flytt.x, flytt.y)} px`);
+      if (n % 6 && n !== 59) continue;
+      assert.equal(figur.vy, "bak");
+      const t = skott();
+      if (t.berg + t.annat) skymda.push(`${p.x | 0},${p.y | 0} ruta ${n}: ${JSON.stringify(t)}`);
+    }
+    assert.equal(styrning.riktning, riktning);
+    if (stilla > 5) stannade++;
+  }
+  assert.ok(stannade > PLATSER / 4, `${stannade} stod mot en vägg eller kristall`);
+  assert.deepEqual(skymda, []);
+  // Berget når aldrig upp till kameran, så den kan inte hamna inne i ett block.
+  const topp = Math.max(...gruva.stenar.map((b) => b.pos[1] + b.skala[1]));
+  assert.ok(topp + kamera.near < kamera.position.y, `berget når ${topp}, kameran står på ${kamera.position.y}`);
 });
 
 /** Ställ figuren i en ring runt saken och vrid den hela varvet. Ger platserna där den skyms. */

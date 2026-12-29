@@ -54,8 +54,9 @@ const FLEE_WINDOW = 3; // sekunder fångstfönster innan ett flyende spöke esca
  * @param {(result:object)=>void} [o.onComplete]  extra hook när banan är klar
  * @param {()=>void} [o.onReplay]  starta om banan (skickas till resultatskärmen)
  * @param {(o:object)=>object} [o.createScene]  egen scen (3D, #954) med samma argument och
- *   metoder som createScrollScene. Har den styr(dir, dt, { pekar, ner }) går styrningen genom den: den får
- *   input.dir() (pekar = från fingret, ner = nya tryck på pil ner) och svarar med riktningen i VÄRLDEN. Har den blockedAt(x, y) gäller den i
+ *   metoder som createScrollScene. Har den styr(dir, dt, { pekar }) går styrningen genom den: den får
+ *   input.dir() (pekar = från fingret) och svarar med riktningen i VÄRLDEN, plus fart (andel av den
+ *   vanliga) och backar när figuren går baklänges (#960). Har den blockedAt(x, y) gäller den i
  *   stället för världens (3D-kristallerna går inte att gå igenom, #957). Har den bevaka(fn) får den
  *   be om bytet till 2D (#959). Utelämnas den, eller kastar den, ⇒ temats vanliga 2D-scen.
  * @param {()=>void} [o.onValj2d]  3D: startskärmen får länken "Spela på vanliga kartan" (startar 2D direkt)
@@ -311,9 +312,9 @@ export function startAdventure({ mount, theme, questions, player, subj, area, on
     last = now;
 
     if (!busy) {
-      const dir = scene.styr ? scene.styr(input.dir(), dt, { pekar: input.pekar(), ner: input.tagNer() }) : input.dir();
+      const dir = scene.styr ? scene.styr(input.dir(), dt, { pekar: input.pekar() }) : input.dir();
       const step = (scene.styr ? glidSteg : moveStep)(pos, dir, {
-        speed: space.speed,
+        speed: space.speed * (dir.fart ?? 1),
         dt,
         blockedAt: scene.blockedAt || space.blockedAt,
         margin: space.margin,
@@ -322,7 +323,7 @@ export function startAdventure({ mount, theme, questions, player, subj, area, on
       });
       pos.x = step.x;
       pos.y = step.y;
-      if (step.facingLeft !== null) facingLeft = step.facingLeft;
+      if (step.facingLeft !== null) facingLeft = step.facingLeft !== !!dir.backar; // baklänges: åt andra hållet
       scene.setWalking(step.moving);
       if (step.moving) scene.placePlayer(pos, facingLeft);
     }

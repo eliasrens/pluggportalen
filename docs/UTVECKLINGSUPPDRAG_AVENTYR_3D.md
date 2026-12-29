@@ -136,7 +136,7 @@ skissen klarade inte det (28 av 120 platser), den rättade klarar det (0 av 120)
 | --- | --- |
 | Pil upp / W | gå framåt, bort från kameran |
 | Pil vänster, höger / A, D | sväng |
-| Pil ner / S | vänd om och gå åt andra hållet. Man ser ansiktet en kort stund innan kameran svängt runt |
+| Pil ner / S | ~~vänd om och gå åt andra hållet~~ **Ändrat i #960:** backa rakt mot kameran i 65 % av farten. Varken figuren eller kameran vrids, och ryggen syns hela tiden. Vill man vända håller man vänster eller höger |
 | E, Enter, mellanslag | bryt kristallen |
 | Hålla fingret på skärmen | gå mot fingret, som i dag |
 
@@ -233,7 +233,7 @@ flyende spökena i 3D.
   position, fel och jättekristallen, och slumpar inte om kristallerna.
 - Världen: `insideCave` ger samma svar som förut, inget block sticker in över golvet, samma
   gruva varje gång, och alla 18 kristaller och målet går att nå i 3D.
-- Styrningen: framåt är alltid bort från kameran, och pil ner vänder en gång per tryck.
+- Styrningen: framåt är alltid bort från kameran, och pil ner backar utan att vända (#960).
 - Kameran: skymningstestet i §5.
 - Avataren: alla 42 figurer och 70 plagg ger en baksida, ansiktssaker syns inte bakifrån,
   ryggsaker ligger överst, och vyn flimrar inte vid gränsen.

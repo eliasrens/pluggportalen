@@ -334,7 +334,10 @@ export async function showResult({ container, subj, area, mode, stars, scoreLine
     </div>
   </div>`);
   container.replaceChildren(view);
-  if (noStars || stars >= 2) confetti();
+  if (noStars || stars >= 2) {
+    const helskarm = document.fullscreenElement; // äventyret (#960): utanför elementet syns inget
+    confetti(undefined, helskarm?.contains(container) ? helskarm : undefined);
+  }
   sound.finish();
 
   view.querySelector("#again").addEventListener("click", () => replay());

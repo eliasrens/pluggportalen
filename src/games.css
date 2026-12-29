@@ -1326,6 +1326,44 @@
 }
 .adv-karta-knapp:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
 
+/* Helskärm (#960): ramen runt spelet och knappen. På spelytan ligger knappen i nedre högra
+   hörnet, fri från räknaren, kompassen, kartan och prompten. Annars i kortets övre högra hörn. */
+.adv-ram { position: relative; }
+.adv-helskarm {
+  position: absolute;
+  top: 12px; right: 12px;
+  z-index: var(--z-scen-ui);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px; height: 48px;
+  padding: 0;
+  border: 0;
+  border-radius: 14px;
+  background: rgba(28, 30, 46, 0.72);
+  box-shadow: 0 1px 5px rgba(0, 0, 0, 0.35), inset 0 0 0 1.5px rgba(255, 255, 255, 0.55);
+  color: #fff;
+  font-size: 26px;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.adv-helskarm:hover { background: rgba(28, 30, 46, 0.9); }
+.adv-helskarm:focus-visible { outline: 3px solid #fff; outline-offset: 2px; box-shadow: 0 0 0 6px var(--bla-mork); }
+.adv-ram:has(.adv-intro) .adv-helskarm { right: max(12px, calc(50% - 268px)); } /* startkortet är högst 560 px brett */
+.adv-ram:has(.adventure-stage) .adv-helskarm { top: auto; right: 12px; bottom: 12px; }
+.adv-ram.adv-helskarm-pa {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  overflow: auto;
+  background: linear-gradient(160deg, #eaf3ff 0%, #f6ecff 60%, #fff6ec 100%); /* som body */
+}
+.adv-helskarm-pa .adv-ram-spel { flex: 1 1 auto; min-width: 0; max-width: 880px; margin: auto; padding: 16px; }
+.adv-ram.adv-helskarm-pa .adv-helskarm { position: fixed; right: 24px; } /* fri från rullisten */
+.adv-helskarm-pa:has(.adventure-stage) .adv-helskarm { right: 12px; }
+.adv-helskarm-pa:has(.adventure-stage) .adv-ram-spel { max-width: none; padding: 0; }
+.adv-helskarm-pa .adventure-stage { height: 100vh; height: 100dvh; min-height: 0; max-height: none; border-radius: 0; }
+
 /* Frågemodalen ovanpå världen – följer .cx-modal men lite smalare. */
 .adv-q-modal { max-width: 560px; }
 .adv-q-body .quiz-wrap { margin-top: 4px; }
