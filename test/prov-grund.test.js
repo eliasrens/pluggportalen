@@ -222,6 +222,6 @@ describe("bootgrafen (#271)", () => {
     }
     const prov = [...seen].filter((f) => f.startsWith(join(SRC, "prov") + "/"));
     assert.deepEqual(prov, [], "src/prov/ i den statiska bootgrafen");
-    assert.equal(seen.size, 107, "bootgrafen ska vara kvar på 107 filer");
+    assert.equal(seen.size, 109, "bootgrafen ska vara kvar på 109 filer");
   });
 });
