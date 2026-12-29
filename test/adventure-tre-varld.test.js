@@ -12,7 +12,7 @@ import { createImageWorld } from "../src/adventure/world.js";
 import { moveStep } from "../src/adventure/movement.js";
 import { PX_PER_ENHET, enheter, till3d, tillVarld } from "../src/adventure/tre/skala.js";
 import { BLOCK_MIN_UT, SLIPER_BREDD, lyktor, rals, stenblock, stottor, svampar } from "../src/adventure/tre/gruvan-plan.js";
-import { JATTE_RADIE, KRISTALL_RADIE, skapaHinder } from "../src/adventure/tre/hinder.js";
+import { JATTE_RADIE, KRISTALL_RADIE, VAGG_MARGINAL, skapaHinder } from "../src/adventure/tre/hinder.js";
 
 const PLATSER = SPAWN_CANDIDATES.map((p) => ({ x: p.x * WORLD.w, y: p.y * WORLD.h }));
 const rymd = createImageWorld(gruvanTheme);
@@ -130,8 +130,8 @@ function nabart(hinder, marginal) {
 
 test("alla 18 platser och målet går att nå fast alla 18 kristaller står i vägen", () => {
   const hinder = [...PLATSER.map((p) => ({ ...p, r: KRISTALL_RADIE })), { ...rymd.goal, r: JATTE_RADIE }];
-  // 14 px till väggen: det finns plats för figuren, inte bara för en punkt.
-  const punkter = nabart(hinder, 14);
+  // Samma marginal till väggen som scenens kollision: figuren har bredd.
+  const punkter = nabart(hinder, VAGG_MARGINAL);
   for (const m of [...PLATSER, rymd.goal]) {
     const d = Math.min(...punkter.map((p) => rymd.reach(p, m)));
     assert.ok(d <= rymd.interactRadius, `${m.x | 0},${m.y | 0}: närmast ${d.toFixed(0)} px`);

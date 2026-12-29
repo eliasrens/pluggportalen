@@ -14,6 +14,7 @@ import { createImageWorld } from "../src/adventure/world.js";
 import { tillVarld } from "../src/adventure/tre/skala.js";
 import { laddaThree } from "../src/tre/tre-ladda.js";
 import { skapaTreScen } from "../src/adventure/tre/scen-tre.js";
+import { bilder, duk, renderare } from "./helpers/tre-rig.js";
 
 const rymd = createImageWorld(gruvanTheme);
 
@@ -24,20 +25,13 @@ before(async () => { T = await laddaThree(); });
 beforeEach(async () => {
   rig = await skapaRigg();
   ritat = { bilder: 0, slappt: 0 };
-  const skapa = rig.doc.createElement;
-  const g = new Proxy({}, { get: (_, k) => (k === "createRadialGradient" ? () => ({ addColorStop() {} }) : () => {}), set: () => true });
-  rig.doc.createElement = (t) => Object.assign(skapa(t), t === "canvas" ? { getContext: () => g } : {});
+  duk(rig.doc);
 });
 afterEach(() => { rig.spel?.destroy(); rig.stada(); });
 
-const renderare = () => ({
-  setPixelRatio() {}, setSize() {},
-  render(scen, kamera) { ritat.bilder++; ritat.scen = scen; ritat.kamera = kamera; },
-  dispose() { ritat.slappt++; },
-});
 function starta() {
   let scen;
-  rig.starta({ theme: gruvanTheme, createScene: (o) => (scen = skapaTreScen({ T, skapaRenderare: renderare, ...o })) });
+  rig.starta({ theme: gruvanTheme, createScene: (o) => (scen = skapaTreScen({ T, bilder: bilder(), skapaRenderare: () => renderare(ritat), ...o })) });
   rig.tryckStarta();
   rig.ruta(2);
   return scen;
@@ -51,18 +45,19 @@ function ritobjekt(rot) {
 
 test("scenen har motorns metoder och högst 60 ritanrop, inga skuggor och få ljus", () => {
   const scen = starta();
-  for (const m of ["begin", "placePlayer", "setWalking", "setCount", "setPrompt", "setCompass", "markStationCleared", "spawnGoal", "frame", "teardown"])
+  for (const m of ["begin", "styr", "getAimOrigin", "playHack", "placePlayer", "setWalking", "setCount", "setPrompt", "setCompass", "markStationCleared", "spawnGoal", "frame", "teardown"])
     assert.equal(typeof scen[m], "function", m);
   for (let i = 0; i < 10; i++) scen.markStationCleared(i);
   scen.spawnGoal(rymd.goal);
   scen.frame({ x: 2000, y: 480 }, 0.5);
-  assert.ok(ritobjekt(ritat.scen) <= 50, `${ritobjekt(ritat.scen)} ritobjekt`); // luft till figuren
+  assert.ok(ritobjekt(ritat.scen) <= 60, `${ritobjekt(ritat.scen)} ritobjekt`);
   let ljus = 0;
   ritat.scen.traverse((o) => { if (o.isLight) ljus++; assert.ok(!o.castShadow); });
   assert.ok(ljus <= 4);
   assert.equal(scen.tre.gruva.berg.frustumCulled, false);
   const { stenar } = scen.tre.gruva;
-  assert.equal(scen.tre.gruva.berg.count, stenar.length);
+  const [tvilling] = scen.tre.skymning.tvillingar;
+  assert.equal(scen.tre.gruva.berg.count + tvilling.spoke.count, stenar.length, "varje block finns i exakt en av de två");
 });
 
 test("blocken är bara vridna runt lodrät axel, och ingen hörnpunkt når in över golvet", () => {
@@ -169,5 +164,10 @@ test("3D-delen laddas bara via temats import(), och three bara genom tre-ladda.j
     assert.ok(src.split("\n").length <= 400, n);
   }
   const mod = await gruvanTheme.tre();
-  assert.equal(typeof (await mod.laddaScen()), "function");
+  rig.doc.querySelectorAll = () => [];
+  rig.doc.addEventListener = () => {};
+  globalThis.Image = class { set src(v) { setImmediate(() => this.onload()); } };
+  try {
+    assert.equal(typeof (await mod.laddaScen({ avatarId: "fox", avatarItems: ["keps"] })), "function");
+  } finally { delete globalThis.Image; }
 });

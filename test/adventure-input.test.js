@@ -215,3 +215,25 @@ test("desktop oförändrat: piltangenter ger riktning, E interagerar, frozen nol
     h.cleanup();
   }
 });
+
+test("tagNer räknar tryck på pil ner en gång var, även släppta, men inte upprepning eller frysta", () => {
+  const h = harness();
+  const ner = (key, repeat = false) => h.target.dispatch("keydown", { key, repeat });
+  const upp = (key) => h.target.dispatch("keyup", { key });
+  try {
+    assert.equal(h.input.tagNer(), 0);
+    ner("ArrowDown"); upp("ArrowDown"); ner("s");
+    ner("s", true);
+    assert.equal(h.input.tagNer(), 2);
+    assert.equal(h.input.tagNer(), 0, "läses en gång");
+    upp("s"); ner("ArrowUp");
+    assert.equal(h.input.tagNer(), 0);
+    ner("ArrowDown");
+    h.input.setFrozen(true);
+    ner("ArrowDown");
+    h.input.setFrozen(false);
+    assert.equal(h.input.tagNer(), 0, "tryck under en fråga räknas inte");
+  } finally {
+    h.cleanup();
+  }
+});
