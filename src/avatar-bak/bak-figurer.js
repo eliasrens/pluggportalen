@@ -11,11 +11,23 @@
 // sist: den är närmast den som tittar. Samma färger som framsidan.
 // ============================================================================
 
-import { O, LINE, THIN, limb, stdBody, head, pointyEar, roundEar } from "../art-style.js";
-import { spegla } from "./bak-auto.js";
+import { O, LINE, THIN, limb, feet, head, pointyEar, roundEar } from "../art-style.js";
 
-/** Standardkroppen bakifrån: ingen mage, den lyfta handen till vänster. */
-const rygg = (farg) => spegla(stdBody(farg, farg));
+/**
+ * Standardkroppen bakifrån: måtten ur stdBody (art-style.js) spegelvända, ingen
+ * mage. `monster` (ränder, fläckar) ritas på ryggen men under armarna.
+ */
+function rygg(farg, monster = "") {
+  return (
+    feet(farg) +
+    `<path d="M35 62 C29 82 29 104 50 104 C71 104 71 82 65 62 Q50 55 35 62 Z" fill="${farg}" ${LINE}/>` +
+    monster +
+    limb("M37 66 Q25 68 22 75", farg) +
+    `<circle cx="21" cy="77" r="5.3" fill="${farg}" ${THIN}/>` +
+    limb("M63 66 Q71 72 72 80", farg) +
+    `<circle cx="72" cy="81" r="5.3" fill="${farg}" ${THIN}/>`
+  );
+}
 
 function ravBak() {
   const fur = "#F49E4C", mork = "#8A6242", skugga = "#E08A3C";
@@ -43,10 +55,11 @@ function tigerBak() {
   // Ett öra: mörkt på baksidan med en ljus fläck, som hos riktiga tigrar.
   const flack = (dir) => `<circle cx="${50 + dir * 15}" cy="15.5" r="2" fill="#fff"/>`;
   return (
-    rygg(fur) +
     // ryggens ränder: från sidorna in mot ryggraden
-    strimma("M33 69 Q41 68 47 73 Q40 74.5 32 73.5 Z") + strimma("M67 69 Q59 68 53 73 Q60 74.5 68 73.5 Z") +
-    strimma("M31 79 Q40 78 47 83 Q39 84.5 30.6 83.5 Z") + strimma("M69 79 Q60 78 53 83 Q61 84.5 69.4 83.5 Z") +
+    rygg(fur,
+      strimma("M34 67.5 Q41 66.5 47 71.5 Q40 73 33 72 Z") + strimma("M66 67.5 Q59 66.5 53 71.5 Q60 73 67 72 Z") +
+      strimma("M32.4 77.5 Q40 76.5 47 81.5 Q39 83 32 82 Z") + strimma("M67.6 77.5 Q60 76.5 53 81.5 Q61 83 68 82 Z") +
+      strimma("M32.4 87.5 Q40 86.5 47 91.5 Q39 93 33 92 Z") + strimma("M67.6 87.5 Q60 86.5 53 91.5 Q61 93 67 92 Z")) +
     roundEar(-1, fur, rand, 8) + roundEar(1, fur, rand, 8) + flack(-1) + flack(1) +
     head(fur) +
     // huvudets ränder: hjässan som på framsidan, sedan nacken och sidorna

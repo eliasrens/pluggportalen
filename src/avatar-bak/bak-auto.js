@@ -10,7 +10,7 @@
 // ankargriddet (art-style.js). Varje form jämförs med de andra:
 //   • ligger den helt inne i en annan form är den en detalj (ögon, mage, kind,
 //     innerörat) och tas bort – utom breda band och skal på kroppen (biets
-//     ränder, sköldpaddans skal, halsdukar), som går runt eller sitter på ryggen
+//     ränder, sköldpaddans skal, bälten, halsdukar), som går runt eller sitter på ryggen
 //   • det som ritas på ansiktet (snabel, skägg, morrhår) tas bort
 //   • svans, vingar och mantel ligger BAKOM kroppen framifrån → överst här
 //   • allt spegelvänds: figurens högra hand syns till vänster bakifrån
@@ -117,7 +117,8 @@ export function autoBaksida(art, { huvud: huvudFarg } = {}) {
       if (!f.linje) return undefined; // kinder, fläckar och ljusa partier
     }
     if (kvar.some((k) => inne(f, k))) {
-      const runtKroppen = i > kropp && f.cy >= 60 && (f.kropp ? f.w >= 30 : !f.fylld && f.bredd >= 4);
+      const band = f.kropp ? f.w >= 30 : f.fylld ? !f.linje && f.w >= 30 && f.h <= 12 : f.bredd >= 4;
+      const runtKroppen = i > kropp && f.cy >= 60 && band;
       if (!runtKroppen) return undefined;
     }
     if (f.kropp) kvar.push(f);

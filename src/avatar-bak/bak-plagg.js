@@ -18,9 +18,11 @@ export const BAK_PLAGG = {
     viewBox: "0 0 60 36",
     par: "xMidYMax",
     art:
-      `<path d="M9 29 Q7 5 30 5 Q53 5 51 29 Q46 31 40 31 Q39 21 30 21 Q21 21 20 31 Q14 31 9 29 Z" fill="${ROD}" ${LINE}/>` +
-      `<path d="M30 5 L30 21 M20 8 Q15 17 16 30 M40 8 Q45 17 44 30" fill="none" ${THIN}/>` +
-      `<path d="M19 28.5 Q30 31.5 41 28.5 L41 32.5 Q30 35.5 19 32.5 Z" fill="${ROD_MORK}" ${THIN}/>` +
+      // kepsens insida ovanför hjässan – annars ser man rakt igenom den
+      `<path d="M20 29 Q19 17 30 17 Q41 17 40 29 Q30 22.5 20 29 Z" fill="${ROD_MORK}" stroke="none"/>` +
+      `<path d="M9 29 Q7 5 30 5 Q53 5 51 29 Q46 31.5 41 32 Q41 17 30 17 Q19 17 19 32 Q14 31.5 9 29 Z" fill="${ROD}" ${LINE}/>` +
+      `<path d="M30 5 L30 17 M20 8 Q14 16 14 30 M40 8 Q46 16 46 30" fill="none" ${THIN}/>` +
+      `<path d="M18.5 29 Q30 31.5 41.5 29 L41.5 32.6 Q30 35 18.5 32.6 Z" fill="${ROD_MORK}" ${THIN}/>` +
       `<circle cx="30" cy="4.5" r="2.6" fill="${GUL}" ${THIN}/>`,
   },
   // Hela manteln syns: guldkragen runt nacken och tyget i mjuka veck.

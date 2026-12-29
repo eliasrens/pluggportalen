@@ -73,8 +73,8 @@ test("inget ansikte och ingen mage bakifrån, men form och kontur finns kvar", a
     const synliga = bak.filter((f) => f.x0 >= 33 && f.x1 <= 67 && f.y0 >= 25 && f.y1 <= 58);
     assert.deepEqual(synliga.map((f) => f.svg), [], `${id}: detalj kvar i ansiktet`);
     assert.ok(!bak.some((f) => f.fyll === STYLE.cheek), `${id}: kinder`);
-    // Magen är en ifylld form utan kontur mitt på kroppen.
-    assert.ok(!bak.some((f) => f.fylld && !f.linje && f.cy > 60 && f.cy < 105 && Math.abs(f.cx - 50) < 6), `${id}: mage`);
+    // Magen är en ifylld form utan kontur mitt på kroppen (ett bälte är lågt och brett).
+    assert.ok(!bak.some((f) => f.fylld && !f.linje && f.h > 12 && f.cy > 60 && f.cy < 105 && Math.abs(f.cx - 50) < 6), `${id}: mage`);
     // Figuren är lika bred och hög som förut: den hoppar inte när den vänder sig.
     const yttre = (l) => {
       const k = l.filter((f) => f.kropp);
