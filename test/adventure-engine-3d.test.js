@@ -124,6 +124,35 @@ test("en scen utan styr får input.dir() rakt av", () => {
   assert.ok(senastePos().y < 500);
 });
 
+// --- blockedAt (#957) -----------------------------------------------------------
+
+test("scenens blockedAt gäller i stället för världens, läses varje steg och försvinner med 3D-scenen", () => {
+  let vagg = 200;
+  const blockedAt = (x) => x > vagg;
+  rig.starta({ theme: miniTema(), createScene: attrapp(logg, { blockedAt }) });
+  rig.tryckStarta();
+  rig.tangent("ArrowRight");
+  rig.ruta(60);
+  assert.ok(senastePos().x > 180 && senastePos().x <= 200, "stoppas vid scenens vägg");
+  vagg = 300;
+  rig.ruta(60);
+  assert.ok(senastePos().x > 280 && senastePos().x <= 300);
+  assert.equal(logg.args.world.blockedAt(500, 500), false, "den delade världen är orörd");
+  rig.spel.bytTill2d();
+  rig.ruta(60);
+  assert.ok(spelare().x > 320, "väggen är borta i 2D");
+});
+
+test("en scen utan blockedAt använder världens kollision som förut", () => {
+  const tema = Object.defineProperties({}, Object.getOwnPropertyDescriptors(miniTema()));
+  tema.collision = { blockedAt: (x) => x > 200 };
+  rig.starta({ theme: tema, createScene: attrapp(logg) });
+  rig.tryckStarta();
+  rig.tangent("ArrowRight");
+  rig.ruta(60);
+  assert.ok(senastePos().x > 180 && senastePos().x <= 200);
+});
+
 // --- bytTill2d ----------------------------------------------------------------
 
 test("bytTill2d behåller klarade kristaller, räknare, position och kristallernas platser", async () => {

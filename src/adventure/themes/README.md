@@ -60,6 +60,7 @@ och belöning är **oförändrade** – bara koordinatsystemet generaliseras.
 | `avatarFrac` | `number` | *Valfritt.* Avatarens storlek som andel av kortaste världsmåttet (default `0.07`). |
 | `speedFrac` | `number` | *Valfritt.* Gångfart som andel av kortaste världsmåttet/sekund (default `0.14`). |
 | `interactFrac` | `number` | *Valfritt.* Interaktionsradie som andel av kortaste världsmåttet (default `0.06`). Räckvidden är **isotrop** (samma åt alla håll) → objekt aktiveras från vilken sida som helst, men bara på nära håll (fix för #218). |
+| `tre` | `() => import(…)` | *Valfritt.* Samma bana i 3D: modulen exporterar `laddaScen()` → `createScene` till `startAdventure`. Saknas fältet finns ingen 3D. Se `tre/scen-tre.js` (Gruvan). |
 
 `stationArt`/`goalArt`/`progressIcon`/`texter`/`questionKinds` fungerar likadant
 som i grid-läget. Se `themes/scroll-demo.js` för ett komplett exempel och

@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="sv">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Förhandsvisning – Gruvan i 3D (världen)</title>
+    <link rel="stylesheet" href="../src/styles.css" />
+    <link rel="stylesheet" href="../src/games.css" />
+    <style>
+      body { padding: 12px; }
+      .rad { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; margin: 0 auto 10px; max-width: 1100px; }
+      #yta { max-width: 1100px; margin: 0 auto; }
+    </style>
+  </head>
+  <body>
+    <!-- Fast kamera i tre vyer (?vy=start|gang|slut) eller spelbar med påhittade frågor
+         (?vy=spela, varje kristall ger rätt svar). Figuren finns inte än: den orange
+         kapseln visar bara storleken. window.gruvan3d = scenen, för mätningar. -->
+    <div class="rad">
+      <a href="?vy=start">Startrummet</a> <a href="?vy=gang">Trång gång</a> <a href="?vy=slut">Slutkammaren</a> <a href="?vy=spela">Spela</a>
+      <span id="matt"></span>
+    </div>
+    <div id="yta"></div>
+
+    <script type="module">
+      import { startAdventure } from "../src/adventure/engine.js";
+      import { createImageWorld } from "../src/adventure/world.js";
+      import { gruvanTheme } from "../src/adventure/themes/gruvan.js";
+      import { SPAWN_CANDIDATES } from "../src/adventure/themes/gruvan-map.js";
+
+      const vy = new URLSearchParams(location.search).get("vy") || "start";
+      const yta = document.getElementById("yta");
+      const matt = document.getElementById("matt");
+      const { laddaScen } = await gruvanTheme.tre();
+      const skapa = await laddaScen();
+
+      // Samma tio kristaller varje gång, så att bilderna går att jämföra.
+      const tema = Object.create(gruvanTheme, { stationsAt: { value: SPAWN_CANDIDATES.slice(0, 10) } });
+
+      // [figurens plats i px, kamerans läge och blickpunkt i 3D-enheter]
+      const VYER = {
+        start: { figur: [150, 520], kamera: [0.6, 5, 15.4], mal: [6.2, 0.4, 11.4] },
+        gang: { figur: [745, 505], kamera: [16.2, 4.6, 16.2], mal: [21.6, 0.6, 10.4] },
+        slut: { figur: [2060, 520], kamera: [47.4, 5.2, 14.6], mal: [54.4, 1.2, 12.4] },
+      };
+
+      function kapsel({ T, scen }) {
+        const m = new T.Mesh(new T.CapsuleGeometry(0.42, 0.7, 4, 12), new T.MeshLambertMaterial({ color: 0xf08a3c }));
+        scen.add(m);
+        return m;
+      }
+      function visaMatt(scen, dt) {
+        const r = scen.tre.renderer.info.render;
+        matt.textContent = `${r.calls} ritanrop, ${r.triangles} trianglar${dt ? `, ${Math.round(1 / dt)} bilder/s` : ""}`;
+      }
+
+      if (vy === "spela") {
+        let scen;
+        const createScene = (o) => {
+          scen = skapa({ ...o, styrKamera(kamera, p, dt) {
+            kamera.position.set(p.x, 4.4, p.z + 4.2);
+            kamera.lookAt(p.x, 0.9, p.z);
+            figur.position.set(p.x, 0.78, p.z);
+            if (dt) visaMatt(scen, dt);
+          } });
+          const figur = kapsel(scen.tre);
+          window.gruvan3d = scen;
+          return scen;
+        };
+        startAdventure({
+          mount: yta, theme: tema, createScene, player: { avatarHtml: "" }, subj: "so", area: "test",
+          questions: { hasQuestions: () => true, askNext: async () => ({ correct: true }) },
+          onReplay: () => location.reload(),
+        });
+      } else {
+        const v = VYER[vy];
+        const world = createImageWorld(tema);
+        const scen = skapa({
+          world, theme: tema, progressIcon: tema.progressIcon, goal: tema.goal,
+          styrKamera(kamera) { kamera.position.set(...v.kamera); kamera.lookAt(...v.mal); },
+        });
+        window.gruvan3d = scen;
+        yta.append(scen.stage);
+        const pos = { x: v.figur[0], y: v.figur[1] };
+        kapsel(scen.tre).position.set(pos.x / 40, 0.78, pos.y / 40);
+        scen.begin();
+        scen.placePlayer(pos, false);
+        if (vy === "slut") {
+          for (let i = 0; i < 10; i++) scen.markStationCleared(i);
+          scen.setCount(10);
+          scen.spawnGoal(world.goal);
+        }
+        let forra = performance.now();
+        (function ruta(nu) {
+          const dt = Math.min((nu - forra) / 1000, 0.05) || 0;
+          forra = nu;
+          scen.frame(pos, dt);
+          visaMatt(scen, dt);
+          requestAnimationFrame(ruta);
+        })(forra);
+      }
+    </script>
+  </body>
+</html>
