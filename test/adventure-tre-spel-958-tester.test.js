@@ -216,11 +216,11 @@ function finger() {
   return f;
 }
 
-const FASTA = /berg|lykta|kristall/;
+const FASTA = /berg|lykta|stötta|kristall|jätten|annat \((?!OctahedronGeometry)/; // allt utom skärvorna som flyger förbi
 
 for (const fro of FRON) {
   for (const [namn, satt] of [["tangenter", () => TANGENTER], ["fingret", finger]]) {
-    test(`hela banan med ${namn}, frö ${fro}: aldrig skymd av berg, lykta eller kristall, och framåt är bort`, async () => {
+    test(`hela banan med ${namn}, frö ${fro}: aldrig skymd (utom av flygande skärvor), och framåt är bort`, async () => {
       nere.clear();
       const m = await spela(rng(fro), satt());
       assert.ok(m.rutor > 200, `${m.rutor} rutor`);
@@ -249,9 +249,9 @@ test("ett finger som hålls stilla: högst ett vybyte, åt vilket håll det än 
   }
 });
 
-// --- Kända fel (rapporterade på #958). Ta bort todo när de är lagade. -----------------
+// --- Fel som testaren hittade på #958, lagade i första rättningsrundan ------------------
 
-test("jättekristallen skymmer inte figuren som står vid den", { todo: "cirklarna i skymning.js täcker inte hela jätten och räknas bara fram till fötterna" }, () => {
+test("jättekristallen skymmer inte figuren som står vid den", () => {
   const scen = starta(rng(1));
   const { goal } = scen.varld;
   for (let i = 0; i < 10; i++) scen.markStationCleared(i);
@@ -270,7 +270,7 @@ test("jättekristallen skymmer inte figuren som står vid den", { todo: "cirklar
   assert.deepEqual(skymda, []);
 });
 
-test("en kort tryckning på pil ner mellan två bildrutor vänder ändå", { todo: "input.js minns inte tryck som släppts före nästa bildruta" }, () => {
+test("en kort tryckning på pil ner mellan två bildrutor vänder ändå", () => {
   const scen = starta(rng(1));
   rig.tangent("ArrowDown");
   rig.tangent("ArrowDown", "keyup");
@@ -278,7 +278,7 @@ test("en kort tryckning på pil ner mellan två bildrutor vänder ändå", { tod
   assert.ok(Math.abs(scen.riktning() - Math.PI) < 1e-6);
 });
 
-test("pil ner som hålls medan upp trycks och släpps vänder bara en gång", { todo: "styrning.js nollar 'nere' när upp och ner tar ut varandra" }, () => {
+test("pil ner som hålls medan upp trycks och släpps vänder bara en gång", () => {
   const scen = starta(rng(1));
   rig.tangent("ArrowDown");
   rig.ruta(2);

@@ -93,7 +93,7 @@ export function skapaTreScen({ T, bilder, world, progressIcon, goal, skapaRender
   const kristaller = byggKristaller(T, { stationer: world.stations, mal: world.goal, lugnt });
   const figur = byggFigur(T, { bilder, lugnt });
   scen.add(gruva.grupp, kristaller.grupp, figur.grupp);
-  const skymning = skapaSkymning(T, { gruva, kristaller, halvBredd: BREDD / 2, lutning: LUTNING_UT });
+  const skymning = skapaSkymning(T, { gruva, kristaller, halvBredd: BREDD / 2, hojd: HOJD, lutning: LUTNING_UT });
   const foljKamera = skapaFoljKamera();
   const styrning = skapaStyrning({ yaw: () => foljKamera.yaw });
   let pekar = false; // fingret styrde den här bildrutan
@@ -136,9 +136,9 @@ export function skapaTreScen({ T, bilder, world, progressIcon, goal, skapaRender
       pos.x = p.x;
       pos.y = p.y;
     },
-    styr(dir, dt, medFinger) {
-      pekar = !!medFinger && !!(dir.x || dir.y);
-      return styrning.styr(dir, dt, medFinger);
+    styr(dir, dt, o = {}) {
+      pekar = !!o.pekar && !!(dir.x || dir.y);
+      return styrning.styr(dir, dt, o);
     },
     /** Figurens mitt på skärmen: fingret pekar därifrån. */
     getAimOrigin() {

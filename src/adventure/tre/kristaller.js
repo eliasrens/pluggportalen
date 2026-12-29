@@ -29,6 +29,17 @@ function pelare(T, [x, z, h, r, lut], v) {
     { geo: new T.ConeGeometry(r, h * 0.3, 6), farg: hex(v.l), pos: flytta(h * 0.85), vrid },
   ];
 }
+/** Pelarna sedda uppifrån: cirklar {x, z, r, y} längs varje pelare, y = höjden (skymning.js). */
+function pelarCirklar(former, plats, vrid = 0) {
+  const c = Math.cos(vrid), s = Math.sin(vrid);
+  return former.flatMap(([x0, z, h, r, lut]) => {
+    const n = Math.ceil(h / 0.25);
+    return Array.from({ length: n + 1 }, (_, i) => {
+      const l = (h * i) / n, x = x0 - Math.sin(lut) * l;
+      return { x: plats.x + x * c + z * s, z: plats.z - x * s + z * c, r: r + 0.03, y: plats.y + Math.cos(lut) * l };
+    });
+  });
+}
 const klunga = (T, v, former) => slaIhop(T, former.flatMap((f) => pelare(T, f, v)));
 
 export function byggKristaller(T, { stationer, mal, lugnt }) {
@@ -45,12 +56,13 @@ export function byggKristaller(T, { stationer, mal, lugnt }) {
     mesh.position.set(p.x, 0.12, p.z);
     mesh.rotation.y = (slump() - 0.5) * 0.9;
     grupp.add(mesh);
-    return { ...p, mesh, klar: false, sprickTid: null };
+    return { ...p, mesh, cirklar: pelarCirklar(former, mesh.position, mesh.rotation.y), klar: false, sprickTid: null };
   });
 
   const sten = new T.DodecahedronGeometry(1, 0);
   const socklar = punkter.map((p) => ({ pos: [p.x, 0.05, p.z], skala: [0.5, 0.2, 0.42], vrid: slump() * 6 }));
-  grupp.add(instanser(T, sten, new T.MeshLambertMaterial({ color: STEN, flatShading: true }), socklar));
+  const sockelMesh = instanser(T, sten, new T.MeshLambertMaterial({ color: STEN, flatShading: true }), socklar);
+  grupp.add(sockelMesh);
 
   // --- Skenet på golvet: en platta per kristall, färgen är styrkan (additivt) -----
   const duk = document.createElement("canvas");
@@ -112,10 +124,8 @@ export function byggKristaller(T, { stationer, mal, lugnt }) {
   jatte.position.set(p.x, 0, p.z);
   jatte.visible = false;
   const jatteMat = new T.MeshLambertMaterial({ vertexColors: true, flatShading: true, emissive: hex(gron.m), emissiveIntensity: 0.9 });
-  const kropp = new T.Mesh(
-    klunga(T, gron, [[0, 0, 4.2, 0.62, 0], [-0.62, 0.1, 2.7, 0.42, 0.24], [0.66, 0.12, 2.3, 0.4, -0.28], [0.1, 0.62, 1.4, 0.3, -0.05], [-0.1, -0.6, 1.9, 0.34, 0.08]]),
-    jatteMat,
-  );
+  const jatteFormer = [[0, 0, 4.2, 0.62, 0], [-0.62, 0.1, 2.7, 0.42, 0.24], [0.66, 0.12, 2.3, 0.4, -0.28], [0.1, 0.62, 1.4, 0.3, -0.05], [-0.1, -0.6, 1.9, 0.34, 0.08]];
+  const kropp = new T.Mesh(klunga(T, gron, jatteFormer), jatteMat);
   kropp.position.y = 0.15;
   const jatteSten = new T.Mesh(sten.clone().scale(1.15, 0.34, 1.05), new T.MeshLambertMaterial({ color: STEN, flatShading: true }));
   const jatteSkenMat = skenMat({ color: hex(gron.m) });
@@ -136,6 +146,9 @@ export function byggKristaller(T, { stationer, mal, lugnt }) {
     kristaller,
     jatte,
     jatteKropp: kropp,
+    jatteCirklar: pelarCirklar(jatteFormer, { x: p.x, y: 0.15, z: p.z }),
+    jatteSten,
+    socklar: { lagen: punkter.map((q) => ({ ...q, r: 0.5, y: 0.25 })), meshar: [sockelMesh] },
     /** Kristallen spricker (när pickhackan träffar). */
     spricka(i) {
       const k = kristaller[i];

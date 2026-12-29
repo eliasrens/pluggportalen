@@ -7,14 +7,18 @@
 // Sett uppifrån är det fria fältet en TRIANGEL från kameran till figurens båda
 // sidor. Varje sak är en eller flera cirklar med sin verkliga radie. Rör en cirkel
 // triangeln är saken i vägen. Så räknas både blockens bredd och figurens halva bredd.
-//   • Block och lyktor ligger i InstancedMesh: de i vägen flyttas till en
-//     genomskinlig tvilling.
+// Figuren lutar lite bakåt: en sak strax bortom fötterna kan ändå nå fram framför
+// huvudet. Därför når triangeln längre bort ju högre upp (y) cirkeln sitter.
+//   • Block, lyktor, svampar och kristallernas stenar ligger i InstancedMesh: de i
+//     vägen flyttas till en genomskinlig tvilling.
 //   • Stöttor och kristaller har eget material och tonas mjukt.
 // Figuren ritas efter allt genomskinligt (figur.js), så den dämpas aldrig av det.
 // ============================================================================
 
 const BERG_SYNS = 0.16;
 const TON_TAKT = 9; // per sekund
+const NIVAER = 4; // så många steg delas figurens höjd i
+const OVER_HUVUDET = 1.25; // × figurens höjd: bortom fötterna når inget så högt upp framför den
 const SLAPP = 0.15; // enheter extra innan något blir fast igen, så att det inte blinkar
 
 function avstandTillStracka(p, a, b) {
@@ -77,12 +81,12 @@ function skapaTvilling(T, fast) {
 
 /** En stötta sedd uppifrån: små cirklar längs bjälken, som sticker ut förbi stolparna. */
 function stottCirklar({ x, z, bredd, mesh }) {
-  const v = -mesh.rotation.y, halv = bredd / 2 + 0.35;
+  const v = -mesh.rotation.y;
+  const cirkel = (s, y) => ({ x: x - Math.sin(v) * s, z: z + Math.cos(v) * s, r: 0.2, y });
+  const halv = bredd / 2 + 0.35;
   const n = Math.ceil((2 * halv) / 0.3);
-  return Array.from({ length: n + 1 }, (_, i) => {
-    const s = -halv + (2 * halv * i) / n;
-    return { x: x - Math.sin(v) * s, z: z + Math.cos(v) * s, r: 0.2 };
-  });
+  const bjalke = Array.from({ length: n + 1 }, (_, i) => cirkel(-halv + (2 * halv * i) / n, 2.75));
+  return [...bjalke, cirkel(-bredd / 2), cirkel(bredd / 2)]; // stolparna är lika breda hela vägen upp
 }
 
 /**
@@ -90,45 +94,42 @@ function stottCirklar({ x, z, bredd, mesh }) {
  * @param {object} o.gruva       från byggGruva
  * @param {object} o.kristaller  från byggKristaller
  * @param {number} o.halvBredd   figurens halva bredd
+ * @param {number} o.hojd        figurens höjd
  * @param {number} o.lutning     hur långt bakom fötterna figurens överkant hamnar
  */
-export function skapaSkymning(T, { gruva, kristaller, halvBredd, lutning }) {
-  const block = [
-    { cirklar: gruva.stenar, meshar: [gruva.berg] },
-    { cirklar: gruva.lyktor.lagen, meshar: gruva.lyktor.meshar },
-  ].map(({ cirklar, meshar }) => ({ cirklar, dolda: null, tvillingar: meshar.map((m) => skapaTvilling(T, m)) }));
+export function skapaSkymning(T, { gruva, kristaller, halvBredd, hojd, lutning }) {
+  // Vilken av trianglarna cirkeln prövas mot. Utan y: saken är minst lika hög som figuren.
+  const medNiva = (c) => ({
+    x: c.x, z: c.z, r: c.r,
+    niva: c.y === undefined ? NIVAER : c.y > hojd * OVER_HUVUDET ? 0 : Math.min(NIVAER, Math.ceil((c.y / hojd) * NIVAER)),
+  });
+  const block = [{ lagen: gruva.stenar, meshar: [gruva.berg] }, gruva.lyktor, gruva.svampar, kristaller.socklar]
+    .map(({ lagen, meshar }) => ({ cirklar: lagen.map(medNiva), dolda: null, tvillingar: meshar.map((m) => skapaTvilling(T, m)) }));
 
   const jp = kristaller.jatte.position;
   const tonade = [
     ...gruva.stottor.map((s) => ({ mat: s.mesh.material, cirklar: stottCirklar(s), syns: 0.22 })),
-    ...kristaller.kristaller.map((k) => ({ mat: k.mesh.material, cirklar: [{ x: k.x, z: k.z, r: 0.65 }], syns: 0.35 })),
-    {
-      mat: kristaller.jatteKropp.material,
-      cirklar: [{ x: jp.x, z: jp.z, r: 0.75 }, { x: jp.x - 0.95, z: jp.z, r: 0.5 }, { x: jp.x + 0.95, z: jp.z, r: 0.5 }],
-      syns: 0.5,
-    },
-  ];
+    ...kristaller.kristaller.map((k) => ({ mat: k.mesh.material, cirklar: k.cirklar, syns: 0.35 })),
+    { mat: kristaller.jatteKropp.material, cirklar: kristaller.jatteCirklar, syns: 0.65 },
+    { mat: kristaller.jatteSten.material, cirklar: [{ x: jp.x, z: jp.z, r: 1.15, y: 0.34 }], syns: 0.65 },
+  ].map((t) => ({ ...t, cirklar: t.cirklar.map(medNiva), dold: false }));
   // Genomskinliga från början: att slå på det under spelet bygger om materialet (hack).
-  for (const t of tonade) {
-    t.mat.transparent = true;
-    t.dold = false;
-  }
+  for (const t of tonade) t.mat.transparent = true;
 
   return {
     tvillingar: block.flatMap((b) => b.tvillingar),
     /** kam och fig är platser i 3D ({x, z}). Anropas varje bildruta innan den ritas. */
     uppdatera(kam, fig, dt) {
-      const falt = fritFalt(kam, fig, halvBredd, lutning);
+      const falt = Array.from({ length: NIVAER + 1 }, (_, i) => fritFalt(kam, fig, halvBredd, (lutning * i) / NIVAER));
+      const ivag = (c, dold) => iVagen(falt[c.niva], c, dold ? SLAPP : 0);
       for (const b of block) {
-        const nya = b.cirklar.map((c, i) => iVagen(falt, c, b.dolda && b.dolda[i] ? SLAPP : 0));
+        const nya = b.cirklar.map((c, i) => ivag(c, b.dolda && b.dolda[i]));
         if (b.dolda && nya.every((v, i) => v === b.dolda[i])) continue;
         b.dolda = nya; // första gången läggs allt ut direkt
         b.tvillingar.forEach((t) => t.dela(nya));
       }
-      // Kristallen man står vid ska inte tonas för att den är nära: bara till fötterna.
-      const kort = fritFalt(kam, fig, halvBredd);
       for (const t of tonade) {
-        t.dold = t.cirklar.some((c) => iVagen(kort, c, t.dold ? SLAPP : 0));
+        t.dold = t.cirklar.some((c) => ivag(c, t.dold));
         const mot = t.dold ? t.syns : 1;
         t.mat.opacity += (mot - t.mat.opacity) * (1 - Math.exp(-TON_TAKT * dt));
         if (Math.abs(mot - t.mat.opacity) < 0.01) t.mat.opacity = mot;

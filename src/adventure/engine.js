@@ -61,8 +61,8 @@ function esc(s) {
  * @param {(result:object)=>void} [o.onComplete]  extra hook när banan är klar
  * @param {()=>void} [o.onReplay]  starta om banan (skickas till resultatskärmen)
  * @param {(o:object)=>object} [o.createScene]  egen scen (3D, #954) med samma argument och
- *   metoder som createScrollScene. Har den styr(dir, dt, pekar) går styrningen genom den: den får
- *   input.dir() (pekar = från fingret, inte tangenterna) och svarar med riktningen i VÄRLDEN. Har den blockedAt(x, y) gäller den i
+ *   metoder som createScrollScene. Har den styr(dir, dt, { pekar, ner }) går styrningen genom den: den får
+ *   input.dir() (pekar = från fingret, ner = nya tryck på pil ner) och svarar med riktningen i VÄRLDEN. Har den blockedAt(x, y) gäller den i
  *   stället för världens (3D-kristallerna går inte att gå igenom, #957). Utelämnas ⇒ temats vanliga 2D-scen.
  * @returns {{destroy:()=>void, bytTill2d:()=>void}}  controller. destroy stoppar loop +
  *   städar lyssnare; bytTill2d byter createScene-scenen mot 2D-scenen med framstegen kvar
@@ -131,6 +131,7 @@ export function startAdventure({ mount, theme, questions, player, subj, area, on
   function begin() {
     if (started) return;
     started = true;
+    if (scene.styr) { input.setFrozen(true); input.setFrozen(false); } // tryck på startskärmen räknas inte
     showScene();
     window.addEventListener("hashchange", onHashChange);
     raf = requestAnimationFrame(tick);
@@ -309,7 +310,7 @@ export function startAdventure({ mount, theme, questions, player, subj, area, on
     last = now;
 
     if (!busy) {
-      const dir = scene.styr ? scene.styr(input.dir(), dt, input.pekar()) : input.dir();
+      const dir = scene.styr ? scene.styr(input.dir(), dt, { pekar: input.pekar(), ner: input.tagNer() }) : input.dir();
       const step = moveStep(pos, dir, {
         speed: space.speed,
         dt,
