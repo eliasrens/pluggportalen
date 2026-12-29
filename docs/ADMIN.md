@@ -557,3 +557,51 @@ firebase firestore:delete laxor/<laxaId> --recursive --project pluggportalen-so-
 ```
 (`--recursive` tar bockarna i `laxor/<laxaId>/elev` också.) Ett admin-skript som
 gör det i en körning skrivs när det behövs.
+
+---
+
+## 10. Klassrumsverktyget – Fråga klassen (#951)
+
+Klassrumsverktyget (`eliasrens/classroom`, <https://eliasrens.github.io/classroom/>)
+kan köra Fråga klassen: läraren skapar, öppnar och visar resultatet där, och
+eleverna svarar i Pluggporten som vanligt. Hela tillägget:
+`docs/TILLAGG_FRAGA_KLASSEN_KLASSRUMSVERKTYGET.md`.
+
+### Authorized domains (engångs, KRÄVER människans konsol)
+
+Läraren loggar in i Klassrumsverktyget med sitt **Pluggporten-lärarkonto**, mot
+Pluggportens Firebase-projekt. Klassrumsverktygets domän måste därför vara
+godkänd i Pluggportens Firebase Auth:
+
+1. Firebase Console → projektet `pluggportalen-so-2026` → **Authentication** →
+   **Settings** → **Authorized domains**.
+2. **Add domain** → `eliasrens.github.io` (bara domänen, utan `https://` och
+   utan `/classroom/`).
+
+Inga andra behörigheter behövs: det är samma lärarkonto, så samma regler gäller.
+
+### Synka kärnan
+
+Klassrumsverktyget räknar ihop svaren med en **kopia** av Pluggportens kärna
+(sju filer i `src/fraga/`, listan `FILER` i skriptet). Kör skriptet från
+Pluggportens rot när någon av dem har ändrats, från en commit som ligger på
+main, och checka sedan in kopian i classroom:
+
+```bash
+npm run sync:fraga-karna -- ../classroom              # skriver js/vendor/pluggporten-fraga/
+node admin/sync-fraga-karna.mjs ../classroom --check  # exit 1 om kopian glidit
+```
+
+- Första raden i varje kopia säger vilken commit den kommer från. Ändra aldrig i
+  kopian – ändra i `src/fraga/` och synka igen.
+- Skriptet vägrar, och skriver inget, om en av filerna importerar något utanför
+  listan.
+- Höj `KARNA_VERSION` i `src/fraga/delat.js` när en ändring gör att
+  sammanställningen eller fälten ändras. Nya frågestunder får versionen i
+  `karnaVersion`, och ett Klassrumsverktyg med en äldre kopia ber läraren
+  uppdatera i stället för att visa fel siffror.
+
+⚠️ **Deployordning för #951:** `firebase deploy --only firestore:rules --project
+pluggportalen-so-2026` **före** mergen till main (som deployar webben). Nya
+frågestunder bär `karnaVersion`, och de gamla reglerna nekar okända fält – då går
+det inte att skapa eller spara en frågestund.

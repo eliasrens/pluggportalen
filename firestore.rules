@@ -3411,13 +3411,15 @@ service cloud.firestore {
     }
     function fkFragestundOk(d) {
       return d.keys().hasOnly(['classId', 'createdBy', 'titel', 'fragor', 'visning', 'anonym', 'visaForElever',
-          'status', 'skapad', 'oppnad', 'stangd', 'resultat']) &&
+          'status', 'skapad', 'oppnad', 'stangd', 'resultat', 'karnaVersion']) &&
         d.classId is string && d.createdBy is string &&
         d.titel is string && d.titel.size() >= 1 && d.titel.size() <= 80 &&
         d.fragor is list && d.fragor.size() >= 1 && d.fragor.size() <= 10 &&
         d.visning in ['live', 'tyst'] && d.anonym is bool && d.visaForElever is bool &&
         d.status in ['forberedd', 'oppen', 'stangd'] &&
-        (!('resultat' in d) || (d.resultat is map && d.status == 'stangd' && d.visaForElever == true));
+        (!('resultat' in d) || (d.resultat is map && d.status == 'stangd' && d.visaForElever == true)) &&
+        // Kärnans version (#951, src/fraga/delat.js); saknas i äldre frågestunder.
+        (!('karnaVersion' in d) || (d.karnaVersion is int && d.karnaVersion >= 1 && d.karnaVersion <= 1000));
     }
     function fragestund(fsId) {
       return get(/databases/$(database)/documents/fragestunder/$(fsId)).data;
