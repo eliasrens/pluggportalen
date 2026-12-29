@@ -167,7 +167,7 @@ Klicken på helskärmsknappen, Esc och tangenterna i quizfrågan var riktiga. G�
 | Backa in i en vägg | Glider längs den eller stannar ([bild](qa-aventyr-3d/17-backat-mot-vagg.webp)) | Webbläsare och test |
 | Kameran vid väggen | Inga hopp, och figuren skyms aldrig | Test: 150 platser, 7 strålar, 0 träffar |
 | Helskärm av och på med knappen och Esc | Ja, i 3D och 2D ([dator](qa-aventyr-3d/15-helskarmsknapp-dator.webp), [mobilformat](qa-aventyr-3d/18-helskarmsknapp-mobil.webp)) | Webbläsare och test |
-| Svara på en fråga i helskärm | Ja, med mus och autopilot ([bild](qa-aventyr-3d/16-fraga-i-helskarm.webp)). Frågan med tangentbord öppnades i helskärm men besvarades efter Esc | Webbläsare |
+| Svara på en fråga i helskärm | Ja, med mus och med tangentbord (Enter, Tab, Enter) ([bild](qa-aventyr-3d/16-fraga-i-helskarm.webp)) | Webbläsare |
 | Esc med en öppen fråga | Lämnar bara helskärmen, frågan ligger kvar | Webbläsare och test |
 | 3D → 2D i helskärm, med en fråga öppen | Helskärm, fråga och 4 av 10 kvar. Svaret räknades | Webbläsare (framtvingat) och test |
 | Två omspel i rad | Helskärmen kvar, den gamla rundan helt städad | Webbläsare och test |
