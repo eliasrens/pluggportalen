@@ -11,7 +11,8 @@
 // huvudet. Därför når triangeln längre bort ju högre upp (y) cirkeln sitter.
 //   • Block, lyktor, svampar, småsten och kristallernas socklar ligger i InstancedMesh: de i
 //     vägen flyttas till en genomskinlig tvilling.
-//   • Stöttor och kristaller har eget material och tonas mjukt.
+//   • Stöttor och kristaller har eget material och tonas mjukt. De blir fasta först när de
+//     varit ur vägen en stund.
 // Figuren ritas efter allt genomskinligt (figur.js), så den dämpas aldrig av det.
 // ============================================================================
 
@@ -20,6 +21,7 @@ const TON_TAKT = 9; // per sekund
 const NIVAER = 4; // så många steg delas figurens höjd i
 const OVER_HUVUDET = 1.25; // × figurens höjd: bortom fötterna når inget så högt upp framför den
 const SLAPP = 0.15; // enheter extra innan något blir fast igen, så att det inte blinkar
+const VILA = 0.6; // s som en stötta eller kristall förblir tonad: i en tvär sväng far den in och ur vägen
 
 function avstandTillStracka(p, a, b) {
   const dx = b.x - a.x, dz = b.z - a.z;
@@ -112,7 +114,7 @@ export function skapaSkymning(T, { gruva, kristaller, halvBredd, hojd, lutning }
     ...kristaller.kristaller.map((k) => ({ mat: k.mesh.material, cirklar: k.cirklar, syns: 0.35 })),
     { mat: kristaller.jatteKropp.material, cirklar: kristaller.jatteCirklar, syns: 0.65 },
     { mat: kristaller.jatteSten.material, cirklar: [{ x: jp.x, z: jp.z, r: 1.15, y: 0.34 }], syns: 0.65 },
-  ].map((t) => ({ ...t, cirklar: t.cirklar.map(medNiva), dold: false }));
+  ].map((t) => ({ ...t, cirklar: t.cirklar.map(medNiva), dold: false, vila: 0 }));
   // Genomskinliga från början: att slå på det under spelet bygger om materialet (hack).
   for (const t of tonade) t.mat.transparent = true;
 
@@ -129,7 +131,8 @@ export function skapaSkymning(T, { gruva, kristaller, halvBredd, hojd, lutning }
         b.tvillingar.forEach((t) => t.dela(nya));
       }
       for (const t of tonade) {
-        t.dold = t.cirklar.some((c) => ivag(c, t.dold));
+        t.vila = t.cirklar.some((c) => ivag(c, t.dold)) ? VILA : t.vila - dt;
+        t.dold = t.vila > 0;
         const mot = t.dold ? t.syns : 1;
         t.mat.opacity += (mot - t.mat.opacity) * (1 - Math.exp(-TON_TAKT * dt));
         if (Math.abs(mot - t.mat.opacity) < 0.01) t.mat.opacity = mot;
