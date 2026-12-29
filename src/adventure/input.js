@@ -68,6 +68,7 @@ export function pointerDir(point, origin, deadzone = DEADZONE) {
  *   dir: () => {x:number,y:number},   // rå riktning (−1..1/axel), {0,0} när fryst
  *   setFrozen: (v:boolean) => void,   // frys/tina rörelse + interaktion
  *   isFrozen: () => boolean,
+ *   setPointerTarget: (el:HTMLElement) => void, // flytta pek-lyssnarna till en ny spelyta
  *   destroy: () => void,              // plocka bort lyssnarna
  * }}
  */
@@ -154,15 +155,26 @@ export function createInput({ onInteract, target = window, pointerTarget = null,
     }
   }
 
-  target.addEventListener("keydown", onKeyDown);
-  target.addEventListener("keyup", onKeyUp);
-  if (pointerTarget) {
+  function bindPointer() {
+    if (!pointerTarget) return;
     pointerTarget.addEventListener("pointerdown", onPointerDown);
     pointerTarget.addEventListener("pointermove", onPointerMove);
     // up/cancel på window: fånga släpp även om fingret hamnat utanför spelytan.
     window.addEventListener("pointerup", onPointerUp);
     window.addEventListener("pointercancel", onPointerUp);
   }
+
+  function unbindPointer() {
+    if (!pointerTarget) return;
+    pointerTarget.removeEventListener("pointerdown", onPointerDown);
+    pointerTarget.removeEventListener("pointermove", onPointerMove);
+    window.removeEventListener("pointerup", onPointerUp);
+    window.removeEventListener("pointercancel", onPointerUp);
+  }
+
+  target.addEventListener("keydown", onKeyDown);
+  target.addEventListener("keyup", onKeyUp);
+  bindPointer();
 
   return {
     dir() {
@@ -187,15 +199,17 @@ export function createInput({ onInteract, target = window, pointerTarget = null,
     isFrozen() {
       return frozen;
     },
+    // Scenbyte under spelet (#954): ny spelyta, men frysning och hållna tangenter är kvar.
+    setPointerTarget(el) {
+      unbindPointer();
+      clearPointer(); // pekningen gällde den gamla spelytan
+      pointerTarget = el;
+      bindPointer();
+    },
     destroy() {
       target.removeEventListener("keydown", onKeyDown);
       target.removeEventListener("keyup", onKeyUp);
-      if (pointerTarget) {
-        pointerTarget.removeEventListener("pointerdown", onPointerDown);
-        pointerTarget.removeEventListener("pointermove", onPointerMove);
-        window.removeEventListener("pointerup", onPointerUp);
-        window.removeEventListener("pointercancel", onPointerUp);
-      }
+      unbindPointer();
       held.clear();
       clearPointer();
     },

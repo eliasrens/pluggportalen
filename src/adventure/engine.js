@@ -15,6 +15,8 @@
 //     koordinater med scrollande kamera (world.js + camera.js + scene-scroll.js).
 // Loopen/interaktionen nedan pratar bara med ett litet space- + scene-gränssnitt,
 // så koordinatsystemet är utbytbart utan att röra spel-, fråge- eller belöningslogik.
+// En anropare kan skicka in en EGEN scen (createScene, #954: 3D) bakom samma gränssnitt.
+// Framstegen ligger i motorn, så bytTill2d() kan byta till 2D-scenen mitt i spelet.
 //
 // Flöde: avataren går fritt → står nära en station → trycker E/knapp → frågemodalen
 // fryser spelet → rätt svar markerar stationen klar och räknar upp framsteget → när
@@ -61,18 +63,25 @@ function esc(s) {
  * @param {string} [o.area]       område (för belöning/navigering)
  * @param {(result:object)=>void} [o.onComplete]  extra hook när banan är klar
  * @param {()=>void} [o.onReplay]  starta om banan (skickas till resultatskärmen)
- * @returns {{destroy:()=>void}}  controller (stoppar loop + städar lyssnare)
+ * @param {(o:object)=>object} [o.createScene]  egen scen (3D, #954) med samma argument och
+ *   metoder som createScrollScene. Har den styr(dir, dt) går styrningen genom den: den får
+ *   input.dir() och svarar med riktningen i VÄRLDEN. Utelämnas ⇒ temats vanliga 2D-scen.
+ * @returns {{destroy:()=>void, bytTill2d:()=>void}}  controller. destroy stoppar loop +
+ *   städar lyssnare; bytTill2d byter createScene-scenen mot 2D-scenen med framstegen kvar
+ *   (no-op när 2D redan visas eller spelet är slut).
  */
-export function startAdventure({ mount, theme, questions, player, subj, area, onComplete, onReplay }) {
+export function startAdventure({ mount, theme, questions, player, subj, area, onComplete, onReplay, createScene }) {
   const progressIcon = theme.progressIcon || "⭐";
   const avatarHtml = (player && player.avatarHtml) || avatarMarkup(DEFAULT_AVATAR, []);
 
   // Välj VÄRLD (koordinater/kollision) och SCEN (DOM) utifrån temat.
   const space = (theme.mapImage || theme.mapSvg) ? createImageWorld(theme) : createGridSpace(theme);
   const goal = Number.isFinite(theme.goal) ? theme.goal : space.stations.length;
-  const scene = space.scroll
-    ? createScrollScene({ world: space, theme, avatarHtml, progressIcon, goal })
-    : createGridScene({ space, theme, avatarHtml, progressIcon, goal });
+  const skapa2dScen = () =>
+    space.scroll
+      ? createScrollScene({ world: space, theme, avatarHtml, progressIcon, goal })
+      : createGridScene({ space, theme, avatarHtml, progressIcon, goal });
+  let scene = createScene ? createScene({ world: space, theme, avatarHtml, progressIcon, goal }) : skapa2dScen();
 
   // --- Introskärm (läges-oberoende) -----------------------------------------
   const intro = document.createElement("div");
@@ -106,6 +115,8 @@ export function startAdventure({ mount, theme, questions, player, subj, area, on
   let last = 0;
   let raf = 0;
   let started = false;
+  let closed = false; // teardown har körts → inga fler scenbyten
+  let is2d = !createScene;
   const startTime = Date.now();
   // Touch-styrning (issue #250): peklyssnare på SPELYTAN (scene.stage), inte window,
   // så bara spelytan styr. getAimOrigin ger avatarens skärmpunkt så "gå mot fingret"
@@ -122,11 +133,33 @@ export function startAdventure({ mount, theme, questions, player, subj, area, on
   function begin() {
     if (started) return;
     started = true;
+    showScene();
+    window.addEventListener("hashchange", onHashChange);
+    raf = requestAnimationFrame(tick);
+  }
+
+  /** Starta den monterade scenen med spelaren på plats. */
+  function showScene() {
     scene.begin();
     scene.placePlayer(pos, facingLeft);
     scene.frame(pos, 0); // initiera kameran på spelaren (scroll: snäpp, grid: no-op)
-    window.addEventListener("hashchange", onHashChange);
-    raf = requestAnimationFrame(tick);
+  }
+
+  // --- Byt till 2D under spelet (#954): långsam dator eller tappad WebGL ---------
+  // Samma space (stationerna slumpas aldrig om) och samma input, så en öppen fråga
+  // förblir fryst och hållna tangenter ligger kvar. Får anropas inifrån scene.frame().
+  function bytTill2d() {
+    if (is2d || closed) return;
+    is2d = true;
+    if (scene.teardown) scene.teardown();
+    scene = skapa2dScen();
+    input.setPointerTarget(scene.stage);
+    cleared.forEach((i) => scene.markStationCleared(i));
+    scene.setCount(cleared.size);
+    if (goalActive) scene.spawnGoal(space.goal);
+    if (!started) return; // startskärmen är uppe → "Starta!" monterar den nya scenen
+    mount.replaceChildren(scene.stage);
+    showScene();
   }
 
   // --- Interaktion + frågetrigger (ISOTROP räckvidd, alla håll) --------------
@@ -278,7 +311,8 @@ export function startAdventure({ mount, theme, questions, player, subj, area, on
     last = now;
 
     if (!busy) {
-      const step = moveStep(pos, input.dir(), {
+      const dir = scene.styr ? scene.styr(input.dir(), dt) : input.dir();
+      const step = moveStep(pos, dir, {
         speed: space.speed,
         dt,
         blockedAt: space.blockedAt,
@@ -304,6 +338,7 @@ export function startAdventure({ mount, theme, questions, player, subj, area, on
   }
 
   function teardown() {
+    closed = true;
     if (raf) cancelAnimationFrame(raf);
     raf = 0;
     input.destroy();
@@ -316,6 +351,7 @@ export function startAdventure({ mount, theme, questions, player, subj, area, on
       finished = true;
       teardown();
     },
+    bytTill2d,
   };
 }
 

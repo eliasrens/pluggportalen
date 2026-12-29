@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gruvan i 3D – koncept</title>
+<meta name="claude:search" content="En spelbar konceptskiss av äventyret Gruvan i 3D för Pluggporten. Man styr en rävavatar som syns bakifrån genom en mörk gruvgång med piltangenterna, och kameran följer bakom. Glittrande kristaller är frågestationer där en mattefråga dyker upp. Liknar ett enkelt tredjepersonsspel för barn.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap">
+<style>
+:root{color-scheme:dark;--ink:#f6efe4;--dim:#c9bba8;--gold:#f2c94c;--blue:#2f80ed}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:#120d14;color:var(--ink);font:16px/1.5 "Baloo 2",system-ui,sans-serif;overflow:hidden}
+button{font:inherit;cursor:pointer}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#scen{position:fixed;inset:0}
+#scen canvas{display:block;width:100%;height:100%}
+.topp{position:fixed;top:12px;left:12px;right:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;pointer-events:none}
+.bricka{pointer-events:auto;background:rgba(20,14,24,.78);border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:6px 14px;display:flex;align-items:center;gap:8px;backdrop-filter:blur(4px)}
+.titel{font-weight:800;font-size:20px}
+.titel small{font-weight:500;font-size:14px;color:var(--dim);margin-left:6px}
+.rakna{font-weight:800;font-size:20px;color:var(--gold)}
+.vy{font-size:14px;color:var(--dim)}
+.vy b{color:var(--ink)}
+.fyll{flex:1}
+#karta{position:fixed;right:12px;bottom:12px;width:220px;height:92px;border-radius:12px;border:1px solid rgba(255,255,255,.15);background:rgba(20,14,24,.8)}
+.remsa{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:rgba(20,14,24,.85);border:2px solid var(--gold);border-radius:16px;padding:8px 18px;font-weight:700;font-size:18px;display:none;white-space:nowrap}
+.remsa.syns{display:block}
+.pilar{position:fixed;left:14px;bottom:14px;display:grid;grid-template-columns:repeat(3,52px);grid-template-rows:repeat(2,52px);gap:6px}
+.pilar button{border-radius:14px;border:1px solid rgba(255,255,255,.2);background:rgba(20,14,24,.75);color:var(--ink);font-size:22px;font-weight:800;touch-action:none}
+.pilar button:focus-visible,.svar button:focus-visible,.bricka button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.pilar .upp{grid-column:2;grid-row:1}.pilar button:not(.upp){grid-row:2}
+.hjalp{position:fixed;left:14px;bottom:134px;font-size:13px;color:var(--dim);max-width:260px;background:rgba(20,14,24,.6);padding:6px 10px;border-radius:10px}
+@media(max-width:600px){#karta{width:150px;height:64px}.hjalp{display:none}}
+</style>
+<div id="scen" aria-label="Gruvan i 3D: en mörk gruvgång med en rävavatar sedd bakifrån"></div>
+<div class="topp">
+  <div class="bricka titel">Gruvan <small>3D-koncept, inte riktig spelkod</small></div>
+  <div class="bricka rakna"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12l4 6-10 12L2 9z" fill="#7fe3ff" stroke="#1d6f86" stroke-width="1.5"/></svg><span id="antal">0 / 8</span></div>
+  <div class="fyll"></div>
+  <div class="bricka vy" aria-live="polite">Figuren syns <b id="vynamn">bakifrån</b></div>
+</div>
+<div class="hjalp">Pil upp: gå framåt. Vänster/höger: sväng. Pil ner: vänd om. Mellanslag vid en kristall: bryt den.</div>
+<div class="pilar" aria-label="Styrning">
+  <button class="upp" data-k="ArrowUp" aria-label="Gå framåt">↑</button>
+  <button data-k="ArrowLeft" aria-label="Sväng vänster">←</button>
+  <button data-k="ArrowDown" aria-label="Vänd om">↓</button>
+  <button data-k="ArrowRight" aria-label="Sväng höger">→</button>
+</div>
+<canvas id="karta" width="440" height="184" aria-label="Karta över gruvan"></canvas>
+<div class="remsa" id="remsa">Tryck på mellanslag för att bryta kristallen</div>
+
+<style>
+.ruta{position:fixed;inset:0;background:rgba(10,6,12,.6);display:none;align-items:center;justify-content:center;padding:16px}
+.ruta.syns{display:flex}
+.kort{background:#fff;color:#22314a;border-radius:20px;padding:22px;width:min(440px,100%);box-shadow:0 8px 0 rgba(0,0,0,.25)}
+.kort h2{margin:0 0 4px;font-size:15px;color:#64748b;font-weight:700}
+.kort p{margin:0 0 16px;font-size:30px;font-weight:800;line-height:1.15}
+.svar{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.svar button{min-height:58px;border-radius:16px;border:3px solid #d6e2f2;background:#fff;font-size:24px;font-weight:800;color:#22314a;box-shadow:0 4px 0 rgba(0,0,0,.08)}
+.svar button.ratt{border-color:#1e8e4e;background:#e4f7ec}
+.svar button.fel{border-color:#c0392b;background:#fdecea}
+.besked{min-height:28px;margin-top:10px;font-weight:700;font-size:18px}
+.klar{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(10,6,12,.55)}
+.klar.syns{display:flex}
+.klar .kort{text-align:center}
+.klar button{margin-top:12px;height:52px;padding:0 24px;border-radius:16px;border:0;background:#1e8e4e;color:#fff;font-size:20px;font-weight:800;box-shadow:0 5px 0 #166b3a}
+</style>
+<div class="ruta" id="ruta" role="dialog" aria-modal="true" aria-labelledby="fraga">
+  <div class="kort">
+    <h2>Kristallen vill veta</h2>
+    <p id="fraga">6 × 7 = ?</p>
+    <div class="svar" id="svar"></div>
+    <div class="besked" id="besked" aria-live="polite"></div>
+  </div>
+</div>
+<div class="klar" id="klar" role="dialog" aria-modal="true" aria-labelledby="klartitel">
+  <div class="kort">
+    <p id="klartitel">Alla kristaller är brutna!</p>
+    <div style="font-size:18px;color:#64748b">Gruvvagnen är full av guld. I riktiga spelet kommer stjärnorna och mynten här.</div>
+    <button id="igen">Spela igen</button>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+{
+// ---------- Gruvans riktiga geometri (ur src/adventure/themes/gruvan-map.js), 40 px = 1 enhet ----------
+const S = 40;
+const RUM = [[160,500,150],[440,300,120],[690,560,135],[960,330,130],[1210,630,150],[1480,370,130],[1740,610,135],[1990,390,120],[2160,500,215],[620,850,95],[1010,135,90],[1465,150,90],[1790,860,95]].map(([x,y,r])=>({x:x/S,z:y/S,r:r/S}));
+const G = (ax,ay,bx,by,r)=>({ax:ax/S,az:ay/S,bx:bx/S,bz:by/S,r:r/S});
+const GANG = [G(160,500,440,300,80),G(440,300,690,560,80),G(690,560,960,330,80),G(960,330,1210,630,80),G(1210,630,1480,370,80),G(1480,370,1740,610,80),G(1740,610,1990,390,80),G(1990,390,2160,500,80),G(690,560,620,850,68),G(960,330,1010,135,68),G(1480,370,1465,150,68),G(1740,610,1790,860,68)];
+const KRISTALLER = [[440,300],[690,560],[620,850],[960,330],[1010,135],[1210,630],[1480,370],[1790,860]].map(([x,y])=>({x:x/S,z:y/S}));
+const START = {x:175/S,z:500/S}, MAL = {x:2170/S,z:500/S};
+const W = 2400/S, H = 1000/S;
+
+function djup(x,z){ // hur långt in i grottan (>0 = inne)
+  let d=-1e9;
+  for(const c of RUM) d=Math.max(d,c.r-Math.hypot(x-c.x,z-c.z));
+  for(const g of GANG){
+    const vx=g.bx-g.ax,vz=g.bz-g.az,t=Math.max(0,Math.min(1,((x-g.ax)*vx+(z-g.az)*vz)/(vx*vx+vz*vz)));
+    d=Math.max(d,g.r-Math.hypot(x-(g.ax+vx*t),z-(g.az+vz*t)));
+  }
+  return d;
+}
+const inne=(x,z,m=0.35)=>djup(x,z)>m;
+
+// ---------- Scenen ----------
+const yta=document.getElementById('scen');
+const rit=new THREE.WebGLRenderer({antialias:true});
+rit.setPixelRatio(Math.min(devicePixelRatio,2));
+yta.appendChild(rit.domElement);
+const scen=new THREE.Scene();
+scen.background=new THREE.Color(0x120d14);
+scen.fog=new THREE.Fog(0x120d14,8,26);
+const kam=new THREE.PerspectiveCamera(60,1,0.1,80);
+scen.add(new THREE.HemisphereLight(0xb9a6d0,0x4a3626,0.95));
+
+// slumptal med fast frö: gruvan ser likadan ut varje gång
+let fro=7; const slump=()=>{fro=(fro*16807)%2147483647;return fro/2147483647;};
+
+// golv: jord, bara där grottan finns (ritat till en canvas-textur)
+{
+  const c=document.createElement('canvas'); c.width=1200; c.height=500;
+  const g=c.getContext('2d'); const k=c.width/W;
+  g.fillStyle='#1b1418'; g.fillRect(0,0,c.width,c.height);
+  for(let y=0;y<c.height;y+=3)for(let x=0;x<c.width;x+=3){
+    const d=djup(x/k,y/k); if(d<0)continue;
+    const v=0.85+slump()*0.3; g.fillStyle=`rgb(${(92*v)|0},${(66*v)|0},${(48*v)|0})`; g.fillRect(x,y,3,3);
+  }
+  const tex=new THREE.CanvasTexture(c);
+  const golv=new THREE.Mesh(new THREE.PlaneGeometry(W,H),new THREE.MeshLambertMaterial({map:tex}));
+  golv.rotation.x=-Math.PI/2; golv.position.set(W/2,0,H/2); scen.add(golv);
+}
+
+// väggar: stenblock längs grottkanten. Två InstancedMesh: fasta block och "spöken"
+// (genomskinliga) för de block som står mellan kameran och figuren just nu.
+const stenar=[];
+const fastaSten=(()=>{
+  const pos=[];
+  for(let x=0;x<W;x+=0.9)for(let z=0;z<H;z+=0.9){
+    const d=djup(x,z); if(d<-0.95 && d>-2.9) pos.push([x+(slump()-.5)*.3,z+(slump()-.5)*.3]);
+  }
+  const geo=new THREE.DodecahedronGeometry(0.9,0);
+  const fast=new THREE.InstancedMesh(geo,new THREE.MeshLambertMaterial({color:0x5b4a56}),pos.length);
+  const spoke=new THREE.InstancedMesh(geo,new THREE.MeshLambertMaterial({color:0x5b4a56,transparent:true,opacity:.18,depthWrite:false}),pos.length);
+  const q=new THREE.Quaternion(),e=new THREE.Euler(),sk=new THREE.Vector3(),p=new THREE.Vector3(),f=new THREE.Color();
+  pos.forEach(([x,z],i)=>{
+    const h=1.4+slump()*2.4;
+    e.set(0,slump()*6.28,0); q.setFromEuler(e); // bara runt y: annars tippar höga block in över gången
+    const r=0.8+slump()*.4; sk.set(r,h,r); p.set(x,h*0.55,z);
+    const m=new THREE.Matrix4().compose(p,q,sk);
+    const t=0.75+slump()*0.4; f.setRGB(0.36*t,0.29*t,0.34*t);
+    fast.setColorAt(i,f); spoke.setColorAt(i,f);
+    stenar.push({x,z,rad:0.9*r,h,m,spok:false});
+  });
+  spoke.renderOrder=2;
+  fast.frustumCulled=spoke.frustumCulled=false; // annars försvinner ALLT berg när världens origo är utanför bild
+  scen.add(fast,spoke);
+  return {fast,spoke};
+})();
+let senastNyckel=null; // null: första varvet måste alltid lägga ut stenarna
+function tonaStenar(kx,kz,jx,jz){
+  // block vars mitt ligger nära sträckan kamera→figur (lite förbi kameran också) blir genomskinliga
+  const vx=jx-kx,vz=jz-kz,l2=vx*vx+vz*vz||1;
+  let nyckel='';
+  for(let i=0;i<stenar.length;i++){
+    const st=stenar[i];
+    const t=((st.x-kx)*vx+(st.z-kz)*vz)/l2;
+    let spok=false;
+    if(t>-0.5&&t<1.25){
+      const tc=Math.max(0,Math.min(1,t)),dx=st.x-(kx+vx*tc),dz=st.z-(kz+vz*tc);
+      spok=Math.hypot(dx,dz)<st.rad+0.75; // figurens halva bredd + marginal
+    }
+    st.spok=spok; if(spok)nyckel+=i+',';
+  }
+  if(nyckel===senastNyckel)return;
+  senastNyckel=nyckel;
+  let a=0,b=0;
+  for(const st of stenar){ if(st.spok)fastaSten.spoke.setMatrixAt(b++,st.m); else fastaSten.fast.setMatrixAt(a++,st.m); }
+  fastaSten.fast.count=a; fastaSten.spoke.count=b;
+  fastaSten.fast.instanceMatrix.needsUpdate=true; fastaSten.spoke.instanceMatrix.needsUpdate=true;
+}
+
+// saker som tonas ut när de står mellan kameran och figuren (stöttor, kristaller)
+const tonbara=[];
+// räls och stöttor längs huvudgången
+{
+  const tra=new THREE.MeshLambertMaterial({color:0x7a5532});
+  const jarn=new THREE.MeshLambertMaterial({color:0x8a8f99});
+  for(const g of GANG.slice(0,8)){
+    const vx=g.bx-g.ax,vz=g.bz-g.az,l=Math.hypot(vx,vz),a=Math.atan2(vx,vz);
+    for(const sida of [-.35,.35]){
+      const r=new THREE.Mesh(new THREE.BoxGeometry(.07,.06,l),jarn);
+      r.position.set(g.ax+vx/2+Math.cos(a)*sida,0.05,g.az+vz/2-Math.sin(a)*sida); r.rotation.y=a; scen.add(r);
+    }
+    for(let t=0.05;t<1;t+=1/(l/0.7)){
+      const sl=new THREE.Mesh(new THREE.BoxGeometry(1,.05,.18),tra);
+      sl.position.set(g.ax+vx*t,0.025,g.az+vz*t); sl.rotation.y=a; scen.add(sl);
+    }
+    // stötta mitt på gången: två stolpar och en bjälke
+    const mx=g.ax+vx*.5,mz=g.az+vz*.5,w=g.r*.95;
+    const smat=tra.clone(); smat.transparent=true;
+    for(const sida of [-w,w]){
+      const st=new THREE.Mesh(new THREE.BoxGeometry(.22,2.6,.22),smat);
+      st.position.set(mx+Math.cos(a)*sida,1.3,mz-Math.sin(a)*sida); scen.add(st);
+    }
+    const bj=new THREE.Mesh(new THREE.BoxGeometry(w*2+.3,.24,.26),smat);
+    bj.position.set(mx,2.6,mz); bj.lookAt(mx+vx,2.6,mz+vz); scen.add(bj);
+    tonbara.push({x:mx,z:mz,rad:w+.2,mat:smat,op:1});
+  }
+}
+
+// lyktor med varmt ljus i några kammare
+for(const c of [RUM[0],RUM[2],RUM[4],RUM[6],RUM[8]]){
+  const l=new THREE.PointLight(0xffb15c,1.3,11,2); l.position.set(c.x,2.4,c.z-c.r+0.5); scen.add(l);
+  const glas=new THREE.Mesh(new THREE.SphereGeometry(.16,10,8),new THREE.MeshBasicMaterial({color:0xffd08a}));
+  glas.position.copy(l.position); scen.add(glas);
+}
+
+// kristaller = frågestationer
+const kristaller=KRISTALLER.map((k)=>{
+  const grupp=new THREE.Group(); grupp.position.set(k.x,0,k.z);
+  const mat=new THREE.MeshStandardMaterial({color:0x7fe3ff,emissive:0x2aa8d0,emissiveIntensity:.8,roughness:.25,metalness:.1,flatShading:true,transparent:true});
+  tonbara.push({x:k.x,z:k.z,rad:.7,mat,op:1});
+  for(let i=0;i<4;i++){
+    const b=new THREE.Mesh(new THREE.OctahedronGeometry(.35+slump()*.25,0),mat);
+    b.scale.y=1.8+slump(); b.position.set((slump()-.5)*.6,.5,(slump()-.5)*.6); b.rotation.set((slump()-.5)*.6,slump()*3,(slump()-.5)*.6);
+    grupp.add(b);
+  }
+  scen.add(grupp);
+  return {...k,grupp,mat,bruten:false,spr:0};
+});
+
+// målet: gruvvagnen vid jättekristallen
+const vagn=new THREE.Group(); vagn.position.set(MAL.x-1.2,0,MAL.z);
+{
+  const tra=new THREE.MeshLambertMaterial({color:0x6b4a2e}), jarn=new THREE.MeshLambertMaterial({color:0x444a55});
+  const lada=new THREE.Mesh(new THREE.BoxGeometry(1.6,.8,1.1),tra); lada.position.y=.7; vagn.add(lada);
+  for(const [x,z] of [[-.55,-.58],[.55,-.58],[-.55,.58],[.55,.58]]){const h=new THREE.Mesh(new THREE.CylinderGeometry(.22,.22,.1,14),jarn);h.rotation.x=Math.PI/2;h.position.set(x,.25,z);vagn.add(h);}
+  const guld=new THREE.Mesh(new THREE.SphereGeometry(.62,10,6,0,Math.PI*2,0,Math.PI/2),new THREE.MeshStandardMaterial({color:0xf2c94c,emissive:0x8a6a10,emissiveIntensity:.4,flatShading:true}));
+  guld.scale.set(1.15,.55,.8); guld.position.y=1.08; vagn.add(guld);
+  const jatte=new THREE.Mesh(new THREE.OctahedronGeometry(1.1,0),new THREE.MeshStandardMaterial({color:0xc69cff,emissive:0x7a3fd0,emissiveIntensity:.7,flatShading:true}));
+  jatte.scale.y=2; jatte.position.set(2.4,2,0); vagn.add(jatte);
+  const l=new THREE.PointLight(0xb889ff,1.4,9,2); l.position.set(2,2.5,0); vagn.add(l);
+}
+scen.add(vagn);
+
+// ---------- Avataren: räven, fram- och bakvy ritade till canvas ----------
+function rav(bak){
+  const c=document.createElement('canvas'); c.width=256; c.height=320;
+  const g=c.getContext('2d'); g.lineJoin='round'; g.lineWidth=7; g.strokeStyle='#3B3350';
+  const form=(f,fyll)=>{g.beginPath();f();g.fillStyle=fyll;g.fill();g.stroke();};
+  // svans (syns mest bakifrån)
+  form(()=>{g.moveTo(150,250);g.quadraticCurveTo(250,240,232,150);g.quadraticCurveTo(205,200,150,215);g.closePath();},'#f08a3c');
+  if(bak) form(()=>{g.moveTo(232,150);g.quadraticCurveTo(240,175,226,190);g.quadraticCurveTo(214,170,232,150);},'#fff6ea');
+  // kropp
+  form(()=>{g.ellipse(128,232,62,70,0,0,Math.PI*2);},'#f08a3c');
+  if(!bak) form(()=>{g.ellipse(128,248,34,44,0,0,Math.PI*2);},'#fff6ea');
+  // ryggsäck (rygg-slot): stor bakifrån, bara remmar framifrån
+  if(bak){ form(()=>{g.roundRect(84,190,88,96,18);},'#2f80ed'); form(()=>{g.roundRect(98,236,60,34,10);},'#1b5fc0'); }
+  else { g.strokeStyle='#1b5fc0'; g.lineWidth=9; g.beginPath(); g.moveTo(92,180); g.lineTo(100,260); g.moveTo(164,180); g.lineTo(156,260); g.stroke(); g.strokeStyle='#3B3350'; g.lineWidth=7; }
+  // fötter
+  form(()=>{g.ellipse(100,298,22,12,0,0,Math.PI*2);},'#3B3350'); form(()=>{g.ellipse(156,298,22,12,0,0,Math.PI*2);},'#3B3350');
+  // öron
+  form(()=>{g.moveTo(70,70);g.lineTo(86,10);g.lineTo(120,52);g.closePath();},'#f08a3c');
+  form(()=>{g.moveTo(186,70);g.lineTo(170,10);g.lineTo(136,52);g.closePath();},'#f08a3c');
+  if(!bak){ form(()=>{g.moveTo(82,58);g.lineTo(90,26);g.lineTo(108,50);g.closePath();},'#3B3350'); form(()=>{g.moveTo(174,58);g.lineTo(166,26);g.lineTo(148,50);g.closePath();},'#3B3350'); }
+  // huvud
+  form(()=>{g.ellipse(128,100,70,62,0,0,Math.PI*2);},'#f08a3c');
+  if(bak){ // bakhuvud: en ljusare nackfläck, inget ansikte
+    g.fillStyle='#e07a2f'; g.beginPath(); g.ellipse(128,128,34,22,0,0,Math.PI*2); g.fill();
+  } else {
+    form(()=>{g.moveTo(64,110);g.quadraticCurveTo(128,190,192,110);g.quadraticCurveTo(128,140,64,110);},'#fff6ea');
+    g.fillStyle='#3B3350'; for(const x of [100,156]){g.beginPath();g.ellipse(x,94,9,12,0,0,Math.PI*2);g.fill();}
+    g.fillStyle='#fff'; for(const x of [103,159]){g.beginPath();g.arc(x,90,3.5,0,Math.PI*2);g.fill();}
+    g.fillStyle='#3B3350'; g.beginPath(); g.ellipse(128,124,11,8,0,0,Math.PI*2); g.fill();
+  }
+  // keps (hatt-slot): skärmen syns framifrån, knappen och spännet bakifrån
+  form(()=>{g.moveTo(66,68);g.quadraticCurveTo(128,0,190,68);g.closePath();},'#eb5757');
+  if(bak) form(()=>{g.roundRect(110,56,36,12,5);},'#ffd1d1');
+  else form(()=>{g.ellipse(128,70,72,12,0,0,Math.PI*2);},'#c0392b');
+  const t=new THREE.CanvasTexture(c); t.anisotropy=4; return t;
+}
+const texFram=rav(false), texBak=rav(true);
+const figMat=new THREE.MeshBasicMaterial({map:texBak,transparent:true,alphaTest:.5});
+const figur=new THREE.Mesh(new THREE.PlaneGeometry(1.25,1.56),figMat);
+const skugga=new THREE.Mesh(new THREE.CircleGeometry(.45,20),new THREE.MeshBasicMaterial({color:0,transparent:true,opacity:.45}));
+skugga.rotation.x=-Math.PI/2; skugga.position.y=.02;
+scen.add(figur,skugga);
+const minLjus=new THREE.PointLight(0xffc27a,1.1,9,2); scen.add(minLjus);
+
+// ---------- Tillstånd ----------
+const jag={x:START.x,z:START.z,rikt:0,malRikt:0,gang:0};
+const kamPos=new THREE.Vector3(jag.x-3,4.4,jag.z);
+let antal=0, paus=false, vyNu='bak', narmast=null;
+const tangent={};
+
+// ---------- Styrning ----------
+addEventListener('keydown',e=>{
+  if(paus)return;
+  if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' ','w','a','s','d'].includes(e.key))e.preventDefault();
+  if(e.key==='ArrowDown'||e.key==='s'){ if(!tangent.ned){jag.malRikt+=Math.PI;} }
+  tangent[{ArrowUp:'upp',w:'upp',ArrowLeft:'vanster',a:'vanster',ArrowRight:'hoger',d:'hoger',ArrowDown:'ned',s:'ned'}[e.key]]=true;
+  if(e.key===' '||e.key==='Enter') bryt();
+});
+addEventListener('keyup',e=>{tangent[{ArrowUp:'upp',w:'upp',ArrowLeft:'vanster',a:'vanster',ArrowRight:'hoger',d:'hoger',ArrowDown:'ned',s:'ned'}[e.key]]=false;});
+const namn={ArrowUp:'upp',ArrowLeft:'vanster',ArrowRight:'hoger',ArrowDown:'ned'};
+document.querySelectorAll('.pilar button').forEach(b=>{
+  const k=namn[b.dataset.k];
+  b.addEventListener('pointerdown',e=>{e.preventDefault(); if(k==='ned')jag.malRikt+=Math.PI; else tangent[k]=true;});
+  for(const ev of ['pointerup','pointerleave','pointercancel'])b.addEventListener(ev,()=>{tangent[k]=false;});
+});
+document.getElementById('remsa').addEventListener('click',()=>bryt());
+
+// ---------- Frågan ----------
+const FRAGOR=[['6 × 7',42,[36,42,48,49]],['8 × 4',32,[32,28,36,24]],['9 × 3',27,[21,24,27,30]],['5 × 8',40,[35,40,45,48]],['7 × 7',49,[42,47,49,56]],['3 × 6',18,[16,18,21,24]],['4 × 9',36,[32,36,40,27]],['2 × 8',16,[14,16,18,10]]];
+const ruta=document.getElementById('ruta'),svarEl=document.getElementById('svar'),besked=document.getElementById('besked');
+function bryt(){
+  if(paus||!narmast||narmast.bruten)return;
+  paus=true;
+  const [t,ratt,alt]=FRAGOR[antal%FRAGOR.length];
+  document.getElementById('fraga').textContent=t+' = ?';
+  besked.textContent='';
+  svarEl.innerHTML=alt.map(v=>`<button data-v="${v}">${v}</button>`).join('');
+  ruta.classList.add('syns');
+  svarEl.querySelector('button').focus();
+  svarEl.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{
+    if(+b.dataset.v===ratt){
+      b.classList.add('ratt'); besked.style.color='#1e8e4e'; besked.textContent='Rätt! Kristallen spricker.';
+      const k=narmast;
+      setTimeout(()=>{ruta.classList.remove('syns'); paus=false; k.bruten=true; k.spr=0.001; antal++; document.getElementById('antal').textContent=antal+' / 8'; if(antal===8)setTimeout(()=>document.getElementById('klar').classList.add('syns'),900);},700);
+    } else { b.classList.add('fel'); b.disabled=true; besked.style.color='#c0392b'; besked.textContent='Inte riktigt, prova igen.'; }
+  }));
+}
+document.getElementById('igen').addEventListener('click',()=>{
+  antal=0; document.getElementById('antal').textContent='0 / 8';
+  kristaller.forEach(k=>{k.bruten=false;k.spr=0;k.grupp.visible=true;k.grupp.scale.set(1,1,1);});
+  Object.assign(jag,{x:START.x,z:START.z,rikt:0,malRikt:0});
+  document.getElementById('klar').classList.remove('syns');
+});
+
+// ---------- Minikartan ----------
+const kc=document.getElementById('karta'),kg=kc.getContext('2d');
+const kartBild=document.createElement('canvas'); kartBild.width=kc.width; kartBild.height=kc.height;
+{const g=kartBild.getContext('2d'),k=kc.width/W; g.fillStyle='#6b5244'; for(let y=0;y<kc.height;y+=2)for(let x=0;x<kc.width;x+=2) if(djup(x/k,y/k)>0) g.fillRect(x,y,2,2);}
+function ritaKarta(){
+  const k=kc.width/W; kg.clearRect(0,0,kc.width,kc.height); kg.drawImage(kartBild,0,0);
+  for(const c of kristaller){kg.fillStyle=c.bruten?'#5a5a5a':'#7fe3ff'; kg.beginPath(); kg.arc(c.x*k,c.z*k,5,0,7); kg.fill();}
+  kg.fillStyle='#f2c94c'; kg.beginPath(); kg.arc(MAL.x*k,MAL.z*k,6,0,7); kg.fill();
+  kg.save(); kg.translate(jag.x*k,jag.z*k); kg.rotate(-jag.rikt); kg.fillStyle='#fff';
+  kg.beginPath(); kg.moveTo(9,0); kg.lineTo(-6,-6); kg.lineTo(-6,6); kg.closePath(); kg.fill(); kg.restore();
+}
+
+// ---------- Loopen ----------
+const reduce=matchMedia('(prefers-reduced-motion: reduce)');
+const klocka=new THREE.Clock();
+function storlek(){const w=yta.clientWidth,h=yta.clientHeight; rit.setSize(w,h,false); kam.aspect=w/h; kam.updateProjectionMatrix();}
+const ro=new ResizeObserver(storlek); ro.observe(yta);
+function steg(){
+  const dt=Math.min(klocka.getDelta(),0.05), t=klocka.elapsedTime;
+  if(!paus){
+    if(tangent.vanster) jag.malRikt+=2.4*dt;
+    if(tangent.hoger) jag.malRikt-=2.4*dt;
+    // vänd mjukt mot målriktningen
+    let d=jag.malRikt-jag.rikt; jag.rikt+=d*Math.min(1,10*dt);
+    const gar=tangent.upp||tangent.ned;
+    if(gar){
+      const v=4.2*dt, nx=jag.x+Math.cos(jag.rikt)*v, nz=jag.z-Math.sin(jag.rikt)*v;
+      const fri=(x,z)=>inne(x,z)&&!kristaller.some(k=>!k.bruten&&Math.hypot(k.x-x,k.z-z)<0.95&&Math.hypot(k.x-x,k.z-z)<Math.hypot(k.x-jag.x,k.z-jag.z));
+      if(fri(nx,nz)){jag.x=nx;jag.z=nz;} else if(fri(nx,jag.z)) jag.x=nx; else if(fri(jag.x,nz)) jag.z=nz;
+      jag.gang+=dt*9;
+    }
+    // närmaste kristall
+    narmast=null; let bast=1.9;
+    for(const k of kristaller){ if(k.bruten)continue; const a=Math.hypot(k.x-jag.x,k.z-jag.z); if(a<bast){bast=a;narmast=k;} }
+    document.getElementById('remsa').classList.toggle('syns',!!narmast);
+  }
+  // figuren: gungar när den går, "andas" när den står
+  const studs=(tangent.upp||tangent.ned)&&!reduce.matches?Math.abs(Math.sin(jag.gang))*.09:Math.sin(t*2)*.015;
+  figur.position.set(jag.x,0.78+studs,jag.z); skugga.position.set(jag.x,.02,jag.z);
+  minLjus.position.set(jag.x,2.2,jag.z);
+
+  // kameran: högre och mer uppifrån. Står den djupt inne i berget dras den in lite,
+  // annars blir stenarna i vägen genomskinliga i stället (tonaStenar).
+  const bak=new THREE.Vector3(-Math.cos(jag.rikt),0,Math.sin(jag.rikt));
+  let avst=1.8;
+  for(let a=1.8;a<=4.2;a+=.2){ if(!inne(jag.x+bak.x*a,jag.z+bak.z*a,-1.0))break; avst=a; }
+  const mal=new THREE.Vector3(jag.x+bak.x*avst,4.4,jag.z+bak.z*avst);
+  kamPos.lerp(mal,Math.min(1,4*dt)); kam.position.copy(kamPos);
+  tonaStenar(kam.position.x,kam.position.z,jag.x,jag.z);
+  { // stöttor och kristaller: mjuk toning i stället för av/på
+    const kx=kam.position.x,kz=kam.position.z,vx=jag.x-kx,vz=jag.z-kz,l2=vx*vx+vz*vz||1;
+    for(const o of tonbara){
+      const t=((o.x-kx)*vx+(o.z-kz)*vz)/l2, tc=Math.max(0,Math.min(1,t));
+      const nara=t>-0.35&&t<0.92&&Math.hypot(o.x-(kx+vx*tc),o.z-(kz+vz*tc))<o.rad+0.4;
+      o.op+=((nara?0.2:1)-o.op)*Math.min(1,8*dt); o.mat.opacity=o.op; o.mat.depthWrite=o.op>0.95;
+    }
+  }
+  kam.lookAt(jag.x,0.9,jag.z);
+
+  // skylten vänds mot kameran; vyn väljs efter vinkeln mellan gångriktning och kamera
+  figur.quaternion.copy(kam.quaternion);
+  const tillKam=Math.atan2(-(kam.position.z-jag.z),kam.position.x-jag.x);
+  let vinkel=Math.atan2(Math.sin(tillKam-jag.rikt),Math.cos(tillKam-jag.rikt)); // 0 = kameran framför
+  const abs=Math.abs(vinkel)*180/Math.PI;
+  if(vyNu==='bak'&&abs<100) vyNu='fram'; else if(vyNu==='fram'&&abs>120) vyNu='bak'; // hysteres
+  const ny=vyNu==='bak'?texBak:texFram;
+  if(figMat.map!==ny){figMat.map=ny; figMat.needsUpdate=true; document.getElementById('vynamn').textContent=vyNu==='bak'?'bakifrån':'framifrån';}
+  figur.scale.x=1;
+
+  // kristallerna pulserar; brutna spricker och krymper
+  for(const k of kristaller){
+    if(!k.bruten){ k.mat.emissiveIntensity=.6+Math.sin(t*3+k.x)*.3; k.grupp.rotation.y=reduce.matches?0:t*.3; }
+    else if(k.spr>0){ k.spr+=dt; const s=Math.max(0,1-k.spr*1.6); k.grupp.scale.set(1+k.spr,s,1+k.spr); k.grupp.position.y=k.spr*.8; if(s<=0){k.grupp.visible=false;k.spr=0;} }
+  }
+  rit.render(scen,kam);
+  ritaKarta();
+  requestAnimationFrame(steg);
+}
+storlek(); steg();
+}
+</script>
+</body>
+</html>
