@@ -45,7 +45,10 @@ export function ritaGolv(canvas, bredd = 2048) {
   g.scale(k, k);
   g.fillStyle = "#1d1622";
   g.fillRect(0, 0, WORLD.w, WORLD.h);
-  for (const [dr, farg] of [[14, "#35281f"], [0, "#6a4f3c"], [-14, "#7a5c46"], [-34, "#8a6a50"], [-56, "#987659"]]) fyllGrotta(g, dr, farg);
+  // Många små steg från mörk kant till ljus mitt, så att övergången inte syns som ringar.
+  const kant = [96, 71, 54], mitt = [154, 120, 91];
+  fyllGrotta(g, 14, "#35281f");
+  for (let i = 0; i <= 20; i++) fyllGrotta(g, -3 * i, `rgb(${kant.map((c, n) => Math.round(c + ((mitt[n] - c) * i) / 20))})`);
   const slump = rng(909);
   for (let i = 0; i < 5200; i++) {
     const x = slump() * WORLD.w, y = slump() * WORLD.h, r = 1 + slump() * 5;

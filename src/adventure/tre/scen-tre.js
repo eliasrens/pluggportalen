@@ -72,7 +72,7 @@ export function skapaTreScen({ T, world, progressIcon, goal, skapaRenderare, sty
   const sol = new T.DirectionalLight(0xffe2b8, 0.9); // ger blocken en ljus och en mörk sida
   sol.position.set(-6, 10, 5);
   scen.add(sol);
-  const lampa = new T.PointLight(0xffc27a, 14, 9, 1.5); // figurens egen lykta
+  const lampa = new T.PointLight(0xffc27a, 8, 9, 1.5); // figurens egen lykta
   scen.add(lampa);
 
   const gruva = byggGruva(T);
@@ -140,7 +140,7 @@ export function skapaTreScen({ T, world, progressIcon, goal, skapaRenderare, sty
     },
     frame(p, dt) {
       const q = till3d(p);
-      lampa.position.set(q.x, 2.4, q.z);
+      lampa.position.set(q.x, 1.6, q.z);
       kristaller.stega(dt);
       styrKamera(kamera, q, dt);
       renderer.render(scen, kamera);

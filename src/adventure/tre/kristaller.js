@@ -62,7 +62,7 @@ export function byggKristaller(T, { stationer, mal, lugnt }) {
   const sken = instanser(T, platta(1.7), skenMat(), punkter.map((p) => ({ pos: [p.x, 0.12, p.z], farg: [0, 0, 0] })));
   grupp.add(sken);
   const farg = new T.Color();
-  const skenSatt = (i, styrka) => sken.setColorAt(i, farg.setHex(hex(variant(i).c)).multiplyScalar(styrka));
+  const skenSatt = (i, styrka) => sken.setColorAt(i, farg.setHex(hex(variant(i).m)).multiplyScalar(styrka));
 
   // --- Skärvorna: ett enda InstancedMesh som återanvänds för varje kristall --------
   const skarvor = new T.InstancedMesh(new T.OctahedronGeometry(0.13, 0), new T.MeshBasicMaterial(), ANTAL_SKARVOR);
@@ -118,7 +118,7 @@ export function byggKristaller(T, { stationer, mal, lugnt }) {
   );
   kropp.position.y = 0.15;
   const jatteSten = new T.Mesh(sten.clone().scale(1.15, 0.34, 1.05), new T.MeshLambertMaterial({ color: STEN, flatShading: true }));
-  const jatteSkenMat = skenMat({ color: hex(gron.c) });
+  const jatteSkenMat = skenMat({ color: hex(gron.m) });
   const jatteSken = new T.Mesh(platta(6.2), jatteSkenMat);
   jatteSken.position.y = 0.14;
   jatte.add(kropp, jatteSten, jatteSken);
@@ -158,7 +158,7 @@ export function byggKristaller(T, { stationer, mal, lugnt }) {
           if (k.sprickTid >= HACK_TID) spreng(k, i);
         }
         k.mesh.material.emissiveIntensity = 0.5 + 0.25 * puls(i);
-        skenSatt(i, k.klar ? 0 : 0.42 + 0.16 * puls(i));
+        skenSatt(i, k.klar ? 0 : 0.6 + 0.25 * puls(i));
       });
       if (sken.instanceColor) sken.instanceColor.needsUpdate = true;
       stegaSkarvor(dt);
@@ -168,7 +168,7 @@ export function byggKristaller(T, { stationer, mal, lugnt }) {
       jatte.scale.setScalar(0.15 + 0.85 * mjuk);
       jatteMat.emissiveIntensity = 0.75 + 0.2 * puls(0);
       jatteSkenMat.opacity = mjuk * (0.6 + 0.12 * puls(0));
-      jatteLjus.intensity = mjuk * (26 + 5 * puls(0));
+      jatteLjus.intensity = mjuk * (18 + 4 * puls(0));
     },
   };
 }

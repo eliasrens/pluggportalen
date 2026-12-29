@@ -120,9 +120,9 @@ export function byggGruva(T) {
 function smasten() {
   const slump = rng(41);
   const ut = [];
-  while (ut.length < 150) {
+  while (ut.length < 130) {
     const x = slump() * WORLD.w, y = slump() * WORLD.h, d = grottDjup(x, y);
-    if (d < 2 || d > 22) continue;
+    if (d < 2 || d > 13) continue;
     const r = 0.05 + slump() * 0.1;
     ut.push({ pos: [enheter(x), r * 0.4, enheter(y)], vrid: slump() * 6, skala: [r * 1.3, r, r] });
   }
