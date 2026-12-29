@@ -68,6 +68,7 @@ export function byggKristaller(T, { stationer, mal, lugnt }) {
   const skarvor = new T.InstancedMesh(new T.OctahedronGeometry(0.13, 0), new T.MeshBasicMaterial(), ANTAL_SKARVOR);
   skarvor.frustumCulled = false;
   skarvor.visible = false;
+  for (let n = 0; n < ANTAL_SKARVOR; n++) skarvor.setColorAt(n, farg.setHex(0xffffff)); // färgbufferten finns från start
   grupp.add(skarvor);
   let flykt = null; // { t, x, z, fart: [[vx, vy, vz, snurr]] }
   const m = new T.Matrix4(), q = new T.Quaternion(), e = new T.Euler(), v3 = new T.Vector3(), s3 = new T.Vector3();
