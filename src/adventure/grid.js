@@ -136,3 +136,36 @@ export function makeBlockedAt(grid) {
     return blocked.has(`${col},${row}`);
   };
 }
+
+const SPEED = 34; // %/s – lugnt men responsivt promenadtempo på grid-läget
+const MARGIN = 1.5; // % marginal mot scenkanten (grid-läget)
+const GRID_REACH = 1.25; // interaktionsradie i RUTOR (isotropt) för grid-läget
+
+/**
+ * GRID-VÄRLDEN (default): samma "space"-gränssnitt som createImageWorld (world.js) fast
+ * i PROCENT-koordinater. Räckvidden mäts i RUTOR (isotropt), inte i råa procent, så
+ * objekt kan aktiveras från alla håll (fix #218). Ren data – ingen DOM.
+ */
+export function createGridSpace(theme) {
+  const grid = parseMap(theme.map, theme.legend);
+  const tile = tileSizePct(grid.cols, grid.rows);
+  const blockedAt = makeBlockedAt(grid);
+  const startCell = grid.start || grid.stations[0] || { col: 0, row: 0 };
+  const goalCell = grid.goal || grid.stations[grid.stations.length - 1] || startCell;
+  return {
+    scroll: false,
+    size: { w: 100, h: 100 },
+    maxX: 100,
+    maxY: 100,
+    start: cellCenter(startCell.col, startCell.row, grid.cols, grid.rows),
+    stations: grid.stations.map((s) => cellCenter(s.col, s.row, grid.cols, grid.rows)),
+    goal: cellCenter(goalCell.col, goalCell.row, grid.cols, grid.rows),
+    blockedAt,
+    reach: (a, b) => cellDistance(a, b, grid.cols, grid.rows),
+    interactRadius: GRID_REACH,
+    speed: SPEED,
+    margin: MARGIN,
+    grid,
+    tile,
+  };
+}

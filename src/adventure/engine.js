@@ -28,7 +28,7 @@
 // ============================================================================
 
 import { avatarMarkup, DEFAULT_AVATAR } from "../avatars.js";
-import { parseMap, cellCenter, tileSizePct, makeBlockedAt, cellDistance } from "./grid.js";
+import { createGridSpace } from "./grid.js";
 import { moveStep } from "./movement.js";
 import { createInput } from "./input.js";
 import { createImageWorld } from "./world.js";
@@ -38,9 +38,6 @@ import { nearestTargetAngle } from "./compass.js";
 import { updateFlee, createFleeStates } from "./flee.js";
 import { awardAdventure } from "./reward.js";
 
-const SPEED = 34; // %/s – lugnt men responsivt promenadtempo på grid-läget
-const MARGIN = 1.5; // % marginal mot scenkanten (grid-läget)
-const GRID_REACH = 1.25; // interaktionsradie i RUTOR (isotropt) för grid-läget
 const FLEE_WINDOW = 3; // sekunder fångstfönster innan ett flyende spöke escapear (#276)
 
 /** HTML-escape för tema-/lärar-text i intro/hud. */
@@ -352,35 +349,5 @@ export function startAdventure({ mount, theme, questions, player, subj, area, on
       teardown();
     },
     bytTill2d,
-  };
-}
-
-// ============================================================================
-// GRID-VÄRLDEN (default) – liten ASCII-ruta i PROCENT-koordinater.
-// Oförändrat beteende mot före #220: samma karta, samma tiles, samma placeringar.
-// Enda skillnaden är att interaktions-räckvidden nu mäts i RUTOR (isotropt) i
-// stället för i råa procent → objekt kan aktiveras från alla håll (fix #218).
-// ============================================================================
-function createGridSpace(theme) {
-  const grid = parseMap(theme.map, theme.legend);
-  const tile = tileSizePct(grid.cols, grid.rows);
-  const blockedAt = makeBlockedAt(grid);
-  const startCell = grid.start || grid.stations[0] || { col: 0, row: 0 };
-  const goalCell = grid.goal || grid.stations[grid.stations.length - 1] || startCell;
-  return {
-    scroll: false,
-    size: { w: 100, h: 100 },
-    maxX: 100,
-    maxY: 100,
-    start: cellCenter(startCell.col, startCell.row, grid.cols, grid.rows),
-    stations: grid.stations.map((s) => cellCenter(s.col, s.row, grid.cols, grid.rows)),
-    goal: cellCenter(goalCell.col, goalCell.row, grid.cols, grid.rows),
-    blockedAt,
-    reach: (a, b) => cellDistance(a, b, grid.cols, grid.rows),
-    interactRadius: GRID_REACH,
-    speed: SPEED,
-    margin: MARGIN,
-    grid,
-    tile,
   };
 }
