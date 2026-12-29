@@ -36,6 +36,17 @@ import { skapaVakt } from "./vakt.js";
 import { NIVA_NYCKEL, lager } from "../val.js";
 
 const MORKER = 0x1d1622;
+/** Spelytan är aldrig större än så här utanför helskärm (.adventure-stage i games.css). */
+const VANLIG_YTA = 840 * 600;
+
+/**
+ * Pixelfaktorn för en spelyta på w × h CSS-pixlar (#960). Upp till den vanliga spelytan är det nivåns
+ * egen. Är ytan större (helskärm) ritas lika många bildpunkter som där, och webbläsaren förstorar:
+ * hellre en lite mjukare bild än en dator som inte hinner med. Låg är billigare än Mellan även då.
+ */
+export function ytfaktor(niva, devicePixelRatio, w, h) {
+  return pixelfaktor(niva, devicePixelRatio) * Math.min(1, Math.sqrt(VANLIG_YTA / (w * h)));
+}
 
 /**
  * Ladda three och rita elevens avatar, och ge en createScene till startAdventure.
@@ -119,7 +130,7 @@ export function skapaTreScen({ T, bilder, world, progressIcon, goal, skapaRender
   let ro = null;
   function storlek() {
     const w = stage.clientWidth || 1, h = stage.clientHeight || 1;
-    renderer.setPixelRatio(pixelfaktor(niva, window.devicePixelRatio));
+    renderer.setPixelRatio(ytfaktor(niva, window.devicePixelRatio, w, h));
     renderer.setSize(w, h, false);
     kamera.aspect = w / h;
     kamera.updateProjectionMatrix();
