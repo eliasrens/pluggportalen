@@ -320,6 +320,31 @@ test("webglcontextlost med 5 av 10 klara: 2D med raden, räknare, plats och kris
   assert.equal(val(), null);
 });
 
+test("webglcontextlost med en öppen fråga och 5 av 10 klara: svaret räknas i 2D, även ett felsvar", async () => {
+  let klart = null;
+  await oppna({ theme: nara(), onComplete: (r) => { klart = r; } });
+  rig.tryckStarta();
+  rig.ruta(3);
+  for (let i = 0; i < 5; i++) {
+    rig.tangent("e");
+    await rig.svara({ correct: true });
+  }
+  rig.tangent("e");
+  assert.ok(rig.los, "den sjätte frågan är öppen");
+  tappaWebGL();
+  assert.ok(i2d());
+  const antal = () => yta().querySelector(".adv-count").textContent;
+  assert.equal(antal(), "5");
+  await rig.svara({ correct: false });
+  assert.equal(antal(), "5");
+  for (let i = 6; i <= 10; i++) {
+    rig.tangent("e");
+    await rig.svara({ correct: true });
+    assert.equal(antal(), String(i));
+  }
+  assert.equal(klart, null, "jättekristallen är kvar att väcka");
+});
+
 test("raden väntar medan en fråga är öppen", async () => {
   await oppna({ theme: nara() });
   rig.tryckStarta();
