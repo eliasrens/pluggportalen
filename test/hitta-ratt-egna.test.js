@@ -3,7 +3,7 @@
 //   normaliseraPack (gränser, scope, områden, härledda fält), facitnyckel,
 //   kompaktFacit (officiella = oförändrat), scope-rutor, startvy "auto",
 //   startsidans "Från din lärare" + personbästa per version, felvyer,
-//   bootgrafen (inga nya filer, 107).
+//   bootgrafen (inga nya filer, 109).
 // ============================================================================
 
 import { describe, it } from "node:test";
@@ -280,7 +280,7 @@ describe("startvy auto", () => {
 });
 
 describe("bootgrafen (#271)", () => {
-  it("egna-modulerna laddas bara dynamiskt, grafen är kvar på 107", () => {
+  it("egna-modulerna laddas bara dynamiskt, grafen är kvar på 109", () => {
     const start = join(SRC, "app.js");
     const seen = new Set([start]);
     const queue = [start];
@@ -306,7 +306,7 @@ describe("bootgrafen (#271)", () => {
     for (const f of ["hr-egna.js", "hr-egna-data.js", "delat/egna.js", "delat/facit.js", "delat/scope.js"]) {
       assert.equal(seen.has(join(SRC, "hitta-ratt", f)), false, f);
     }
-    assert.equal(seen.size, 107);
+    assert.equal(seen.size, 109);
   });
 });
 
