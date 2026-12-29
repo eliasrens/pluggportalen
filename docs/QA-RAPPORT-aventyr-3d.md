@@ -1,11 +1,12 @@
 # QA-rapport: Äventyren i 3D, etapp 1 – Gruvan (epic #953, slut-QA #959)
 
 Uppdraget: [`UTVECKLINGSUPPDRAG_AVENTYR_3D.md`](UTVECKLINGSUPPDRAG_AVENTYR_3D.md) (§5, §6 och §9).
-Skärmdumpar: [`qa-aventyr-3d/`](qa-aventyr-3d/). Testad kod: `e0943ae7`, plus ett nytt test i `bbba1f7f`.
+Skärmdumpar: [`qa-aventyr-3d/`](qa-aventyr-3d/). Testad i två omgångar: **omgång 1** på `e0943ae7` och **omgång 2** på `baebb2c8`, där väggfelet är rättat.
+Allt i rapporten är från omgång 1 om inget annat står.
 
 **Kort:** Gruvan går att spela klart i 3D i båda områdena, och bytet till 2D behåller framstegen. Alla
-acceptanspunkter är uppfyllda på utvecklingsdatorn. Ett fel bör rättas: **figuren tvärstannar ofta
-när den går snett in i en vägg** (§6). Elevdatorer och riktiga pekskärmar är **inte mätta**.
+acceptanspunkter är uppfyllda på utvecklingsdatorn. Felet där figuren tvärstannade mot sneda väggar är
+rättat och omprövat (§6). Elevdatorer och riktiga pekskärmar är **inte mätta**.
 
 ## 1. Så testades det
 
@@ -37,14 +38,15 @@ i räkneområdet. Ingen hel runda är handstyrd från början till slut.
 
 | WebGL | Nivå | Bilder/s | Körning |
 | --- | --- | --- | --- |
-| **Hårdvara** (Intel UHD, inbyggd grafik) | Mellan hela tiden | 57–59 | Elva hela rundor i rad, fönster 1366 × 768 |
-| **Mjukvara** (SwiftShader, ingen grafikkrets) | Mellan, sänkt till Låg efter cirka 8 s | 21 i snitt | En hel runda, fönster 1920 × 937 |
+| **Hårdvara** (Intel UHD, inbyggd grafik) | Mellan hela tiden | 57–59 | Omgång 1: elva hela rundor i rad, fönster 1366 × 768 |
+| Samma hårdvara | Mellan hela tiden | 57–58 | Omgång 2: sex hela rundor i rad, samma fönster |
+| **Mjukvara** (SwiftShader, ingen grafikkrets) | Mellan, sänkt till Låg efter cirka 8 s | 21 i snitt | Omgång 1: en hel runda, fönster 1920 × 937 |
 
 - Taket är 60 bilder/s, så hårdvaran kan ha mer att ge.
-- Runda 1 låg på 58,3 och runda 11 på 57,8, utan trend. Antalet geometrier (38), texturer (6) och
+- Omgång 1: runda 1 låg på 58,3 och runda 11 på 57,8, utan trend. Antalet geometrier (38), texturer (6) och
   shaderprogram (17) var detsamma varje runda. Minnet låg på 13–14 MB.
 - Två tidigare försök avbröts när autopiloten fastnade mot en vägg (§6), efter fem och en runda. I de elva
-  rundorna knuffade testskriptet loss figuren en gång.
+  rundorna knuffade testskriptet loss figuren en gång. I omgång 2 gick alla sex rundorna utan knuff.
 - Högst 35 ritanrop per bild (gränsen är ungefär 60).
 - Under de elva rundorna, med vanliga avslut och omspel, visades bytestexten aldrig.
 - Kodaren mätte 31–36 bilder/s på Låg i mjukvara. Skillnaden mot 21 är inte utredd.
@@ -88,38 +90,61 @@ quizrundan räknades med i resultatet. Efter det långsamma bytet erbjuder omspe
 
 ## 6. Fel
 
-1. **Figuren tvärstannar mot sneda väggar (medel, ej rättat).** Den går på stället med pil upp nedtryckt i stället för
-   att glida längs väggen. Det hände vid handstyrning på plats (1495, 483) med riktning 0,18 rad, där 1,4 s framåt inte gav någon
-   rörelse alls. Autopiloten fastnade på samma sätt på plats (1036, 241) med riktning 1,52 rad. En sväng tar figuren loss.
-   En beräkning från 600 platser nära väggen gav tvärstopp i 36 % av fallen vid 15° in mot väggen och 60 % vid 45°.
-   Orsak: `moveStep` i `movement.js` prövar x och y var för sig, och på en sned vägg kan båda vara spärrade.
-   Koden är äldre än 3D, men i 3D går figuren i alla riktningar och håller 16 px till väggen.
+1. **Figuren tvärstannade mot sneda väggar (medel, rättat i `baebb2c8`).** Den gick på stället med pil upp
+   nedtryckt. Orsaken var att `moveStep` prövar x och y var för sig, och på en sned vägg kan båda vara
+   spärrade. 3D använder nu `glidSteg` i `movement.js`, som glider längs väggen. 2D rör sig som förut.
+
+   | Pil upp i 1,4 s | Omgång 1 | Omgång 2 |
+   | --- | --- | --- |
+   | Från (1495, 483), riktning 0,18 (0,16 i omgång 2) | Ingen rörelse | Till (1729, 544) |
+   | Från (1036, 241), riktning 1,52 | Fast (autopilot) | Till (1050, 517) |
+
+   Riktningen var oförändrad, och ingen bildruta stod still eller gick bakåt. Vid ett vägghörn ändrades
+   gångriktningen som mest 56° på en bildruta. Samma beräkning från 600 platser nära väggen, en sekunds gång:
+
+   | Vinkel in mot väggen | Stopp i omgång 1 | Stopp i omgång 2 |
+   | --- | --- | --- |
+   | 15° | 36 % | 5 % |
+   | 30° | 43 % | 12 % |
+   | 45° | 60 % | 20 % |
+
+   De stopp som är kvar vid 15–45° kommer, i alla fall utom ett, där väggen svängt så att figuren går nästan rakt in i den.
+   Då ska den stanna.
 2. **Enter på "Starta!" gör ingenting i äventyr som bara finns i 2D** (känt sedan tidigare, inte omtestat här).
+
+**Kristaller efter rättningen (omgång 2).** Figuren glider nu också runt en kristall som den träffar snett. Sju kristaller,
+två av dem i sidofickor, prövades 8–20° snett med riktiga tangenttryck från ett skript. När pil upp släpptes 0,3 s
+efter att texten visats gick alla sju att svara på. Hölls pilen kvar i 2 s gled figuren förbi, och texten syntes i 0,4–1,05 s. Två
+kristaller handstyrdes också, utan problem.
+
+**Byte till 2D efter rättningen (omgång 2).** Med 2 av 10 klara behölls räknare och position. Figuren gick rätt åt alla fyra
+håll, och rundan spelades klart med autopilot.
 
 ## 7. Automatiska tester
 
-`node --test --test-concurrency=2` på `bbba1f7f`, utan emulatorer:
+`node --test --test-concurrency=2` på `baebb2c8` (omgång 2), utan emulatorer:
 
 | | Tester | Gröna | Röda | Överhoppade |
 | --- | --- | --- | --- | --- |
-| Allt | 5 925 | 5 704 | 220 | 1 |
-| varav `.test.js` i `test/` | 5 695 | 5 566 | 128 | 1 |
+| Allt | 5 931 | 5 710 | 220 | 1 |
+| varav `.test.js` i `test/` | 5 701 | 5 572 | 128 | 1 |
 | varav `.test.mjs` | 199 | 123 | 76 | 0 |
 | varav övrigt som node plockar upp | 31 | 15 | 16 | 0 |
 
-- `.test.js`-raden mättes före det nya testet (5 694 och 5 565) och är uppräknad med det.
+- `.test.js`-raden är uträknad: allt minus de två andra raderna. `.test.mjs` kördes också för sig.
 - **Alla röda beror på Firebase-paket som saknas** (`@firebase/rules-unit-testing`, `firebase-admin`,
   `firebase`): 216 filer som inte kan laddas och 4 tester i `admin-credential.test.mjs`. De är alltså inte körda.
 - **Bootgrafen** är oförändrad: 109 filer, inga 3D-filer, och testerna är gröna.
 - **Kurragömma:** alla 13 klientfiler (`live-kurragomma-*`) är gröna. Serverns och reglernas 13 testfiler gick inte att köra
   utan Firebase-paketen.
-- Kodarens lägre siffror (5 893, 204 röda) stämmer med att bara `*.test.js` och `*.test.mjs` i `test/` kördes. `node --test`
+- Kodarens lägre siffror i omgång 1 (5 893, 204 röda) stämmer med att bara `*.test.js` och `*.test.mjs` i `test/` kördes. `node --test`
   utan filnamn tar också med 29 hjälpfiler, `admin/qa-matchdagen-marginal.test.js` och `test-tema.js`.
-- Nytt test: tappad WebGL med en öppen fråga och 5 av 10 klara.
+- Nya tester: tappad WebGL med en öppen fråga och 5 av 10 klara, och kodarens tester av `glidSteg`.
 
 ## 8. Inte kört
 
 - **Elevdatorer och riktiga pekskärmar:** testas i klassrummet.
+- Räkneområdet, pekskärmen, julfiguren och Skattjakten efter väggrättningen (bara omgång 1).
 - En hel handstyrd runda från start till mål, och en hel runda med pekskärm.
 - Dator helt utan WebGL (bara simulerat) och andra webbläsare än Chrome.
 - Spökjakten i webbläsaren.
