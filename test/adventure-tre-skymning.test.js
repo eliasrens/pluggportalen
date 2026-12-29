@@ -178,7 +178,7 @@ test("kristallen som eleven står framför och tittar på tonas inte, men den so
     for (let v = 0; v < 6.28; v += 0.5) {
       const p = { x: k.x - Math.cos(v) * r, z: k.z - Math.sin(v) * r };
       kamera.position.set(k.x - Math.cos(v) * (r + 4.2), 4.4, k.z - Math.sin(v) * (r + 4.2));
-      scen.tre.skymning.uppdatera({ x: -50, z: -50 }, { x: -46, z: -50 }, 1); // inget i vägen
+      scen.tre.skymning.uppdatera({ x: -50, z: -50 }, { x: -46, z: -50 }, 2); // inget i vägen
       scen.tre.skymning.uppdatera(kamera.position, p, 0.05);
       if (!mat.depthWrite) tonade.push(`${k.x},${k.z} ${v}`);
       // Mitt emellan kameran och figuren ska den däremot tonas.

@@ -21,7 +21,7 @@ const TON_TAKT = 9; // per sekund
 const NIVAER = 4; // så många steg delas figurens höjd i
 const OVER_HUVUDET = 1.25; // × figurens höjd: bortom fötterna når inget så högt upp framför den
 const SLAPP = 0.15; // enheter extra innan något blir fast igen, så att det inte blinkar
-const VILA = 0.6; // s som en stötta eller kristall förblir tonad: i en tvär sväng far den in och ur vägen
+const VILA = 1.2; // s som en stötta eller kristall förblir tonad: i en tvär sväng far den in och ur vägen
 
 function avstandTillStracka(p, a, b) {
   const dx = b.x - a.x, dz = b.z - a.z;
