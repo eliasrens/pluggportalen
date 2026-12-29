@@ -114,12 +114,15 @@ export function byggGruva(T) {
   const svampLagen = svampLista.map((s) => ({ pos: [enheter(s.x), 0, enheter(s.y)], vrid: s.vrid, skala: [s.s, s.s, s.s] }));
   const svampMesh = instanser(T, svamp, flat({ vertexColors: true, emissive: 0x4a1c28 }), svampLagen);
   grupp.add(svampMesh);
-  grupp.add(instanser(T, new T.DodecahedronGeometry(1, 0), flat({ color: 0x8d7a6c }), smasten()));
+  const smaLista = smasten();
+  const smaMesh = instanser(T, new T.DodecahedronGeometry(1, 0), flat({ color: 0x8d7a6c }), smaLista);
+  grupp.add(smaMesh);
 
   return {
     grupp, stenar, berg, stottor: stod,
     lyktor: { lagen: ljus.map((l) => ({ ...till3d(l), r: 0.35 })), meshar: [lyktStolpar, lyktGlas] },
     svampar: { lagen: svampLista.map((s) => ({ ...till3d(s), r: 0.32 * s.s, y: 0.6 * s.s })), meshar: [svampMesh] },
+    smasten: { lagen: smaLista.map(({ pos: [x, , z], skala: [r, h] }) => ({ x, z, r, y: 1.4 * h })), meshar: [smaMesh] },
   };
 }
 

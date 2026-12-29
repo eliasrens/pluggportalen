@@ -9,7 +9,7 @@
 // triangeln är saken i vägen. Så räknas både blockens bredd och figurens halva bredd.
 // Figuren lutar lite bakåt: en sak strax bortom fötterna kan ändå nå fram framför
 // huvudet. Därför når triangeln längre bort ju högre upp (y) cirkeln sitter.
-//   • Block, lyktor, svampar och kristallernas stenar ligger i InstancedMesh: de i
+//   • Block, lyktor, svampar, småsten och kristallernas socklar ligger i InstancedMesh: de i
 //     vägen flyttas till en genomskinlig tvilling.
 //   • Stöttor och kristaller har eget material och tonas mjukt.
 // Figuren ritas efter allt genomskinligt (figur.js), så den dämpas aldrig av det.
@@ -103,7 +103,7 @@ export function skapaSkymning(T, { gruva, kristaller, halvBredd, hojd, lutning }
     x: c.x, z: c.z, r: c.r,
     niva: c.y === undefined ? NIVAER : c.y > hojd * OVER_HUVUDET ? 0 : Math.min(NIVAER, Math.ceil((c.y / hojd) * NIVAER)),
   });
-  const block = [{ lagen: gruva.stenar, meshar: [gruva.berg] }, gruva.lyktor, gruva.svampar, kristaller.socklar]
+  const block = [{ lagen: gruva.stenar, meshar: [gruva.berg] }, gruva.lyktor, gruva.svampar, gruva.smasten, kristaller.socklar]
     .map(({ lagen, meshar }) => ({ cirklar: lagen.map(medNiva), dolda: null, tvillingar: meshar.map((m) => skapaTvilling(T, m)) }));
 
   const jp = kristaller.jatte.position;

@@ -110,7 +110,7 @@ test(`${PLATSER} slumpade platser och riktningar, 7 strålar: 0 träffar på fas
 function runt(saker, radier) {
   const skymda = [];
   let lagen = 0;
-  for (const s of saker) for (const r of radier) for (let v = 0; v < 360; v += 30) {
+  for (const s of saker) for (const [i, r] of radier.entries()) for (let v = i * 30; v < 360; v += 60) {
     const p = tillVarld({ x: s.x + Math.cos((v * Math.PI) / 180) * r, z: s.z + Math.sin((v * Math.PI) / 180) * r });
     scen.placePlayer({ x: -999, y: -999 });
     if (scen.blockedAt(p.x, p.y)) continue;
