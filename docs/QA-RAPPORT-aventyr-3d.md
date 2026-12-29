@@ -272,3 +272,29 @@ känslan i rörelse är inte bedömd på en skärm.
 `node --test --test-concurrency=2` på `bfe25b98`: 5 969 tester, 5 747 gröna, 221 röda, 1 överhoppad. 220 av de röda är samma som förut (Firebase-paket saknas, se §7).
 Den sista, "pickRespawn faller tillbaka snyggt …" i `adventure-flee.test.js`, slumpar och faller ibland även utan #962 (1 av 60 körningar på `224b421b`).
 Bootgrafen är fortfarande 109 filer.
+
+### Oberoende test av #962 (på `6d27dd09`)
+
+Provat av testaren i Chrome utan fönster. Tangenter och pekskärm gick genom webbläsarens egen inmatning (emulerad pekskärm, 412 × 915).
+Banan spelades av autopiloten, med tangenttryck från skript. Jämförelsen är `224b421b`, versionen före #962.
+
+| Krav | Resultat |
+| --- | --- |
+| Hoppa mot berget, gående och stående | 6 väggar i startrummet, 7 hopp vid varje: figuren flyttade sig 0 px |
+| Fråga öppnas i luften | 5 gånger, 0,42–0,63 enheter över marken: landar bakom frågan, platsen ändras inte |
+| Byte till 2D i luften (tappad WebGL) | Samma plats och samma antal kristaller, inget hopp i 2D |
+| Målet nås i luften, sedan "Spela igen" | Nya rundan börjar på marken och hoppet fungerar. Samma när sidan lämnas och öppnas igen |
+| `prefers-reduced-motion` | 0,25 enheter högt, lika lång tid |
+| Håll mellanslag och gå fram till en kristall | Ett hopp, frågan öppnas inte |
+| Vanliga kartan (`?2d=1`) | Mellanslag, E, Enter och tryck gör samma sak som på `224b421b` |
+| Pekskärm | Tryck hoppar, tryck vid kristall öppnar frågan, drag går utan hopp |
+| Hela banan i 3D med hög hatt | Klar i quizområdet i helskärm (60 hopp) och i räkneområdet i mobilformat (36 hopp) |
+
+**Fanns redan före #962:**
+
+- Hålls mellanslag nere i 1,2 s vid en kristall öppnas frågan och första svaret väljs direkt, även om det är fel.
+- I ett lågt fönster (1366 × 420) skrollar hållen pil upp eller ner sidan, i både 3D och 2D. Hållet mellanslag skrollar inte längre i 3D, men fortfarande i 2D.
+
+`node --test --test-concurrency=2`: 5 969 tester, 5 748 gröna, 220 röda, 1 överhoppad. Alla röda är röda även på `224b421b`. Bootgrafen är 109 filer.
+
+**Inte provat:** riktiga pekskärmar, elevdatorer och andra webbläsare än Chrome.
