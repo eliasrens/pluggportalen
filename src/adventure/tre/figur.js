@@ -20,9 +20,16 @@ const LUTNING = (15 * Math.PI) / 180;
 export const LUTNING_UT = HOJD * Math.sin(LUTNING);
 const FOT_HOJD = 0.1; // ovanför rälsen
 
+const SKUGGA = 0.55;
 const VY_MARGINAL = 0.2; // rad (drygt 11°) åt båda håll om 90°
 const STUDS = 0.07;
 const STUDS_TAKT = 10;
+
+// Hoppet (#962): bara i höjdled på bilden. Platsen, kollisionen och kameran vet inget om det.
+export const HOPP_TID = 0.5;
+export const HOPP_HOJD = HOJD / 2;
+/** prefers-reduced-motion: samma tid men en tredjedel så högt, alltså också långsammare. */
+export const HOPP_HOJD_LUGN = HOPP_HOJD / 3;
 
 // Verktygets ruta och grepp, samma mått som .adv-hand-tool i games.css (figuren är 1 × 1,2 em).
 const VERKTYG_STORLEK = 0.58 * BREDD;
@@ -46,6 +53,12 @@ export function valjVy(vy, vinkel) {
   return Math.abs(vinkelDiff(vinkel, 0)) > grans ? "fram" : "bak";
 }
 
+/** Hoppets båge: 0 → 1 → 0. `t` = sekunder sedan avstampet. */
+export function hoppBage(t) {
+  const u = t / HOPP_TID;
+  return u <= 0 || u >= 1 ? 0 : 4 * u * (1 - u);
+}
+
 /** Pickhackans vinkel (radianer medurs) `t` sekunder in i svingen, 0 när den är klar. */
 export function svingVinkel(t) {
   const u = t / SVING_TID;
@@ -60,7 +73,7 @@ export function svingVinkel(t) {
  * @param {object} T  three
  * @param {object} o
  * @param {{fram:HTMLCanvasElement, bak:HTMLCanvasElement, verktyg:HTMLCanvasElement|null}} o.bilder
- * @param {boolean} o.lugnt  prefers-reduced-motion: ingen studs, ingen sving
+ * @param {boolean} o.lugnt  prefers-reduced-motion: ingen studs, ingen sving, lågt hopp
  */
 export function byggFigur(T, { bilder, lugnt }) {
   const grupp = new T.Group();
@@ -95,18 +108,23 @@ export function byggFigur(T, { bilder, lugnt }) {
   ritaSken(duk);
   const skugga = new T.Mesh(
     new T.PlaneGeometry(1.3, 1).rotateX(-Math.PI / 2),
-    new T.MeshBasicMaterial({ map: new T.CanvasTexture(duk), color: 0x000000, transparent: true, opacity: 0.55, depthWrite: false }),
+    new T.MeshBasicMaterial({ map: new T.CanvasTexture(duk), color: 0x000000, transparent: true, opacity: SKUGGA, depthWrite: false }),
   );
   skugga.renderOrder = 3;
   grupp.add(skugga);
 
-  let vy = "bak", gar = false, gangTid = 0, svingTid = null;
+  let vy = "bak", gar = false, gangTid = 0, svingTid = null, hoppTid = null;
   return {
     grupp,
     kropp,
     sidor,
     verktyg,
+    skugga,
     get vy() { return vy; },
+    /** Hoppa. Är figuren redan i luften händer inget. */
+    hoppa() {
+      if (hoppTid === null) hoppTid = 0;
+    },
     satGar(v) { gar = v; },
     svinga() {
       if (!lugnt) svingTid = 0;
@@ -115,9 +133,15 @@ export function byggFigur(T, { bilder, lugnt }) {
     stega(p, riktning, kam, dt) {
       gangTid = gar ? gangTid + dt : 0;
       const studs = lugnt ? 0 : Math.abs(Math.sin(gangTid * STUDS_TAKT)) * STUDS;
-      kropp.position.set(p.x, FOT_HOJD + studs, p.z);
+      if (hoppTid !== null) hoppTid = hoppTid + dt < HOPP_TID ? hoppTid + dt : null;
+      const bage = hoppTid === null ? 0 : hoppBage(hoppTid);
+      const lyft = bage * (lugnt ? HOPP_HOJD_LUGN : HOPP_HOJD);
+      // Det högsta av de två, inte summan: då går studsen mjukt över i hoppet och tillbaka.
+      kropp.position.set(p.x, FOT_HOJD + Math.max(studs, lyft), p.z);
       kropp.rotation.set(-LUTNING, Math.atan2(kam.x - p.x, kam.z - p.z), 0);
-      skugga.position.set(p.x, 0.135, p.z);
+      skugga.position.set(p.x, 0.135, p.z); // kvar på marken, mindre och ljusare under hoppet
+      skugga.scale.setScalar(1 - 0.35 * bage);
+      skugga.material.opacity = SKUGGA * (1 - 0.45 * bage);
 
       vy = valjVy(vy, riktning - Math.atan2(p.z - kam.z, p.x - kam.x));
       sidor.fram.visible = vy === "fram";

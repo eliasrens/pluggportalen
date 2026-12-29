@@ -21,7 +21,8 @@ const STYR_2D =
 const STYR_3D =
   `Styr med <b>piltangenter</b>/<b>WASD</b>: <b>upp</b> går framåt, <b>vänster</b> och <b>höger</b> svänger och ` +
   `<b>ner</b> backar. Eller <b>håll fingret</b> på spelytan och gå mot det. ` +
-  `Gå fram till en station och tryck <b>E</b>/mellanslag (eller <b>tryck</b> på spelytan) för att svara.`;
+  `Gå fram till en station och tryck <b>E</b>/mellanslag (eller <b>tryck</b> på spelytan) för att svara. ` +
+  `På öppen yta <b>hoppar</b> du med <b>mellanslag</b> eller ett kort <b>tryck</b>.`;
 
 /**
  * @param {object} o

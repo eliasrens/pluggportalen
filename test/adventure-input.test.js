@@ -215,3 +215,18 @@ test("desktop oförändrat: piltangenter ger riktning, E interagerar, frozen nol
     h.cleanup();
   }
 });
+
+test("onInteract får veta om trycket får hoppa: blanksteg och tapp ja, E och Enter nej (#962)", () => {
+  const fick = [];
+  const h = harness({ onInteract: (o) => fick.push(o.farHoppa) });
+  try {
+    for (const key of [" ", "Spacebar", "e", "E", "Enter"]) h.target.dispatch("keydown", { key });
+    h.stage.dispatch("pointerdown", { pointerId: 1, clientX: 10, clientY: 10 });
+    h.win.dispatch("pointerup", { pointerId: 1, clientX: 11, clientY: 10 });
+    assert.deepEqual(fick, [true, true, false, false, false, true]);
+    h.target.dispatch("keydown", { key: " ", repeat: true });
+    assert.equal(fick.length, 6, "hållen tangent räknas en gång");
+  } finally {
+    h.cleanup();
+  }
+});

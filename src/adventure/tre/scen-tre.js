@@ -179,6 +179,9 @@ export function skapaTreScen({ T, bilder, world, progressIcon, goal, skapaRender
     setWalking(v) {
       figur.satGar(!!v);
     },
+    hoppa() {
+      figur.hoppa();
+    },
     playHack() {
       figur.svinga();
     },
