@@ -2,7 +2,8 @@
 
 Uppdraget: [`UTVECKLINGSUPPDRAG_AVENTYR_3D.md`](UTVECKLINGSUPPDRAG_AVENTYR_3D.md) (§5, §6 och §9).
 Skärmdumpar: [`qa-aventyr-3d/`](qa-aventyr-3d/). Testad i två omgångar: **omgång 1** på `e0943ae7` och **omgång 2** på `baebb2c8`, där väggfelet är rättat.
-Allt i rapporten är från omgång 1 om inget annat står.
+Allt i rapporten är från omgång 1 om inget annat står. **#960** ändrade pil ner och lade till helskärm: se §9. Det som
+står om att vända med pil ner i §1–§8 gäller alltså inte längre.
 
 **Kort:** Gruvan går att spela klart i 3D i båda områdena, och bytet till 2D behåller framstegen. Alla
 acceptanspunkter är uppfyllda på utvecklingsdatorn. Felet där figuren tvärstannade mot sneda väggar är
@@ -149,3 +150,37 @@ håll, och rundan spelades klart med autopilot.
 - Dator helt utan WebGL (bara simulerat) och andra webbläsare än Chrome.
 - Spökjakten i webbläsaren.
 - Att 3D-filerna inte går att ladda: täcks av tester, inte provat i webbläsaren.
+
+## 9. Backa och helskärm (#960)
+
+Pil ner / S **backar** nu i stället för att vända figuren, och Gruvan har en **helskärmsknapp**, i 3D och på vanliga kartan.
+Provat av kodaren i Chrome utan fönster med mjukvaru-WebGL (SwiftShader). Helskärmen var webbläsarens riktiga.
+Klicken på helskärmsknappen, Esc och tangenterna i quizfrågan var riktiga. Gången skickades av skript eller autopilot.
+
+| Krav | Resultat | Hur |
+| --- | --- | --- |
+| Pil ner i 1 s på öppen yta | Backar rakt, riktning och kamerans håll oförändrade, ryggen syns | Webbläsare och test |
+| Farten bakåt | 65 % av farten framåt | Test |
+| Kort tryck på ner | Figuren vänder inte | Webbläsare och test |
+| Ner + höger / vänster | Svänger medan den backar | Webbläsare och test |
+| Upp + ner samtidigt | Står still | Webbläsare och test |
+| Backa in i en vägg | Glider längs den eller stannar ([bild](qa-aventyr-3d/17-backat-mot-vagg.webp)) | Webbläsare och test |
+| Kameran vid väggen | Inga hopp, och figuren skyms aldrig | Test: 150 platser, 7 strålar, 0 träffar |
+| Helskärm av och på med knappen och Esc | Ja, i 3D och 2D ([dator](qa-aventyr-3d/15-helskarmsknapp-dator.webp), [mobilformat](qa-aventyr-3d/18-helskarmsknapp-mobil.webp)) | Webbläsare och test |
+| Svara på en fråga i helskärm | Ja, med mus och autopilot ([bild](qa-aventyr-3d/16-fraga-i-helskarm.webp)). Frågan med tangentbord öppnades i helskärm men besvarades efter Esc | Webbläsare |
+| Esc med en öppen fråga | Lämnar bara helskärmen, frågan ligger kvar | Webbläsare och test |
+| 3D → 2D i helskärm, med en fråga öppen | Helskärm, fråga och 4 av 10 kvar. Svaret räknades | Webbläsare (framtvingat) och test |
+| Två omspel i rad | Helskärmen kvar, den gamla rundan helt städad | Webbläsare och test |
+| Lämna äventyret | Helskärmen avslutas | Webbläsare och test |
+| Hela banan i 3D | Ja, i båda områdena i helskärm, med autopilot | Webbläsare |
+
+- **Kameran** behövde ingen ändring: den står 4,4 enheter upp och det högsta blocket når 3,4, så den kan inte hamna inne i ett.
+- **Omspelet i Gruvan** startar om i samma sida, eftersom webbläsaren annars lämnar helskärmen. Det läser område och elev på
+  nytt som förut. Skattjakten och Spökjakten har ingen knapp och öppnar sidan på nytt precis som tidigare.
+- **Fler bildpunkter i helskärm:** i 1920 × 937 med mjukvaru-WebGL blev det för långsamt, och spelet bytte självt till vanliga kartan
+  efter en stund. Helskärmen låg kvar. En svag dator byter alltså lättare till 2D i helskärm.
+- **Inte provat:** elevdatorer, hårdvaru-WebGL i helskärm, riktiga pekskärmar, Firefox, Safari och en hel handstyrd runda.
+  Webbläsare utan helskärm är bara provade i test.
+
+`node --test --test-concurrency=2`: 5 941 tester, 5 720 gröna, 220 röda (samma Firebase-paket som saknas i §7), 1 överhoppad.
+Bootgrafen är fortfarande 109 filer.

@@ -48,7 +48,7 @@ class Nod {
     e.target ||= this;
     for (let x = this; x && !e._stopp; x = x.parentNode) {
       e.currentTarget = x;
-      for (const fn of [...(x._ls[e.type] || [])]) fn.call(x, e);
+      for (const fn of [...(x._ls[e.type] || [])]) { if (e._stoppNu) break; fn.call(x, e); }
     }
     return !e.defaultPrevented;
   }
@@ -114,6 +114,7 @@ export class El extends Nod {
   cloneNode() { const c = new El(this.ownerDocument, this.tagName); c.className = this.className; return c; }
   getBoundingClientRect() { return { left: 0, top: 0, right: 0, bottom: 0, width: 0, height: 0 }; }
   focus() { this.ownerDocument.activeElement = this; }
+  blur() { if (this.ownerDocument.activeElement === this) this.ownerDocument.activeElement = null; }
   click() { if (!this.disabled) this.dispatchEvent(new Handelse("click")); }
 }
 
@@ -121,6 +122,7 @@ export class Handelse {
   constructor(type, o = {}) { Object.assign(this, { type, bubbles: true, cancelable: true, defaultPrevented: false, ...o }); }
   preventDefault() { this.defaultPrevented = true; }
   stopPropagation() { this._stopp = true; }
+  stopImmediatePropagation() { this._stopp = this._stoppNu = true; }
 }
 
 export function installeraDom() {

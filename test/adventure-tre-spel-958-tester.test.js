@@ -1,8 +1,8 @@
 // ============================================================================
 // Testarens prov av #958: en autopilot spelar HELA 3D-Gruvan genom motorn, en gång
-// med tangenter och en gång med fingret, och vänder tvärt då och då. I varje bildruta
-// skickas strålar från kameran till figuren. Till skillnad från skymningstestet mäts
-// det alltså medan kameran släpar efter. FRON=1,2,3 väljer andra slumpfrön.
+// med tangenter och en gång med fingret. Då och då backar den (tangenter) eller vänder
+// tvärt (fingret). I varje bildruta skickas strålar från kameran till figuren. Till
+// skillnad från skymningstestet mäts det alltså medan kameran släpar efter. FRON=1,2,3 väljer andra slumpfrön.
 // ============================================================================
 
 import { test, before, beforeEach, afterEach } from "node:test";
@@ -268,23 +268,4 @@ test("jättekristallen skymmer inte figuren som står vid den", () => {
     }
   }
   assert.deepEqual(skymda, []);
-});
-
-test("en kort tryckning på pil ner mellan två bildrutor vänder ändå", () => {
-  const scen = starta(rng(1));
-  rig.tangent("ArrowDown");
-  rig.tangent("ArrowDown", "keyup");
-  rig.ruta(2);
-  assert.ok(Math.abs(scen.riktning() - Math.PI) < 1e-6);
-});
-
-test("pil ner som hålls medan upp trycks och släpps vänder bara en gång", () => {
-  const scen = starta(rng(1));
-  rig.tangent("ArrowDown");
-  rig.ruta(2);
-  rig.tangent("ArrowUp");
-  rig.ruta(2);
-  rig.tangent("ArrowUp", "keyup");
-  rig.ruta(2);
-  assert.ok(Math.abs(scen.riktning() - Math.PI) < 1e-6, `${scen.riktning() / Math.PI} halva varv`);
 });

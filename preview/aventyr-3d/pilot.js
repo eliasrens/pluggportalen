@@ -2,7 +2,7 @@
 // riktiga tangenttryck och svarar i de riktiga frågerutorna, i 3D och på vanliga kartan.
 //   const { pilot } = await import("./aventyr-3d/pilot.js");
 //   await pilot({ till: 5 });   // stannar vid 5 klara. Utan till: ända till belöningen.
-// fel = så många frågor svaras först fel på. vand = vänder tvärt med så många ms emellan. ruta(nu) = per bild.
+// fel = så många frågor svaras först fel på. back = backar en stund med så många ms emellan (bara i 3D). ruta(nu) = per bild.
 import { SEED } from "./seed.js";
 import { GOAL_AT, WORLD, grottDjup } from "../../src/adventure/themes/gruvan-map.js";
 import { KRISTALL_RADIE, JATTE_RADIE } from "../../src/adventure/tre/hinder.js";
@@ -90,7 +90,7 @@ async function svara(ratt) {
   await vanta(50);
 }
 
-export async function pilot({ till = Infinity, fel = 0, vand = 0, ruta = () => {} } = {}) {
+export async function pilot({ till = Infinity, fel = 0, back = 0, ruta = () => {} } = {}) {
   let vagen = null, k = 0, mal = null, senast = 0, bilder = 0;
   for (;;) {
     const nu = await bild();
@@ -120,7 +120,7 @@ export async function pilot({ till = Infinity, fel = 0, vand = 0, ruta = () => {
       vagen = null;
       continue;
     }
-    if (vand && l.tre && nu - senast > vand) { // vänd tvärt och gå tillbaka en bit
+    if (back && l.tre && nu - senast > back) {
       senast = nu;
       slapp();
       hall("ArrowDown", true);

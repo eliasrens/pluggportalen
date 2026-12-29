@@ -67,7 +67,6 @@ export function pointerDir(point, origin, deadzone = DEADZONE) {
  * @returns {{
  *   dir: () => {x:number,y:number},   // rå riktning (−1..1/axel), {0,0} när fryst
  *   pekar: () => boolean,             // kommer dir() från fingret (inte tangenterna)?
- *   tagNer: () => number,             // nya tryck på pil ner sedan förra anropet (även de som redan släppts)
  *   setFrozen: (v:boolean) => void,   // frys/tina rörelse + interaktion
  *   isFrozen: () => boolean,
  *   setPointerTarget: (el:HTMLElement) => void, // flytta pek-lyssnarna till en ny spelyta
@@ -77,7 +76,6 @@ export function pointerDir(point, origin, deadzone = DEADZONE) {
 export function createInput({ onInteract, target = window, pointerTarget = null, getAimOrigin } = {}) {
   const held = new Set(); // "left"|"right"|"up"|"down"
   let frozen = false;
-  let nerTryck = 0; // se tagNer()
 
   // --- Pek-tillstånd --------------------------------------------------------
   let pointerId = null; // aktiv pekares id (pointer capture)
@@ -106,7 +104,6 @@ export function createInput({ onInteract, target = window, pointerTarget = null,
     if (!d) return;
     e.preventDefault();
     if (frozen) return;
-    if (d === "down" && !held.has(d)) nerTryck++;
     held.add(d);
   }
 
@@ -195,15 +192,9 @@ export function createInput({ onInteract, target = window, pointerTarget = null,
       return { x, y };
     },
     pekar: () => !frozen && dragging && !!point,
-    tagNer() {
-      const n = nerTryck;
-      nerTryck = 0;
-      return n;
-    },
     setFrozen(v) {
       frozen = !!v;
       if (frozen) {
-        nerTryck = 0;
         held.clear(); // släpp alla tangenter så avataren inte "fastnar" i rörelse
         clearPointer(); // släpp aktiv pekning – finger kvar bakom modal ska ej glida
       }

@@ -12,7 +12,7 @@ import { gruvanTheme } from "../src/adventure/themes/gruvan.js";
 import { grottDjup } from "../src/adventure/themes/gruvan-map.js";
 import { laddaThree } from "../src/tre/tre-ladda.js";
 import { BAKOM, UPP, kompassVinkel, skapaFoljKamera, vinkelDiff } from "../src/adventure/tre/kamera.js";
-import { SVANG_FART, skapaStyrning } from "../src/adventure/tre/styrning.js";
+import { BACK_FART, SVANG_FART, skapaStyrning } from "../src/adventure/tre/styrning.js";
 import { svingVinkel, valjVy } from "../src/adventure/tre/figur.js";
 import { verktygSvg } from "../src/adventure/tre/figur-bild.js";
 import { VAGG_MARGINAL } from "../src/adventure/tre/hinder.js";
@@ -42,42 +42,61 @@ test("vänster och höger svänger utan att gå, höger är medurs", () => {
   nara(s.riktning, 0);
 });
 
-test("pil ner vänder EN gång per tryck och går sedan åt det nya hållet", () => {
-  const s = skapaStyrning({ yaw: () => 0 });
-  nara(s.styr(NER, 0.02, { ner: 1 }).x, -1);
-  for (let i = 0; i < 50; i++) nara(s.styr(NER, 0.02).x, -1);
-  nara(s.riktning, Math.PI);
-  s.styr(STILLA, 0.02);
-  s.styr(NER, 0.02, { ner: 1 });
-  nara(s.riktning, 2 * Math.PI, 1e-6, "nästa tryck vänder tillbaka");
-  assert.deepEqual(s.styr(STILLA, 0.02, { ner: 1 }), STILLA);
-  nara(s.riktning, 3 * Math.PI, 1e-6, "ett tryck som redan är släppt vänder också");
-});
-
-test("upp direkt efter en vändning: figuren väntar in kameran, går aldrig mot den", () => {
-  const kam = skapaFoljKamera();
-  const s = skapaStyrning({ yaw: () => kam.yaw });
-  kam.folj({ x: 0, z: 0 }, 0, 0);
-  s.styr(NER, 0.02, { ner: 1 });
-  let vantan = 0, gick = 0;
-  for (let i = 0; i < 100; i++) {
-    const d = s.styr(UPPAT, 0.02);
-    if (d.x || d.y) { gick++; assert.ok(bort(d, kam.yaw) > 0); } else vantan++;
-    kam.folj({ x: 0, z: 0 }, s.riktning, 0.02);
+test("pil ner backar rakt mot kameran i 65 % av farten, utan att vända figuren", () => {
+  for (let yaw = -3; yaw <= 3; yaw += 0.5) {
+    const s = skapaStyrning({ yaw: () => yaw, riktning: yaw });
+    for (let i = 0; i < 50; i++) {
+      const d = s.styr(NER, 0.02);
+      nara(bort(d, yaw), -1);
+      assert.deepEqual([d.fart, d.backar], [BACK_FART, true]);
+    }
+    assert.equal(s.riktning, yaw);
+    assert.equal(s.styr(UPPAT, 0.02).fart, undefined, "framåt i vanlig fart");
   }
-  assert.ok(vantan > 0 && vantan * 0.02 < 0.5, `väntade ${vantan * 0.02} s`);
-  assert.ok(gick > 70);
-  nara(s.riktning, Math.PI, 1e-6, "vändningen gäller");
+  assert.equal(BACK_FART, 0.65);
 });
 
-test("pil ner medan fingret styr räknas inte: figuren vänder inte när fingret släpps", () => {
+test("upp och ner samtidigt står still, men vänster och höger svänger ändå", () => {
   const s = skapaStyrning({ yaw: () => 0 });
-  s.styr({ x: 0, y: -1 }, 0.02, { pekar: true, ner: 1 });
-  s.styr({ x: 0, y: 0 }, 0.02, { pekar: true, ner: 1 });
-  s.styr({ x: 0, y: 0 }, 0.02);
+  assert.deepEqual(s.styr(STILLA, 0.02), STILLA); // input.dir() när båda hålls
   nara(s.riktning, 0);
-  s.styr(NER, 0.02, { ner: 1 });
-  nara(s.riktning, Math.PI, 1e-6, "nästa tryck vänder som vanligt");
+  assert.deepEqual(s.styr({ x: 1, y: 0 }, 0.1), STILLA);
+  nara(s.riktning, SVANG_FART * 0.1);
+});
+
+test("ner och vänster/höger svänger åt samma håll som framåt, och backar från det nya hållet", () => {
+  for (const x of [1, -1]) {
+    const s = skapaStyrning({ yaw: () => 0 });
+    const d = s.styr({ x, y: 1 }, 0.1);
+    nara(s.riktning, x * SVANG_FART * 0.1);
+    nara(bort(d, s.riktning), -1);
+  }
+});
+
+test("fingret har vänt figuren mot kameran: upp och ner väntar in kameran och går sedan rätt", () => {
+  for (const [dir, tecken] of [[UPPAT, 1], [NER, -1]]) {
+    const kam = skapaFoljKamera();
+    const s = skapaStyrning({ yaw: () => kam.yaw });
+    kam.folj({ x: 0, z: 0 }, 0, 0);
+    s.styr(NER, 0.02, { pekar: true });
+    nara(Math.abs(s.riktning), Math.PI);
+    let vantan = 0, gick = 0;
+    for (let i = 0; i < 100; i++) {
+      const d = s.styr(dir, 0.02);
+      if (d.x || d.y) { gick++; assert.ok(bort(d, kam.yaw) * tecken > 0); } else vantan++;
+      kam.folj({ x: 0, z: 0 }, s.riktning, 0.02);
+    }
+    assert.ok(vantan > 0 && vantan * 0.02 < 0.5, `väntade ${vantan * 0.02} s`);
+    assert.ok(gick > 70);
+  }
+});
+
+test("fingret bestämmer över pil ner: dir kommer från fingret och figuren backar inte", () => {
+  const s = skapaStyrning({ yaw: () => 0 });
+  const d = s.styr(NER, 0.02, { pekar: true });
+  nara(d.x, -1);
+  assert.equal(d.backar, undefined);
+  assert.equal(d.fart, undefined);
 });
 
 test("fingret: figuren går mot det, räknat från kameran", () => {
@@ -216,55 +235,6 @@ function starta() {
     riktning: () => styrning.riktning,
   });
 }
-
-test("tangenterna i motorn: upp går bort från kameran, ner vänder och visar ansiktet en kort stund", () => {
-  const scen = starta();
-  const { figur } = scen.tre;
-  const start = scen.plats();
-  nara(scen.hall(), 0, 0.01, "börjar med blicken in i gruvan");
-  rig.tangent("ArrowUp");
-  rig.ruta(3);
-  assert.ok(scen.plats().x > start.x + 10);
-  assert.equal(figur.vy, "bak");
-  rig.tangent("ArrowUp", "keyup");
-  rig.ruta(5);
-
-  const x = scen.plats().x;
-  rig.tangent("ArrowDown");
-  rig.ruta(2);
-  assert.equal(figur.vy, "fram");
-  assert.ok(figur.sidor.fram.visible && !figur.sidor.bak.visible);
-  rig.ruta(4);
-  assert.ok(scen.plats().x < x, "går åt andra hållet");
-  rig.ruta(30);
-  assert.equal(figur.vy, "bak", "kameran har svängt runt");
-  nara(Math.abs(vinkelDiff(scen.hall(), Math.PI)), 0, 0.05);
-  nara(scen.riktning(), Math.PI, 1e-6, "en vändning fast tangenten hölls");
-});
-
-test("pil ner: korta tryck i långsamma bildrutor räknas, tryck på startskärmen gör det inte", () => {
-  let scen;
-  rig.starta({ theme: gruvanTheme, createScene: (o) => (scen = skapaTreScen({ T, bilder: bilder(), skapaRenderare: () => renderare({}), ...o })) });
-  const tryck = () => { rig.tangent("ArrowDown"); rig.tangent("ArrowDown", "keyup"); };
-  tryck();
-  rig.tryckStarta();
-  rig.ruta(2);
-  const varv = () => Math.round((scen.tre.styrning.riktning / Math.PI) * 1e6) / 1e6;
-  assert.equal(varv(), 0, "startskärmen");
-  for (let i = 1; i <= 5; i++) { tryck(); rig.ruta(); assert.equal(varv(), i); }
-
-  // Ner hålls medan upp trycks och släpps: samma tryck. Med upp nere först vänder ner direkt.
-  rig.tangent("ArrowDown"); rig.ruta(2);
-  rig.tangent("ArrowUp"); rig.ruta(2);
-  rig.tangent("ArrowUp", "keyup"); rig.ruta(2);
-  assert.equal(varv(), 6);
-  rig.tangent("ArrowDown", "keyup");
-  rig.tangent("ArrowUp"); rig.ruta(2);
-  rig.tangent("ArrowDown"); rig.ruta(2);
-  assert.equal(varv(), 7);
-  rig.tangent("ArrowUp", "keyup"); rig.tangent("ArrowDown", "keyup"); rig.ruta(2);
-  assert.equal(varv(), 7);
-});
 
 test("figuren vänds alltid mot kameran och stannar en bit från väggen", () => {
   const scen = starta();

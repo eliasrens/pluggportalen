@@ -87,7 +87,7 @@ function spela(sekunder, fps) {
 test("med WebGL: 3D laddas med elevens avatar före startskärmen, som beskriver 3D-styrningen", async () => {
   await oppna();
   assert.deepEqual(laddningar, [{ avatarId: "fox", avatarItems: ["keps"] }]);
-  assert.match(introtext(), /ner vänder om/);
+  assert.match(introtext(), /ner backar/);
   assert.match(introtext(), /ser din figur bakifrån/);
   assert.equal(lank().textContent, "Spela på vanliga kartan");
   rig.tryckStarta();
@@ -119,14 +119,14 @@ test("länken startar vanliga kartan direkt, valet minns, och Spela i 3D tar til
   await oppna();
   assert.equal(laddningar.length, 1, "3D laddas inte i onödan");
   assert.match(introtext(), /gruvöppningen till vänster/);
-  assert.ok(!/ner vänder om/.test(introtext()));
+  assert.ok(!/ner backar/.test(introtext()));
   assert.equal(lank().textContent, "Spela i 3D");
   const gammal = rig.lyssnare(rig.fonster);
   lank().click();
   assert.equal(startskarm(), null);
   await vantaTills(startskarm);
   assert.equal(val(), "3d");
-  assert.match(introtext(), /ner vänder om/);
+  assert.match(introtext(), /ner backar/);
   assert.equal(rig.lyssnare(rig.fonster), gammal, "den gamla motorn är stängd");
   rig.tryckStarta();
   rig.ruta(2);
