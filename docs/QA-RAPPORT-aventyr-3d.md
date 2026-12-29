@@ -335,3 +335,28 @@ Inget är ändrat där.
 
 `node --test --test-concurrency=2` på `07d8dc95`: 5 978 tester, 5 757 gröna, 220 röda, 1 överhoppad. Inget rött test är nytt jämfört med `c5372747`.
 Alla tester i `test/adventure*` är gröna.
+
+### Oberoende test av #963 (testaren, på `07d8dc95`)
+
+Chrome utan fönster med riktiga tangent- och mushändelser genom webbläsaren. Hela banor gicks av autopiloten.
+
+**Ett fel hittat: saken i handen kan blinka till vid gränsen för räckhåll.** Backa från en kristall tills texten försvinner och gå in igen efter
+0,3–0,4 s. Då syns svärdet i 33–100 ms innan pickhackan är tillbaka (12 av 12 visningar). Med gitarren sågs en enda bildruta (17 ms).
+Vänder man efter 0,5 s syns svärdet i 200–250 ms. Autopilotens banor träffar inte fallet, så "minst 0,35 s mellan två byten" ovan gäller bara dem.
+
+| Provat | Resultat |
+| --- | --- |
+| Saker med slot `hand` | 15: 10 i butiken, 1 ur mysterieboxen, 2 jul, 2 halloween. Fram och bak på räv med mantel och på uggla: aldrig två saker |
+| Hela banor i 3D | Svärd och gitarr (quiz), paraply och ingen handsak (räkna): klara, 0 bildrutor med fel i handen |
+| Tio omspel med "Spela igen" | Alla elva omgångar hela i 3D. Högst 9 texturer, 0 kvar efter varje omgång |
+| Utan handsak | Figurens bilder och pickhackans plats är identiska med `c5372747`. En textur till vid start, eftersom båda sidorna laddas direkt |
+| Målet | Handsaken strax utanför, pickhackan framme vid målet, handsaken igen när man backar. Rätt även efter omspel |
+| Minskad rörelse | Ingen sving. Pickhackan är kvar cirka 0,4 s efter svaret, sedan kommer handsaken |
+| Hållen tangent | Mellanslag, Enter och E i 1,5 s, quiz och räkna, 3D och 2D: frågan öppnas och inget svar väljs. Samma prov visar felet på `c5372747` |
+| Räkneområdets svarsfält | Siffror, hållen Backspace, Tab + Enter, Tab + mellanslag, mus, kryss och Escape fungerar |
+| Byte till 2D med öppen fråga | Frågan är kvar, och en hållen Enter svarar inte |
+| Skattjakten och Spökjakten | Frågan öppnas och besvaras med tangenter och mus. Hållen tangent svarar inte |
+
+`node --test --test-concurrency=2`: 5 978 tester, 5 757 gröna, 220 röda, 1 överhoppad. Inget rött testnamn är nytt jämfört med `c5372747`.
+
+**Inte provat:** riktiga pekskärmar, elevdatorer och andra webbläsare än Chrome. Skattjakten och Spökjakten spelades inte klart.
