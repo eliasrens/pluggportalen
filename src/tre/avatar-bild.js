@@ -58,11 +58,12 @@ function avatarCss() {
   return cssCache;
 }
 
-/** Hela figuren som en SVG-sträng (foreignObject) i bild-måtten. */
-function figurSvg(markup, w, h) {
-  const inre = `<div xmlns="http://www.w3.org/1999/xhtml" style="font-size:${w}px;width:${w}px;height:${h}px;margin:0">` +
+/** Hela figuren som en SVG-sträng (foreignObject) i bild-måtten, med `luft` px runt om. */
+function figurSvg(markup, bredd, hojd, luft) {
+  const w = bredd - 2 * luft, h = hojd - 2 * luft;
+  const inre = `<div xmlns="http://www.w3.org/1999/xhtml" style="font-size:${w}px;width:${w}px;height:${h}px;margin:${luft}px">` +
     `<style>${avatarCss()}</style>${markup}</div>`;
-  return `<svg xmlns="${SVG_NS}" width="${w}" height="${h}"><foreignObject width="${w}" height="${h}">${inre}</foreignObject></svg>`;
+  return `<svg xmlns="${SVG_NS}" width="${bredd}" height="${hojd}"><foreignObject width="${bredd}" height="${hojd}">${inre}</foreignObject></svg>`;
 }
 
 export function laddaBild(svg) {
@@ -81,25 +82,28 @@ function ritad(ctx, w, h) {
   return false;
 }
 
-/** Rita elevens avatar (med kläder, annars utan) till canvasen. */
-export function ritaAvatar(canvas, { avatarId = DEFAULT_AVATAR, avatarItems = [] } = {}) {
-  return ritaMarkup(canvas, avatarMarkup(avatarId, avatarItems), avatarSvg(avatarId));
+/** Rita elevens avatar (med kläder, annars utan) till canvasen. luft: se ritaMarkup. */
+export function ritaAvatar(canvas, { avatarId = DEFAULT_AVATAR, avatarItems = [], luft = 0 } = {}) {
+  return ritaMarkup(canvas, avatarMarkup(avatarId, avatarItems), avatarSvg(avatarId), luft);
 }
 
-/** Rita en .avatar-figure-markup till canvasen, annars figurens rena SVG (utan kläder). */
-export async function ritaMarkup(canvas, markup, reservSvg) {
+/**
+ * Rita en .avatar-figure-markup till canvasen, annars figurens rena SVG (utan kläder).
+ * luft = px runt figuren inne i canvasen: hattar sticker upp ovanför figurens ruta.
+ */
+export async function ritaMarkup(canvas, markup, reservSvg, luft = 0) {
   const w = canvas.width, h = canvas.height;
   const ctx = canvas.getContext("2d");
   ctx.clearRect(0, 0, w, h);
   try {
-    const img = await laddaBild(figurSvg(markup, w, h));
+    const img = await laddaBild(figurSvg(markup, w, h, luft));
     ctx.drawImage(img, 0, 0, w, h);
     if (ritad(ctx, w, h)) return "klader";
   } catch { /* foreignObject stöds inte – rita utan kläder */ }
   ctx.clearRect(0, 0, w, h);
   const svg = reservSvg.replace(/ xmlns="[^"]*"/, "").replace("<svg ", `<svg xmlns="${SVG_NS}" width="${w}" height="${h}" `);
   const img = await laddaBild(svg);
-  ctx.drawImage(img, 0, 0, w, h);
+  ctx.drawImage(img, luft, luft, w - 2 * luft, h - 2 * luft);
   return "utan-klader";
 }
 

@@ -9,7 +9,7 @@ import { test, before, beforeEach, afterEach } from "node:test";
 import assert from "node:assert/strict";
 import { skapaRigg } from "./helpers/aventyr-rig.js";
 import { bilder, duk, renderare } from "./helpers/tre-rig.js";
-import { WORLD } from "../src/adventure/themes/gruvan-map.js";
+import { SPAWN_CANDIDATES, WORLD } from "../src/adventure/themes/gruvan-map.js";
 import { rng } from "../src/adventure/themes/gruvan-scen-svg.js";
 import { gruvanTheme } from "../src/adventure/themes/gruvan.js";
 import { createImageWorld } from "../src/adventure/world.js";
@@ -28,7 +28,8 @@ before(async () => { T = await laddaThree(); });
 beforeEach(async () => {
   rig = await skapaRigg();
   duk(rig.doc);
-  const world = createImageWorld(gruvanTheme);
+  // Alla 18 kristaller på en gång, i stället för tio slumpade: hårdare och lika varje gång.
+  const world = createImageWorld(Object.create(gruvanTheme, { stationsAt: { value: SPAWN_CANDIDATES } }));
   scen = skapaTreScen({ T, bilder: bilder(), skapaRenderare: () => renderare({}), world, progressIcon: "", goal: 10 });
   scen.begin();
 });
@@ -64,10 +65,11 @@ function slumpadPlats() {
     if (!scen.blockedAt(p.x, p.y)) return p;
   }
 }
-/** Ställ figuren på p i en ny riktning, och låt kameran svanga dit. varje(n) anropas per bildruta. */
+/** Ställ figuren på p, vänd den och låt kameran svänga dit. varje(n) anropas per bildruta. */
 function stall(p, svang, varje = () => {}) {
-  scen.styr({ x: 1, y: 0 }, svang / SVANG_FART);
   scen.placePlayer(p);
+  for (let n = 0; n < 40; n++) scen.frame(p, 0.05); // kameran hinner ikapp flytten
+  scen.styr({ x: 1, y: 0 }, svang / SVANG_FART);
   for (let n = 0; n < 60; n++) {
     scen.frame(p, 0.05);
     varje(n);

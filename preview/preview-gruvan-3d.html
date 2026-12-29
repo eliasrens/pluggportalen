@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Förhandsvisning – Gruvan i 3D (världen)</title>
+    <title>Förhandsvisning – Gruvan i 3D</title>
     <link rel="stylesheet" href="../src/styles.css" />
     <link rel="stylesheet" href="../src/games.css" />
     <style>
@@ -13,12 +13,17 @@
     </style>
   </head>
   <body>
-    <!-- Fast kamera i tre vyer (?vy=start|gang|slut) eller spelbar med påhittade frågor
-         (?vy=spela, varje kristall ger rätt svar). Figuren finns inte än: den orange
-         kapseln visar bara storleken. window.gruvan3d = scenen, för mätningar. -->
+    <!-- Spelbar 3D-Gruva med påhittade frågor (varje kristall ger rätt svar), eller världen
+         med fast kamera (?vy=start|gang|slut). ?figur= väljer avatar. Startskärmen, valet av
+         2D och nivåerna kommer i #959. window.gruvan3d = scenen, för mätningar. -->
     <div class="rad">
-      <a href="?vy=start">Startrummet</a> <a href="?vy=gang">Trång gång</a> <a href="?vy=slut">Slutkammaren</a> <a href="?vy=spela">Spela</a>
+      <a href="?vy=spela">Spela</a> <a href="?vy=start">Startrummet</a> <a href="?vy=gang">Trång gång</a> <a href="?vy=slut">Slutkammaren</a>
+      <label>Figur: <select id="figur"></select></label>
       <span id="matt"></span>
+    </div>
+    <div class="rad">
+      <span><b>Upp/W</b> framåt · <b>vänster, höger/A, D</b> sväng · <b>ner/S</b> vänd om · <b>E, Enter, mellanslag</b> bryt kristallen ·
+        <b>håll och dra</b> på spelytan: gå mot fingret</span>
     </div>
     <div id="yta"></div>
 
@@ -28,11 +33,25 @@
       import { gruvanTheme } from "../src/adventure/themes/gruvan.js";
       import { SPAWN_CANDIDATES } from "../src/adventure/themes/gruvan-map.js";
 
-      const vy = new URLSearchParams(location.search).get("vy") || "start";
+      const vy = new URLSearchParams(location.search).get("vy") || "spela";
       const yta = document.getElementById("yta");
       const matt = document.getElementById("matt");
       const { laddaScen } = await gruvanTheme.tre();
-      const skapa = await laddaScen();
+
+      const FIGURER = {
+        rav: ["Räv med keps, mantel och svärd", "fox", ["keps", "cape", "svard"]],
+        ren: ["Ren (jul) med halsduk och paket", "jul-av-ren", ["jul-stickad-halsduk", "jul-paket"]],
+        vampyr: ["Vampyr (Halloween) med häxhatt, vampyrmantel och häxstav", "hw-av-vampyr", ["hw-haxhatt", "hw-vampyrmantel", "hw-haxstav"]],
+        robot: ["Robot utan kläder", "robot", []],
+        tiger: ["Tiger med krona, drakvingar och ballong", "tiger", ["krona", "myst-drakvingar", "ballong"]],
+        panda: ["Panda med glasögon och tomtesäck", "panda", ["glasogon", "jul-tomtesack"]],
+      };
+      const valjare = document.getElementById("figur");
+      const vald = new URLSearchParams(location.search).get("figur") || "rav";
+      for (const [id, [namn]] of Object.entries(FIGURER)) valjare.add(new Option(namn, id, false, id === vald));
+      valjare.addEventListener("change", () => { location.search = `?vy=${vy}&figur=${valjare.value}`; });
+      const [, avatarId, avatarItems] = FIGURER[vald];
+      const skapa = await laddaScen({ avatarId, avatarItems });
 
       // Samma tio kristaller varje gång, så att bilderna går att jämföra.
       const tema = Object.create(gruvanTheme, { stationsAt: { value: SPAWN_CANDIDATES.slice(0, 10) } });
@@ -44,28 +63,17 @@
         slut: { figur: [2060, 520], kamera: [47.4, 5.2, 14.6], mal: [54.4, 1.2, 12.4] },
       };
 
-      function kapsel({ T, scen }) {
-        const m = new T.Mesh(new T.CapsuleGeometry(0.42, 0.7, 4, 12), new T.MeshLambertMaterial({ color: 0xf08a3c }));
-        scen.add(m);
-        return m;
-      }
       function visaMatt(scen, dt) {
         const r = scen.tre.renderer.info.render;
         matt.textContent = `${r.calls} ritanrop, ${r.triangles} trianglar${dt ? `, ${Math.round(1 / dt)} bilder/s` : ""}`;
       }
 
       if (vy === "spela") {
-        let scen;
         const createScene = (o) => {
-          scen = skapa({ ...o, styrKamera(kamera, p, dt) {
-            kamera.position.set(p.x, 4.4, p.z + 4.2);
-            kamera.lookAt(p.x, 0.9, p.z);
-            figur.position.set(p.x, 0.78, p.z);
-            if (dt) visaMatt(scen, dt);
-          } });
-          const figur = kapsel(scen.tre);
-          window.gruvan3d = scen;
-          return scen;
+          const scen = skapa(o);
+          const rita = scen.frame;
+          scen.frame = (p, dt) => { rita(p, dt); if (dt) visaMatt(scen, dt); };
+          return (window.gruvan3d = scen);
         };
         startAdventure({
           mount: yta, theme: tema, createScene, player: { avatarHtml: "" }, subj: "so", area: "test",
@@ -82,7 +90,6 @@
         window.gruvan3d = scen;
         yta.append(scen.stage);
         const pos = { x: v.figur[0], y: v.figur[1] };
-        kapsel(scen.tre).position.set(pos.x / 40, 0.78, pos.y / 40);
         scen.begin();
         scen.placePlayer(pos, false);
         if (vy === "slut") {

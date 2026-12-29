@@ -9,6 +9,7 @@ import { avatarKonstKlar, DEFAULT_AVATAR } from "../../avatars.js";
 import { loadCollectionArt } from "../../art-items.js";
 import { BILD_BREDD, BILD_HOJD, laddaBild, ritaAvatar, ritaMarkup } from "../../tre/avatar-bild.js";
 
+export const LUFT = 24; // px runt figuren: hattar sticker upp ovanför dess ruta
 const VERKTYG_PX = 192;
 
 function nyDuk(bredd, hojd) {
@@ -41,11 +42,11 @@ async function ritaVerktyg(svg) {
 export async function laddaFigurBilder({ avatarId = DEFAULT_AVATAR, avatarItems = [], verktyg = null } = {}) {
   // Utan konsten blir säsongsfigurer en grå siluett och säsongsplagg saknas.
   const [bak] = await Promise.all([import("../../avatar-bak/avatar-bak.js"), avatarKonstKlar(), loadCollectionArt()]);
-  const framDuk = nyDuk(BILD_BREDD, BILD_HOJD), bakDuk = nyDuk(BILD_BREDD, BILD_HOJD);
+  const [framDuk, bakDuk] = [0, 1].map(() => nyDuk(BILD_BREDD + 2 * LUFT, BILD_HOJD + 2 * LUFT));
   const [verktygDuk] = await Promise.all([
     verktyg ? ritaVerktyg(verktyg) : null,
-    ritaAvatar(framDuk, { avatarId, avatarItems }),
-    ritaMarkup(bakDuk, bak.avatarBakMarkup(avatarId, avatarItems), bak.avatarBakSvg(avatarId)),
+    ritaAvatar(framDuk, { avatarId, avatarItems, luft: LUFT }),
+    ritaMarkup(bakDuk, bak.avatarBakMarkup(avatarId, avatarItems), bak.avatarBakSvg(avatarId), LUFT),
   ]);
   return { fram: framDuk, bak: bakDuk, verktyg: verktygDuk };
 }

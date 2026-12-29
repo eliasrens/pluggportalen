@@ -8,6 +8,8 @@
 
 import { vinkelDiff } from "./kamera.js";
 import { ritaSken } from "./gruvan-yta.js";
+import { BILD_BREDD } from "../../tre/avatar-bild.js";
+import { LUFT } from "./figur-bild.js";
 
 export const BREDD = 1.25;
 export const HOJD = 1.5;
@@ -76,7 +78,8 @@ export function byggFigur(T, { bilder, lugnt }) {
     mesh.renderOrder = ordning;
     return mesh;
   };
-  const geo = new T.PlaneGeometry(BREDD, HOJD).translate(0, HOJD / 2, 0);
+  const luft = (2 * LUFT * BREDD) / BILD_BREDD;
+  const geo = new T.PlaneGeometry(BREDD + luft, HOJD + luft).translate(0, HOJD / 2, 0);
   const sidor = { fram: skylt(bilder.fram, geo, 4), bak: skylt(bilder.bak, geo, 4) };
   const hand = new T.Group(); // spegelvänds bakifrån: då är handen på andra sidan
   kropp.add(sidor.fram, sidor.bak, hand);
