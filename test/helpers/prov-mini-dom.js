@@ -74,7 +74,7 @@ function matchar(el, sel) {
   });
 }
 
-class El extends Nod {
+export class El extends Nod {
   constructor(doc, tag) {
     super(doc);
     this.tagName = tag.toUpperCase();
