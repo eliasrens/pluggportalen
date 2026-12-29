@@ -40,6 +40,7 @@ import { awardAdventure } from "./reward.js";
 import { skapaIntro } from "./intro.js";
 import { visaBytRad } from "./byt-rad.js";
 
+const NASTAN_TID = 0.4; // sekunders gång utanför räckhåll som räknas som "nästan framme" (#963)
 const FLEE_WINDOW = 3; // sekunder fångstfönster innan ett flyende spöke escapear (#276)
 
 /**
@@ -59,8 +60,8 @@ const FLEE_WINDOW = 3; // sekunder fångstfönster innan ett flyende spöke esca
  *   vanliga) och backar när figuren går baklänges (#960). Har den blockedAt(x, y) gäller den i
  *   stället för världens (3D-kristallerna går inte att gå igenom, #957). Har den bevaka(fn) får den
  *   be om bytet till 2D (#959). Har den hoppa() anropas den vid blanksteg eller tap när inget är inom
- *   räckhåll (#962); hoppet är bara bild, motorns position ändras inte. Har den satNara(v) får
- *   den före varje bildruta veta om något är inom räckhåll (#963). Utelämnas createScene, eller kastar den, ⇒ temats vanliga 2D-scen.
+ *   räckhåll (#962); hoppet är bara bild, motorns position ändras inte. Har den satNara(nara, nastan) får
+ *   den före varje bildruta veta om något är inom räckhåll, och om något är det med marginal (#963). Utelämnas createScene, eller kastar den, ⇒ temats vanliga 2D-scen.
  * @param {()=>void} [o.onValj2d]  3D: startskärmen får länken "Spela på vanliga kartan" (startar 2D direkt)
  * @param {()=>void} [o.onValj3d]  2D: startskärmen får länken "Spela i 3D". Motorn stängs först.
  * @returns {{destroy:()=>void, bytTill2d:()=>void}}  controller. destroy stoppar loop +
@@ -167,9 +168,10 @@ export function startAdventure({ mount, theme, questions, player, subj, area, on
   }
 
   // --- Interaktion + frågetrigger (ISOTROP räckvidd, alla håll) --------------
-  function currentTarget() {
+  function currentTarget(marginal = 0) {
+    const radie = space.interactRadius + marginal;
     if (goalActive) {
-      if (space.reach(pos, space.goal) <= space.interactRadius) return { type: "goal" };
+      if (space.reach(pos, space.goal) <= radie) return { type: "goal" };
       return null;
     }
     // Närmaste ICKE-klarade station inom (isotrop) räckvidd.
@@ -177,7 +179,7 @@ export function startAdventure({ mount, theme, questions, player, subj, area, on
     for (let i = 0; i < space.stations.length; i++) {
       if (cleared.has(i)) continue;
       const d = space.reach(pos, space.stations[i]);
-      if (d <= space.interactRadius && (!best || d < best.d)) best = { index: i, d };
+      if (d <= radie && (!best || d < best.d)) best = { index: i, d };
     }
     if (!best) return null;
     return { type: "station", index: best.index };
@@ -334,7 +336,7 @@ export function startAdventure({ mount, theme, questions, player, subj, area, on
       if (step.moving) scene.placePlayer(pos, facingLeft);
     }
     if (bytRad && !busy) bytRad.stega(dt);
-    if (scene.satNara) scene.satNara(!!currentTarget()); // samma koll som prompten, även när frågan är öppen
+    if (scene.satNara) scene.satNara(!!currentTarget(), !!currentTarget(space.speed * NASTAN_TID)); // som prompten, även under frågan
     scene.frame(pos, dt, { nu: now, vila: busy }); // mjuk kamera-följning (scroll); no-op i grid-läget
     runFlee(dt); // flyende spöken (#276): no-op när fleeing/busy/goalActive/ej startad
     updatePrompt();

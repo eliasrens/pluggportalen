@@ -39,7 +39,7 @@ const GREPP = [0.232 * BREDD, 0.463 * BREDD];
 const MITT_FRAN_GREPP = [0.058 * BREDD, 0.269 * BREDD];
 
 const SVING_TID = 0.5;
-/** Så länge är pickhackan kvar (sekunder) när figuren gått därifrån: inget flimmer vid gränsen (#963). */
+/** Så länge är pickhackan minst kvar (sekunder) efter svingen eller när figuren lämnat räckhåll (#963). */
 export const HACKA_KVAR = 0.4;
 // [andel av tiden, grader medurs] – hackrörelsen adv-hack-tool i games.css. Slaget
 // träffar när kristallen spricker (HACK_TID i kristaller.js).
@@ -120,7 +120,7 @@ export function byggFigur(T, { bilder, lugnt }) {
   grupp.add(skugga);
 
   let vy = "bak", gar = false, gangTid = 0, svingTid = null, hoppTid = null;
-  let nara = false, hackaKvar = 0;
+  let nara = false, nastan = false, hackaKvar = 0, hackan = !handsak;
   return {
     grupp,
     kropp,
@@ -134,8 +134,11 @@ export function byggFigur(T, { bilder, lugnt }) {
       if (hoppTid === null) hoppTid = 0;
     },
     satGar(v) { gar = v; },
-    /** Är en kristall eller målet inom räckhåll? */
-    satNara(v) { nara = v; },
+    /**
+     * nara: en kristall eller målet är inom räckhåll, ta fram pickhackan. nastan: inom räckhåll med
+     * marginal, låt den vara framme. Då hinner handsaken alltid synas en stund innan den byts igen.
+     */
+    satNara(n, m = n) { nara = n; nastan = m; },
     svinga() {
       if (!lugnt) svingTid = 0;
     },
@@ -160,7 +163,7 @@ export function byggFigur(T, { bilder, lugnt }) {
       if (verktyg) verktyg.rotation.z = svingTid === null ? 0 : -svingVinkel(svingTid);
 
       hackaKvar = nara || svingTid !== null ? HACKA_KVAR : Math.max(0, hackaKvar - dt);
-      const hackan = !handsak || hackaKvar > 0;
+      hackan = !handsak || hackaKvar > 0 || (hackan && nastan);
       for (const sida of ["fram", "bak"]) {
         sidor[sida].visible = hackan && vy === sida;
         if (handsak) handsak[sida].visible = !hackan && vy === sida;

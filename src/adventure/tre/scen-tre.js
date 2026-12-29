@@ -182,8 +182,8 @@ export function skapaTreScen({ T, bilder, world, progressIcon, goal, skapaRender
     setWalking(v) {
       figur.satGar(!!v);
     },
-    satNara(v) {
-      figur.satNara(v);
+    satNara(nara, nastan) {
+      figur.satNara(nara, nastan);
     },
     hoppa() {
       figur.hoppa();

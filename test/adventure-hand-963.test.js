@@ -105,6 +105,46 @@ test("inget flimmer vid gränsen för räckhåll", () => {
   assert.match(iHanden(scen), /^sak/);
 });
 
+test("in igen just före, när och efter att pickhackan gått undan: handsaken syns aldrig som ett blink", () => {
+  // Backar ut från kristallen, vänder efter n bildrutor och går in igen. Varje vändpunkt provas, så att
+  // alla lägen runt det ögonblick då pickhackan går undan är med.
+  const p = startplats();
+  const visningar = [];
+  for (let n = 1; n <= 45; n++) {
+    const scen = starta({ nara: [{ x: p.x + 130, y: p.y }] });
+    rig.tangent("ArrowUp");
+    while (!prompt(scen)) rig.ruta();
+    rig.tangent("ArrowUp", "keyup");
+    rig.tangent("ArrowDown");
+    let syntes = 0;
+    const ruta = () => { rig.ruta(); if (iHanden(scen).startsWith("sak")) syntes++; assert.ok(!prompt(scen) || iHanden(scen) === "hacka bak"); };
+    for (let i = 0; i < n; i++) ruta();
+    rig.tangent("ArrowDown", "keyup");
+    rig.tangent("ArrowUp");
+    for (let i = 0; i < 80 && !prompt(scen); i++) ruta();
+    assert.equal(prompt(scen), true);
+    visningar.push(syntes * 40);
+    rig.spel.destroy();
+  }
+  assert.ok(visningar.includes(0) && visningar.some((v) => v > 0), visningar.join());
+  assert.ok(visningar.every((v) => v === 0 || v >= 360), visningar.join()); // 0,4 s, minus en bildruta
+});
+
+test("efter en bruten kristall kommer handsaken tillbaka fast figuren står still, också vid reducerad rörelse", async () => {
+  const p = startplats();
+  for (const lugnt of [false, true]) {
+    rig.fonster.matchMedia = () => ({ matches: lugnt });
+    const scen = starta({ nara: [{ x: p.x + 45, y: p.y }] });
+    rig.tangent("e");
+    await rig.svara({ correct: true });
+    rig.ruta(5);
+    assert.equal(iHanden(scen), "hacka bak");
+    rig.ruta(25);
+    assert.equal(iHanden(scen), "sak bak");
+    rig.spel.destroy();
+  }
+});
+
 test("målet räknas som en kristall", async () => {
   const p = startplats();
   const vid = { x: p.x + 45, y: p.y };
