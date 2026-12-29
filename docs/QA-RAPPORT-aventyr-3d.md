@@ -154,7 +154,7 @@ håll, och rundan spelades klart med autopilot.
 ## 9. Backa och helskärm (#960)
 
 Pil ner / S **backar** nu i stället för att vända figuren, och Gruvan har en **helskärmsknapp**, i 3D och på vanliga kartan.
-Provat av kodaren i Chrome utan fönster med mjukvaru-WebGL (SwiftShader). Helskärmen var webbläsarens riktiga.
+Tabellen: provat av kodaren på `241f6555` i Chrome utan fönster med mjukvaru-WebGL (SwiftShader). Helskärmen var webbläsarens riktiga.
 Klicken på helskärmsknappen, Esc och tangenterna i quizfrågan var riktiga. Gången skickades av skript eller autopilot.
 
 | Krav | Resultat | Hur |
@@ -177,10 +177,58 @@ Klicken på helskärmsknappen, Esc och tangenterna i quizfrågan var riktiga. G�
 - **Kameran** behövde ingen ändring: den står 4,4 enheter upp och det högsta blocket når 3,4, så den kan inte hamna inne i ett.
 - **Omspelet i Gruvan** startar om i samma sida, eftersom webbläsaren annars lämnar helskärmen. Det läser område och elev på
   nytt som förut. Skattjakten och Spökjakten har ingen knapp och öppnar sidan på nytt precis som tidigare.
-- **Fler bildpunkter i helskärm:** i 1920 × 937 med mjukvaru-WebGL blev det för långsamt, och spelet bytte självt till vanliga kartan
-  efter en stund. Helskärmen låg kvar. En svag dator byter alltså lättare till 2D i helskärm.
-- **Inte provat:** elevdatorer, hårdvaru-WebGL i helskärm, riktiga pekskärmar, Firefox, Safari och en hel handstyrd runda.
-  Webbläsare utan helskärm är bara provade i test.
+- **Prestanda i helskärm:** se nedan. Första versionen kunde få en svag dator att byta till 2D bara av helskärmen. Det är rättat.
 
-`node --test --test-concurrency=2`: 5 941 tester, 5 720 gröna, 220 röda (samma Firebase-paket som saknas i §7), 1 överhoppad.
+### Omprovat av testaren (`36e1f692` och `c74c1608`)
+
+Riktig helskärm i Chrome 159 utan fönster, med Intels inbyggda grafik (ADL GT2) om inget annat står.
+
+- **Backa:** pil ner i 1,18 s gav 154 px rakt bakåt, cirka 130 px/s mot 200 framåt. Riktning och kamera var oförändrade, och gånganimationen
+  gick. Beräknat i den riktiga scenen: 300 slumpade platser och håll, 3 s backning var. Ansiktet syntes aldrig, figuren skymdes aldrig och kameran hoppade aldrig.
+- **Ner medan fingret eller musen drar:** räknas inte. Direkt efteråt väntar figuren högst 0,4 s medan kameran svänger runt.
+- **Riktiga tangenter** (X11, Chrome med fönster på en virtuell skärm): Enter och mellanslag på knappen slår helskärmen på och av.
+  Mellanslag, Enter och E når kristallen efteråt. Esc lämnar helskärmen och en öppen fråga ligger kvar.
+- **Knappen** är 48 × 48 px och täcker inget i fem format (320 × 568 till 1366 × 768), i 3D och 2D. Mobilformaten var emulerade och klickades med mus.
+- **Hela banan i 3D** med autopilot i båda områdena, med backning under vägen (på `36e1f692`). Omspel, omspel som utloggad, Skattjakten med omspel: ja.
+
+**Bildpunkter och tid.** Tiden är medianen för en 3D-bild med GPU:n helt klar, utan webbläsarens egen förstoring. `devicePixelRatio`
+var 1, och helskärmen blev 56 px lägre än skärmen.
+
+| Skärm | Nivå | Fönster | Helskärm före (`36e1f692`) | Helskärm efter (`c74c1608`) |
+| --- | --- | --- | --- | --- |
+| 1366 × 768 | Mellan | 840 × 388, 4,4 ms | 1366 × 712, 6,7 ms | 983 × 512, 5,0 ms |
+| 1366 × 768 | Låg | 504 × 232, 2,7–3,4 ms | 819 × 427, 2,6–3,6 ms | 589 × 307, 2,9–3,0 ms |
+| 1920 × 1080 | Mellan | 840 × 581, 4,8–5,0 ms | 1920 × 1024, 10,3 ms | 972 × 518, 3,4–5,0 ms |
+| 1920 × 1080 | Låg | 504 × 348, 2,6–3,0 ms | 1152 × 614, 4,5 ms | 583 × 311, 3,1–3,4 ms |
+| 2560 × 1440 | Mellan | 840 × 600, 4,6–5,0 ms | 2560 × 1384, 15,4 ms | 965 × 521, 4,9–5,0 ms |
+| 2560 × 1440 | Låg | 504 × 360, 2,8–3,4 ms | 1536 × 830, 5,9–6,0 ms | 579 × 313, 3,0–3,2 ms |
+| 3840 × 2160 | Mellan | 840 × 600, 4,9–5,0 ms | 3840 × 2104, 30,4 ms | 959 × 525, 5,0–5,1 ms |
+| 3840 × 2160 | Låg | 504 × 360, 2,8–3,0 ms | 2304 × 1262, 10,2–10,3 ms | 575 × 315, 2,9–3,1 ms |
+
+**Verkliga bilder per sekund**, med webbläsarens förstoring (tak 60):
+
+| Grafik och skärm | Nivå | Fönster efter | Helskärm före | Helskärm efter |
+| --- | --- | --- | --- | --- |
+| Intel, 1920 × 1080 | Mellan | 60 | 55 | 60 |
+| Intel, 1920 × 1080 | Låg | 60 | 60 | 60 |
+| Intel, 3840 × 2160 | Mellan | 28 | 16–17, sänktes till Låg | 24–25, kvar på Mellan |
+| Intel, 3840 × 2160 | Låg | 29 | 21–23 (efter sänkning från Mellan) | 25–26 |
+| Mjukvara, 1920 × 1080 | Låg | 40 | 17–19 | 35 |
+| Mjukvara, 2560 × 1440 | Låg | 34 | 11, **bytte till 2D** | 27–28, kvar i 3D |
+| Mjukvara, 1920 × 1080, start på Mellan | Mellan → Låg | 22 på Mellan | 14–15 på Låg, **bytte till 2D** | 18 på Mellan, 30 på Låg, kvar i 3D |
+
+Helskärm kostar fortfarande lite mer än fönstret fast antalet bildpunkter är ungefär detsamma. Troligen är det webbläsarens förstoring; det är inte utrett.
+
+**Nivåvakten** (`c74c1608`): tio snabba byten av och på sänkte inte nivån, varken på Intel (Mellan) eller i mjukvara (Låg). Med konstgjord
+last sänktes en för långsam dator ändå cirka 2 s efter det sista av sex byten, och vid 11 bilder/s blev det 2D cirka 4 s senare. Byter
+man var tredje sekund hinner vakten inte ingripa förrän man slutar.
+
+**Bilden i 1920 × 1080:** kristaller, räls och figur är lätta att se på båda nivåerna. Mellan är lite mjuk
+([bild](qa-aventyr-3d/19-helskarm-mellan.webp)). Låg har tydligt taggiga kanter ([bild](qa-aventyr-3d/20-helskarm-lag.webp)). Bedömt på stillbilder,
+sex av dem tagna under gång eller vid en kristall. Känslan i rörelse är inte bedömd på en skärm.
+
+**Inte provat:** elevdatorer, en svag dator med riktig grafikkrets, riktiga pekskärmar, Firefox, Safari, omspel i Spökjakten och en hel handstyrd runda.
+Webbläsare utan helskärm är bara provade i test.
+
+`node --test --test-concurrency=2` på `c74c1608`: 5 952 tester, 5 731 gröna, 220 röda (samma namn som före rättningen, Firebase-paket saknas, se §7), 1 överhoppad.
 Bootgrafen är fortfarande 109 filer.
