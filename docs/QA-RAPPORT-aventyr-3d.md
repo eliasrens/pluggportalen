@@ -332,3 +332,6 @@ Spärren ligger i `nytt-tryck.js` och används av äventyrens två frågerutor, 
 Inget är ändrat där.
 
 **Inte provat:** riktiga pekskärmar, elevdatorer och andra webbläsare än Chrome. Känslan i bytet är inte bedömd på en skärm.
+
+`node --test --test-concurrency=2` på `07d8dc95`: 5 978 tester, 5 757 gröna, 220 röda, 1 överhoppad. Inget rött test är nytt jämfört med `c5372747`.
+Alla tester i `test/adventure*` är gröna.
