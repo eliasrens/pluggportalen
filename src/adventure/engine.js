@@ -29,7 +29,7 @@
 
 import { avatarMarkup, DEFAULT_AVATAR } from "../avatars.js";
 import { createGridSpace } from "./grid.js";
-import { moveStep } from "./movement.js";
+import { glidSteg, moveStep } from "./movement.js";
 import { createInput } from "./input.js";
 import { createImageWorld } from "./world.js";
 import { createScrollScene } from "./scene-scroll.js";
@@ -312,7 +312,7 @@ export function startAdventure({ mount, theme, questions, player, subj, area, on
 
     if (!busy) {
       const dir = scene.styr ? scene.styr(input.dir(), dt, { pekar: input.pekar(), ner: input.tagNer() }) : input.dir();
-      const step = moveStep(pos, dir, {
+      const step = (scene.styr ? glidSteg : moveStep)(pos, dir, {
         speed: space.speed,
         dt,
         blockedAt: scene.blockedAt || space.blockedAt,
