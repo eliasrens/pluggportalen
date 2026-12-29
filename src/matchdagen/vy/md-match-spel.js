@@ -36,7 +36,7 @@ export const LJUS = new Set(["#f2f2f2"]);
 export async function avatarBild(S) {
   if (!S.avatar) return null;
   try {
-    const { ritaAvatar, BILD_BREDD, BILD_HOJD } = await import("../../live/formats/kurragomma/scen/kg-avatar-bild.js");
+    const { ritaAvatar, BILD_BREDD, BILD_HOJD } = await import("../../tre/avatar-bild.js");
     const c = document.createElement("canvas");
     c.width = BILD_BREDD / 2;
     c.height = BILD_HOJD / 2;

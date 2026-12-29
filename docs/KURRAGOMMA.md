@@ -401,12 +401,12 @@ container. Den körs utan server i `preview/preview-kurragomma-scen.html` (`?2d=
 | `scen/kg-varld.js` | Ön och alla föremål ur `kg-karta.js` sammanslagna till få ritanrop (vertexfärger, kontur, blob-skuggor) |
 | `scen/kg-modeller.js` | Modellerna per `typ` som ren data (ingen three.js), paletten ur `art-style.js`/`art-gard.js` |
 | `scen/kg-figur.js` | Figurerna: billboard-sprite med avatarbilden, studs, namnskylt, blob-skuggor (ett InstancedMesh) |
-| `scen/kg-avatar-bild.js` | `avatarMarkup(avatarId, avatarItems)` → **en canvas per elev** (cache), delas av 3D och 2D |
+| `src/tre/avatar-bild.js` (#955) | `avatarMarkup(avatarId, avatarItems)` → **en canvas per elev** (cache), delas av 3D och 2D, och med Matchdagen |
 | `scen/kg-effekter.js` | Vissling (ringar, noter, "Vissling!", sökarens markör), hittad (konfetti), gömställena i finalen |
 | `scen/kg-kamera.js` | Ren kameralogik: tredjeperson, "aldrig inne i ett träd", projektorns rotation och glidning |
 | `scen/kg-rorelse.js` | Ren rörelselogik: steget, "gå dit", interpoleringen av sökarnas positioner |
 | `scen/kg-styrning.js` | Tangenter, dra, joystick, tryck på marken, fokusregeln |
-| `scen/kg-niva.js` | Nivåerna Låg/Mellan/Hög, automatisk sänkning, localStorage (try/catch), valet 3D/2D |
+| `src/tre/niva.js` (#955) | Nivåerna Låg/Mellan/Hög, automatisk sänkning, localStorage (try/catch, varje spel ger sin egen nyckel), valet 3D/2D |
 | `scen/kg-overlagg.js` | DOM ovanpå bilden: pilen i kanten, hjärtslagets kant, notisraden |
 | `scen/kurragomma-scen.css` | Klasserna `kg-*` (D laddar filen) |
 | `src/vendor/three/` | three.js **r170** (`three@0.170.0`, MIT, `LICENSE`), bara `three.module.min.js` – inget CDN, inte i `package.json` |
@@ -485,7 +485,7 @@ textarea, select, contenteditable) styr inga tangenter – bokstäverna är svar
   till skärmens `devicePixelRatio` (högst 2). "Färre träd" på Låg är **inte** gjort: träden är
   spelföremål (kollision, skydd, platsnamn) och får inte försvinna ur bilden; dekoren tas bort i
   stället. Sänkning efter 3 s under 24 fps med en rad till eleven; Låg under 15 fps i 3 s → 2D.
-  Valet sparas i `localStorage` (`pp:kg:niva`) i try/catch.
+  Valet sparas i `localStorage` (`pp:kg:niva`, `NIVA_NYCKEL` i `kg-scen.js`) i try/catch.
 - **2D-reserven** (`kg-2d.js`) delar karta, rörelse, kollision, skydd, interpolering, styrning
   och API med 3D – bara ritandet skiljer. Startar utan WebGL, vid `?2d=1`, om three inte kan
   laddas, eller när Låg ligger under 15 fps.

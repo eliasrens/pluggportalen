@@ -23,7 +23,7 @@
 
 import { KAMERA } from "../delat/kg-config.js";
 import { byggVarld } from "./kg-varld.js";
-import { NIVAER, normNiva, pixelfaktor } from "./kg-niva.js";
+import { NIVAER, normNiva, pixelfaktor } from "../../../../tre/niva.js";
 
 const HIMMEL = 0xbfe6ff;
 

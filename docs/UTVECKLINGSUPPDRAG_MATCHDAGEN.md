@@ -39,7 +39,7 @@ Arbetet görs i fyra etapper. Varje etapp ska vara klar, testad och användbar i
 - `src/prov/prov-fran-omrade.js`: hur ett område görs om till frågor.
 
 **3D:**
-- `src/vendor/three/three.module.min.js` och `src/live/formats/kurragomma/scen/` (`kg-tre.js`: `harWebGL`, `laddaThree`; `kg-figur.js`; `kg-avatar-bild.js`; `kg-2d.js` som mönster för en 2D-reserv).
+- `src/vendor/three/three.module.min.js` och `src/live/formats/kurragomma/scen/` (`kg-tre.js`: `harWebGL`, `laddaThree`; `kg-figur.js`; `kg-2d.js` som mönster för en 2D-reserv), och `src/tre/avatar-bild.js`.
 - `docs/KURRAGOMMA.md`: hur 3D-scenen är byggd och hur den delade, rena motorn i `delat/` synkas till `functions/`.
 
 **Lärarsidan, regler och mönster:**
@@ -187,7 +187,7 @@ Motorn räknar:
   - **Springanimation:** ben och armar svänger när spelaren rör sig.
   - **Spelarna vänder sig** mot bollen eller mot sitt mål.
   - **Den som har bollen** springer fram till den.
-- **Lagkaptenen** (en av grundpelarna) bär kaptensbindel, och elevens **avatar** visas som en liten bricka ovanför kaptenen (`kg-avatar-bild.js`).
+- **Lagkaptenen** (en av grundpelarna) bär kaptensbindel, och elevens **avatar** visas som en liten bricka ovanför kaptenen (`src/tre/avatar-bild.js`).
 - **Bollen** rullar längs marken vid korta pass, går i en hög båge vid långa pass och hörnor, och flyger mot målet vid skott. Den har en egen skugga.
 - **Kameran:** en tv-kamera från långsidan som mjukt följer bollen. Vid mål zoomar den in en kort stund.
 - **Effekter:**
