@@ -9,7 +9,7 @@ import assert from "node:assert/strict";
 import { CHAMBERS, CORRIDORS, SPAWN_CANDIDATES, WORLD, grottDjup, insideCave } from "../src/adventure/themes/gruvan-map.js";
 import { gruvanTheme } from "../src/adventure/themes/gruvan.js";
 import { createImageWorld } from "../src/adventure/world.js";
-import { moveStep } from "../src/adventure/movement.js";
+import { glidSteg } from "../src/adventure/movement.js";
 import { PX_PER_ENHET, enheter, till3d, tillVarld } from "../src/adventure/tre/skala.js";
 import { BLOCK_MIN_UT, SLIPER_BREDD, lyktor, rals, stenblock, stottor, svampar } from "../src/adventure/tre/gruvan-plan.js";
 import { JATTE_RADIE, KRISTALL_RADIE, VAGG_MARGINAL, skapaHinder } from "../src/adventure/tre/hinder.js";
@@ -142,7 +142,7 @@ test("man stoppas av en kristall men fastnar aldrig, vare sig bredvid den eller 
   const hinder = PLATSER.map((p) => ({ ...p, r: KRISTALL_RADIE }));
   let pos = null;
   const blockedAt = skapaHinder({ blockedAt: rymd.blockedAt, pos: () => pos, hinder: () => hinder });
-  const steg = (dir) => moveStep(pos, dir, { speed: rymd.speed, dt: 0.02, blockedAt, margin: rymd.margin, maxX: rymd.maxX, maxY: rymd.maxY });
+  const steg = (dir) => glidSteg(pos, dir, { speed: rymd.speed, dt: 0.02, blockedAt, margin: rymd.margin, maxX: rymd.maxX, maxY: rymd.maxY });
   const hall = Array.from({ length: 8 }, (_, i) => ({ x: Math.cos((i * Math.PI) / 4), y: Math.sin((i * Math.PI) / 4) }));
 
   for (const k of PLATSER) {

@@ -12,9 +12,11 @@
 //   kamera.js    följer bakom figuren
 //   styrning.js  tangenter och finger → riktning i världen
 //   skymning.js  det som står mellan kameran och figuren blir genomskinligt
+//   vakt.js      sänker nivån när det går långsamt, och ber om 2D när inget hjälper
 // ============================================================================
 
 import { laddaThree } from "../../tre/tre-ladda.js";
+import { NIVAER, NIVA_STANDARD, lasSparadNiva, pixelfaktor } from "../../tre/niva.js";
 import { createCompass } from "../compass.js";
 import { resolveHandTool } from "../hand-tool.js";
 import { gruvanTheme } from "../themes/gruvan.js";
@@ -30,6 +32,8 @@ import { skapaStyrning } from "./styrning.js";
 import { skapaSkymning } from "./skymning.js";
 import { BREDD, HOJD, LUTNING_UT, byggFigur } from "./figur.js";
 import { laddaFigurBilder } from "./figur-bild.js";
+import { skapaVakt } from "./vakt.js";
+import { NIVA_NYCKEL, lager } from "../val.js";
 
 const MORKER = 0x1d1622;
 
@@ -75,9 +79,10 @@ export function skapaTreScen({ T, bilder, world, progressIcon, goal, skapaRender
   stage.append(canvas, hud, promptEl, compass.el, karta.el);
 
   // --- 3D-världen ---------------------------------------------------------------
+  let niva = lasSparadNiva(lager("sessionStorage"), NIVA_NYCKEL) ?? NIVA_STANDARD;
   const renderer = skapaRenderare
     ? skapaRenderare(canvas)
-    : new T.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
+    : new T.WebGLRenderer({ canvas, antialias: NIVAER[niva].kontur, powerPreference: "high-performance" });
   const scen = new T.Scene();
   scen.background = new T.Color(MORKER);
   scen.fog = new T.Fog(MORKER, 11, 32);
@@ -114,17 +119,29 @@ export function skapaTreScen({ T, bilder, world, progressIcon, goal, skapaRender
   let ro = null;
   function storlek() {
     const w = stage.clientWidth || 1, h = stage.clientHeight || 1;
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+    renderer.setPixelRatio(pixelfaktor(niva, window.devicePixelRatio));
     renderer.setSize(w, h, false);
     kamera.aspect = w / h;
     kamera.updateProjectionMatrix();
   }
+
+  /** Låg / Mellan / Hög (tre/niva.js): upplösningen, och på Låg försvinner svampar och småsten. */
+  function satNiva(n) {
+    niva = n;
+    gruva.pynt.visible = NIVAER[n].dekor;
+    storlek();
+  }
+  gruva.pynt.visible = NIVAER[niva].dekor;
+  let vakt = null;
 
   return {
     stage,
     blockedAt,
     /** Delarna, för tester och mätningar. */
     tre: { T, scen, kamera, renderer, gruva, kristaller, figur, skymning, styrning },
+    bevaka(tillReserv) {
+      vakt = skapaVakt({ canvas, niva, satNiva, tillReserv });
+    },
     begin() {
       storlek();
       if (typeof ResizeObserver !== "undefined") {
@@ -174,7 +191,7 @@ export function skapaTreScen({ T, bilder, world, progressIcon, goal, skapaRender
       kristaller.tandJatten();
       karta.visaMal();
     },
-    frame(p, dt) {
+    frame(p, dt, { nu, vila = false } = {}) {
       const q = till3d(p);
       lampa.position.set(q.x, 1.6, q.z);
       kristaller.stega(dt);
@@ -189,8 +206,10 @@ export function skapaTreScen({ T, bilder, world, progressIcon, goal, skapaRender
       skymning.uppdatera(kamera.position, q, dt);
       renderer.render(scen, kamera);
       karta.rita(p, styrning.riktning);
+      if (vakt && nu !== undefined) vakt.bildruta(nu, vila); // sist: kan stänga scenen
     },
     teardown() {
+      if (vakt) vakt.stada(); // före forceContextLoss: en vanlig stängning är inget byte
       if (ro) ro.disconnect();
       ro = null;
       slappAllt(gruva.grupp);

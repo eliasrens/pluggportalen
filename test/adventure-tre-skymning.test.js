@@ -178,7 +178,7 @@ test("kristallen som eleven står framför och tittar på tonas inte, men den so
     for (let v = 0; v < 6.28; v += 0.5) {
       const p = { x: k.x - Math.cos(v) * r, z: k.z - Math.sin(v) * r };
       kamera.position.set(k.x - Math.cos(v) * (r + 4.2), 4.4, k.z - Math.sin(v) * (r + 4.2));
-      scen.tre.skymning.uppdatera({ x: -50, z: -50 }, { x: -46, z: -50 }, 0.05); // inget i vägen
+      scen.tre.skymning.uppdatera({ x: -50, z: -50 }, { x: -46, z: -50 }, 2); // inget i vägen
       scen.tre.skymning.uppdatera(kamera.position, p, 0.05);
       if (!mat.depthWrite) tonade.push(`${k.x},${k.z} ${v}`);
       // Mitt emellan kameran och figuren ska den däremot tonas.
@@ -188,4 +188,24 @@ test("kristallen som eleven står framför och tittar på tonas inte, men den so
     }
   }
   assert.deepEqual(tonade, []);
+});
+
+test("en stötta som far in och ur vägen i en tvär sväng blinkar inte, men blir fast igen efteråt", () => {
+  const { skymning, gruva } = scen.tre;
+  const { x, z, mesh } = gruva.stottor[0];
+  const mat = mesh.material;
+  const ivagen = (dt) => skymning.uppdatera({ x: x - 3, z }, { x: x + 1.5, z }, dt);
+  const borta = (dt) => skymning.uppdatera({ x: -50, z: -50 }, { x: -46, z: -50 }, dt);
+  borta(1);
+  assert.equal(mat.depthWrite, true);
+  for (let n = 0; n < 20; n++) ivagen(0.05);
+  const tonad = mat.opacity;
+  assert.ok(tonad < 0.3);
+  for (let n = 0; n < 3; n++) {
+    for (let i = 0; i < 8; i++) { borta(0.05); assert.ok(mat.opacity <= tonad + 0.01); }
+    ivagen(0.05);
+  }
+  for (let i = 0; i < 40; i++) borta(0.05);
+  assert.equal(mat.opacity, 1);
+  assert.equal(mat.depthWrite, true);
 });

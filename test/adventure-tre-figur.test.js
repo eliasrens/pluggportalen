@@ -70,6 +70,16 @@ test("upp direkt efter en vändning: figuren väntar in kameran, går aldrig mot
   nara(s.riktning, Math.PI, 1e-6, "vändningen gäller");
 });
 
+test("pil ner medan fingret styr räknas inte: figuren vänder inte när fingret släpps", () => {
+  const s = skapaStyrning({ yaw: () => 0 });
+  s.styr({ x: 0, y: -1 }, 0.02, { pekar: true, ner: 1 });
+  s.styr({ x: 0, y: 0 }, 0.02, { pekar: true, ner: 1 });
+  s.styr({ x: 0, y: 0 }, 0.02);
+  nara(s.riktning, 0);
+  s.styr(NER, 0.02, { ner: 1 });
+  nara(s.riktning, Math.PI, 1e-6, "nästa tryck vänder som vanligt");
+});
+
 test("fingret: figuren går mot det, räknat från kameran", () => {
   const yaw = 0.7;
   const s = skapaStyrning({ yaw: () => yaw });
