@@ -61,7 +61,7 @@ function gnista(x, y, col) {
 
 // Kristallvarianter (stationerna får se lite olika ut). Motorn anropar
 // stationArt() en gång per station → en räknare ger stabil variation.
-const KRIST_VARIANTER = [
+export const KRIST_VARIANTER = [
   { c: KRISTALL, l: KRISTALL_LJUS, m: KRISTALL_MORK }, // grön
   { c: "#7FC7F0", l: "#D2ECFB", m: "#3E8FD0" }, // svalt blå
   { c: "#C79BF0", l: "#ECDCFB", m: "#8A5FD0" }, // ametist-lila
@@ -223,6 +223,8 @@ export const gruvanTheme = {
   // Opt-in-flaggan: mapImage → motorn väljer scroll/bild-karta-läget (world.js).
   mapImage: MAP_IMAGE,
   worldSize: WORLD,
+  // Samma grotta i 3D (#957). Laddas bara med import(), aldrig i bootgrafen (#271).
+  tre: () => import("../tre/scen-tre.js"),
   viewFraction: 1 / 4, // ~1/4 av grottans bredd syns → nära, mysig Diablo-känsla
 
   startAt: START_AT, // gruvöppningen längst till vänster

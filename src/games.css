@@ -1271,6 +1271,41 @@
   pointer-events: none;
 }
 
+/* 3D-scenen (#957, adventure/tre/): canvasen fyller spelytan, HUD:en ligger ovanpå.
+   Kartan sitter under kompassen. Bara knappen tar emot tryck, resten går till spelytan. */
+.adv-tre-duk { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.adv-karta {
+  position: absolute;
+  top: 58px; right: 12px;
+  z-index: var(--z-scen-ui);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+  pointer-events: none;
+}
+.adv-karta-duk {
+  order: -1;
+  width: min(220px, 34cqw);
+  border-radius: 12px;
+  background: rgba(28, 30, 46, 0.72);
+  box-shadow: 0 1px 5px rgba(0, 0, 0, 0.35), inset 0 0 0 1.5px rgba(255, 255, 255, 0.3);
+}
+.adv-karta-duk[hidden] { display: none; }
+.adv-karta-knapp {
+  pointer-events: auto;
+  border: 0;
+  border-radius: 999px;
+  padding: 6px 12px;
+  background: rgba(28, 30, 46, 0.72);
+  color: #fff;
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.adv-karta-knapp:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+
 /* Frågemodalen ovanpå världen – följer .cx-modal men lite smalare. */
 .adv-q-modal { max-width: 560px; }
 .adv-q-body .quiz-wrap { margin-top: 4px; }

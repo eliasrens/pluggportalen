@@ -62,7 +62,8 @@ function esc(s) {
  * @param {()=>void} [o.onReplay]  starta om banan (skickas till resultatskärmen)
  * @param {(o:object)=>object} [o.createScene]  egen scen (3D, #954) med samma argument och
  *   metoder som createScrollScene. Har den styr(dir, dt) går styrningen genom den: den får
- *   input.dir() och svarar med riktningen i VÄRLDEN. Utelämnas ⇒ temats vanliga 2D-scen.
+ *   input.dir() och svarar med riktningen i VÄRLDEN. Har den blockedAt(x, y) gäller den i
+ *   stället för världens (3D-kristallerna går inte att gå igenom, #957). Utelämnas ⇒ temats vanliga 2D-scen.
  * @returns {{destroy:()=>void, bytTill2d:()=>void}}  controller. destroy stoppar loop +
  *   städar lyssnare; bytTill2d byter createScene-scenen mot 2D-scenen med framstegen kvar
  *   (no-op när 2D redan visas eller spelet är slut).
@@ -312,7 +313,7 @@ export function startAdventure({ mount, theme, questions, player, subj, area, on
       const step = moveStep(pos, dir, {
         speed: space.speed,
         dt,
-        blockedAt: space.blockedAt,
+        blockedAt: scene.blockedAt || space.blockedAt,
         margin: space.margin,
         maxX: space.maxX,
         maxY: space.maxY,
