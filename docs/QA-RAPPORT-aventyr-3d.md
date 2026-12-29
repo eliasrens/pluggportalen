@@ -369,10 +369,12 @@ Gick figuren ut ur räckhåll och in igen efter 0,3–0,4 s syntes handsaken bar
 | Prov | Kortaste visning av handsaken |
 | --- | --- |
 | Testarens prov (`blink.mjs`): in och ut vid gränsen i 15 takter | 433 ms, tre visningar. I övriga takter ligger pickhackan kvar |
-| Vänd i samma stund som handsaken syns, 48 gånger med svärd, gitarr och paraply | 433 ms |
+| Vänd i samma stund som handsaken syns, 60 gånger med svärd, gitarr och paraply | 433 ms |
 | Hela banan: svärd (quiz) och paraply (räkna) | 534 ms mellan två byten, 13–15 byten per bana |
 | Test: alla vändpunkter från 1 till 45 bildrutor | 360 ms är gränsen i testet |
 
 - Efter en bruten kristall kommer handsaken tillbaka fast figuren står still, också med `prefers-reduced-motion` (test).
 - Pickhackan syns en större del av banan än förut. Är en annan kristall inom marginalen ligger den kvar tills figuren gått vidare.
 - Backar figuren in i en vägg innanför marginalen ligger pickhackan kvar tills den går åt ett annat håll. Det händer vid en av kristallplatserna.
+
+`node --test --test-concurrency=2` på `4181ad80`: 5 980 tester, 5 759 gröna, 220 röda, 1 överhoppad. Inget rött test är nytt jämfört med `c5372747`.
