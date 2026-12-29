@@ -65,7 +65,7 @@ function figurSvg(markup, w, h) {
   return `<svg xmlns="${SVG_NS}" width="${w}" height="${h}"><foreignObject width="${w}" height="${h}">${inre}</foreignObject></svg>`;
 }
 
-function laddaBild(svg) {
+export function laddaBild(svg) {
   return new Promise((resolve, reject) => {
     const img = new Image();
     img.onload = () => resolve(img);
@@ -82,17 +82,22 @@ function ritad(ctx, w, h) {
 }
 
 /** Rita elevens avatar (med kläder, annars utan) till canvasen. */
-export async function ritaAvatar(canvas, { avatarId = DEFAULT_AVATAR, avatarItems = [] } = {}) {
+export function ritaAvatar(canvas, { avatarId = DEFAULT_AVATAR, avatarItems = [] } = {}) {
+  return ritaMarkup(canvas, avatarMarkup(avatarId, avatarItems), avatarSvg(avatarId));
+}
+
+/** Rita en .avatar-figure-markup till canvasen, annars figurens rena SVG (utan kläder). */
+export async function ritaMarkup(canvas, markup, reservSvg) {
   const w = canvas.width, h = canvas.height;
   const ctx = canvas.getContext("2d");
   ctx.clearRect(0, 0, w, h);
   try {
-    const img = await laddaBild(figurSvg(avatarMarkup(avatarId, avatarItems), w, h));
+    const img = await laddaBild(figurSvg(markup, w, h));
     ctx.drawImage(img, 0, 0, w, h);
     if (ritad(ctx, w, h)) return "klader";
   } catch { /* foreignObject stöds inte – rita utan kläder */ }
   ctx.clearRect(0, 0, w, h);
-  const svg = avatarSvg(avatarId).replace("<svg ", `<svg xmlns="${SVG_NS}" width="${w}" height="${h}" `);
+  const svg = reservSvg.replace(/ xmlns="[^"]*"/, "").replace("<svg ", `<svg xmlns="${SVG_NS}" width="${w}" height="${h}" `);
   const img = await laddaBild(svg);
   ctx.drawImage(img, 0, 0, w, h);
   return "utan-klader";

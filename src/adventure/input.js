@@ -66,6 +66,7 @@ export function pointerDir(point, origin, deadzone = DEADZONE) {
  *   (grid-läge). null/utelämnad ⇒ pointerTargetens rect-centrum (scroll-läge).
  * @returns {{
  *   dir: () => {x:number,y:number},   // rå riktning (−1..1/axel), {0,0} när fryst
+ *   pekar: () => boolean,             // kommer dir() från fingret (inte tangenterna)?
  *   setFrozen: (v:boolean) => void,   // frys/tina rörelse + interaktion
  *   isFrozen: () => boolean,
  *   setPointerTarget: (el:HTMLElement) => void, // flytta pek-lyssnarna till en ny spelyta
@@ -189,6 +190,7 @@ export function createInput({ onInteract, target = window, pointerTarget = null,
       if (held.has("down")) y += 1;
       return { x, y };
     },
+    pekar: () => !frozen && dragging && !!point,
     setFrozen(v) {
       frozen = !!v;
       if (frozen) {

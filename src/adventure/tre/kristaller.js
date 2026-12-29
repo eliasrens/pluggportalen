@@ -135,6 +135,7 @@ export function byggKristaller(T, { stationer, mal, lugnt }) {
     grupp,
     kristaller,
     jatte,
+    jatteKropp: kropp,
     /** Kristallen spricker (när pickhackan träffar). */
     spricka(i) {
       const k = kristaller[i];

@@ -4,42 +4,56 @@
 // Gruvans 3D-scen bakom SAMMA gränssnitt som createScrollScene (motorn, engine.js).
 // Laddas bara via temats fält `tre: () => import(…)`:
 //   const { laddaScen } = await theme.tre();
-//   startAdventure({ …, createScene: await laddaScen() });
+//   startAdventure({ …, createScene: await laddaScen({ avatarId, avatarItems }) });
 //
 // All spellogik räknar i världspixlar; skala.js räknar om. Räknaren, prompten,
-// kompassen och kartan är vanlig HTML ovanpå canvasen. Figuren, kameran bakom den
-// och styrningen är inte här än (uppdragets §5): kameran står snett söder om
-// spelaren med norr uppåt, så att piltangenterna och kompassen stämmer med bilden.
+// kompassen och kartan är vanlig HTML ovanpå canvasen. Här sätts delarna ihop:
+//   figur.js     elevens avatar, fram och bak, med pickhackan
+//   kamera.js    följer bakom figuren
+//   styrning.js  tangenter och finger → riktning i världen
+//   skymning.js  det som står mellan kameran och figuren blir genomskinligt
 // ============================================================================
 
 import { laddaThree } from "../../tre/tre-ladda.js";
 import { createCompass } from "../compass.js";
+import { resolveHandTool } from "../hand-tool.js";
+import { gruvanTheme } from "../themes/gruvan.js";
+import { grottDjup } from "../themes/gruvan-map.js";
 import { till3d } from "./skala.js";
-import { JATTE_RADIE, KRISTALL_RADIE, skapaHinder } from "./hinder.js";
+import { JATTE_RADIE, KRISTALL_RADIE, VAGG_MARGINAL, skapaHinder } from "./hinder.js";
 import { byggGruva } from "./gruvan-varld.js";
 import { byggKristaller } from "./kristaller.js";
 import { slappAllt } from "./geometri.js";
 import { skapaKarta } from "./karta.js";
+import { kompassVinkel, skapaFoljKamera } from "./kamera.js";
+import { skapaStyrning } from "./styrning.js";
+import { skapaSkymning } from "./skymning.js";
+import { BREDD, HOJD, LUTNING_UT, byggFigur } from "./figur.js";
+import { laddaFigurBilder } from "./figur-bild.js";
 
 const MORKER = 0x1d1622;
 
-/** Ladda three och ge en createScene till startAdventure. Kastar om three inte går att ladda. */
-export async function laddaScen() {
-  const T = await laddaThree();
-  return (o) => skapaTreScen({ T, ...o });
-}
-
-function fastKamera(kamera, p) {
-  kamera.position.set(p.x, 4.4, p.z + 4.2);
-  kamera.lookAt(p.x, 0.9, p.z);
+/**
+ * Ladda three och rita elevens avatar, och ge en createScene till startAdventure.
+ * Kastar om något inte går att ladda (då används 2D-scenen).
+ * @param {{avatarId?:string, avatarItems?:string[]}} [avatar]
+ */
+export async function laddaScen({ avatarId, avatarItems } = {}) {
+  const [T, bilder] = await Promise.all([
+    laddaThree(),
+    laddaFigurBilder({ avatarId, avatarItems, verktyg: resolveHandTool(gruvanTheme) }),
+  ]);
+  return (o) => skapaTreScen({ T, bilder, ...o });
 }
 
 /**
  * @param {object} o  T (three) + samma argument som createScrollScene
+ * @param {{fram:HTMLCanvasElement, bak:HTMLCanvasElement, verktyg:HTMLCanvasElement|null}} o.bilder  figurens bilder
  * @param {(canvas:HTMLCanvasElement)=>object} [o.skapaRenderare]  byts ut i testerna
- * @param {(kamera:object, p:{x:number,z:number}, dt:number)=>void} [o.styrKamera]  flyttar kameran varje bildruta
+ * @param {(kamera:object, p:{x:number,z:number}, dt:number)=>void} [o.styrKamera]  fast kamera i stället för
+ *   den som följer figuren (förhandsvisningen av världen)
  */
-export function skapaTreScen({ T, world, progressIcon, goal, skapaRenderare, styrKamera = fastKamera }) {
+export function skapaTreScen({ T, bilder, world, progressIcon, goal, skapaRenderare, styrKamera }) {
   const lugnt = typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   // --- HTML-lagret ------------------------------------------------------------
@@ -77,14 +91,19 @@ export function skapaTreScen({ T, world, progressIcon, goal, skapaRenderare, sty
 
   const gruva = byggGruva(T);
   const kristaller = byggKristaller(T, { stationer: world.stations, mal: world.goal, lugnt });
-  scen.add(gruva.grupp, kristaller.grupp);
+  const figur = byggFigur(T, { bilder, lugnt });
+  scen.add(gruva.grupp, kristaller.grupp, figur.grupp);
+  const skymning = skapaSkymning(T, { gruva, kristaller, halvBredd: BREDD / 2, lutning: LUTNING_UT });
+  const foljKamera = skapaFoljKamera();
+  const styrning = skapaStyrning({ yaw: () => foljKamera.yaw });
+  let pekar = false; // fingret styrde den här bildrutan
+  let pil = 0; // kompasspilens vinkel på skärmen
 
-  // --- Kollision: berget som förut, plus kristallerna som står kvar ---------------
+  // --- Kollision: berget med plats för figurens bredd, plus kristallerna som står kvar --
   const pos = { x: world.start.x, y: world.start.y };
   let malFramme = false;
-  let riktning = 0;
   const blockedAt = skapaHinder({
-    blockedAt: world.blockedAt,
+    blockedAt: (x, y) => world.blockedAt(x, y) || grottDjup(x, y) < VAGG_MARGINAL,
     pos: () => pos,
     hinder: () => [
       ...world.stations.filter((_, i) => !kristaller.kristaller[i].klar).map((s) => ({ ...s, r: KRISTALL_RADIE })),
@@ -104,8 +123,8 @@ export function skapaTreScen({ T, world, progressIcon, goal, skapaRenderare, sty
   return {
     stage,
     blockedAt,
-    /** Det figuren och kameran (§5) behöver: block, stöttor och kristaller som kan tonas. */
-    tre: { T, scen, kamera, renderer, gruva, kristaller },
+    /** Delarna, för tester och mätningar. */
+    tre: { T, scen, kamera, renderer, gruva, kristaller, figur, skymning, styrning },
     begin() {
       storlek();
       if (typeof ResizeObserver !== "undefined") {
@@ -114,11 +133,27 @@ export function skapaTreScen({ T, world, progressIcon, goal, skapaRenderare, sty
       }
     },
     placePlayer(p) {
-      if (Math.hypot(p.x - pos.x, p.y - pos.y) > 0.01) riktning = Math.atan2(p.y - pos.y, p.x - pos.x);
       pos.x = p.x;
       pos.y = p.y;
     },
-    setWalking() {},
+    styr(dir, dt, medFinger) {
+      pekar = !!medFinger && !!(dir.x || dir.y);
+      return styrning.styr(dir, dt, medFinger);
+    },
+    /** Figurens mitt på skärmen: fingret pekar därifrån. */
+    getAimOrigin() {
+      const r = canvas.getBoundingClientRect();
+      const q = till3d(pos);
+      kamera.updateMatrixWorld();
+      const v = new T.Vector3(q.x, HOJD / 2, q.z).project(kamera);
+      return { x: r.left + ((v.x + 1) / 2) * r.width, y: r.top + ((1 - v.y) / 2) * r.height };
+    },
+    setWalking(v) {
+      figur.satGar(!!v);
+    },
+    playHack() {
+      figur.svinga();
+    },
     setCount(n) {
       countEl.textContent = String(n);
     },
@@ -127,7 +162,8 @@ export function skapaTreScen({ T, world, progressIcon, goal, skapaRenderare, sty
       if (text != null) promptEl.textContent = text;
     },
     setCompass(angleRad) {
-      compass.set(angleRad);
+      if (angleRad != null) pil = kompassVinkel(angleRad, foljKamera.yaw, pil);
+      compass.set(angleRad == null ? null : pil);
     },
     markStationCleared(i) {
       kristaller.spricka(i);
@@ -142,15 +178,24 @@ export function skapaTreScen({ T, world, progressIcon, goal, skapaRenderare, sty
       const q = till3d(p);
       lampa.position.set(q.x, 1.6, q.z);
       kristaller.stega(dt);
-      styrKamera(kamera, q, dt);
+      if (styrKamera) styrKamera(kamera, q, dt);
+      else {
+        const k = foljKamera.folj(q, styrning.riktning, dt, pekar);
+        kamera.position.set(k.x, k.y, k.z);
+        kamera.lookAt(k.mal.x, k.mal.y, k.mal.z);
+      }
+      pekar = false; // styr() anropas inte när en fråga är öppen
+      figur.stega(q, styrning.riktning, kamera.position, dt);
+      skymning.uppdatera(kamera.position, q, dt);
       renderer.render(scen, kamera);
-      karta.rita(p, riktning);
+      karta.rita(p, styrning.riktning);
     },
     teardown() {
       if (ro) ro.disconnect();
       ro = null;
       slappAllt(gruva.grupp);
       slappAllt(kristaller.grupp);
+      slappAllt(figur.grupp);
       renderer.dispose();
       if (renderer.forceContextLoss) renderer.forceContextLoss(); // släpp WebGL-kontexten direkt (omspel)
     },

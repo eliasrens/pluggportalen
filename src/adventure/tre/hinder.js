@@ -6,6 +6,7 @@
 // förbi i gångarna (test/adventure-tre-varld.test.js går till alla 18 platserna).
 // ============================================================================
 
+export const VAGG_MARGINAL = 16; // figuren har bredd: den stannar så här långt från väggen
 export const KRISTALL_RADIE = 34;
 export const JATTE_RADIE = 46; // mindre än räckvidden (60 px), så målet går att aktivera
 

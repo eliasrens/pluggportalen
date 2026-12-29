@@ -1273,6 +1273,8 @@
 
 /* 3D-scenen (#957, adventure/tre/): canvasen fyller spelytan, HUD:en ligger ovanpå.
    Kartan sitter under kompassen. Bara knappen tar emot tryck, resten går till spelytan. */
+/* Fingret styr figuren: sidan får inte scrolla samtidigt. */
+.adventure-stage.adv-tre { touch-action: none; }
 .adv-tre-duk { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .adv-karta {
   position: absolute;

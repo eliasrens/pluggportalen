@@ -98,9 +98,10 @@ export function byggGruva(T) {
     { geo: new T.ConeGeometry(0.32, 0.24, 4), farg: 0x5a5470, pos: [0, 1.88, 0], vrid: [0, Math.PI / 4, 0] },
   ]);
   const lyktLagen = ljus.map((l) => ({ pos: [enheter(l.x), 0, enheter(l.y)] }));
-  grupp.add(instanser(T, stolpar, flat({ vertexColors: true }), lyktLagen));
+  const lyktStolpar = instanser(T, stolpar, flat({ vertexColors: true }), lyktLagen);
   const glas = new T.BoxGeometry(0.28, 0.4, 0.28).translate(0, 1.56, 0);
-  grupp.add(instanser(T, glas, new T.MeshBasicMaterial({ color: LYKTA, fog: false }), lyktLagen));
+  const lyktGlas = instanser(T, glas, new T.MeshBasicMaterial({ color: LYKTA, fog: false }), lyktLagen);
+  grupp.add(lyktStolpar, lyktGlas);
 
   // --- Svampar och småsten ------------------------------------------------------
   const svamp = slaIhop(T, [
@@ -113,7 +114,10 @@ export function byggGruva(T) {
   grupp.add(instanser(T, svamp, flat({ vertexColors: true, emissive: 0x4a1c28 }), svampLagen));
   grupp.add(instanser(T, new T.DodecahedronGeometry(1, 0), flat({ color: 0x8d7a6c }), smasten()));
 
-  return { grupp, stenar, berg, stottor: stod };
+  return {
+    grupp, stenar, berg, stottor: stod,
+    lyktor: { lagen: ljus.map((l) => ({ ...till3d(l), r: 0.35 })), meshar: [lyktStolpar, lyktGlas] },
+  };
 }
 
 /** Små stenar längs väggarna, bara pynt. Ligger vid kanten så att vägen är ren. */
