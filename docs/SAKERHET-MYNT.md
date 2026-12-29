@@ -236,6 +236,7 @@ funktion som `myntDag()` i `src/tavling/mm-config.js:39` och `svenskDag()` i reg
 ```
 { dag, kalla, lastAt, senastMynt, senastXp,
   ovning, lasresa, amnes, ekv, gard,   // mynt per källa i dag
+  laxa,                                // läxträningen (#944, 80 per gång, 300 per dag)
   xp,                                  // XP i dag (bara övningar ger XP)
   gardUid, gavor: { <djur-uid>: true } }  // gåvor i dag, en per ägt gårdsdjur
 ```

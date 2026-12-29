@@ -51,17 +51,45 @@ export function startPara(ctx) {
   const body = view.querySelector("#game-body");
   app.replaceChildren(view);
 
+  mountPara(body, pairs, {
+    onDone: ({ mistakes, total }) => {
+      // Stjärnor efter hur få fel: 0 fel = 3, ≤2 = 2, annars 1.
+      const stars = mistakes === 0 ? 3 : mistakes <= 2 ? 2 : 1;
+      const baseCoins = 2 * (8 + (mistakes === 0 ? 8 : Math.max(0, 6 - mistakes)));
+      setTimeout(() => {
+        showResult({
+          container: body,
+          subj, area, mode: "para",
+          stars,
+          scoreLine: mistakes === 0 ? "Helt felfritt! 🎯" : `Klart med ${mistakes} felförsök.`,
+          baseCoins,
+          bestScore: total * 2 - mistakes,
+          replay: () => startPara(ctx),
+        });
+      }, 500);
+    },
+  });
+}
+
+/**
+ * Själva Para ihop-brädet i `body` (ersätter innehållet): två kolumner, klicka
+ * på ett kort och sedan på det som hör ihop. pairs = [{ id, term, definition,
+ * termImage?, defImage? }]. Plugga-läget ovan ger resultatet med mynt; läxornas
+ * glosövning (#943, src/laxor/elev/lxe-glosor.js) använder brädet utan dem.
+ *   onDone({ mistakes, total }) när alla par är hittade.
+ */
+export function mountPara(body, pairs, { hint = "Klicka på ett begrepp och sedan på förklaringen som hör ihop. Rätt par låser sig! 🧩", onDone } = {}) {
   const terms = shuffle(pairs);
   const defs = shuffle(pairs);
 
   const wrap = el(`<div>
-    <p class="hint center">Klicka på ett begrepp och sedan på förklaringen som hör ihop. Rätt par låser sig! 🧩</p>
+    <p class="hint center">${esc(hint)}</p>
     <div class="para-grid">
       <div class="para-col" id="col-term">
-        ${terms.map((p) => `<button class="para-card" data-pair="${p.id}" data-col="term">${sideContent(p, "term")}</button>`).join("")}
+        ${terms.map((p) => `<button class="para-card" data-pair="${esc(p.id)}" data-col="term">${sideContent(p, "term")}</button>`).join("")}
       </div>
       <div class="para-col" id="col-def">
-        ${defs.map((p) => `<button class="para-card" data-pair="${p.id}" data-col="def">${sideContent(p, "def")}</button>`).join("")}
+        ${defs.map((p) => `<button class="para-card" data-pair="${esc(p.id)}" data-col="def">${sideContent(p, "def")}</button>`).join("")}
       </div>
     </div>
   </div>`);
@@ -110,7 +138,7 @@ export function startPara(ctx) {
       selected = null;
       matched++;
       sound.correct();
-      if (matched === total) finish();
+      if (matched === total) onDone?.({ mistakes, total });
     } else {
       // Fel par – skaka och nollställ.
       mistakes++;
@@ -124,23 +152,6 @@ export function startPara(ctx) {
         b.classList.remove("shake", "wrong-flash");
       }, 500);
     }
-  }
-
-  function finish() {
-    // Stjärnor efter hur få fel: 0 fel = 3, ≤2 = 2, annars 1.
-    const stars = mistakes === 0 ? 3 : mistakes <= 2 ? 2 : 1;
-    const baseCoins = 2 * (8 + (mistakes === 0 ? 8 : Math.max(0, 6 - mistakes)));
-    setTimeout(() => {
-      showResult({
-        container: body,
-        subj, area, mode: "para",
-        stars,
-        scoreLine: mistakes === 0 ? "Helt felfritt! 🎯" : `Klart med ${mistakes} felförsök.`,
-        baseCoins,
-        bestScore: total * 2 - mistakes,
-        replay: () => startPara(ctx),
-      });
-    }, 500);
   }
 }
 

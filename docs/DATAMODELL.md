@@ -2211,6 +2211,41 @@ statusflöde och frågetypsregistret: [`docs/PROV.md`](PROV.md). Logiken bor i
 
 ---
 
+## Läxor (#937–, epic #936)
+
+Spec: [`docs/UTVECKLINGSUPPDRAG_LAXOR.md`](UTVECKLINGSUPPDRAG_LAXOR.md) §3. Beslut,
+bilagetypregistret och modulerna: [`docs/LAXOR.md`](LAXOR.md). Logiken bor i
+`src/laxor/` (laddas bara med `import()`). Regler: `firestore.rules` (`match /laxor`,
+testnyckel LX) och `storage.rules` (filerna, LS).
+
+| Dokument | Fält | Skriver |
+| --- | --- | --- |
+| `laxor/{laxaId}` | `classId` (en klass – flera klasser = en läxa per klass), `createdBy` (uid), `titel` (1–80), `amne` (null eller ≤ 40 tecken, valfri etikett "Svenska", "Engelska" …), `beskrivning` (0–500), `bilagor` (1–6, se nedan), `synligFran` (tid – eleverna ser läxan från och med den; standard = när den sparas), `klarTill` (tid – slutdatumet, sparas som dagens slut 23:59:59 så att "till fredag" blir försenad först på lördagen), `arkiverad` (bool), `myntPa` (bool, standard true – ger träningen Pluggmynt, E3), `skapad?`, `andrad?` (tider). Inga andra fält. `classId` och `createdBy` byts aldrig | lärare med klassen |
+| `laxor/{laxaId}/elev/{elevUid}` | `classId` (= läxans), `klar` (bool), `klarNar?` (tid eller null), `glosor?: { [bilagaId]: { basta: 0–100, forsok, senast } }` (≤ 6), `tabell?: { [bilagaId]: { basta (flest rätt i rad), ratt (totalt), forsok, senast } }` (≤ 6), `bonusar?: ["glosor80:<bilagaId>", "glosor100:<bilagaId>", "tabellmal:<bilagaId>"]` (Pluggmynt-bonusar som getts, #944 – får bara växa, inga dubbletter, ≤ 18, bara den formen; skrivs i samma transaktion som bonusens mynt), `uppdaterad` (= serverns tid vid varje skrivning). Inga andra fält | eleven själv (läraren läser och raderar) |
+
+Bilagorna (`bilagor[i]`, alltid `{ id, typ, …typens fält }`; `id` matchar
+`^[A-Za-z0-9_-]{1,40}$` och är nyckel i bockens `glosor`/`tabell` och i bonusarna –
+byts aldrig när läxan redigeras):
+
+| `typ` | Fält |
+| --- | --- |
+| `pdf` | `filId`, `filnamn` (≤ 200), `storlek` (byte, < 15 MB), `mime` (`application/pdf`, `image/jpeg`, `image/png`, `image/webp`), `sokvag` (`laxor/{classId}/{laxaId}/{filId}.{pdf\|jpg\|png\|webp}` – alltid läxans egen mapp, reglerna kontrollerar det) |
+| `lank` | `url` (bara `https://`, ≤ 2000), `rubrik` (≤ 100, "" = ingen) |
+| `text` | `text` (1–2000, enkel formatering) |
+| `glosor` | `fran`, `till` (kolumnrubrikerna ≤ 30, standard "Svenska"/"Engelska"), `par: [{ a, b }]` (2–40 ordpar, ord ≤ 100) |
+| `tabell` | `tabeller` (heltal 0–10, 1–11 st, sorterade, unika), `division` (bool), `mal` (rätt i rad, 1–100, standard 20) |
+| `plugga` | `subjectId`, `areaId`, `mode` (spelläge eller null) |
+
+- **Filer i Storage:** `laxor/{classId}/{laxaId}/{filId}.{ext}`. En fil hör till
+  exakt en läxa i en klass. "Samma PDF till flera klasser" laddas upp en gång per
+  klass (docs/LAXOR.md, beslut 2). Läraren raderar filerna och bockarna själv
+  (klientbatch) när läxan raderas.
+- Typernas fält valideras i klienten (`validateLaxa`, `src/laxor/laxa-validera.js`);
+  reglerna kontrollerar läxans gränser, bilagornas `id`/`typ` och pdf-sökvägen.
+- Elevens lyssnare måste fråga `classId == …`, `arkiverad == false` och
+  `synligFran <= nu` (annars nekar reglerna frågan) – sammansatt index i C.
+- ⚠️ DEPLOY: `firebase deploy --only firestore:rules,storage` före webben.
+
 ## Fråga klassen (#930–, epic #929)
 
 Spec: [`docs/UTVECKLINGSUPPDRAG_FRAGA_KLASSEN.md`](UTVECKLINGSUPPDRAG_FRAGA_KLASSEN.md) §2–§4.

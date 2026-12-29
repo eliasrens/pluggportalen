@@ -117,9 +117,10 @@ describe("klasskort, Att göra och Snabbval", () => {
     assert.equal(rader[4].text, "David, Ines och Kevin");
     assert.equal(rader[4].hash, "#/larare/mina-klasser?klass=4b&flik=elever");
   });
-  it("Snabbval: specens fyra knappar + Fråga klassen (#931)", () => {
-    assert.deepEqual(SNABBVAL.map((s) => s.titel), ["Välj områden åt en klass", "Skapa nytt område", "Skapa ett prov", "Starta Live", "Fråga klassen"]);
-    assert.equal(SNABBVAL[4].hash, "#/larare/fraga?vy=ny", "Fråga klassen → formuläret (#931)");
+  it("Snabbval: specens fyra knappar + Lägg upp läxa (#938) + Fråga klassen (#931)", () => {
+    assert.deepEqual(SNABBVAL.map((s) => s.titel), ["Välj områden åt en klass", "Skapa nytt område", "Skapa ett prov", "Lägg upp läxa", "Starta Live", "Fråga klassen"]);
+    assert.equal(SNABBVAL.find((s) => s.key === "laxa").hash, "#/larare/laxor?vy=ny");
+    assert.equal(SNABBVAL.find((s) => s.key === "fraga").hash, "#/larare/fraga?vy=ny", "Fråga klassen → formuläret (#931)");
     assert.equal(SNABBVAL[0].hash, "#/larare/mina-klasser?flik=ser");
     assert.equal(SNABBVAL[1].hash, "#/larare/material?flik=plugga", "Material → Plugga-områden (#806)");
   });

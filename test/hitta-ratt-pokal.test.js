@@ -163,11 +163,11 @@ function staticBootGraph() {
   return seen;
 }
 
-it("bootgrafen: pokalmodulerna laddas bara dynamiskt (#271), grafen är kvar på 107", () => {
+it("bootgrafen: pokalmodulerna laddas bara dynamiskt (#271), grafen är kvar på 109", () => {
   const g = staticBootGraph();
   assert.ok(g.has(join(SRC, "varld-rum.js")) && g.has(join(SRC, "pages-klasskamrat.js")), "husen är statiska – pokalerna inte");
   for (const f of ["hitta-ratt/hr-pokal.js", "hitta-ratt/hr-pokal-art.js", "hitta-ratt/hr-pokal-rum.js"]) {
     assert.equal(g.has(join(SRC, f)), false, `${f} får inte ligga i bootgrafen`);
   }
-  assert.equal(g.size, 107);
+  assert.equal(g.size, 109);
 });

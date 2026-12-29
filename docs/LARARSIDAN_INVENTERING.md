@@ -29,6 +29,7 @@ Godkänd förhandsvisning: [`preview/preview-lararsida-struktur.html`](../previe
 | Material `flikar.material` (`#/larare/material?flik=…`), förr Plugga-material `#/larare/innehall`, Bråkresan testläge `#/larare/brakresan` och Hitta rätt! `#/larare/hitta-ratt` | Material → Plugga-material · Bråkresan · Hitta rätt! (tre flikar) | alla (Hitta rätt!: admin) | **Material** med underflikar Plugga-områden · Läsresan · Ekvationsresan · Bråkresan · Hitta rätt! · Schack; de gamla adresserna omdirigeras (`?prov=` följer med) [D #806] | 1–2 → 1–2 |
 | Mina prov `flikar.prov` (`#/larare/prov`) | Prov → Mina prov | alla | Prov → Mina prov, "Att rätta" överst [E] | 1 → 1 |
 | Provtillfällen `flikar.provtillfallen` (`#/larare/prov/tillfallen`) | Prov → Provtillfällen | alla | Prov → Provtillfällen | 2 → 2 |
+| Läxor `flikar.laxor` (`#/larare/laxor`, projektorvyn `#/larare/laxor/visa?id=`) | – (ny, epic #936) | alla | **Läxor** (egen toppflik): listan per klass och vecka, Ny läxa, mallen Läsläxa; snabbval "Lägg upp läxa" på Hem [#938] | – → 1 |
 | Live `flikar.live` (`#/larare/live`) | Live och tävlingar → Live | alla | **Live** (byter namn) | 1 → 1 |
 | Fråga klassen `flikar.fraga` (`#/larare/fraga`, `?vy=ny` = formuläret) | – (ny i #931, epic #929) | alla | Live → **Fråga klassen**: lista per klass + skapa-formulär; Snabbval på Hem | – → 2 (Snabbval: 1) |
 | Mattematchen `flikar.mattematchen` (`#/larare/mattematchen`) | Live och tävlingar → Mattematchen | admin | Live → Mattematchen + kort på Admin [C] | 2 → 2 |

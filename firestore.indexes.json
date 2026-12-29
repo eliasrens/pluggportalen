@@ -9,6 +9,15 @@
       ]
     },
     {
+      "collectionGroup": "laxor",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "classId", "order": "ASCENDING" },
+        { "fieldPath": "arkiverad", "order": "ASCENDING" },
+        { "fieldPath": "synligFran", "order": "DESCENDING" }
+      ]
+    },
+    {
       "collectionGroup": "rattning",
       "queryScope": "COLLECTION_GROUP",
       "fields": [

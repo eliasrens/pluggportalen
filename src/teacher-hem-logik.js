@@ -47,6 +47,7 @@ export const SNABBVAL = [
   { key: "omraden", titel: "Välj områden åt en klass", text: "Bestäm vad eleverna ser i Plugga", hash: minaHash(null, "ser"), icon: "users" },
   { key: "omrade", titel: "Skapa nytt område", text: "Frågor, par och texter", hash: "#/larare/material?flik=plugga", icon: "book" },
   { key: "prov", titel: "Skapa ett prov", text: "Blandade frågetyper", hash: "#/larare/prov?vy=ny", icon: "clipboard" },
+  { key: "laxa", titel: "Lägg upp läxa", text: "PDF, länk eller text till klassen", hash: "#/larare/laxor?vy=ny", icon: "bag" }, // #938
   { key: "live", titel: "Starta Live", text: "Tävling i klassen eller mot en annan", hash: "#/larare/live", icon: "bolt" },
   // Fråga klassen (#931): direkt till formuläret.
   { key: "fraga", titel: "Fråga klassen", text: "Rösta, önska eller tyck till", hash: "#/larare/fraga?vy=ny", icon: "chat" },

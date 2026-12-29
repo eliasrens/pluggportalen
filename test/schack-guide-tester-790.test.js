@@ -3,7 +3,7 @@
 // facit (egen enkel draggenerering + egen BFS, inte koderns jaktDrag/minstaDrag)
 // för varje stjärnjakt, geometrin i uppgifterna, att ställningarna i lektion 9–11
 // har rätt antal lösningar och patt-fällor, stjärnrutorna för minsta lösning,
-// och bootgrafen (107, inga guide-filer i den).
+// och bootgrafen (109, inga guide-filer i den).
 // ============================================================================
 
 import { describe, it } from "node:test";
@@ -278,9 +278,9 @@ describe("bootgrafen (#271)", () => {
     }
     return seen;
   }
-  it("107 filer och ingen fil i src/schack/ i den statiska grafen", () => {
+  it("109 filer och ingen fil i src/schack/ i den statiska grafen", () => {
     const g = bootgraf();
-    assert.equal(g.size, 107);
+    assert.equal(g.size, 109);
     assert.deepEqual([...g].filter((f) => f.includes("/src/schack/")), []);
   });
   it("alla nya guide-filer ligger i src/schack/ och ingen annan src-fil nämner dem", () => {

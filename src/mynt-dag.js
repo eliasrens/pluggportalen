@@ -8,7 +8,7 @@
 //
 // Kvittot: studentData/{uid}/myntDag/{dag} (dag = svenskt datum ÅÅÅÅ-MM-DD,
 // samma som Mattematchens mmMynt) = { dag, kalla, lastAt, senastMynt,
-// senastXp, ovning, lasresa, amnes, ekv, gard, xp, gardUid, gavor }.
+// senastXp, ovning, lasresa, amnes, ekv, gard, laxa, xp, gardUid, gavor }.
 // Varje intjäning i klienten (E1–E5) höjer saldot och kvittot i EN
 // transaktion (data-mynt.js tjanaMynt). Reglerna godtar en höjning av
 // räknaren bara om `coins` (och `xp`) höjs exakt lika mycket i samma skrivning,
@@ -24,7 +24,7 @@ export { myntDag };
 /** Undersamlingen under studentData/{uid} (reglerna: match /myntDag/{dag}). */
 export const MYNT_DAG_KVITTON = "myntDag";
 /** Källorna (reglerna: d.kalla in [...]). */
-export const KALLOR = ["ovning", "lasresa", "amnes", "ekv", "gard"];
+export const KALLOR = ["ovning", "lasresa", "amnes", "ekv", "gard", "laxa"];
 
 /**
  * Tak per utbetalning. Får ALDRIG skära en legitim utbetalning
@@ -37,16 +37,20 @@ export const KALLOR = ["ovning", "lasresa", "amnes", "ekv", "gard"];
  *   amnes   – 5/rätt × högst 20 frågor per text (AMNES_QUESTIONS_HARD_MAX,
  *             fel i valideringen – nivåns 3–7 är bara en varning) = 100.
  *   ekv     – COINS.extraChallenge 7 (högsta i tabellen).
+ *   laxa    – läxträningen (#944, src/laxor/laxor-mynt.js): 1/rätt samlas och
+ *             betalas i delar om högst 80 (delaUpp), en bonus per utbetalning
+ *             (största 20) → 80.
  */
-export const PER_GANG = Object.freeze({ ovning: 500, lasresa: 60, amnes: 100, ekv: 7 });
+export const PER_GANG = Object.freeze({ ovning: 500, lasresa: 60, amnes: 100, ekv: 7, laxa: 80 });
 /**
  * Tak per svensk dag och källa (§9 F1). Ska aldrig märkas för en ivrig elev:
  *   ovning 1500 = 30 perfekta quiz à 50; lasresa 800 ≈ 30 texter à 27 (nivåns
  *   högsta frågeantal, alla rätt); amnes 800 ≈ 23 nya nivå 3-texter à 35;
- *   ekv 600 = 86 extrautmaningar à 7 eller 120 uppgifter på nivå 9–10.
+ *   ekv 600 = 86 extrautmaningar à 7 eller 120 uppgifter på nivå 9–10;
+ *   laxa 300 ≈ 15–20 minuters ivrig läxträning (§4.4 i UTVECKLINGSUPPDRAG_LAXOR).
  * Gåvan: 8 per ägt gårdsdjur, inget eget tak.
  */
-export const PER_DAG = Object.freeze({ ovning: 1500, lasresa: 800, amnes: 800, ekv: 600 });
+export const PER_DAG = Object.freeze({ ovning: 1500, lasresa: 800, amnes: 800, ekv: 600, laxa: 300 });
 /** XP per övning (xpForExercise(3) = 50) och per dag. Bara övningar ger XP. */
 export const XP_PER_GANG = 50;
 export const XP_PER_DAG = 3000;

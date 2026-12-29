@@ -1,111 +1,18 @@
 // ============================================================================
 // Pluggporten – gemensamma UI-hjälpare
-// Delas av app.js (router) och sidmodulerna: DOM-referenser, navigering,
-// en liten mall-hjälpare och den bestående sidomenyn (renderTopbar) med
-// karaktärspanel, navlänkar, coins och utloggning.
+// Delas av app.js (router) och sidmodulerna: elevens grindar och villkorade
+// menylänkar samt den bestående sidomenyn (renderTopbar) med karaktärspanel,
+// navlänkar, coins och utloggning. DOM-referenser, navigering, mall-hjälpare
+// och flash bor i ui-grund.js och re-exporteras härifrån (#949).
 // ============================================================================
 
 import * as data from "./data.js";
 import { avatarMarkup, DEFAULT_AVATAR, avatarArtReady, loadAvatarArt } from "./avatars.js";
 import { coinIcon, starIcon } from "./icons.js";
 import { ALLTID_OPPNA, modulesHiddenForStudent, OPT_IN_MODULES, STUDENT_MODULES } from "./gamemode-visibility.js";
+import { sidebarBody, hamburger, toggleSidomeny, go, escHtml, el, flash } from "./ui-grund.js";
 
-export const app = document.getElementById("app");
-export const sidebar = document.getElementById("sidebar");
-export const sidebarBody = document.getElementById("sidebar-body");
-
-// --- Mobil: hopfällbar off-canvas-meny --------------------------------------
-// Hamburger + overlay ligger kvar mellan sidbyten (statiska i index.html), så
-// lyssnarna kopplas en gång här. På desktop är menyn alltid fast (se CSS).
-const hamburger = document.getElementById("hamburger");
-const overlay = document.getElementById("sidebar-overlay");
-
-/** Öppna/stäng sidomenyn på mobil. */
-export function toggleSidomeny(open) {
-  const willOpen = open ?? !document.body.classList.contains("sidomeny-oppen");
-  document.body.classList.toggle("sidomeny-oppen", willOpen);
-  hamburger?.setAttribute("aria-expanded", willOpen ? "true" : "false");
-  if (overlay) overlay.hidden = !willOpen;
-}
-
-hamburger?.addEventListener("click", () => toggleSidomeny());
-overlay?.addEventListener("click", () => toggleSidomeny(false));
-// Klick på en navlänk i menyn stänger den på mobil.
-sidebar?.addEventListener("click", (e) => {
-  if (e.target.closest("a,button") && document.body.classList.contains("sidomeny-oppen")) {
-    toggleSidomeny(false);
-  }
-});
-
-/** Navigera till en hash-route. */
-export function go(hash) {
-  window.location.hash = hash;
-}
-
-/**
- * Läs query-parametrar ur hashen, t.ex. `#/elev/spela?area=vikingatiden&mode=quiz`.
- * @returns {Record<string,string>}
- */
-export function getParams() {
-  const hash = window.location.hash || "";
-  const q = hash.indexOf("?");
-  const out = {};
-  if (q === -1) return out;
-  const sp = new URLSearchParams(hash.slice(q + 1));
-  for (const [k, v] of sp.entries()) out[k] = v;
-  return out;
-}
-
-/** Escapa text för HTML (t.ex. lärarens områdesnamn i sidomenyn/flash). */
-export function escHtml(s) {
-  return String(s ?? "").replace(/[&<>"']/g, (c) =>
-    ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]
-  );
-}
-
-/** Bygg ett element från en HTML-sträng (första elementet returneras). */
-export function el(html) {
-  const t = document.createElement("template");
-  t.innerHTML = html.trim();
-  return t.content.firstElementChild;
-}
-
-/** Visa en enkel laddningsindikator i huvudytan. */
-export function loading(msg = "Laddar…") {
-  app.innerHTML = `<div class="spinner">${msg}</div>`;
-}
-
-/** Visa ett felmeddelande som fyller huvudytan. */
-export function pageError(title, err) {
-  app.replaceChildren(
-    el(`<div class="panel"><div class="msg error">${title}: ${err?.message || err}</div></div>`)
-  );
-}
-
-/** Begränsa ett tal till [min, max] (ogiltigt tal → min). */
-export function clamp(n, min, max) {
-  n = Number(n);
-  if (!Number.isFinite(n)) return min;
-  return Math.min(max, Math.max(min, n));
-}
-
-/** Liten toast-ruta längst ner på sidan. */
-export function flash(text, isError = false) {
-  let box = document.getElementById("flash-box");
-  if (!box) {
-    box = document.createElement("div");
-    box.id = "flash-box";
-    box.className = "flash-box";
-    document.body.appendChild(box);
-  }
-  const note = el(`<div class="flash${isError ? " error" : ""}">${text}</div>`);
-  box.appendChild(note);
-  requestAnimationFrame(() => note.classList.add("show"));
-  setTimeout(() => {
-    note.classList.remove("show");
-    setTimeout(() => note.remove(), 300);
-  }, 2600);
-}
+export * from "./ui-grund.js";
 
 /**
  * Modulerna som lärarens klass-val döljer för den inloggade eleven (#412),
@@ -260,6 +167,23 @@ export async function getProvVisible() {
   }
 }
 
+// --- Läxor (#939, docs/LAXOR.md) ---------------------------------------------------
+// Synlig när klassen har en synlig läxa; svaret { antal } = bubblan. Bevakaren
+// (laxor-watch.js, DYNAMISK #271) flashar nya läxor och ritar om menyn själv.
+let laxorModP = null;
+async function getLaxorVisible() {
+  const meId = data.currentStudentId();
+  if (!meId && !laxorModP) return false;
+  try {
+    laxorModP ||= import("./laxor/elev/laxor-watch.js").then((m) => (m.kopplaMeny({ flash, renderTopbar, getLockGate }), m));
+    return await (await laxorModP).laxorMenyFor(meId);
+  } catch (err) {
+    console.warn("Läxorna kunde inte läsas:", err);
+    laxorModP = null;
+    return false;
+  }
+}
+
 // --- Fråga klassen (#932) ---------------------------------------------------------
 // "Fråga klassen" syns bara när elevens klass har en ÖPPEN frågestund (EN
 // onSnapshot, som Prov). Bevakaren laddas DYNAMISKT (#271). Aldrig grindad
@@ -294,11 +218,13 @@ export async function getFragaVisible() {
 // Villkorade menylänkar (#458/#460): `villkor` i NAV_LANKAR = nyckel här. Länken
 // syns bara när villkoret (en dynamiskt laddad bevakare som själv ritar om
 // menyn vid ändring) svarar sant – eller när eleven står på sidan (ej Live, #824).
+// Ett svar { antal } (Läxor) ritar dessutom en sifferbubbla på länken.
 // Nästa villkorade modul = en rad här + `villkor` på sin rad i STUDENT_MODULES.
 const NAV_VILLKOR = {
   mattematchen: async () => !!(await getMattematch()),
   live: getLiveVisible,
   prov: getProvVisible,
+  laxor: getLaxorVisible,
   fraga: getFragaVisible,
 };
 export const villkorSynlig = (l, v, path) => !l.villkor || !!v[l.villkor] || (l.grupp !== "live" && l.hash.slice(1) === path);
@@ -315,12 +241,16 @@ export const villkorSynlig = (l, v, path) => !l.villkor || !!v[l.villkor] || (l.
 // (opt-in-moduler (#605) är dolda tills klassen aktiverat dem).
 // `villkor` (#458/#460): länken syns bara när NAV_VILLKOR[villkor] svarar sant.
 // Live ritas inte som länk utan som Live-ruta överst (#701) – samma synlighet.
+// `oppen` (#939): länken syns även under fokusläge/veckoschema (sparrMal i gamemode-visibility.js),
+// utom när klassen är låst till ett prov.
 const NAV_GRUPPER = [
   { id: "mitt", rubrik: "" },
   { id: "ova", rubrik: "Öva" },
 ];
 const NAV_LANKAR = [
   { hash: "#/elev/hus", ikon: "🏠", label: "Hem", grupp: "mitt" },
+  // Läxor (#939): bara när klassen har en synlig läxa, med bubbla (NAV_VILLKOR.laxor).
+  { hash: "#/elev/laxor", ikon: "🎒", label: "Läxor", grupp: "mitt", villkor: "laxor", oppen: true },
   // Fråga klassen (#932): bara när klassen har en öppen frågestund – ingen modul.
   { hash: "#/elev/fraga", ikon: "💬", label: "Fråga klassen", grupp: "mitt", villkor: "fraga" },
   // Shoppen, Plugga, Läsresan, Mattematchen (villkor), Hitta rätt!, Ekvationsresan …
@@ -389,6 +319,7 @@ export async function renderTopbar() {
     if (ALLTID_OPPNA.includes(l.hash.slice(1))) return true; // Fråga klassen (#932)
     const synlig = !l.modul || !dolda.has(l.modul);
     if (!las) return synlig;
+    if (l.oppen && las.lock?.mal?.typ !== "prov") return true;
     const p = l.hash.slice(1);
     return (las.allows(p) || (gratt(l) && synlig)) && (las.isTarget(p) || synlig);
   });
@@ -401,6 +332,7 @@ export async function renderTopbar() {
       </a>`
     : "";
   const oppnar = String(las?.klockslag || "").replace(/^0(?=\d)/, "").replace(":", ".");
+  const bubbla = (n) => n > 0 ? `<span class="lxe-meny-bubbla" aria-label="${n} att göra">${n > 9 ? "9+" : n}</span>` : "";
   const lankHtml = (l) => gratt(l)
     ? `<span class="sido-nav-lank sido-nav-gratt" aria-disabled="true" title="Just nu är det ${escHtml(las.label)}-lektion">
         <span class="sido-nav-ikon" aria-hidden="true">${l.ikon}</span>
@@ -408,7 +340,7 @@ export async function renderTopbar() {
       </span>`
     : `<a class="sido-nav-lank${l.hash.slice(1) === path ? " aktiv" : ""}" href="${l.hash}">
         <span class="sido-nav-ikon" aria-hidden="true">${l.ikon}</span>
-        <span class="sido-nav-text">${l.label}</span>
+        <span class="sido-nav-text">${l.label}</span>${bubbla(villkor[l.villkor]?.antal)}
       </a>`;
   const navHtml = NAV_GRUPPER.map((g) => {
     const iGrupp = lankar.filter((l) => l.grupp === g.id);
@@ -439,7 +371,7 @@ export async function renderTopbar() {
       </div>
       <div class="sido-valuta">
         <span title="Dina stjärnor">${starIcon(18)} ${tal(stjarnor)}</span>
-        <span title="Dina pluggcoins">${coinIcon(18)} ${tal(coins)}</span>
+        <span title="Dina pluggcoins" data-sido-mynt>${coinIcon(18)} ${tal(coins)}</span>
       </div>
     </div>
 

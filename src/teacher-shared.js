@@ -81,12 +81,9 @@ const ICONS = {
   school:
     '<path d="M3 21h18"/><path d="M5 21V9.5L12 5l7 4.5V21"/><path d="M9.5 21v-4.5h5V21"/>',
   inbox: '<path d="M4 13l2.1-7A2 2 0 0 1 8 4.5h8a2 2 0 0 1 1.9 1.5L20 13v5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M4 13h5l1.1 2h3.8l1.1-2h5"/>',
-  logout:
-    '<path d="M14 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h8"/><path d="M18 15l3-3-3-3"/><path d="M21 12H9"/>',
-  eye:
-    '<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.6"/>',
-  save:
-    '<path d="M5 4h11l3 3v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1z"/><path d="M8 4v5h7V4"/><path d="M8 14h8v6H8z"/>',
+  logout: '<path d="M14 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h8"/><path d="M18 15l3-3-3-3"/><path d="M21 12H9"/>',
+  eye: '<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.6"/>',
+  save: '<path d="M5 4h11l3 3v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1z"/><path d="M8 4v5h7V4"/><path d="M8 14h8v6H8z"/>',
   copy:
     '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>',
   printer:
@@ -107,8 +104,8 @@ const ICONS = {
     '<path d="M12 4l1.6 4.4L18 10l-4.4 1.6L12 16l-1.6-4.4L6 10l4.4-1.6z"/><path d="M18.5 14.5l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z"/>',
   brak: '<circle cx="12" cy="12" r="8"/><path d="M12 4v8h8"/>',
   home: '<path d="M4 11.5 12 5l8 6.5"/><path d="M6.5 10v9.5h11V10"/><path d="M10 19.5v-5h4v5"/>',
-  upload:
-    '<path d="M12 15V4"/><path d="M8 8l4-4 4 4"/><path d="M5 15v3a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-3"/>',
+  upload: '<path d="M12 15V4"/><path d="M8 8l4-4 4 4"/><path d="M5 15v3a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-3"/>',
+  bag: '<rect x="5" y="7" width="14" height="14" rx="3"/><path d="M9 7V5.5a3 3 0 0 1 6 0V7"/><path d="M8.5 14h7v3.5h-7z"/><path d="M5 12h14"/>',
 };
 
 /**
@@ -194,7 +191,7 @@ function renderAdminOnly(ctx) {
 
 /**
  * Lärarsidans toppmeny (epic #802 DEL 1.1): Hem, Mina klasser, Material, Prov,
- * Live och – bara för admin – Admin. Varje flik i TEACHER_TABS hör till en grupp;
+ * Läxor (#938), Live och – bara för admin – Admin. Varje flik i TEACHER_TABS hör till en grupp;
  * toppnaven visar grupperna och, när gruppen har flera flikar, en underrad.
  * Grupper utan synliga flikar (Admin för årskurskonton) döljs helt. Flikar med en
  * grupp utanför listan (Hjälp och guide) nås via profilmenyn.
@@ -204,6 +201,7 @@ export const TEACHER_GROUPS = [
   { key: "klasser", label: "Mina klasser", icon: "users" },
   { key: "material", label: "Material", icon: "book" },
   { key: "prov", label: "Prov", icon: "pencil" },
+  { key: "laxor", label: "Läxor", icon: "bag" }, // epic #936: egen grupp, inte i Material (docs/LAXOR.md beslut 1)
   { key: "live", label: "Live", icon: "bolt" },
   { key: "admin", label: "Admin", icon: "key" },
 ];
@@ -226,6 +224,8 @@ export const TEACHER_TABS = [
   // Prov (epic #737): Mina prov (#739, skapa/redigera) + Provtillfällen (#740, öppna/stäng/översikt). Lat.
   tab("prov", "#/larare/prov", "prov", "Mina prov", "Mina prov", "clipboard", () => import("./prov/larare/page-larare-prov.js"), "pageLarareProv"),
   tab("provtillfallen", "#/larare/prov/tillfallen", "prov", "Provtillfällen", "Provtillfällen", "inbox", () => import("./prov/prov-tillfallen-sida.js"), "pageProvTillfallen"),
+  // Läxor (#938): lista per klass/vecka + formuläret (?vy=ny); projektorvyn /larare/laxor/visa i app.js.
+  tab("laxor", "#/larare/laxor", "laxor", "Läxor", "Läxor", "bag", () => import("./laxor/larare/page-larare-laxor.js"), "pageLarareLaxor"),
   // Live (#460): realtidsmatch klass mot klass. ?id=<sid> = projektorvyn. Fråga klassen (#931): rösta/önska/tyck till.
   tab("live", "#/larare/live", "live", "Live", "Live", "bolt", () => import("./live/teacher-live.js"), "pageLarareLive"),
   tab("fraga", "#/larare/fraga", "live", "Fråga klassen", "Fråga klassen", "chat", () => import("./fraga/larare/page-larare-fraga.js"), "pageLarareFraga"),
