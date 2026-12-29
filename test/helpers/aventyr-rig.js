@@ -61,7 +61,7 @@ export async function skapaRigg({ engine = "../../src/adventure/engine.js" } = {
 
   const namn = ["document", "window", "requestAnimationFrame", "cancelAnimationFrame"];
   const forr = namn.map((n) => globalThis[n]);
-  const doc = { createElement: (t) => new SpelEl(doc, t), activeElement: null };
+  const doc = Object.assign(new El(null, "document"), { createElement: (t) => new SpelEl(doc, t), activeElement: null });
   doc.body = new SpelEl(doc, "body");
   const fonster = new SpelEl(doc, "window");
   fonster.setTimeout = () => 0;
@@ -88,6 +88,7 @@ export async function skapaRigg({ engine = "../../src/adventure/engine.js" } = {
     },
     tryckStarta: () => rig.mount.querySelector("#adv-go").click(),
     los: null,
+    steg: 40, // ms per bildruta
     async svara(res) {
       rig.los(res);
       rig.los = null;
@@ -97,7 +98,7 @@ export async function skapaRigg({ engine = "../../src/adventure/engine.js" } = {
       for (let i = 0; i < n; i++) {
         const nuvarande = [...ko.values()];
         ko = new Map();
-        nu += 40;
+        nu += rig.steg;
         nuvarande.forEach((fn) => fn(nu));
       }
     },

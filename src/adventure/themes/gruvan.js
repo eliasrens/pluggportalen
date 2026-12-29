@@ -258,6 +258,12 @@ export const gruvanTheme = {
       "glödande kristaller 💎 sticker upp här och var (kika in i sidofickorna!). Gå fram " +
       "till en kristall och svara rätt – då bryts den loss! Bryt 10 kristaller så börjar " +
       "en jättelik kristall lysa längst in i grottan. Gå dit och aktivera den!",
+    intro3d:
+      "Djupt in i den mysiga Gruvan! ⛏️ Här går du runt inne i grottan och ser din figur " +
+      "bakifrån. Följ rälsen framåt, allt djupare in. Lyktor lyser upp vägen och glödande " +
+      "kristaller 💎 sticker upp här och var (kika in i sidofickorna!). Gå fram till en " +
+      "kristall och svara rätt – då bryts den loss! Bryt 10 kristaller så börjar en " +
+      "jättelik kristall lysa längst in i grottan. Kartan i hörnet visar vägen dit.",
     stationPrompt: "En glödande kristall! 💎 Tryck E (eller mellanslag) för att bryta loss den.",
     stationTitle: "Kristallfråga",
     goalPrompt: "Jättekristallen lyser! ✨ Tryck E för att aktivera den och få din belöning.",

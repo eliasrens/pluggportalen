@@ -3,7 +3,7 @@
 // ----------------------------------------------------------------------------
 // Route-ingången för äventyrsläget (#/elev/aventyr?subj=&area=&tema=). Laddar
 // områdesinnehållet + elevens avatar (med köpt klädsel), bygger frågeadaptern för
-// temats frågekällor och startar den tema-agnostiska motorn (engine.js). Själva
+// temats frågekällor och startar den tema-agnostiska motorn (start.js → engine.js). Själva
 // spel-logiken finns i engine.js – den här filen är bara "sätt ihop och kör",
 // i samma anda som pageElevSpela() i gamemodes.js.
 // ============================================================================
@@ -13,7 +13,7 @@ import { app, el, go, loading, renderTopbar, getParams } from "./../ui.js";
 import { avatarMarkup, DEFAULT_AVATAR } from "./../avatars.js";
 import { gameFrame } from "./../game-shared.js";
 import { normalizeGenerator } from "./../exercise-types.js";
-import { startAdventure } from "./engine.js";
+import { startaAventyr } from "./start.js";
 import { makeQuestionAdapter } from "./question-adapter.js";
 import { makeGeneratorAdapter } from "./generator-adapter.js";
 import { THEMES } from "./themes/index.js";
@@ -76,11 +76,13 @@ export async function pageElevAventyr() {
 
   const avatarHtml = avatarMarkup(sd.avatarId || DEFAULT_AVATAR, sd.avatarItems || []);
 
-  startAdventure({
+  await startaAventyr({
     mount: body,
     theme,
     questions,
     player: { avatarHtml },
+    avatarId: sd.avatarId || DEFAULT_AVATAR,
+    avatarItems: sd.avatarItems || [],
     subj,
     area,
     onReplay: () => pageElevAventyr(),

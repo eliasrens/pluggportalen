@@ -34,6 +34,7 @@ kollision, frågor, progress, belöning, avatar, loop, städning) ägs av motorn
 | Nyckel | När den visas |
 |--------|---------------|
 | `intro` | På startskärmen innan banan börjar. |
+| `intro3d` | *Valfri.* I stället för `intro` när "Starta!" öppnar 3D (fältet `tre`). |
 | `stationPrompt` | Remsan när avataren står bredvid en station. |
 | `stationTitle` | Rubrik i frågemodalen. |
 | `goalPrompt` | Remsan när avataren står vid det framme-spawnade slutmålet. |
@@ -60,7 +61,7 @@ och belöning är **oförändrade** – bara koordinatsystemet generaliseras.
 | `avatarFrac` | `number` | *Valfritt.* Avatarens storlek som andel av kortaste världsmåttet (default `0.07`). |
 | `speedFrac` | `number` | *Valfritt.* Gångfart som andel av kortaste världsmåttet/sekund (default `0.14`). |
 | `interactFrac` | `number` | *Valfritt.* Interaktionsradie som andel av kortaste världsmåttet (default `0.06`). Räckvidden är **isotrop** (samma åt alla håll) → objekt aktiveras från vilken sida som helst, men bara på nära håll (fix för #218). |
-| `tre` | `() => import(…)` | *Valfritt.* Samma bana i 3D: modulen exporterar `laddaScen({ avatarId, avatarItems })` → `createScene` till `startAdventure`. Saknas fältet finns ingen 3D. Se `tre/scen-tre.js` (Gruvan). |
+| `tre` | `() => import(…)` | *Valfritt.* Samma bana i 3D: modulen exporterar `laddaScen({ avatarId, avatarItems })` → `createScene` till `startAdventure`. Saknas fältet finns ingen 3D. `start.js` väljer 3D eller 2D (elevens val, WebGL, `?2d=1`). Se `tre/scen-tre.js` (Gruvan). |
 
 `stationArt`/`goalArt`/`progressIcon`/`texter`/`questionKinds` fungerar likadant
 som i grid-läget. Se `themes/scroll-demo.js` för ett komplett exempel och

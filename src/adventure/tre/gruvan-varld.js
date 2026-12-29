@@ -103,7 +103,9 @@ export function byggGruva(T) {
   const lyktGlas = instanser(T, glas, new T.MeshBasicMaterial({ color: LYKTA, fog: false }), lyktLagen);
   grupp.add(lyktStolpar, lyktGlas);
 
-  // --- Svampar och småsten ------------------------------------------------------
+  // --- Svampar och småsten: pynt i en egen grupp, som släcks på nivån Låg ----------
+  const pynt = new T.Group();
+  grupp.add(pynt);
   const svamp = slaIhop(T, [
     { geo: new T.CylinderGeometry(0.07, 0.1, 0.36, 7), farg: 0xf1e4d2, pos: [0, 0.18, 0] },
     { geo: new T.SphereGeometry(0.3, 9, 5, 0, Math.PI * 2, 0, Math.PI / 2), farg: 0xe88fa8, pos: [0, 0.32, 0], skala: [1, 0.8, 1] },
@@ -113,13 +115,13 @@ export function byggGruva(T) {
   const svampLista = svampar();
   const svampLagen = svampLista.map((s) => ({ pos: [enheter(s.x), 0, enheter(s.y)], vrid: s.vrid, skala: [s.s, s.s, s.s] }));
   const svampMesh = instanser(T, svamp, flat({ vertexColors: true, emissive: 0x4a1c28 }), svampLagen);
-  grupp.add(svampMesh);
+  pynt.add(svampMesh);
   const smaLista = smasten();
   const smaMesh = instanser(T, new T.DodecahedronGeometry(1, 0), flat({ color: 0x8d7a6c }), smaLista);
-  grupp.add(smaMesh);
+  pynt.add(smaMesh);
 
   return {
-    grupp, stenar, berg, stottor: stod,
+    grupp, pynt, stenar, berg, stottor: stod,
     lyktor: { lagen: ljus.map((l) => ({ ...till3d(l), r: 0.35 })), meshar: [lyktStolpar, lyktGlas] },
     svampar: { lagen: svampLista.map((s) => ({ ...till3d(s), r: 0.32 * s.s, y: 0.6 * s.s })), meshar: [svampMesh] },
     smasten: { lagen: smaLista.map(({ pos: [x, , z], skala: [r, h] }) => ({ x, z, r, y: 1.4 * h })), meshar: [smaMesh] },

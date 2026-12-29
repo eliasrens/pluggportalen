@@ -18,7 +18,6 @@ const STILLA = { x: 0, y: 0 };
  * @param {number} [o.riktning]  figurens riktning från start
  */
 export function skapaStyrning({ yaw, riktning = 0 }) {
-  let vandningar = 0; // tryck på pil ner som inte är utförda än
   const framat = () => ({ x: Math.cos(riktning), y: Math.sin(riktning) });
   return {
     get riktning() { return riktning; },
@@ -27,16 +26,15 @@ export function skapaStyrning({ yaw, riktning = 0 }) {
      * @param {boolean} [o.pekar]  dir kommer från fingret, inte från tangenterna
      * @param {number} [o.ner]     nya tryck på pil ner. Räknas av input.js, inte ur dir: ett
      *   kort tryck kan vara släppt före bildrutan, och upp + ner samtidigt tar ut varandra.
+     *   Fingret bestämmer riktningen själv: tryck på pil ner medan det styr räknas inte.
      */
     styr(dir, dt, { pekar = false, ner = 0 } = {}) {
-      vandningar += ner;
       if (pekar) {
         if (!dir.x && !dir.y) return STILLA;
         riktning = yaw() + Math.atan2(dir.x, -dir.y);
         return framat();
       }
-      riktning += dir.x * SVANG_FART * dt + vandningar * Math.PI;
-      vandningar = 0;
+      riktning += dir.x * SVANG_FART * dt + ner * Math.PI;
       if (!dir.y) return STILLA;
       // Framåt är alltid bort från kameran: har figuren nyss vänt sig om väntar den det
       // ögonblick kameran behöver för att komma runt.

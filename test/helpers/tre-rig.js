@@ -12,9 +12,9 @@ export const bilder = () => ({
   fram: document.createElement("canvas"), bak: document.createElement("canvas"), verktyg: document.createElement("canvas"),
 });
 
-/** ritat = { bilder, slappt } räknas upp; ritat.scen och ritat.kamera är de senast ritade. */
+/** ritat = { bilder, slappt, faktor } räknas upp; ritat.scen och ritat.kamera är de senast ritade. */
 export const renderare = (ritat) => ({
-  setPixelRatio() {}, setSize() {},
+  setPixelRatio(f) { ritat.faktor = f; }, setSize() {},
   render(scen, kamera) { ritat.bilder++; ritat.scen = scen; ritat.kamera = kamera; },
   dispose() { ritat.slappt++; },
 });

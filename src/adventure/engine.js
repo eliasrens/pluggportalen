@@ -37,17 +37,10 @@ import { createGridScene } from "./grid-scene.js";
 import { nearestTargetAngle } from "./compass.js";
 import { updateFlee, createFleeStates } from "./flee.js";
 import { awardAdventure } from "./reward.js";
+import { skapaIntro } from "./intro.js";
+import { visaBytRad } from "./byt-rad.js";
 
 const FLEE_WINDOW = 3; // sekunder fångstfönster innan ett flyende spöke escapear (#276)
-
-/** HTML-escape för tema-/lärar-text i intro/hud. */
-function esc(s) {
-  return String(s == null ? "" : s)
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;");
-}
 
 /**
  * Starta ett äventyr.
@@ -63,12 +56,15 @@ function esc(s) {
  * @param {(o:object)=>object} [o.createScene]  egen scen (3D, #954) med samma argument och
  *   metoder som createScrollScene. Har den styr(dir, dt, { pekar, ner }) går styrningen genom den: den får
  *   input.dir() (pekar = från fingret, ner = nya tryck på pil ner) och svarar med riktningen i VÄRLDEN. Har den blockedAt(x, y) gäller den i
- *   stället för världens (3D-kristallerna går inte att gå igenom, #957). Utelämnas ⇒ temats vanliga 2D-scen.
+ *   stället för världens (3D-kristallerna går inte att gå igenom, #957). Har den bevaka(fn) får den
+ *   be om bytet till 2D (#959). Utelämnas den, eller kastar den, ⇒ temats vanliga 2D-scen.
+ * @param {()=>void} [o.onValj2d]  3D: startskärmen får länken "Spela på vanliga kartan" (startar 2D direkt)
+ * @param {()=>void} [o.onValj3d]  2D: startskärmen får länken "Spela i 3D". Motorn stängs först.
  * @returns {{destroy:()=>void, bytTill2d:()=>void}}  controller. destroy stoppar loop +
  *   städar lyssnare; bytTill2d byter createScene-scenen mot 2D-scenen med framstegen kvar
  *   (no-op när 2D redan visas eller spelet är slut).
  */
-export function startAdventure({ mount, theme, questions, player, subj, area, onComplete, onReplay, createScene }) {
+export function startAdventure({ mount, theme, questions, player, subj, area, onComplete, onReplay, createScene, onValj2d, onValj3d }) {
   const progressIcon = theme.progressIcon || "⭐";
   const avatarHtml = (player && player.avatarHtml) || avatarMarkup(DEFAULT_AVATAR, []);
 
@@ -79,23 +75,26 @@ export function startAdventure({ mount, theme, questions, player, subj, area, on
     space.scroll
       ? createScrollScene({ world: space, theme, avatarHtml, progressIcon, goal })
       : createGridScene({ space, theme, avatarHtml, progressIcon, goal });
-  let scene = createScene ? createScene({ world: space, theme, avatarHtml, progressIcon, goal }) : skapa2dScen();
+  let scene = null;
+  try {
+    if (createScene) scene = createScene({ world: space, theme, avatarHtml, progressIcon, goal });
+  } catch (err) {
+    console.warn("Äventyret: 3D kunde inte starta, den vanliga kartan används", err);
+  }
+  let is2d = !scene;
+  if (is2d) scene = skapa2dScen();
 
   // --- Introskärm (läges-oberoende) -----------------------------------------
-  const intro = document.createElement("div");
-  intro.className = "adv-intro panel center";
-  intro.innerHTML =
-    `<div class="big-emoji">${progressIcon}</div>` +
-    `<h2>${esc(theme.namn || "Äventyr")}</h2>` +
-    `<p>${esc((theme.texter && theme.texter.intro) || "Gå runt och svara rätt vid varje station för att nå målet!")}</p>` +
-    `<p class="hint">Styr med <b>piltangenter</b>/<b>WASD</b> – eller <b>håll fingret</b> på spelytan och gå mot det. Gå fram till en station och tryck <b>E</b>/mellanslag (eller <b>tryck</b> på spelytan) för att svara.</p>` +
-    `<button class="btn stor gron" id="adv-go">Starta! 🚀</button>`;
-
-  mount.replaceChildren(intro);
-  intro.querySelector("#adv-go").addEventListener("click", () => {
-    mount.replaceChildren(scene.stage);
-    begin();
-  });
+  function visaIntro() {
+    const spela = () => {
+      mount.replaceChildren(scene.stage);
+      begin();
+    };
+    let lank = null;
+    if (!is2d && onValj2d) lank = { text: "Spela på vanliga kartan", onClick: () => { onValj2d(); bytTill2d(); spela(); } };
+    if (is2d && onValj3d) lank = { text: "Spela i 3D", onClick: () => { finished = true; teardown(); onValj3d(); } };
+    mount.replaceChildren(skapaIntro({ theme, progressIcon, tre: !is2d, onStart: spela, lank }));
+  }
 
   // --- Speltillstånd --------------------------------------------------------
   const pos = { x: space.start.x, y: space.start.y };
@@ -114,7 +113,7 @@ export function startAdventure({ mount, theme, questions, player, subj, area, on
   let raf = 0;
   let started = false;
   let closed = false; // teardown har körts → inga fler scenbyten
-  let is2d = !createScene;
+  let bytRad = null; // raden som berättar om bytet till 2D
   const startTime = Date.now();
   // Touch-styrning (issue #250): peklyssnare på SPELYTAN (scene.stage), inte window,
   // så bara spelytan styr. getAimOrigin ger avatarens skärmpunkt så "gå mot fingret"
@@ -125,15 +124,16 @@ export function startAdventure({ mount, theme, questions, player, subj, area, on
     pointerTarget: scene.stage,
     getAimOrigin: () => (scene.getAimOrigin ? scene.getAimOrigin() : null),
   });
+  // Tryck på startskärmen räknas inte i 3D, och Enter ska kunna välja en knapp där.
+  if (theme.tre || scene.styr) input.setFrozen(true);
   const isCoarsePointer =
     typeof window !== "undefined" && typeof window.matchMedia === "function" && window.matchMedia("(pointer: coarse)").matches;
 
   function begin() {
     if (started) return;
     started = true;
-    if (scene.styr) { input.setFrozen(true); input.setFrozen(false); } // tryck på startskärmen räknas inte
+    input.setFrozen(false);
     showScene();
-    window.addEventListener("hashchange", onHashChange);
     raf = requestAnimationFrame(tick);
   }
 
@@ -156,9 +156,10 @@ export function startAdventure({ mount, theme, questions, player, subj, area, on
     cleared.forEach((i) => scene.markStationCleared(i));
     scene.setCount(cleared.size);
     if (goalActive) scene.spawnGoal(space.goal);
-    if (!started) return; // startskärmen är uppe → "Starta!" monterar den nya scenen
+    if (!started) return visaIntro(); // startskärmen är uppe → "Starta!" monterar den nya scenen
     mount.replaceChildren(scene.stage);
     showScene();
+    bytRad = visaBytRad(scene.stage);
   }
 
   // --- Interaktion + frågetrigger (ISOTROP räckvidd, alla håll) --------------
@@ -325,7 +326,8 @@ export function startAdventure({ mount, theme, questions, player, subj, area, on
       scene.setWalking(step.moving);
       if (step.moving) scene.placePlayer(pos, facingLeft);
     }
-    scene.frame(pos, dt); // mjuk kamera-följning (scroll); no-op i grid-läget
+    if (bytRad && !busy) bytRad.stega(dt);
+    scene.frame(pos, dt, { nu: now, vila: busy }); // mjuk kamera-följning (scroll); no-op i grid-läget
     runFlee(dt); // flyende spöken (#276): no-op när fleeing/busy/goalActive/ej startad
     updatePrompt();
     updateCompass();
@@ -344,6 +346,10 @@ export function startAdventure({ mount, theme, questions, player, subj, area, on
     if (scene.teardown) scene.teardown();
     window.removeEventListener("hashchange", onHashChange);
   }
+
+  window.addEventListener("hashchange", onHashChange); // även startskärmen städas när sidan lämnas
+  if (scene.bevaka) scene.bevaka(bytTill2d);
+  visaIntro();
 
   return {
     destroy() {
