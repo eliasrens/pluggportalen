@@ -59,8 +59,8 @@ const FLEE_WINDOW = 3; // sekunder fångstfönster innan ett flyende spöke esca
  *   vanliga) och backar när figuren går baklänges (#960). Har den blockedAt(x, y) gäller den i
  *   stället för världens (3D-kristallerna går inte att gå igenom, #957). Har den bevaka(fn) får den
  *   be om bytet till 2D (#959). Har den hoppa() anropas den vid blanksteg eller tap när inget är inom
- *   räckhåll (#962); hoppet är bara bild, motorns position ändras inte. Utelämnas createScene, eller
- *   kastar den, ⇒ temats vanliga 2D-scen.
+ *   räckhåll (#962); hoppet är bara bild, motorns position ändras inte. Har den satNara(v) får
+ *   den före varje bildruta veta om något är inom räckhåll (#963). Utelämnas createScene, eller kastar den, ⇒ temats vanliga 2D-scen.
  * @param {()=>void} [o.onValj2d]  3D: startskärmen får länken "Spela på vanliga kartan" (startar 2D direkt)
  * @param {()=>void} [o.onValj3d]  2D: startskärmen får länken "Spela i 3D". Motorn stängs först.
  * @returns {{destroy:()=>void, bytTill2d:()=>void}}  controller. destroy stoppar loop +
@@ -334,6 +334,7 @@ export function startAdventure({ mount, theme, questions, player, subj, area, on
       if (step.moving) scene.placePlayer(pos, facingLeft);
     }
     if (bytRad && !busy) bytRad.stega(dt);
+    if (scene.satNara) scene.satNara(!!currentTarget()); // samma koll som prompten, även när frågan är öppen
     scene.frame(pos, dt, { nu: now, vila: busy }); // mjuk kamera-följning (scroll); no-op i grid-läget
     runFlee(dt); // flyende spöken (#276): no-op när fleeing/busy/goalActive/ej startad
     updatePrompt();

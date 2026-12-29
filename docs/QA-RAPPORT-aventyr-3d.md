@@ -298,3 +298,37 @@ Banan spelades av autopiloten, med tangenttryck från skript. Jämförelsen är 
 `node --test --test-concurrency=2`: 5 969 tester, 5 748 gröna, 220 röda, 1 överhoppad. Alla röda är röda även på `224b421b`. Bootgrafen är 109 filer.
 
 **Inte provat:** riktiga pekskärmar, elevdatorer och andra webbläsare än Chrome.
+
+## 11. En sak i taget i handen (#963)
+
+Bär eleven en sak i handen syns **den** när figuren går, backar och hoppar. När en kristall eller målet är inom räckhåll, medan frågan är
+öppen och i svingen syns **pickhackan** i stället. Den går undan 0,4 s efter att figuren gått därifrån eller svingat klart, så bytet flimrar inte.
+Räckhåll är samma koll som texten "Tryck E" använder. Utan handsak är pickhackan alltid framme.
+
+**Alla 15 saker med slot `hand`, fram och bak:** [bildkarta](qa-aventyr-3d/24-handsaker.webp) och [med mantel](qa-aventyr-3d/25-handsaker-mantel.webp).
+Aldrig två saker i handen. Kartan byggs ur katalogen med spelets egen kod: `preview/preview-aventyr-3d-handsaker.html`.
+I spelet: [svärd i gången och pickhacka vid kristallen](qa-aventyr-3d/26-svard-gang-och-kristall.webp). `?hand=<id>` eller `?hand=ingen` i förhandsvisningen byter handsak.
+
+Provat av kodaren i Chrome utan fönster med mjukvarugrafik. Banorna spelades av autopiloten med tangenttryck från skript.
+Hållna tangenter gick genom webbläsarens egen inmatning, med upprepning.
+
+| Krav | Resultat | Hur |
+| --- | --- | --- |
+| Aldrig två saker i handen | 0 fel på 9 065 bildrutor i fem hela banor: svärd, gitarr, julklapp (quiz), paraply och ingen handsak (räkna) | Autopilot, varje bildruta |
+| Pickhackan framme när texten eller frågan syns | Alltid, 0 bildrutor oense | Autopilot, varje bildruta |
+| Inget flimmer | 21–23 byten per bana, minst 0,35 s mellan två byten. 200 bildrutor på gränsen ger ett byte | Autopilot och test |
+| Handsaken i gång, backning och hopp | Ja | Test, gång även på bild |
+| Utan handsak som förut | Figurens bilder är identiska med dem som ritas utan ändringen, pixel för pixel. Lika många texturer | Webbläsare och test |
+| Tio omspel | 8 texturer under spelet, 0 kvar efteråt, varje gång. Omspelen gjordes genom att lämna och öppna sidan efter en kristall | Skript och test |
+| Bytet hackar inte | Alla bilder laddas upp vid start, inget material byggs om. Högst 33 ritanrop | Test och autopilot |
+| Hela banan i 3D | Klar i båda områdena | Autopilot |
+
+**Hållen tangent (fanns före #963, nu rättat i 3D och 2D).** Mellanslag, Enter och E hölls 1,5 s vid en kristall i quiz- och räkneområdet, i 3D
+och 2D (12 fall). Frågan öppnas, inget svar väljs och inget skrivs i svarsfältet. Ett nytt tryck svarar som vanligt, också Tab + Enter. Utan spärren
+visar samma prov felet i 10 av 12 fall; bara E i quizområdet var bra redan. En hållen Enter hoppar inte heller förbi rättningen längre.
+Spärren ligger i `nytt-tryck.js` och används av äventyrens två frågerutor, alltså även i Skattjakten och Spökjakten. Inga andra spel använder dem.
+
+**Vanliga kartan (2D): ja, pickhackan krockar likadant där.** Den ritas ovanpå handsaken hela tiden: [svärd, paraply och gitarr](qa-aventyr-3d/27-vanliga-kartan-krock.webp).
+Inget är ändrat där.
+
+**Inte provat:** riktiga pekskärmar, elevdatorer och andra webbläsare än Chrome. Känslan i bytet är inte bedömd på en skärm.

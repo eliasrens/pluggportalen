@@ -16,6 +16,7 @@
 
 import { el } from "../ui.js";
 import { renderQuestionCard } from "../game-questions.js";
+import { nyttTryck } from "./nytt-tryck.js";
 
 /** Enkel HTML-escape för lärar-inmatad titel/underrubrik. */
 function esc(s) {
@@ -63,6 +64,7 @@ export function openQuestionModal({ q, showPassage = false, title = "Fråga", em
       if (done) return;
       done = true;
       document.removeEventListener("keydown", onKey, true);
+      slappTryck();
       overlay.remove();
       // Återställ fokus dit det var (spelvärlden) så tangentstyrningen funkar igen.
       if (prevFocus && prevFocus.focus) {
@@ -107,6 +109,7 @@ export function openQuestionModal({ q, showPassage = false, title = "Fråga", em
 
     host.appendChild(overlay);
     document.addEventListener("keydown", onKey, true);
+    const slappTryck = nyttTryck(); // tangenten som öppnade frågan får inte svara på den
 
     overlay.querySelector("#adv-q-close").addEventListener("click", () =>
       close({ correct: false, cancelled: true })

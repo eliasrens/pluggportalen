@@ -3,7 +3,8 @@
 // ----------------------------------------------------------------------------
 // Elevens avatar i 3D (uppdragets §7.1): en platt bild som alltid vänds mot
 // kameran, med en framsida och en baksida, pickhackan i handen och en mjuk mörk
-// fläck under fötterna. Bilderna görs i figur-bild.js.
+// fläck under fötterna. Bär eleven en sak i handen syns den i stället för pickhackan,
+// utom vid en kristall eller målet och i svingen (#963). Bilderna görs i figur-bild.js.
 // ============================================================================
 
 import { vinkelDiff } from "./kamera.js";
@@ -38,6 +39,8 @@ const GREPP = [0.232 * BREDD, 0.463 * BREDD];
 const MITT_FRAN_GREPP = [0.058 * BREDD, 0.269 * BREDD];
 
 const SVING_TID = 0.5;
+/** Så länge är pickhackan kvar (sekunder) när figuren gått därifrån: inget flimmer vid gränsen (#963). */
+export const HACKA_KVAR = 0.4;
 // [andel av tiden, grader medurs] – hackrörelsen adv-hack-tool i games.css. Slaget
 // träffar när kristallen spricker (HACK_TID i kristaller.js).
 const SVING = [[0, 0], [0.3, -46], [0.55, 30], [0.72, 16], [1, 0]];
@@ -72,7 +75,8 @@ export function svingVinkel(t) {
 /**
  * @param {object} T  three
  * @param {object} o
- * @param {{fram:HTMLCanvasElement, bak:HTMLCanvasElement, verktyg:HTMLCanvasElement|null}} o.bilder
+ * @param {{fram:HTMLCanvasElement, bak:HTMLCanvasElement, verktyg:HTMLCanvasElement|null,
+ *   handsak?:{fram:HTMLCanvasElement, bak:HTMLCanvasElement}|null}} o.bilder  se laddaFigurBilder
  * @param {boolean} o.lugnt  prefers-reduced-motion: ingen studs, ingen sving, lågt hopp
  */
 export function byggFigur(T, { bilder, lugnt }) {
@@ -94,8 +98,10 @@ export function byggFigur(T, { bilder, lugnt }) {
   const luft = (2 * LUFT * BREDD) / BILD_BREDD;
   const geo = new T.PlaneGeometry(BREDD + luft, HOJD + luft).translate(0, HOJD / 2, 0);
   const sidor = { fram: skylt(bilder.fram, geo, 4), bak: skylt(bilder.bak, geo, 4) };
+  const handsak = bilder.handsak ? { fram: skylt(bilder.handsak.fram, geo, 4), bak: skylt(bilder.handsak.bak, geo, 4) } : null;
   const hand = new T.Group(); // spegelvänds bakifrån: då är handen på andra sidan
   kropp.add(sidor.fram, sidor.bak, hand);
+  if (handsak) kropp.add(handsak.fram, handsak.bak);
   let verktyg = null;
   if (bilder.verktyg) {
     const s = VERKTYG_STORLEK * VERKTYG_LUFT;
@@ -114,10 +120,12 @@ export function byggFigur(T, { bilder, lugnt }) {
   grupp.add(skugga);
 
   let vy = "bak", gar = false, gangTid = 0, svingTid = null, hoppTid = null;
+  let nara = false, hackaKvar = 0;
   return {
     grupp,
     kropp,
     sidor,
+    handsak,
     verktyg,
     skugga,
     get vy() { return vy; },
@@ -126,6 +134,8 @@ export function byggFigur(T, { bilder, lugnt }) {
       if (hoppTid === null) hoppTid = 0;
     },
     satGar(v) { gar = v; },
+    /** Är en kristall eller målet inom räckhåll? */
+    satNara(v) { nara = v; },
     svinga() {
       if (!lugnt) svingTid = 0;
     },
@@ -144,12 +154,18 @@ export function byggFigur(T, { bilder, lugnt }) {
       skugga.material.opacity = SKUGGA * (1 - 0.45 * bage);
 
       vy = valjVy(vy, riktning - Math.atan2(p.z - kam.z, p.x - kam.x));
-      sidor.fram.visible = vy === "fram";
-      sidor.bak.visible = vy === "bak";
       hand.scale.x = vy === "bak" ? -1 : 1;
 
       if (svingTid !== null) svingTid = svingTid + dt < SVING_TID ? svingTid + dt : null;
       if (verktyg) verktyg.rotation.z = svingTid === null ? 0 : -svingVinkel(svingTid);
+
+      hackaKvar = nara || svingTid !== null ? HACKA_KVAR : Math.max(0, hackaKvar - dt);
+      const hackan = !handsak || hackaKvar > 0;
+      for (const sida of ["fram", "bak"]) {
+        sidor[sida].visible = hackan && vy === sida;
+        if (handsak) handsak[sida].visible = !hackan && vy === sida;
+      }
+      hand.visible = hackan;
     },
   };
 }
