@@ -268,3 +268,7 @@ Pekskärmen och mobilformatet (412 × 915) var emulerade.
 
 **Inte provat:** riktiga pekskärmar, elevdatorer och andra webbläsare än Chrome. Lägre hopp vid `prefers-reduced-motion` är bara provat i test, och
 känslan i rörelse är inte bedömd på en skärm.
+
+`node --test --test-concurrency=2` på `bfe25b98`: 5 969 tester, 5 747 gröna, 221 röda, 1 överhoppad. 220 av de röda är samma som förut (Firebase-paket saknas, se §7).
+Den sista, "pickRespawn faller tillbaka snyggt …" i `adventure-flee.test.js`, slumpar och faller ibland även utan #962 (1 av 60 körningar på `224b421b`).
+Bootgrafen är fortfarande 109 filer.
