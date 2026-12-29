@@ -17,7 +17,7 @@ import { glidSteg } from "../src/adventure/movement.js";
 import { createImageWorld } from "../src/adventure/world.js";
 import { laddaThree } from "../src/tre/tre-ladda.js";
 import { skapaTreScen } from "../src/adventure/tre/scen-tre.js";
-import { BREDD, HOJD } from "../src/adventure/tre/figur.js";
+import { BREDD, HOJD, HOPP_HOJD, HOPP_TID } from "../src/adventure/tre/figur.js";
 import { BACK_FART, SVANG_FART } from "../src/adventure/tre/styrning.js";
 import { tillVarld } from "../src/adventure/tre/skala.js";
 
@@ -140,8 +140,29 @@ test(`backa in i väggen från ${PLATSER} platser: aldrig skymd, kameran ovanfö
   assert.ok(topp + kamera.near < kamera.position.y, `berget når ${topp}, kameran står på ${kamera.position.y}`);
 });
 
+test(`i hoppets topp på ${PLATSER} slumpade platser, och hela vägen upp och ner: 0 träffar`, () => {
+  const { figur } = scen.tre;
+  const skymda = [], mark = figur.kropp.position.y;
+  let toppar = 0;
+  for (let i = 0; i < PLATSER; i++) {
+    const p = slumpadPlats();
+    stall(p, slump() * Math.PI * 2);
+    scen.hoppa();
+    for (let n = 1; n <= 10; n++) {
+      scen.frame(p, 0.05);
+      if (figur.kropp.position.y - mark > HOPP_HOJD - 1e-6) toppar++;
+      const t = skott();
+      if (t.berg + t.annat) skymda.push(`${p.x | 0},${p.y | 0} ruta ${n}: ${JSON.stringify(t)}`);
+    }
+    scen.frame(p, 0.05); // tio steg blir inte exakt en halv sekund i flyttal
+    assert.equal(figur.kropp.position.y, mark);
+  }
+  assert.equal(toppar, PLATSER);
+  assert.deepEqual(skymda, []);
+});
+
 /** Ställ figuren i en ring runt saken och vrid den hela varvet. Ger platserna där den skyms. */
-function runt(saker, radier) {
+function runt(saker, radier, { hopp = false } = {}) {
   const skymda = [];
   let lagen = 0;
   for (const s of saker) for (const [i, r] of radier.entries()) for (let v = i * 30; v < 360; v += 60) {
@@ -152,6 +173,7 @@ function runt(saker, radier) {
     for (let n = 0; n < 12; n++) {
       scen.styr({ x: 1, y: 0 }, Math.PI / 6 / SVANG_FART);
       for (let i = 0; i < 8; i++) scen.frame(p, 0.3);
+      if (hopp) { scen.hoppa(); scen.frame(p, HOPP_TID / 2); }
       const t = skott();
       lagen++;
       if (t.berg + t.annat) skymda.push(`${p.x | 0},${p.y | 0} håll ${n}: ${JSON.stringify(t)}`);
@@ -174,6 +196,15 @@ test("tätt intill stöttornas stolpar och mitt under bjälken: 0 träffar", () 
 test("tätt intill svampar och kristaller: 0 träffar", () => {
   assert.deepEqual(runt(scen.tre.gruva.svampar.lagen, [0.6, 1.1]), []);
   assert.deepEqual(runt(scen.tre.kristaller.kristaller, [0.86, 1.1]), []);
+});
+
+test("hoppets topp tätt intill jättekristallen, stöttorna, lyktorna och kristallerna: 0 träffar", () => {
+  const { gruva, kristaller } = scen.tre;
+  const hopp = true;
+  assert.deepEqual(runt([kristaller.jatte.position], [1.16, 1.3, 1.5, 2, 3], { hopp }), []);
+  assert.deepEqual(runt(gruva.stottor, [0.1, 0.5, 0.8, 1.3], { hopp }), []);
+  assert.deepEqual(runt(gruva.lyktor.lagen, [0.5, 0.8, 1.1], { hopp }), []);
+  assert.deepEqual(runt(kristaller.kristaller, [0.86, 1.1], { hopp }), []);
 });
 
 test("testet har tänder: utan toningen skyms figuren på många platser", () => {

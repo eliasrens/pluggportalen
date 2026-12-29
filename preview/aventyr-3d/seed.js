@@ -2,9 +2,10 @@
 // Gruvan i, ett quizområde (so/vikingar) och ett räkneområde med generator (ma/addera).
 const fraga = (question, options, answerIndex, explanation) => ({ question, options, answerIndex, explanation });
 
-// ?figur=jul: en köpt säsongsfigur. Annars räv med hatt, mantel och handsak.
-const jul = new URLSearchParams(location.search).get("figur") === "jul";
-const avatarItems = jul ? ["jul-stickad-halsduk", "jul-paket"] : ["keps", "cape", "svard"];
+// ?figur=jul: en köpt säsongsfigur. Annars räv med keps (?figur=hatt: hög hatt), mantel och handsak.
+const figur = new URLSearchParams(location.search).get("figur");
+const jul = figur === "jul";
+const avatarItems = jul ? ["jul-stickad-halsduk", "jul-paket"] : [figur === "hatt" ? "trollkarlshatt" : "keps", "cape", "svard"];
 
 export const SEED = {
   "students/elev1": { namn: "Elev Ett", username: "elev1", classId: "4a" },

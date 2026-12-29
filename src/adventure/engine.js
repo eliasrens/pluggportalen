@@ -58,7 +58,9 @@ const FLEE_WINDOW = 3; // sekunder fångstfönster innan ett flyende spöke esca
  *   input.dir() (pekar = från fingret) och svarar med riktningen i VÄRLDEN, plus fart (andel av den
  *   vanliga) och backar när figuren går baklänges (#960). Har den blockedAt(x, y) gäller den i
  *   stället för världens (3D-kristallerna går inte att gå igenom, #957). Har den bevaka(fn) får den
- *   be om bytet till 2D (#959). Utelämnas den, eller kastar den, ⇒ temats vanliga 2D-scen.
+ *   be om bytet till 2D (#959). Har den hoppa() anropas den vid blanksteg eller tap när inget är inom
+ *   räckhåll (#962); hoppet är bara bild, motorns position ändras inte. Utelämnas createScene, eller
+ *   kastar den, ⇒ temats vanliga 2D-scen.
  * @param {()=>void} [o.onValj2d]  3D: startskärmen får länken "Spela på vanliga kartan" (startar 2D direkt)
  * @param {()=>void} [o.onValj3d]  2D: startskärmen får länken "Spela i 3D". Motorn stängs först.
  * @returns {{destroy:()=>void, bytTill2d:()=>void}}  controller. destroy stoppar loop +
@@ -122,6 +124,7 @@ export function startAdventure({ mount, theme, questions, player, subj, area, on
   // (avataren är då visuellt centrerad). Tangentbordet ligger kvar på window som förr.
   const input = createInput({
     onInteract: tryInteract,
+    kanHoppa: () => !!scene.hoppa,
     pointerTarget: scene.stage,
     getAimOrigin: () => (scene.getAimOrigin ? scene.getAimOrigin() : null),
   });
@@ -210,10 +213,13 @@ export function startAdventure({ mount, theme, questions, player, subj, area, on
     scene.setCompass(hasTarget ? angleRad : null);
   }
 
-  async function tryInteract() {
+  async function tryInteract({ farHoppa }) {
     if (busy || finished || !started) return;
     const t = currentTarget();
-    if (!t) return;
+    if (!t) {
+      if (farHoppa && scene.hoppa) scene.hoppa();
+      return;
+    }
     if (t.type === "goal") return finish();
     // Station: frys spelet och ställ frågan.
     busy = true;

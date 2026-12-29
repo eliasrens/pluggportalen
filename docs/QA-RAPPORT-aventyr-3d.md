@@ -232,3 +232,69 @@ Webbläsare utan helskärm är bara provade i test.
 
 `node --test --test-concurrency=2` på `c74c1608`: 5 952 tester, 5 731 gröna, 220 röda (samma namn som före rättningen, Firebase-paket saknas, se §7), 1 överhoppad.
 Bootgrafen är fortfarande 109 filer.
+
+## 10. Hoppa (#962)
+
+Mellanslag eller ett kort tryck på spelytan **hoppar** i 3D när ingen kristall och inget mål är inom räckhåll. Är något inom räckhåll
+öppnas frågan precis som förut. E och Enter hoppar aldrig. Hoppet är en halv figurhöjd (0,75 enheter) och tar 0,5 s. Det är bara bild:
+platsen, farten, kollisionen och kameran vet inget om det.
+
+**`prefers-reduced-motion`:** ett lägre hopp, en tredjedel så högt på samma tid. Då fungerar tangenten som startskärmen säger, och koden är densamma.
+
+Provat av kodaren i Chrome utan fönster. "Skript" = trycket skickades av ett skript, "riktig tangent" = genom webbläsarens egen inmatning.
+Pekskärmen och mobilformatet (412 × 915) var emulerade.
+
+| Krav | Resultat | Hur |
+| --- | --- | --- |
+| Mellanslag på öppen yta | Upp 0,75 och ner till samma höjd, samma plats ([bild med hög hatt](qa-aventyr-3d/21-hopp-hog-hatt.webp)) | Riktig tangent och test |
+| E och Enter på öppen yta | Inget händer | Riktig tangent och test |
+| Hållen tangent, dubbelhopp | Ett enda hopp, sidan skrollar inte | Skript och test |
+| Hoppa i gången | Samma väg som utan hopp, bildruta för bildruta. Studsen och hoppet går mjukt ihop | Skript och test |
+| Hoppa mot en vägg | Stannar på samma plats som utan hopp | Test |
+| Mellanslag eller tryck vid en kristall | Frågan öppnas, inget hopp. Texten och hoppet var aldrig oense | Skript (107 tryck) och test |
+| Håll mellanslag och gå fram till en kristall | Frågan öppnas inte av sig själv | Test |
+| Fråga, byte till 2D, omspel eller stängning mitt i hoppet | Landar, eller börjar om på marken | Test |
+| Mellanslag på "Dölj kartan" och helskärmsknappen | Gäller knappen, inget hopp | Riktig tangent |
+| Helskärm | Hoppar som vanligt ([bild](qa-aventyr-3d/22-hopp-helskarm.webp)) | Riktig tangent |
+| Kort tryck på pekskärm | Hoppar på öppen yta, bryter vid kristall ([bild](qa-aventyr-3d/23-hopp-mobil.webp)) | Skript (emulerat) och test |
+| Figuren skyms inte i luften | 0 träffar på 150 platser, i tio lägen av hoppet, och tätt intill jättekristallen, stöttor, lyktor och kristaller | Test, 7 strålar |
+| Hatten klipps inte | Bildens överkant är långt under rutans kant i fyra format, även i gång | Test och bilder |
+| Vanliga kartan, Skattjakten, Spökjakten | Inget hopp och samma startskärm | Test |
+| Hela banan i 3D | Ja, i quizområdet i helskärm (42 hopp) och i räkneområdet i mobilformat (61 hopp) | Autopilot |
+
+- **Skuggan** ligger kvar på marken och blir mindre och ljusare. Inga nya ritanrop och inget material som byggs om.
+- **`skymning.js`** behövde ingen ändring: kameran står så högt att inget nytt hamnar framför figuren i hoppets topp.
+- `?figur=hatt` i förhandsvisningen ger hög hatt.
+
+**Inte provat:** riktiga pekskärmar, elevdatorer och andra webbläsare än Chrome. Lägre hopp vid `prefers-reduced-motion` är bara provat i test, och
+känslan i rörelse är inte bedömd på en skärm.
+
+`node --test --test-concurrency=2` på `bfe25b98`: 5 969 tester, 5 747 gröna, 221 röda, 1 överhoppad. 220 av de röda är samma som förut (Firebase-paket saknas, se §7).
+Den sista, "pickRespawn faller tillbaka snyggt …" i `adventure-flee.test.js`, slumpar och faller ibland även utan #962 (1 av 60 körningar på `224b421b`).
+Bootgrafen är fortfarande 109 filer.
+
+### Oberoende test av #962 (på `6d27dd09`)
+
+Provat av testaren i Chrome utan fönster. Tangenter och pekskärm gick genom webbläsarens egen inmatning (emulerad pekskärm, 412 × 915).
+Banan spelades av autopiloten, med tangenttryck från skript. Jämförelsen är `224b421b`, versionen före #962.
+
+| Krav | Resultat |
+| --- | --- |
+| Hoppa mot berget, gående och stående | 6 väggar i startrummet, 7 hopp vid varje: figuren flyttade sig 0 px |
+| Fråga öppnas i luften | 5 gånger, 0,42–0,63 enheter över marken: landar bakom frågan, platsen ändras inte |
+| Byte till 2D i luften (tappad WebGL) | Samma plats och samma antal kristaller, inget hopp i 2D |
+| Målet nås i luften, sedan "Spela igen" | Nya rundan börjar på marken och hoppet fungerar. Samma när sidan lämnas och öppnas igen |
+| `prefers-reduced-motion` | 0,25 enheter högt, lika lång tid |
+| Håll mellanslag och gå fram till en kristall | Ett hopp, frågan öppnas inte |
+| Vanliga kartan (`?2d=1`) | Mellanslag, E, Enter och tryck gör samma sak som på `224b421b` |
+| Pekskärm | Tryck hoppar, tryck vid kristall öppnar frågan, drag går utan hopp |
+| Hela banan i 3D med hög hatt | Klar i quizområdet i helskärm (60 hopp) och i räkneområdet i mobilformat (36 hopp) |
+
+**Fanns redan före #962:**
+
+- Hålls mellanslag nere i 1,2 s vid en kristall öppnas frågan och första svaret väljs direkt, även om det är fel.
+- I ett lågt fönster (1366 × 420) skrollar hållen pil upp eller ner sidan, i både 3D och 2D. Hållet mellanslag skrollar inte längre i 3D, men fortfarande i 2D.
+
+`node --test --test-concurrency=2`: 5 969 tester, 5 748 gröna, 220 röda, 1 överhoppad. Alla röda är röda även på `224b421b`. Bootgrafen är 109 filer.
+
+**Inte provat:** riktiga pekskärmar, elevdatorer och andra webbläsare än Chrome.
