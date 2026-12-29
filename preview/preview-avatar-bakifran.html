@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="sv">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Granskningsblad – avatarerna bakifrån</title>
+    <!-- #956 (epic #953): alla figurer och plagg fram och bak, sida vid sida.
+         Elias godkänner stilen här innan fler baksidor ritas (etapp 2). -->
+    <link rel="stylesheet" href="../src/styles.css" />
+    <style>
+      body { margin: 0; font-family: system-ui, sans-serif; background: #fdf6ec; color: #3b3350; }
+      main { max-width: 1240px; margin: 0 auto; padding: 20px 20px 48px; }
+      h1 { margin: 0 0 6px; font-size: 1.6rem; }
+      h2 { margin: 36px 0 4px; font-size: 1.2rem; }
+      h3 { margin: 20px 0 8px; font-size: 1rem; }
+      p { margin: 0 0 10px; max-width: 70ch; line-height: 1.45; }
+      .val { display: flex; flex-wrap: wrap; gap: 8px 20px; margin: 12px 0 0; font-size: 1rem; }
+      .val label { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; }
+      .val select { font: inherit; padding: 6px 8px; }
+      .rutnat { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(var(--ruta, 210px), 1fr)); margin-top: 12px; }
+      .par { background: #fff; border: 1px solid #e6d9c2; border-radius: 12px; padding: 14px 8px 10px; text-align: center; }
+      .figurer { display: flex; justify-content: center; gap: 10px; }
+      .figurer div { display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: .8rem; }
+      .par .avatar-figure { font-size: var(--figur, 84px); }
+      .namn { display: block; margin-top: 8px; font-weight: 700; }
+      .sort { display: block; font-size: .85rem; }
+      .sort.egen { color: #1f6b3a; font-weight: 700; }
+      .stor { --ruta: 340px; --figur: 140px; }
+      .liten { --ruta: 130px; --figur: 44px; }
+      body.grotta .par { background: #4a4058; border-color: #4a4058; color: #fff; }
+      body.grotta .sort.egen { color: #a9e6bd; }
+      #fel { color: #a3261f; font-weight: 700; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Avatarerna bakifrån</h1>
+      <p>Till vänster som i dag, till höger bakifrån. Titta först på de tre handritade figurerna och de tre
+        handritade plaggen: <strong>är det så här de andra ska ritas?</strong></p>
+      <div class="val">
+        <label><input type="checkbox" id="grotta" /> Mörk bakgrund, som i grottan</label>
+      </div>
+      <p id="fel" role="alert" hidden></p>
+      <div id="blad" aria-busy="true"><p>Laddar figurerna …</p></div>
+    </main>
+
+    <script type="module">
+      import { AVATARS, avatarKonstKlar, avatarMarkup, avatarName, buyableAvatars } from "../src/avatars.js";
+      import { SHOP_ITEMS, getItem } from "../src/shop-items.js";
+      import { loadCollectionArt } from "../src/art-items.js";
+
+      const blad = document.getElementById("blad");
+      const EGNA_FIGURER = ["fox", "tiger", "robot"];
+      const EGNA_PLAGG = ["keps", "cape", "halsduk"];
+      const SLOTTAR = {
+        hatt: "Hattar", hals: "Halssaker", hand: "Handsaker – byter sida", rygg: "Ryggsaker – ligger överst",
+        ansikte: "Ansiktssaker – syns inte bakifrån",
+      };
+      const FIGUR_SORT = { egen: "Handritad", auto: "Automatisk" };
+      const PLAGG_SORT = { egen: "Handritad", samma: "Samma som framifrån", speglad: "Framsidan spegelvänd" };
+      // Hela klädslar: hatt + mantel + handsak, och köpta säsongsfigurer.
+      const KLADSLAR = [
+        ["fox", ["keps", "halsduk", "ballong"]],
+        ["tiger", ["krona", "cape", "svard"]],
+        ["robot", ["keps", "cape", "trollstav", "pilotglasogon"]],
+        ["cat", ["trollkarlshatt", "halsduk", "myst-anglavingar"]],
+        ["hw-av-pumpgubbe", ["hw-haxhatt", "hw-vampyrmantel", "hw-godispase"]],
+        ["jul-av-tomtenisse", ["jul-stickad-halsduk", "jul-tomtesack", "jul-polkagrisstav", "jul-tomteskagg"]],
+      ];
+
+      document.getElementById("grotta").addEventListener("change", (e) => document.body.classList.toggle("grotta", e.target.checked));
+
+      try {
+        const { avatarBakMarkup, figurBakSort, plaggBakSort } = await import("../src/avatar-bak/avatar-bak.js");
+        await Promise.all([avatarKonstKlar(), loadCollectionArt()]);
+
+        const par = (figur, plagg, namn, sort = "", klass = "") =>
+          `<div class="par"><div class="figurer"><div>${avatarMarkup(figur, plagg)}Fram</div>` +
+          `<div>${avatarBakMarkup(figur, plagg)}Bak</div></div>` +
+          `<span class="namn">${namn}</span><span class="sort ${klass}">${sort}</span></div>`;
+        const figurPar = (id) => par(id, [], avatarName(id), FIGUR_SORT[figurBakSort(id)], figurBakSort(id));
+        const plaggPar = (bar, id) => {
+          const sort = plaggBakSort(id);
+          return par(bar, [id], getItem(id).name, PLAGG_SORT[sort] || "Syns inte", sort || "");
+        };
+        const rutnat = (celler, klass = "") => `<div class="rutnat ${klass}">${celler.join("")}</div>`;
+
+        const figurer = [...Object.keys(AVATARS), ...buyableAvatars().map((a) => a.id)];
+        const plagg = SHOP_ITEMS.filter((it) => it.category === "klader");
+        const klader = (bar) => Object.entries(SLOTTAR).map(([slot, rubrik]) => {
+          const ids = plagg.filter((it) => it.slot === slot).map((it) => it.id);
+          return `<h3>${rubrik} (${ids.length})</h3>${rutnat(ids.map((id) => plaggPar(bar, id)))}`;
+        }).join("");
+
+        blad.innerHTML =
+          `<h2>1. Tre handritade figurer</h2>${rutnat(EGNA_FIGURER.map(figurPar), "stor")}` +
+          `<h2>2. Tre handritade plagg</h2>${rutnat(EGNA_PLAGG.map((id) => plaggPar("fox", id)), "stor")}` +
+          `<h2>3. Hela klädslar</h2>${rutnat(KLADSLAR.map(([id, p]) =>
+            par(id, p, avatarName(id), p.map((x) => getItem(x).name).join(", "))), "stor")}` +
+          `<h2>4. Små, på håll</h2>${rutnat([...EGNA_FIGURER, "panda", "penguin", "turtle"].map(figurPar), "liten")}` +
+          `<h2>5. Alla figurer (${figurer.length})</h2>` +
+          `<p>De automatiska räknas fram ur framsidan: samma form, utan ansikte och mage. De ritas för hand först när stilen är godkänd.</p>` +
+          `${rutnat(figurer.map(figurPar))}` +
+          `<h2>6. Alla plagg (${plagg.length})</h2>` +
+          `<div class="val"><label>Figur som bär plaggen <select id="bar">${figurer.map((id) =>
+            `<option value="${id}"${id === "koala" ? " selected" : ""}>${avatarName(id)}</option>`).join("")}</select></label></div>` +
+          `<div id="klader">${klader("koala")}</div>`;
+        document.getElementById("bar").addEventListener("change", (e) => {
+          document.getElementById("klader").innerHTML = klader(e.target.value);
+        });
+      } catch (err) {
+        console.error(err);
+        blad.textContent = "";
+        const fel = document.getElementById("fel");
+        fel.textContent = "Bladet kunde inte ritas. Ladda om sidan.";
+        fel.hidden = false;
+      }
+      blad.removeAttribute("aria-busy");
+    </script>
+  </body>
+</html>
