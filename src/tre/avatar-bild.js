@@ -1,6 +1,6 @@
 // ============================================================================
-// AVATARBILDEN (#837, utbruten ur Kurragömma i #955, delas med Matchdagen) – elevens riktiga avatar med kläder
-// (avatarMarkup ur src/avatars.js) ritad EN gång per elev till en canvas
+// AVATARBILDEN (#837, utbruten ur Kurragömma i #955, delas med Matchdagen) –
+// elevens riktiga avatar med kläder (avatarMarkup ur src/avatars.js) ritad EN gång per elev till en canvas
 // (spec §4.3). Canvasen blir billboard-textur i 3D och sprite i 2D-reserven.
 // Ingen three.js här, så 2D-reserven kan använda samma cache.
 //
