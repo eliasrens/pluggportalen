@@ -15,7 +15,7 @@
 //
 // NYA PLATSER: en sak byter plats bara när den är utanför bilden, och hamnar då så långt
 // fram att diset döljer den. Alla ställs om på en gång bara i borja, bakom slöjan (eller när
-// de inte syntes, eller när mobilen vrids så att raderna byter form).
+// de inte syntes, eller när mobilen vrids).
 //
 // FRI KORRIDOR: rakt fram från figuren är det alltid fritt, så brett som blocken behöver och så långt som figuren
 // kan komma innan allt ställs om. Hoppen går upp till 4,2 enheter i sidled, så en sak som står still kan ändå hamna
@@ -23,10 +23,13 @@
 // som en enhet, precis så långt som behövs och bara medan kameran ändå rör sig. Glidet går alltid åt samma håll som
 // hoppet och är aldrig längre än hoppets steg i sidled: då har saken precis samma avstånd till figuren som före
 // hoppet, och där var det fritt. Framåt glider havet aldrig. Platserna är valda så att det sker sällan.
+// På en mobil byter raderna form när frågan blir lång eller adressfältet kommer fram. Då gäller korridoren båda formerna
+// från början (radformer i hopp-vy.js), så att inget behöver flyttas i bild. I gångertabeller, där frågorna är lika höga,
+// räcker ofta formen raderna har.
 // Längre bort än blocken hinner komma innan allt ställs om får sakerna ligga var som helst (nasBar).
 // ============================================================================
 
-import { BLOCK_BOTTEN, korridor, projicera } from "./hopp-vy.js";
+import { BLOCK_BOTTEN, LUTNING, korridor, projicera, radformer, valjVy } from "./hopp-vy.js";
 
 export const ANTAL_SAKER = 30;
 /** Rutan som ett bioms sak ryms i vid storlek 1, foten med skummet också. Höjden räknas från vattnet. */
@@ -48,9 +51,10 @@ export function skapaDekor({ kam, slump = Math.random }) {
   const nolla = { x: 0, z: 0 };
   let version = 0, nytt = true, syns = true, tur = 0;
   let glid = { d: 0, gjort: 0, fran: 0 }; // havets glid i sidled: d enheter medan kam.andel går från `fran` till 1
-  let k = null, flest = 4, hoppKvar = 0;             // korridoren på den här ytan, och så många hopp innan allt ställs om
+  let k = null, omgang = null, hoppKvar = 0; // korridoren till nästa omställning, och så många hopp dit
   let hoppets = 0;                        // så långt har havet glidit sedan hoppet började
 
+  const nyKorridor = () => korridor(kam.yta, omgang.flest, radformer(kam.yta, omgang.flest, omgang.lika));
   const radie = (s) => s.s * SAK.radie;
   const lage = (s) => ({ x: nolla.x + s.x, z: nolla.z + s.z });
   const dis = (djup) => Math.min(1, Math.max(0, (djup - kam.vy.avstand - DIS.fran) / (DIS.till - DIS.fran)));
@@ -83,8 +87,9 @@ export function skapaDekor({ kam, slump = Math.random }) {
     if (!nasBar(s, fram)) return 0;
     // Perspektivet drar in det som ligger bortom raden mot mitten. Närmare kameran än raden räcker det att den är
     // utanför raden i bild. Behovet växer aldrig när saken kommer närmare.
-    const djup = (f) => projicera(kam.vy, kam.yta, { x: 0, y: BLOCK_BOTTEN, z: -f }).djup;
-    if (djup(fram) <= 0) return 0;
+    const nu = (f) => projicera(kam.vy, kam.yta, { x: 0, y: BLOCK_BOTTEN, z: -f }).djup;
+    if (nu(fram) <= 0) return 0;
+    const djup = k.kamera === null ? nu : (f) => k.kamera + f * Math.cos(LUTNING);
     return Math.max(FIGUR, (k.halv * djup(Math.min(fram + r, k.nara + r))) / djup(k.nara)) + LUFT + r;
   }
 
@@ -118,7 +123,9 @@ export function skapaDekor({ kam, slump = Math.random }) {
 
   /** Alla på nya platser, varannan på var sida, från strax framför figuren till långt in i diset. */
   function laggUt() {
-    const steg = (BORTERST - NARMAST) / ANTAL_SAKER, sidhopp = k.sidhopp;
+    const steg = (BORTERST - NARMAST) / ANTAL_SAKER;
+    // Kan raderna byta form är korridoren bred för formen de har nu. I sicksack syns då bara det som ligger nära den.
+    const sidhopp = k.sidhopp * (k.former.length < 2 ? 1 : kam.smal ? 0.85 : 1.15);
     // På en smal bild måste sakerna ligga närmare, annars åker de ut ur bilden redan långt bort.
     const narmst = Math.min(1.4, (0.6 * (halvBild(15) - k.halv)) / sidhopp - 0.45);
     const mitt = kam.mot; // dit figuren är på väg
@@ -153,11 +160,12 @@ export function skapaDekor({ kam, slump = Math.random }) {
       glid = { d: 0, gjort: 0, fran: 0 };
       hoppets = 0;
     },
-    /** Vrids mobilen så att raderna ligger på ett annat sätt byts hela bilden: då läggs sakerna om. Annars står de kvar. */
+    /** Vrids mobilen byts hela bilden: då läggs sakerna om. Annars står de kvar, för korridoren gäller hur hög ytan än blir. */
     yta() {
-      const fore = k;
-      k = korridor(kam.yta, flest);
-      if (nytt || (fore.halv === k.halv && fore.bort === k.bort)) return;
+      if (nytt) return;
+      const ny = nyKorridor(), { smal } = valjVy({ ...kam.yta, antal: omgang.flest });
+      if (ny.trang === k.trang && k.former.includes(smal)) return;
+      k = ny;
       glid = { d: 0, gjort: 0, fran: 0 };
       hoppets = 0;
       laggUt();
@@ -166,10 +174,11 @@ export function skapaDekor({ kam, slump = Math.random }) {
       if (pa && !syns && !nytt) laggUt();
       syns = pa;
     },
-    fraga(hogst) {
-      flest = hogst;
-      k = korridor(kam.yta, flest);
-      if (nytt) laggUt();
+    fraga(hogst, lika) {
+      if (!nytt) return;
+      omgang = { flest: hogst, lika };
+      k = nyKorridor();
+      laggUt();
       nytt = false;
     },
     /** Anropas när kameran har börjat röra sig mot p. */

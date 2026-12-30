@@ -74,7 +74,7 @@ export function spela({ yta, antal = 4, hopp = 100, fro = 1, lugnt = false, bild
   const flest = antal === "blandat" ? 4 : antal;
   let n;
   const kor = (tid, lage) => { for (let i = 0; i < Math.round(tid * bilder); i++) { bana.stega(1 / bilder); varje(bana, lage); } };
-  const fraga = () => { n = nasta(); bana.nyFraga({ antal: n, flest, biom: 2, varv: 1 }); };
+  const fraga = () => { n = nasta(); bana.nyFraga({ antal: n, flest, lika: antal !== "blandat", biom: 2, varv: 1 }); };
   bana.start({ biom: 0 });
   bana.storlek(yta);
   fraga();

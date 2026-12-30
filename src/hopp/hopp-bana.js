@@ -201,13 +201,13 @@ export function skapaBana({ lugnt = false, slump } = {}) {
       kam.stilla();
       dekor.borja(sakert ? RATT_PER_BIOM - SAKERT_FLAK : RATT_PER_BIOM);
     },
-    nyFraga({ antal, flest = 4, biom: nr, varv }) {
+    nyFraga({ antal, flest = 4, lika = false, biom: nr, varv }) {
       rorelse = { biom: nr, varv };
       vald = markerad = null;
       radTid = inTid = 0;
       rad = Array.from({ length: antal }, (_, i) => ({ i, b: null }));
       kam.passa(yta, antal, false);
-      dekor.fraga(flest);
+      dekor.fraga(flest, lika);
       for (const r of rad) {
         const p = radPlats(r);
         r.b = ta({ x: p.x - medHavet(), z: p.z - (lugnt ? 0 : KOMMER_FRAN), lyft: 0 });
