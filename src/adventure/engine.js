@@ -15,6 +15,8 @@
 //     koordinater med scrollande kamera (world.js + camera.js + scene-scroll.js).
 // Loopen/interaktionen nedan pratar bara med ett litet space- + scene-gränssnitt,
 // så koordinatsystemet är utbytbart utan att röra spel-, fråge- eller belöningslogik.
+// En anropare kan skicka in en EGEN scen (createScene, #954: 3D) bakom samma gränssnitt.
+// Framstegen ligger i motorn, så bytTill2d() kan byta till 2D-scenen mitt i spelet.
 //
 // Flöde: avataren går fritt → står nära en station → trycker E/knapp → frågemodalen
 // fryser spelet → rätt svar markerar stationen klar och räknar upp framsteget → när
@@ -26,8 +28,8 @@
 // ============================================================================
 
 import { avatarMarkup, DEFAULT_AVATAR } from "../avatars.js";
-import { parseMap, cellCenter, tileSizePct, makeBlockedAt, cellDistance } from "./grid.js";
-import { moveStep } from "./movement.js";
+import { createGridSpace } from "./grid.js";
+import { glidSteg, moveStep } from "./movement.js";
 import { createInput } from "./input.js";
 import { createImageWorld } from "./world.js";
 import { createScrollScene } from "./scene-scroll.js";
@@ -35,20 +37,11 @@ import { createGridScene } from "./grid-scene.js";
 import { nearestTargetAngle } from "./compass.js";
 import { updateFlee, createFleeStates } from "./flee.js";
 import { awardAdventure } from "./reward.js";
+import { skapaIntro } from "./intro.js";
+import { visaBytRad } from "./byt-rad.js";
 
-const SPEED = 34; // %/s – lugnt men responsivt promenadtempo på grid-läget
-const MARGIN = 1.5; // % marginal mot scenkanten (grid-läget)
-const GRID_REACH = 1.25; // interaktionsradie i RUTOR (isotropt) för grid-läget
+const NASTAN_TID = 0.4; // sekunders gång utanför räckhåll som räknas som "nästan framme" (#963)
 const FLEE_WINDOW = 3; // sekunder fångstfönster innan ett flyende spöke escapear (#276)
-
-/** HTML-escape för tema-/lärar-text i intro/hud. */
-function esc(s) {
-  return String(s == null ? "" : s)
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;");
-}
 
 /**
  * Starta ett äventyr.
@@ -61,34 +54,51 @@ function esc(s) {
  * @param {string} [o.area]       område (för belöning/navigering)
  * @param {(result:object)=>void} [o.onComplete]  extra hook när banan är klar
  * @param {()=>void} [o.onReplay]  starta om banan (skickas till resultatskärmen)
- * @returns {{destroy:()=>void}}  controller (stoppar loop + städar lyssnare)
+ * @param {(o:object)=>object} [o.createScene]  egen scen (3D, #954) med samma argument och
+ *   metoder som createScrollScene. Har den styr(dir, dt, { pekar }) går styrningen genom den: den får
+ *   input.dir() (pekar = från fingret) och svarar med riktningen i VÄRLDEN, plus fart (andel av den
+ *   vanliga) och backar när figuren går baklänges (#960). Har den blockedAt(x, y) gäller den i
+ *   stället för världens (3D-kristallerna går inte att gå igenom, #957). Har den bevaka(fn) får den
+ *   be om bytet till 2D (#959). Har den hoppa() anropas den vid blanksteg eller tap när inget är inom
+ *   räckhåll (#962); hoppet är bara bild, motorns position ändras inte. Har den satNara(nara, nastan) får
+ *   den före varje bildruta veta om något är inom räckhåll, och om något är det med marginal (#963). Utelämnas createScene, eller kastar den, ⇒ temats vanliga 2D-scen.
+ * @param {()=>void} [o.onValj2d]  3D: startskärmen får länken "Spela på vanliga kartan" (startar 2D direkt)
+ * @param {()=>void} [o.onValj3d]  2D: startskärmen får länken "Spela i 3D". Motorn stängs först.
+ * @returns {{destroy:()=>void, bytTill2d:()=>void}}  controller. destroy stoppar loop +
+ *   städar lyssnare; bytTill2d byter createScene-scenen mot 2D-scenen med framstegen kvar
+ *   (no-op när 2D redan visas eller spelet är slut).
  */
-export function startAdventure({ mount, theme, questions, player, subj, area, onComplete, onReplay }) {
+export function startAdventure({ mount, theme, questions, player, subj, area, onComplete, onReplay, createScene, onValj2d, onValj3d }) {
   const progressIcon = theme.progressIcon || "⭐";
   const avatarHtml = (player && player.avatarHtml) || avatarMarkup(DEFAULT_AVATAR, []);
 
   // Välj VÄRLD (koordinater/kollision) och SCEN (DOM) utifrån temat.
   const space = (theme.mapImage || theme.mapSvg) ? createImageWorld(theme) : createGridSpace(theme);
   const goal = Number.isFinite(theme.goal) ? theme.goal : space.stations.length;
-  const scene = space.scroll
-    ? createScrollScene({ world: space, theme, avatarHtml, progressIcon, goal })
-    : createGridScene({ space, theme, avatarHtml, progressIcon, goal });
+  const skapa2dScen = () =>
+    space.scroll
+      ? createScrollScene({ world: space, theme, avatarHtml, progressIcon, goal })
+      : createGridScene({ space, theme, avatarHtml, progressIcon, goal });
+  let scene = null;
+  try {
+    if (createScene) scene = createScene({ world: space, theme, avatarHtml, progressIcon, goal });
+  } catch (err) {
+    console.warn("Äventyret: 3D kunde inte starta, den vanliga kartan används", err);
+  }
+  let is2d = !scene;
+  if (is2d) scene = skapa2dScen();
 
   // --- Introskärm (läges-oberoende) -----------------------------------------
-  const intro = document.createElement("div");
-  intro.className = "adv-intro panel center";
-  intro.innerHTML =
-    `<div class="big-emoji">${progressIcon}</div>` +
-    `<h2>${esc(theme.namn || "Äventyr")}</h2>` +
-    `<p>${esc((theme.texter && theme.texter.intro) || "Gå runt och svara rätt vid varje station för att nå målet!")}</p>` +
-    `<p class="hint">Styr med <b>piltangenter</b>/<b>WASD</b> – eller <b>håll fingret</b> på spelytan och gå mot det. Gå fram till en station och tryck <b>E</b>/mellanslag (eller <b>tryck</b> på spelytan) för att svara.</p>` +
-    `<button class="btn stor gron" id="adv-go">Starta! 🚀</button>`;
-
-  mount.replaceChildren(intro);
-  intro.querySelector("#adv-go").addEventListener("click", () => {
-    mount.replaceChildren(scene.stage);
-    begin();
-  });
+  function visaIntro() {
+    const spela = () => {
+      mount.replaceChildren(scene.stage);
+      begin();
+    };
+    let lank = null;
+    if (!is2d && onValj2d) lank = { text: "Spela på vanliga kartan", onClick: () => { onValj2d(); bytTill2d(); spela(); } };
+    if (is2d && onValj3d) lank = { text: "Spela i 3D", onClick: () => { finished = true; teardown(); onValj3d(); } };
+    mount.replaceChildren(skapaIntro({ theme, progressIcon, tre: !is2d, onStart: spela, lank }));
+  }
 
   // --- Speltillstånd --------------------------------------------------------
   const pos = { x: space.start.x, y: space.start.y };
@@ -106,6 +116,8 @@ export function startAdventure({ mount, theme, questions, player, subj, area, on
   let last = 0;
   let raf = 0;
   let started = false;
+  let closed = false; // teardown har körts → inga fler scenbyten
+  let bytRad = null; // raden som berättar om bytet till 2D
   const startTime = Date.now();
   // Touch-styrning (issue #250): peklyssnare på SPELYTAN (scene.stage), inte window,
   // så bara spelytan styr. getAimOrigin ger avatarens skärmpunkt så "gå mot fingret"
@@ -113,26 +125,54 @@ export function startAdventure({ mount, theme, questions, player, subj, area, on
   // (avataren är då visuellt centrerad). Tangentbordet ligger kvar på window som förr.
   const input = createInput({
     onInteract: tryInteract,
+    kanHoppa: () => !!scene.hoppa,
     pointerTarget: scene.stage,
     getAimOrigin: () => (scene.getAimOrigin ? scene.getAimOrigin() : null),
   });
+  // Tryck på startskärmen räknas inte i 3D, och Enter ska kunna välja en knapp där.
+  if (theme.tre || scene.styr) input.setFrozen(true);
   const isCoarsePointer =
     typeof window !== "undefined" && typeof window.matchMedia === "function" && window.matchMedia("(pointer: coarse)").matches;
 
   function begin() {
     if (started) return;
     started = true;
-    scene.begin();
-    scene.placePlayer(pos, facingLeft);
-    scene.frame(pos, 0); // initiera kameran på spelaren (scroll: snäpp, grid: no-op)
-    window.addEventListener("hashchange", onHashChange);
+    input.setFrozen(false);
+    showScene();
     raf = requestAnimationFrame(tick);
   }
 
+  /** Starta den monterade scenen med spelaren på plats. */
+  function showScene() {
+    scene.begin();
+    scene.placePlayer(pos, facingLeft);
+    visaNara(); // rätt sak i handen redan i första bilden, även efter ett byte (#964)
+    scene.frame(pos, 0); // initiera kameran på spelaren (scroll: snäpp, grid: no-op)
+  }
+
+  // --- Byt till 2D under spelet (#954): långsam dator eller tappad WebGL ---------
+  // Samma space (stationerna slumpas aldrig om) och samma input, så en öppen fråga
+  // förblir fryst och hållna tangenter ligger kvar. Får anropas inifrån scene.frame().
+  function bytTill2d() {
+    if (is2d || closed) return;
+    is2d = true;
+    if (scene.teardown) scene.teardown();
+    scene = skapa2dScen();
+    input.setPointerTarget(scene.stage);
+    cleared.forEach((i) => scene.markStationCleared(i));
+    scene.setCount(cleared.size);
+    if (goalActive) scene.spawnGoal(space.goal);
+    if (!started) return visaIntro(); // startskärmen är uppe → "Starta!" monterar den nya scenen
+    mount.replaceChildren(scene.stage);
+    showScene();
+    bytRad = visaBytRad(scene.stage);
+  }
+
   // --- Interaktion + frågetrigger (ISOTROP räckvidd, alla håll) --------------
-  function currentTarget() {
+  function currentTarget(marginal = 0) {
+    const radie = space.interactRadius + marginal;
     if (goalActive) {
-      if (space.reach(pos, space.goal) <= space.interactRadius) return { type: "goal" };
+      if (space.reach(pos, space.goal) <= radie) return { type: "goal" };
       return null;
     }
     // Närmaste ICKE-klarade station inom (isotrop) räckvidd.
@@ -140,10 +180,15 @@ export function startAdventure({ mount, theme, questions, player, subj, area, on
     for (let i = 0; i < space.stations.length; i++) {
       if (cleared.has(i)) continue;
       const d = space.reach(pos, space.stations[i]);
-      if (d <= space.interactRadius && (!best || d < best.d)) best = { index: i, d };
+      if (d <= radie && (!best || d < best.d)) best = { index: i, d };
     }
     if (!best) return null;
     return { type: "station", index: best.index };
+  }
+
+  /** Säg till scenen om något är inom räckhåll: samma koll som prompten, men även under frågan (#963). */
+  function visaNara() {
+    if (scene.satNara) scene.satNara(!!currentTarget(), !!currentTarget(space.speed * NASTAN_TID));
   }
 
   function updatePrompt() {
@@ -176,10 +221,13 @@ export function startAdventure({ mount, theme, questions, player, subj, area, on
     scene.setCompass(hasTarget ? angleRad : null);
   }
 
-  async function tryInteract() {
+  async function tryInteract({ farHoppa }) {
     if (busy || finished || !started) return;
     const t = currentTarget();
-    if (!t) return;
+    if (!t) {
+      if (farHoppa && scene.hoppa) scene.hoppa();
+      return;
+    }
     if (t.type === "goal") return finish();
     // Station: frys spelet och ställ frågan.
     busy = true;
@@ -278,21 +326,24 @@ export function startAdventure({ mount, theme, questions, player, subj, area, on
     last = now;
 
     if (!busy) {
-      const step = moveStep(pos, input.dir(), {
-        speed: space.speed,
+      const dir = scene.styr ? scene.styr(input.dir(), dt, { pekar: input.pekar() }) : input.dir();
+      const step = (scene.styr ? glidSteg : moveStep)(pos, dir, {
+        speed: space.speed * (dir.fart ?? 1),
         dt,
-        blockedAt: space.blockedAt,
+        blockedAt: scene.blockedAt || space.blockedAt,
         margin: space.margin,
         maxX: space.maxX,
         maxY: space.maxY,
       });
       pos.x = step.x;
       pos.y = step.y;
-      if (step.facingLeft !== null) facingLeft = step.facingLeft;
+      if (step.facingLeft !== null) facingLeft = step.facingLeft !== !!dir.backar; // baklänges: åt andra hållet
       scene.setWalking(step.moving);
       if (step.moving) scene.placePlayer(pos, facingLeft);
     }
-    scene.frame(pos, dt); // mjuk kamera-följning (scroll); no-op i grid-läget
+    if (bytRad && !busy) bytRad.stega(dt);
+    visaNara();
+    scene.frame(pos, dt, { nu: now, vila: busy }); // mjuk kamera-följning (scroll); no-op i grid-läget
     runFlee(dt); // flyende spöken (#276): no-op när fleeing/busy/goalActive/ej startad
     updatePrompt();
     updateCompass();
@@ -304,6 +355,7 @@ export function startAdventure({ mount, theme, questions, player, subj, area, on
   }
 
   function teardown() {
+    closed = true;
     if (raf) cancelAnimationFrame(raf);
     raf = 0;
     input.destroy();
@@ -311,40 +363,15 @@ export function startAdventure({ mount, theme, questions, player, subj, area, on
     window.removeEventListener("hashchange", onHashChange);
   }
 
+  window.addEventListener("hashchange", onHashChange); // även startskärmen städas när sidan lämnas
+  if (scene.bevaka) scene.bevaka(bytTill2d);
+  visaIntro();
+
   return {
     destroy() {
       finished = true;
       teardown();
     },
-  };
-}
-
-// ============================================================================
-// GRID-VÄRLDEN (default) – liten ASCII-ruta i PROCENT-koordinater.
-// Oförändrat beteende mot före #220: samma karta, samma tiles, samma placeringar.
-// Enda skillnaden är att interaktions-räckvidden nu mäts i RUTOR (isotropt) i
-// stället för i råa procent → objekt kan aktiveras från alla håll (fix #218).
-// ============================================================================
-function createGridSpace(theme) {
-  const grid = parseMap(theme.map, theme.legend);
-  const tile = tileSizePct(grid.cols, grid.rows);
-  const blockedAt = makeBlockedAt(grid);
-  const startCell = grid.start || grid.stations[0] || { col: 0, row: 0 };
-  const goalCell = grid.goal || grid.stations[grid.stations.length - 1] || startCell;
-  return {
-    scroll: false,
-    size: { w: 100, h: 100 },
-    maxX: 100,
-    maxY: 100,
-    start: cellCenter(startCell.col, startCell.row, grid.cols, grid.rows),
-    stations: grid.stations.map((s) => cellCenter(s.col, s.row, grid.cols, grid.rows)),
-    goal: cellCenter(goalCell.col, goalCell.row, grid.cols, grid.rows),
-    blockedAt,
-    reach: (a, b) => cellDistance(a, b, grid.cols, grid.rows),
-    interactRadius: GRID_REACH,
-    speed: SPEED,
-    margin: MARGIN,
-    grid,
-    tile,
+    bytTill2d,
   };
 }

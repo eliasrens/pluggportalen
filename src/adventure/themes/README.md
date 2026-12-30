@@ -23,7 +23,7 @@ kollision, frågor, progress, belöning, avatar, loop, städning) ägs av motorn
 | `progressIcon` | `string` | Ikon i framstegsräknaren (`x / mål`). Används även som default-stationsmarkör. |
 | `stationArt` | `() => htmlString` | *Valfri.* Grafik för en station (default = `progressIcon`). Kan vara emoji eller inline-SVG. |
 | `goalArt` | `() => htmlString` | *Valfri.* Slutmålets grafik (default = `🏆`). |
-| `handTool` | `string \| () => svg \| { svg, namn? }` | *Valfrit.* Ett **verktyg i handen** (t.ex. pickhacka/yxa) som ritas som EXTRA lager i elevens avatar-hand ovanpå `avatarMarkup` – klädsel/spegling/gå-studs rörs inte. Motorn svingar dessutom verktyget i en kort **hack/hugg-rörelse** när en station "bryts". Inline-SVG (viewBox `0 0 100 100`, greppet nere till vänster ~30,86 där handen är) enligt stilguiden. Se `themes/gruvan.js` (pickhacka) + `adventure/hand-tool.js`. |
+| `handTool` | `string \| () => svg \| { svg, namn? }` | *Valfrit.* Ett **verktyg i handen** (t.ex. pickhacka/yxa) som ritas som EXTRA lager i elevens avatar-hand ovanpå `avatarMarkup` – klädsel/spegling/gå-studs rörs inte. Motorn svingar dessutom verktyget i en kort **hack/hugg-rörelse** när en station "bryts". Bär eleven en sak i handen syns den i stället, utom vid en station eller målet och i svingen (`adventure/handregel.js`). Inline-SVG (viewBox `0 0 100 100`, greppet nere till vänster ~30,86 där handen är) enligt stilguiden. Se `themes/gruvan.js` (pickhacka) + `adventure/hand-tool.js`. |
 | `tileArt` | `{ [type]: (tile) => htmlString }` | *Valfri.* Grafik per tiletyp (`floor`/`wall`/`void`/…). Utelämnas → motorn ritar enkla färgrutor via CSS. Följ stilguiden `art-style.js` (kontur `#3B3350`, palett) för SVG. |
 | `avatarScale` | `number` | *Valfritt.* Avatarens `font-size` i `cqw` (procent av scenbredden). Default ≈ en rutstorlek. |
 | `texter` | se nedan | Text-UI (alla valfria, motorn har fallbacks). |
@@ -34,6 +34,7 @@ kollision, frågor, progress, belöning, avatar, loop, städning) ägs av motorn
 | Nyckel | När den visas |
 |--------|---------------|
 | `intro` | På startskärmen innan banan börjar. |
+| `intro3d` | *Valfri.* I stället för `intro` när "Starta!" öppnar 3D (fältet `tre`). |
 | `stationPrompt` | Remsan när avataren står bredvid en station. |
 | `stationTitle` | Rubrik i frågemodalen. |
 | `goalPrompt` | Remsan när avataren står vid det framme-spawnade slutmålet. |
@@ -60,6 +61,7 @@ och belöning är **oförändrade** – bara koordinatsystemet generaliseras.
 | `avatarFrac` | `number` | *Valfritt.* Avatarens storlek som andel av kortaste världsmåttet (default `0.07`). |
 | `speedFrac` | `number` | *Valfritt.* Gångfart som andel av kortaste världsmåttet/sekund (default `0.14`). |
 | `interactFrac` | `number` | *Valfritt.* Interaktionsradie som andel av kortaste världsmåttet (default `0.06`). Räckvidden är **isotrop** (samma åt alla håll) → objekt aktiveras från vilken sida som helst, men bara på nära håll (fix för #218). |
+| `tre` | `() => import(…)` | *Valfritt.* Samma bana i 3D: modulen exporterar `laddaScen({ avatarId, avatarItems })` → `createScene` till `startAdventure`. Saknas fältet finns ingen 3D. `start.js` väljer 3D eller 2D (elevens val, WebGL, `?2d=1`). Se `tre/scen-tre.js` (Gruvan). |
 
 `stationArt`/`goalArt`/`progressIcon`/`texter`/`questionKinds` fungerar likadant
 som i grid-läget. Se `themes/scroll-demo.js` för ett komplett exempel och

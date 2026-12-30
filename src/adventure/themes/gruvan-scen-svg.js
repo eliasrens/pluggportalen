@@ -36,7 +36,7 @@ const SVAMP_STAM = "#F1E4D2";
 const TRA_MORK = "#5f4127"; // enda kvarvarande trä-ton (lyktans stolpe)
 
 /** Liten deterministisk PRNG (mulberry32) → stabil, diff-vänlig utfil. */
-function rng(seed) {
+export function rng(seed) {
   let s = seed >>> 0;
   return () => {
     s |= 0;
@@ -107,7 +107,7 @@ function floorPebbles() {
 }
 
 // --- Lyktor (varmt sken + liten lykta) ---------------------------------------
-const LANTERNS = [
+export const LANTERNS = [
   { x: 300, y: 344 }, { x: 705, y: 452 }, { x: 968, y: 226 }, { x: 1180, y: 522 },
   { x: 1492, y: 262 }, { x: 1742, y: 500 }, { x: 2028, y: 300 }, { x: 2232, y: 372 },
 ];
@@ -127,7 +127,7 @@ function lantern(x, y, i) {
 }
 
 // --- Lysande svampklungor -----------------------------------------------------
-const MUSHROOMS = [{ x: 640, y: 612 }, { x: 1170, y: 700 }, { x: 1700, y: 660 }, { x: 600, y: 892 }];
+export const MUSHROOMS = [{ x: 640, y: 612 }, { x: 1170, y: 700 }, { x: 1700, y: 660 }, { x: 600, y: 892 }];
 function mushroom(x, y, s) {
   const capW = 15 * s, stemH = 13 * s, stemW = 5 * s;
   return (

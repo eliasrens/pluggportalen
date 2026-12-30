@@ -3,7 +3,7 @@
 // ----------------------------------------------------------------------------
 // Route-ingången för äventyrsläget (#/elev/aventyr?subj=&area=&tema=). Laddar
 // områdesinnehållet + elevens avatar (med köpt klädsel), bygger frågeadaptern för
-// temats frågekällor och startar den tema-agnostiska motorn (engine.js). Själva
+// temats frågekällor och startar den tema-agnostiska motorn (start.js → engine.js). Själva
 // spel-logiken finns i engine.js – den här filen är bara "sätt ihop och kör",
 // i samma anda som pageElevSpela() i gamemodes.js.
 // ============================================================================
@@ -13,7 +13,9 @@ import { app, el, go, loading, renderTopbar, getParams } from "./../ui.js";
 import { avatarMarkup, DEFAULT_AVATAR } from "./../avatars.js";
 import { gameFrame } from "./../game-shared.js";
 import { normalizeGenerator } from "./../exercise-types.js";
-import { startAdventure } from "./engine.js";
+import { startaAventyr } from "./start.js";
+import { vantaPaHandsak } from "./sen-handsak.js";
+import { skapaHelskarmsram } from "./helskarmsram.js";
 import { makeQuestionAdapter } from "./question-adapter.js";
 import { makeGeneratorAdapter } from "./generator-adapter.js";
 import { THEMES } from "./themes/index.js";
@@ -32,21 +34,52 @@ export async function pageElevAventyr() {
 
   const theme = THEMES[tema] || testTheme;
 
-  let areaData, sd;
+  const hamta = () => Promise.all([data.getArea(subj, area), safeStudentData()]);
+  const felruta = (err) =>
+    el(`<div class="panel"><div class="msg error">Kunde inte ladda äventyret: ${err.message}</div></div>`);
+  let hamtat;
   try {
-    [areaData, sd] = await Promise.all([data.getArea(subj, area), safeStudentData()]);
+    hamtat = await hamta();
   } catch (err) {
-    app.replaceChildren(
-      el(`<div class="panel"><div class="msg error">Kunde inte ladda äventyret: ${err.message}</div></div>`)
-    );
+    app.replaceChildren(felruta(err));
     return;
   }
-  if (!areaData) return go("#/elev/plugga");
+  if (!hamtat[0]) return go("#/elev/plugga");
 
   const view = gameFrame({ subj, area, title: theme.namn || "Äventyr", emoji: theme.progressIcon || "🗺️" });
   const body = view.querySelector("#game-body");
   app.replaceChildren(view);
 
+  // Finns 3D går spelet att visa i helskärm (#960), även när det startar på vanliga kartan.
+  // Omspelet stannar då i samma ram (byggs sidan om lämnar webbläsaren helskärmen), men läser
+  // område och elev på nytt precis som när sidan öppnas. Övriga teman öppnar sidan igen.
+  const ram = theme.tre ? skapaHelskarmsram(body) : null;
+  const mount = ram ? ram.mount : body;
+  const runda = {
+    theme, subj, area, mount,
+    host: ram ? ram.el : document.body,
+    onReplay: ram ? spelaIgen : () => pageElevAventyr(),
+  };
+  async function spelaIgen() {
+    if (!data.isLoggedIn()) return go("#/elev");
+    mount.replaceChildren(el(`<div class="spinner">Laddar…</div>`));
+    await renderTopbar();
+    let nytt;
+    try {
+      nytt = await hamta();
+    } catch (err) {
+      mount.replaceChildren(felruta(err));
+      return;
+    }
+    if (!mount.isConnected) return; // eleven gick vidare medan det laddades
+    if (!nytt[0]) return go("#/elev/plugga");
+    await spela(runda, nytt);
+  }
+  await spela(runda, hamtat);
+}
+
+/** Bygg frågorna och starta en runda i `mount`. Frågerutorna läggs i `host`. */
+async function spela({ theme, subj, area, mount, host, onReplay }, [areaData, sd]) {
   // Väg frågekällan: ett GENERATOR-område (#279) vars tema stödjer "generator" som
   // frågekälla får sina utmaningar från matte-generator-adaptern (genererade tal +
   // svarsfält) i stället för quiz/par (#296). Ett vanligt (quiz/par-)område kör
@@ -57,16 +90,16 @@ export async function pageElevAventyr() {
   const questions = useGenerator
     ? makeGeneratorAdapter({
         generator: areaData.generator,
-        host: document.body,
+        host,
         studentId: safeStudentId(),
       })
     : makeQuestionAdapter({
         areaData,
         kinds: theme.questionKinds,
-        host: document.body,
+        host,
       });
   if (!questions.hasQuestions()) {
-    body.replaceChildren(
+    mount.replaceChildren(
       el(`<div class="panel center"><div class="big-emoji">🗺️</div>
         <h2>Äventyret är inte redo än</h2>
         <p class="hint">Det här området saknar frågor/par som äventyret kan använda. Be din lärare lägga till innehåll så öppnas banan!</p></div>`)
@@ -74,16 +107,20 @@ export async function pageElevAventyr() {
     return;
   }
 
+  const vantan = vantaPaHandsak({ theme, avatarItems: sd.avatarItems || [], mount });
+  if (vantan && !(await vantan)) return; // eleven gick vidare medan det laddades
   const avatarHtml = avatarMarkup(sd.avatarId || DEFAULT_AVATAR, sd.avatarItems || []);
 
-  startAdventure({
-    mount: body,
+  await startaAventyr({
+    mount,
     theme,
     questions,
     player: { avatarHtml },
+    avatarId: sd.avatarId || DEFAULT_AVATAR,
+    avatarItems: sd.avatarItems || [],
     subj,
     area,
-    onReplay: () => pageElevAventyr(),
+    onReplay,
   });
 }
 

@@ -29,6 +29,7 @@
 import { el } from "../ui.js";
 import { createScratchCard } from "../scratchpad.js";
 import { problemDisplay, checkAnswer, expectedAnswerText } from "../rakna-core.js";
+import { nyttTryck } from "./nytt-tryck.js";
 
 /** Enkel HTML-escape för uppgiftstext/titel. */
 function esc(s) {
@@ -110,6 +111,7 @@ export function openGeneratorModal({ item, title = "Räkneuppgift", emoji = "�
       if (done) return;
       done = true;
       document.removeEventListener("keydown", onKey, true);
+      slappTryck();
       scratch.destroy(); // plockar bort canvas/förstora-lyssnare + ev. body-lås
       overlay.remove();
       if (prevFocus && prevFocus.focus) {
@@ -168,6 +170,7 @@ export function openGeneratorModal({ item, title = "Räkneuppgift", emoji = "�
 
     host.appendChild(overlay);
     document.addEventListener("keydown", onKey, true);
+    const slappTryck = nyttTryck(); // tangenten som öppnade uppgiften får inte skriva i fältet eller svara
     // Tangenttryck i modalen ska INTE nå motorns window-lyssnare (den preventDefault:ar
     // piltangenter/WASD → skulle blockera markörflytt i svarsfältet). Escape hanteras
     // ovan i capture-fas (som fortfarande hinner före), så det påverkas inte.

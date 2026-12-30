@@ -14,8 +14,9 @@ const CONFETTI_COLORS = [
 /**
  * Sprutar glad konfetti över hela skärmen. Rensar upp sig själv.
  * @param {number} count antal konfettibitar
+ * @param {HTMLElement} host var konfettin läggs (i helskärm: elementet som visas)
  */
-export function confetti(count = 90) {
+export function confetti(count = 90, host = document.body) {
   const layer = document.createElement("div");
   layer.className = "confetti-layer";
   for (let i = 0; i < count; i++) {
@@ -30,7 +31,7 @@ export function confetti(count = 90) {
     if (i % 3 === 0) bit.style.borderRadius = "50%";
     layer.appendChild(bit);
   }
-  document.body.appendChild(layer);
+  host.appendChild(layer);
   setTimeout(() => layer.remove(), 3200);
 }
 

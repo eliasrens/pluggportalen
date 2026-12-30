@@ -61,7 +61,7 @@ function gnista(x, y, col) {
 
 // Kristallvarianter (stationerna får se lite olika ut). Motorn anropar
 // stationArt() en gång per station → en räknare ger stabil variation.
-const KRIST_VARIANTER = [
+export const KRIST_VARIANTER = [
   { c: KRISTALL, l: KRISTALL_LJUS, m: KRISTALL_MORK }, // grön
   { c: "#7FC7F0", l: "#D2ECFB", m: "#3E8FD0" }, // svalt blå
   { c: "#C79BF0", l: "#ECDCFB", m: "#8A5FD0" }, // ametist-lila
@@ -223,6 +223,8 @@ export const gruvanTheme = {
   // Opt-in-flaggan: mapImage → motorn väljer scroll/bild-karta-läget (world.js).
   mapImage: MAP_IMAGE,
   worldSize: WORLD,
+  // Samma grotta i 3D (#957). Laddas bara med import(), aldrig i bootgrafen (#271).
+  tre: () => import("../tre/scen-tre.js"),
   viewFraction: 1 / 4, // ~1/4 av grottans bredd syns → nära, mysig Diablo-känsla
 
   startAt: START_AT, // gruvöppningen längst till vänster
@@ -256,6 +258,12 @@ export const gruvanTheme = {
       "glödande kristaller 💎 sticker upp här och var (kika in i sidofickorna!). Gå fram " +
       "till en kristall och svara rätt – då bryts den loss! Bryt 10 kristaller så börjar " +
       "en jättelik kristall lysa längst in i grottan. Gå dit och aktivera den!",
+    intro3d:
+      "Djupt in i den mysiga Gruvan! ⛏️ Här går du runt inne i grottan och ser din figur " +
+      "bakifrån. Följ rälsen framåt, allt djupare in. Lyktor lyser upp vägen och glödande " +
+      "kristaller 💎 sticker upp här och var (kika in i sidofickorna!). Gå fram till en " +
+      "kristall och svara rätt – då bryts den loss! Bryt 10 kristaller så börjar en " +
+      "jättelik kristall lysa längst in i grottan. Kartan i hörnet visar vägen dit.",
     stationPrompt: "En glödande kristall! 💎 Tryck E (eller mellanslag) för att bryta loss den.",
     stationTitle: "Kristallfråga",
     goalPrompt: "Jättekristallen lyser! ✨ Tryck E för att aktivera den och få din belöning.",

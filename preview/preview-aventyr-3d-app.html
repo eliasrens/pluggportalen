@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="sv">
+  <head>
+    <!-- PREVIEW #959: den RIKTIGA appen (src/app.js) med Firebase utbytt mot en Firestore i
+         minnet (preview/mat-925/), på Gruvans sida. Hela vägen: laddning, startskärm, 3D eller
+         2D, riktiga frågor, stjärnor och mynt.
+           (inget)       quizområdet     ?omrade=ma   räkneområdet (generator)
+           ?2d=1         tvinga vanliga kartan        ?figur=jul   köpt säsongsfigur
+                                                      ?figur=hatt  hög hatt
+           ?hand=gitarr  byt sak i handen          ?hand=ingen  inget i handen
+         Börjar om från seed vid varje omladdning. window.gruvan3d = 3D-scenen,
+         window.__fakeFs.store = databasen (progress och coins i studentData/elev1). -->
+    <script type="importmap">
+      { "imports": {
+        "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js": "./mat-925/fb-app.js",
+        "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js": "./mat-925/fb-auth.js",
+        "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js": "./mat-925/fb-firestore.js",
+        "https://www.gstatic.com/firebasejs/10.12.2/firebase-functions.js": "./mat-925/fb-functions.js",
+        "./mat-925/seed.js": "./aventyr-3d/seed.js"
+      } }
+    </script>
+    <script>
+      try {
+        localStorage.removeItem("pv925.fs");
+        localStorage.setItem("pluggportalen.session", JSON.stringify({ studentId: "elev1", namn: "Elev Ett", username: "elev1" }));
+      } catch {}
+      if (!location.hash) {
+        const ma = new URLSearchParams(location.search).get("omrade") === "ma";
+        location.hash = `#/elev/aventyr?${ma ? "subj=ma&area=addera" : "subj=so&area=vikingar"}&tema=gruvan`;
+      }
+    </script>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Förhandsvisning – Gruvan i 3D i appen</title>
+    <link rel="stylesheet" href="../src/styles.css" />
+    <link rel="stylesheet" href="../src/games.css" />
+  </head>
+  <body>
+    <button class="hamburger" id="hamburger" aria-label="Öppna meny" hidden>☰</button>
+    <div class="sidebar-overlay" id="sidebar-overlay" hidden></div>
+    <div class="layout">
+      <aside class="sidebar" id="sidebar" aria-label="Sidomeny">
+        <button class="brand" id="brand"><span class="brand-text">Pluggporten</span></button>
+        <div id="sidebar-body" class="sidebar-body"></div>
+      </aside>
+      <main id="app" class="container"><div class="spinner" id="boot-spinner">Laddar…</div></main>
+    </div>
+    <script type="module">
+      import { gruvanTheme } from "../src/adventure/themes/gruvan.js";
+      const tre = gruvanTheme.tre;
+      gruvanTheme.tre = async () => {
+        const { laddaScen } = await tre();
+        return { laddaScen: async (o) => { const skapa = await laddaScen(o); return (s) => (window.gruvan3d = skapa(s)); } };
+      };
+    </script>
+    <script type="module" src="../src/app.js"></script>
+  </body>
+</html>

@@ -9,6 +9,7 @@
 //   • Pekskärm/pekare (mobil, issue #250): håll fingret på spelytan → avataren GÅR
 //     MOT FINGRET (riktning = normerad vektor från avatarens skärmpunkt mot fingret).
 //     Släpp → stanna. En kort TAP (utan nämnvärd rörelse) = interagera.
+// Blanksteg och tap får också hoppa i 3D (#962), E och Enter aldrig: onInteract får veta vilket.
 //
 // Riktningen är i BÅDA fallen samma normaliserade {x,y} (−1..1/axel) så motorn,
 // moveStep och kollisionen är HELT oförändrade. input.js är tema-agnostisk: den vet
@@ -29,7 +30,8 @@ const LEFT_KEYS = new Set(["ArrowLeft", "a", "A"]);
 const RIGHT_KEYS = new Set(["ArrowRight", "d", "D"]);
 const UP_KEYS = new Set(["ArrowUp", "w", "W"]);
 const DOWN_KEYS = new Set(["ArrowDown", "s", "S"]);
-const INTERACT_KEYS = new Set(["e", "E", "Enter", " ", "Spacebar"]);
+const HOPP_KEYS = new Set([" ", "Spacebar"]);
+const INTERACT_KEYS = new Set(["e", "E", "Enter", ...HOPP_KEYS]);
 
 // Hur långt fingret måste dras (i CSS-px) innan det räknas som en GÅ-drag i stället
 // för en TAP. Under tröskeln rör sig avataren inte alls → en tapp för att svara
@@ -57,8 +59,9 @@ export function pointerDir(point, origin, deadzone = DEADZONE) {
 /**
  * Skapa en input-styrenhet.
  * @param {object} o
- * @param {() => void} [o.onInteract]  kallas vid interagera (tangent eller tap),
- *   bara när INTE fryst.
+ * @param {(o:{farHoppa:boolean}) => void} [o.onInteract]  kallas vid interagera (tangent eller tap),
+ *   bara när INTE fryst. farHoppa = blanksteg eller tap, som hoppar när inget är inom räckhåll (3D).
+ * @param {() => boolean} [o.kanHoppa]  scenen hoppar på blanksteg: då får en HÅLLEN tangent inte skrolla sidan.
  * @param {Window|HTMLElement} [o.target=window]  var TANGENT-lyssnarna kopplas.
  * @param {HTMLElement} [o.pointerTarget]  spelytan som PEK-lyssnarna kopplas på
  *   (t.ex. scene.stage). Utelämnas ⇒ ingen touch-styrning (bara tangentbord).
@@ -66,12 +69,14 @@ export function pointerDir(point, origin, deadzone = DEADZONE) {
  *   (grid-läge). null/utelämnad ⇒ pointerTargetens rect-centrum (scroll-läge).
  * @returns {{
  *   dir: () => {x:number,y:number},   // rå riktning (−1..1/axel), {0,0} när fryst
+ *   pekar: () => boolean,             // kommer dir() från fingret (inte tangenterna)?
  *   setFrozen: (v:boolean) => void,   // frys/tina rörelse + interaktion
  *   isFrozen: () => boolean,
+ *   setPointerTarget: (el:HTMLElement) => void, // flytta pek-lyssnarna till en ny spelyta
  *   destroy: () => void,              // plocka bort lyssnarna
  * }}
  */
-export function createInput({ onInteract, target = window, pointerTarget = null, getAimOrigin } = {}) {
+export function createInput({ onInteract, kanHoppa = () => false, target = window, pointerTarget = null, getAimOrigin } = {}) {
   const held = new Set(); // "left"|"right"|"up"|"down"
   let frozen = false;
 
@@ -90,18 +95,22 @@ export function createInput({ onInteract, target = window, pointerTarget = null,
   }
 
   function onKeyDown(e) {
-    if (e.repeat) return;
+    if (e.repeat) {
+      if (HOPP_KEYS.has(e.key) && !frozen && kanHoppa()) e.preventDefault();
+      return;
+    }
     if (INTERACT_KEYS.has(e.key)) {
       if (!frozen) {
         e.preventDefault();
-        onInteract && onInteract();
+        onInteract && onInteract({ farHoppa: HOPP_KEYS.has(e.key) });
       }
       return;
     }
     const d = dirOf(e.key);
     if (!d) return;
     e.preventDefault();
-    if (!frozen) held.add(d);
+    if (frozen) return;
+    held.add(d);
   }
 
   function onKeyUp(e) {
@@ -150,19 +159,30 @@ export function createInput({ onInteract, target = window, pointerTarget = null,
     const wasTap = !dragging; // rörde sig aldrig nämnvärt ⇒ tapp = interagera
     clearPointer();
     if (wasTap && !frozen && e.type === "pointerup") {
-      onInteract && onInteract();
+      onInteract && onInteract({ farHoppa: true });
     }
   }
 
-  target.addEventListener("keydown", onKeyDown);
-  target.addEventListener("keyup", onKeyUp);
-  if (pointerTarget) {
+  function bindPointer() {
+    if (!pointerTarget) return;
     pointerTarget.addEventListener("pointerdown", onPointerDown);
     pointerTarget.addEventListener("pointermove", onPointerMove);
     // up/cancel på window: fånga släpp även om fingret hamnat utanför spelytan.
     window.addEventListener("pointerup", onPointerUp);
     window.addEventListener("pointercancel", onPointerUp);
   }
+
+  function unbindPointer() {
+    if (!pointerTarget) return;
+    pointerTarget.removeEventListener("pointerdown", onPointerDown);
+    pointerTarget.removeEventListener("pointermove", onPointerMove);
+    window.removeEventListener("pointerup", onPointerUp);
+    window.removeEventListener("pointercancel", onPointerUp);
+  }
+
+  target.addEventListener("keydown", onKeyDown);
+  target.addEventListener("keyup", onKeyUp);
+  bindPointer();
 
   return {
     dir() {
@@ -177,6 +197,7 @@ export function createInput({ onInteract, target = window, pointerTarget = null,
       if (held.has("down")) y += 1;
       return { x, y };
     },
+    pekar: () => !frozen && dragging && !!point,
     setFrozen(v) {
       frozen = !!v;
       if (frozen) {
@@ -187,15 +208,17 @@ export function createInput({ onInteract, target = window, pointerTarget = null,
     isFrozen() {
       return frozen;
     },
+    // Scenbyte under spelet (#954): ny spelyta, men frysning och hållna tangenter är kvar.
+    setPointerTarget(el) {
+      unbindPointer();
+      clearPointer(); // pekningen gällde den gamla spelytan
+      pointerTarget = el;
+      bindPointer();
+    },
     destroy() {
       target.removeEventListener("keydown", onKeyDown);
       target.removeEventListener("keyup", onKeyUp);
-      if (pointerTarget) {
-        pointerTarget.removeEventListener("pointerdown", onPointerDown);
-        pointerTarget.removeEventListener("pointermove", onPointerMove);
-        window.removeEventListener("pointerup", onPointerUp);
-        window.removeEventListener("pointercancel", onPointerUp);
-      }
+      unbindPointer();
       held.clear();
       clearPointer();
     },

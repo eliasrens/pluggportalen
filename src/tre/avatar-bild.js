@@ -1,6 +1,6 @@
 // ============================================================================
-// Kurragömma (#837): AVATARBILDEN – elevens riktiga avatar med kläder
-// (avatarMarkup ur src/avatars.js) ritad EN gång per elev till en canvas
+// AVATARBILDEN (#837, utbruten ur Kurragömma i #955, delas med Matchdagen) –
+// elevens riktiga avatar med kläder (avatarMarkup ur src/avatars.js) ritad EN gång per elev till en canvas
 // (spec §4.3). Canvasen blir billboard-textur i 3D och sprite i 2D-reserven.
 // Ingen three.js här, så 2D-reserven kan använda samma cache.
 //
@@ -20,7 +20,7 @@
 //   }
 // ============================================================================
 
-import { avatarMarkup, avatarSvg, DEFAULT_AVATAR } from "../../../../avatars.js";
+import { avatarMarkup, avatarSvg, DEFAULT_AVATAR } from "../avatars.js";
 
 export const BILD_BREDD = 256;
 export const BILD_HOJD = 308; // 100 × 120 i viewBox-mått
@@ -58,14 +58,15 @@ function avatarCss() {
   return cssCache;
 }
 
-/** Hela figuren som en SVG-sträng (foreignObject) i bild-måtten. */
-function figurSvg(markup, w, h) {
-  const inre = `<div xmlns="http://www.w3.org/1999/xhtml" style="font-size:${w}px;width:${w}px;height:${h}px;margin:0">` +
+/** Hela figuren som en SVG-sträng (foreignObject) i bild-måtten, med `luft` px runt om. */
+function figurSvg(markup, bredd, hojd, luft) {
+  const w = bredd - 2 * luft, h = hojd - 2 * luft;
+  const inre = `<div xmlns="http://www.w3.org/1999/xhtml" style="font-size:${w}px;width:${w}px;height:${h}px;margin:${luft}px">` +
     `<style>${avatarCss()}</style>${markup}</div>`;
-  return `<svg xmlns="${SVG_NS}" width="${w}" height="${h}"><foreignObject width="${w}" height="${h}">${inre}</foreignObject></svg>`;
+  return `<svg xmlns="${SVG_NS}" width="${bredd}" height="${hojd}"><foreignObject width="${bredd}" height="${hojd}">${inre}</foreignObject></svg>`;
 }
 
-function laddaBild(svg) {
+export function laddaBild(svg) {
   return new Promise((resolve, reject) => {
     const img = new Image();
     img.onload = () => resolve(img);
@@ -81,20 +82,28 @@ function ritad(ctx, w, h) {
   return false;
 }
 
-/** Rita elevens avatar (med kläder, annars utan) till canvasen. */
-export async function ritaAvatar(canvas, { avatarId = DEFAULT_AVATAR, avatarItems = [] } = {}) {
+/** Rita elevens avatar (med kläder, annars utan) till canvasen. luft: se ritaMarkup. */
+export function ritaAvatar(canvas, { avatarId = DEFAULT_AVATAR, avatarItems = [], luft = 0 } = {}) {
+  return ritaMarkup(canvas, avatarMarkup(avatarId, avatarItems), avatarSvg(avatarId), luft);
+}
+
+/**
+ * Rita en .avatar-figure-markup till canvasen, annars figurens rena SVG (utan kläder).
+ * luft = px runt figuren inne i canvasen: hattar sticker upp ovanför figurens ruta.
+ */
+export async function ritaMarkup(canvas, markup, reservSvg, luft = 0) {
   const w = canvas.width, h = canvas.height;
   const ctx = canvas.getContext("2d");
   ctx.clearRect(0, 0, w, h);
   try {
-    const img = await laddaBild(figurSvg(avatarMarkup(avatarId, avatarItems), w, h));
+    const img = await laddaBild(figurSvg(markup, w, h, luft));
     ctx.drawImage(img, 0, 0, w, h);
     if (ritad(ctx, w, h)) return "klader";
   } catch { /* foreignObject stöds inte – rita utan kläder */ }
   ctx.clearRect(0, 0, w, h);
-  const svg = avatarSvg(avatarId).replace("<svg ", `<svg xmlns="${SVG_NS}" width="${w}" height="${h}" `);
+  const svg = reservSvg.replace(/ xmlns="[^"]*"/, "").replace("<svg ", `<svg xmlns="${SVG_NS}" width="${w}" height="${h}" `);
   const img = await laddaBild(svg);
-  ctx.drawImage(img, 0, 0, w, h);
+  ctx.drawImage(img, luft, luft, w - 2 * luft, h - 2 * luft);
   return "utan-klader";
 }
 
@@ -111,7 +120,7 @@ export function skapaAvatarBilder({ roster, bredd = BILD_BREDD } = {}) {
   const hojd = Math.round((bredd * BILD_HOJD) / BILD_BREDD);
   const bilder = new Map(); // uid → { canvas, klar: bool, version }
   const lyssnare = new Set();
-  const emit = (uid) => { for (const fn of lyssnare) { try { fn(uid); } catch (e) { console.warn("Kurragömma avatarbild:", e); } } };
+  const emit = (uid) => { for (const fn of lyssnare) { try { fn(uid); } catch (e) { console.warn("Avatarbilden:", e); } } };
 
   function info(uid) {
     const i = roster && roster.info ? roster.info(uid) : null;
@@ -122,7 +131,7 @@ export function skapaAvatarBilder({ roster, bredd = BILD_BREDD } = {}) {
     const v = ++post.version;
     ritaAvatar(post.canvas, info(uid))
       .then(() => { if (v === post.version) { post.klar = true; emit(uid); } })
-      .catch((e) => console.warn("Kurragömma: avataren kunde inte ritas", uid, e));
+      .catch((e) => console.warn("Avatarbilden: avataren kunde inte ritas", uid, e));
   }
 
   function bild(uid) {

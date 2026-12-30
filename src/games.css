@@ -1174,6 +1174,9 @@
    egen spegling (mer specifik selektor vinner) så den inte flippas dubbelt. */
 .adventure-player.vand-vanster .adv-fig { transform: scaleX(-1); }
 .adventure-player.vand-vanster .adv-fig .avatar-figure { transform: none; }
+/* En sak i taget i handen (#964): .adv-handsak = elevens sak framme, annars verktyget. */
+.adventure-player.adv-handsak .adv-hand-tool,
+.adventure-player:not(.adv-handsak) .adv-fig .af-hand { visibility: hidden; }
 /* Hack/hugg: kort sving på verktyget + liten kroppsansträngning (self-cleaning
    klass .adv-hacking sätts av playHack). .gar tas bort under interaktionen så
    bob:en krockar inte. */
@@ -1271,6 +1274,99 @@
   pointer-events: none;
 }
 
+/* Raden när spelet byter från 3D till vanliga kartan (#959), under räknaren och kompassen. */
+.adv-byt-rad {
+  position: absolute;
+  top: 60px; left: 50%;
+  transform: translateX(-50%);
+  z-index: var(--z-scen-ui);
+  width: max-content;
+  max-width: calc(100% - 24px);
+  padding: 10px 18px;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.94);
+  color: var(--text);
+  font-weight: 700;
+  text-align: center;
+  box-shadow: var(--skugga-mjuk);
+  pointer-events: none;
+}
+
+/* 3D-scenen (#957, adventure/tre/): canvasen fyller spelytan, HUD:en ligger ovanpå.
+   Kartan sitter under kompassen. Bara knappen tar emot tryck, resten går till spelytan. */
+/* Fingret styr figuren: sidan får inte scrolla samtidigt. */
+.adventure-stage.adv-tre { touch-action: none; }
+.adv-tre-duk { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.adv-karta {
+  position: absolute;
+  top: 58px; right: 12px;
+  z-index: var(--z-scen-ui);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+  pointer-events: none;
+}
+.adv-karta-duk {
+  order: -1;
+  width: min(220px, 34cqw);
+  border-radius: 12px;
+  background: rgba(28, 30, 46, 0.72);
+  box-shadow: 0 1px 5px rgba(0, 0, 0, 0.35), inset 0 0 0 1.5px rgba(255, 255, 255, 0.3);
+}
+.adv-karta-duk[hidden] { display: none; }
+.adv-karta-knapp {
+  pointer-events: auto;
+  border: 0;
+  border-radius: 999px;
+  padding: 6px 12px;
+  background: rgba(28, 30, 46, 0.72);
+  color: #fff;
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.adv-karta-knapp:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+
+/* Helskärm (#960): ramen runt spelet och knappen. På spelytan ligger knappen i nedre högra
+   hörnet, fri från räknaren, kompassen, kartan och prompten. Annars i kortets övre högra hörn. */
+.adv-ram { position: relative; }
+.adv-helskarm {
+  position: absolute;
+  top: 12px; right: 12px;
+  z-index: var(--z-scen-ui);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px; height: 48px;
+  padding: 0;
+  border: 0;
+  border-radius: 14px;
+  background: rgba(28, 30, 46, 0.72);
+  box-shadow: 0 1px 5px rgba(0, 0, 0, 0.35), inset 0 0 0 1.5px rgba(255, 255, 255, 0.55);
+  color: #fff;
+  font-size: 26px;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.adv-helskarm:hover { background: rgba(28, 30, 46, 0.9); }
+.adv-helskarm:focus-visible { outline: 3px solid #fff; outline-offset: 2px; box-shadow: 0 0 0 6px var(--bla-mork); }
+.adv-ram:has(.adv-intro) .adv-helskarm { right: max(12px, calc(50% - 268px)); } /* startkortet är högst 560 px brett */
+.adv-ram:has(.adventure-stage) .adv-helskarm { top: auto; right: 12px; bottom: 12px; }
+.adv-ram.adv-helskarm-pa {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  overflow: auto;
+  background: linear-gradient(160deg, #eaf3ff 0%, #f6ecff 60%, #fff6ec 100%); /* som body */
+}
+.adv-helskarm-pa .adv-ram-spel { flex: 1 1 auto; min-width: 0; max-width: 880px; margin: auto; padding: 16px; }
+.adv-ram.adv-helskarm-pa .adv-helskarm { position: fixed; right: 24px; } /* fri från rullisten */
+.adv-helskarm-pa:has(.adventure-stage) .adv-helskarm { right: 12px; }
+.adv-helskarm-pa:has(.adventure-stage) .adv-ram-spel { max-width: none; padding: 0; }
+.adv-helskarm-pa .adventure-stage { height: 100vh; height: 100dvh; min-height: 0; max-height: none; border-radius: 0; }
+
 /* Frågemodalen ovanpå världen – följer .cx-modal men lite smalare. */
 .adv-q-modal { max-width: 560px; }
 .adv-q-body .quiz-wrap { margin-top: 4px; }
@@ -1305,6 +1401,19 @@
 .adv-gen-stage .a4-card.scratch-fs .a4-task { font-size: clamp(1.4rem, 4vw, 2.2rem); padding: 6px 12px 4px; }
 
 .adv-intro { max-width: 560px; margin: 0 auto; }
+/* Valet mellan 3D och vanliga kartan (#959): en mindre länk under "Starta!". */
+.adv-val {
+  margin-top: 14px;
+  padding: 12px 16px;
+  border: 0;
+  background: none;
+  color: var(--bla-mork);
+  font: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.adv-val:focus-visible { outline: 3px solid var(--bla-mork); outline-offset: 2px; border-radius: 8px; }
 
 @keyframes adv-bob {
   0%, 100% { transform: translateY(0) rotate(0deg); }

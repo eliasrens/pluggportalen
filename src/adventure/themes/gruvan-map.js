@@ -126,6 +126,16 @@ export function insideCave(x, y) {
   return false;
 }
 
+/** Avståndet (px) från (x,y) till grottans kant: positivt inne, negativt ute i berget.
+ *  Utanför är det exakt; inne är det djupet i den kammare/gång man är djupast i.
+ *  3D-berget (tre/gruvan-plan.js, #957) läggs ut med den. */
+export function grottDjup(x, y) {
+  let d = -Infinity;
+  for (const c of CHAMBERS) d = Math.max(d, c.r - Math.hypot(x - c.x, y - c.y));
+  for (const s of CORRIDORS) d = Math.max(d, s.r - Math.sqrt(distSqToSegment(x, y, s.a, s.b)));
+  return d;
+}
+
 /** Temats kollisionslager: berg = allt UTANFÖR grottan (world.js OR:ar även in
  *  "utanför bilden"). Grov/generös – inga interiöra pixel-rects behövs. */
 export function buildGruvanCollision() {
