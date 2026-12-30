@@ -155,6 +155,8 @@ function normalizeRoom(r) {
     // Rums-dörrarnas (växlarens) sparade lägen per sida: { prev:{x,y}, next:{x,y} }.
     // Saknas → dörrarna hamnar på sin snygga default-plats på väggen (issue #59).
     doors: room.doors && typeof room.doors === "object" ? room.doors : null,
+    // 3D-rummets egna uppgifter (#1009, src/rum3d/): följer med orörda när de finns.
+    ...(room.tre && typeof room.tre === "object" ? { tre: room.tre } : {}),
   };
 }
 
@@ -209,7 +211,7 @@ export function roomUpgradeLabel(ownedItems, id) {
  * studentData.room (bakåtkompatibelt); extra rum fylls ur studentData.extraRooms
  * och saknade/oinredda extra rum blir tomma rum (så de kan inredas).
  * @param {object|null|undefined} sd studentData
- * @returns {Array<{placements:object, paletteId:string|null, window:object|null, doors:object|null, storlek:"normal"|"litet"}>}
+ * @returns {Array<{placements:object, paletteId:string|null, window:object|null, doors:object|null, tre?:object, storlek:"normal"|"litet"}>}
  */
 export function getRooms(sd) {
   const count = getRoomCount(sd);
