@@ -6,7 +6,7 @@
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { dator, minne, nyFlik, ojamnDator, omgang, stark, vidVarjeTest } from "./helpers/skarpa-rig.js";
+import { dator, glesare, minne, nyFlik, ojamnDator, omgang, stark, vidVarjeTest } from "./helpers/skarpa-rig.js";
 import { ytfaktor } from "../src/tre/niva.js";
 
 vidVarjeTest();
@@ -36,15 +36,17 @@ test("en bildruta fastnar någonstans i försöket: datorn når ändå full skä
   }
 });
 
-test("bara en gång per försök: fastnar bilden igen går det tillbaka och låses", () => {
+test("bara en gång per försök: fastnar bilden igen går det tillbaka, och ett nytt försök kommer efter 5 s", () => {
   const d = stark(60), o = tillHojning(d);
   o.spela(0.6, d);
   o.ruta(300);
   o.spela(1.1, d);
   assert.equal(o.sankningar, 0);
   o.ruta(400);
-  o.spela(60, d);
+  o.spela(4, d);
   assert.deepEqual([o.faktor, o.sankningar, minne().last, o.handelser], [GRUND, 1, true, []]);
+  o.spela(20, d);
+  assert.deepEqual([o.faktor, o.sankningar, minne().last, o.handelser], [1, 1, false, []]);
   o.slut();
 });
 
@@ -57,7 +59,8 @@ test("en långsam dator med långa bildrutor: tillbaka lika fort som utan, låst
     if (frysning && !o.sankningar) o.ruta(frysning);
     o.spela(120, d);
     const namn = `${frysning} ms efter ${efter.toFixed(2)} s: ${JSON.stringify(o.logg)}`;
-    assert.deepEqual([o.faktor, o.hojningar, o.sankningar, minne().last], [GRUND, 1, 1, true], namn);
+    assert.deepEqual([o.faktor, o.hojningar, o.sankningar, minne().last], [GRUND, 4, 4, true], namn); // efter 5, 20 och 80 s
+    assert.ok(glesare(o.logg, GRUND), namn);
     assert.ok(o.logg[1][0] - o.logg[0][0] < 1400 + frysning, namn);
     assert.deepEqual(o.handelser, [], namn);
     o.slut();

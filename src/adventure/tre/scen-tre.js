@@ -23,6 +23,8 @@ import { BREDD, HOJD, LUTNING_UT, byggFigur } from "../../tre/figur.js";
 import { FIGUR_BREDD, laddaFigurBilder } from "../../tre/figur-bild.js";
 import { slappAllt } from "../../tre/geometri.js";
 import { lager } from "../../tre/val.js";
+import { satDuk } from "../../tre/duk.js";
+import { skapaKostnad } from "../../tre/kostnad.js";
 import { skapaSkarpa } from "../../tre/skarpa.js";
 import { skapaVakt } from "../../tre/vakt.js";
 import { createCompass } from "../compass.js";
@@ -122,14 +124,25 @@ export function skapaTreScen({ T, bilder, world, progressIcon, goal, skapaRender
   });
 
   let ro = null;
-  const skarpa = skapaSkarpa({ nyckel: SKARP_NYCKEL });
   let visad = false; // har spelet ritat en bild?
   let duken = "";
+  const skarpa = skapaSkarpa({
+    nyckel: SKARP_NYCKEL,
+    kostar: skapaKostnad({
+      gl: () => renderer.getContext(),
+      faktor: () => renderer.getPixelRatio(),
+      stall(faktor) {
+        duken = "";
+        satDuk(renderer, canvas, stage.clientWidth || 1, stage.clientHeight || 1, faktor);
+      },
+      rita: () => renderer.render(scen, kamera),
+    }),
+  });
   function storlek() {
     const w = stage.clientWidth || 1, h = stage.clientHeight || 1;
     const faktor = skarpa.faktor(niva, window.devicePixelRatio, w, h);
     if (duken === (duken = `${w} ${h} ${faktor}`)) return; // observatören ropar en gång direkt
-    renderer.setDrawingBufferSize(w, h, faktor);
+    satDuk(renderer, canvas, w, h, faktor);
     kamera.aspect = w / h;
     kamera.updateProjectionMatrix();
     if (visad) renderer.render(scen, kamera); // duken blev tom: rita om i samma bildruta, så syns det aldrig
@@ -148,7 +161,7 @@ export function skapaTreScen({ T, bilder, world, progressIcon, goal, skapaRender
     stage,
     blockedAt,
     /** Delarna, för tester och mätningar. */
-    tre: { T, scen, kamera, renderer, gruva, kristaller, figur, skymning, styrning, get niva() { return niva; } },
+    tre: { T, scen, kamera, renderer, gruva, kristaller, figur, skymning, styrning, skarpa, get niva() { return niva; } },
     bevaka(tillReserv) {
       vakt = skapaVakt({ canvas, niva, satNiva, skarpa, satSkarpa: storlek, tillReserv, nivaNyckel: NIVA_NYCKEL, langsamNyckel: LANGSAM_NYCKEL });
     },

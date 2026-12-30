@@ -93,7 +93,7 @@ spelet sköter sparningen i `paSvar` och `paSluta`.
   och biomet byts med en toning, utan ö.
 
 **Prestanda och laddning**
-- Högst 25 ritanrop. Inget nytt byggs under spelet, och `stada()` släpper allt.
+- Högst 25 ritanrop i Havshoppet. Inget nytt byggs under spelet, och `stada()` släpper allt.
 - `src/hopp/` laddas bara med `import()` och får inte hamna i bootgrafen (#271). Filerna är under 400 rader och importerar inget från
   `src/adventure/`.
 - Spelet startar inom ungefär 5 s även om en fil aldrig svarar. Då blir det 2D.
@@ -102,8 +102,17 @@ spelet sköter sparningen i `paSvar` och `paSluta`.
 
 - **Start:** nivå Mellan, med högst så många bildpunkter som en yta på 840 × 600 (`ytfaktor` i `src/tre/niva.js`).
 - **Skarpare:** `src/tre/skarpa.js` höjer 1,4 gånger i taget när spelet håller minst 90 % av skärmens takt, aldrig under
-  28 bilder/s, upp till skärmens egen täthet. Efter en sänkning höjs inget
-  mer i den fliken.
+  28 bilder/s, upp till skärmens egen täthet. Efter en sänkning
+  provas ett steg till efter 5 s, sedan 20 s, 80 s och så vidare, om datorn håller 54 bilder/s.
+- **Direkt (#980), bara på kända, starka grafikkort:** GeForce, Quadro, RTX, GTX och Radeon RX, enligt namnet i WebGL (`starktNamn` i
+  `src/tre/kostnad.js`). Håller spelet 54 bilder/s i 0,6 s mäts vad en bild kostar. Tar den i full skärpa högst 40 % av tiden till nästa
+  bild går det direkt dit, också i en låst flik. Annars gäller stegen, och nästa mätning väntar allt längre.
+- **Alla andra kort** (Intel, "AMD Radeon Graphics", okända och dolda namn) mäts aldrig. De går i vanliga steg.
+- **Aldrig tätare än skärmen:** det provades i #980 och togs bort, för bytet gav ett kort hack också på ett starkt grafikkort
+  ([siffrorna](qa-skarpa/README.md#provat-och-borttaget-finare-än-skärmen)).
+- **Målet på 2 sekunder** nås bara på de starka korten. På andra tar full skärpa ungefär 14 s, om datorn orkar.
+- **Krasch eller omladdning:** en omladdning mitt i ett försök räknas inte (`pagehide`). Försvinner fliken utan det, eller tappas WebGL,
+  höjs inget mer i fliken.
 - **Lägre nivå:** under 24 bilder/s i 3 s sänks nivån. På Låg försvinner bakgrunden i 3D.
 - **2D:** under 15 bilder/s på Låg i 3 s, eller tappad WebGL. 2D används också från start med `?2d=1`, utan WebGL eller när 3D inte
   laddas på 4,5 s.
@@ -146,7 +155,7 @@ värdet per område, så lärarens klassvy visar elevens bästa i just det områ
   Öppna `http://127.0.0.1:8939/` och logga in som elev `4a01` / `lilla123`. Läxan heter "2:ans och 5:ans tabell". Vill du ha en annan tabell gör
   du en ny läxa som lärare, `qaadmin` / `lilla123`. Ctrl-C i terminalen stänger emulatorerna.
 
-Raden längst ner till vänster visar bilder/s, faktor, duk och nivå. Hur den läses står i
+Raden längst ner till vänster visar bilder/s, faktor, duk, täthet, nivå och om skärpan är låst. Hur den läses står i
 [QA-rapporten](QA-RAPPORT-havshoppet.md#7-skärpan-så-läser-du-av-raden).
 
 **Tester:** `test/hopp-*.test.js`, `test/havshoppet-plugga-971.test.js`, `test/laxor-hopp-969*.test.js`, `test/tre-*.test.js` och

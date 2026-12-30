@@ -7,7 +7,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { Handelse } from "./helpers/prov-mini-dom.js";
-import { minne, nyFlik, omgang, rig, vidVarjeTest } from "./helpers/skarpa-rig.js";
+import { glesare, minne, nyFlik, omgang, rig, vidVarjeTest } from "./helpers/skarpa-rig.js";
 import { skapaVakt as gamlaVakten } from "./fixtures/vakt-fore-976.js";
 import { rng } from "../src/adventure/themes/gruvan-scen-svg.js";
 import { ytfaktor } from "../src/tre/niva.js";
@@ -31,17 +31,8 @@ const maskin = ({ hz, ms, fast, synk, brus, hack = 0, fro }) => {
     return Math.max(1, rutor) * takt;
   };
 };
-const efterForstaSankning = (logg, start) => {
-  let forra = start, sankt = false;
-  for (const [, f] of logg) {
-    if (f > forra && sankt) return false;
-    if (f < forra) sankt = true;
-    forra = f;
-  }
-  return true;
-};
 
-test("600 slumpade datorer i fem minuter: aldrig upp efter en sänkning, och aldrig lägre nivå än förut", () => {
+test("600 slumpade datorer i fem minuter: allt längre mellan försöken efter en sänkning, och aldrig lägre nivå än förut", () => {
   const slump = rng(1), HZ = [30, 50, 60, 75, 120];
   let hojda = 0, orkade = 0;
   for (let i = 0; i < 600; i++) {
@@ -54,7 +45,7 @@ test("600 slumpade datorer i fem minuter: aldrig upp efter en sänkning, och ald
       return o;
     });
     const namn = `${JSON.stringify(m)} ${JSON.stringify(efter.logg)} före ${JSON.stringify(fore.handelser)} efter ${JSON.stringify(efter.handelser)}`;
-    assert.ok(efterForstaSankning(efter.logg, GRUND), namn);
+    assert.ok(glesare(efter.logg, GRUND), namn);
     assert.ok(efter.faktor <= 1 && (efter.handelser.length || efter.faktor >= GRUND - 1e-9), namn);
     if (!fore.handelser.length) assert.deepEqual(efter.handelser, [], namn);
     if (efter.hojningar) hojda++;
@@ -134,7 +125,7 @@ test("skärmen byter takt mitt i spelet, åt båda håll: ingen nivå sänks, oc
     const namn = `${a} → ${b} Hz efter ${nar} s: ${JSON.stringify(o.logg)}`;
     assert.deepEqual(o.handelser, [], namn);
     if (b >= 60) assert.ok(o.faktor === 1 || minne().last, namn);
-    assert.ok(efterForstaSankning(o.logg, GRUND), namn);
+    assert.ok(glesare(o.logg, GRUND), namn);
     o.slut();
   }
 });
@@ -190,8 +181,10 @@ test("sessionStorage som kastar: spelet går, och låset gäller ändå i omgån
   assert.equal(o.faktor, GRUND);
   while (!o.hojningar) o.ruta(1000 / 60);
   o.spela(3, 10);
-  o.spela(120, 60);
+  o.spela(3, 60);
   assert.deepEqual([o.hojningar, o.faktor], [1, GRUND]);
+  o.spela(20, 60);
+  assert.equal(o.faktor, 1, "det var ett hack: upp igen");
   o.slut();
 });
 
@@ -242,8 +235,9 @@ test("långsamhet som kommer som en lång bildruta i sekunden på det höjda ste
       return lang;
     });
     const namn = `${hz} Hz, ${lang} ms, fas ${fas.toFixed(1)}: ${JSON.stringify(o.logg)}`;
-    assert.deepEqual([o.hojningar, o.faktor, minne().last, o.handelser], [1, GRUND, true, []], namn);
-    assert.ok(o.logg[1][0] - o.logg[0][0] < 5000, namn);
+    assert.deepEqual([o.faktor, minne().last, o.handelser], [GRUND, true, []], namn);
+    assert.ok(o.hojningar <= (hz < 54 ? 1 : 4) && glesare(o.logg, GRUND), namn);
+    for (let i = 0; i < o.logg.length; i += 2) assert.ok(o.logg[i + 1][0] - o.logg[i][0] < 5000, namn);
     o.slut();
   }
 });

@@ -26,6 +26,8 @@ import { NIVAER, NIVA_STANDARD, lasSparadNiva } from "../tre/niva.js";
 import { byggFigur } from "../tre/figur.js";
 import { slappAllt } from "../tre/geometri.js";
 import { lager } from "../tre/val.js";
+import { satDuk } from "../tre/duk.js";
+import { skapaKostnad } from "../tre/kostnad.js";
 import { skapaSkarpa } from "../tre/skarpa.js";
 import { skapaVakt } from "../tre/vakt.js";
 import { HOPPETS_HOJD, skapaBana } from "./hopp-bana.js";
@@ -76,11 +78,19 @@ export function skapaTreScen({ T, bilder, biomen, lugnt = false, bana = skapaBan
     scen.fog.color.setHex(f.biom.himmel);
   }
 
-  const skarpa = skapaSkarpa({ nyckel: SKARP_NYCKEL });
+  const skarpa = skapaSkarpa({
+    nyckel: SKARP_NYCKEL,
+    kostar: skapaKostnad({
+      gl: () => renderer.getContext(),
+      faktor: () => renderer.getPixelRatio(),
+      stall: (faktor) => satDuk(renderer, canvas, bana.kam.yta.bredd, bana.kam.yta.hojd, faktor),
+      rita: () => renderer.render(scen, kamera),
+    }),
+  });
   let visad = false; // har spelet ritat en bild?
   function satYta() {
     const { bredd, hojd } = bana.kam.yta;
-    renderer.setDrawingBufferSize(bredd, hojd, skarpa.faktor(niva, window.devicePixelRatio, bredd, hojd));
+    satDuk(renderer, canvas, bredd, hojd, skarpa.faktor(niva, window.devicePixelRatio, bredd, hojd));
     if (!visad) return;
     riktaKamera();
     renderer.render(scen, kamera); // duken blev tom: rita om i samma bildruta, så syns det aldrig
@@ -154,7 +164,7 @@ export function skapaTreScen({ T, bilder, biomen, lugnt = false, bana = skapaBan
     bana, nyFraga, markera, ratt, fel, visaO, rutor,
     el: canvas,
     /** Delarna, för tester och mätningar. */
-    tre: { scen, kamera, renderer, figur, get niva() { return niva; } },
+    tre: { scen, kamera, renderer, figur, skarpa, get niva() { return niva; } },
     storlek(ny) { if (bana.storlek(ny)) satYta(); },
     start(o) {
       satBiom(o.biom);
