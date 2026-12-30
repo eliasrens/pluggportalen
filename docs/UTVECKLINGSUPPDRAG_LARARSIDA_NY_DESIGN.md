@@ -1,8 +1,27 @@
 # LÄRARSIDAN – NY DESIGN: TILLÄGG OCH UPPDRAG
 
-**Elias val efter steg 1:** inte gjort än. Skriv in det här innan steg 2 börjar.
+# ELIAS VAL (2026-12-30)
 
-Dokumentet har två delar. **Tillägget kommer först och gäller före uppdraget** när de säger olika.
+**Valt av Elias: A1 – Luftig.** Hans ord: "Min favorit av dessa 3 är den luftigare, däremot tyckte jag inte om att
+klassen står i en mycket större font än de andra".
+
+- **Utseendet:** skissen `preview/larare-forslag-a/a1/` är förlagan. Den går före §5 där de skiljer sig.
+- **Klassnamnet** i menyns klassväljare har samma textstorlek som de andra menyraderna. Att klassen är vald syns genom
+  vikt, ikon eller ram, aldrig genom större text. Klassnamnet bredvid en sidas rubrik får inte heller dominera.
+
+**Förval, inte valda av Elias** (han har inte svarat på de frågorna):
+- Mörkt läge är standard, och ljust går att välja i profilmenyn (§5).
+- Menyns sidor och ordning följer §2.
+
+**Känd svaghet i A1:** "Vad eleverna ser" blir lång, och mycket ligger hopfällt. Behåll utseendet, men ingen uppgift i
+hitta-provet (§8) får ta fler klick än i dag.
+
+**Steg 2 startar** först när Havshoppet (#965) finns i `main`, `main` är inmergad i epicgrenen och Barista-assistenten
+har gett startskottet.
+
+---
+
+Ordningen när delarna säger olika: **Elias val går först, sedan tillägget, sist uppdraget.**
 
 ---
 
