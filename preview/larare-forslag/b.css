@@ -42,7 +42,7 @@
 }
 @media (max-width: 799px) {
   .b-ram { display: block; background: none; padding-bottom: 68px; }
-  .b-list { position: fixed; top: auto; bottom: 0; left: 0; right: 0; flex-direction: row; height: 64px; padding: var(--s1); border: 0; border-top: 1px solid var(--linje); } .b-logga { display: none; } .b-list > * { flex: 1; min-width: 0; }
+  .b-list { position: fixed; top: auto; bottom: 0; left: 0; right: 0; display: grid; grid-auto-flow: column; grid-auto-columns: auto; height: 64px; padding: var(--s1); border: 0; border-top: 1px solid var(--linje); } .b-logga { display: none; } .b-list > .vaxer { display: none; }
   .b-grupp { padding: 6px 0; } .pop.ut { position: fixed; top: auto; bottom: 68px; left: var(--s2); right: var(--s2); } .pop.ut .pop-rad { min-height: 44px; }
   .b-topp { gap: var(--s2); padding: 0 var(--s3); } .b-topp > .vaxer { display: none; } .b-topp .sok { flex: 1; width: 0; min-width: 0; } .b-topp .profil > .ik, .b-klassord { display: none; } .b-topp .sok-traffar { left: auto; right: -48px; }
   .b-yta { padding: var(--s2) var(--s3) var(--s4); } .b-hem, .b-ser, .b-dela.medpanel { grid-template-columns: minmax(0, 1fr); }
