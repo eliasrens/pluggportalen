@@ -65,7 +65,10 @@ export async function resolve(spec, ctx, next) {
       rig.auth.currentUser = uid && { uid, getIdTokenResult: async () => ({ claims: {} }) };
       await rig.auth.cb(rig.auth.currentUser);
     },
-    vanta: (ms = 60) => new Promise((klar) => setTimeout(klar, ms)),
+    /** Vänta in minnes-Firestore och löften: varv i händelseslingan, inte tid, så att en upptagen dator inte stör. */
+    async vanta(varv = 25) {
+      for (let i = 0; i < varv; i++) await new Promise((klar) => setTimeout(klar, 2));
+    },
   });
   return rig;
 }

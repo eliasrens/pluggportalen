@@ -24,6 +24,8 @@ before(async () => {
   fs = rig.fs;
   ({ bilagaVy } = await import("../src/laxor/elev/lxe-bilagor.js"));
   watch = await import("../src/laxor/elev/laxor-watch.js");
+  // Det vyn laddar med import() finns redan, så att väntan inte beror på disken.
+  await Promise.all(["hopp/hopp-kallor", "hopp/hopp-spel", "data-mynt", "laxor/elev/lxe-tabell", "laxor/elev/lxe-mynt"].map((f) => import(`../src/${f}.js`)));
 });
 after(() => { watch.stopLaxorWatch(); rig.dom.stada(); });
 
@@ -145,7 +147,7 @@ test("Sluta visar rekordet, och knappen öppnar Skriv svaren till nått mål med
   await rig.vanta();
   assert.equal(steg(), "ovning");
   await skriv(MAL);
-  await rig.vanta(700);
+  await new Promise((klar) => setTimeout(klar, 700)); // "RÄTT!" syns en stund före beskedet
   assert.equal(steg(), "klart");
   await betala();
   assert.deepEqual(resultat(), { basta: MAL, ratt: 9 + MAL, forsok: 2 });
