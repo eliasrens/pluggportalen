@@ -228,7 +228,8 @@ Efter en ny fönsterstorlek är bilden snart skarp igen. Ändras fönstret hela 
   14 sekunder i båda spelen. I Gruvan ligger det på gränsen och stannar ibland på 0,94.
   På en simulerad skärm med 120–165 bilder/s blev Gruvan inte helt skarp på 20 sekunder.
 - **Två hack** låser inte längre bilden: Intel-kortet var helt skarpt igen efter 21 sekunder.
-- **Ritanrop i Gruvan:** 28, oförändrat och godtaget. Gränsen på 25 gäller Havshoppet, som har 9.
+- **Ritanrop:** oförändrat. Högst 14 i en bildruta i Havshoppet, där gränsen är 25, och 36–38 i Gruvan, som är godtaget. Talen 9 och 28, som
+  stått här förut, var avlästa i en enda bildruta i förhandsvisningen.
 - **Mätningen** görs bara på NVIDIA-kort (GeForce, Quadro, RTX, GTX) och Radeon RX, och märks inte där. På Intel-kortet hackade den, så där är den borttagen.
 - **Provat och borttaget:** att rita ännu tätare än skärmen (faktor 1,59) för jämnare kanter. Skillnaden var liten, och bytet gav ett kort hack på
   40–56 ms i de flesta körningar även på NVIDIA-kortet. En vanlig bildruta är 17 ms.
@@ -374,6 +375,7 @@ Inga allvarliga. Inget av dem är rättat.
 | Bakgrunden är ofta tom under frågan i quiz: 52–58 % av bilderna med blandade svar, 35–37 % med fyra svar | Mobil | Litet |
 | Havet kan läggas om i bild när adressfältet rör sig | Korta mobiler | Litet |
 | Gruvan fryser i ungefär 2 sekunder efter 121 sekunder på det inbyggda Intel-kortet. Samma sak finns på `main` (f2daf1f0). Orsaken är okänd | Dator med Intel-kort | Medel |
+| Gruvan blev inte helt skarp på 20 sekunder på Intel-kortet med en simulerad skärm på 120–165 bilder/s. Skärpan stod på 0,79 och försökte igen. Det finns ingen äldre körning att jämföra med | Dator med Intel-kort | Litet |
 | Skärpan slutar höjas om skärmen går under 54 Hz mitt i spelet | Dator | Litet |
 | Svar från den allra sista stunden, ungefär 0,7 sekunder, försvinner om sidan laddas om. Så var det före Havshoppet också | Läxan | Litet |
 | En direktlänk till ett område utan användbara frågor öppnar startskärmen, och Starta skickar tillbaka eleven | Plugga | Litet |

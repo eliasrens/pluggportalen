@@ -45,6 +45,8 @@ Tabellen gäller RTX 4050. Andra kort står under den.
 
 - **Slutet:** alla körningar i tabellen slutade på 1,00. De är gjorda på f457003a och 83566389.
 - **Koden som är kvar (e535a118)** har samma mätning. En ny körning per fall och spel gav 1,00 i alla 22: efter 0,6–1,6 s i 21 av dem, och 12,0 s i 5b i Havshoppet.
+- **Testaren**, samma kod, en gång per fall och spel: ny flik 0,7–0,8 s, omladdad mitt i hoppet 0,7 s, och skarp igen 5,6 s efter att två hack
+  sänkt bilden. De tiderna är räknade från spelets första bild.
 - **5b på RTX, Havshoppet:** fönstret ändrades var 1,8 s i 14 s, och varje byte börjar om mätningen.
 - **6b:** tiden är till första gången. De två hacken sänkte sedan bilden till 0,56, och efter ungefär 6 s var den skarp igen.
 - **Målet på 2 sekunder** nås bara på de listade korten, utom medan fönstret ändras hela tiden.
@@ -68,12 +70,18 @@ Testaren körde samma kod en gång per fall, medan datorn också gjorde annat:
 | Två hack | 21,0 s | 20,9 s |
 | 120–165 Hz (simulerad skärm) | 14,5 s | **inte 1,00 på 20 s:** 0,94 efter 11,7 s, 0,79 efter 15,0 s, nytt försök på 0,94 efter 20,0 s |
 
-Hur mycket av det sista som beror på den andra lasten går inte att säga. Övriga fall är inte körda på Intel med den här koden.
+Det sista är en känd begränsning. Det finns ingen äldre körning att jämföra med, och hur mycket den andra lasten gjorde går inte att säga. Övriga fall är inte körda på Intel med den här koden.
 
 - **Gruvan ligger på gränsen.** I tidigare körningar slutade den ibland på 0,94, både före och efter ändringen. Då stannar den där.
 - **Låst flik (gäller alla kort):** förut höjdes inget mer efter en sänkning (#976). Nu provas ett steg till efter 5 s, sedan 20 s, 80 s, 5 min
   och 21 min, men bara om datorn håller 54 bilder/s på startstorleken och mer än ett helt steg är kvar. En dator som inte orkar går tillbaka
   inom ett par sekunder. 9 tester från #976 sa "aldrig upp igen" och är ändrade till "allt längre mellan försöken".
+  I ett simulerat fall blev det 4 misslyckade försök på 2 minuter.
+
+### Ritanrop
+
+Testarens högsta tal i en enda bildruta är 14 i Havshoppet och 36–38 i Gruvan, samma som i koden före #980. Raden i förhandsvisningen
+(`skript/sidor.mjs`) visade 9 och 28: det är bildrutan när raden lästes av, inte det högsta.
 
 ### Känt fel
 
