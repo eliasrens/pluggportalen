@@ -77,7 +77,7 @@ export async function skapaRigg({ engine = "../../src/adventure/engine.js" } = {
   installeraWebbStubbe();
   const { startAdventure } = await import(engine);
 
-  const namn = ["document", "window", "requestAnimationFrame", "cancelAnimationFrame", "MutationObserver"];
+  const namn = ["document", "window", "requestAnimationFrame", "cancelAnimationFrame", "MutationObserver", "getComputedStyle"];
   const forr = namn.map((n) => globalThis[n]);
   const doc = Object.assign(new El(null, "document"), { createElement: (t) => new SpelEl(doc, t), activeElement: null });
   doc.body = new SpelEl(doc, "body");
@@ -90,6 +90,7 @@ export async function skapaRigg({ engine = "../../src/adventure/engine.js" } = {
   globalThis.document = doc;
   globalThis.MutationObserver = skapaObserver(doc);
   globalThis.window = fonster;
+  globalThis.getComputedStyle = (el) => ({ getPropertyValue: (namn) => el.style[namn] || "" }); // ingen css i testerna
   globalThis.requestAnimationFrame = (fn) => { ko.set(++nr, fn); return nr; };
   globalThis.cancelAnimationFrame = (id) => ko.delete(id);
 

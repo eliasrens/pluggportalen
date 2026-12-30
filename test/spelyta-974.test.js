@@ -222,6 +222,15 @@ test("bara äventyret kopplar på det: kortspelen rör det inte", () => {
     for (const v of valjare.split(",")) assert.match(v.trim(), /^(body\.spel-lage|\.spelyta) /, v);
 });
 
+test("resten av sidan göms, men inte <main> själv: skärmläsaren ska hitta den", () => {
+  const css = readFileSync(new URL("../src/styles/64-spelyta.css", import.meta.url), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+  const regler = [...css.replace(/^\s*@media[^{]*\{/, "").matchAll(/([^{}]+)\{([^{}]*)\}/g)].map(([, v, r]) => [v.trim(), r]);
+  const dolda = regler.filter(([, r]) => /visibility: hidden|display: none/.test(r)).map(([v]) => v);
+  assert.deepEqual(dolda, ["body.spel-lage .container > *"]);
+  const synlig = regler.findIndex(([v, r]) => v === "body.spel-lage .spelyta" && /visibility: visible/.test(r));
+  assert.ok(synlig > regler.findIndex(([v]) => v === dolda[0]), "lika tung väljare: spelytans regel måste komma efter");
+});
+
 // --- Vanliga kartans skala ------------------------------------------------------------
 
 const YTOR = [[1102, 768], [1656, 1080], [916, 1180], [1366, 768], [1920, 1080]]; // i sidan och i helskärm
@@ -244,6 +253,27 @@ test("skalan växer inte med ytan, och man ser aldrig utanför kartan", () => {
     }
     // En skärm större än kartan: då måste den förstoras, precis så mycket att den täcker.
     assert.equal(fitZoom({ w: 3840, h: 2160 }, varld, viewFraction), Math.max(3840 / varld.w, 2160 / varld.h));
+  }
+});
+
+test("fönster mellan 821 och 1143 px: samma skala som när spelet låg i sidans ruta", () => {
+  const las = (f) => readFileSync(new URL(`../src/styles/${f}`, import.meta.url), "utf8");
+  const luft = 2 * Number(/\.container \{[^}]*padding: \d+px (\d+)px/.exec(las("02-layout-meny.css"))[1]);
+  const bredare = Number(/--spel-bredare: (\d+)px/.exec(las("64-spelyta.css"))[1]);
+  assert.equal(bredare, luft, "det som .container har i sidled");
+  const MENY = 264;
+  for (const id of Object.keys(vf)) {
+    const { worldSize: varld, viewFraction } = THEMES[id];
+    for (let fonster = 821; fonster <= 1200; fonster++) {
+      const forut = Math.min(fonster - MENY - luft, VANLIG_BREDD); // rutans bredd i 120aa054
+      const yta = { w: fonster - MENY, h: 768, bredare };
+      const zoom = fitZoom(yta, varld, viewFraction);
+      assert.equal(zoom, forut / (varld.w * viewFraction), `${id} ${fonster}`);
+      const f = clampFocus({ x: varld.w, y: 0 }, yta, varld, zoom);
+      assert.ok(f.x + yta.w / zoom / 2 <= varld.w + 1e-9 && f.y - yta.h / zoom / 2 >= -1e-9, `${id} ${fonster}: aldrig utanför kartan`);
+    }
+    // En hög och smal yta: att täcka kartans höjd går före skalan.
+    assert.equal(fitZoom({ w: 557, h: 2000, bredare }, varld, viewFraction), Math.max(2000 / varld.h, 517 / (varld.w * viewFraction)));
   }
 });
 
@@ -274,6 +304,13 @@ test("scenen: kartan flyttas direkt när ytan byter storlek, och fingret pekar f
     andrad();
     const [tx, ty, nyZoom] = flytt();
     assert.equal(nyZoom, zoom);
+    storlek(736, 768);
+    scen.stage.style["--spel-bredare"] = " 40px"; // sätts av 64-spelyta.css medan ytan är fylld
+    andrad();
+    assert.ok(Math.abs(flytt()[2] - (zoom * 696) / 840) < 1e-9, "ett fönster på 1000 px: som i sidans ruta");
+    storlek(1656, 1080);
+    andrad();
+    assert.equal(flytt()[2], zoom);
     assert.deepEqual([Math.round(tx), Math.round(ty)], [0, 0], "kartans hörn i ytans hörn, utan att vänta på nästa bildruta");
     const o = scen.getAimOrigin();
     assert.ok(Math.abs(o.x - (264 + tx + pos.x * zoom)) < 1e-6 && Math.abs(o.y - (ty + pos.y * zoom)) < 1e-6, JSON.stringify(o));

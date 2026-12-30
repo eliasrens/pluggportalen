@@ -36,7 +36,8 @@ export const VANLIG_BREDD = 840;
  * värld och viewFraction = 1/6 vinner det önskade zoomet; med en liten värld
  * vinner cover så bilden fyller scenen. Över VANLIG_BREDD växer inte det önskade
  * zoomet mer: figuren och sakerna behåller sin storlek och mer av kartan syns.
- * @param {{w:number,h:number}} screen  scenens pixelstorlek
+ * @param {{w:number,h:number,bredare?:number}} screen  scenens pixelstorlek. bredare = så många
+ *   pixlar bredare än på en vanlig sida är scenen: de visar också mer av kartan
  * @param {{w:number,h:number}} world   världens storlek (bildens pixlar)
  * @param {number} viewFraction         ~andel av världsBREDDEN som ska rymmas (upp till VANLIG_BREDD)
  */
@@ -44,7 +45,7 @@ export function fitZoom(screen, world, viewFraction) {
   if (!(world.w > 0) || !(world.h > 0)) return 1;
   const cover = Math.max(screen.w / world.w, screen.h / world.h);
   const vf = viewFraction > 0 ? viewFraction : 1 / 6;
-  const desired = Math.min(screen.w, VANLIG_BREDD) / (world.w * vf);
+  const desired = Math.min(screen.w - (screen.bredare || 0), VANLIG_BREDD) / (world.w * vf);
   return Math.max(cover, desired);
 }
 
@@ -97,7 +98,7 @@ export function createCamera({ world, viewFraction = 1 / 6, tau = 0.12 } = {}) {
   let primed = false; // första update:en snäpper fokus (ingen inledande glidning)
 
   function setScreen(s) {
-    screen = { w: Math.max(1, s.w), h: Math.max(1, s.h) };
+    screen = { w: Math.max(1, s.w), h: Math.max(1, s.h), bredare: s.bredare };
     zoom = fitZoom(screen, world, viewFraction);
   }
 

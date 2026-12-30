@@ -99,7 +99,9 @@ export function createScrollScene({ world, theme, avatarHtml, progressIcon, goal
   let ro = null;
   let plats = null; // figurens plats i förra bildrutan
   function syncScreen() {
-    camera.setScreen({ w: stage.clientWidth || 1, h: stage.clientHeight || 1 });
+    // Fyller spelet hela ytan är den bredare än på en vanlig sida (64-spelyta.css, #974).
+    const bredare = parseFloat(getComputedStyle(stage).getPropertyValue("--spel-bredare")) || 0;
+    camera.setScreen({ w: stage.clientWidth || 1, h: stage.clientHeight || 1, bredare });
     // Nytt mått kommer efter bildrutans frame(): flytta kartan nu, så att den aldrig ligger fel en ruta.
     if (plats) worldEl.style.transform = camera.update(plats, 0);
   }

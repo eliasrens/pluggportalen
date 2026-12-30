@@ -13707,14 +13707,17 @@ html.sz-paus .julv-vinkarm { animation-play-state: paused; }
     padding: 0;
     overflow: hidden;
     overflow: clip;
-    visibility: hidden; /* resten av sidan: varken synlig eller nåbar med Tabb */
   }
+  /* Resten av sidan: varken synlig eller nåbar med Tabb. Inte .container själv: den är
+     sidans <main>, som skärmläsare ska hitta också medan man spelar. */
+  body.spel-lage .container > * { visibility: hidden; }
   /* .spelyta mäts mot .container, även när den ligger djupt inne i en sida. */
   body.spel-lage .container :has(.spelyta) { position: static; transform: none; container-type: normal; }
 
   /* Ingen z-index här: frågerutorna i spelet ska kunna ligga ovanför sidomenyn. */
   body.spel-lage .spelyta {
     --spel-topp: 52px;
+    --spel-bredare: 40px; /* utan .containers luft, 20 px per sida. Vanliga kartans skala räknar bort den */
     position: absolute;
     inset: 0;
     display: grid;
