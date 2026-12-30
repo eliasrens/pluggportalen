@@ -1,7 +1,7 @@
 // ============================================================================
 // Variant A1 – Luftig (#987): panelen från höger. Den visar en elev, eller vad
-// som hamnar på en sida i menyn som inte är ritad i skissen. Då ligger adressen
-// kvar på sidan bakom, eftersom avtalet bara känner de fyra ritade sidorna.
+// som hamnar på en sida i menyn som inte är ritad i skissen. Adressen
+// visar då den sidan, så att skalet kan visa samma sida i A2 och A3.
 // ============================================================================
 
 import { elev } from "../../larare-forslag/data.js";
