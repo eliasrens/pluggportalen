@@ -130,12 +130,13 @@ test("prefers-reduced-motion i 2D: blocken och vattnet ligger still, lågt hopp,
 });
 
 test("efter ett plask på mobilen: ✗ följer med kameran och täcker aldrig det rätta svaret", () => {
-  for (const platt of [false, true]) for (let fel = 1; fel < 4; fel++) {
-    starta({ platt });
+  for (const platt of [false, true]) for (const [r, v] of [[0, 1], [1, 0], [1, 2], [2, 1], [2, 3], [3, 2]]) {
+    const fraga = { text: "7 × 5", alternativ: ["42", "30", "35", "28"].map((t, i) => ({ text: t, ratt: i === r })) };
+    starta({ platt, kalla: { next: () => fraga, missad() {} } });
     mount.querySelector(".hopp").clientWidth = 358;
     svara(true);
     till("val");
-    const r = rattI(), v = (r + fel) % 4;
+    assert.ok(spel.scen.bana.kam.smal);
     knappar()[v].click();
     till("fel");
     const plats = (i) => knappar()[i].style.transform.match(/-?[\d.]+/g).map(Number);
