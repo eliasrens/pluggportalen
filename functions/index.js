@@ -5,6 +5,8 @@
 // byter en elevs användarnamn och/eller lösenord. Admin: allt; årskurskonto
 // (#678): bara lösenord för elever i sina klasser. Rollen avgörs som i
 // firestore.rules (teacher-role.js). Logiken bor i login-core.js.
+// adminCreateStudent: admin skapar ett elevkonto (student-create-core.js).
+// Båda callables: student-login-anrop.js.
 //
 // Guldrushen (#563, epic #562) – servern avgör allt guld (funktionsspec §6.6):
 //   guldrushAnswer       eleven svarar → rättas här, answers/{attemptId}
@@ -80,7 +82,6 @@ import { getAuth } from "firebase-admin/auth";
 import { getFirestore, FieldPath, FieldValue, Timestamp } from "firebase-admin/firestore";
 import { getDatabaseWithUrl } from "firebase-admin/database";
 import { randomInt } from "node:crypto";
-import { LoginError, updateStudentLogin as updateLogin } from "./login-core.js";
 import { GrError, answerQuestion, openChest, chooseVictim } from "./guldrush-core.js";
 import {
   answerQuestion as dkAnswer, openFile as dkOpenFile, chooseTarget as dkChooseTarget,
@@ -110,45 +111,13 @@ import {
   tick as kgTickCore, avsluta as kgAvslutaCore, larareVissla as kgLarareVisslaCore,
 } from "./kurragomma-core.js";
 import { kgDatabaseUrl } from "./kurragomma-rtdb.js";
+export { updateStudentLogin } from "./student-login-anrop.js";
+export { adminCreateStudent } from "./student-login-anrop.js";
 export { butikKop } from "./butik-kop.js";
 export { mdVanskap, mdUtmana, mdSvara, mdFraga, mdSvar, mdTick, mdGeUpp } from "./md-vanskap-anrop.js";
 export { mdTopplista } from "./md-topplista-bygg.js";
 
 initializeApp();
-
-export const updateStudentLogin = onCall(
-  { region: "europe-west1", maxInstances: 3, memory: "256MiB" },
-  async (request) => {
-    const caller = request.auth ? await callerRole(getFirestore(), request.auth) : null;
-    if (!caller) {
-      throw new HttpsError("permission-denied", "Bara lärare får ändra elevers inloggning.");
-    }
-    try {
-      const res = await updateLogin(
-        {
-          auth: getAuth(),
-          db: getFirestore(),
-          FieldPath,
-          serverTimestamp: () => FieldValue.serverTimestamp(),
-        },
-        request.data,
-        caller
-      );
-      logger.info("updateStudentLogin", {
-        teacher: request.auth.uid,
-        role: caller.role,
-        uid: res.uid,
-        usernameChanged: res.usernameChanged,
-        passwordChanged: res.passwordChanged,
-      });
-      return res;
-    } catch (err) {
-      if (err instanceof LoginError) throw new HttpsError(err.code, err.message);
-      logger.error("updateStudentLogin oväntat fel", err);
-      throw new HttpsError("internal", "Något gick fel på servern – inget ändrades.");
-    }
-  }
-);
 
 // --- Guldrushen (#563) ---------------------------------------------------------
 // Slumpen ur node:crypto (inte Math.random) – kistornas innehåll ska inte gå

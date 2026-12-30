@@ -93,6 +93,7 @@ tabellerna, om en rad saknar test, eller om en testfil inte körs av
 | LX | `test/firestore-rules-laxor.test.js` (+ `-elev-939`, `-oversikt-941`, `-mynt-944`) |
 | LS | `test/storage-rules-laxor.test.js` (Storage, `npm run test:rules:storage`) |
 | FK | `test/firestore-rules-fragestunder.test.js` |
+| EK | `test/functions-student-create.test.mjs` |
 
 Admin-kolumnen bevisas dessutom av OG test 25 (lärare utan roll gör allt som
 admin) och av alla äldre regeltester, som kör sina lärare som admin (§7 test 26).
@@ -170,6 +171,7 @@ admin, eller ett årskurskonto med minst en egen klass i sessionens
 | Funktion | Admin | Årskurskonto | Test |
 | --- | --- | --- | --- |
 | `updateStudentLogin` | allt (inte med avstängt eller nedgraderat kontodokument) | bara lösenord, bara för egna elever. Kontot läses färskt. | FR test 13, FR avstängt konto, FR H3 |
+| `adminCreateStudent` | ja (som `updateStudentLogin`). Skapar inloggningen och `students`, `studentData`, `studentCredentials` – allt eller inget. Svarar bara med uid. | nej | EK |
 | `hittaRattSparaPack`, `hittaRattRaderaPack`, `hittaRattSattTopplista` | ja (som `updateStudentLogin`) | nej | FR test 19, FR H3 |
 | `adminCreateTeacher`, `adminUpdateTeacher`, `adminSetTeacherPassword`, `adminSetTeacherActive`, `adminDeleteTeacher` | ja (färska claims i Auth; inte sin egen roll eller det sista adminkontot) | nej | FT test 19–23, FR test 19 |
 | `guldrushAnswer`, `guldrushOpenChest`, `guldrushChooseVictim`, `datakuppAnswer`, `datakuppOpenFile`, `datakuppChooseTarget`, `datakuppGuessCode`, `datakuppPickCode`, `hittaRattSubmit` | elevfunktioner, inga lärarvägar | – | GR, DK, HR |
