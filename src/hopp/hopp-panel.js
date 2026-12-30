@@ -68,6 +68,13 @@ export function skapaPanel({ valj, markera, sluta }) {
   let svar = []; // [{ block, ruta | null, lage }]
   let rullat = []; // [{ e, fore, efter }] det som skrollaTillBesked flyttade
 
+  /** Det som kan rulla runt spelytan: sidan, eller ramen i helskärm. */
+  function omgivning() {
+    const ut = [];
+    for (let e = stage.parentElement; e; e = e.parentElement) ut.push(e);
+    return ut;
+  }
+
   /** En svarsknapp: ett block eller en ruta. */
   function svarsknapp(klass, i, delar) {
     const k = knapp(klass);
@@ -115,6 +122,19 @@ export function skapaPanel({ valj, markera, sluta }) {
     get bokstaver() { return bokstaver; },
     /** Så många px frågan täcker upptill. */
     topp: () => topp.offsetTop * 2 + topp.offsetHeight,
+    /**
+     * Spelytan blir minst så hög, eller så hög som den brukar vara. Sidan ligger kvar där den är rullad:
+     * medan höjden mäts är ytan lägre, och då kan webbläsaren flytta den.
+     * @returns {{bredd:number, hojd:number}} px
+     */
+    satMinst(minst) {
+      const fore = omgivning().map((e) => [e, e.scrollTop]);
+      stage.style.minHeight = "";
+      if (minst > stage.clientHeight) stage.style.minHeight = `${minst}px`;
+      const matt = { bredd: stage.clientWidth, hojd: stage.clientHeight };
+      for (const [e, y] of fore) if (e.scrollTop !== y) e.scrollTop = y;
+      return matt;
+    },
     visaFraga({ text, alternativ: nya }) {
       alternativ = nya;
       bokstaver = nya.some((a) => a.text.length > LANGT_SVAR);
@@ -178,8 +198,7 @@ export function skapaPanel({ valj, markera, sluta }) {
     },
     /** Beskedet ska synas helt, också när spelytan är högre än skärmen. */
     skrollaTillBesked() {
-      rullat = []; // sidan, eller ramen i helskärm
-      for (let e = stage.parentElement; e; e = e.parentElement) rullat.push({ e, fore: e.scrollTop });
+      rullat = omgivning().map((e) => ({ e, fore: e.scrollTop }));
       besked.scrollIntoView?.({ block: "nearest" });
       rullat = rullat.map((r) => ({ ...r, efter: r.e.scrollTop })).filter((r) => r.efter !== r.fore);
     },
@@ -201,6 +220,10 @@ export function skapaPanel({ valj, markera, sluta }) {
       varvEl.textContent = varv > 1 ? `${biom}, varv ${varv}` : biom;
       rekordEl.textContent = `Rekord ${rekord}`;
     },
-    sloja(pa) { slojan.classList.toggle("pa", pa); },
+    /** himmel = färgen på biomet som kommer, så att bytet inte blinkar till. */
+    sloja(pa, himmel) {
+      if (himmel !== undefined) slojan.style.background = `#${himmel.toString(16).padStart(6, "0")}`;
+      slojan.classList.toggle("pa", pa);
+    },
   };
 }

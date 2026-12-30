@@ -63,7 +63,7 @@ test("tio rätt i rad: räknaren, det säkra flaket, ön och nästa varv", () =>
     assert.match(text(".hopp-raknare"), new RegExp(`${i} av 10`));
     if (i === SAKERT_FLAK) assert.match(text(".hopp-besked"), /Säkert flak!.*börjar du om från 5/);
   }
-  assert.match(text(".hopp-besked"), /Tio rätt!.*Ishavet, varv 2/);
+  assert.match(text(".hopp-besked"), /Tio rätt!.*Sköldpaddslagunen väntar/);
   till("in");
   assert.match(text(".hopp-raknare"), /0 av 10/);
   assert.deepEqual([spel.spel.klarade, spel.spel.rekord, svarade.length], [1, 10, 10]);
@@ -372,12 +372,12 @@ test("knapparna följer blocken, och hoppet landar mitt på det valda blocket", 
   starta();
   till("val");
   const i = rattI();
-  const { figur, block } = spel.scen.tre;
+  const { tre: { figur }, bana: { block } } = spel.scen;
   knappar()[i].click();
   const vald = { x: 0 };
   while (spel.lage() === "hopp") { vald.x = figur.kropp.position.x; rig.ruta(); }
   // Efter landningen är blocket den nya mitten: figuren och plattformen står i (0, 0).
   assert.ok(Math.abs(figur.kropp.position.x) < 1e-6 && Math.abs(figur.kropp.position.z) < 1e-6);
-  assert.ok(block.alla.some((b) => b.iBruk && b.sjunker === null && Math.abs(b.x) < 1e-6 && Math.abs(b.z) < 1e-6));
+  assert.ok(block.some((b) => b.iBruk && b.sjunker === null && Math.abs(b.x) < 1e-6 && Math.abs(b.z) < 1e-6));
   assert.ok(Math.abs(vald.x) > 1, "figuren var på väg dit");
 });

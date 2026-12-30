@@ -1,14 +1,15 @@
 // ============================================================================
 // Havshoppet (#968): kameran. Står stilla medan eleven väljer, följer mjukt med i
 // hoppet och gungar aldrig med vattnet. Var den står räknas ut i hopp-vy.js.
+// Ren räkning utan three: 3D-scenen ställer sin kamera efter plats och vy, och
+// 2D-reserven (#970) ritar med samma vy.
 // ============================================================================
 
-import { SYNFALT, blockRuta, kameraPlats, valjVy } from "./hopp-vy.js";
+import { blockRuta, kameraPlats, valjVy } from "./hopp-vy.js";
 
 const mjuk = (u) => { const k = Math.min(1, Math.max(0, u)); return k * k * (3 - 2 * k); };
 
-export function skapaKamera(T) {
-  const kamera = new T.PerspectiveCamera(SYNFALT, 1, 0.5, 220);
+export function skapaKamera() {
   let yta = { bredd: 1, hojd: 1, topp: 0 };
   let mal = null, vy = null; // vyn glider till mal när frågan blir högre eller lägre
   let drag;                  // var kameran är på väg: {fran, till, t, tid}
@@ -22,9 +23,13 @@ export function skapaKamera(T) {
   }
 
   return {
-    kamera,
     stilla,
+    /** Punkten på vattnet som kameran följer, {x, z}. */
     lage,
+    get vy() { return vy; },
+    get yta() { return yta; },
+    /** Kamerans plats i 3D. */
+    get plats() { return kameraPlats(vy, lage()); },
     /** Är skärmen så smal att blocken ligger i sicksack? */
     get smal() { return mal.smal; },
     /** Ställ in kameran för ytan och antalet block. direkt: utan att glida dit. */
@@ -38,17 +43,11 @@ export function skapaKamera(T) {
     flytta(dx, dz) {
       for (const k of [drag.fran, drag.till]) { k.x += dx; k.z += dz; }
     },
-    /** En bildruta. @returns kamerans plats i 3D */
+    /** En bildruta. */
     stega(dt) {
       drag.t = Math.min(drag.tid, drag.t + dt);
       const s = Math.min(1, dt * 7);
       for (const k of ["avstand", "malZ", "topp"]) vy[k] += (mal[k] - vy[k]) * s;
-      const k = lage(), p = kameraPlats(vy, k);
-      kamera.position.set(p.x, p.y, p.z);
-      kamera.lookAt(k.x, 0, k.z + vy.malZ);
-      // Blocken ryms i ytan under frågan. Bakom frågan fortsätter bilden uppåt.
-      kamera.setViewOffset(yta.bredd, yta.hojd - vy.topp, 0, -vy.topp, yta.bredd, yta.hojd);
-      return { ...p, avstand: vy.avstand };
     },
     ruta: (plats) => blockRuta(vy, yta, plats, lage()),
   };

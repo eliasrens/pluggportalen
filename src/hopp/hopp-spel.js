@@ -14,8 +14,10 @@
 // Lägena: in → val → hopp → ratt → in …
 //                         → fel → omstart → in …
 //                         → o → ohopp → olandat → byt → in …   (tio rätt)
+//                         → byt → in …   (vid prefers-reduced-motion, utan att hoppa till ön)
 // Det går bara att svara i läget "val". Reglerna finns i hopp-logik.js, tiderna i
-// hopp-tider.js, bilden i scenen (gränssnittet står i hopp-scen-tre.js).
+// hopp-tider.js, bilden i scenen (gränssnittet står i hopp-scen-tre.js). Hinner datorn
+// inte med 3D byts scenen mot 2D-reserven mitt i spelet. Allt annat fortsätter.
 // ============================================================================
 
 import { BIOM } from "./biom/index.js";
@@ -24,6 +26,7 @@ import { EFTER_RATT, FLYT_IN, HOPP, O_LANDAT, O_UPP, SLOJA, VISA_SVAR } from "./
 import { minstaBlock, plattorRyms, valjVy } from "./hopp-vy.js";
 import { flyttaMarkering, lyssnaTangenter } from "./hopp-inmatning.js";
 import { skapaPanel } from "./hopp-panel.js";
+import { laddaScener } from "./hopp-ladda.js";
 import { lager } from "../tre/val.js";
 import { sound } from "../fx.js";
 
@@ -48,12 +51,13 @@ export async function startaHavshoppet({ avatarId, avatarItems, ...o }) {
   vantar.setAttribute("role", "status");
   vantar.textContent = "Laddar Havshoppet …";
   o.mount.replaceChildren(vantar);
-  const skapaScen = await (await import("./hopp-scen-tre.js")).laddaScen({ avatarId, avatarItems });
+  const scener = await laddaScener({ avatarId, avatarItems });
   if (!vantar.isConnected) return null; // eleven gick vidare medan det laddades
-  return startaSpel({ ...o, skapaScen });
+  return startaSpel({ ...o, ...scener });
 }
 
-export function startaSpel({ mount, kalla, uid = "anon", paSvar = () => {}, paSluta = () => {}, skapaScen, biomen = BIOM }) {
+/** skapaScen, skapaReserv: se laddaScener i hopp-ladda.js. */
+export function startaSpel({ mount, kalla, uid = "anon", paSvar = () => {}, paSluta = () => {}, skapaScen, skapaReserv, biomen = BIOM }) {
   const lugnt = typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const minne = lager("localStorage");
   const spel = nyttSpel({ rekord: lasRekord(minne, uid), antalBiom: biomen.length });
@@ -64,18 +68,26 @@ export function startaSpel({ mount, kalla, uid = "anon", paSvar = () => {}, paSl
   let raf = 0, forra = null, slut = false;
 
   const panel = skapaPanel({ valj, markera: (i) => { if (lage === "val") markera(i); }, sluta });
-  const scen = skapaScen({ biomen, lugnt });
+  let scen = skapaScen({ biomen, lugnt, tillReserv });
   panel.stage.prepend(scen.el);
   mount.replaceChildren(panel.stage);
 
+  /** Till 2D mitt i spelet: banan följer med, så frågan, blocken och ett pågående hopp är där de var. */
+  function tillReserv() {
+    if (slut || !skapaReserv) return;
+    const { bana, el } = scen;
+    scen.stada();
+    el.remove();
+    scen = skapaReserv({ biomen, lugnt, bana });
+    panel.stage.prepend(scen.el);
+  }
+
   function matt() {
-    const { stage } = panel;
     const topp = panel.topp();
     // En lång quizfråga får ytan att växa, så att blocken alltid får plats under den. Nästa korta krymper den.
     const minst = topp + MINSTA_FRI;
-    stage.style.minHeight = "";
-    if (minst > stage.clientHeight) stage.style.minHeight = `${minst}px`;
-    const yta = { bredd: stage.clientWidth || 1, hojd: Math.max(minst, stage.clientHeight), topp };
+    const { bredd, hojd } = panel.satMinst(minst);
+    const yta = { bredd: bredd || 1, hojd: Math.max(minst, hojd), topp };
     if (!textenRyms(yta)) return matt(); // nu med bokstäver, och rutorna gör frågan högre
     scen.storlek(yta);
   }
@@ -158,6 +170,7 @@ export function startaSpel({ mount, kalla, uid = "anon", paSvar = () => {}, paSl
     if (!nyttBiom) return satLage("ratt");
     panel.visaBesked("Tio rätt!", `${biomen[biomNr(spel)].namn}${varv(spel) > 1 ? `, varv ${varv(spel)}` : ""} väntar.`);
     panel.skrollaTillBesked();
+    if (lugnt) return satLage("lugntbyte");
     scen.visaO();
     satLage("o");
   }
@@ -184,7 +197,7 @@ export function startaSpel({ mount, kalla, uid = "anon", paSvar = () => {}, paSl
     nyFraga();
   }
   function tona(nytt) {
-    panel.sloja(true);
+    panel.sloja(true, biomen[biomNr(spel)].himmel);
     satLage(nytt);
   }
 
@@ -196,6 +209,7 @@ export function startaSpel({ mount, kalla, uid = "anon", paSvar = () => {}, paSl
     omstart: [SLOJA, stallOm],
     o: [O_UPP, () => { scen.hoppaTillO(); satLage("ohopp"); }],
     ohopp: [HOPP, () => { sound.finish(); satLage("olandat"); }],
+    lugntbyte: [O_UPP + HOPP + O_LANDAT, () => { sound.finish(); tona("byt"); }],
     olandat: [O_LANDAT, () => tona("byt")],
     byt: [SLOJA, stallOm],
   };
@@ -239,5 +253,5 @@ export function startaSpel({ mount, kalla, uid = "anon", paSvar = () => {}, paSl
   scen.start({ biom: 0, flagga: false });
   nyFraga();
   raf = requestAnimationFrame(ruta);
-  return { stada, spel, scen, lage: () => lage, fraga: () => fraga };
+  return { stada, spel, get scen() { return scen; }, lage: () => lage, fraga: () => fraga };
 }
