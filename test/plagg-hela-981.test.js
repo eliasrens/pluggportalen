@@ -1,6 +1,6 @@
 // ============================================================================
-// Tester: fyra teckningar som var avskurna upptill är hela (#981)
-//   • de fyra klipps inte vid sin viewBox, fram, bak och i butiken. Inget annat är ändrat
+// Tester: teckningar som var avskurna upptill är hela (#981)
+//   • tre plagg och tre figurer klipps inte vid sin viewBox, fram, bak och i butiken. Inget annat är ändrat
 //   • Kurragömma och Matchdagen har luft runt figuren, så att hattar får plats, och
 //     figuren är lika stor, står på samma punkt och har lika många bildpunkter som förut
 // ============================================================================
@@ -20,6 +20,7 @@ import { DUK_B, DUK_H, FIGUR_B, FIGUR_H, LUFT, SKALA_B, SKALA_H } from "../src/m
 import { laddaThree } from "../src/tre/tre-ladda.js";
 
 const HEL = 'overflow="visible"';
+const FIGURER = ["jul-av-ren", "rabbit", "unicorn"];
 const PLAGG = ["jul-oronmuffar", "riddarhjalm", "vintermossa"];
 let T, rig, forrImage, ritade;
 before(async () => { T = await laddaThree(); await Promise.all([avatarKonstKlar(), loadCollectionArt()]); });
@@ -34,16 +35,17 @@ beforeEach(async () => {
 });
 afterEach(() => { globalThis.Image = forrImage; rig.stada(); });
 
-test("de fyra teckningarna klipps inte upptill: fram, bak och i butiken", () => {
+test("teckningarna klipps inte upptill: fram, bak och i butiken", () => {
   for (const id of PLAGG) for (const svg of [wearableSvg(id), plaggBakSvg(id)]) assert.ok(svg.includes(HEL), id);
-  for (const svg of [avatarSvg("jul-av-ren"), avatarBakSvg("jul-av-ren"), itemSvg("jul-av-ren")]) assert.ok(svg.includes(HEL));
+  for (const id of FIGURER) for (const svg of [avatarSvg(id), avatarBakSvg(id)]) assert.ok(svg.includes(HEL), id);
+  assert.ok(itemSvg("jul-av-ren").includes(HEL));
 });
 
 test("viewBox är oförändrad (samma plats och storlek), och inget annat plagg eller figur är ändrat", () => {
   assert.deepEqual(PLAGG.map((id) => WEARABLES[id].viewBox), ["0 0 60 32", "0 0 52 50", "0 0 56 42"]);
-  assert.ok(avatarSvg("jul-av-ren").includes('viewBox="0 0 100 120"'));
+  for (const id of FIGURER) for (const svg of [avatarSvg(id), avatarBakSvg(id)]) assert.ok(svg.includes('viewBox="0 0 100 120"'), id);
   assert.deepEqual(Object.keys(WEARABLES).filter((id) => wearableSvg(id).includes(HEL)).sort(), PLAGG);
-  assert.deepEqual(Object.keys(CHARACTERS).filter((id) => avatarSvg(id).includes(HEL) || avatarBakSvg(id).includes(HEL)), ["jul-av-ren"]);
+  assert.deepEqual(Object.keys(CHARACTERS).filter((id) => avatarSvg(id).includes(HEL) || avatarBakSvg(id).includes(HEL)).sort(), FIGURER);
   assert.deepEqual(SHOP_ITEMS.filter(({ id }) => (itemSvg(id) || "").includes(HEL)).map(({ id }) => id), ["jul-av-ren"]);
 });
 

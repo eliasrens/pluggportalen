@@ -15,13 +15,14 @@
 //   skapaAvatarBilder({ roster, bredd?, luft? }) → {   luft = px runt figuren, utanpå bredden (0)
 //     luft
 //     bild(uid) → canvas            (platshållare tills bilden är klar)
-//     onKlar(fn(uid))               (texturen ska laddas om)
+//     onKlar(fn(uid))               (texturen ska laddas om; igen om säsongskonsten kom sent, sen-konst.js)
 //     uppdatera(uid)                (avataren ändrades – rita om)
 //     destroy()
 //   }
 // ============================================================================
 
 import { avatarMarkup, avatarSvg, DEFAULT_AVATAR } from "../avatars.js";
+import { ritaNarKonstenFinns } from "./sen-konst.js";
 
 export const BILD_BREDD = 256;
 export const BILD_HOJD = 308; // 100 × 120 i viewBox-mått
@@ -131,19 +132,35 @@ export function skapaAvatarBilder({ roster, bredd = BILD_BREDD, luft = 0 } = {})
     return { avatarId: (i && i.avatarId) || DEFAULT_AVATAR, avatarItems: (i && i.avatarItems) || [] };
   }
 
+  function nyDuk() {
+    const canvas = document.createElement("canvas");
+    canvas.width = dukB;
+    canvas.height = dukH;
+    return canvas;
+  }
+
   function rita(uid, post) {
-    const v = ++post.version;
-    ritaAvatar(post.canvas, { ...info(uid), luft })
-      .then(() => { if (v === post.version) { post.klar = true; emit(uid); } })
+    const v = ++post.version, figur = info(uid);
+    const galler = () => v === post.version;
+    // Ritas vid sidan om och kopieras färdig: en äldre bild som blir klar sent målar aldrig över en nyare.
+    const ritaKlar = async () => {
+      const ny = nyDuk();
+      await ritaAvatar(ny, { ...figur, luft });
+      if (!galler()) return;
+      const ctx = post.canvas.getContext("2d");
+      ctx.clearRect(0, 0, dukB, dukH);
+      ctx.drawImage(ny, 0, 0);
+      post.klar = true;
+      emit(uid);
+    };
+    ritaNarKonstenFinns(figur, ritaKlar, galler)
       .catch((e) => console.warn("Avatarbilden: avataren kunde inte ritas", uid, e));
   }
 
   function bild(uid) {
     let post = bilder.get(uid);
     if (post) return post.canvas;
-    const canvas = document.createElement("canvas");
-    canvas.width = dukB;
-    canvas.height = dukH;
+    const canvas = nyDuk();
     platshallare(canvas.getContext("2d"), dukB, dukH, luft);
     post = { canvas, klar: false, version: 0 };
     bilder.set(uid, post);
@@ -164,6 +181,11 @@ export function skapaAvatarBilder({ roster, bredd = BILD_BREDD, luft = 0 } = {})
     uppdatera,
     klar: (uid) => !!(bilder.get(uid) && bilder.get(uid).klar),
     onKlar(fn) { lyssnare.add(fn); return () => lyssnare.delete(fn); },
-    destroy() { if (avRoster) avRoster(); lyssnare.clear(); bilder.clear(); },
+    destroy() {
+      if (avRoster) avRoster();
+      for (const post of bilder.values()) post.version++; // det som väntar slutar
+      lyssnare.clear();
+      bilder.clear();
+    },
   };
 }

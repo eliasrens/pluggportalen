@@ -53,9 +53,12 @@ const NAMES = {
   goat: "Get",
 };
 
-/** id → { name (svenskt namn, används i aria-label), art (SVG-innehåll) } */
+/** Figurer som når ovanför sin viewBox (se utanforAttr i art-wearables.js): hornet och öronen. */
+const UTANFOR = new Set(["unicorn", "rabbit"]);
+
+/** id → { name (svenskt namn, används i aria-label), art (SVG-innehåll), utanfor } */
 export const CHARACTERS = Object.fromEntries(
-  Object.entries(NAMES).map(([id, name]) => [id, { name, art: CHARACTER_ART[id] }])
+  Object.entries(NAMES).map(([id, name]) => [id, { name, art: CHARACTER_ART[id], utanfor: UTANFOR.has(id) }])
 );
 
 /** Slå in fler figurer: { id: { name, art } }. Används av de köpbara avatarerna

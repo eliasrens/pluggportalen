@@ -54,7 +54,7 @@ export function skapa2dRitare({ yta, lugnt = false, final = false }) {
   const bollG = svg.querySelector(".md2-boll");
   let bollPos = [PLAN_L / 2, PLAN_B / 2];
   bollG.style.transform = `translate(${bollPos[0]}px,${bollPos[1]}px)`;
-  const kapten = { i: -1, bild: null };
+  const kapten = { i: -1, duk: null, bild: null };
 
   // fps i 2D: räknas med en egen rAF-räknare (bara för rapporten).
   const bilder = [];
@@ -89,7 +89,11 @@ export function skapa2dRitare({ yta, lugnt = false, final = false }) {
     g.appendChild(img);
   }
   function avatar(canvas) {
-    try { kapten.bild = canvas?.toDataURL("image/png") || null; } catch { kapten.bild = null; }
+    kapten.duk = canvas;
+    uppdateraAvatar();
+  }
+  function uppdateraAvatar() {
+    try { kapten.bild = kapten.duk?.toDataURL("image/png") || null; } catch { kapten.bild = null; }
     ritaAvatar();
   }
 
@@ -147,7 +151,7 @@ export function skapa2dRitare({ yta, lugnt = false, final = false }) {
   return {
     typ: "2d",
     lag, spelare, boll, firar, malEffekt, avatar, straffVy, fest,
-    zoom() {}, uppdateraAvatar() {},
+    zoom() {}, uppdateraAvatar,
     fps() {
       if (bilder.length < 10) return { snitt: 0, lagst: 0, bilder: bilder.length };
       const d = [];

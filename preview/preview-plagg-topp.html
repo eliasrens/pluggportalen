@@ -30,7 +30,7 @@
       import { FIGUR_BREDD, laddaFigurBilder } from "../src/tre/figur-bild.js";
       import { skapaAvatarBilder } from "../src/tre/avatar-bild.js";
       import { AVATAR_LUFT } from "../src/live/formats/kurragomma/scen/kg-figur.js";
-      import { avatarBild } from "../src/matchdagen/vy/md-match-spel.js";
+      import { FIGUR_B, LUFT } from "../src/matchdagen/plan/md-avatar-matt.js";
 
       const q = new URLSearchParams(location.search);
       const RADER = q.get("avatar") ? [[q.get("avatar"), (q.get("plagg") || "").split(",").filter(Boolean)]] : [
@@ -40,6 +40,8 @@
         ["cat", ["jul-oronmuffar"]],
         ["cat", ["riddarhjalm"]],
         ["cat", ["vintermossa"]],
+        ["unicorn", []],
+        ["rabbit", []],
       ];
       await Promise.all([avatarKonstKlar(), loadCollectionArt()]);
       const rader = document.getElementById("rader");
@@ -51,9 +53,13 @@
           <td>${avatarMarkup(avatarId, avatarItems)}</td><td>${avatarBakMarkup(avatarId, avatarItems)}</td><td></td><td></td><td></td><td></td>`;
         rader.append(rad);
         const { fram, bak } = await laddaFigurBilder({ avatarId, avatarItems, bredd: FIGUR_BREDD });
-        const bilder = skapaAvatarBilder({ luft: AVATAR_LUFT, roster: { info: () => ({ avatarId, avatarItems }) } });
-        const kg = await new Promise((los) => { bilder.onKlar(() => los(bilder.bild("jag"))); bilder.bild("jag"); });
-        const md = await avatarBild({ avatar: { avatarId, avatarItems } });
+        const spelbild = (o) => new Promise((los) => {
+          const bilder = skapaAvatarBilder({ ...o, roster: { info: () => ({ avatarId, avatarItems }) } });
+          bilder.onKlar(() => los(bilder.bild("jag")));
+          bilder.bild("jag");
+        });
+        const kg = await spelbild({ luft: AVATAR_LUFT });
+        const md = await spelbild({ bredd: FIGUR_B, luft: LUFT });
         [fram, bak, kg, md].forEach((duk, i) => rad.children[4 + i].append(duk));
       }
       document.body.dataset.klar = "1";

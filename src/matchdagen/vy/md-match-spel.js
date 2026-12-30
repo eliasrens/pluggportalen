@@ -24,7 +24,7 @@ import { mcKlar } from "../delat/md-mastarcup.js";
 import { laggIKo, rensaPagaende, sparaPagaende } from "../md-lokal.js";
 import { kaptenPlats } from "../delat/md-trupp.js";
 import { sparaKon } from "../md-spara.js";
-import { DUK_B, DUK_H, LUFT } from "../plan/md-avatar-matt.js";
+import { FIGUR_B, LUFT } from "../plan/md-avatar-matt.js";
 import { kortNamn } from "../plan/md-plan.js";
 import { chip, esc, ruta, valMeny, vanta } from "./md-vy-delat.js";
 import { strom } from "./md-strom.js";
@@ -34,16 +34,22 @@ import { finalIntro } from "./md-vy-mastarcup.js";
 
 export const LJUS = new Set(["#f2f2f2"]);
 
-export async function avatarBild(S) {
-  if (!S.avatar) return null;
-  try {
-    const { ritaAvatar } = await import("../../tre/avatar-bild.js");
-    const c = document.createElement("canvas");
-    c.width = DUK_B;
-    c.height = DUK_H;
-    await Promise.race([ritaAvatar(c, { ...S.avatar, luft: LUFT }), vanta(2500)]);
-    return c;
-  } catch { return null; }
+/**
+ * Elevens avatar ovanför kaptenen. Matchen väntar aldrig på den: planen får en ljus silhuett
+ * först, och figuren när den är ritad (och igen om säsongskonsten kom sent, #981).
+ * Svarar med en funktion som avslutar.
+ */
+export function visaAvatar(S, plan) {
+  let bilder = null, slut = false;
+  if (S.avatar) {
+    import("../../tre/avatar-bild.js").then(({ skapaAvatarBilder }) => {
+      if (slut) return;
+      bilder = skapaAvatarBilder({ roster: { info: () => S.avatar }, bredd: FIGUR_B, luft: LUFT });
+      bilder.onKlar(() => plan.uppdateraAvatar());
+      plan.avatar(bilder.bild("jag"));
+    }).catch((err) => console.warn("Matchdagen: avataren kunde inte visas", err));
+  }
+  return () => { slut = true; bilder?.destroy(); };
 }
 
 /** Hela namnet på bred skärm, förkortningen ("BIF") på smal – som på tv. */
@@ -125,10 +131,10 @@ export async function spelaMatch(S, el, { pagaende = null, spel = null } = {}) {
   if (pagaende) m.senast = nu; // tiden borta räknas inte (MAX_LAGE_S)
   const v = layout(S, el, n.mot);
   const kapten = kaptenPlats(S.K.trupp);
-  const [{ skapaPlan }, avatar] = await Promise.all([import("../plan/md-plan.js"), avatarBild(S)]);
+  const { skapaPlan } = await import("../plan/md-plan.js");
   let utropTimer = 0;
   const plan = await skapaPlan({
-    yta: v.yta, lugnt: S.lugnt, tvinga2d: S.tvinga2d, avatar, final,
+    yta: v.yta, lugnt: S.lugnt, tvinga2d: S.tvinga2d, final,
     vi: { troja: S.K.klubb.farg, byxor: LJUS.has(S.K.klubb.farg) ? "#1d2c4a" : "#ffffff", mv: "#ffd23f", kapten },
     dem: { troja: n.mot.farg, byxor: "#1c2433", mv: "#1b1b1b" },
     hooks: {
@@ -140,13 +146,14 @@ export async function spelaMatch(S, el, { pagaende = null, spel = null } = {}) {
       },
     },
   });
+  const slutaAvatar = visaAvatar(S, plan);
   el.querySelector(".md-match").dataset.ritare = plan.typ;
   S.spel = { pagar: true, plan, post };
   const signal = S.signal;
   let fpsTimer = 0;
   const stang = () => {
     signal?.removeEventListener("abort", stang);
-    plan.dispose(); clearInterval(fpsTimer); S.spel = null;
+    slutaAvatar(); plan.dispose(); clearInterval(fpsTimer); S.spel = null;
   };
   signal?.addEventListener("abort", stang, { once: true });
   if (/[?&]fps=1/.test(location.search + location.hash)) {
