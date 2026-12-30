@@ -16,7 +16,10 @@ const atta = (r, rz = r * 0.8) => Array.from({ length: 8 }, (_, i) => {
   const v = ((i + 0.5) / 8) * 2 * Math.PI;
   return [r * Math.cos(v), rz * Math.sin(v)];
 });
-const FENOR = [HALL + 0.95, HALL - 0.95, HALL + Math.PI + 0.7, HALL + Math.PI - 0.7].map((v) => mot(0.72, v, -0.25));
+const FENOR = [HALL + 0.95, HALL - 0.95, HALL + Math.PI + 0.7, HALL + Math.PI - 0.7].map((v) => {
+  const [x, y, z] = mot(0.72, v, -0.25);
+  return [x, y, z * 0.82];
+});
 const FENA = [0.24, 0.08, 0.17];
 const LED = mot(0.72, HALL, -0.12), HUVUD = mot(0.93, HALL, -0.04), HUVUD_R = 0.17;
 const OGON = [-0.5, 0.5].map((v) => {
