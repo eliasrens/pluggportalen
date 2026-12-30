@@ -89,7 +89,8 @@ spelet sköter sparningen i `paSvar` och `paSluta`.
 - Sakerna i havet ligger still på vattnet, och vågorna med dem. En sak byter plats bara utanför bilden, långt bort i diset.
 - Rakt fram är det alltid fritt för blocken. När en synlig sak är i vägen glider **hela** havet i sidled under hoppet, åt samma håll som hoppet och
   aldrig längre än det.
-- Med `prefers-reduced-motion` ligger blocken still, hoppet är en tredjedel så högt och biomet byts med en toning.
+- Med `prefers-reduced-motion` ligger blocken still, hoppet är en tredjedel så högt, plasket saknar droppar
+  och biomet byts med en toning, utan ö.
 
 **Prestanda och laddning**
 - Högst 25 ritanrop. Inget nytt byggs under spelet, och `stada()` släpper allt.

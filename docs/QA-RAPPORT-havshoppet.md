@@ -10,7 +10,7 @@ utlagt. Du provspelar först. Rapporten gäller version `5ba773d6`, 30 december 
 - **I läxan:** alla läxor med gångertabell har två knappar, "Hoppa på isflak" och "Skriv svaren". Läraren gör inget nytt.
 - **I Plugga:** Havshoppet är ett eget spelläge för områden med gångertabeller eller quizfrågor.
 - **Tre världar:** Ishavet, Sköldpaddslagunen och Näckrosdammen. Sedan börjar varv 2, lite snabbare.
-- **Dina tillägg:** plask med 5–9 rätt ger 5 av 10, rekordet sjunker aldrig och klass-EXP är kopplad till hela omgången.
+- **Dina tillägg:** plask med 5–9 rätt ger 5 av 10, rekordet sjunker aldrig och klass-EXP ges en gång per omgång.
 - **2D-reserv:** hinner datorn inte med 3D fortsätter samma fråga i en enklare bild.
 - **Hela ytan:** Havshoppet, Gruvan, Skattjakten och Spökjakten fyller hela ytan bredvid menyn.
 
@@ -18,7 +18,9 @@ utlagt. Du provspelar först. Rapporten gäller version `5ba773d6`, 30 december 
 
 - **Inte provat på elevdator.** Vi vet inte hur fort spelet går på elevernas HP-datorer. Prova på en innan klassen får det.
 - Ingen människa har spelat slutversionen. Testerna skickade nästan alla klick och tangenter med skript.
-- Ett litet fel på mobil: vid en lång quizfråga hamnar "✓ Rätt!" nedanför skärmen ([§13](#13-kända-fel)).
+- Ett litet fel på mobil: vid en lång quizfråga hamnar "✓ Rätt!" nedanför skärmen. Eleven hinner se den
+  gröna bocken på svaret, men bara i ungefär 0,3 sekunder ([§13](#13-kända-fel)).
+- På mobil är de bakre blocken små att trycka på. Prova gärna med fingret på en riktig mobil ([§5](#5-styrning)).
 - Två frågor väntar på ditt svar:
   1. Ska rekordet vara gemensamt, som nu, eller ett per område?
   2. Får vi rätta pärlhalsbandet och amuletten? Med dem på ritas figuren utan kläder i alla fyra spelen. Felet är äldre än Havshoppet.
@@ -132,8 +134,23 @@ Godkänt, med ett litet fel på mobil ([§13](#13-kända-fel)).
 - **Hållen tangent:** ettan hölls nere i 9 sekunder, genom ett plask och en ny fråga. Det blev ett enda hopp.
 - **Mellanslag utan valt block** gör inget.
 - **Tangenter och klick** fungerade, men skickades nästan alltid av skript.
-- **Pågår:** emulerad pekskärm, minskad rörelse, Esc ur helskärm, klass-EXP i databasen och den gröna bocken på mobil. Testaren kontrollerar
-  dem nu. Resultatet förs in här. Tills dess räknas de som inte provade.
+- **Pekskärm:** godkänt, men **emulerat**, inte ett finger på en riktig skärm. Vid 390 × 844 gav 21 tryck av 21 ett hopp till rätt block, i 3D,
+  2D och quiz med långa svar. Ett dubbeltryck gav ett enda hopp, utan zoom.
+- **Små tryckytor på mobil:** de bakre blocken är bara 70 × 35 bildpunkter att trycka på, och 55 × 29 i quiz med långa svar. Där är
+  svarsrutorna mycket större, 161 × 122, och de går också att trycka på.
+- **Minskad rörelse:** godkänt i 3D och 2D. Hoppet är en tredjedel så högt. Efter tio rätt tonar bilden till nästa värld, utan ö och utan
+  hopp dit. Plasket är en ring utan droppar.
+
+**Klass-EXP i Plugga:** godkänt, avläst i minnesappens databas. Det är inte provat mot de riktiga reglerna.
+
+| Omgång | Klass-EXP efter Sluta |
+| --- | --- |
+| 1, 2 och 3 i samma område, med plask och omstarter | 1, 2 och 3. Inget delades ut före Sluta |
+| 4 i samma område | Kvar på 3 |
+| 5 i samma område, utan rätt svar | Kvar på 3, och inga mynt |
+| 1 i ett annat område | 4 |
+
+Appen väntar minst 15 sekunder mellan två utdelningar, så poängen kan komma lite efter Sluta. Så är det i alla spellägen.
 
 ## 6. Rörelsen och bakgrunden
 
@@ -161,7 +178,7 @@ Längst ner till vänster i förhandsvisningen står till exempel `60 bilder/s, 
 | Del | Betyder |
 | --- | --- |
 | bilder/s | Hur jämnt spelet flyter. 60 är bra på en vanlig skärm. Under 24 en stund sänker nivån |
-| faktor | Skärpan. **1.00 eller mer är full skärpa.** 0.77 betyder att bilden ritas mindre och förstoras |
+| faktor | Skärpan. **1.00 eller mer är full skärpa** på en vanlig datorskärm. 0.77 betyder att bilden ritas mindre och förstoras. På en tät skärm, som en mobil, kan den gå över 1.00 |
 | duk | Så många bildpunkter som ritas, bredd × höjd |
 | nivå | Låg, Mellan eller Hög. Spelet börjar på Mellan. På Låg finns ingen bakgrund i 3D, och det är meningen |
 
@@ -176,7 +193,7 @@ läxan eller i Plugga-förhandsvisningen.
 | 1366 × 768 | 0.77 (850 × 592) | 1.00 (1102 × 768) efter 7,3 s |
 | 1920 × 1080 | 0.53 (879 × 573) | 1.00 (1656 × 1080) efter 14,0 s |
 
-I webbläsaren utan grafikkort höjdes skärpan aldrig, eftersom farten inte räckte. Att bilden blir
+I webbläsaren utan grafikkort höjdes skärpan aldrig på datorformaten, eftersom farten inte räckte. Att bilden blir
 skarp av sig själv har vi alltså **inte sett på en riktig dator**. Läs gärna av raden på din.
 
 ## 8. Spelytan och helskärm
@@ -184,7 +201,10 @@ skarp av sig själv har vi alltså **inte sett på en riktig dator**. Läs gärn
 Godkänt vid 1366 × 768.
 
 - Läxan, Havshoppet i Plugga, Gruvan 3D, Skattjakten och Spökjakten har alla spelytan 1102 × 768 bredvid menyn. Inget behöver rullas.
-- Helskärm går in och ut i läxan och i Gruvan 3D. Knappen klickades på riktigt på vägen in. Vägen ut gjordes med skript.
+- Helskärm går in och ut i läxan och i Gruvan 3D. In gick vi med ett riktigt klick på knappen.
+- **Ut ur helskärm i läxan:** både ett riktigt klick på knappen och ett riktigt tryck på Esc fungerade. Frågan och räknaren var kvar, och nästa svar
+  räknades. Esc mitt i ett hopp gick också bra. Trycker eleven på Sluta visas resultatet kvar i helskärm.
+- **Men** i det fönstret ritades spelet i 2D. Esc ur helskärm i 3D är inte provat.
 - Skattjakten och Spökjakten har ingen helskärmsknapp. Så är det i `main` också.
 
 ## 9. Farten
@@ -221,22 +241,22 @@ Bytet till 2D för en långsam dator är bara **simulerat**. Vid jämna 12 bilde
 
 ## 10. Bilder av världarna
 
-**De här bilderna är äldre än slutversionen.** De är från #968 och #970. Sedan dess fyller spelet hela ytan, bakgrunden är omgjord och figuren
-är skarpare. Bilder av den nya bakgrunden finns i [§6](#6-rörelsen-och-bakgrunden).
+Slutversionen, i förhandsvisningen utan grafikkort. På datorformaten är skärpan därför sänkt: faktorn är 0.77 på Mellan och 0.46 på Låg.
+På Låg är bakgrunden dold, och det är meningen. Bilder/s i bilderna är ögonblicksvärden. Jämför dem inte med mätningen i [§9](#9-farten).
 
 | | Mellan | Låg |
 | --- | --- | --- |
-| Ishavet | ![Ishavet på Mellan](qa-havshoppet/ishavet-mellan-varv-2.webp) | ![Ishavet på Låg](qa-havshoppet/ishavet-lag-varv-2.webp) |
-| Lagunen | ![Lagunen på Mellan](qa-havshoppet/lagunen-mellan-varv-2.webp) | ![Lagunen på Låg](qa-havshoppet/lagunen-lag-varv-2.webp) |
-| Dammen | ![Dammen på Mellan](qa-havshoppet/dammen-mellan-varv-2.webp) | ![Dammen på Låg](qa-havshoppet/dammen-lag-varv-2.webp) |
+| Ishavet | ![Ishavet på Mellan](qa-havshoppet/slut-ishavet-mellan.webp) | ![Ishavet på Låg](qa-havshoppet/slut-ishavet-lag.webp) |
+| Lagunen | ![Lagunen på Mellan](qa-havshoppet/slut-lagunen-mellan.webp) | ![Lagunen på Låg](qa-havshoppet/slut-lagunen-lag.webp) |
+| Dammen | ![Dammen på Mellan](qa-havshoppet/slut-dammen-mellan.webp) | ![Dammen på Låg](qa-havshoppet/slut-dammen-lag.webp) |
 
-Mobilformat, emulerat. Också äldre:
+Mobilformat, 390 × 844, emulerat, nivå Mellan:
 
-| Ishavet, 3D | Lagunen, 3D | Dammen, 2D | Långa svar |
-| --- | --- | --- | --- |
-| ![Ishavet på mobil](qa-havshoppet/ishavet-mobil-varv-10.webp) | ![Lagunen på mobil](qa-havshoppet/lagunen-mobil-varv-10.webp) | ![Dammen på mobil i 2D](qa-havshoppet/dammen-mobil-2d-varv-10.webp) | ![Långa svar på mobil](qa-havshoppet/mobil-langa-svar.webp) |
+| Ishavet | Lagunen | Dammen |
+| --- | --- | --- |
+| ![Ishavet på mobil](qa-havshoppet/slut-ishavet-mobil.webp) | ![Lagunen på mobil](qa-havshoppet/slut-lagunen-mobil.webp) | ![Dammen på mobil](qa-havshoppet/slut-dammen-mobil.webp) |
 
-Nyare bilder av quiz på mobil, från #977: [3D](qa-havshoppet/mobil-quiz-390-3d.webp) och [2D](qa-havshoppet/mobil-quiz-390-2d.webp).
+Quiz på mobil, från #977 och alltså äldre än slutversionen: [3D](qa-havshoppet/mobil-quiz-390-3d.webp) och [2D](qa-havshoppet/mobil-quiz-390-2d.webp).
 
 ## 11. Automatiska tester och utläggning
 
@@ -298,7 +318,7 @@ Inga allvarliga. Inget av dem är rättat.
 
 | Fel | Var | Hur allvarligt |
 | --- | --- | --- |
-| "✓ Rätt!" hamnar helt utanför skärmen vid en lång fråga med fyra långa svar. Vi rättade det inte, för att rulla sidan efter varje rätt svar skulle dra eleven bort från nästa fråga | Mobil 390 × 844 | Litet |
+| "✓ Rätt!" hamnar helt utanför skärmen vid en lång fråga med fyra långa svar. Eleven ser ändå svarsrutan bli grön med en bock, men bara i ungefär 0,3 s ([bild](qa-havshoppet/slut-quiz-bock-mobil.webp), där spelet är pausat och sidan rullad till toppen). Är nästa fråga kort syns texten sedan i 0,9 s. Vi rättade det inte, för att rulla sidan efter varje rätt svar skulle dra eleven bort från nästa fråga | Mobil 390 × 844 | Litet |
 | Andra raden i "Säkert flak!" kapas | Mobil 375 × 667 | Litet |
 | Bakgrunden är ofta tom under frågan i quiz: 52–58 % av bilderna med blandade svar, 35–37 % med fyra svar | Mobil | Litet |
 | Havet kan läggas om i bild när adressfältet rör sig | Korta mobiler | Litet |
@@ -307,7 +327,9 @@ Inga allvarliga. Inget av dem är rättat.
 | Svar från den allra sista stunden, ungefär 0,7 sekunder, försvinner om sidan laddas om. Så var det före Havshoppet också | Läxan | Litet |
 | En direktlänk till ett område utan användbara frågor öppnar startskärmen, och Starta skickar tillbaka eleven | Plugga | Litet |
 
-**Äldre fel, inte från Havshoppet:**
+**Fel utanför Havshoppet:**
+- En utloggad elev som öppnar länken till en läxa får "Läxan finns inte" i stället för inloggningen. Sett en gång i den riktiga appen och inte
+  provat på `main`. Koden för den sidan är oförändrad jämfört med `main`, så det bör vara likadant där.
 - Pärlhalsbandet och amuletten gör att figuren ritas utan kläder i alla fyra spelen. **Väntar på ditt ja.**
 - Julrenen, öronmuffarna, riddarhjälmen och vintermössan har platta, avkapade toppar.
 - Skattjakten: webbläsarens bakåtknapp med en fråga öppen lämnar frågan kvar på nästa sida.
@@ -317,7 +339,9 @@ Inga allvarliga. Inget av dem är rättat.
 
 - **Datorer:** elevdator och slutversionen på en dator med grafikkort. Du provade en tidigare version på din stationära dator. Där var
   flakens kanter skarpa men figuren mjuk, och därför gjordes figuren om.
-- **Mobil och surfplatta:** riktiga apparater och riktig beröring.
+- **Mobil och surfplatta:** riktiga apparater och ett finger på en riktig skärm.
+- **Esc ur helskärm i 3D.** Det är bara provat i 2D.
+- **Klass-EXP mot de riktiga reglerna.**
 - **Ljud, skärmläsare och andra webbläsare.**
 - **Skarp databas** (riktiga Firebase).
 - **Läxan:** division, flera tabeller i samma läxa i webbläsaren, utloggning mitt i spelet och stängd flik mitt i spelet.
