@@ -1,6 +1,6 @@
 // ============================================================================
 // Variant A1 – Luftig (#987): läget, adressen och alla klick.
-//   #sida=hem|elever|ser|laxor&tema=mork|ljus
+//   #sida=hem|elever|ser|laxor&tema=mork|ljus (även menyns andra sidor, som i A2 och A3)
 // Adressen läses vid start och vid hashchange, och skrivs när man klickar i menyn
 // eller byter läge. Den ändras med location, så att skalet också får hashchange.
 // ============================================================================
@@ -25,14 +25,19 @@ const S = {
 };
 
 // --- Adressen -----------------------------------------------------------------
-const adress = () => `#sida=${S.sida}&tema=${S.tema}`;
+/** En sida som inte är ritad ligger som en panel ovanpå S.sida, men står i adressen som i A2 och A3. */
+const adress = () => `#sida=${S.info || S.sida}&tema=${S.tema}`;
+const skrivAdress = () => { if (location.hash !== adress()) location.replace(adress()); };
+const ritad = (id) => RITADE.some((s) => s.id === id);
 /** Läser adressen. Det som saknas eller är okänt behåller sitt värde. */
 function lasAdress() {
   const q = new URLSearchParams(location.hash.slice(1)), ny = q.get("sida"), tema = q.get("tema");
-  const bytt = RITADE.some((s) => s.id === ny) && ny !== S.sida;
+  const bytt = ritad(ny) && ny !== S.sida;
   if (bytt) oppnaSida(ny);
+  else if (ritad(ny)) S.info = null;
+  else if (SIDOR.some((s) => s.id === ny)) Object.assign(S, { info: ny, popup: null, meny: false });
   if (TEMAN.includes(tema)) S.tema = tema;
-  if (q.get("sida") !== S.sida || q.get("tema") !== S.tema) location.replace(adress());
+  skrivAdress();
   return bytt;
 }
 
@@ -85,8 +90,9 @@ function oppnaSida(id) {
   S.elev = id === "elever" && !smal() ? S.elev || ELEVER[S.klass][OPPEN].id : null;
 }
 function gaTill(id) {
-  if (!RITADE.some((s) => s.id === id)) {
+  if (!ritad(id)) {
     Object.assign(S, { info: id, popup: null, meny: false });
+    location.hash = adress();
     return rita("#panel-h");
   }
   oppnaSida(id);
@@ -113,7 +119,7 @@ function stangPopup() {
 // --- Vad knapparna gör ---------------------------------------------------------------
 const GOR = {
   sida(v) { gaTill(v); },
-  tema(v) { S.tema = v; S.popup = null; location.replace(adress()); rita('[data-act="popup"][data-v="profil"]'); },
+  tema(v) { S.tema = v; S.popup = null; skrivAdress(); rita('[data-act="popup"][data-v="profil"]'); },
   klass(v) { bytKlass(v); S.popup = null; S.meny = false; rita(smal() ? '[data-act="meny"]' : '[data-act="popup"][data-v="klass"]'); beratta(`Nu visas ${v}.`); },
   tillklass(v) { const [k, id] = v.split("|"); bytKlass(k); gaTill(id); },
   tillelever(v) { bytKlass(v); gaTill("elever"); },
@@ -139,9 +145,9 @@ const GOR = {
   fokusav(v) { S.fokusAv.add(v); rita("main h1"); beratta(`Fokusläget är avstängt i ${v}.`); },
   doljklass(v) { S.doldaKlasser.add(v); rita('[data-act="visaklasser"]'); },
   visaklasser() { S.doldaKlasser.clear(); rita("main h1"); },
-  elev(v) { if (S.elev === v && !S.info) return GOR.stang(); S.elev = v; S.info = S.popup = null; rita("#panel-h"); },
+  elev(v) { if (S.elev === v && !S.info) return GOR.stang(); S.elev = v; S.info = S.popup = null; skrivAdress(); rita("#panel-h"); },
   stang() {
-    if (S.info) { const v = S.info; S.info = null; return rita(smal() ? '[data-act="meny"]' : `.meny [data-act="sida"][data-v="${v}"]`); }
+    if (S.info) { const v = S.info; S.info = null; skrivAdress(); return rita(smal() ? '[data-act="meny"]' : `.meny [data-act="sida"][data-v="${v}"]`); }
     const v = S.elev; S.elev = null; rita(`[data-act="elev"][data-v="${CSS.escape(v)}"]`);
   },
   tabell() { S.tabell = !S.tabell; rita(); },
@@ -218,7 +224,7 @@ function stangSok() { const ut = scen.querySelector(".sok-traffar"); if (ut) ut.
 document.addEventListener("keydown", (e) => {
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
     e.preventDefault();
-    if (!synlig("#sok")) { S.meny = true; S.info = null; if (smal()) S.elev = null; rita(); }
+    if (!synlig("#sok")) { S.meny = true; S.info = null; if (smal()) S.elev = null; skrivAdress(); rita(); }
     return synlig("#sok")?.focus();
   }
   const lista = e.target.closest?.(".pop, .sok");
