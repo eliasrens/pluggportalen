@@ -46,8 +46,8 @@ main:focus, h1:focus, h2:focus { outline: none; }
 /* --- Ramen: meny, sida och panel står bredvid varandra med en tunn linje emellan --- */
 .ram { display: grid; grid-template-columns: var(--menybredd) minmax(0, 1fr); min-height: 100vh; }
 .ram.medpanel { grid-template-columns: var(--menybredd) minmax(0, 1fr) var(--panelbredd); }
-.mobil, .sokknapp, .skarm { display: none; }
-.yta { padding: var(--s7) var(--s7) var(--s7) clamp(var(--s7), 7vw, 128px); }
+.mobil, .meny .sokknapp, .skarm { display: none; }
+.yta { padding: var(--s7) var(--s7) var(--s6) clamp(var(--s7), 7vw, 128px); }
 .yta > * { max-width: 760px; }
 .yta > * + * { margin-top: var(--s6); } .yta > section + section, .yta > .snabbval + section { margin-top: var(--s7); }
 
@@ -104,7 +104,7 @@ kbd { flex: none; font: 500 var(--t1)/1 system-ui, sans-serif; }
 .reglage i { display: block; width: 20px; height: 20px; border-radius: 50%; background: var(--yta); transition: transform 0.12s; }
 .reglage[aria-checked="true"] { background: var(--knapp); } .reglage[aria-checked="true"] i { transform: translateX(18px); } .reglage:focus-visible { border-radius: 13px; }
 .sparat { display: inline-flex; align-items: center; gap: var(--s1); color: var(--gron); font-size: var(--t1); font-weight: 600; } .sparat:empty { display: none; }
-.kryss { flex: none; width: 20px; height: 20px; margin: 0; accent-color: var(--knapp); }
+.kryss { flex: none; width: 24px; height: 24px; margin: 0; accent-color: var(--knapp); }
 
 /* --- Rader och veck --- */
 .huvud { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s4) var(--s5); }
@@ -125,7 +125,7 @@ section > h2 { margin-bottom: var(--s2); }
 .visafler { display: flex; align-items: center; gap: var(--s2); min-height: 44px; color: var(--svag); font-size: var(--t2); font-weight: 550; } .visafler:hover { color: var(--text); }
 .dolda { margin-top: var(--s3); }
 .delar { border-bottom: 1px solid var(--linje); } .del { border-top: 1px solid var(--linje); } .del > h2 { margin: 0; }
-.del-knapp { display: flex; align-items: center; width: 100%; min-height: 60px; } .del-knapp > .ik { margin-left: auto; }
+.del-knapp { display: flex; align-items: center; width: 100%; min-height: 56px; } .del-knapp > .ik { margin-left: auto; }
 .del > .rader { padding-bottom: var(--s4); }
 
 /* Elever */
@@ -154,7 +154,7 @@ select { min-height: 36px; max-width: 100%; padding: 0 var(--s1); border: 0; bor
 .val legend { float: left; } fieldset.val { display: flex; color: inherit; } fieldset.val legend { margin-right: auto; }
 fieldset.val label { display: inline-flex; align-items: center; gap: var(--s1); min-height: 28px; } input[type="radio"] { accent-color: var(--knapp); }
 .spelikon { display: inline-grid; place-items: center; width: 24px; flex: none; font-size: var(--t4); line-height: 1; }
-.spel .veck-knapp { min-height: 48px; } .spel .veck-inre { padding-left: 40px; } .spel .reglage { margin-left: var(--s2); }
+.spel .veck-knapp { min-height: 44px; } .spel .veck-inre { padding-left: 40px; } .spel .reglage { margin-left: var(--s2); }
 .inst > * + * { margin-top: var(--s1); } .inst h4 { padding-top: var(--s2); color: var(--svag); font-weight: 400; }
 .partirad { display: flex; align-items: center; gap: var(--s4); min-height: 32px; } .partirad > span:first-child { flex: 1; } .instlankar { display: flex; gap: var(--s5); padding-top: var(--s1); }
 .flikar { display: flex; gap: var(--s6); } .flik { min-height: 40px; border-bottom: 2px solid transparent; color: var(--svag); font-weight: 550; } .flik:hover { color: var(--text); } .flik[aria-pressed="true"] { border-color: var(--gron); color: var(--text); }
@@ -167,6 +167,9 @@ fieldset.val label { display: inline-flex; align-items: center; gap: var(--s1); 
 .datum { flex: none; width: 112px; font-size: var(--t2); font-weight: 550; } .datum .svag { font-weight: 400; }
 .sida-laxor .veck-knapp { min-height: 72px; } .sida-laxor .veck-inre { padding-left: 128px; } .sida-laxor .hoger { flex: none; }
 .aldre > li { display: flex; align-items: center; justify-content: space-between; min-height: 48px; }
+
+/* "Sparat" står utanför raden när det finns plats, så att inget i raden flyttar sig. */
+@media (min-width: 1100px) { .ram:not(.medpanel) .spel .veck-rad { position: relative; } .ram:not(.medpanel) .spel .veck-rad > .sparat { position: absolute; left: calc(100% + 16px); } }
 
 #besked { position: fixed; z-index: 70; left: 50%; bottom: var(--s5); max-width: min(92vw, 560px); width: max-content; padding: var(--s3) var(--s5); border-radius: var(--r3); background: var(--text); color: var(--yta); font-size: var(--t2); transform: translate(-50%, 16px); opacity: 0; pointer-events: none; transition: opacity 0.15s, transform 0.15s; }
 #besked.syns { opacity: 1; transform: translate(-50%, 0); }

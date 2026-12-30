@@ -230,7 +230,10 @@ document.addEventListener("keydown", (e) => {
     e.preventDefault();
     return alla[till]?.focus();
   }
-  if (e.target.id === "sok" && e.key === "Enter") return scen.querySelector(".sok-traffar:not([hidden]) .pop-rad")?.click();
+  if (e.target.id === "sok" && e.key === "Enter") {
+    e.preventDefault(); // annars trycker samma Enter även på knappen som får fokus
+    return scen.querySelector(".sok-traffar:not([hidden]) .pop-rad")?.click();
+  }
   if (e.key !== "Escape") return;
   if (scen.querySelector(".sok-traffar:not([hidden])")) { stangSok(); return synlig("#sok")?.focus(); }
   if (S.popup) return stangPopup()?.focus();
