@@ -7,7 +7,8 @@
 import { SIDOR, sida } from "../../larare-forslag/sidor.js";
 import { act, esc, ikon, lank } from "../../larare-forslag/delar.js";
 import { ALLA, arPa, hittaSpel, spelOmraden, syns } from "../../larare-forslag/spel.js";
-import { ELEVER, KLASSER, forstaElev, klass, rita as ritaVy } from "./vy.js";
+import { ELEVER, KLASSER, klass } from "../../larare-forslag/data.js";
+import { forstaElev, rita as ritaVy } from "./vy.js";
 
 const scen = document.getElementById("scen"), besked = document.getElementById("besked");
 const smalSkarm = matchMedia("(max-width: 799px)"), utanDetalj = matchMedia("(max-width: 1099px)");
@@ -63,7 +64,7 @@ function rita(fokus) {
   if (S.smal) {
     const panel = scen.querySelector(".panel"), over = S.meny ? scen.querySelector(".meny") : panel;
     if (over === panel) panel?.setAttribute("aria-modal", "true");
-    for (let n = over; n && n !== scen; n = n.parentElement) [...n.parentElement.children].forEach((c) => { if (c !== n && !c.matches(".skarm")) c.inert = true; });
+    for (let n = over; n && n !== scen; n = n.parentElement) [...n.parentElement.children].forEach((c) => { if (c !== n && !c.matches(S.meny ? ".skarm, .topp" : ".skarm")) c.inert = true; });
   }
   const mal = (fokus && synlig(fokus)) || (nyckel && synlig(nyckel));
   if (mal) mal.focus({ preventScroll: !fokus });
@@ -146,14 +147,14 @@ const GOR = {
   mynt(v) { S.mynt.add(v); rita(`[data-act="elev"][data-v="${CSS.escape(v)}"]`); },
   valjer() { S.valjer = !S.valjer; S.valda.clear(); rita('[data-act="valjer"]'); },
   valjalla() { S.valda = new Set(S.valda.size === 24 ? [] : ELEVER[S.klass].map((e) => e.id)); rita(); },
-  massa(v) { S.valda.forEach((id) => { S.val[`${S.klass}/${id}/matchdagen`] = v === "1"; }); beratta(`Matchdagen är ${v === "1" ? "på" : "av"} för ${S.valda.size} elever. Sparat.`); rita(); },
+  massa(v) { S.valda.forEach((id) => { S.val[`${S.klass}/${id}/matchdagen`] = v === "1"; }); beratta(`Matchdagen är ${v === "1" ? "på" : "av"} för ${S.valda.size} ${S.valda.size === 1 ? "elev" : "elever"}. Sparat.`); rita(); },
   val(v) { const [n, std] = v.split("|"); S.val[n] = !(S.val[n] ?? std === "1"); markeraSparat(n); rita(); },
   pa(v) {
     const x = hittaSpel(v), ny = !arPa(S, v);
     if (x.spel) spelOmraden(S.klass, x).forEach((o) => { S.av[`${S.klass}/${v}/${o.id}`] = ny; });
     else S.av[`${S.klass}/${v}`] = ny;
     // Spelet man slår på eller av visas bredvid, så att "Sparat" syns där.
-    S.spel = v;
+    if (!S.inne) S.spel = v;
     markeraSparat(v); rita();
   },
   omr(v) { const [id, o] = v.split("|"); S.av[`${S.klass}/${id}/${o}`] = !syns(S, id, o); markeraSparat(`${id}/${o}`); rita(); },

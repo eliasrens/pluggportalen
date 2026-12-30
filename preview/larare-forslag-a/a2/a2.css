@@ -25,7 +25,7 @@ h2 { font-size: var(--t3); } h2 .svag { font-size: var(--t2); } h3, h4 { font-si
 .meny .pw { display: flex; } .menylista .pop.bred { min-width: 0; right: 0; }
 .klassval { display: flex; align-items: center; gap: var(--s2); width: 100%; min-height: 32px; margin-bottom: 2px; padding: 0 var(--s2); border: 1px solid var(--kant); border-radius: var(--r2); background: var(--yta); } .klassval > .ik { margin-left: auto; }
 .meny .profil { width: 100%; } .meny .profil > .ik { margin-left: auto; }
-.meny :focus-visible, .lista :focus-visible { outline-offset: -2px; }
+.meny :focus-visible, .lista :focus-visible, .flik:focus-visible { outline-offset: -2px; }
 
 /* Sidan: en rad med rubrik och knappar, sedan rutorna */
 main { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
@@ -44,7 +44,7 @@ main { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
 .lista section + section .remsa { border-top: 1px solid var(--linje); margin-top: -1px; }
 .rad { display: flex; align-items: center; gap: var(--s2); min-height: var(--rad); padding-right: var(--s4); border-bottom: 1px solid var(--linje); }
 .rad:hover { background: var(--yta3); } .vald > .rad { background: var(--gronyta); }
-.rad .knapp { min-width: 72px; min-height: 28px; background: none; box-shadow: inset 0 0 0 1px var(--linje); } .rad:hover .knapp, .vald .rad .knapp { background: var(--yta); }
+.rad .knapp { min-width: 80px; min-height: 28px; background: none; box-shadow: inset 0 0 0 1px var(--linje); } .rad:hover .knapp, .vald .rad .knapp { background: var(--yta); }
 .radknapp { flex: 1; align-self: stretch; min-width: 0; display: grid; align-items: center; gap: var(--s3); padding: 0 var(--s2) 0 var(--s4); }
 .hemrad .radknapp { grid-template-columns: 16px minmax(230px, 20%) minmax(0, 1fr); } .lage-ik { display: grid; color: var(--svag); } .lage-ik.pagar { color: var(--varn); }
 .klassrad .radknapp { grid-template-columns: 28px minmax(80px, 160px) 64px 40px minmax(0, 1fr); } .marken { display: flex; gap: var(--s1); }
@@ -53,7 +53,7 @@ main { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
 .under { padding: var(--s2) var(--s4) var(--s4); } summary { min-height: 32px; padding: 6px 0; } .aldre li { padding: 6px 0; } .dolda { padding: var(--s2) var(--s4); margin: 0; }
 
 /* Detaljerna */
-.detalj > header, .inne > header { display: flex; align-items: center; justify-content: space-between; gap: var(--s3); } #detalj-h { display: flex; align-items: center; gap: var(--s2); font-size: var(--t4); }
+.inne > header { display: none; } .detalj > header { display: flex; align-items: center; justify-content: space-between; gap: var(--s3); } #detalj-h { display: flex; align-items: center; gap: var(--s2); font-size: var(--t4); }
 :is(.detalj, .inne) > * + * { margin-top: var(--s3); } :is(.detalj, .inne) > header + .svag { margin-top: 2px; }
 :is(.detalj, .inne) > section { padding-top: var(--s3); margin-top: var(--s4); border-top: 1px solid var(--linje); } :is(.detalj, .inne) section h3 { margin-bottom: var(--s2); }
 :is(.detalj, .inne) section .fakta + .knappar { margin-top: var(--s3); }
@@ -110,6 +110,6 @@ main { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
   .hemrad .radknapp { grid-template-columns: 24px minmax(0, 1fr); } .hemrad .kapa { grid-column: 2; }
   .klassrad .radknapp { grid-template-columns: 28px minmax(40px, 1fr) 60px 40px; } .klassrad .kapa { display: none; }
   .laxrad .radknapp { grid-template-columns: minmax(0, 1fr) 72px 60px; min-height: 60px; } .laxrad b { grid-column: 1; grid-row: 1; } .laxrad .dag { grid-column: 2 / -1; grid-row: 1; text-align: right; } .laxrad .amne { grid-column: 1; grid-row: 2; } .laxrad .syns { grid-column: 2 / -1; grid-row: 2; text-align: right; }
-  .rad .knapp, .inst .knapp, .smalista .knapp { min-height: 36px; } .inst .falt, .panel .falt { min-height: 44px; } .panel select, .inst select { min-height: 36px; }
+  .rad .knapp, .inst .knapp, .inne .knapp { min-height: 36px; } .inst .falt, .panel .falt { min-height: 44px; } .panel select, .inst select { min-height: 36px; }
   .tabell :is(th, td):first-child { padding-left: var(--s3); } .tabell .tagg { margin-left: var(--s1); } .tabell :is(.elevnamn, .lankknapp) { min-height: 36px; } .tabell .ikonknapp { height: 36px; } .inne { padding: var(--s3); }
 }

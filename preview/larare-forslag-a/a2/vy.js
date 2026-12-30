@@ -4,7 +4,7 @@
 // skärmar (S.inne) fälls detaljerna ut under raden i stället.
 // ============================================================================
 
-import { DAGAR, ELEVER, FORRA, IDAG, KLASSER, LARARE, SNABBVAL, VECKOR, inteKlara, klass, laxor } from "../../larare-forslag/data.js";
+import { DAGAR, ELEVER, FORRA, IDAG, LARARE, SNABBVAL, VECKOR, inteKlara, klass, laxor } from "../../larare-forslag/data.js";
 import { GRUPPER } from "../../larare-forslag/sidor.js";
 import { act, esc, flikar, fokusPa, ikon, klassMarken, klassRader, knapp, lank, oritad, popup, profil, skiss, sok, sparat, stapel } from "../../larare-forslag/delar.js";
 import * as I from "../../larare-forslag/innehall.js";
@@ -58,7 +58,7 @@ function hemDetalj(S, val) {
   const r = I.attGora(S).find((x) => x.id === val);
   return `<header>${rubrik(r.titel)}<span class="klasstagg">${r.klass}</span></header>${r.typ === "inaktiva"
     ? `<ul class="smalista">${namnen(r).map((e) => `<li><b class="vaxer">${e.namn}</b>${knapp("Öppna", "tillelev", `${r.klass}|${e.id}`, { attr: `aria-label="Öppna ${e.namn}"` })}</li>`).join("")}</ul>`
-    : `<p class="svag">${r.text}</p>`}<div class="knappar">${I.attKnapp(r, true)}</div>
+    : `<p class="svag">${r.text}</p><div class="knappar">${I.attKnapp(r, true)}</div>`}
     <section><h3>Klassen ${r.klass}</h3>${klassFakta(S, klass(r.klass))}</section>`;
 }
 const hem = (S) => {
@@ -84,10 +84,10 @@ const elever = (S) => `${huvud("Elever", S.klass, I.elevVerktyg(S), skiss("Lägg
     ${S.elev ? `<div class="detalj" data-rull="detalj-${S.elev}">${I.elevPanel(S)}</div>` : ""}</div>`;
 
 // --- Vad eleverna ser ------------------------------------------------------------------
-const spelDetalj = (S, x) => `<header>${rubrik(`${I.spelNamn(x)}${x.namn}`)}${sparat(S, x.id)}</header><p class="svag">${x.text}</p>${I.spelInst(S, x.id)}`;
+const spelDetalj = (S, x) => `<header>${rubrik(`${I.spelNamn(x)}${x.namn}`)}${S.inne ? "" : sparat(S, x.id)}</header><p class="svag">${x.text}</p>${I.spelInst(S, x.id)}`;
 const ser = (S) => {
   const val = S.spel || (S.inne ? null : "schack"), detalj = () => spelDetalj(S, hittaSpel(val));
-  const lista = (L) => `<ul>${L.map((x) => rad(S, { a: "spel", id: x.id, vald: val === x.id, cls: "spelrad", detalj, efter: I.spelReglage(S, x),
+  const lista = (L) => `<ul>${L.map((x) => rad(S, { a: "spel", id: x.id, vald: val === x.id, cls: "spelrad", detalj, efter: (S.inne ? sparat(S, x.id) : "") + I.spelReglage(S, x),
     inre: `${I.spelNamn(x)}<b>${x.namn}</b><span class="svag kapa text">${x.text}</span><span class="svag lage">${lage(S, x)}</span>` })).join("")}</ul>`;
   const flik = flikar(S, "flik", [["spel", "Spel och delar"], ["omraden", "Områden"]], "Vad eleverna ser");
   if (S.flik === "omraden") return `${huvud("Vad eleverna ser", S.klass, flik)}<div class="dela en"><div class="lista omrlista" data-rull="omraden">${I.omradenVy(S)}</div></div>`;
@@ -123,4 +123,3 @@ export function rita(S) {
 }
 /** Eleven vars panel är öppen från början: hen har Matchdagen, så alla anpassningar syns. */
 export const forstaElev = (id) => ELEVER[id][4].id;
-export { ELEVER, KLASSER, klass };
