@@ -13,8 +13,10 @@
 //             som fastnar säger inget om datorn: höll resten av sekunden takten görs provet om, en gång.
 //   SÄNKA     blir ett klarat steg långsamt senare går det ner ett steg i taget, eller direkt till grunden
 //             om det är under gränsen där vakten sänker nivån.
-//   LÅST      efter en enda sänkning höjs inget mer stegvis i den fliken.
-//   DIREKT    (#980) stegen tar 14 s, och ett hack på vägen låser dem. Håller datorn SNABB_FPS i SNABB_MS mäts
+//   LÅST      efter en sänkning höjs inget av sig självt. Det kan ha varit ett hack, så håller datorn SNABB_FPS i
+//             SNABB_MS provas ett steg till efter 5 s, sedan 20 s, 80 s och så vidare. Klaras det är stegen
+//             upplåsta (#980). Är det mindre än ett steg kvar får det vara.
+//   DIREKT    (#980) stegen tar 14 s. Har datorn ett känt, starkt grafikkort och håller SNABB_FPS i SNABB_MS mäts
 //             därför vad spelets egna bilder kostar (kostnad.js), i tre led. Varje led stoppar vid en enda
 //             långsam bild, eller när den mellersta av KOLL bilder tar mer än DEL av tiden mellan två bildrutor:
 //               1. bilden som den är. Klart för dyr redan där: nej.
@@ -24,8 +26,7 @@
 //               3. full skärpa, också när stegen är låsta. För dyr: tillbaka.
 //             Ett nej i led 2 eller 3 gäller i FULL_NEJ_MS: under tiden görs bara led 1.
 //             Sedan prövas den som ett steg. Säger mätningen nej gäller stegen ovan, och nästa väntar allt
-//             längre. Är stegen låsta räcker led 1 för att pröva ett steg till och låsa upp dem. En dator som är
-//             långsam på grunden mäts aldrig: den går samma väg som utan DIREKT.
+//             längre. Alla andra kort mäts aldrig: de har bara stegen.
 //   KRASCH    försvann fliken eller WebGL mitt i ett försök kan det ha varit minnet: inget höjs mer i fliken.
 //             En vanlig omladdning räknas inte dit, vakt.js säger till innan sidan stängs.
 //
@@ -57,14 +58,12 @@ const HACK_MS = 50;             // en så lång bildruta börjar om de 600
 const DEL = 0.4;
 const DEL_NU = 0.27;            // led 1: så mycket får bilden ta som den är
 const FLEST = 4;                // led 2: högst så många gånger ritas bilden, sedan räknas resten ut
-const DEL_LOSS = 0.7;           // låsta steg på grunden: tar bilden högst så mycket ryms ett steg till, och de låses upp …
-const DEL_LOSS_HOJD = 0.6;      // … och när de låstes högre upp: där är den redan bättre än starten
 const MATNING = 8;              // bildrutor i led 1. Den mellersta räknas
 const KOLL = 5;                 // i led 2 och 3
 const KOLL_HOPPA = 2;           // i led 3, de första: de väntar också på minnet
 const FULL_NEJ_MS = 60000;      // full skärpa var för dyr: så länge till nästa led 2, och fyra gånger längre nästa gång
 const NEJ_MS = 1500;            // till nästa mätning efter ett nej …
-const VANTA_MS = 5000;          // … och efter en sänkning
+const VANTA_MS = 5000;          // … och till nästa försök efter en sänkning
 const VANTA_MER = 4;            // så många gånger längre för varje: 5 s, 20 s, 80 s, 5 min, 21 min
 const LUGN_MS = 1000;           // efter start och paus
 const EFTER_BYTE_MS = 300;      // de första bildrutorna i en ny storlek säger inget
@@ -96,13 +95,13 @@ function mellersta(tider) {
 /**
  * @param {object} o
  * @param {string} o.nyckel  spelets egen nyckel i sessionStorage
- * @param {()=>number} [o.kostar]  ms för bilden som just ritades, alla vill() gånger (kostnad.js). Utan den finns bara stegen
+ * @param {()=>number} [o.kostar]  ms för bilden som just ritades, alla vill() gånger (kostnad.js). null = okänt kort: bara stegen
  */
 export function skapaSkarpa({ nyckel, kostar = null }) {
   let { punkter, takt, last, krasch, missar } = lasMinne(nyckel); // bildpunkter som är klarade (0 = grunden), och takten då
   let prov = null; // höjningen som prövas: { punkter, bra, daliga, omtag, direkt, koll }
   let fran = 0, rutor = 0, snabb = 0; // DIREKT: de senaste 600 ms, och takten i dem (0 = för långsam)
-  let nasta = null, nej = 0;          // … när nästa mätning får göras, och mätningar som sa nej
+  let nasta = null, nej = 0;          // … när nästa mätning eller försök får göras, och mätningar som sa nej
   let matt = null, ganger = 1;        // … och ms för bilderna i mätningen som pågår, och hur många gånger de ritas
   let har = 0;                        // … och svaret från led 1
   let fullFran = 0, fullNej = 0;      // … och när led 2 får göras, och hur ofta led 2 och 3 har sagt nej
@@ -220,13 +219,18 @@ export function skapaSkarpa({ nyckel, kostar = null }) {
     return true;
   }
 
-  /** Klarar datorn full skärpa med god marginal? @returns {boolean} faktorn är ändrad */
+  /** Direkt till full skärpa, eller ett steg till när stegen är låsta. @returns {boolean} faktorn är ändrad */
   function direkt(nu, lugnt) {
-    if (!kostar || krasch) return false;
+    if (krasch) return false;
     if (prov) return !!prov.koll && kolla(nu, kostar());
     if (!snabb || !lugnt || nu < nasta || !yta || yta.faktor >= yta.tak - LIKA) {
       matt = null;
       return false;
+    }
+    const steg = yta.faktor * Math.sqrt(STEG), lossa = last && steg < yta.tak;
+    if (!kostar) {
+      if (lossa) prova(nu, steg ** 2 * yta.area, snabb, { direkt: true });
+      return lossa;
     }
     if (!matt) {
       matt = []; // från och med nästa bildruta
@@ -251,9 +255,8 @@ export function skapaSkarpa({ nyckel, kostar = null }) {
       if (!hoppa) fullNekad(nu);
     }
     matt = null;
-    const steg = yta.faktor * Math.sqrt(STEG);
     if (hoppa) prova(nu, yta.tak ** 2 * yta.area, snabb, { direkt: true, koll: krav });
-    else if (last && steg < yta.tak && har <= (arHojd() ? DEL_LOSS_HOJD : DEL_LOSS) * bildruta) prova(nu, steg ** 2 * yta.area, snabb, { direkt: true });
+    else if (lossa) prova(nu, steg ** 2 * yta.area, snabb, { direkt: true });
     else {
       nej++;
       skjutUpp(nu);

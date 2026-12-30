@@ -7,7 +7,7 @@
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { NYCKEL, dator, lagret, minne, nyFlik, ojamnDator, omgang, stark, vidVarjeTest } from "./helpers/skarpa-rig.js";
+import { NYCKEL, dator, glesare, lagret, minne, nyFlik, ojamnDator, omgang, stark, vidVarjeTest } from "./helpers/skarpa-rig.js";
 import { skapaSkarpa as gamlaSkarpan } from "./fixtures/skarpa-fore-980.js";
 import { rng } from "../src/adventure/themes/gruvan-scen-svg.js";
 import { ytfaktor } from "../src/tre/niva.js";
@@ -94,13 +94,49 @@ test("två hack i ett försök låser inte: snart full skärpa igen", () => {
 
 test("en flik som är låst sedan förut låses upp när mätningen visar god marginal", () => {
   lagret.set(NYCKEL, JSON.stringify({ punkter: 0, takt: 60, last: true }));
-  const utan = omgang({ yta: FULLHD }).spela(60, stark(60));
-  assert.equal(utan.faktor, GRUND, "utan mätning: låst som förut");
-  utan.slut();
   const o = omgang({ yta: FULLHD, kort: snabbt }).spela(10, stark(60));
   assert.deepEqual([o.faktor, minne().last], [1, false]);
   assert.ok(o.logg[0][0] < 2000);
   o.slut();
+});
+
+test("ett okänt kort i en låst flik: loss i vanliga steg, aldrig direkt", () => {
+  const fall = {
+    "låst sedan förut": () => {
+      lagret.set(NYCKEL, JSON.stringify({ punkter: 0, takt: 60, last: true }));
+      return omgang({ yta: FULLHD });
+    },
+    "två hack i en höjning": () => {
+      const o = omgang({ yta: FULLHD }).spela(4.6, stark(60));
+      assert.equal(o.hojningar, 1);
+      o.spela(2, 10);
+      assert.deepEqual([o.faktor, minne().last], [GRUND, true]);
+      return o;
+    },
+    "låst på det första steget": () => {
+      lagret.set(NYCKEL, JSON.stringify({ punkter: 0.7e6, takt: 60, last: true, missar: 1 }));
+      return omgang({ yta: FULLHD });
+    },
+  };
+  for (const [namn, borja] of Object.entries(fall)) {
+    nyFlik();
+    const o = borja().spela(25, stark(60));
+    assert.deepEqual([o.faktor, minne().last], [1, false], namn);
+    const upp = o.logg.filter(([, f], i) => i && f > o.logg[i - 1][1]);
+    assert.ok(upp.length >= 2, `${namn}, steg för steg: ${JSON.stringify(o.logg)}`);
+    o.slut();
+  }
+});
+
+test("ett okänt kort som inte orkar mer: få och allt glesare försök, och samma skärpa kvar", () => {
+  const o = omgang({ yta: FULLHD }).spela(3600, dator({ hz: 60, fast: 2, perMiljon: 28 }));
+  assert.ok(o.hojningar >= 3 && o.hojningar <= 7 && glesare(o.logg, GRUND), JSON.stringify(o.logg));
+  assert.deepEqual([o.faktor, o.handelser], [GRUND, []]);
+  for (let i = 0; i < o.logg.length; i += 2) assert.ok(o.logg[i + 1][0] - o.logg[i][0] < 2600);
+  o.slut();
+  const igen = omgang({ yta: FULLHD }).spela(60, stark(60));
+  assert.equal(igen.hojningar, 0, "väntan gäller nästa omgång i fliken också");
+  igen.slut();
 });
 
 test("en låst dator som bara räcker till några steg kommer också loss, och pendlar inte", () => {
@@ -113,7 +149,7 @@ test("en låst dator som bara räcker till några steg kommer också loss, och p
   o.slut();
 });
 
-test("en låst dator på gränsen (Intel-kortet i Gruvan) kommer loss efter första mätningen", () => {
+test("ett svagare kort på gränsen i en låst flik kommer loss efter första mätningen", () => {
   const kort = (p) => 4 + (4 * p) / 1e6; // 6,0 ms på grunden, 6,8 ett steg upp, 10 i full skärpa
   lagret.set(NYCKEL, JSON.stringify({ punkter: 0, takt: 60, last: true }));
   const o = omgang({ yta: FULLHD, kort }).spela(20, stark(60));
@@ -139,7 +175,7 @@ test("den första bilden i en ny storlek är långsam: ett starkt kort går dire
 });
 
 test("full skärpa blir dyrare än mätningen lovade: tillbaka direkt, ett enda hopp på en minut, och stegen tar över", () => {
-  const kort = (p) => (p > 1.55e6 ? 18 : 1.5); // Intel-kortet i Gruvan när det är som värst
+  const kort = (p) => (p > 1.55e6 ? 18 : 1.5);
   const o = omgang({ yta: FULLHD, kort, byte: 94 }).spela(9, stark(60));
   const [[ut, full], [hem, grund], ...steg] = o.logg;
   assert.deepEqual([full, grund], [1, Number(GRUND.toFixed(3))]);
@@ -157,7 +193,7 @@ test("ett kort som säger nej flera gånger: aldrig ett hopp, utan samma steg vi
     assert.deepEqual(spelat(efter), spelat(fore));
     assert.ok(efter.matningar.length >= 3 && efter.matningar.length <= 6, String(efter.matningar));
   }
-  // Intel-kortet i Havshoppet: snabbt för stunden på en liten bild, men 14 ms i full skärpa när det vilar.
+  // Snabbt på en liten bild, men 14 ms i full skärpa: led 2 säger nej.
   const [fore, efter] = bada(() => stark(60), { s: 120, kort: (p) => (p > 1.5e6 ? 14 : 2.7) });
   assert.deepEqual(spelat(efter), spelat(fore), "ingen skarp glimt och tillbaka");
   nyFlik();
@@ -214,13 +250,14 @@ test("12, 20, 27, 30 och 45 bilder/s vid dagens start: samma väg som förut på
   }
 });
 
-test("60 bilder/s på grunden men inte mer: samma nivå och skärpa som förut, och få mätningar", () => {
+test("60 bilder/s på grunden men inte mer: samma nivå som förut, minst samma skärpa, och få försök", () => {
   for (const hz of [60, 120]) for (let perMiljon = 8; perMiljon < 40; perMiljon += 2) {
     const kostar = (p) => 1 + (perMiljon * p) / 1e6;
     const [fore, efter] = bada(() => dator({ hz, fast: 1, perMiljon }), { s: 300, kort: kostar });
     const namn = `${hz} Hz, ${perMiljon} ms per miljon`;
-    assert.deepEqual([efter.faktor, efter.handelser], [fore.faktor, fore.handelser], namn);
-    assert.ok(efter.hojningar <= fore.hojningar && efter.matningar.length <= 8, `${namn}: ${efter.matningar}`);
+    assert.deepEqual(efter.handelser, fore.handelser, namn);
+    assert.ok(efter.faktor >= fore.faktor && glesare(efter.logg, GRUND), `${namn}: ${JSON.stringify(efter.logg)}`);
+    assert.ok(efter.matningar.length <= 9, `${namn}: ${efter.matningar}`);
   }
 });
 

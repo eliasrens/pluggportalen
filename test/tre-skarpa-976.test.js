@@ -6,7 +6,7 @@
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { NYCKEL, dator, lagret, minne, nyFlik, ojamnDator, omgang, rig, stark, vidVarjeTest } from "./helpers/skarpa-rig.js";
+import { NYCKEL, dator, glesare, lagret, minne, nyFlik, ojamnDator, omgang, rig, stark, vidVarjeTest } from "./helpers/skarpa-rig.js";
 import { skapaVakt as gamlaVakten } from "./fixtures/vakt-fore-976.js";
 import { rng } from "../src/adventure/themes/gruvan-scen-svg.js";
 import { ytfaktor } from "../src/tre/niva.js";
@@ -68,11 +68,11 @@ test("ingen höjning mitt i ett hopp: den väntar på ett lugnt ögonblick", () 
 
 // --- Tillbaka, och ingen pendling ---------------------------------------------------------
 
-test("sjunker farten: tillbaka till steget innan inom två sekunder, och aldrig mer i den fliken", () => {
+test("sjunker farten: tillbaka till steget innan inom två sekunder, och allt längre till nästa försök", () => {
   // Klarar 60 bilder/s upp till ungefär en miljon bildpunkter.
   const d = dator({ hz: 60, fast: 2, perMiljon: 14.5 });
   const o = omgang().spela(300, d);
-  assert.equal(o.sankningar, 1);
+  assert.ok(o.sankningar >= 2 && o.sankningar <= 4 && glesare(o.logg, ytfaktor(1, 1, 1920, 1080)), JSON.stringify(o.logg));
   const [klarat, forsok, tillbaka] = o.logg.slice(-3);
   assert.equal(tillbaka[1], klarat[1]);
   assert.ok(forsok[1] > klarat[1]);
@@ -80,7 +80,7 @@ test("sjunker farten: tillbaka till steget innan inom två sekunder, och aldrig 
   assert.deepEqual([o.handelser, minne().last], [[], true]);
   const kvar = o.faktor;
 
-  // Låset gäller efter ny storlek, helskärm och en ny omgång. Då börjar bilden på det som är klarat.
+  // Väntan gäller efter ny storlek, helskärm och i en ny omgång. Då börjar bilden på det som är klarat.
   o.nyYta([1366, 768]);
   o.spela(60, d);
   o.nyYta([1920, 1080], "helskarm");
@@ -89,14 +89,16 @@ test("sjunker farten: tillbaka till steget innan inom två sekunder, och aldrig 
   o.slut();
   const igen = omgang();
   assert.equal(igen.faktor, kvar);
-  igen.spela(300, stark(60));
-  assert.deepEqual([igen.faktor, igen.logg], [kvar, []], "inte ens om datorn skulle bli snabbare");
+  igen.spela(60, stark(60));
+  assert.deepEqual([igen.faktor, igen.logg], [kvar, []], "inte ens om datorn blir snabbare");
+  igen.spela(1500, stark(60));
+  assert.equal(igen.faktor, 1, "men till slut");
   igen.slut();
   nyFlik();
   assert.ok(omgang().faktor < kvar);
 });
 
-test("fem minuter med fart nära gränsen: högst ett misslyckat försök, aldrig Låg eller 2D", () => {
+test("fem minuter med fart nära gränsen: allt längre mellan försöken, aldrig Låg eller 2D", () => {
   for (const hz of [30, 50, 60, 75, 120]) for (let perMiljon = 2; perMiljon < 40; perMiljon += 1.5) for (const brus of [0, 0.15]) {
     nyFlik();
     const d = dator({ hz, fast: 1, perMiljon, brus });
@@ -104,8 +106,7 @@ test("fem minuter med fart nära gränsen: högst ett misslyckat försök, aldri
     nyFlik();
     const o = omgang().spela(300, d);
     const namn = `${hz} Hz, ${perMiljon} ms per miljon, brus ${brus}: ${JSON.stringify(o.logg)}`;
-    const forst = o.logg.findIndex(([, f], i) => i && f < o.logg[i - 1][1]);
-    if (forst >= 0) assert.ok(o.logg.slice(forst).every(([, f], i, a) => !i || f < a[i - 1][1]), `höjd efter en sänkning: ${namn}`);
+    assert.ok(glesare(o.logg, ytfaktor(1, 1, 1920, 1080)), namn);
     if (!gammal.handelser.length) assert.deepEqual(o.handelser, [], namn);
     gammal.slut();
     o.slut();
@@ -126,12 +127,12 @@ test("liten marginal, 28–35 bilder/s: högst ett kort försök, och aldrig Lå
   }
 });
 
-test("ett klarat steg som blir för tungt senare: neråt steg för steg, och aldrig upp igen", () => {
+test("ett klarat steg som blir för tungt senare: neråt steg för steg, och ingen pendling", () => {
   const o = omgang().spela(40, stark(60));
   assert.equal(o.faktor, 1);
   o.logg.length = 0;
   o.spela(120, dator({ hz: 60, fast: 2, perMiljon: 14.5 }));
-  assert.ok(o.logg.length >= 1 && o.logg.every(([, f], i) => f < (i ? o.logg[i - 1][1] : 1)), JSON.stringify(o.logg));
+  assert.ok(o.logg[0][1] < 1 && o.logg.length <= 9 && glesare(o.logg, 1), JSON.stringify(o.logg));
   assert.ok(o.faktor > ytfaktor(1, 1, 1920, 1080));
   assert.deepEqual([o.handelser, minne().last], [[], true]);
   o.slut();

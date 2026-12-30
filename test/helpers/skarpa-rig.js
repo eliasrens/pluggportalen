@@ -95,5 +95,21 @@ export function omgang({ yta = [1920, 1080], dpr = 1, niva = 1, vakten = skapaVa
   o.lamna = () => rig.fonster.dispatchEvent(new Handelse("pagehide")); // sidan laddas om: ingen stada()
   return o;
 }
+/** Efter en sänkning höjs det tidigast efter 5 s, sedan 20 s, 80 s och så vidare (#980): aldrig fram och tillbaka. */
+export function glesare(logg, grund) {
+  let forra = grund, sankningar = 0, ner = null, uppe = false; // ner = när den senaste sänkningen kom
+  for (const [t, f] of logg) {
+    if (f < forra) {
+      if (uppe) sankningar++; // flera steg ner i rad är samma sänkning
+      ner = t;
+    } else if (ner !== null) {
+      if (t - ner < 5000 * 4 ** (sankningar - 1) - 1) return false;
+      ner = null;
+    }
+    uppe = f > forra;
+    forra = f;
+  }
+  return true;
+}
 export const minne = () => JSON.parse(lagret.get(NYCKEL) ?? "null");
 export const nyFlik = () => lagret.clear();
