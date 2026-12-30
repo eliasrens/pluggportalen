@@ -3,9 +3,7 @@
 //
 //   lasRum3d(sd, { pokaler }) → { rum: [{ index, storlek, matt, paletteId, golv, fonster,
 //                                 fonster2d, saker, djur }], bort: [{ rum, slag, nyckel, skal }], nyare }
-//   fonsterLage(rum)  → { borta, plats | null, fran2d | null }
-//   platsIRum(saker, nyckel)            → { x, z, r } i rummet, även för en sak på en möbel
-//   platsPaMobel(mobel, { x, z, r })    → { pa-läget: x, z, r } räknat från möbeln
+//   fonsterLage, platsIRum, platsPaMobel: se rum-plats.js
 //
 // Antal rum, ordning, storlek och väggfärg kommer från getRooms (data-room.js).
 // Formen på `tre` står i docs/DATAMODELL.md.
@@ -21,6 +19,8 @@ import { getRooms } from "../data-room.js";
 import { itemIdFromKey } from "../shop-items.js";
 import { agdaDjur, agerAntal } from "./rum-agda.js";
 import { GOLV, MAX_DJUR, MAX_SAKER, PA_MAX, RUM_MATT, TRE_VERSION } from "./rum-tal.js";
+
+export { fonsterLage, platsIRum, platsPaMobel } from "./rum-plats.js";
 
 const arKarta = (v) => !!v && typeof v === "object" && !Array.isArray(v);
 const inom = (v, max) => Number.isFinite(v) && Math.abs(v) <= max;
@@ -116,29 +116,4 @@ export function lasRum3d(sd, { pokaler = null } = {}) {
     return ut;
   });
   return { rum, bort, nyare: getRooms(sd).some((r) => r.tre?.v > TRE_VERSION) };
-}
-
-/** Fönstret i ett inläst rum. `fran2d` = läget i 2D-scenen (procent), när 3D inte har ett eget. */
-export function fonsterLage({ fonster, fonster2d }) {
-  if (fonster) return { borta: !!fonster.borta, plats: fonster.borta ? null : fonster, fran2d: null };
-  const borta = !!fonster2d?.removed;
-  const har = !borta && Number.isFinite(fonster2d?.x) && Number.isFinite(fonster2d?.y);
-  return { borta, plats: null, fran2d: har ? { x: fonster2d.x, y: fonster2d.y } : null };
-}
-
-// Kvartsvarv runt y-axeln (samma håll som three: rotation.y = r · 90°).
-const varv = (x, z, r) => [[x, z], [z, -x], [-x, -z], [-z, x]][r];
-
-export function platsIRum(saker, nyckel) {
-  const s = saker[nyckel];
-  if (!s?.pa) return s || null;
-  const m = saker[s.pa];
-  const [x, z] = varv(s.x, s.z, m.r);
-  return { x: m.x + x, z: m.z + z, r: (m.r + s.r) % 4 };
-}
-
-export function platsPaMobel(mobel, { x, z, r = 0 }) {
-  const bak = (4 - mobel.r) % 4;
-  const [dx, dz] = varv(x - mobel.x, z - mobel.z, bak);
-  return { x: dx, z: dz, r: (r + bak) % 4 };
 }

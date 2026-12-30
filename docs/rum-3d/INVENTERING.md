@@ -137,7 +137,7 @@ placeringar inte ändras, och ge `[...pokaler.values()]` till `ladan` och `lasRu
 | 🏠 Nytt hus | `renderHusSkalPicker`, `saveHusSkal` | → `husSkalId` | – (utsidan, orörd) |
 | 🌳 Trädgård (bara utanför huset) | `mountTradgard` | → `garden` | – (utsidan, orörd) |
 | 🔓 Lås huset / 🔒 Lås upp, från rummet och huset | `renderLasBtn`, `setHusLast`, `isHouseLocked` | → `husLast` + klassprojektionen | B2 (knappen), Besök (följs) |
-| Säsong: julljus och väder i fönstret, årets färger | `applyCachedTheme`, `mountVarldSasong`, `paletteCss`, `julFyll` | `config/season` → – | B1 (fönstret), G |
+| Säsong: julljus och väder i fönstret, årets färger | `applyCachedTheme`, `mountVarldSasong`, `paletteCss`, `julFyll` | `config/season` → – | G (#1016) |
 | Resten av världen: byn, skolan, grannbyar, gården, klasspoäng, låst hus-bubblan | `laddaBy`, `laddaSkola`, `laddaGrannbyData`, `laddaGardVy`, `visaKlassStats`, `visaLastBubbla`, `tillByn` | klassprojektioner | – (orört) |
 
 ## 1.9 Besöket hos en klasskamrat – `src/pages-klasskamrat.js` (`pageElevKlasskamrat`)
@@ -209,8 +209,8 @@ Säsongsfilerna är nästan bara bilder. *Förlaga* = 2D-bilden visar hur saken 
 | `src/jul/jul-konst.js` | Lägger in julens varor och bilder i registren | `registreraJulKonst`, `registreraJulKostymer` | – (behålls) |
 | `src/jul/jul-art-inne.js` | 2D-bilderna av julens möbler och dekor | `pepparkaka`, `strumpa`, `blad` | G (förlaga) |
 | `src/jul/jul-art-delar.js` | Byggdelar till bilderna | `glod`, `stjarna5`, `ljus`, `kula`, `gran`, `bock`, `tomte`, `paket` | G (förlaga) |
-| `src/jul/jul-art-varld.js` | Julljusen i rummets fönster (`fonsterJul`), resten är byn och porten | `f`, `lampa`, `slingaDelar`, `blinkGrupp`, `ljusslinga`, `langsLinje`, `adventsstjarna`, `toppstjarna`, `julgran`, `julklappar`, `paket`, `julbock`, `tomte`, `snolykta`, `boll`, `granris`, `rosett`, `stjarnor`, `mane`, `norrsken`, `band`, `portJul`, `gateJul`, `hornRis`, `fonsterJul` | B1 (`fonsterJul`) |
-| `src/jul/jul-varld.js` | Lägger in julen i scenerna, även `.room-window` | `svgFragment`, `takLinje`, `husKopia`, `hittaFonster`, `husForm`, `husStjarna`, `husJul`, `minihusJul`, `ledig`, `nastaHus`, `harJul`, `dekoreraHus`, `pct`, `byGran`, `skolBock`, `enGang`, `julFyll`, `stilla`, `julMontera` | B1 (fönstret) |
+| `src/jul/jul-art-varld.js` | Julljusen i rummets fönster (`fonsterJul`), resten är byn och porten | `f`, `lampa`, `slingaDelar`, `blinkGrupp`, `ljusslinga`, `langsLinje`, `adventsstjarna`, `toppstjarna`, `julgran`, `julklappar`, `paket`, `julbock`, `tomte`, `snolykta`, `boll`, `granris`, `rosett`, `stjarnor`, `mane`, `norrsken`, `band`, `portJul`, `gateJul`, `hornRis`, `fonsterJul` | G (#1016, `fonsterJul`) |
+| `src/jul/jul-varld.js` | Lägger in julen i scenerna, även `.room-window` | `svgFragment`, `takLinje`, `husKopia`, `hittaFonster`, `husForm`, `husStjarna`, `husJul`, `minihusJul`, `ledig`, `nastaHus`, `harJul`, `dekoreraHus`, `pct`, `byGran`, `skolBock`, `enGang`, `julFyll`, `stilla`, `julMontera` | G (#1016, fönstret) |
 | `src/jul/jul-djur-katalog.js` | Julklappsäggen i butiken | inga, bara data | – |
 | `src/jul/jul-djur.js` | Lägger in de tio juldjuren och ägget | `julklappsagg`, `djurKort`, `registreraJulDjur` | Djur |
 | `src/jul/jul-djur-a.js` | Bilder av juldjur 1–5 | `kvist`, `snois`, `horn`, `renOra`, `renis`, `pingvis`, `fena`, `vag`, `pepparis`, `bjOra`, `isbjornis` | Djur (förlaga) |
@@ -257,7 +257,7 @@ ljus, sittplats och om skissen redan har den.
 | **Trädgården:** `src/varld-tradgard.js` | Lånar `sakVerktygHtml` och `kopplaVridTangenter`. Data i `garden`, inte rummet | `rum-promenad-golv.js` behålls |
 | **Byn:** `src/class-projection-entries.js`, `class-projection.js`, `projection-sync.js`, `data-content.js` (`getStudentsWithLooks`) | Läser `room.paletteId` och `husLast` till klassens by | 3D skriver samma `paletteId` via `saveRoomAt`, som också uppdaterar byn |
 | **Husen:** `src/varld-by-scen.js`, `varld-kompis.js`, `varld-grannby.js`, `pages-varld.js` | Husets färg ur `paletteId`, dörren leder till besöket | Adressen `#/elev/klasskamrat?id=` måste fungera |
-| **Säsong:** `src/season-world.js`, `src/jul/jul-varld.js` (`julFyll`) | Letar upp `.room-window` och lägger in väder och julljus | Hittar inget i en 3D-scen. B1 måste rita årstiden i fönstret själv |
+| **Säsong:** `src/season-world.js`, `src/jul/jul-varld.js` (`julFyll`) | Letar upp `.room-window` och lägger in väder och julljus | Hittar inget i en 3D-scen. G (#1016) måste rita årstiden i fönstret själv |
 | **Butiken:** `src/pages-shop.js`, `pages-shop-kopt.js`, `pages-shop-mystery.js` | `roomUpgradeLabel`, antal djur, texterna "Placera den i Mitt rum" och "gå in och byt rum via dörren eller rumslistan" | Texterna ska stämma med 3D: saken hamnar i lådan, djuret väntar i lådan |
 | **Profilen:** `src/pages-elev.js`; menyn i `src/ui.js` | Knapparna "🛏️ Mitt rum" och "Hem" till `#/elev/rum` och `#/elev/hus` | Behåll adresserna |
 | **Bråkresan:** `src/brakresan/drakpanel.js` | Samma drakpanel som i rummet | Behålls |

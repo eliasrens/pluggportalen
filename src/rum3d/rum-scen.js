@@ -1,0 +1,221 @@
+// ============================================================================
+// Rummet i 3D (#1010): scenen. Laddas bara med import() (rum-ladda.js).
+//
+//   const scen = skapaRumScen({ T, lugnt, bildFor, tillReserv, fastNiva });
+//   bildFor(id) → SVG | null, för bilder som bara den som startar scenen vet om (kartans pokal). fastNiva: vakten sänker aldrig
+//
+//   el                                   canvasen. Den som startar scenen lägger den i sidan
+//   storlek({ bredd, hojd, topp, lada }) px. topp och lada = det som täcks upptill och nertill
+//   visaRum(rum)                         ett rum ur lasRum3d: storlek, färg, golv, fönster och saker
+//   visaSaker(saker)                     efter en ändring i samma rum. Bara skillnaden ritas om
+//   satKvall(pa), tand(nyckel, pa)       dag eller kväll, och en lampa eller skärm för sig
+//   satNiva(0 | 1 | 2)                   Låg, Mellan, Hög
+//   snurra(rad), luta(rad), zooma(gånger), hem()
+//   satKamera(styr | null)               egen kamera: styr(kamera, dt) → true medan den rör sig
+//   andrat({ skugga })                   något i scenen flyttades utifrån: rita om
+//   vakna(ms)                            rita i full fart en stund
+//   ruta(dt, nu) → bool                  en bildruta, från requestAnimationFrame. false = inget ritades
+//   stada()
+//
+// När inget rör sig ritas bara två bilder i sekunden. De första sekunderna ritas alla, så att vakten i
+// tre/vakt.js hinner se om datorn orkar och skärpan kan höjas. tillReserv() anropas när datorn är för
+// långsam eller WebGL tappas: städa scenen och visa något annat.
+//
+// För möbleringen (B2) och figuren (C): tre.saker har objekten, tre.kamera strålen, varld är platsen för annat.
+// ============================================================================
+
+import { NIVAER, NIVA_STANDARD, lasSparadNiva } from "../tre/niva.js";
+import { lager } from "../tre/val.js";
+import { satDuk } from "../tre/duk.js";
+import { skapaKostnad } from "../tre/kostnad.js";
+import { skapaSkarpa } from "../tre/skarpa.js";
+import { skapaVakt } from "../tre/vakt.js";
+import { byggForm, byggMaterial } from "./rum-bygg.js";
+import { skapaRumKamera } from "./rum-kamera.js";
+import { LANGSAM_NYCKEL, NIVA_NYCKEL, SKARP_NYCKEL } from "./rum-ladda.js";
+import { byggLjus } from "./rum-ljus.js";
+import { fonsterPlats, vaggLage } from "./rum-plats.js";
+import { receptFor } from "./recept.js";
+import { skapaSaker } from "./rum-saker.js";
+import { byggSkal } from "./rum-skal.js";
+
+const VILA_MS = 500; // mellan bilderna när inget rör sig
+const START_MS = 16000; // så lång tid tar det att höja skärpan stegvis (skarpa.js)
+
+/** @param {(canvas:HTMLCanvasElement)=>object} [o.skapaRenderare]  byts ut i testerna */
+export function skapaRumScen({ T, lugnt = false, bildFor, tillReserv = () => {}, fastNiva = null, skapaRenderare }) {
+  const canvas = document.createElement("canvas");
+  canvas.setAttribute("aria-hidden", "true");
+  canvas.style.display = "block";
+  let niva = fastNiva ?? lasSparadNiva(lager("sessionStorage"), NIVA_NYCKEL) ?? NIVA_STANDARD;
+  const renderer = skapaRenderare
+    ? skapaRenderare(canvas)
+    : new T.WebGLRenderer({ canvas, antialias: NIVAER[niva].kontur, powerPreference: "high-performance" });
+  Object.assign(renderer.shadowMap, { enabled: true, type: T.PCFSoftShadowMap, autoUpdate: false });
+
+  const scen = new T.Scene();
+  scen.background = new T.Color();
+  const kamera = new T.PerspectiveCamera(30, 1, 0.1, 90);
+  const material = byggMaterial(T);
+  const ljus = byggLjus(T);
+  const skal = byggSkal(T, { material });
+  let smutsig = true;
+  const saker = skapaSaker(T, { material, bildFor, paAndrad: () => { smutsig = true; } });
+  const varld = new T.Group();
+  scen.add(...ljus.delar, skal.grupp, saker.grupp, varld);
+
+  // Fönstret och dörren hör till rummet, inte till sakerna. Fönstrets utsikt är en annan på kvällen.
+  const fastaFormer = Object.fromEntries(["fonster", "fonster-kvall", "dorr"].map((id) => [id, byggForm(T, receptFor(id).delar)]));
+  const fast = Object.fromEntries(["fonster", "dorr"].map((id) => {
+    const grupp = new T.Group(), { kropp: form, kant } = fastaFormer[id];
+    const kropp = new T.Mesh(form, material.kropp);
+    kropp.receiveShadow = true;
+    grupp.add(kropp, new T.Mesh(kant, material.kant));
+    grupp.userData.nyckel = id;
+    scen.add(grupp);
+    return [id, { grupp, kropp, plats: null }];
+  }));
+
+  const rumKamera = skapaRumKamera({ lugnt });
+  let egenKamera = null;
+  let yta = null, rum = null, kvall = false;
+  let vakenTill = -Infinity, senast = -Infinity, startad = false;
+
+  function andrat({ skugga = true } = {}) {
+    smutsig = true;
+    if (skugga) renderer.shadowMap.needsUpdate = true;
+  }
+
+  function satFast(namn, plats) {
+    const f = fast[namn];
+    f.plats = plats;
+    if (!plats) return;
+    const l = vaggLage(rum.matt, plats);
+    f.grupp.position.set(l.x, l.y, l.z);
+    f.grupp.rotation.y = l.ry;
+  }
+
+  function rikta() {
+    if (!egenKamera) rumKamera.rikta(kamera);
+    skal.visaVaggar(kamera.position);
+    for (const { grupp, plats } of Object.values(fast)) grupp.visible = !!plats && skal.vaggar[plats.vagg].visible;
+    saker.vand(kamera.position, skal.vaggar);
+  }
+  function rita() {
+    rikta();
+    renderer.render(scen, kamera);
+  }
+
+  /** Duken fyller ytan, vilken upplösning den än har. */
+  function stallDuk(faktor) {
+    satDuk(renderer, canvas, yta.bredd, yta.hojd, faktor);
+    for (const matt of ["width", "height"]) canvas.style[matt] ||= "100%";
+  }
+  const skarpa = skapaSkarpa({
+    nyckel: SKARP_NYCKEL,
+    kostar: skapaKostnad({
+      gl: () => renderer.getContext(),
+      faktor: () => renderer.getPixelRatio(),
+      stall: stallDuk,
+      rita: () => renderer.render(scen, kamera),
+    }),
+  });
+  function satYta() {
+    if (!yta) return;
+    stallDuk(skarpa.faktor(niva, window.devicePixelRatio, yta.bredd, yta.hojd));
+    smutsig = true;
+    if (startad) rita(); // duken blev tom: rita om i samma bildruta, så syns det aldrig
+  }
+  function satNiva(n) {
+    niva = n;
+    ljus.sol.castShadow = n > 0;
+    saker.satKonturer(NIVAER[n].kontur);
+    andrat();
+    satYta();
+  }
+  function satKvall(pa) {
+    kvall = pa;
+    const { bakgrund, bild } = ljus.satKvall(pa);
+    scen.background.setHex(bakgrund);
+    saker.satTon(bild);
+    fast.fonster.kropp.geometry = fastaFormer[pa ? "fonster-kvall" : "fonster"].kropp; // konturen är densamma
+    andrat({ skugga: false });
+  }
+  satNiva(niva);
+  satKvall(false);
+  const vakt = skapaVakt({ canvas, niva, satNiva, skarpa, satSkarpa: satYta, tillReserv, nivaNyckel: NIVA_NYCKEL, langsamNyckel: LANGSAM_NYCKEL });
+
+  function visaSaker(karta) {
+    saker.visa(karta, rum.matt);
+    ljus.satLampor(saker.lampor());
+    andrat();
+  }
+
+  return {
+    el: canvas,
+    varld,
+    /** Delarna, för tester, mätningar och möbleringen. */
+    tre: { T, scen, kamera, renderer, saker, skal, ljus, rumKamera, skarpa, get niva() { return niva; }, get kvall() { return kvall; } },
+    storlek(ny) {
+      yta = { topp: 0, lada: 0, ...ny };
+      rumKamera.satYta(yta);
+      kamera.aspect = yta.bredd / yta.hojd;
+      kamera.updateProjectionMatrix();
+      satYta();
+    },
+    visaRum(nytt) {
+      const nyttMatt = nytt.matt !== rum?.matt;
+      rum = nytt;
+      skal.sat(rum);
+      if (nyttMatt) rumKamera.satRum(rum.matt);
+      satFast("dorr", skal.dorr);
+      satFast("fonster", fonsterPlats(rum));
+      visaSaker(rum.saker);
+      saker.stada();
+    },
+    visaSaker,
+    satKvall,
+    tand(nyckel, pa) {
+      saker.tand(nyckel, pa);
+      ljus.satLampor(saker.lampor());
+      andrat({ skugga: false });
+    },
+    satNiva,
+    snurra: rumKamera.snurra,
+    luta: rumKamera.luta,
+    zooma: rumKamera.zooma,
+    hem: rumKamera.hem,
+    satKamera(styr) {
+      egenKamera = styr;
+      kamera.clearViewOffset();
+      if (yta) kamera.aspect = yta.bredd / yta.hojd;
+      kamera.updateProjectionMatrix();
+      smutsig = true;
+    },
+    andrat,
+    vakna(ms, nu = performance.now()) { vakenTill = Math.max(vakenTill, nu + ms); },
+    ruta(dt, nu) {
+      if (!yta || !rum) return false;
+      if (!startad) vakenTill = Math.max(vakenTill, nu + START_MS);
+      const ror = egenKamera ? egenKamera(kamera, dt) : rumKamera.stega(dt);
+      const vaken = ror || smutsig || nu < vakenTill;
+      if (!vaken && nu - senast < VILA_MS) return false;
+      smutsig = false;
+      senast = nu;
+      startad = true;
+      rita();
+      if (fastNiva === null) vakt.bildruta(nu, !vaken); // sist: kan stänga scenen
+      return true;
+    },
+    stada() {
+      vakt.stada(); // före forceContextLoss: en vanlig stängning är inget byte
+      saker.slapp();
+      skal.slapp();
+      for (const form of Object.values(fastaFormer)) for (const geo of Object.values(form)) geo.dispose();
+      for (const mat of Object.values(material)) mat.dispose();
+      ljus.slapp();
+      renderer.dispose();
+      if (renderer.forceContextLoss) renderer.forceContextLoss();
+    },
+  };
+}
