@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="sv">
+  <head>
+    <!-- PREVIEW #963: bildkarta med ALLA saker som har slot "hand", ur katalogen. Figuren byggs med
+         spelets egna laddaFigurBilder och byggFigur: fram och bak, i gång och vid en kristall.
+           (inget) räv med keps    ?rygg=cape  även något på ryggen    ?figur=owl  annan figur -->
+    <meta charset="utf-8" />
+    <title>Förhandsvisning – saker i handen i 3D-Gruvan</title>
+    <link rel="stylesheet" href="../src/styles.css" />
+    <style>
+      body { margin: 0; padding: 12px; background: #1d1622; color: #fff; font: 600 13px/1.3 sans-serif; }
+      #karta { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; width: 1240px; }
+      figure { margin: 0; padding: 6px; background: #4a3b52; border-radius: 8px; }
+      figure canvas { display: block; width: 100%; }
+      .rad { display: grid; grid-template-columns: repeat(4, 1fr); text-align: center; font-weight: 400; font-size: 11px; }
+    </style>
+  </head>
+  <body>
+    <div id="karta"></div>
+    <script type="module">
+      import { SHOP_ITEMS } from "../src/shop-items.js";
+      import { avatarKonstKlar } from "../src/avatars.js";
+      import { loadCollectionArt } from "../src/art-items.js";
+      import { laddaThree } from "../src/tre/tre-ladda.js";
+      import { resolveHandTool } from "../src/adventure/hand-tool.js";
+      import { gruvanTheme } from "../src/adventure/themes/gruvan.js";
+      import { laddaFigurBilder } from "../src/adventure/tre/figur-bild.js";
+      import { byggFigur } from "../src/adventure/tre/figur.js";
+      import { slappAllt } from "../src/adventure/tre/geometri.js";
+
+      const val = new URLSearchParams(location.search);
+      const rygg = val.get("rygg"), avatarId = val.get("figur") || "fox";
+      const [T] = await Promise.all([laddaThree(), avatarKonstKlar(), loadCollectionArt()]);
+      const B = 360, H = 330;
+      const renderare = new T.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+      renderare.setSize(B, H, false);
+      const kamera = new T.PerspectiveCamera(26, B / H, 0.1, 20);
+      kamera.position.set(0, 1.9, 3.6);
+      kamera.lookAt(0, 0.86, 0);
+      const verktyg = resolveHandTool(gruvanTheme);
+      const saker = [...SHOP_ITEMS.filter((s) => s.slot === "hand"), { id: null, name: "Ingen sak i handen" }];
+      for (const sak of saker) {
+        const avatarItems = ["keps", rygg, sak.id].filter(Boolean);
+        const bilder = await laddaFigurBilder({ avatarId, avatarItems, verktyg });
+        const scen = new T.Scene();
+        const figur = byggFigur(T, { bilder, lugnt: true });
+        scen.add(figur.grupp);
+        const duk = Object.assign(document.createElement("canvas"), { width: 4 * B, height: H });
+        [[Math.PI / 2, false], [-Math.PI / 2, false], [Math.PI / 2, true], [-Math.PI / 2, true]].forEach(([riktning, nara], i) => {
+          figur.satNara(nara);
+          figur.stega({ x: 0, z: 0 }, riktning, kamera.position, 1);
+          renderare.render(scen, kamera);
+          duk.getContext("2d").drawImage(renderare.domElement, i * B, 0);
+        });
+        slappAllt(figur.grupp);
+        const ruta = document.createElement("figure");
+        ruta.append(`${sak.name}${sak.id ? ` (${sak.id})` : ""}`, duk);
+        ruta.insertAdjacentHTML("beforeend", `<div class="rad"><span>fram</span><span>bak</span><span>fram, vid kristall</span><span>bak, vid kristall</span></div>`);
+        document.getElementById("karta").append(ruta);
+      }
+      document.title = `Klar: ${saker.length - 1} saker`;
+    </script>
+  </body>
+</html>

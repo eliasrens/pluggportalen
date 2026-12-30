@@ -2,11 +2,13 @@
 // Pluggporten – äventyret i 3D: figur-bild.js  (#958)
 // ----------------------------------------------------------------------------
 // Ritar bilderna som figur.js visar: elevens avatar med kläder framifrån och
-// bakifrån, och temats verktyg (pickhackan). Görs en gång innan spelet startar.
+// bakifrån, och temats verktyg (pickhackan). Bär eleven en sak i handen ritas figuren
+// både med och utan den (#963). Görs en gång innan spelet startar.
 // ============================================================================
 
 import { avatarKonstKlar, DEFAULT_AVATAR } from "../../avatars.js";
 import { loadCollectionArt } from "../../art-items.js";
+import { getItem } from "../../shop-items.js";
 import { BILD_BREDD, BILD_HOJD, laddaBild, ritaAvatar, ritaMarkup } from "../../tre/avatar-bild.js";
 
 export const LUFT = 24; // px runt figuren: hattar sticker upp ovanför dess ruta
@@ -37,16 +39,29 @@ async function ritaVerktyg(svg) {
  * @param {string} [o.avatarId]
  * @param {string[]} [o.avatarItems]  burna klädsaker
  * @param {string|null} [o.verktyg]   SVG för verktyget i handen (resolveHandTool)
- * @returns {Promise<{fram:HTMLCanvasElement, bak:HTMLCanvasElement, verktyg:HTMLCanvasElement|null}>}
+ * @returns {Promise<{fram:HTMLCanvasElement, bak:HTMLCanvasElement, verktyg:HTMLCanvasElement|null,
+ *   handsak:{fram:HTMLCanvasElement, bak:HTMLCanvasElement}|null}>}  handsak = samma figur med saken i
+ *   handen. Då är fram och bak utan den, så att verktyget får plats. null = ingen sak, eller inget verktyg.
  */
 export async function laddaFigurBilder({ avatarId = DEFAULT_AVATAR, avatarItems = [], verktyg = null } = {}) {
   // Utan konsten blir säsongsfigurer en grå siluett och säsongsplagg saknas.
   const [bak] = await Promise.all([import("../../avatar-bak/avatar-bak.js"), avatarKonstKlar(), loadCollectionArt()]);
-  const [framDuk, bakDuk] = [0, 1].map(() => nyDuk(BILD_BREDD + 2 * LUFT, BILD_HOJD + 2 * LUFT));
-  const [verktygDuk] = await Promise.all([
+  // Hela figuren ritas om i stället för att saken får ett eget lager: bakifrån ligger manteln över den.
+  const ritaSidor = async (plagg) => {
+    const [framDuk, bakDuk] = [0, 1].map(() => nyDuk(BILD_BREDD + 2 * LUFT, BILD_HOJD + 2 * LUFT));
+    const sort = await Promise.all([
+      ritaAvatar(framDuk, { avatarId, avatarItems: plagg, luft: LUFT }),
+      ritaMarkup(bakDuk, bak.avatarBakMarkup(avatarId, plagg), bak.avatarBakSvg(avatarId), LUFT),
+    ]);
+    return { fram: framDuk, bak: bakDuk, klader: sort.every((s) => s === "klader") };
+  };
+  const tomHand = verktyg ? avatarItems.filter((id) => getItem(id)?.slot !== "hand") : avatarItems;
+  const [verktygDuk, sidor, med] = await Promise.all([
     verktyg ? ritaVerktyg(verktyg) : null,
-    ritaAvatar(framDuk, { avatarId, avatarItems, luft: LUFT }),
-    ritaMarkup(bakDuk, bak.avatarBakMarkup(avatarId, avatarItems), bak.avatarBakSvg(avatarId), LUFT),
+    ritaSidor(tomHand),
+    tomHand.length < avatarItems.length ? ritaSidor(avatarItems) : null,
   ]);
-  return { fram: framDuk, bak: bakDuk, verktyg: verktygDuk };
+  // Kan webbläsaren inte rita kläder syns ingen sak i handen: då är verktyget framme hela tiden.
+  const handsak = med && med.klader ? { fram: med.fram, bak: med.bak } : null;
+  return { fram: sidor.fram, bak: sidor.bak, verktyg: verktygDuk, handsak };
 }

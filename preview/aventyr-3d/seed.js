@@ -3,9 +3,12 @@
 const fraga = (question, options, answerIndex, explanation) => ({ question, options, answerIndex, explanation });
 
 // ?figur=jul: en köpt säsongsfigur. Annars räv med keps (?figur=hatt: hög hatt), mantel och handsak.
-const figur = new URLSearchParams(location.search).get("figur");
+// ?hand=<id> byter handsaken (t.ex. paraply, gitarr, jul-paket), ?hand=ingen tar bort den.
+const val = new URLSearchParams(location.search);
+const figur = val.get("figur"), hand = val.get("hand");
 const jul = figur === "jul";
-const avatarItems = jul ? ["jul-stickad-halsduk", "jul-paket"] : [figur === "hatt" ? "trollkarlshatt" : "keps", "cape", "svard"];
+const plagg = jul ? ["jul-stickad-halsduk", "jul-paket"] : [figur === "hatt" ? "trollkarlshatt" : "keps", "cape", "svard"];
+const avatarItems = hand ? [...plagg.slice(0, -1), ...(hand === "ingen" ? [] : [hand])] : plagg; // handsaken står sist
 
 export const SEED = {
   "students/elev1": { namn: "Elev Ett", username: "elev1", classId: "4a" },

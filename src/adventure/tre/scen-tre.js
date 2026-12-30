@@ -8,7 +8,7 @@
 //
 // All spellogik räknar i världspixlar; skala.js räknar om. Räknaren, prompten,
 // kompassen och kartan är vanlig HTML ovanpå canvasen. Här sätts delarna ihop:
-//   figur.js     elevens avatar, fram och bak, med pickhackan
+//   figur.js     elevens avatar, fram och bak, med pickhackan eller saken i handen
 //   kamera.js    följer bakom figuren
 //   styrning.js  tangenter och finger → riktning i världen
 //   skymning.js  det som står mellan kameran och figuren blir genomskinligt
@@ -63,7 +63,8 @@ export async function laddaScen({ avatarId, avatarItems } = {}) {
 
 /**
  * @param {object} o  T (three) + samma argument som createScrollScene
- * @param {{fram:HTMLCanvasElement, bak:HTMLCanvasElement, verktyg:HTMLCanvasElement|null}} o.bilder  figurens bilder
+ * @param {{fram:HTMLCanvasElement, bak:HTMLCanvasElement, verktyg:HTMLCanvasElement|null,
+ *   handsak?:object|null}} o.bilder  figurens bilder (laddaFigurBilder)
  * @param {(canvas:HTMLCanvasElement)=>object} [o.skapaRenderare]  byts ut i testerna
  * @param {(kamera:object, p:{x:number,z:number}, dt:number)=>void} [o.styrKamera]  fast kamera i stället för
  *   den som följer figuren (förhandsvisningen av världen)
@@ -155,6 +156,8 @@ export function skapaTreScen({ T, bilder, world, progressIcon, goal, skapaRender
     },
     begin() {
       storlek();
+      // Ladda upp figurens alla bilder nu, även de gömda, så att bytet i handen inte hackar i spelet.
+      if (renderer.initTexture) figur.kropp.traverse((o) => { if (o.material) renderer.initTexture(o.material.map); });
       if (typeof ResizeObserver !== "undefined") {
         ro = new ResizeObserver(storlek);
         ro.observe(stage);
@@ -178,6 +181,9 @@ export function skapaTreScen({ T, bilder, world, progressIcon, goal, skapaRender
     },
     setWalking(v) {
       figur.satGar(!!v);
+    },
+    satNara(nara, nastan) {
+      figur.satNara(nara, nastan);
     },
     hoppa() {
       figur.hoppa();

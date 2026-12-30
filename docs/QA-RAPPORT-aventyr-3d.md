@@ -298,3 +298,112 @@ Banan spelades av autopiloten, med tangenttryck från skript. Jämförelsen är 
 `node --test --test-concurrency=2`: 5 969 tester, 5 748 gröna, 220 röda, 1 överhoppad. Alla röda är röda även på `224b421b`. Bootgrafen är 109 filer.
 
 **Inte provat:** riktiga pekskärmar, elevdatorer och andra webbläsare än Chrome.
+
+## 11. En sak i taget i handen (#963)
+
+Bär eleven en sak i handen syns **den** när figuren går, backar och hoppar. När en kristall eller målet är inom räckhåll, medan frågan är
+öppen och i svingen syns **pickhackan** i stället. Den går undan tidigast 0,4 s efter svingen eller efter att figuren gått därifrån, och först när figuren är 80 px utanför räckhåll.
+Räckhåll är samma koll som texten "Tryck E" använder. Utan handsak är pickhackan alltid framme.
+
+**Alla 15 saker med slot `hand`, fram och bak:** [bildkarta](qa-aventyr-3d/24-handsaker.webp) och [med mantel](qa-aventyr-3d/25-handsaker-mantel.webp).
+Aldrig två saker i handen. Kartan byggs ur katalogen med spelets egen kod: `preview/preview-aventyr-3d-handsaker.html`.
+I spelet: [svärd i gången och pickhacka vid kristallen](qa-aventyr-3d/26-svard-gang-och-kristall.webp). `?hand=<id>` eller `?hand=ingen` i förhandsvisningen byter handsak.
+
+Provat av kodaren i Chrome utan fönster med mjukvarugrafik. Banorna spelades av autopiloten med tangenttryck från skript.
+Hållna tangenter gick genom webbläsarens egen inmatning, med upprepning.
+
+| Krav | Resultat | Hur |
+| --- | --- | --- |
+| Aldrig två saker i handen | 0 fel på 9 065 bildrutor i fem hela banor: svärd, gitarr, julklapp (quiz), paraply och ingen handsak (räkna) | Autopilot, varje bildruta |
+| Pickhackan framme när texten eller frågan syns | Alltid, 0 bildrutor oense | Autopilot, varje bildruta |
+| Inget flimmer | 21–23 byten per bana. Men provet täckte bara autopilotens väg: testaren hittade ett blink vid gränsen, rättat nedan | Autopilot och test |
+| Handsaken i gång, backning och hopp | Ja | Test, gång även på bild |
+| Utan handsak som förut | Figurens bilder är identiska med dem som ritas utan ändringen, pixel för pixel. Lika många texturer | Webbläsare och test |
+| Tio omspel | 8 texturer under spelet, 0 kvar efteråt, varje gång. Omspelen gjordes genom att lämna och öppna sidan efter en kristall | Skript och test |
+| Bytet hackar inte | Alla bilder laddas upp vid start, inget material byggs om. Högst 33 ritanrop | Test och autopilot |
+| Hela banan i 3D | Klar i båda områdena | Autopilot |
+
+**Hållen tangent (fanns före #963, nu rättat i 3D och 2D).** Mellanslag, Enter och E hölls 1,5 s vid en kristall i quiz- och räkneområdet, i 3D
+och 2D (12 fall). Frågan öppnas, inget svar väljs och inget skrivs i svarsfältet. Ett nytt tryck svarar som vanligt, också Tab + Enter. Utan spärren
+visar samma prov felet i 10 av 12 fall; bara E i quizområdet var bra redan. En hållen Enter hoppar inte heller förbi rättningen längre.
+Spärren ligger i `nytt-tryck.js` och används av äventyrens två frågerutor, alltså även i Skattjakten och Spökjakten. Inga andra spel använder dem.
+
+**Vanliga kartan (2D): ja, pickhackan krockar likadant där.** Den ritas ovanpå handsaken hela tiden: [svärd, paraply och gitarr](qa-aventyr-3d/27-vanliga-kartan-krock.webp).
+Inget är ändrat där.
+
+**Inte provat:** riktiga pekskärmar, elevdatorer och andra webbläsare än Chrome. Känslan i bytet är inte bedömd på en skärm.
+
+`node --test --test-concurrency=2` på `07d8dc95`: 5 978 tester, 5 757 gröna, 220 röda, 1 överhoppad. Inget rött test är nytt jämfört med `c5372747`.
+Alla tester i `test/adventure*` är gröna.
+
+### Oberoende test av #963 (testaren, på `07d8dc95`)
+
+Chrome utan fönster med riktiga tangent- och mushändelser genom webbläsaren. Hela banor gicks av autopiloten.
+
+**Ett fel hittat: saken i handen kan blinka till vid gränsen för räckhåll.** Backa från en kristall tills texten försvinner och gå in igen efter
+0,3–0,4 s. Då syns svärdet i 33–100 ms innan pickhackan är tillbaka (12 av 12 visningar). Med gitarren sågs en enda bildruta (17 ms).
+Vänder man efter 0,5 s syns svärdet i 200–250 ms. Autopilotens banor träffar inte fallet, så "minst 0,35 s mellan två byten" ovan gäller bara dem.
+
+| Provat | Resultat |
+| --- | --- |
+| Saker med slot `hand` | 15: 10 i butiken, 1 ur mysterieboxen, 2 jul, 2 halloween. Fram och bak på räv med mantel och på uggla: aldrig två saker |
+| Hela banor i 3D | Svärd och gitarr (quiz), paraply och ingen handsak (räkna): klara, 0 bildrutor med fel i handen |
+| Tio omspel med "Spela igen" | Alla elva omgångar hela i 3D. Högst 9 texturer, 0 kvar efter varje omgång |
+| Utan handsak | Figurens bilder och pickhackans plats är identiska med `c5372747`. En textur till vid start, eftersom båda sidorna laddas direkt |
+| Målet | Handsaken strax utanför, pickhackan framme vid målet, handsaken igen när man backar. Rätt även efter omspel |
+| Minskad rörelse | Ingen sving. Pickhackan är kvar cirka 0,4 s efter svaret, sedan kommer handsaken |
+| Hållen tangent | Mellanslag, Enter och E i 1,5 s, quiz och räkna, 3D och 2D: frågan öppnas och inget svar väljs. Samma prov visar felet på `c5372747` |
+| Räkneområdets svarsfält | Siffror, hållen Backspace, Tab + Enter, Tab + mellanslag, mus, kryss och Escape fungerar |
+| Byte till 2D med öppen fråga | Frågan är kvar, och en hållen Enter svarar inte |
+| Skattjakten och Spökjakten | Frågan öppnas och besvaras med tangenter och mus. Hållen tangent svarar inte |
+
+`node --test --test-concurrency=2`: 5 978 tester, 5 757 gröna, 220 röda, 1 överhoppad. Inget rött testnamn är nytt jämfört med `c5372747`.
+
+**Inte provat:** riktiga pekskärmar, elevdatorer och andra webbläsare än Chrome. Skattjakten och Spökjakten spelades inte klart.
+
+### Rättat efter testet: handsaken blinkade vid gränsen
+
+Gick figuren ut ur räckhåll och in igen efter 0,3–0,4 s syntes handsaken bara 33–100 ms. Nu läggs pickhackan undan först när figuren är
+80 px utanför räckhåll (0,4 s gång), så handsaken hinner alltid synas. Pickhackan kommer fram precis som förut, samtidigt som texten.
+
+| Prov | Kortaste visning av handsaken |
+| --- | --- |
+| Testarens prov (`blink.mjs`): in och ut vid gränsen i 15 takter | 433 ms, tre visningar. I övriga takter ligger pickhackan kvar |
+| Vänd i samma stund som handsaken syns, 60 gånger med svärd, gitarr och paraply | 433 ms |
+| Hela banan: svärd (quiz) och paraply (räkna) | 534 ms mellan två byten, 13–15 byten per bana |
+| Test: alla vändpunkter från 1 till 45 bildrutor | 360 ms är gränsen i testet |
+
+- Efter en bruten kristall kommer handsaken tillbaka fast figuren står still, också med `prefers-reduced-motion` (test).
+- Pickhackan syns en större del av banan än förut. Är en annan kristall inom marginalen ligger den kvar tills figuren gått vidare.
+- Backar figuren in i en vägg innanför marginalen ligger pickhackan kvar tills den går åt ett annat håll. Det händer vid en av kristallplatserna.
+
+`node --test --test-concurrency=2` på `4181ad80`: 5 980 tester, 5 759 gröna, 220 röda, 1 överhoppad. Inget rött test är nytt jämfört med `c5372747`.
+
+### Omprov av rättningen (testaren, på `fae8ebeb`)
+
+**Blinket är borta.** Kortaste visningen av handsaken var 433 ms.
+
+| Provat | Resultat |
+| --- | --- |
+| Slumpgång i motorn i node, 60 banor, samma steg på gammal och ny kod | Ny: 939 visningar, kortast 433 ms. Gammal (`07d8dc95`): 171 visningar under 350 ms, kortast 17 ms |
+| Gränsen i Chrome: rakt, snett och längs kanten, med svärd, gitarr och paraply | Kortast 451 ms |
+| Pickhackan när texten, frågan eller svingen syns | Alltid framme, 0 bildrutor med fel. Målet fungerar, även efter omspel |
+| Bruten kristall, figuren står still | Handsaken är tillbaka efter cirka 1,1 s, med minskad rörelse efter cirka 0,65 s |
+| Utan handsak | Inga byten. Hela banan klar i båda områdena |
+
+**Syns handsaken tillräckligt?** Andel av gångtiden med handsaken framme, autopilot, samma tre banor per område före och efter:
+
+| Område | Före | Efter | Per bana efter |
+| --- | --- | --- | --- |
+| Quiz (svärd) | 82 % | 77 % | 82, 58 och 82 % |
+| Räkna (paraply) | 82 % | 78 % | 75, 86 och 71 % |
+
+Autopiloten går raka vägen. I slumpgången, som stannar mer vid kristallerna, sjönk andelen från 79 till 62 %. Lägst blir den när kristallerna ligger tätt.
+
+**Rättelse om väggfallet ovan:** det gäller inte bara en kristallplats. Vid alla 18 möjliga platser finns håll där figuren backar in i en vägg innanför
+marginalen (uträknat ur kartan, som är densamma i båda områdena). Pickhackan fastnar ändå inte: från varje punkt är vägen ut högst cirka 1,6 s gång.
+Provat i spelet vid platsen 440, 300: saken kom fram efter 1 s när figuren gick mot gången.
+
+`node --test --test-concurrency=2`: 5 980 tester, 5 759 gröna, 220 röda, 1 överhoppad. Inget rött testnamn är nytt jämfört med `c5372747`. `test/adventure*`: 212 av 212.
+
+**Inte provat:** riktiga pekskärmar, elevdatorer och andra webbläsare än Chrome.
