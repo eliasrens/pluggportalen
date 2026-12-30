@@ -44,14 +44,17 @@ export function skapaVakt({ canvas, niva, satNiva, skarpa, satSkarpa, tillReserv
   let omstart = false;
   let lugnTill = -Infinity;
   let uppskovFran = 0;
-  const nyttFonster = () => { byte = byte || "fonster"; };
-  const slutaLyssna = lyssna(() => { byte = "helskarm"; });
+  const nyStorlek = (typ) => {
+    byte = typ;
+    if (skarpa.avbryt()) satSkarpa(); // direkt, också med en fråga öppen
+  };
+  const nyttFonster = () => nyStorlek(byte || "fonster");
+  const slutaLyssna = lyssna(() => nyStorlek("helskarm"));
   window.addEventListener("resize", nyttFonster);
 
   /** Sant medan bilden lugnar sig efter ett storleksbyte. Sedan börjar en helt ny mätning. */
   function lugnarSig(nu) {
     if (byte) {
-      if (skarpa.avbryt()) satSkarpa();
       if (nu > lugnTill + HINNER_MS) uppskovFran = nu;
       // Ett fönster som ändras hela tiden får inte stänga av vakten.
       if (byte === "helskarm" || nu - uppskovFran < UPPSKOV_MS) {

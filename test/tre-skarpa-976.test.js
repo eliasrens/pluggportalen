@@ -137,9 +137,24 @@ test("ett klarat steg som blir för tungt senare: neråt steg för steg, och ald
   o.slut();
 });
 
-test("skärmen går ner från 120 till 60 Hz mitt i spelet: skärpan är kvar", () => {
-  const o = omgang().spela(40, stark(120)).spela(60, stark(60));
+test("skärmen går ner från 120 till 60 Hz mitt i spelet: skärpan är kvar, och det går att höja vidare", () => {
+  const o = omgang({ yta: [1000, 600] }).spela(40, stark(120)).spela(60, stark(60));
   assert.deepEqual([o.faktor, o.sankningar], [1, 0]);
+  o.nyYta([1920, 1080], "helskarm");
+  assert.ok(o.faktor < 1);
+  o.spela(30, stark(60));
+  assert.deepEqual([o.faktor, o.sankningar], [1, 0]);
+  o.slut();
+});
+
+test("ett fönster som ändras om och om igen: höjningen ger upp för den omgången", () => {
+  const o = omgang();
+  for (let i = 0; i < 60; i++) {
+    o.spela(5, 60);
+    o.nyYta([1920, 1080]);
+  }
+  assert.ok(o.hojningar <= 3, String(o.hojningar));
+  assert.equal(minne().last, false);
   o.slut();
 });
 
@@ -214,8 +229,8 @@ test("en fråga eller ett byte av storlek mitt i försöket: inget döms på de 
   o.spela(20, 5, true);
   assert.deepEqual([o.sankningar, o.handelser], [0, []]);
   o.nyYta([1366, 768]);
+  assert.equal(o.faktor, ytfaktor(1, 1, 1366, 768), "försöket avbröts direkt, inget är klarat");
   o.spela(1.4, 5);
-  assert.equal(minne().punkter, 0, "försöket avbröts, inget är klarat");
   o.spela(30, d);
   assert.deepEqual([o.faktor, minne().last, o.handelser], [1, false, []]);
   o.slut();
@@ -235,6 +250,16 @@ test("ny storlek: aldrig fler bildpunkter än fliken har klarat, och samma skär
   assert.equal(o.faktor, 1);
   o.slut();
   assert.equal(omgang().faktor, 1, "nästa omgång börjar där");
+
+  // Ytan krymper mitt i ett försök: det som redan är klarat glöms inte.
+  nyFlik();
+  const p = omgang().spela(7.5, 60);
+  const klarat = minne().punkter;
+  assert.ok(klarat > 0 && p.punkter() > klarat);
+  p.nyYta([700, 500], null);
+  p.spela(5, 60);
+  assert.equal(minne().punkter, klarat);
+  p.slut();
 });
 
 test("ett försök som aldrig dömdes: stängt spel får försöka igen, en krasch eller tappad WebGL inte", () => {

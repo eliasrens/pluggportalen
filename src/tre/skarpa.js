@@ -34,6 +34,7 @@ const TVARSTOPP = 0.75;         // under det räcker en enda sekund för att gå
 const BRA_FPS = 120;            // snabbare än så syns inte
 const SENARE = 0.8;             // ett klarat steg får tappa mer: scenen är olika tung …
 const SENARE_FPS = 60;          // … och en skärm kan gå ner från 120 till 60 Hz på batteri
+const HOGST_AVBRUTNA = 3;       // byter ytan storlek hela tiden får det räcka för den här omgången
 const LUGN_MS = 1000;           // efter start och paus
 const EFTER_BYTE_MS = 300;      // de första bildrutorna i en ny storlek säger inget
 const TAK_FAKTOR = 2;
@@ -64,7 +65,7 @@ export function skapaSkarpa({ nyckel }) {
   let forra = null, start = 0, lugnTill = 0;
   let tider = [];  // ms mellan bildrutorna i sekunden som pågår
   let flyt = [];   // takten i de senaste sekunderna, så länge de flyter
-  let langsamma = 0;
+  let langsamma = 0, avbrutna = 0;
 
   const ritade = () => yta.area * yta.faktor ** 2;
   const arHojd = () => !!yta && yta.faktor > yta.grund + LIKA;
@@ -95,13 +96,14 @@ export function skapaSkarpa({ nyckel }) {
     const antal = Math.min(...flyt) < SEG_FPS ? FLYT_S_SEG : FLYT_S;
     const s = flyt.slice(-antal), lagst = Math.min(...s);
     if (s.length < antal || lagst < HALLER * Math.max(...s)) return false;
-    return !arHojd() || lagst >= HALLER * Math.min(takt, BRA_FPS);
+    return !arHojd() || lagst >= HALLER * Math.min(takt, SENARE_FPS);
   }
 
   function hoj(nu) {
     const nya = ritade() * STEG, topp = yta.tak ** 2 * yta.area;
     const matt = flyt.slice(-FLYT_S).sort((a, b) => a - b)[1];
-    takt = arHojd() ? Math.max(takt, matt) : matt; // annars kan takten sjunka lite för varje steg
+    // Takten får inte sjunka lite för varje steg. Mer än så är det skärmen som har bytt takt.
+    takt = arHojd() && matt >= HALLER * takt ? Math.max(takt, matt) : matt;
     prov = { punkter: nya * SISTA_BIT >= topp ? topp : nya, bra: 0, daliga: 0 };
     spara(true); // kraschar fliken nu försöker den inte igen
     borjaOm(nu, EFTER_BYTE_MS);
@@ -117,7 +119,7 @@ export function skapaSkarpa({ nyckel }) {
       return true;
     }
     if (++prov.bra < 2) return false;
-    punkter = Math.min(prov.punkter, ritade()); // ytan kan ha krympt under tiden
+    punkter = Math.max(punkter, Math.min(prov.punkter, ritade())); // ytan kan ha krympt under tiden
     prov = null;
     spara();
     return false;
@@ -173,7 +175,7 @@ export function skapaSkarpa({ nyckel }) {
         borjaOm(nu, EFTER_BYTE_MS);
         return true;
       }
-      if (prov || last || !lugnt || !yta || yta.faktor >= yta.tak - LIKA || !flyter()) return false;
+      if (prov || last || avbrutna >= HOGST_AVBRUTNA || !lugnt || !yta || yta.faktor >= yta.tak - LIKA || !flyter()) return false;
       hoj(nu);
       return true;
     },
@@ -182,6 +184,7 @@ export function skapaSkarpa({ nyckel }) {
       if (!prov) return false;
       if (prov.daliga) las();
       prov = null;
+      avbrutna++;
       spara();
       return true;
     },
