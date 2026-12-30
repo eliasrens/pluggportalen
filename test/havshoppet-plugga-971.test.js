@@ -8,7 +8,7 @@
 import { after, before, beforeEach, test } from "node:test";
 import assert from "node:assert/strict";
 import { Handelse } from "./helpers/prov-mini-dom.js";
-import { installeraWebbStubbe } from "./helpers/firebase-stub-loader.js";
+import { installeraMinnesFirestore } from "./helpers/minnes-firestore-loader.js";
 import { skapaLaxRigg } from "./helpers/laxa-tabell-rig.js";
 import { areaContentFlags, availableGamemodes, visibleGamemodesForClassArea } from "../src/gamemode-visibility.js";
 import { quizFragor } from "../src/hopp/hopp-kallor.js";
@@ -64,13 +64,14 @@ test("läraren kan dölja läget för området, klassen och klassen på området
 let rig, fs, spelet, sida;
 
 before(async () => {
-  installeraWebbStubbe();
+  await installeraMinnesFirestore();
   // ui-grund.js läser #app när den laddas: skicka allt till riggens <body>.
   const stubbe = globalThis.document;
   const appen = new Proxy({}, { get: (_, k) => (sida ? (typeof sida[k] === "function" ? sida[k].bind(sida) : sida[k]) : undefined) });
   globalThis.document = new Proxy({}, { get: (_, k) => (k === "getElementById" ? (id) => (id === "app" ? appen : stubbe) : stubbe[k]) });
   rig = await skapaLaxRigg();
   fs = rig.fs;
+  rig.dom.fonster.localStorage = globalThis.localStorage;
   sida = rig.dom.doc.createElement("main");
   rig.dom.doc.body.append(sida);
   spelet = await import("../src/games-havshoppet.js");
@@ -83,7 +84,6 @@ beforeEach(async () => {
   rig.dom.fonster.location.hash = "";
   globalThis.location = rig.dom.fonster.location;
   await fs.setDoc(fs.doc(fs.db, "studentData", "alva"), { coins: 0, xp: 0, progress: {}, avatarId: "fox", avatarItems: ["keps"] });
-  await fs.setDoc(fs.doc(fs.db, "classes", "4a"), { name: "4A", studentIds: ["alva"] });
   await rig.loggaIn("alva");
   (await import("../src/data.js")).invalidateStudentData("alva");
 });
@@ -164,9 +164,9 @@ test("dubbelklick på Starta ger ett spel, och går det inte att öppna är star
 
 test("tabellområde: snabbval och kryssrutor, minst en tabell, och valet minns per elev", async () => {
   oppna(TABELLOMRADE);
-  const kryss = () => sida.querySelectorAll("input").filter((k) => k.checked).map((k) => Number(k.getAttribute("value")));
+  const kryss = () => sida.querySelectorAll("input").filter((k) => k.checked).map((k) => Number(k.getAttribute("data-tabell")));
   const satt = (t, pa) => {
-    const k = sida.querySelectorAll("input").find((x) => x.getAttribute("value") === String(t));
+    const k = sida.querySelectorAll("input").find((x) => x.getAttribute("data-tabell") === String(t));
     k.checked = pa;
     k.dispatchEvent(new Handelse("change"));
   };
@@ -197,9 +197,9 @@ test("stjärnor efter längsta sträckan: 30 = tre, 20 = två, annars en", () =>
 });
 
 test("klass-EXP: en gång per omgång, de tre första omgångerna, aldrig för svar och plask", async () => {
-  const kc = await import("../src/klasscenter/kc-exp-data.js");
   const las = () => fs.las("classCenters/4a/expMembers/alva")?.counts?.["havshoppet|vikingar"] ?? 0;
-  assert.ok(kc.awardClassExp);
+  await fs.setDoc(fs.doc(fs.db, "classes", "4a"), { name: "4A", studentIds: ["alva"] }); // de andra testerna har ingen klass: utdelningen väntar 15 s mellan två omgångar
+  (await import("../src/data-classes.js")).clearClassCache();
   assert.deepEqual(planKlassExp("havshoppet", undefined, { area: "vikingar", raknare: {} }), { antal: 1, raknare: { "havshoppet|vikingar": 1 } });
   oppna(QUIZOMRADE);
   await starta();

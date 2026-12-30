@@ -60,7 +60,7 @@ function tabellVal(tabeller, andrat) {
     </div>
     <fieldset class="hopp-start-val">
       <legend>Vilka tabeller vill du öva på?</legend>
-      ${ALLA.map((t) => `<label class="hopp-chip"><input type="checkbox" value="${t}" /><span>${t}:an</span></label>`).join("")}
+      ${ALLA.map((t) => `<label class="hopp-chip"><input type="checkbox" data-tabell="${t}" /><span>${t}:an</span></label>`).join("")}
     </fieldset>
     <p class="hint" aria-live="polite" data-valt></p>
   </div>`);
@@ -68,13 +68,13 @@ function tabellVal(tabeller, andrat) {
   const kryss = [...vy.querySelectorAll("input")];
   function valj(nya) {
     valda = nya;
-    for (const k of kryss) k.checked = valda.includes(Number(k.value));
+    kryss.forEach((k, t) => { k.checked = valda.includes(t); });
     for (const k of snabb) k.setAttribute("aria-pressed", String(TABELL_SNABBVAL[k.dataset.snabb].tabeller.join() === valda.join()));
     vy.querySelector("[data-valt]").textContent = valda.length ? `Du övar på ${tabellNamn(valda)}.` : "Kryssa i minst en tabell.";
     andrat(valda);
   }
   for (const k of snabb) k.addEventListener("click", () => valj([...TABELL_SNABBVAL[k.dataset.snabb].tabeller]));
-  for (const k of kryss) k.addEventListener("change", () => valj(kryss.filter((x) => x.checked).map((x) => Number(x.value))));
+  for (const k of kryss) k.addEventListener("change", () => valj(ALLA.filter((t) => kryss[t].checked)));
   valj(valda);
   return vy;
 }
@@ -97,21 +97,19 @@ export function startHavshoppet({ subj, area, areaData }) {
     let tabeller = lasTabeller(minne, uid);
     let startat = false; // dubbelklick: ett spel
     const intro = el(`<div class="panel center hopp-start">
-      <div class="big-emoji" aria-hidden="true">🌊</div>
-      <h2>Havshoppet</h2>
       <p>Hoppa på blocket med <b>rätt svar</b>. Efter tio rätt kommer du till en ny plats. Hoppar du fel blir det plask!</p>
-      <div data-tabeller></div>
+      ${medTabeller ? "<div data-tabeller></div>" : ""}
       ${fel ? `<div class="msg error" role="alert">${esc(fel)}</div>` : ""}
       <button type="button" class="btn stor gron" data-starta>Starta!</button>
       <p class="hint">Klicka på ett block, eller använd piltangenterna och mellanslag. Ta den tid du behöver. Tryck på Sluta när du är klar, så får du dina Pluggmynt.</p>
     </div>`);
     const knapp = intro.querySelector("[data-starta]");
     if (medTabeller) {
-      intro.querySelector("[data-tabeller]").replaceWith(tabellVal(tabeller, (nya) => {
+      intro.querySelector("[data-tabeller]").append(tabellVal(tabeller, (nya) => {
         tabeller = nya;
         knapp.disabled = !nya.length;
       }));
-    } else intro.querySelector("[data-tabeller]").remove();
+    }
     knapp.addEventListener("click", () => {
       if (startat || (medTabeller && !tabeller.length)) return;
       startat = true;

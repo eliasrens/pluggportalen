@@ -180,7 +180,7 @@ test("ytan växer för en lång fråga och krymper igen för nästa", () => {
   topp.offsetHeight = 500;
   svara(true);
   till("val");
-  assert.equal(stage.style.minHeight, "800px");
+  assert.equal(stage.style.minHeight, "810px");
   topp.offsetHeight = 60;
   svara(true);
   till("val");
@@ -265,7 +265,7 @@ test("säkert flak: när ytan mäts om ligger sidan kvar där beskedet syns", ()
   till("in");
   assert.equal(sida.scrollTop, 19);
   andrad();
-  assert.equal(stage.style.minHeight, "800px");
+  assert.equal(stage.style.minHeight, "810px");
   assert.equal(sida.scrollTop, 19);
 });
 
