@@ -114,6 +114,7 @@ export function startaSpel({ mount, kalla, uid = "anon", paSvar = () => {}, paSl
     visaLage();
     matt();
     scen.nyFraga({ antal: fraga.alternativ.length, biom: biomNr(spel), varv: varv(spel) });
+    if (spel.raknare === SAKERT_FLAK) panel.skrollaTillBeskedOchFraga();
   }
 
   function oppna() {
@@ -156,6 +157,7 @@ export function startaSpel({ mount, kalla, uid = "anon", paSvar = () => {}, paSl
     else panel.visaBesked(`✓ ${utrakning(fraga) || "Rätt!"}`);
     if (!nyttBiom) return satLage("ratt");
     panel.visaBesked("Tio rätt!", `${biomen[biomNr(spel)].namn}${varv(spel) > 1 ? `, varv ${varv(spel)}` : ""} väntar.`);
+    panel.skrollaTillBesked();
     scen.visaO();
     satLage("o");
   }
@@ -178,6 +180,7 @@ export function startaSpel({ mount, kalla, uid = "anon", paSvar = () => {}, paSl
     scen.start({ biom: biomNr(spel), flagga: spel.raknare === SAKERT_FLAK });
     panel.sloja(false);
     panel.doljBesked();
+    panel.skrollaTillbaka();
     nyFraga();
   }
   function tona(nytt) {

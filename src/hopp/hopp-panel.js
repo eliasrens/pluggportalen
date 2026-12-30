@@ -66,6 +66,7 @@ export function skapaPanel({ valj, markera, sluta }) {
 
   let alternativ = [], bokstaver = false;
   let svar = []; // [{ block, ruta | null, lage }]
+  let rullat = []; // [{ e, fore, efter }] det som skrollaTillBesked flyttade
 
   /** En svarsknapp: ett block eller en ruta. */
   function svarsknapp(klass, i, delar) {
@@ -176,7 +177,23 @@ export function skapaPanel({ valj, markera, sluta }) {
       besked.hidden = false;
     },
     /** Beskedet ska synas helt, också när spelytan är högre än skärmen. */
-    skrollaTillBesked() { besked.scrollIntoView?.({ block: "nearest" }); },
+    skrollaTillBesked() {
+      rullat = []; // sidan, eller ramen i helskärm
+      for (let e = stage.parentElement; e; e = e.parentElement) rullat.push({ e, fore: e.scrollTop });
+      besked.scrollIntoView?.({ block: "nearest" });
+      rullat = rullat.map((r) => ({ ...r, efter: r.e.scrollTop })).filter((r) => r.efter !== r.fore);
+    },
+    /** Tillbaka dit sidan var före beskedet. Har eleven själv rullat sedan dess ligger den kvar. */
+    skrollaTillbaka() {
+      for (const { e, fore, efter } of rullat) if (Math.abs(e.scrollTop - efter) < 1) e.scrollTop = fore;
+      rullat = [];
+    },
+    /** Beskedet står kvar över en ny fråga: visa så mycket av det som går med frågan kvar i bild. */
+    skrollaTillBeskedOchFraga() {
+      if (besked.hidden || fragaEl.getBoundingClientRect().top < 0) return; // eleven har själv rullat förbi frågan
+      besked.scrollIntoView?.({ block: "nearest" });
+      fragaEl.scrollIntoView?.({ block: "nearest" });
+    },
     doljBesked() { besked.hidden = true; },
     satLage({ raknare: n, varv, rekord, biom }) {
       antal.textContent = `${n} av ${RATT_PER_BIOM}`;

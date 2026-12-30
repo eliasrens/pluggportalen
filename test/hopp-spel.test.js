@@ -231,6 +231,67 @@ test("ytan växer för en lång fråga och krymper igen för nästa", () => {
   assert.equal(stage.style.minHeight, "");
 });
 
+/** Sidan rullar som i webbläsaren: `topp` och `botten` är elementens plats på sidan, skärmen är 667 px hög. */
+function rullbarSida(lagen) {
+  const sida = rig.doc.body, flyttar = [];
+  let y = 0;
+  Object.defineProperty(sida, "scrollTop", { configurable: true, get: () => y, set(v) { y = v; flyttar.push(v); } });
+  for (const [sel, [topp, botten]] of Object.entries(lagen)) {
+    const e = mount.querySelector(sel);
+    e.getBoundingClientRect = () => ({ top: topp - y, bottom: botten - y });
+    e.scrollIntoView = () => {
+      const { top, bottom } = e.getBoundingClientRect();
+      if (top < 0) sida.scrollTop = y + top;
+      else if (bottom > 667) sida.scrollTop = y + bottom - 667;
+    };
+  }
+  return { sida, flyttar };
+}
+
+test("plask: sidan rullar till beskedet och tillbaka till nästa fråga, men inte om eleven själv har rullat", () => {
+  starta();
+  const { sida, flyttar } = rullbarSida({ ".hopp-besked": [840, 907], ".hopp-fraga": [130, 400] });
+  svara(false);
+  assert.equal(sida.scrollTop, 240);
+  till("in");
+  assert.equal(sida.scrollTop, 0);
+  svara(false);
+  sida.scrollTop = 200; // eleven rullar medan beskedet visas
+  till("val");
+  assert.equal(sida.scrollTop, 200);
+  flyttar.length = 0;
+  svara(true);
+  till("val");
+  assert.deepEqual(flyttar, [], "vanliga rätta svar flyttar inte sidan");
+});
+
+test("plask när beskedet redan syns: sidan ligger still", () => {
+  starta();
+  const { flyttar } = rullbarSida({ ".hopp-besked": [500, 567], ".hopp-fraga": [130, 200] });
+  svara(false);
+  till("val");
+  assert.deepEqual(flyttar, []);
+});
+
+test("säkert flak: beskedet rullas fram, men aldrig så att frågan försvinner", () => {
+  for (const [besked, fraga, start, slut] of [
+    [[620, 686], [130, 400], 0, 19],    // hela beskedet får plats med frågan
+    [[840, 907], [130, 400], 0, 130],   // får inte plats: frågan går före
+    [[840, 907], [130, 400], 150, 150], // eleven har rullat förbi frågan
+    [[500, 566], [130, 400], 0, 0],
+  ]) {
+    starta();
+    for (let i = 1; i < SAKERT_FLAK; i++) svara(true);
+    const { sida } = rullbarSida({ ".hopp-besked": besked, ".hopp-fraga": fraga });
+    sida.scrollTop = start;
+    svara(true);
+    till("val");
+    assert.match(text(".hopp-besked"), /Säkert flak!/);
+    assert.equal(sida.scrollTop, slut);
+    spel.stada();
+  }
+});
+
 test("nivå Låg: dekoren försvinner och upplösningen sänks, blocken och figuren är kvar", () => {
   const m = new Map();
   rig.fonster.sessionStorage = { getItem: (k) => m.get(k) ?? null, setItem: (k, v) => m.set(k, v) };
