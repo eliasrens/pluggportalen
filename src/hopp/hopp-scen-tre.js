@@ -9,7 +9,7 @@
 //   el                          lägg den i spelytan
 //   storlek({ bredd, hojd, topp })  px. topp = så mycket frågan täcker upptill
 //   start({ biom, flagga })     figuren på startplattformen, inga block. flagga = säkert flak
-//   nyFraga({ antal, biom, varv })  nya block flyter in
+//   nyFraga({ antal, flest, biom, varv })  nya block flyter in. flest = så många kan det bli i omgången
 //   markera(i | null)
 //   hoppa(i)                    hoppet till block i, det stannar direkt
 //   ratt({ flagga })            blocket är den nya plattformen, de andra sjunker

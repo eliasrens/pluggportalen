@@ -5,6 +5,7 @@
 //   next()        → { text, alternativ: [{ text, ratt }], forklaring? }
 //                   alternativ = 2–4 st i blandad ordning, exakt ett rätt
 //   missad(fraga) eleven svarade fel på frågan
+//   flest         så många alternativ har den fråga som har flest
 //
 // ORDNINGEN: dra nästa fråga med next() FÖRST och anropa missad(fraga) sedan,
 // som fast-answer.js gör. Då kommer talet tillbaka med två frågor emellan.
@@ -51,6 +52,7 @@ export function tabellFragor({ tabeller, division = false }, { rng = Math.random
   const kalla = tabellKalla({ tabeller, division }, { rng });
   const talen = new WeakMap(); // frågan → generatorns tal, som missad() behöver
   return {
+    flest: MAX_ALTERNATIV,
     next() {
       const q = kalla.next();
       const { options, answerIndex } = (q.op === "div" ? divisionsAlternativ : multChoices)(q, rng);
@@ -85,6 +87,7 @@ export function quizFragor(quiz, { rng = Math.random } = {}) {
   let ko = [];
   let forra = null;
   return {
+    flest: Math.min(MAX_ALTERNATIV, 1 + Math.max(...pool.map((q) => q.fel.length))),
     next() {
       if (!ko.length) {
         ko = blanda(pool, rng);

@@ -81,7 +81,7 @@ export function skapaDekor({ kam, slump = Math.random }) {
     // utanför raden i bild. Behovet växer aldrig när saken kommer närmare.
     const djup = (f) => projicera(kam.vy, kam.yta, { x: 0, y: BLOCK_BOTTEN, z: -f }).djup;
     if (djup(fram) <= 0) return 0;
-    return Math.max(FIGUR, (k.halv * djup(Math.min(fram, k.nara + r))) / djup(k.nara)) + LUFT + r;
+    return Math.max(FIGUR, (k.halv * djup(Math.min(fram + r, k.nara + r))) / djup(k.nara)) + LUFT + r;
   }
 
   /** Hur långt havet måste glida, åt samma håll som hoppet, för att det ska vara fritt när figuren står i p. */
