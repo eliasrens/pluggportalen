@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="sv">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Förhandsvisning – Möblerna i 3D</title>
+    <style>
+      body { margin: 0; padding: 16px; background: #fffaf2; color: #3b3350; font: 15px/1.35 system-ui; }
+      h1 { font-size: 24px; margin: 0 0 4px; }
+      h2 { font-size: 19px; margin: 22px 0 8px; }
+      #saker { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 10px; }
+      figure { margin: 0; padding: 8px; background: #fff; border: 2px solid #3b3350; border-radius: 12px; }
+      figure.saknar { border-style: dashed; background: #fdf1d6; }
+      .par { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; height: 130px; }
+      .par > * { width: 100%; height: 130px; object-fit: contain; min-width: 0; }
+      .par svg { width: 100%; height: 100%; }
+      figcaption { margin-top: 6px; }
+      figcaption small { display: block; color: #6a6280; }
+    </style>
+  </head>
+  <body>
+    <!-- Alla saker som kan stå i ett rum: 2D-bilden till vänster, 3D till höger (#1010). Streckad ram = saknar
+         recept och visas som platt bild. ?grupp=kok visar en grupp, ?saknas=1 bara de som saknar recept.
+         window.klar blir true när allt är ritat. -->
+    <h1>Möblerna i 3D</h1>
+    <p id="antal">Laddar …</p>
+    <div id="grupper"></div>
+
+    <script type="module">
+      import { loadCollectionArt } from "../src/art-items.js";
+      import { getItem } from "../src/shop-items.js";
+      import { laddaThree } from "../src/tre/tre-ladda.js";
+      import { GRUPPER, harRecept, receptFor } from "../src/rum3d/recept.js";
+      import { byggMaterial } from "../src/rum3d/rum-bygg.js";
+      import { sakSvg } from "../src/rum3d/rum-bild.js";
+      import { byggLjus } from "../src/rum3d/rum-ljus.js";
+      import { RUM_MATT } from "../src/rum3d/rum-tal.js";
+      import { skapaSaker } from "../src/rum3d/rum-saker.js";
+
+      const NAMN = { vardagsrum: "Vardagsrum", sovrum: "Sovrum", dekor: "Dekor", kok: "Kök", matplats: "Matplats", badrum: "Badrum", mat: "Mat",
+        sasong: "Halloween och jul", mystery: "Mysterylådan", pokaler: "Pokaler", agg: "Ägg", rummet: "Rummet" };
+      const fraga = new URLSearchParams(location.search);
+      const [T] = await Promise.all([laddaThree(), loadCollectionArt()]);
+
+      const B = 280, H = 260;
+      const renderer = new T.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+      renderer.setSize(B, H, false);
+      const scen = new T.Scene(), kamera = new T.PerspectiveCamera(30, B / H, 0.1, 50), ljus = byggLjus(T);
+      ljus.satKvall(false);
+      const vantar = new Map(); // id → rita om när bilden är laddad
+      const saker = skapaSaker(T, { material: byggMaterial(T), paAndrad: (id) => vantar.get(id)?.() });
+      scen.add(...ljus.delar, saker.grupp);
+
+      function rita(id, img) {
+        const vagg = receptFor(id).sort === "vagg";
+        saker.visa({ [id]: vagg ? { vagg: 0, u: 0, y: 1 } : { x: 0, z: 0, r: 0 } }, RUM_MATT.normal);
+        const o = saker.objekt(id), klot = new T.Box3().setFromObject(o.grupp).getBoundingSphere(new T.Sphere());
+        const hall = vagg ? new T.Vector3(0.25, 0.1, 1) : new T.Vector3(0.6, 0.55, 1);
+        kamera.position.copy(klot.center).add(hall.normalize().multiplyScalar((klot.radius / Math.sin(0.262)) * 0.95));
+        kamera.lookAt(klot.center);
+        saker.vand(kamera.position, [{ visible: true }]);
+        renderer.render(scen, kamera);
+        img.src = renderer.domElement.toDataURL();
+      }
+
+      /** Pokalerna har ett nummer i nyckeln när de står i ett rum: visa en av varje sort. */
+      const exempel = (id) => (id.startsWith("hrpokal") ? `${id}-exempel` : id);
+
+      let alla = 0, med = 0;
+      const saknas = [];
+      for (const [grupp, recept] of Object.entries(GRUPPER)) {
+        const ids = Object.keys(recept);
+        if (grupp !== "rummet") for (const id of ids) { alla++; harRecept(id) ? med++ : saknas.push(id); }
+        if (fraga.get("grupp") && fraga.get("grupp") !== grupp) continue;
+        const visa = ids.filter((id) => fraga.get("saknas") !== "1" || !harRecept(id));
+        if (!visa.length) continue;
+        const rubrik = document.createElement("h2"), rutnat = document.createElement("div");
+        rubrik.textContent = `${NAMN[grupp]} (${ids.filter(harRecept).length} av ${ids.length} har recept)`;
+        rutnat.id = "saker";
+        for (const id of visa) {
+          const r = receptFor(id), fig = document.createElement("figure"), img = new Image();
+          fig.className = harRecept(id) ? "" : "saknar";
+          fig.innerHTML = `<div class="par"><div>${grupp === "rummet" ? "" : sakSvg(exempel(id))}</div></div><figcaption><b></b><small></small></figcaption>`;
+          fig.querySelector("b").textContent = getItem(id)?.name ?? id;
+          fig.querySelector("small").textContent = [id, `${r.yta.join(" × ")}, hög ${r.hojd}`, r.sort, r.bord && "bord", r.lyser && "lyser", r.sitt && "sitta",
+            !r.delar && "saknar recept"].filter(Boolean).join(" · ");
+          fig.querySelector(".par").append(img);
+          rutnat.append(fig);
+          const sak = exempel(id);
+          if (!r.delar) vantar.set(sak, () => rita(sak, img));
+          rita(sak, img);
+        }
+        document.getElementById("grupper").append(rubrik, rutnat);
+      }
+      document.getElementById("antal").textContent = `${med} av ${alla} saker har recept. Saknar recept (${saknas.length}): ${saknas.join(", ") || "inga"}.`;
+      setTimeout(() => { window.klar = true; }, 1500);
+    </script>
+  </body>
+</html>

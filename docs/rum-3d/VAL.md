@@ -33,3 +33,36 @@ Uppdraget: [UTVECKLINGSUPPDRAG_RUM_3D.md](../UTVECKLINGSUPPDRAG_RUM_3D.md). Varj
 | En enhet i 3D-rummet är en meter | Det stämmer med skissens mått: dörren är 2 hög, matbordet 0,8 och sängen 2,5 lång. Rummet är alltså 8 × 6 meter |
 | Datan kontrollerar inte om möbler krockar | Det beror på möblernas form och görs i möbleringen (B2) |
 | Måtten på saker som skissen saknar är förslag | De bestäms när varje möbel byggs |
+
+### Scenen, kameran och de första möblerna (#1010)
+
+Bilder bredvid skissen: [1366×768](jamfor-1366x768.webp), [820×1180](jamfor-820x1180.webp), [390×844](jamfor-390x844.webp),
+[litet rum och kväll](litet-och-kvall-1366x768.webp). Prova själv: `preview/preview-rum-3d.html` och `preview/rum-3d-mobler.html`.
+
+**Sådant eleven märker**
+
+| Val | Varför |
+| --- | --- |
+| Rummet är lite mindre på skärmen än i skissen | Annars hamnar ett hörn bakom lådan |
+| Rummet är lika stort hur man än snurrar det | Det ser lugnare ut, och inget hörn försvinner på vägen |
+| En sak utan recept står som en platt bild vänd mot eleven, med en mjuk skugga under. Mattor ligger ner och väggsaker hänger platt på väggen | En matta eller en tavla som reser sig och följer kameran ser fel ut |
+| Discokulan och misteln hänger på väggen | Rummet har inget tak |
+| En sak som koden inte känner igen blir ett paket med ett frågetecken | Eleven ska se att saken finns kvar |
+| På kvällen är det mörk himmel, måne och stjärnor i fönstret. Skissen hade sol | Sol i fönstret ser konstigt ut när rummet är mörkt |
+| Fler än tre lampor: de tre första lyser upp rummet, resten har bara en ljus skärm | Fler ljus gör en Chromebook långsam |
+| Dörren sitter på vänster vägg, som i skissen | Den flyttas inte i 2D heller |
+| Fönstret hamnar i samma höjd och sida som i 2D, på den bakre väggen | 2D har bara en vägg |
+
+**Sådant som rör koden**
+
+| Val | Varför |
+| --- | --- |
+| Skissens katalog är 22 saker. Med fönstret och dörren blir det 24 recept | Uppdraget säger 23, men det är så många som finns i skissen |
+| Fönstret och dörren har en egen fil, `recept/rummet.js` | De ligger inte i lådan |
+| I vila ritas två bilder i sekunden. De första 16 sekunderna ritas alla | Vakten behöver tiden för att se om datorn orkar högre skärpa |
+| Orkar datorn inte ens Låg säger scenen till (`tillReserv`), och 3D provas inte igen i den fliken | Samma regel som i Gruvan och Havshoppet. Vad som visas i stället bestäms i B2 |
+
+**Inte byggt här:** julljus och väder i fönstret. Inventeringen nämner det under B1, men det står inte i uppdraget för #1010.
+
+**Mätt** med 40 saker på 1366×768: 89 ritanrop när alla har recept, 95 när de är blandade. Webbläsaren i testet saknade grafikkort
+och ritade med processorn (i5-12450H): 22 till 26 bilder i sekunden i 946×532 på nivå Hög. En riktig Chromebook är inte mätt.
