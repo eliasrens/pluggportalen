@@ -192,6 +192,46 @@ Koppling mellan delarna, inget eleven gör. Med för att listan ska vara hel. In
 | `src/varld-foder.js` | `djurNod`. `mountFoder` med `oppna` är matpanelen på gården, orörd |
 | `src/samling-butik.js` | `registreraUndergrupp` (kostymer i butiken) |
 
+## 1.12 Säsongerna och pokalbilderna
+
+Säsongsfilerna är nästan bara bilder. *Förlaga* = 2D-bilden visar hur saken ska se ut, 3D får ett eget recept.
+
+| Fil | Vad den gör | Funktioner | Del |
+| --- | --- | --- | --- |
+| `src/jul/jul-katalog.js` | Julens varor: dekor, möbler, trädgård, husskal | `vara` | G |
+| `src/jul/jul-konst.js` | Lägger in julens varor och bilder i registren | `registreraJulKonst`, `registreraJulKostymer` | – (behålls) |
+| `src/jul/jul-art-inne.js` | 2D-bilderna av julens möbler och dekor | `pepparkaka`, `strumpa`, `blad` | G (förlaga) |
+| `src/jul/jul-art-delar.js` | Byggdelar till bilderna | `glod`, `stjarna5`, `ljus`, `kula`, `gran`, `bock`, `tomte`, `paket` | G (förlaga) |
+| `src/jul/jul-art-varld.js` | Julljusen i rummets fönster (`fonsterJul`), resten är byn och porten | `f`, `lampa`, `slingaDelar`, `blinkGrupp`, `ljusslinga`, `langsLinje`, `adventsstjarna`, `toppstjarna`, `julgran`, `julklappar`, `paket`, `julbock`, `tomte`, `snolykta`, `boll`, `granris`, `rosett`, `stjarnor`, `mane`, `norrsken`, `band`, `portJul`, `gateJul`, `hornRis`, `fonsterJul` | B1 (`fonsterJul`) |
+| `src/jul/jul-varld.js` | Lägger in julen i scenerna, även `.room-window` | `svgFragment`, `takLinje`, `husKopia`, `hittaFonster`, `husForm`, `husStjarna`, `husJul`, `minihusJul`, `ledig`, `nastaHus`, `harJul`, `dekoreraHus`, `pct`, `byGran`, `skolBock`, `enGang`, `julFyll`, `stilla`, `julMontera` | B1 (fönstret) |
+| `src/jul/jul-djur-katalog.js` | Julklappsäggen i butiken | inga, bara data | – |
+| `src/jul/jul-djur.js` | Lägger in de tio juldjuren och ägget | `julklappsagg`, `djurKort`, `registreraJulDjur` | Djur |
+| `src/jul/jul-djur-a.js` | Bilder av juldjur 1–5 | `kvist`, `snois`, `horn`, `renOra`, `renis`, `pingvis`, `fena`, `vag`, `pepparis`, `bjOra`, `isbjornis` | Djur (förlaga) |
+| `src/jul/jul-djur-b.js` | Bilder av juldjur 6–10 | `tomtis`, `ravOra`, `ravis`, `snougglis`, `vinge`, `glittris`, `rosett`, `julklappis` | Djur (förlaga) |
+| `src/jul/jul-djur-delar.js` | Byggdelar till juldjuren | `julsak`, `tomteluva`, `halsduk`, `julstjarna`, `bjallra`, `snoboll` | Djur (förlaga) |
+| `src/jul/jul-kostymer.js` | Julens kläder som varor | `kostym` | Mat (kläder) |
+| `src/jul/jul-art-kostymer.js` | Bilder av julens kläder | `spegel`, `snoflinga`, `kronljus` | Mat (kläder) |
+| `src/jul/jul-avatarer.js` | Julfigurer att köpa | `glasyr`, `pepparkaksArt`, `snogubbeArt`, `renArt`, `pingvinArt`, `isbjornArt`, `tomtenisseArt`, `registreraJulAvatarer` | C (figuren) |
+| `src/jul/jul-art-hus.js` | Julens husskal | `kristyr`, `fonster`, `godis`, `polkagris`, `pepparkakshusMarkup`, `tomteverkstadMarkup`, `snohyddaMarkup`, `isfonster` | – (utsidan) |
+| `src/jul/jul-art-ute.js` | Julens trädgårdssaker | `snoboll`, `ruska`, `talgboll` | – (utsidan) |
+| `src/jul/jul-butik.js` | Julfliken i butiken | inga, bara data | – (butiken) |
+| `src/halloween/hw-konst.js` | Lägger in Halloweens varor och bilder i registren | `registreraHalloweenKonst` | – (behålls) |
+| `src/halloween/hw-art-inne.js` | 2D-bilderna av Halloweens möbler och dekor | `spindelnat`, `p`, `spindel`, `karamell`, `ljus` | G (förlaga) |
+| `src/halloween/hw-art-delar.js` | Byggdelar till bilderna | `skugga`, `anim`, `oga`, `pumpa`, `ljus`, `fladdermus`, `spoke`, `glitter` | G (förlaga) |
+| `src/halloween/hw-djur-katalog.js` | Pumpaäggen i butiken | inga, bara data | – |
+| `src/halloween/hw-djur.js` | Lägger in de tio Halloweendjuren och ägget | `pumpaagg`, `djurKort`, `registreraHalloweenDjur` | Djur |
+| `src/halloween/hw-djur-a.js` | Bilder av Halloweendjur 1–5 | `spokKropp`, `spokis`, `pumpaKropp`, `blad`, `pumpis`, `flOron`, `flVinge`, `d`, `fladdis`, `hjartSvans`, `runtaggar`, `grVinge`, `horn`, `gruffe`, `svOron`, `ora`, `morrhar`, `svNos`, `haxhatt`, `svartis` | Djur (förlaga) |
+| `src/halloween/hw-djur-b.js` | Bilder av Halloweendjur 6–10 | `lindor`, `muOron`, `springa`, `losLinda`, `mumme`, `spBen`, `ben`, `sida`, `smaOgon`, `nat`, `fluff`, `spindis`, `revben`, `skOron`, `flackar`, `skNos`, `rosett`, `benSvans`, `skelli`, `ansiktsskiva`, `nabb`, `tofsar`, `fjader`, `ugVinge`, `ugFotter`, `uggli`, `bubblor`, `blank`, `slemmis` | Djur (förlaga) |
+| `src/halloween/hw-djur-delar.js` | Byggdelar till Halloweendjuren | `golv`, `oga`, `mun`, `zzz`, `ansikte`, `krona`, `glod`, `glimtar`, `fot`, `stjarnaK`, `mane` | Djur (förlaga) |
+| `src/halloween/hw-kostymer.js` | Halloweens kläder som varor | `kostym` | Mat (kläder) |
+| `src/halloween/hw-art-kostymer.js` | Bilder av Halloweens kläder | `spegel`, `gladMin` | Mat (kläder) |
+| `src/halloween/hw-avatarer.js` | Halloweenfigurer att köpa | `oMun`, `kattOga`, `spokeArt`, `pumpgubbeArt`, `fladdermusArt`, `haxkattArt`, `mumieArt`, `band`, `vampyrArt`, `registreraHalloweenAvatarer` | C (figuren) |
+| `src/halloween/hw-art-hus.js` | Halloweens husskal | `lilaFonster`, `spokhusMarkup`, `pumpahusMarkup`, `lob`, `rund`, `skallehusMarkup`, `oga` | – (utsidan) |
+| `src/halloween/hw-art-ute.js` | Halloweens trädgårdssaker | `lov`, `svamp` | – (utsidan) |
+| `src/halloween/hw-butik.js` | Halloweenfliken i butiken | inga, bara data | – (butiken) |
+| `src/hitta-ratt/hr-pokal.js` | Pokalernas nycklar och vem som leder | `arPokalNyckel`, `pokalNyckel`, `packIdFranNyckel`, `pokalNamn`, `minaPokaler`, `schackPokaler`, `rensaPokaler` | Mat |
+| `src/hitta-ratt/hr-pokal-art.js` | Bilden av Kartmästarpokalen | `bandFarg`, `motivFor`, `markor`, `stjarna`, `kartmastareMarkup`, `esc`, `kartmastareSvg` | Mat (förlaga) |
+
 # 2. Sakerna
 
 Alla saker som kan stå i ett rum står i [INVENTERING-SAKER.md](INVENTERING-SAKER.md): mått, matta, vägg, liten sak, bord,
