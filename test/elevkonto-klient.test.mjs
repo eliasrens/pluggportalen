@@ -82,3 +82,11 @@ test("deleteStudent: eleven tas ur alla klasser där uid:t står", async () => {
   assert.deepEqual((await data.getClasses()).map((c) => c.studentIds), [["annan"], ["annan"]], "även i klasslistans cache");
   for (const c of ["students", "studentData", "studentCredentials"]) assert.equal(await finns(`${c}/${id}`), false, c);
 });
+
+test("inloggning utan elevdokument: utloggad igen med ett tydligt besked", async () => {
+  const { uid } = await aAuth.createUser({ email: "utandok906@elev.pluggportalen.local", password: PW });
+  const r = await data.login("utandok906", PW);
+  assert.deepEqual(r, { ok: false, error: "Kontot är inte klart. Säg till din lärare." });
+  assert.equal(data.isLoggedIn(), false);
+  assert.equal(await finns(`studentData/${uid}`), false, "inget dokument skapas");
+});
