@@ -28,7 +28,7 @@ h1, h2, h3, h4, p, ul, dl, dd, fieldset { margin: 0; padding: 0; border: 0; }
 ul { list-style: none; }
 h1 { font-size: var(--t6); line-height: 1.1; font-weight: 600; letter-spacing: -0.025em; text-wrap: balance; }
 /* Klassen bredvid rubriken: aldrig större än raderna i listan. */
-.sidklass { margin-left: var(--s1); color: var(--svag); font-size: var(--t2); font-weight: 550; letter-spacing: 0; white-space: nowrap; }
+h1 .svag, .sidklass { margin-left: var(--s1); color: var(--svag); font-size: var(--t2); font-weight: 550; letter-spacing: 0; white-space: nowrap; }
 h2 { font-size: var(--t4); font-weight: 600; letter-spacing: -0.01em; }
 h2 .svag { font-size: var(--t2); font-weight: 400; letter-spacing: 0; margin-left: var(--s2); }
 h3, h4 { font-size: var(--t2); font-weight: 600; }
@@ -155,7 +155,7 @@ kbd { flex: none; font: 500 var(--t1)/1 system-ui, sans-serif; }
 .datum { flex: none; width: 96px; font-size: var(--t2); } .sida-laxor .lista .rad { min-height: calc(var(--rad) + 12px); } .sida-laxor .vaxer { line-height: 1.35; }
 
 /* --- Detaljerna --- */
-.detalj-topp { display: flex; align-items: flex-start; gap: var(--s3); min-height: 46px; } .detalj-topp h2 { font-size: var(--t5); line-height: 1.2; text-wrap: balance; } .detalj-topp h2 .spelikon { width: auto; margin-right: var(--s3); font-size: var(--t5); }
+.detalj-topp { display: flex; align-items: flex-start; gap: var(--s3); min-height: 46px; } .detalj-topp h2 { font-size: var(--t5); line-height: 1.2; text-wrap: balance; } .detalj-topp h2 .spelikon { width: auto; margin-right: var(--s3); font-size: var(--t5); vertical-align: -3px; }
 .detalj-topp p { margin-top: var(--s1); }
 .detalj > section { margin-top: var(--s5); } .detalj h3 { margin-bottom: var(--s1); }
 .detalj > .knappar, .detalj > .stapel, .detalj > .tillstand { margin-top: var(--s4); } .detalj .stapel { width: 100%; } .detalj .fakta + .stapel { margin-top: var(--s2); } .detalj .sist { margin-top: var(--s4); }
@@ -165,7 +165,7 @@ kbd { flex: none; font: 500 var(--t1)/1 system-ui, sans-serif; }
 .tillstand { display: flex; align-items: center; gap: var(--s2); color: var(--svag); font-weight: 550; } .tillstand.pa { color: var(--gron); }
 .kvar { columns: 2; column-gap: var(--s6); } .kvar li { min-height: 32px; }
 /* Bredvid listan behövs vägen tillbaka bara med tangentbordet: den syns när den får fokus. */
-.tillbaka { display: flex; align-items: center; gap: var(--s2); min-height: 44px; font-size: var(--t2); font-weight: 550; } .tillbaka .ik { transform: rotate(90deg); }
+.tillbaka { display: flex; align-items: center; gap: var(--s2); min-height: 44px; font-size: var(--t2); font-weight: 550; } .tillbaka:focus-visible { margin-bottom: var(--s2); outline-offset: 0; } .tillbaka .ik { transform: rotate(90deg); }
 @media (min-width: 1100px) { .tillbaka:not(:focus-visible) { position: absolute; width: 1px; height: 1px; min-height: 0; overflow: hidden; clip-path: inset(50%); } }
 
 /* Sidorna som inte är ritade */
@@ -174,19 +174,25 @@ kbd { flex: none; font: 500 var(--t1)/1 system-ui, sans-serif; }
 /* Inställningar och områden */
 .falt { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s3); min-height: 44px; font-size: var(--t2); } .falt > span:first-child { flex: 1; min-width: 0; } .falt small { display: block; color: var(--svag); font-size: var(--t1); }
 select { min-height: 36px; max-width: 100%; padding: 0 var(--s1); border: 0; border-bottom: 1px solid var(--kant); background: var(--yta); font-size: var(--t2); }
-.val legend { float: left; } fieldset.val { display: flex; color: inherit; } fieldset.val legend { margin-right: auto; }
+fieldset.val { gap: 0 var(--s5); padding: var(--s1) 0; color: inherit; } fieldset.val legend { float: left; width: 100%; padding: 0; }
 fieldset.val label { display: inline-flex; align-items: center; gap: var(--s1); min-height: 28px; } input[type="radio"] { accent-color: var(--knapp); }
 .spelikon { display: inline-grid; place-items: center; width: 24px; flex: none; font-size: var(--t4); line-height: 1; }
 .inst > * + * { margin-top: var(--s1); } .inst h4 { padding-top: var(--s2); color: var(--svag); font-weight: 400; }
 .partirad { display: flex; align-items: center; gap: var(--s4); min-height: 32px; } .partirad > span:first-child { flex: 1; } .instlankar { display: flex; gap: var(--s5); padding-top: var(--s1); }
 .flikar { display: flex; gap: var(--s6); } .flik { min-height: 40px; border-bottom: 2px solid transparent; color: var(--svag); font-weight: 550; } .flik:hover { color: var(--text); } .flik[aria-pressed="true"] { border-color: var(--gron); color: var(--text); }
-.yta > .flikar { margin-top: var(--s4); } .yta > .flikar + * { margin-top: var(--s4); }
+.lista > .flikar { margin-top: var(--s2); } .lista > .flikar + * { margin-top: var(--s4); }
 .omraden { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s6) var(--s7); } .omraden > p, .omraden > .osparat, .omraden > .sparat { grid-column: 1 / -1; } .omraden legend { margin-bottom: var(--s1); font-size: var(--t4); font-weight: 600; }
 .kryssrad { display: flex; align-items: center; gap: var(--s3); min-height: 44px; }
 .osparat { position: sticky; bottom: 0; display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s5); padding: var(--s4) 0; border-top: 1px solid var(--varn); background: var(--yta); font-size: var(--t2); } .osparat > span { flex: 1; min-width: 200px; color: var(--varn); }
 
 #besked { position: fixed; z-index: 70; left: 50%; bottom: var(--s5); max-width: min(92vw, 560px); width: max-content; padding: var(--s3) var(--s5); border-radius: var(--r3); background: var(--text); color: var(--yta); font-size: var(--t2); transform: translate(-50%, 16px); opacity: 0; pointer-events: none; transition: opacity 0.15s, transform 0.15s; }
 #besked.syns { opacity: 1; transform: translate(-50%, 0); }
+
+/* Lägre skärm, till exempel 1366 × 768 med en rad ovanför: lite tätare, så att listan ändå får plats. */
+@media (min-width: 1100px) and (max-height: 767px) {
+  :root { --rad: clamp(38px, 5.4vh, 56px); }
+  .lista, .detalj { padding-block: var(--s5) var(--s4); } .lista > .flikar { margin-top: 0; } .lista > .flikar + * { margin-top: var(--s3); } .spalter section + section { margin-top: var(--s3); }
+}
 
 /* --- Under 1 100 px: menyn blir ikoner, och detaljerna visas i stället för listan. Då rullar sidan som vanligt. --- */
 @media (max-width: 1099px) {
@@ -212,7 +218,7 @@ fieldset.val label { display: inline-flex; align-items: center; gap: var(--s1); 
 }
 @media (max-width: 799px) {
   :root { --t6: 2rem; --topp: 56px; }
-  .ram { display: block; }
+  .ram { display: block; } .ram, .yta { min-height: 0; }
   .mobil { position: sticky; top: 0; z-index: 32; display: flex; align-items: center; gap: var(--s2); height: var(--topp); padding: 0 var(--s4) 0 var(--s2); border-bottom: 1px solid var(--linje); background: var(--yta); font-size: var(--t2); }
   .mobilklass { display: flex; align-items: center; gap: var(--s2); min-height: 40px; border-bottom: 1px solid var(--kant); font-size: var(--t2); }
   .meny { display: none; } .meny.utfalld { position: fixed; inset: var(--topp) auto 0 0; display: flex; width: min(304px, 88vw); height: auto; } .val { min-height: 44px; } kbd { display: none; }
@@ -220,7 +226,7 @@ fieldset.val label { display: inline-flex; align-items: center; gap: var(--s1); 
   .rad.vald::before { left: calc(-1 * var(--s4)); }
   .rad { gap: var(--s3); } .sida-hem .lista .stapel { display: none; } .sida-hem .lista .rad { padding-block: var(--s1); }
   .spalter { grid-template-columns: 1fr; } .spalter section + section, .spalter > div + div { margin-top: var(--s5); } .lista > .livespel { margin-top: var(--s5); }
-  .sida-laxor .radknapp { flex-wrap: wrap; gap: 0 var(--s3); padding: var(--s3) 0; } .sida-laxor .datum { width: 100%; color: var(--svag); } .sida-laxor .lista .vaxer { flex-basis: 60%; }
+  .sida-laxor .radknapp { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; padding: var(--s3) 0; row-gap: 0; } .sida-laxor .datum { grid-column: 1 / -1; width: auto; color: var(--svag); }
   .verktyg { column-gap: var(--s4); } .filter { flex-basis: 100%; max-width: none; } .namnlista { column-gap: var(--s5); } .namnlista .pw, .tabell .anv { display: none; } .namnlista .pil { display: grid; }
   .omraden { grid-template-columns: 1fr; gap: var(--s5); }
 }
