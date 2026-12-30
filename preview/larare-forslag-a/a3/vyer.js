@@ -8,7 +8,7 @@
 
 import { FORRA, IDAG, KLASSER, LARARE, OMRADEN, SNABBVAL, VECKOR, elev, klass, klassOmraden, laxor } from "../../larare-forslag/data.js";
 import { GRUPPER } from "../../larare-forslag/sidor.js";
-import { act, esc, flikar, ikon, klassMarken, knapp, lank, oritad, profil, skiss, sok, sparat, stapel } from "../../larare-forslag/delar.js";
+import { act, esc, flikar, fokusPa, ikon, klassMarken, knapp, lank, oritad, profil, skiss, sok, sparat, stapel } from "../../larare-forslag/delar.js";
 import * as I from "../../larare-forslag/innehall.js";
 import { DELAR, LIVESPEL, SPEL, lage } from "../../larare-forslag/spel.js";
 import { GAMEMODES } from "../../../src/gamemode-visibility.js";
@@ -25,7 +25,7 @@ const ava = (e) => `<span class="ava" aria-hidden="true">${esc(e.namn.split(" ")
 // --- Menyn ------------------------------------------------------------------------
 const klassNu = (S) => `<button type="button" class="klassnu" ${act("meny", "klass")} aria-label="Vald klass: ${S.klass}. Byt klass" aria-expanded="${S.meny}">${S.klass}</button>`;
 const klassval = (S) => `<div class="klassval" role="group" aria-label="Välj klass">${KLASSER.map((k) =>
-  `<button type="button" class="klassknapp" ${act("klass", k.id)} aria-pressed="${k.id === S.klass}">${k.id}<span class="marken">${klassMarken(S, k)}</span></button>`).join("")}</div>`;
+  `<button type="button" class="klassknapp" ${act("klass", k.id)} aria-pressed="${k.id === S.klass}" aria-label="${k.id}${fokusPa(S, k.id) ? ", fokusläget är på" : ""}${k.schema ? ", veckoschemat är på" : ""}">${k.id}<span class="marken">${klassMarken(S, k)}</span></button>`).join("")}</div>`;
 const menyrad = (S, s) => lank(s.id, `${ikon(s.ikon, 18)}<span class="namn">${s.namn}</span>${s.marke ? `<span class="antal"><span class="sr">, </span>${s.marke}<span class="sr"> att rätta</span></span>` : ""}`, "val-sida", s.id === S.sida);
 const meny = (S) => `<nav class="meny ${S.meny ? "utfalld" : ""}" aria-label="Lärarsidan" id="meny">
   <div class="meny-topp"><span class="logga" title="Pluggporten">${ikon("school", 22)}</span>${sok()}</div>
