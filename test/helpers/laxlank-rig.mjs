@@ -11,7 +11,9 @@
 //     steg   ["login", namn] | ["larare"] | ["avatar"] | ["loggaUt"] |
 //            ["tappa"] (sessionen går ut) | ["ga", hash]
 // Skriver JSON: { bilder: [{ hash, vy }] (en per steg, första = efter laddningen),
-//   spar: [vy …] (allt som ritats i #app, i ordning), lager }
+//   spar: [vy …] (allt som ritats i #app, i ordning), lager, besked (texten under
+//   inloggningen, "" när porten inte visas) }
+// Den som inte står i ELEVER kan logga in men har inget elevdokument.
 // ============================================================================
 
 import { register } from "node:module";
@@ -190,4 +192,5 @@ for (const [vad, arg] of steg) {
   else if (vad === "ga") byt(arg);
   await bild();
 }
-process.stdout.write(JSON.stringify({ bilder, spar, lager: { local: localStorage.ut(), session: sessionStorage.ut() } }), () => process.exit(0));
+const besked = hitta(app, "#form")?.querySelector("#msg").innerHTML.replace(/<[^>]*>/g, "") ?? "";
+process.stdout.write(JSON.stringify({ bilder, spar, besked, lager: { local: localStorage.ut(), session: sessionStorage.ut() } }), () => process.exit(0));
