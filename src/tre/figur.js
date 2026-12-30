@@ -22,6 +22,20 @@ const LUTNING = (15 * Math.PI) / 180;
 export const LUTNING_UT = HOJD * Math.sin(LUTNING);
 const FOT_HOJD = 0.1; // ovanför rälsen
 
+// Grafikkortet väljer själv en mindre version av bilden och blandar den med nästa, så att figuren
+// blir mjuk hur stor bilden än är (#978). −0,75 är en lagom mycket större version: skarp i alla
+// storlekar. Vid −1 blir kanterna hackiga och flimrar mer när figuren är liten.
+const SKARP_BIAS = -0.75;
+const LAS_BILD = "texture2D( map, vMapUv )";
+
+/** Läser materialets bild skarpare. Hittas inte raden i three ritas figuren som vanligt, bara mjukare. */
+function skarpBild(T, mat) {
+  const del = T.ShaderChunk.map_fragment.replace(LAS_BILD, LAS_BILD.replace(" )", `, ${SKARP_BIAS} )`));
+  mat.onBeforeCompile = (program) => {
+    program.fragmentShader = program.fragmentShader.replace("#include <map_fragment>", del);
+  };
+}
+
 const SKUGGA = 0.55;
 const VY_MARGINAL = 0.2; // rad (drygt 11°) åt båda håll om 90°
 const STUDS = 0.07;
@@ -91,6 +105,7 @@ export function byggFigur(T, { bilder, lugnt }) {
     map.colorSpace = T.SRGBColorSpace;
     map.anisotropy = 4;
     const mat = new T.MeshBasicMaterial({ map, transparent: true, alphaTest: 0.02, depthWrite: false, side: T.DoubleSide });
+    skarpBild(T, mat);
     const mesh = new T.Mesh(geo, mat);
     mesh.renderOrder = ordning;
     return mesh;

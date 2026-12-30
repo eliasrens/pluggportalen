@@ -12,7 +12,7 @@
 // ============================================================================
 
 import { harWebGL, laddaThree } from "../tre/tre-ladda.js";
-import { laddaFigurBilder } from "../tre/figur-bild.js";
+import { FIGUR_BREDD, laddaFigurBilder } from "../tre/figur-bild.js";
 import { skapaVal, tvingad2d } from "../tre/val.js";
 import { skapa2dScen } from "./hopp-scen-2d.js";
 
@@ -45,7 +45,7 @@ export async function laddaScener({ avatarId, avatarItems } = {}, {
 } = {}) {
   const i3d = !tvingad2d() && !vill2d() && webgl();
   const [bilder, delar] = await Promise.all([
-    figurBilder({ avatarId, avatarItems, gransMs: FIGUR_MS }),
+    figurBilder({ avatarId, avatarItems, bredd: FIGUR_BREDD, gransMs: FIGUR_MS }),
     i3d ? inom(TRE_MS, Promise.all([three(), treScen()])) : null,
   ]);
   const skapaReserv = (o) => skapa2dScen({ bilder, ...o });
