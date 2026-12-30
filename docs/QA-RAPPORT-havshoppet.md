@@ -201,7 +201,7 @@ skarp av sig själv har vi alltså **inte sett på en riktig dator**. Läs gärn
 Godkänt vid 1366 × 768.
 
 - Läxan, Havshoppet i Plugga, Gruvan 3D, Skattjakten och Spökjakten har alla spelytan 1102 × 768 bredvid menyn. Inget behöver rullas.
-- Helskärm går in och ut i läxan och i Gruvan 3D. In gick vi med ett riktigt klick på knappen.
+- Helskärm går in och ut i läxan och i Gruvan 3D. In: ett riktigt klick på knappen. Ut ur Gruvan: bara med skript.
 - **Ut ur helskärm i läxan:** både ett riktigt klick på knappen och ett riktigt tryck på Esc fungerade. Frågan och räknaren var kvar, och nästa svar
   räknades. Esc mitt i ett hopp gick också bra. Trycker eleven på Sluta visas resultatet kvar i helskärm.
 - **Men** i det fönstret ritades spelet i 2D. Esc ur helskärm i 3D är inte provat.
