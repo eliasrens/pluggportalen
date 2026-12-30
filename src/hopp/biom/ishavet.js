@@ -1,9 +1,9 @@
 // ============================================================================
-// Havshoppet (#968): Ishavet – isflak, mörkblått vatten och isberg långt bort.
+// Havshoppet (#968): Ishavet – isflak, mörkblått vatten och isberg.
 // Vad ett biom innehåller står i registret, index.js.
 // ============================================================================
 
-import { skala, skivor, svgAv } from "./former.js";
+import { platt, skala, skivor, skum, skumPlatt, svgAv } from "./former.js";
 
 const SNO = 0xf6fbff, IS = 0x9fd2ea, DJUP_IS = 0x6fb0d4;
 
@@ -16,17 +16,24 @@ const isflak = (kant) => [
   { kant: skala(kant, 0.95), botten: 0, topp: 0.1, farg: SNO },
 ];
 
-/** Ett isbergs toppar: [x, z, radie, höjd, vridning]. */
-const TOPPAR = [[0, 0, 2.4, 4.4, 0.3], [1.9, 0.5, 1.6, 2.6, 1.1], [-1.8, 0.7, 1.5, 2, 0.7]];
+/** Isbergets toppar: [x, z, radie, höjd, vridning]. */
+const TOPPAR = [[0, -0.05, 1.3, 2.9, 0.3], [1, 0.2, 0.85, 1.6, 1.1], [-0.95, 0.3, 0.8, 1.2, 0.7]];
+const UNDER = 0.3; // så djupt går foten
+const SNOGRANS = 0.52;
+const SKUM = [2, 1.65, 0xd8eefa, 0x5b9cc9];
 
-const isberg = (T, x, z, s) => TOPPAR.flatMap(([dx, dz, r, h, vrid]) => [
-  { geo: new T.ConeGeometry(r * s, h * s, 5), farg: IS, pos: [x + dx * s, (h * s) / 2 - 0.6, z + dz * s], vrid: [0, vrid, 0] },
-  { geo: new T.ConeGeometry(r * s * 0.52, h * s * 0.52, 5), farg: SNO, pos: [x + dx * s, h * s * 0.745 - 0.6, z + dz * s], vrid: [0, vrid, 0] },
+const kon = (T, r, h, farg, x, y, z, vrid) => ({ geo: new T.ConeGeometry(r, h, 5, 1, true), farg, pos: [x, y + h / 2, z], vrid: [0, vrid, 0] });
+const isberg = (T) => TOPPAR.flatMap(([x, z, r, h, vrid]) => [
+  kon(T, r, h + UNDER, IS, x, -UNDER, z, vrid),
+  kon(T, r * (SNOGRANS + 0.02), (h + UNDER) * SNOGRANS, SNO, x, h - (h + UNDER) * SNOGRANS + 0.03, z, vrid),
 ]);
 
-const isbergPlatt = (x, s) => TOPPAR.flatMap(([dx, , r, h]) => {
-  const topp = (k) => [[x + (dx - r * k) * s, -h * s * (1 - k)], [x + dx * s, -h * s], [x + (dx + r * k) * s, -h * s * (1 - k)]];
-  return [{ form: topp(1), farg: IS }, { form: topp(0.5), farg: SNO }];
+/** Sidan mot solen är ljusare, som i 3D. */
+const isbergPlatt = TOPPAR.flatMap(([x, z, r, h]) => {
+  const topp = platt(x, h, z), fot = platt(x, 0, z + r * 0.75);
+  const del = (k) => [topp, [topp[0] - r * k, topp[1] + (fot[1] - topp[1]) * k * 0.86], [topp[0] + r * 0.2 * k, topp[1] + (fot[1] - topp[1]) * k], [topp[0] + r * k, topp[1] + (fot[1] - topp[1]) * k * 0.86]];
+  const skugga = (k) => { const [a, , c, d] = del(k); return [a, c, d]; };
+  return [{ form: del(1), farg: IS }, { form: skugga(1), farg: DJUP_IS }, { form: del(SNOGRANS), farg: SNO }, { form: skugga(SNOGRANS), farg: 0xd6e9f5 }];
 });
 
 export const ishavet = {
@@ -41,10 +48,7 @@ export const ishavet = {
     { geo: new T.IcosahedronGeometry(0.55, 0), farg: SNO, pos: [2.05, 0.1, 0.1], skala: [1, 0.7, 0.8] },
     { geo: new T.IcosahedronGeometry(0.38, 0), farg: IS, pos: [-2.2, 0.1, 0.35], skala: [1, 0.8, 0.9] },
   ],
-  dekor: (T) => [
-    ...isberg(T, -15, -30, 1.3), ...isberg(T, 13, -36, 1.7), ...isberg(T, -34, -46, 2.1),
-    ...isberg(T, 36, -44, 1.6), ...isberg(T, -2, -54, 1.5),
-  ],
+  sak: (T) => [...skum(T, ...SKUM), ...isberg(T)],
   plask: { farg: 0xeaf7ff, toner: [300, 210, 150, 240] },
   platt: {
     block: svgAv(isflak(FLAK)),
@@ -53,6 +57,6 @@ export const ishavet = {
       { klot: [2.05, 0.2, 0.1], radie: [0.5, 0.3, 0.4], farg: SNO },
       { klot: [-2.2, 0.2, 0.35], radie: [0.34, 0.24, 0.3], farg: IS },
     ]),
-    dekor: svgAv([...isbergPlatt(-17, 1.3), ...isbergPlatt(12, 1.6), ...isbergPlatt(-31, 1.7), ...isbergPlatt(32, 1.4)], false),
+    sak: svgAv([...skumPlatt(...SKUM), ...isbergPlatt], false),
   },
 };

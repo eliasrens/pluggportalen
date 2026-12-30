@@ -1,10 +1,10 @@
 // ============================================================================
 // Havshoppet (#970): Sköldpaddslagunen – sköldpaddsryggar, turkost vatten, sol och
-// palmöar långt bort. Sköldpaddan tittar upp när eleven landar och dyker med huvudet
+// palmöar. Sköldpaddan tittar upp när eleven landar och dyker med huvudet
 // före vid fel svar. Vad ett biom innehåller står i registret, index.js.
 // ============================================================================
 
-import { platt, rundel, skala, skivor, svgAv } from "./former.js";
+import { platt, rundel, skala, skivor, skum, skumPlatt, svgAv } from "./former.js";
 
 const SKAL = 0xc48c5c, SKAL_KANT = 0x8a6242, SKAL_TOPP = 0xdcb27c, HUD = 0x8fd06f, OGA = 0x3b3350;
 const SAND = 0xf7e2ae, SAND_KANT = 0xe3c283, STAM = 0x9a6b43, BLAD = 0x4fae5c, SOL = 0xffd95a;
@@ -38,29 +38,27 @@ const STENAR = [
 ];
 
 /** En palmö: sandkulle, böjd stam och hängande blad. */
-function palmo(T, x, z, s) {
-  const p = (dx, y, dz = 0) => [x + dx * s, y * s - 0.5, z + dz * s];
-  const blad = Array.from({ length: 7 }, (_, i) => {
-    const v = (i / 7) * 2 * Math.PI;
-    return { geo: new T.ConeGeometry(0.42 * s, 2.5 * s, 4), farg: BLAD, pos: p(0.9 + 1.05 * Math.cos(v), 4.35, -1.05 * Math.sin(v)), vrid: [0, v, -1.95], skala: [0.45, 1, 1] };
-  });
-  return [
-    { geo: new T.IcosahedronGeometry(3.4 * s, 1), farg: SAND, pos: p(0, 0), skala: [1, 0.24, 0.6] },
-    ...[0, 1, 2].map((i) => ({ geo: new T.CylinderGeometry((0.2 - i * 0.03) * s, (0.24 - i * 0.03) * s, 1.6 * s, 6), farg: STAM, pos: p(0.1 + i * 0.32, 1.2 + i * 1.35), vrid: [0, 0, -0.16 - i * 0.08] })),
-    ...blad,
-  ];
-}
+const SKUM = [2, 1.5, 0xeafff8, 0x6fd6d6];
+const KRONA = [0.52, 2.5];
+const palmo = (T) => [
+  { geo: new T.CylinderGeometry(0.55, 1.85, 0.75, 9), farg: SAND, pos: [0, 0.05, 0], skala: [1, 1, 0.72] },
+  ...[[0.07, 0.75, -0.16], [0.32, 1.85, -0.26]].map(([x, y, lut], i) => ({ geo: new T.CylinderGeometry(0.1 - i * 0.02, 0.13 - i * 0.03, 1.25, 5, 1, true), farg: STAM, pos: [x, y, 0], vrid: [0, 0, lut] })),
+  ...Array.from({ length: 6 }, (_, i) => {
+    const v = (i / 6) * 2 * Math.PI;
+    return { geo: new T.ConeGeometry(0.26, 1.4, 4, 1, true), farg: BLAD, pos: [KRONA[0] + 0.6 * Math.cos(v), KRONA[1], -0.6 * Math.sin(v)], vrid: [0, v, -1.95], skala: [0.45, 1, 1] };
+  }),
+];
 
-function palmoPlatt(x, s) {
-  const p = (dx, y) => [x + dx * s, -y * s];
-  const blad = [[-2.2, 3.7], [-1.7, 4.9], [0.9, 5.5], [3.4, 4.9], [4, 3.7]].map(([dx, y]) => (
-    { form: [p(0.9, 4.75), p((dx + 0.9) / 2, (y + 5.3) / 2), p(dx, y), p((dx + 0.9) / 2, (y + 4.4) / 2)], farg: BLAD }));
+const palmoPlatt = (() => {
+  const p = (x, y) => platt(x, y, 0), [kx, ky] = KRONA;
+  const blad = [[-0.85, 2], [-0.6, 2.75], [0.55, 3.15], [1.65, 2.75], [1.9, 2]].map(([x, y]) => (
+    { form: [p(kx, ky + 0.2), p((x + kx) / 2, (y + ky) / 2 + 0.32), p(x, y), p((x + kx) / 2, (y + ky) / 2 - 0.12)], farg: BLAD }));
   return [
-    { form: [p(-3.4, 0), p(-2.2, 0.55), p(0, 0.8), p(2.2, 0.55), p(3.4, 0)], farg: SAND },
-    { form: [p(-0.2, 0.6), p(0.2, 0.6), p(0.75, 3), p(1.05, 4.7), p(0.75, 4.7), p(0.45, 3)], farg: STAM },
+    { kant: atta(0.75, 0.55), fot: atta(1.7, 1.2), botten: -0.1, topp: 0.42, farg: SAND, sida: SAND_KANT },
+    { form: [p(-0.14, 0.4), p(0.12, 0.4), p(0.36, 1.5), p(kx + 0.09, ky + 0.15), p(kx - 0.08, ky + 0.15), p(0.16, 1.5)], farg: STAM },
     ...blad,
   ];
-}
+})();
 
 export const skoldpaddslagunen = {
   id: "skoldpaddslagunen",
@@ -85,10 +83,8 @@ export const skoldpaddslagunen = {
   },
   dyk: -0.7,
   o: (T) => [...skivor(T, sando), ...STENAR.map(({ klot, radie, farg }) => ({ geo: new T.IcosahedronGeometry(1, 0), farg, pos: klot, skala: radie }))],
-  dekor: (T) => [
-    ...palmo(T, -15, -32, 1.25), ...palmo(T, 17, -40, 1.5), ...palmo(T, 42, -52, 1.3), ...palmo(T, -40, -50, 1.4),
-    rundel(T, -6.8, 5.6, -30, 1.5, SOL),
-  ],
+  sak: (T) => [...skum(T, ...SKUM), ...palmo(T)],
+  himmel3d: (T) => [rundel(T, -20, 11, -97, 4.2, SOL)],
   plask: { farg: 0xe6fffb, toner: [392, 262, 196, 330] },
   platt: {
     block: svgAv([
@@ -104,6 +100,7 @@ export const skoldpaddslagunen = {
       vinkel: -0.8,
     },
     o: svgAv([...sando, ...STENAR]),
-    dekor: svgAv([{ klot: [-8, 7, 0], radie: [1.8, 1.8, 1.8], farg: SOL }, ...palmoPlatt(-17, 1.15), ...palmoPlatt(15, 1.35), ...palmoPlatt(-34, 1.1), ...palmoPlatt(35, 1.1)], false),
+    sak: svgAv([...skumPlatt(...SKUM), ...palmoPlatt], false),
+    himmel: svgAv([{ klot: [-8, 7, 0], radie: [1.8, 1.8, 1.8], farg: SOL }], false),
   },
 };

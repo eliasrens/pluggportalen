@@ -3,10 +3,10 @@
 // eldflugor. Vad ett biom innehåller står i registret, index.js.
 // ============================================================================
 
-import { platt, rundel, skala, skivor, svgAv } from "./former.js";
+import { platt, rundel, skala, skivor, skum, skumPlatt, svgAv } from "./former.js";
 
 const BLAD = 0x9ad662, RAND = 0x6fb04a, UNDER = 0x4d8a45, ROSA = 0xf890b7, LJUSROSA = 0xffc6da, GUL = 0xf7c948;
-const VASS = 0x6f9b4e, KOLV = 0x8a6242, STRAND = 0x35584f, ELDFLUGA = 0xfff08a, MANE = 0xfff3dc;
+const VASS = 0x6f9b4e, KOLV = 0x8a6242, ELDFLUGA = 0xfff08a, MANE = 0xfff3dc;
 
 /** Ett runt blad med ett jack in mot mitten, som ett riktigt näckrosblad. */
 function blad(rx, rz, jack = 0.62) {
@@ -45,24 +45,35 @@ function blommaPlatt(x, z, s) {
 }
 
 /** Strån i en vassrugge: [x, z, höjd, lutning]. */
-const STRAN = [[-1.6, 0.3, 3.2, 0.12], [-1, -0.4, 4.4, 0.05], [-0.4, 0.5, 3.7, -0.04], [0.2, -0.2, 5, 0.02], [0.8, 0.4, 3.9, -0.08], [1.4, -0.3, 4.5, -0.05], [1.9, 0.2, 3, -0.16]];
+const STRAN = [[-1.2, 0.2, 2.4, 0.12], [-0.75, -0.3, 3.3, 0.05], [-0.3, 0.4, 2.8, -0.04], [0.15, -0.15, 3.75, 0.02], [0.6, 0.3, 2.9, -0.08], [1.05, -0.2, 3.4, -0.05], [1.4, 0.15, 2.2, -0.16]];
+const FOT = 0.3; // så djupt går stråna
+const SKUM = [2, 1.5, 0x3c7d5e, 0x5f9f7c]; // lugnt vatten: en ring, inget vitt skum
+/** Små blad i vattnet vid foten: [x, z, radie]. */
+const SMABLAD = [[-1.05, 0.7, 0.42], [0.95, 0.75, 0.5], [0.05, 0.95, 0.3]];
+const ELDFLUGOR = [[-1.3, 3.1, 0.4], [0.9, 3.8, -0.3], [1.6, 2.7, 0.5]];
 
-const vass = (T, x, z, s) => STRAN.flatMap(([dx, dz, h, lut], i) => {
-  const pos = (del) => [x + (dx - Math.sin(lut) * h * del) * s, h * del * s - 0.4, z + dz * s];
-  return [
-    { geo: new T.CylinderGeometry(0.05 * s, 0.12 * s, h * s, 4), farg: VASS, pos: pos(0.5), vrid: [0, 0, lut] },
-    ...(i % 2 ? [{ geo: new T.CylinderGeometry(0.17 * s, 0.17 * s, 0.9 * s, 6), farg: KOLV, pos: pos(0.88), vrid: [0, 0, lut] }] : []),
-  ];
-});
-const vassPlatt = (x, s) => STRAN.flatMap(([dx, , h, lut], i) => {
-  const p = (del, ut) => [x + (dx - Math.sin(lut) * h * del + ut) * s, -h * del * s];
-  return [
-    { form: [p(0, -0.12), p(1, -0.03), p(1, 0.03), p(0, 0.12)], farg: VASS },
-    ...(i % 2 ? [{ form: [p(0.78, -0.15), p(0.98, -0.15), p(0.98, 0.15), p(0.78, 0.15)], farg: KOLV }] : []),
-  ];
-});
-
-const ELDFLUGOR = [[-12, 3.2, -22], [-9.5, 4.6, -27], [-6, 2.8, -24], [-3.6, 4, -30], [2.2, 3.1, -25], [5, 4.7, -29], [7.6, 2.7, -22], [10.4, 4.1, -26], [14.5, 3.3, -27], [-16, 4.4, -28]];
+const vass = (T) => [
+  ...SMABLAD.map(([x, z, r]) => ({ geo: new T.CircleGeometry(r, 7, 0.4, 5.6).rotateX(-Math.PI / 2), farg: BLAD, pos: [x, 0.07, z] })),
+  ...STRAN.flatMap(([x, z, h, lut], i) => {
+    const pos = (y) => [x - Math.sin(lut) * y, y, z];
+    return [
+      { geo: new T.CylinderGeometry(0.04, 0.09, h + FOT, 4, 1, true), farg: VASS, pos: pos((h - FOT) / 2), vrid: [0, 0, lut] },
+      ...(i % 2 ? [{ geo: new T.CylinderGeometry(0.13, 0.13, 0.7, 5), farg: KOLV, pos: pos(h * 0.88), vrid: [0, 0, lut] }] : []),
+    ];
+  }),
+  ...ELDFLUGOR.map((pos) => ({ geo: new T.OctahedronGeometry(0.09, 0), farg: ELDFLUGA, pos })),
+];
+const vassPlatt = [
+  ...STRAN.flatMap(([x, z, h, lut], i) => {
+    const p = (y, ut) => platt(x - Math.sin(lut) * y + ut, y, z);
+    return [
+      { form: [p(0, -0.09), p(h, -0.03), p(h, 0.03), p(0, 0.09)], farg: VASS },
+      ...(i % 2 ? [{ form: [p(h * 0.78, -0.12), p(h * 0.98, -0.12), p(h * 0.98, 0.12), p(h * 0.78, 0.12)], farg: KOLV }] : []),
+    ];
+  }),
+  ...SMABLAD.map(([x, z, r]) => ({ klot: [x, 0, z], radie: [r, 0, r], farg: BLAD })),
+  ...ELDFLUGOR.map((klot) => ({ klot, radie: [0.1, 0.1, 0.1], farg: ELDFLUGA })),
+];
 
 export const nackrosdammen = {
   id: "nackrosdammen",
@@ -73,21 +84,13 @@ export const nackrosdammen = {
   ljus: { himmel: 0xe4e0ff, vatten: 0x5b8a68, styrka: 2, sol: 0xffd0a6, solstyrka: 1.1 },
   block: (T) => skivor(T, BLOCK),
   o: (T) => [...skivor(T, PLATTFORM), ...blomma(T, 2.05, -0.1, 1.1), ...blomma(T, -2.15, 0.35, 0.8)],
-  dekor: (T) => [
-    ...[[-30, -52, 16], [4, -58, 20], [34, -54, 15]].map(([x, z, r]) => ({ geo: new T.IcosahedronGeometry(r, 1), farg: STRAND, pos: [x, -0.6, z], skala: [1.3, 0.2, 0.4] })),
-    ...vass(T, -14, -24, 1), ...vass(T, -21, -30, 1.3), ...vass(T, 13, -25, 1.05), ...vass(T, 22, -32, 1.4), ...vass(T, -34, -40, 1.5), ...vass(T, 36, -42, 1.5),
-    ...ELDFLUGOR.map((pos) => ({ geo: new T.OctahedronGeometry(0.16, 0), farg: ELDFLUGA, pos })),
-    rundel(T, 6.4, 5.8, -30, 1.2, MANE),
-  ],
+  sak: (T) => [...skum(T, ...SKUM), ...vass(T)],
+  himmel3d: (T) => [rundel(T, 19, 11, -97, 3.6, MANE)],
   plask: { farg: 0xd9f7d0, toner: [247, 185, 131, 196] },
   platt: {
     block: svgAv(BLOCK),
     o: svgAv([...PLATTFORM, ...blommaPlatt(2.05, -0.1, 1.1), ...blommaPlatt(-2.15, 0.35, 0.85)]),
-    dekor: svgAv([
-      { klot: [8, 8, 0], radie: [1.7, 1.7, 1.7], farg: MANE },
-      ...[[-24, 17, 2.4], [6, 20, 3], [30, 15, 2.2]].map(([x, b, h]) => ({ form: [[x - b, 0], [x - b * 0.6, -h * 0.75], [x, -h], [x + b * 0.6, -h * 0.75], [x + b, 0]], farg: STRAND })),
-      ...vassPlatt(-19, 1.2), ...vassPlatt(-28, 1.4), ...vassPlatt(18, 1.2), ...vassPlatt(28, 1.5),
-      ...ELDFLUGOR.map(([x, y]) => ({ klot: [x * 1.3, y * 1.3, 0], radie: [0.2, 0.2, 0.2], farg: ELDFLUGA })),
-    ], false),
+    sak: svgAv([...skumPlatt(...SKUM), ...vassPlatt], false),
+    himmel: svgAv([{ klot: [8, 8, 0], radie: [1.7, 1.7, 1.7], farg: MANE }], false),
   },
 };

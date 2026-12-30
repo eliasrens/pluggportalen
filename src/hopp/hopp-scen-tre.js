@@ -28,10 +28,11 @@ import { slappAllt } from "../tre/geometri.js";
 import { lager } from "../tre/val.js";
 import { skapaVakt } from "../tre/vakt.js";
 import { HOPPETS_HOJD, skapaBana } from "./hopp-bana.js";
+import { DIS } from "./hopp-dekor.js";
 import { LANGSAM_NYCKEL, NIVA_NYCKEL } from "./hopp-ladda.js";
 import { HOPP } from "./hopp-tider.js";
 import { SYNFALT } from "./hopp-vy.js";
-import { byggBlock, byggFlagga, byggFormer, byggLjus, byggO, byggPlask, byggVatten } from "./hopp-varld.js";
+import { byggBlock, byggDekor, byggFlagga, byggFormer, byggLjus, byggO, byggPlask, byggVatten } from "./hopp-varld.js";
 
 const BORTAT = -Math.PI / 2; // figurens riktning: bort från kameran
 
@@ -58,8 +59,7 @@ export function skapaTreScen({ T, bilder, biomen, lugnt = false, bana = skapaBan
   const flagga = byggFlagga(T);
   const vatten = byggVatten(T);
   const plask = byggPlask(T, { lugnt });
-  const dekor = new T.Mesh(former[0].dekor, new T.MeshLambertMaterial({ vertexColors: true, flatShading: true }));
-  dekor.frustumCulled = false;
+  const saker = byggDekor(T), dekor = saker.grupp;
   const figur = byggFigur(T, { bilder, lugnt });
   const varld = new T.Group();
   varld.add(block.grupp, o.grupp, flagga, vatten.mesh, plask.grupp, dekor, figur.grupp);
@@ -69,7 +69,7 @@ export function skapaTreScen({ T, bilder, biomen, lugnt = false, bana = skapaBan
     const f = former[i];
     block.satForm(f);
     o.satForm(f);
-    dekor.geometry = f.dekor;
+    saker.satForm(f);
     for (const del of [vatten, plask, ljus]) del.satBiom(f.biom);
     scen.background.setHex(f.biom.himmel);
     scen.fog.color.setHex(f.biom.himmel);
@@ -95,10 +95,11 @@ export function skapaTreScen({ T, bilder, biomen, lugnt = false, bana = skapaBan
     kamera.lookAt(k.x, 0, k.z + vy.malZ);
     // Blocken ryms i ytan under frågan. Bakom frågan fortsätter bilden uppåt.
     kamera.setViewOffset(yta.bredd, yta.hojd - vy.topp, 0, -vy.topp, yta.bredd, yta.hojd);
-    scen.fog.near = vy.avstand + 8;
-    scen.fog.far = vy.avstand + 70;
-    vatten.mesh.position.x = dekor.position.x = k.x; // långt bort: följer kameran
-    vatten.mesh.position.z = dekor.position.z = k.z;
+    scen.fog.near = vy.avstand + DIS.fran;
+    scen.fog.far = vy.avstand + DIS.till;
+    vatten.mesh.position.x = k.x; // ytan följer kameran, mönstret ligger still (dra)
+    vatten.mesh.position.z = k.z;
+    saker.rita(bana.dekor, k);
   }
 
   function ritaFigur(dt) {

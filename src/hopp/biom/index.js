@@ -15,9 +15,13 @@
 //   dyk              valfritt: så mycket lutar blocket när det har sjunkit (radianer)
 //   o(T)             startplattformen och ön efter tio rätt, ryms i 6 × 3,4 med ovansidan på 0,1.
 //                    Flaggan står i (−1,5, −0,2)
-//   dekor(T)         står långt bort, försvinner på nivå Låg. [x, z] räknas från kamerans mål
+//   sak(T)           det som står i vattnet och glider förbi: ett isberg, en palmö … Ryms i rutan SAK
+//                    (hopp-dekor.js) med vattenlinjen på y = 0 och foten under den, och har skum runt foten.
+//                    Upp till fjorton ritas i olika storlek och vridning: håll nere antalet trianglar
+//   himmel3d(T)      valfritt: solen eller månen, längst bort. Följer kameran
+//                    Båda försvinner på nivå Låg
 //   platt            samma sak som SVG-kod för 2D-reserven, i samma mått (svgAv i former.js):
-//                    { block, o, dekor, rorlig?: { svg, led, vinkel } }. dekor: y = 0 är horisonten
+//                    { block, o, sak, himmel?, rorlig?: { svg, led, vinkel } }. himmel: y = 0 är horisonten
 // ============================================================================
 
 import { ishavet } from "./ishavet.js";

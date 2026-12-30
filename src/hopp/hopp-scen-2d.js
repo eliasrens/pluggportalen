@@ -13,14 +13,15 @@ import { BREDD, HOJD } from "../tre/figur.js";
 import { BILD_BREDD } from "../tre/avatar-bild.js";
 import { LUFT } from "../tre/figur-bild.js";
 import { ANTAL_BLOCK, ANTAL_DROPPAR, PLASK_TID, droppe, skapaBana } from "./hopp-bana.js";
+import { ANTAL_SAKER, SAK } from "./hopp-dekor.js";
 import { BLOCK_BOTTEN, BLOCK_TOPP, projicera } from "./hopp-vy.js";
 import { platt, svgAv } from "./biom/former.js";
 
 const U = 100;            // px per enhet i bilderna, sedan skalas de efter avståndet
 const GRAD = 180 / Math.PI;
-const HORISONT_Z = -60;   // så långt bort syns havet
-const DEKOR_Z = -36;
-const DEKOR = { x: -45, y: -14, b: 90, h: 14.5 }; // rutan som biomets platt.dekor ryms i
+const HORISONT_Z = -90;   // så långt bort syns havet: där har diset dolt sakerna
+const HIMMEL_Z = -36;     // solens storlek
+const HIMMEL = { x: -45, y: -14, b: 90, h: 14.5 }; // rutan som biomets platt.himmel ryms i
 const VAGRADER = 8, VAG_AVSTAND = 3, VAG_RUTA = 6, VAG_HALV = 30; // enheter
 const VAG_DJUP = VAGRADER * VAG_AVSTAND;
 const FLAGGA = [
@@ -30,7 +31,7 @@ const FLAGGA = [
 
 const hex = (farg) => `#${farg.toString(16).padStart(6, "0")}`;
 const mod = (a, b) => ((a % b) + b) % b;
-const r1 = (v) => Math.round(v * 10) / 10;
+const r1 = (v) => Math.round(v * 10) / 10, r3 = (v) => Math.round(v * 1000) / 1000;
 
 function nyDiv(klass) {
   const e = document.createElement("div");
@@ -39,6 +40,7 @@ function nyDiv(klass) {
 }
 /** Rutorna [x, y, bredd, höjd] som bilderna ryms i. Små rutor är snabba att rita om. */
 const BLOCK_RUTA = [-1.2, -0.7, 2.4, 1.6], O_RUTA = [-3.2, -1.2, 6.4, 2.5], FLAGG_RUTA = [-0.9, -1.4, 1.1, 1.4];
+const SAK_RUTA = [-SAK.radie, -SAK.hojd, 2 * SAK.radie, SAK.hojd + 1];
 const svgBild = (ruta, kod) => {
   const [x, y, b, h] = ruta.map((v) => v * U);
   return `<svg style="left:${x}px;top:${y}px;width:${b}px;height:${h}px" viewBox="${ruta.join(" ")}" aria-hidden="true">${kod}</svg>`;
@@ -81,9 +83,10 @@ export function skapa2dScen({ bilder, biomen, lugnt = false, bana = skapaBana({ 
     };
   }
 
-  const hav = nyDiv("hopp-2d-hav"), dekor = nyDiv("hopp-2d-dekor");
+  const hav = nyDiv("hopp-2d-hav"), himmel = nyDiv("hopp-2d-himmel");
   const vagor = Array.from({ length: VAGRADER }, () => nyDiv("hopp-2d-vag"));
-  el.append(hav, dekor, ...vagor);
+  const saker = Array.from({ length: ANTAL_SAKER }, () => nyDiv("hopp-2d-ting"));
+  el.append(himmel, hav, ...vagor, ...saker);
   const block = Array.from({ length: ANTAL_BLOCK }, () => ({ ...sak(0.75), rorlig: null, sken: null }));
   const o = sak(1.6), flagga = sak(0.3, 5);
   flagga.inre.innerHTML = svgBild(FLAGG_RUTA, svgAv(FLAGGA, false));
@@ -106,7 +109,8 @@ export function skapa2dScen({ bilder, biomen, lugnt = false, bana = skapaBana({ 
     ritat = bana.biom;
     const b = biomen[ritat], { platt: bild } = b;
     for (const [namn, farg] of [["--himmel", hex(b.himmel)], ["--vatten", hex(b.vatten)], ["--vag", b.vag], ["--plask", hex(b.plask.farg)]]) el.style.setProperty(namn, farg);
-    dekor.innerHTML = `<svg viewBox="${DEKOR.x} ${DEKOR.y} ${DEKOR.b} ${DEKOR.h}" aria-hidden="true">${bild.dekor}</svg>`;
+    himmel.innerHTML = bild.himmel ? `<svg viewBox="${HIMMEL.x} ${HIMMEL.y} ${HIMMEL.b} ${HIMMEL.h}" aria-hidden="true">${bild.himmel}</svg>` : "";
+    for (const d of saker) d.innerHTML = svgBild(SAK_RUTA, bild.sak);
     o.inre.innerHTML = svgBild(O_RUTA, bild.o);
     for (const d of block) {
       d.inre.innerHTML = svgBild(BLOCK_RUTA, `${bild.block}<g class="hopp-2d-rorlig">${bild.rorlig?.svg ?? ""}</g><ellipse class="hopp-2d-sken" cx="0" cy="-0.05" rx="0.95" ry="0.42"/>`);
@@ -122,16 +126,32 @@ export function skapa2dScen({ bilder, biomen, lugnt = false, bana = skapaBana({ 
     const k = bana.kam.lage(), h = bana.hav;
     const topp = r1(punkt({ x: k.x, y: BLOCK_BOTTEN, z: k.z + HORISONT_Z }).y);
     stil(hav, { transform: `translateY(${topp}px)` });
-    const d = punkt({ x: k.x, y: BLOCK_BOTTEN, z: k.z + DEKOR_Z });
-    stil(dekor, {
-      width: `${r1(DEKOR.b * d.skala)}px`, height: `${r1(DEKOR.h * d.skala)}px`,
-      transform: `translate(${r1(d.x + DEKOR.x * d.skala)}px, ${r1(d.y + DEKOR.y * d.skala)}px)`,
+    const d = punkt({ x: k.x, y: BLOCK_BOTTEN, z: k.z + HIMMEL_Z });
+    stil(himmel, {
+      width: `${r1(HIMMEL.b * d.skala)}px`, height: `${r1(HIMMEL.h * d.skala)}px`,
+      transform: `translate(${r1(d.x + HIMMEL.x * d.skala)}px, ${r1(topp + HIMMEL.y * d.skala)}px)`,
     });
     vagor.forEach((v, i) => {
       const z = mod(i * VAG_AVSTAND - h.z, VAG_DJUP) - VAG_DJUP + VAG_AVSTAND;
       const p = punkt({ x: k.x + mod(i * 2.3 - h.x, VAG_RUTA), y: BLOCK_BOTTEN, z: k.z + z });
       const synlig = Math.min(1, (z + VAG_DJUP - VAG_AVSTAND) / 6, (VAG_AVSTAND - z) / 1.5); // raden byter ände osedd
       stil(v, { transform: `translate(${r1(p.x)}px, ${r1(p.y)}px) scale(${Math.round((p.skala / U) * 1000) / 1000})`, opacity: String(Math.round(synlig * 100) / 100) });
+    });
+  }
+
+  /** Samma saker på samma platser som i 3D. Diset är genomskinlighet, och det som är utanför bilden ritas inte. */
+  function ritaSaker() {
+    const { dekor } = bana;
+    dekor.saker.forEach((s, i) => {
+      const d = saker[i], syns = dekor.iBild(s);
+      stil(d, { display: syns ? "" : "none" });
+      if (!syns) return;
+      const { x, z } = dekor.lage(s), p = punkt({ x, y: BLOCK_BOTTEN, z }), skala = (s.s * p.skala) / U;
+      const bredd = skala * (Math.cos(s.vrid) < 0 ? -1 : 1); // varannan är spegelvänd
+      stil(d, {
+        transform: `translate(${r1(p.x)}px, ${r1(p.y)}px) scale(${r3(bredd)}, ${r3(skala * s.hojd)})`,
+        opacity: String(Math.round((1 - dekor.dis(p.djup)) * 50) / 50), zIndex: String(1000 + Math.round(z * 10)),
+      });
     });
   }
 
@@ -150,6 +170,7 @@ export function skapa2dScen({ bilder, biomen, lugnt = false, bana = skapaBana({ 
   function rita() {
     satBiom();
     ritaHav();
+    ritaSaker();
     const { dyk = 0, platt: { rorlig } } = biomen[ritat];
     bana.block.forEach((b, i) => {
       const d = block[i];
