@@ -226,6 +226,7 @@ export async function tabellVy(b, { laxa, meId }) {
     const avbryt = $('[data-act="avbryt"]');
     hav = oppnaHavshoppet({
       plats: $("[data-hav]"),
+      yta: $('[data-steg="spel"]'),
       bilaga: b,
       meId,
       paLaddar: () => {

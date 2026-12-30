@@ -2,9 +2,10 @@
 // Läxor (#969, spec docs/UTVECKLINGSUPPDRAG_HAVSHOPPET.md §6.2): "Hoppa på isflak"
 // – Havshoppet (src/hopp/) i läxans gångertabell. Vyn är lxe-tabell.js.
 //
-//   oppnaHavshoppet({ plats, bilaga, meId, paLaddar, paStart, paSvar, paSluta, paSkriv, paFel })
+//   oppnaHavshoppet({ plats, yta, bilaga, meId, paLaddar, paStart, paSvar, paSluta, paSkriv, paFel })
 //     → { stang() }
 //     plats     elementet som spelet läggs i, i en egen helskärmsram
+//     yta       elementet runt plats och myntraden: fyller hela ytan medan eleven spelar (#975)
 //     paLaddar  ()          spelet laddas, första gången och vid "Hoppa igen"
 //     paStart   ()          spelet är igång
 //     paSvar    ({ ratt })  efter varje svar (mynt och sparning ligger i vyn)
@@ -20,20 +21,24 @@
 
 import { getStudentData } from "../../data.js";
 import { skapaHelskarmsram } from "../../helskarmsram.js";
+import { foljSpelyta } from "../../spelyta.js";
 import { el } from "../../ui.js";
 
 const ord = (n) => (n === 1 ? "1 rätt svar" : `${n} rätta svar`);
 
-export function oppnaHavshoppet({ plats, bilaga, meId, paLaddar, paStart, paSvar, paSluta, paSkriv, paFel }) {
+export function oppnaHavshoppet({ plats, yta, bilaga, meId, paLaddar, paStart, paSvar, paSluta, paSkriv, paFel }) {
   const ram = skapaHelskarmsram(plats);
   let spel = null;
   let laddar = false;
   let stangt = false;
   let rekordFore = 0;
+  let slutaFylla = () => {};
+  let rullat = 0; // så långt var läxan rullad när eleven tryckte på knappen
 
   async function starta() {
     if (laddar || spel || stangt) return; // "Hoppa igen" två gånger i samma ögonblick: ett spel
     laddar = true;
+    rullat = window.scrollY;
     paLaddar();
     try {
       const [{ startaHavshoppet }, { tabellFragor }, utseende] = await Promise.all([
@@ -53,6 +58,7 @@ export function oppnaHavshoppet({ plats, bilaga, meId, paLaddar, paStart, paSvar
       });
       if (stangt) return void nytt?.stada();
       spel = nytt;
+      slutaFylla = foljSpelyta(yta);
       rekordFore = spel.spel.rekord;
       paStart();
       plats.scrollIntoView?.({ block: "start" });
@@ -80,6 +86,8 @@ export function oppnaHavshoppet({ plats, bilaga, meId, paLaddar, paStart, paSvar
     kort.querySelector("[data-skriv]").addEventListener("click", paSkriv);
     kort.querySelector("[data-hoppa]").addEventListener("click", starta);
     ram.mount.replaceChildren(kort);
+    slutaFylla(); // nu, så att läxan har sin vanliga höjd och kan rullas tillbaka till kortet
+    window.scrollTo?.(0, rullat);
     kort.querySelector(".lxe-tabell-klart-rubrik").focus(); // inte en knapp: ett hållet Enter ska inte trycka på den
   }
 
@@ -89,6 +97,7 @@ export function oppnaHavshoppet({ plats, bilaga, meId, paLaddar, paStart, paSvar
       stangt = true;
       spel?.stada();
       spel = null;
+      slutaFylla();
       ram.stada();
       plats.replaceChildren();
     },

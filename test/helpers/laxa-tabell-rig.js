@@ -51,9 +51,11 @@ export async function resolve(spec, ctx, next) {
       await rig.starta?.(o);
       if (vantar.parentNode !== o.mount) return null; // som hopp-spel.js: något annat har tagit platsen
       const s = { ratt: 0, langst: 0, rekord: 7 };
+      const yta = dom.doc.createElement("div");
+      yta.className = "adventure-stage hopp";
       const spel = {
         o, stadat: false, spel: s,
-        stada() { spel.stadat = true; },
+        stada() { spel.stadat = true; yta.remove(); },
         svara(ratt) {
           if (spel.stadat) return;
           if (ratt) { s.ratt++; s.langst++; s.rekord = Math.max(s.rekord, s.langst); }
@@ -61,7 +63,7 @@ export async function resolve(spec, ctx, next) {
         },
         sluta() { spel.stada(); o.paSluta(s); },
       };
-      o.mount.replaceChildren(dom.doc.createElement("canvas"));
+      o.mount.replaceChildren(yta);
       return (rig.spel = spel);
     },
     async loggaIn(uid) {

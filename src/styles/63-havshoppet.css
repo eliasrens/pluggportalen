@@ -13,6 +13,7 @@
   color: var(--text);
   cursor: default;
   touch-action: manipulation;
+  --spel-topp: 0px; /* ingen knapprad överst (64-spelyta.css) */
 }
 .adventure-stage.hopp:focus { outline: none; }
 .hopp-duk { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
@@ -233,6 +234,12 @@
   transition: opacity 0.25s;
 }
 .hopp-sloja.pa { opacity: 1; }
+
+/* Spelet fyller ytan (64-spelyta.css). En mycket lång fråga gör spelytan högre än fönstret: då rullar den. */
+@media (min-width: 821px) {
+  .spelyta:has(.hopp) { overflow-y: auto; }
+  .spelyta > .adv-ram:has(.hopp) { align-self: start; } /* lika hög som spelytan, så att helskärmsknappen ligger längst ner */
+}
 
 @media (max-width: 620px) {
   .adventure-stage.hopp { height: 76vh; height: 76dvh; }
