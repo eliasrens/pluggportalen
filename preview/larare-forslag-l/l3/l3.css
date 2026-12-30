@@ -67,7 +67,6 @@ main:focus, h1:focus, h2:focus { outline: none; }
 .klassval { display: flex; align-items: center; gap: var(--s2); width: 100%; min-height: 44px; padding: 0 var(--s2); border-bottom: 1px solid var(--linje); font-size: var(--t2); }
 .klassval > .ik:first-child { margin-right: var(--s1); color: var(--gron); } .klassval > .ik:last-child, .klassval-ord { color: var(--svag); } .klassval b, .mobilklass b { font-weight: 700; }
 .byt { margin-left: auto; color: var(--gron); } .klassval:hover .byt { text-decoration: underline 1px; text-underline-offset: 4px; }
-.marke { align-self: center; }
 .marke { display: inline-grid; color: var(--varn); }
 
 /* Sök och profil */
@@ -192,7 +191,7 @@ fieldset.val label { display: inline-flex; align-items: center; gap: var(--s1); 
   /* Ikon med namnet under. Allt i raden har samma textstorlek, klassen också. */
   .meny:not(.utfalld) :is(.val, .gruppknapp, .klassval) { font-size: var(--t1); }
   .meny:not(.utfalld) .val { flex-direction: column; justify-content: center; gap: 2px; min-height: 52px; padding: 0; text-align: center; line-height: 1.2; }
-  .meny:not(.utfalld) .gruppknapp { flex-wrap: wrap; align-content: center; gap: 0 var(--s1); padding: 0; } .meny:not(.utfalld) .gruppknapp .antal { order: 3; width: 100%; }
+  .meny:not(.utfalld) .gruppknapp { display: grid; grid-template-columns: 1fr auto; align-content: center; gap: 0; padding: 0; } .meny:not(.utfalld) .gruppknapp .antal { grid-row: 2; }
   .meny:not(.utfalld) .val .antal { margin: 0; }
   .meny:not(.utfalld) .klassval { gap: var(--s1); padding: 0; } .meny:not(.utfalld) .klassval > .ik:last-child { margin-left: auto; }
   .meny:not(.utfalld) .profil { justify-content: center; padding: 0; }
@@ -204,7 +203,7 @@ fieldset.val label { display: inline-flex; align-items: center; gap: var(--s1); 
 @media (max-width: 799px) {
   :root { --t6: 2rem; --topp: 56px; }
   .ram, .ram.medpanel { display: block; }
-  .mobil { position: sticky; top: 0; z-index: 32; display: flex; align-items: center; gap: var(--s2); height: var(--topp); padding: 0 var(--s4) 0 var(--s2); border-bottom: 1px solid var(--linje); background: var(--yta); } .mobil { font-size: var(--t2); font-weight: 550; } .mobilklass { display: flex; align-items: center; gap: var(--s2); min-height: 44px; font-size: var(--t2); } .mobilklass > .ik:first-child { color: var(--gron); }
+  .mobil { position: sticky; top: 0; z-index: 32; display: flex; align-items: center; gap: var(--s2); height: var(--topp); padding: 0 var(--s4) 0 var(--s2); border-bottom: 1px solid var(--linje); background: var(--yta); } .mobil { font-size: var(--t2); font-weight: 550; } .mobil .pop { font-weight: 400; } .mobilklass { display: flex; align-items: center; gap: var(--s2); min-height: 44px; font-size: var(--t2); } .mobilklass > .ik:first-child { color: var(--gron); }
   .meny { display: none; } .meny.utfalld { position: fixed; inset: var(--topp) auto 0 0; display: flex; width: min(304px, 88vw); height: auto; } .val, .gruppknapp { min-height: 44px; } kbd { display: none; }
   .yta { padding: var(--s6) var(--s4) var(--s7); } .yta > section + section { margin-top: var(--s6); }
   .att { gap: var(--s3); padding: var(--s3) 0; } .att .huvudknapp { padding: 0 var(--s4); }
