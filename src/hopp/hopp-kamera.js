@@ -26,6 +26,8 @@ export function skapaKamera() {
     stilla,
     /** Punkten på vattnet som kameran följer, {x, z}. */
     lage,
+    /** Så stor del av vägen dit kameran är på väg, 0–1. */
+    get andel() { return mjuk(drag.t / drag.tid); },
     get vy() { return vy; },
     get yta() { return yta; },
     /** Kamerans plats i 3D. */

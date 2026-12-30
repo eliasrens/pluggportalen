@@ -6,7 +6,8 @@
 //   valjVy({ bredd, hojd, topp, antal }) → { smal, avstand, malZ, topp }
 //     Minsta avståndet där alla block (med gung och glid) och figuren syns under
 //     frågan. bredd/hojd = spelytan i px, topp = px som frågan täcker upptill.
-//   projicera(vy, { bredd, hojd }, p, kam?) → {x, y, skala}  px på spelytan
+//   projicera(vy, { bredd, hojd }, p, kam?) → {x, y, skala, djup}  px på spelytan. djup = enheter från kameran
+//   korridor(yta, antal, smal) → { halv, nara, bort }  där blocken kan vara, från figuren
 //   blockRuta(vy, yta, plats, kam?) → {x, y, w, h}  blockets ruta i px, för svarsknappen.
 //     Rutorna täcker aldrig varandra.
 //   plattorRyms(vy, yta, plattor, biom) → bool  får svarens plattor plats på blocken,
@@ -24,6 +25,7 @@ export const BLOCK_TOPP = 0.1; // blockets ovansida, där figurens fötter är (
 export const BLOCK_BOTTEN = -0.32; // vattenytan
 export const RAD_AVSTAND = 4.6; // figuren → raden
 export const LYFT = 0.1; // det markerade blocket höjs
+export const KOMMER_FRAN = 9; // så långt bort börjar blocken när de flyter in
 
 const SMAL_BREDD = 1.55; // mitt till mitt i sicksack
 const SMAL_NARA = 4.4;
@@ -36,11 +38,27 @@ const SIN = Math.sin(LUTNING), COS = Math.cos(LUTNING);
 const TAN = Math.tan((SYNFALT * Math.PI) / 360);
 const KANT = 12; // px luft runt om
 const MAX_GLID = Math.max(...GLID);
+const MAX_BLOCK = 4;
 
 export function blockPlats(i, antal, smal) {
   const x = i - (antal - 1) / 2;
   if (!smal || antal < 3) return { x: x * BLOCK_AVSTAND, z: -RAD_AVSTAND };
   return { x: x * SMAL_BREDD, z: i % 2 ? -SMAL_BORTA : -SMAL_NARA };
+}
+
+/**
+ * Vattnet som blocken behöver, räknat från figuren: så långt ut åt sidorna, från den närmaste raden och så långt fram,
+ * med glidet och vägen in.
+ * På en bred yta räknas alltid fyra block: nästa fråga kan ha det.
+ */
+export function korridor({ bredd }, antal, smal) {
+  const n = bredd < SMAL_YTA ? antal : MAX_BLOCK;
+  const platser = Array.from({ length: n }, (_, i) => blockPlats(i, n, smal));
+  return {
+    halv: Math.max(...platser.map((p) => p.x)) + BLOCK_BREDD / 2 + MAX_GLID,
+    nara: Math.min(...platser.map((p) => -p.z)),
+    bort: Math.max(...platser.map((p) => -p.z)) + BLOCK_DJUP / 2 + KOMMER_FRAN,
+  };
 }
 
 /** Kameran står i mal + avstand snett bakåt uppåt, mal = (kam.x, 0, kam.z + malZ). */
@@ -50,7 +68,7 @@ export function projicera(vy, { bredd, hojd }, p, kam = { x: 0, z: 0 }) {
   const djup = -y * SIN - z * COS;
   const fri = hojd - vy.topp;
   const skala = fri / 2 / TAN / djup; // px per enhet där punkten är
-  return { x: bredd / 2 + (p.x - kam.x) * skala, y: vy.topp + fri / 2 - (y * COS - z * SIN) * skala, skala };
+  return { x: bredd / 2 + (p.x - kam.x) * skala, y: vy.topp + fri / 2 - (y * COS - z * SIN) * skala, skala, djup };
 }
 
 /** Kamerans plats i 3D för samma vy. */

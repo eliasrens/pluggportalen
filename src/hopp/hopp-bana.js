@@ -18,7 +18,8 @@
 //   fot, lyft          figurens plats och hur högt över den hoppet är
 //   vand               figurens vridning mot blocket den tänker hoppa till, i radianer
 //   plask              { x, z, t } | null
-//   hav                { x, z }  kamerans plats i hela världen: vågmönstret ligger still i den
+//   hav                { x, z }  kamerans plats på havet: vågmönstret ligger still där
+//   dekor              isbergen, palmöarna … (hopp-dekor.js). De ligger still på samma hav
 //   kam                kameran (hopp-kamera.js)
 //
 // VÄRLDEN ÄR LITEN: figurens plattform ligger i (0, 0) och raden framför den. När
@@ -29,7 +30,8 @@
 import { HOPP_HOJD, HOPP_HOJD_LUGN, hoppBage } from "../tre/figur.js";
 import { blockLagen } from "./hopp-rorelse.js";
 import { EFTER_RATT, FLYT_IN, HOPP, O_UPP } from "./hopp-tider.js";
-import { BLOCK_BOTTEN, LYFT, blockPlats } from "./hopp-vy.js";
+import { BLOCK_BOTTEN, KOMMER_FRAN, LYFT, blockPlats } from "./hopp-vy.js";
+import { skapaDekor } from "./hopp-dekor.js";
 import { skapaKamera } from "./hopp-kamera.js";
 
 /** Fyra nya, fyra på väg bort, plattformen och den förra plattformen. */
@@ -38,9 +40,8 @@ export const HOPPETS_HOJD = 1.3;
 export const PLASK_TID = 0.9;
 export const ANTAL_DROPPAR = 12;
 
-const KOMMER_FRAN = 9; // så långt bort börjar blocken när de flyter in
-const VICK = 0.35;     // fel block vickar, sedan sjunker det
-const SJUNK = 0.7;     // sekunder
+const VICK = 0.35; // fel block vickar, sedan sjunker det
+const SJUNK = 0.7; // sekunder
 const DJUP = 2.6;
 const O_PLATS = { x: 0, z: -5.6 };
 
@@ -52,8 +53,10 @@ export function droppe(i, t) {
   return { x: Math.cos(v) * (0.5 + ut * t), y: BLOCK_BOTTEN + upp * t - 7 * t * t, z: Math.sin(v) * (0.4 + ut * t) };
 }
 
-export function skapaBana({ lugnt = false } = {}) {
+/** @param {()=>number} [o.slump]  slumpen för sakerna på vattnet, byts ut i testerna */
+export function skapaBana({ lugnt = false, slump } = {}) {
   const kam = skapaKamera();
+  const dekor = skapaDekor({ kam, slump });
   const block = Array.from({ length: ANTAL_BLOCK }, () => ({ iBruk: false, x: 0, y: 0, z: 0, lut: 0, dyk: 0, titt: 0, lyser: 0, sjunker: null }));
   const fot = { x: 0, y: 0, z: 0 };
   const hoppHojd = lugnt ? (HOPPETS_HOJD * HOPP_HOJD_LUGN) / HOPP_HOJD : HOPPETS_HOJD;
@@ -68,7 +71,6 @@ export function skapaBana({ lugnt = false } = {}) {
   let oLage = { x: 0, z: 0, sjunker: null, reser: null };
   let flaggaPa = null;                    // block | "o" | null
   let plask = null;
-  const urs = { x: 0, z: 0 };             // så långt världen har flyttats tillbaka
 
   const ta = (o) => Object.assign(block.find((b) => !b.iBruk), { iBruk: true, y: 0, lut: 0, dyk: 0, titt: 0, lyser: 0, sjunker: null }, o);
   const sank = (b) => { b.sjunker = 0; b.franY = b.y; };
@@ -80,8 +82,7 @@ export function skapaBana({ lugnt = false } = {}) {
     oLage.x -= x;
     oLage.z -= z;
     kam.flytta(-x, -z);
-    urs.x += x;
-    urs.z += z;
+    dekor.flytta(-x, -z);
   }
 
   function stegaRad(dt) {
@@ -162,7 +163,7 @@ export function skapaBana({ lugnt = false } = {}) {
   }
 
   return {
-    lugnt, kam, block, fot,
+    lugnt, kam, block, fot, dekor,
     get biom() { return biom; },
     get vand() { return vand; },
     get plask() { return plask; },
@@ -172,7 +173,7 @@ export function skapaBana({ lugnt = false } = {}) {
       if (flaggaPa === "o") return this.o.syns ? { x: oLage.x - 1.5, y: oHojd(), z: oLage.z - 0.2 } : null;
       return flaggaPa?.iBruk ? { x: flaggaPa.x - 0.72, y: flaggaPa.y, z: flaggaPa.z - 0.1 } : null;
     },
-    get hav() { const k = kam.lage(); return { x: urs.x + k.x, z: urs.z + k.z }; },
+    get hav() { const k = kam.lage(); return { x: k.x - dekor.nolla.x, z: k.z - dekor.nolla.z }; },
 
     /** @returns {boolean} har ytan bytt storlek (och inte bara frågan)? */
     storlek(ny) {
@@ -193,6 +194,7 @@ export function skapaBana({ lugnt = false } = {}) {
       oLage = { x: 0, z: 0, sjunker: null, reser: null };
       flaggaPa = sakert ? "o" : null;
       kam.stilla();
+      dekor.borja();
     },
     nyFraga({ antal, biom: nr, varv }) {
       rorelse = { biom: nr, varv };
@@ -200,6 +202,7 @@ export function skapaBana({ lugnt = false } = {}) {
       radTid = inTid = 0;
       rad = Array.from({ length: antal }, (_, i) => ({ i, b: null }));
       kam.passa(yta, antal, false);
+      dekor.fraga(antal);
       for (const r of rad) {
         const p = radPlats(r);
         r.b = ta({ x: p.x, z: p.z - (lugnt ? 0 : KOMMER_FRAN), lyft: 0 });
@@ -212,6 +215,7 @@ export function skapaBana({ lugnt = false } = {}) {
       hoppaMot(vald);
       // Ett enda mjukt drag: kameran är framme när nästa fråga är det.
       kam.till({ x: vald.x, z: vald.z }, HOPP + EFTER_RATT + FLYT_IN);
+      dekor.hoppa(vald, rad.length);
     },
     ratt({ flagga: sakert = false } = {}) {
       const { x, z } = vald;
@@ -232,6 +236,7 @@ export function skapaBana({ lugnt = false } = {}) {
       felTid = 0;
       rattBlock = rad[rattI].b;
       rattBlock.lyser = 1;
+      dekor.tillbaka();
       kam.till({ x: 0, z: 0 }, 0.8); // hela raden i bild: det rätta svaret ska synas
     },
     visaO() {
@@ -241,6 +246,7 @@ export function skapaBana({ lugnt = false } = {}) {
     hoppaTillO() {
       hoppaMot({ ...O_PLATS, y: 0 });
       plats = null;
+      dekor.nyttDrag();
       kam.till({ ...O_PLATS }, HOPP + 0.3);
     },
     /** Svaret på blocket som sjunker ligger kvar på ytan: ✗ ska synas, men inte täcka det rätta svaret när kameran flyttas. */
@@ -251,6 +257,7 @@ export function skapaBana({ lugnt = false } = {}) {
       stegaRad(dt);
       stegaSjunk(dt);
       kam.stega(dt);
+      dekor.stega();
       stegaFigur(dt);
       if (plask && (plask.t += dt) >= PLASK_TID) plask = null;
     },
