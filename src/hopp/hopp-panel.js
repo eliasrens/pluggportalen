@@ -149,13 +149,12 @@ export function skapaPanel({ valj, markera, sluta }) {
      */
     passaText(blockbredd, ryms) {
       const plattor = svar.map((s) => s.block.k.children[0]);
-      let px = Math.min(STORSTA_TEXT, Math.max(MINSTA_TEXT, Math.round(blockbredd * TEXT_DEL)));
-      for (;;) {
+      const provar = (px) => {
         lager.style.fontSize = `${px}px`;
-        if (ryms({ bredder: plattor.map((p) => p.offsetWidth), hojd: plattor[0].offsetHeight })) return true;
-        if (px === MINSTA_TEXT) return false;
-        px = Math.max(MINSTA_TEXT, px - 6);
-      }
+        return ryms({ bredder: plattor.map((p) => p.offsetWidth), hojd: plattor[0].offsetHeight });
+      };
+      for (let px = Math.min(STORSTA_TEXT, Math.round(blockbredd * TEXT_DEL)); px > MINSTA_TEXT; px -= 6) if (provar(px)) return true;
+      return provar(MINSTA_TEXT);
     },
     bytTillBokstaver() {
       bokstaver = true;

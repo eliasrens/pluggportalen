@@ -54,11 +54,8 @@ function byggFlera(T, grupp) {
   grupp.add(mesh, kontur);
   return {
     mesh,
-    /** geo = null: biomet har inte delen, och då blir det inget ritanrop. */
-    satForm(geo, kontGeo) {
-      mesh.count = kontur.count = geo ? ANTAL_BLOCK : 0;
-      if (geo) { mesh.geometry = geo; kontur.geometry = kontGeo; }
-    },
+    satForm(geo, kontGeo) { mesh.geometry = geo; kontur.geometry = kontGeo; },
+    visa(pa) { mesh.count = kontur.count = pa ? ANTAL_BLOCK : 0; },
   };
 }
 
@@ -74,7 +71,8 @@ export function byggBlock(T) {
     satForm(f) {
       biom = f.biom;
       kropp.satForm(f.block, f.blockKontur);
-      del.satForm(f.rorlig, f.rorligKontur);
+      del.satForm(f.rorlig ?? f.block, f.rorligKontur ?? f.blockKontur);
+      del.visa(!!f.rorlig); // utan delen blir det inget ritanrop
     },
     rita(block) {
       const r = biom.rorlig;

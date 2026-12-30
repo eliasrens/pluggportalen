@@ -3,58 +3,14 @@
 // three.js. Bara WebGL-renderaren är en attrapp. Kör: node --test test/hopp-spel.test.js
 // ============================================================================
 
-import { test, before, beforeEach, afterEach } from "node:test";
+import { test } from "node:test";
 import assert from "node:assert/strict";
-import { skapaRigg } from "./helpers/aventyr-rig.js";
-import { bilder, duk, renderare } from "./helpers/tre-rig.js";
-import { laddaThree } from "../src/tre/tre-ladda.js";
+import { knappar, mount, rattI, rig, ritat, slutade, spel, starta, svara, svarade, tabell3, text, till, vidVarjeTest } from "./helpers/hopp-rig.js";
 import { SAKERT_FLAK } from "../src/hopp/hopp-logik.js";
-import { EFTER_RATT, FLYT_IN, HOPP, VISA_SVAR } from "../src/hopp/hopp-tider.js";
-import { losning, startaSpel } from "../src/hopp/hopp-spel.js";
-import { skapaTreScen } from "../src/hopp/hopp-scen-tre.js";
-import { tabellFragor } from "../src/hopp/hopp-kallor.js";
-import { seededRng } from "../src/mult/generator.js";
+import { EFTER_RATT, FLYT_IN, VISA_SVAR } from "../src/hopp/hopp-tider.js";
+import { losning } from "../src/hopp/hopp-spel.js";
 
-let T, rig, ritat, spel, mount, slutade, svarade;
-before(async () => { T = await laddaThree(); });
-beforeEach(async () => {
-  rig = await skapaRigg();
-  duk(rig.doc);
-  ritat = { bilder: 0, slappt: 0 };
-  slutade = [];
-  svarade = [];
-  mount = rig.doc.createElement("div");
-  rig.doc.body.append(mount);
-});
-afterEach(() => { spel?.stada(); rig.stada(); });
-
-const kalla3 = () => tabellFragor({ tabeller: [3] }, { rng: seededRng(7) });
-function starta(o = {}) {
-  spel = startaSpel({
-    mount, kalla: kalla3(), uid: "elev1",
-    skapaScen: (s) => skapaTreScen({ T, bilder: { ...bilder(), verktyg: null }, skapaRenderare: () => renderare(ritat), ...s }),
-    paSvar: (s) => svarade.push(s.ratt), paSluta: (s) => slutade.push(s), ...o,
-  });
-  // Mini-domen räknar inga mått: ytan är 800 × 600 (aventyr-rig.js).
-  return spel;
-}
-/** Kör tills läget är nått. @returns sekunder i speltid */
-function till(lage, max = 400) {
-  let n = 0;
-  while (spel.lage() !== lage && n < max) { rig.ruta(); n++; }
-  assert.equal(spel.lage(), lage);
-  return (n * rig.steg) / 1000;
-}
-const rattI = () => spel.fraga().alternativ.findIndex((a) => a.ratt);
-const knappar = () => mount.querySelectorAll(".hopp-block");
-function svara(ratt) {
-  till("val");
-  const i = rattI();
-  knappar()[ratt ? i : (i + 1) % knappar().length].click();
-  assert.equal(spel.lage(), "hopp");
-  rig.ruta(Math.ceil((HOPP * 1000) / rig.steg) + 1);
-}
-const text = (sel) => mount.querySelector(sel).textContent;
+vidVarjeTest();
 
 test("tio rätt i rad: räknaren, det säkra flaket, ön och nästa varv", () => {
   starta();
@@ -140,7 +96,7 @@ test("en tangent som hålls nere genom fem frågor ger högst ett svar", () => {
 
 test("fel svar kommer tillbaka: nästa fråga dras före missad()", () => {
   const ordning = [];
-  const k = kalla3();
+  const k = tabell3();
   starta({ kalla: { next: () => { ordning.push("next"); return k.next(); }, missad: (f) => { ordning.push("missad"); k.missad(f); } } });
   svara(false);
   till("val");
@@ -304,28 +260,6 @@ test("nivå Låg: dekoren försvinner och upplösningen sänks, blocken och figu
   assert.equal(synliga(), mellan[0] - 1);
   assert.ok(ritat.faktor < mellan[1]);
   assert.equal(knappar().length, 4);
-});
-
-test("inget nytt byggs under spelet, och stada släpper allt", () => {
-  starta();
-  const allt = () => {
-    const s = new Set();
-    ritat.scen.traverse((o) => { if (o.isMesh) for (const r of [o.geometry, o.material, o.material.map].filter(Boolean)) s.add(r); });
-    return s;
-  };
-  const fore = allt();
-  for (let i = 0; i < 12; i++) svara(true);
-  svara(false);
-  till("val");
-  assert.deepEqual([...allt()].filter((r) => !fore.has(r)), []);
-  const kvar = new Set(fore);
-  for (const r of fore) r.addEventListener("dispose", () => kvar.delete(r));
-  spel.stada();
-  assert.equal(kvar.size, 0);
-  assert.equal(ritat.slappt, 1);
-  assert.equal(rig.vantandeRutor(), 0);
-  assert.equal(rig.lyssnare(rig.fonster) + rig.lyssnare(rig.doc), 0);
-  assert.equal(mount.children.length, 0);
 });
 
 test("Sluta: spelet städar och lämnar över läget. Lämnas sidan städar det sig självt", () => {

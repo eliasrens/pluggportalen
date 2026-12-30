@@ -47,7 +47,7 @@ const svgBild = (ruta, kod) => {
 export function skapa2dScen({ bilder, biomen, lugnt = false, bana = skapaBana({ lugnt }) }) {
   const el = nyDiv("hopp-duk hopp-2d");
   el.setAttribute("aria-hidden", "true");
-  const senast = new Map(); // bara det som har ändrats skrivs till sidan
+  const senast = new WeakMap(); // bara det som har ändrats skrivs till sidan. Bilderna byts per biom
   function stil(e, ny) {
     const fore = senast.get(e) || {};
     for (const k of Object.keys(ny)) if (fore[k] !== ny[k]) e.style[k] = ny[k];
