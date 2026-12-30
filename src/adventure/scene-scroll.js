@@ -97,8 +97,11 @@ export function createScrollScene({ world, theme, avatarHtml, progressIcon, goal
 
   // --- Kamera-storlek: mät scenen och håll den aktuell vid resize ------------
   let ro = null;
+  let plats = null; // figurens plats i förra bildrutan
   function syncScreen() {
     camera.setScreen({ w: stage.clientWidth || 1, h: stage.clientHeight || 1 });
+    // Nytt mått kommer efter bildrutans frame(): flytta kartan nu, så att den aldrig ligger fel en ruta.
+    if (plats) worldEl.style.transform = camera.update(plats, 0);
   }
 
   // --- Scene-gränssnittet motorn använder -----------------------------------
@@ -121,6 +124,14 @@ export function createScrollScene({ world, theme, avatarHtml, progressIcon, goal
       playerEl.style.left = pos.x + "px";
       playerEl.style.top = pos.y + "px";
       playerEl.classList.toggle("vand-vanster", !!facingLeft);
+    },
+    // Figurens mitt på skärmen: fingret pekar därifrån. På en stor yta stannar kameran vid
+    // kartans kant långt innan figuren är framme, så den är ofta inte mitt i bild (#974).
+    getAimOrigin() {
+      if (!plats) return null;
+      const r = stage.getBoundingClientRect();
+      const fokus = camera.getFocus(), zoom = camera.getZoom();
+      return { x: r.left + r.width / 2 + (plats.x - fokus.x) * zoom, y: r.top + r.height / 2 + (plats.y - fokus.y) * zoom };
     },
     setWalking(v) {
       playerEl.classList.toggle("gar", !!v);
@@ -198,6 +209,7 @@ export function createScrollScene({ world, theme, avatarHtml, progressIcon, goal
       goalEl.hidden = false;
     },
     frame(pos, dt) {
+      plats = pos;
       worldEl.style.transform = camera.update(pos, dt);
       hand.stega(dt);
     },

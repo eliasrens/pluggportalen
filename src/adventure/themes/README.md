@@ -53,7 +53,7 @@ och belöning är **oförändrade** – bara koordinatsystemet generaliseras.
 |------|-----|-------------|
 | `mapImage` | `string` | **Slår på läget.** Bakgrundsbildens URL/data-URI (den stora rasterbilden som blir världen). |
 | `worldSize` | `{w,h}` | Världens pixelmått (default `1600×1200`). Kamera-clampen ser till att man aldrig ser utanför bildkanten. |
-| `viewFraction` | `number` | *Valfritt.* ~andel av kartbredden som syns åt gången (default `1/6`, tune:bar). |
+| `viewFraction` | `number` | *Valfritt.* ~andel av kartbredden som syns åt gången (default `1/6`, tune:bar). Gäller ytor upp till 840 px. En bredare yta visar mer av kartan i samma skala. |
 | `startAt` | `{x,y}` | Spelarens start, **normaliserat 0..1** av världen (default mitten). |
 | `stationsAt` | `[{x,y}]` | Stationernas positioner (normaliserat). Antalet styr default-`goal`. |
 | `goalAt` | `{x,y}` | Slutmålets position (normaliserat, default = `startAt`). |

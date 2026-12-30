@@ -16,6 +16,7 @@ import { normalizeGenerator } from "./../exercise-types.js";
 import { startaAventyr } from "./start.js";
 import { vantaPaHandsak } from "./sen-handsak.js";
 import { skapaHelskarmsram } from "../helskarmsram.js";
+import { foljSpelyta } from "../spelyta.js";
 import { makeQuestionAdapter } from "./question-adapter.js";
 import { makeGeneratorAdapter } from "./generator-adapter.js";
 import { THEMES } from "./themes/index.js";
@@ -49,6 +50,7 @@ export async function pageElevAventyr() {
   const view = gameFrame({ subj, area, title: theme.namn || "Äventyr", emoji: theme.progressIcon || "🗺️" });
   const body = view.querySelector("#game-body");
   app.replaceChildren(view);
+  foljSpelyta(view); // världen fyller hela ytan medan den visas (#974)
 
   // Finns 3D går spelet att visa i helskärm (#960), även när det startar på vanliga kartan.
   // Omspelet stannar då i samma ram (byggs sidan om lämnar webbläsaren helskärmen), men läser

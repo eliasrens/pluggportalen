@@ -9,6 +9,22 @@
 import { El, Handelse } from "./prov-mini-dom.js";
 import { installeraFirebaseStubbe, installeraWebbStubbe } from "./firebase-stub-loader.js";
 
+/** MutationObserver för childList, med svaret i en mikrouppgift som i webbläsaren. */
+function skapaObserver(doc) {
+  const alla = new Set();
+  doc._andrad = (nod) => alla.forEach((o) => o._andrad(nod));
+  return class {
+    constructor(fn) { this.fn = fn; this.mal = []; this.vantar = false; }
+    observe(nod, { subtree = false } = {}) { this.mal.push({ nod, subtree }); alla.add(this); }
+    disconnect() { this.mal = []; alla.delete(this); }
+    _andrad(nod) {
+      if (this.vantar || !this.mal.some((m) => m.nod === nod || (m.subtree && m.nod.contains(nod)))) return;
+      this.vantar = true;
+      queueMicrotask(() => { this.vantar = false; if (this.mal.length) this.fn([]); });
+    }
+  };
+}
+
 const TOMMA = new Set(["br", "img", "hr", "input", "path", "rect", "circle", "ellipse", "line", "use", "stop"]);
 
 class SpelEl extends El {
@@ -61,7 +77,7 @@ export async function skapaRigg({ engine = "../../src/adventure/engine.js" } = {
   installeraWebbStubbe();
   const { startAdventure } = await import(engine);
 
-  const namn = ["document", "window", "requestAnimationFrame", "cancelAnimationFrame"];
+  const namn = ["document", "window", "requestAnimationFrame", "cancelAnimationFrame", "MutationObserver"];
   const forr = namn.map((n) => globalThis[n]);
   const doc = Object.assign(new El(null, "document"), { createElement: (t) => new SpelEl(doc, t), activeElement: null });
   doc.body = new SpelEl(doc, "body");
@@ -72,6 +88,7 @@ export async function skapaRigg({ engine = "../../src/adventure/engine.js" } = {
   let nr = 0;
   let nu = 1000;
   globalThis.document = doc;
+  globalThis.MutationObserver = skapaObserver(doc);
   globalThis.window = fonster;
   globalThis.requestAnimationFrame = (fn) => { ko.set(++nr, fn); return nr; };
   globalThis.cancelAnimationFrame = (id) => ko.delete(id);
