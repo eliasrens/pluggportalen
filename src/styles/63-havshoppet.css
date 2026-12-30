@@ -22,6 +22,8 @@
 .hopp-2d { overflow: hidden; isolation: isolate; background: var(--himmel); }
 .hopp-2d-hav { position: absolute; inset: 0 0 auto; height: 100%; background: linear-gradient(var(--himmel), var(--vatten) 44px); }
 .hopp-2d-dekor, .hopp-2d-vag, .hopp-2d-ring, .hopp-2d-droppe { position: absolute; top: 0; left: 0; transform-origin: 0 0; }
+/* Egna lager: när kameran rör sig flyttas de bara, i stället för att ritas om. Dubbelt så många bilder/s utan grafikkrets. */
+.hopp-2d-hav, .hopp-2d-dekor, .hopp-2d-vag { will-change: transform; }
 .hopp-2d-dekor svg { display: block; width: 100%; height: 100%; }
 /* 1 enhet i 3D-världen = 100 px, sedan skalas saken efter avståndet. */
 .hopp-2d-vag svg { position: absolute; top: -30px; left: -3000px; width: 6000px; height: 70px; }
