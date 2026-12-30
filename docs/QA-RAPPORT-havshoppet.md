@@ -11,15 +11,15 @@ utlagt. Du provspelar först. Rapporten gäller version `5ba773d6`, 30 december 
 - **I Plugga:** Havshoppet är ett eget spelläge för områden med gångertabeller eller quizfrågor.
 - **Tre världar:** Ishavet, Sköldpaddslagunen och Näckrosdammen. Sedan börjar varv 2, lite snabbare.
 - **Dina tillägg:** plask med 5–9 rätt ger 5 av 10, rekordet sjunker aldrig och klass-EXP ges en gång per omgång.
-- **2D-reserv:** hinner datorn inte med 3D fortsätter samma fråga i en enklare bild.
+- **2D-reserv:** hinner datorn inte med 3D (bara simulerat) fortsätter samma fråga i en enklare bild.
 - **Hela ytan:** Havshoppet, Gruvan, Skattjakten och Spökjakten fyller hela ytan bredvid menyn.
 
 ### Kvar
 
 - **Inte provat på elevdator.** Vi vet inte hur fort spelet går på elevernas HP-datorer. Prova på en innan klassen får det.
 - Ingen människa har spelat slutversionen. Testerna skickade nästan alla klick och tangenter med skript.
-- Ett litet fel på mobil: vid en lång quizfråga hamnar "✓ Rätt!" nedanför skärmen. Eleven hinner se den
-  gröna bocken på svaret, men bara i ungefär 0,3 sekunder ([§13](#13-kända-fel)).
+- Ett litet fel på mobil: vid en lång quizfråga hamnar "✓ Rätt!" nedanför skärmen. Den gröna bocken
+  på svaret syns, men bara i ungefär 0,3 sekunder ([§13](#13-kända-fel)).
 - På mobil är de bakre blocken små att trycka på. Prova gärna med fingret på en riktig mobil ([§5](#5-styrning)).
 - Två frågor väntar på ditt svar:
   1. Ska rekordet vara gemensamt, som nu, eller ett per område?
@@ -34,6 +34,8 @@ cd /home/elias/.barista/worktrees/pluggportalen/epics/965-havshoppet-hoppa-p-r-t
 PORT=4168 node server.mjs
 ```
 
+Får du felet `EADDRINUSE` är förhandsvisningen redan igång. Öppna då bara adresserna.
+
 Öppna sedan på samma dator:
 
 | Vad | Adress |
@@ -44,7 +46,7 @@ PORT=4168 node server.mjs
 | I Plugga, med tabellval och resultat | <http://localhost:4168/preview/preview-havshoppet-plugga.html> |
 | Gruvan i 3D | <http://localhost:4168/preview/preview-gruvan-3d.html> |
 
-Läxan kräver en testdatabas. Hur den startas står i [`HAVSHOPPET.md`](HAVSHOPPET.md#prova-och-mäta).
+Läxan kräver en testdatabas och att Java finns på datorn. Hur den startas står i [`HAVSHOPPET.md`](HAVSHOPPET.md#prova-och-mäta).
 
 ### Känn efter
 
@@ -193,7 +195,7 @@ läxan eller i Plugga-förhandsvisningen.
 | 1366 × 768 | 0.77 (850 × 592) | 1.00 (1102 × 768) efter 7,3 s |
 | 1920 × 1080 | 0.53 (879 × 573) | 1.00 (1656 × 1080) efter 14,0 s |
 
-I webbläsaren utan grafikkort höjdes skärpan aldrig på datorformaten, eftersom farten inte räckte. Att bilden blir
+I webbläsaren utan grafikkort höjdes skärpan aldrig på datorformaten, eftersom spelet inte höll jämna steg med skärmen. Att bilden blir
 skarp av sig själv har vi alltså **inte sett på en riktig dator**. Läs gärna av raden på din.
 
 ## 8. Spelytan och helskärm
@@ -242,7 +244,8 @@ Bytet till 2D för en långsam dator är bara **simulerat**. Vid jämna 12 bilde
 ## 10. Bilder av världarna
 
 Slutversionen, i förhandsvisningen utan grafikkort. På datorformaten är skärpan därför sänkt: faktorn är 0.77 på Mellan och 0.46 på Låg.
-På Låg är bakgrunden dold, och det är meningen. Bilder/s i bilderna är ögonblicksvärden. Jämför dem inte med mätningen i [§9](#9-farten).
+På Låg är bakgrunden dold, och det är meningen. Bilderna togs i en annan webbläsare än mätningen i [§9](#9-farten).
+Där gick spelet i 38–48 bilder/s på Mellan, också under hopp. Vi vet inte varför de skiljer sig.
 
 | | Mellan | Låg |
 | --- | --- | --- |
@@ -250,7 +253,7 @@ På Låg är bakgrunden dold, och det är meningen. Bilder/s i bilderna är ögo
 | Lagunen | ![Lagunen på Mellan](qa-havshoppet/slut-lagunen-mellan.webp) | ![Lagunen på Låg](qa-havshoppet/slut-lagunen-lag.webp) |
 | Dammen | ![Dammen på Mellan](qa-havshoppet/slut-dammen-mellan.webp) | ![Dammen på Låg](qa-havshoppet/slut-dammen-lag.webp) |
 
-Mobilformat, 390 × 844, emulerat, nivå Mellan:
+Mobilformat, 390 × 844, emulerat, nivå Mellan. Mobilbilderna har faktor 1.00–1.18. Den emulerade skärmen klarar 2.00.
 
 | Ishavet | Lagunen | Dammen |
 | --- | --- | --- |
@@ -271,6 +274,7 @@ Quiz på mobil, från #977 och alltså äldre än slutversionen: [3D](qa-havshop
   `functions-kurragomma-leta`-filer, som hänger sig, och 16 hjälpfiler.
 - De röda beror på paket som saknas på testdatorn (`firebase-admin`, `rules-unit-testing` och `firebase`).
 - **Sex av de röda filerna gäller läxornas regler.** Sviten har alltså inte provat dem här. Havshoppet ändrar inga regelfiler.
+- Bland de röda finns också elva filer för Kurragömma, av samma skäl. Inga av Gruvans testfiler är röda.
 - Testerna för uppdragets §9 finns: spelreglerna, svarsalternativen, 1 000 tidpunkter per värld och varv, hållen tangent genom fem frågor,
   30 rätt i läxan utan bonus, och att appens startfiler inte laddar spelet.
 
@@ -303,7 +307,7 @@ Quiz på mobil, från #977 och alltså äldre än slutversionen: [3D](qa-havshop
 - Bytet till 2D visar inget meddelande. Var datorn för långsam fortsätter fliken med 2D. Tar 3D mer än 4,5 sekunder att ladda startar spelet i 2D.
 
 **Skärpan och bakgrunden**
-- Skärpan börjar lågt och höjs i steg när spelet flyter jämnt med minst 28 bilder/s. Fart går före skärpa.
+- Skärpan börjar lågt och höjs i steg när spelet håller minst 90 % av skärmens takt, och aldrig under 28 bilder/s. Fart går före skärpa.
 - Vågorna driver inte av sig själva. Saker får synas bakom blocken.
 - Näckrosdammen har ingen strandlinje längre men tätare vass. I quiz på mobil är havet glesare.
 - Vrids mobilen läggs sakerna i havet om.
@@ -318,7 +322,7 @@ Inga allvarliga. Inget av dem är rättat.
 
 | Fel | Var | Hur allvarligt |
 | --- | --- | --- |
-| "✓ Rätt!" hamnar helt utanför skärmen vid en lång fråga med fyra långa svar. Eleven ser ändå svarsrutan bli grön med en bock, men bara i ungefär 0,3 s ([bild](qa-havshoppet/slut-quiz-bock-mobil.webp), där spelet är pausat och sidan rullad till toppen). Är nästa fråga kort syns texten sedan i 0,9 s. Vi rättade det inte, för att rulla sidan efter varje rätt svar skulle dra eleven bort från nästa fråga | Mobil 390 × 844 | Litet |
+| "✓ Rätt!" hamnar helt utanför skärmen vid en lång fråga med fyra långa svar. Den gröna bocken på svaret syns, men bara i ungefär 0,3 sekunder ([bild](qa-havshoppet/slut-quiz-bock-mobil.webp), där spelet är pausat och sidan rullad till toppen). Är nästa fråga kort syns texten sedan i 0,9 s. Vi rättade det inte, för att rulla sidan efter varje rätt svar skulle dra eleven bort från nästa fråga | Mobil 390 × 844 | Litet |
 | Andra raden i "Säkert flak!" kapas | Mobil 375 × 667 | Litet |
 | Bakgrunden är ofta tom under frågan i quiz: 52–58 % av bilderna med blandade svar, 35–37 % med fyra svar | Mobil | Litet |
 | Havet kan läggas om i bild när adressfältet rör sig | Korta mobiler | Litet |

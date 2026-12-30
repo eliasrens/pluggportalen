@@ -101,7 +101,8 @@ spelet sköter sparningen i `paSvar` och `paSluta`.
 ## Skärpa, nivåer och 2D
 
 - **Start:** nivå Mellan, med högst så många bildpunkter som en yta på 840 × 600 (`ytfaktor` i `src/tre/niva.js`).
-- **Skarpare:** `src/tre/skarpa.js` höjer 1,4 gånger i taget när det flyter, upp till skärmens egen täthet. Efter en sänkning höjs inget
+- **Skarpare:** `src/tre/skarpa.js` höjer 1,4 gånger i taget när spelet håller minst 90 % av skärmens takt, aldrig under
+  28 bilder/s, upp till skärmens egen täthet. Efter en sänkning höjs inget
   mer i den fliken.
 - **Lägre nivå:** under 24 bilder/s i 3 s sänks nivån. På Låg försvinner bakgrunden i 3D.
 - **2D:** under 15 bilder/s på Låg i 3 s, eller tappad WebGL. 2D används också från start med `?2d=1`, utan WebGL eller när 3D inte
@@ -126,13 +127,23 @@ Rekordet skickas också som `bestScore` till `showResult`. Det är alltså inte 
 
 ## Prova och mäta
 
-`PORT=4168 node server.mjs`, sedan:
+`PORT=4168 node server.mjs`. Felet `EADDRINUSE` betyder att porten är upptagen, oftast av en förhandsvisning som redan är igång. Sedan:
 
 - `/preview/preview-havshoppet.html`: bara spelet. `?tabell=3`, `?division=1`, `?quiz=kort|lang|tva|manga`, `?niva=0|1|2`, `?klarade=27`
   (varv 10) och `?2d=1`. Sidans första kommentar beskriver allt, också hur man byter till 2D mitt i.
 - `/preview/preview-havshoppet-plugga.html`: appen med en databas i minnet. `?omrade=djur|vikingar|lastext`, `?dolt=omrade|klass`.
-- **Läxan mot emulatorerna:** `PORT=8939 bash admin/qa-laxor-939-preview.sh`. Kräver Java (`JAVA_BIN`) och `node_modules`. Logga in som elev
-  `4a01` / `lilla123` och öppna läxan "2:ans och 5:ans tabell". Lärare: `qaadmin` / `lilla123`. Vill du ha en annan tabell gör du en ny läxa som lärare. Stäng emulatorerna efteråt.
+- **Läxan mot emulatorerna:** kräver Java, kommandot `firebase` och paketen i `package.json`. Kör i projektets mapp:
+
+  ```
+  npm install
+  JAVA_BIN=<mappen med java> PORT=8939 bash admin/qa-laxor-939-preview.sh
+  ```
+
+  Byt ut `<mappen med java>` mot mappen där programmet `java` ligger. Hittas inte Java väntar skriptet i upp till 5 minuter innan det säger ifrån.
+  Skriptet är provat med `JAVA_BIN` satt och paketen på plats. Själva `npm install` är inte provat här.
+
+  Öppna `http://127.0.0.1:8939/` och logga in som elev `4a01` / `lilla123`. Läxan heter "2:ans och 5:ans tabell". Vill du ha en annan tabell gör
+  du en ny läxa som lärare, `qaadmin` / `lilla123`. Ctrl-C i terminalen stänger emulatorerna.
 
 Raden längst ner till vänster visar bilder/s, faktor, duk och nivå. Hur den läses står i
 [QA-rapporten](QA-RAPPORT-havshoppet.md#7-skärpan-så-läser-du-av-raden).
