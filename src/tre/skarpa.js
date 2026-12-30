@@ -20,6 +20,10 @@
 //             om provet inte går bra, gäller stegen ovan, och nästa mätning väntar allt längre. Räcker det bara
 //             till ett steg till låses stegen upp igen på samma sätt. En dator som är långsam på grunden mäts
 //             aldrig: den går exakt samma väg som utan DIREKT.
+//   FINARE    (#980) har skärmen en bildpunkt per CSS-bildpunkt är tunna streck och sneda kanter lite hackiga också
+//             i full skärpa. Efter DIREKT mäts därför en gång till, och räcker marginalen ritas upp till dubbelt så
+//             tätt som skärmen. Webbläsaren förminskar, och kanterna blir jämna. Bara mätningen leder hit, aldrig
+//             stegen. Går det inte bra är det tillbaka till full skärpa, aldrig till grunden.
 //   KRASCH    försvann fliken eller WebGL mitt i ett försök kan det ha varit minnet: inget höjs mer i fliken.
 //             En vanlig omladdning räknas inte dit, vakt.js säger till innan sidan stängs.
 //
@@ -30,7 +34,8 @@
 // ============================================================================
 
 import { SANK_FPS, SANK_S, ytfaktor } from "./niva.js";
-import { lager } from "./val.js";
+import { lasMinne, skrivMinne } from "./skarpa-minne.js";
+import { FIN_MINST, finast, skarpast } from "./skarpa-tak.js";
 
 export const STEG = 1.4;        // gånger så många bildpunkter
 const SISTA_BIT = 1.1;          // är det så här lite kvar till taket tas det i samma steg
@@ -51,30 +56,13 @@ const HACK_MS = 50;             // en så lång bildruta börjar om de 600
 const DEL = 0.4;
 const DEL_STEG = 0.6;           // ett enda steg, för att låsa upp: lägre krav, för det är litet och prövas som alla andra
 const VAXER = 0.45;             // dubbelt så många bildpunkter kostar minst så här stor del av dubbelt så mycket
+const VAXER_FIN = 0.7;          // FINARE är ingen nödvändighet: är det tveksamt ritas den stora bilden aldrig
 const NEJ_MS = 1500;            // till nästa mätning efter ett nej …
 const VANTA_MS = 5000;          // … och efter en sänkning
 const VANTA_MER = 4;            // så många gånger längre för varje: 5 s, 20 s, 80 s, 5 min, 21 min
 const LUGN_MS = 1000;           // efter start och paus
 const EFTER_BYTE_MS = 300;      // de första bildrutorna i en ny storlek säger inget
-const TAK_FAKTOR = 2;
-const TAK_PUNKTER = 4e6;        // över en bildpunkt per CSS-bildpunkt: minnet
 const LIKA = 1e-6;
-
-/** Den skarpaste faktorn som är någon idé: skärmens egen täthet, med ett tak för minnet. */
-export function skarpast(devicePixelRatio, area) {
-  const skarm = Math.min(TAK_FAKTOR, devicePixelRatio || 1);
-  return skarm <= 1 ? skarm : Math.max(1, Math.min(skarm, Math.sqrt(TAK_PUNKTER / area)));
-}
-
-function lasMinne(nyckel) {
-  try {
-    const { punkter, takt, last, krasch, missar } = JSON.parse(lager("sessionStorage").getItem(nyckel));
-    if (punkter >= 0 && takt >= 0) return { punkter: Number(punkter), takt: Number(takt), last: last === true, krasch: krasch === true, missar: Number(missar) || 0 };
-  } catch {
-    /* tomt, trasigt eller spärrat */
-  }
-  return { punkter: 0, takt: 0, last: false, krasch: false, missar: 0 };
-}
 
 /**
  * @param {object} o
@@ -82,11 +70,13 @@ function lasMinne(nyckel) {
  * @param {(faktor:number)=>number} [o.kostar]  ms per bild med den faktorn (kostnad.js). Utan den finns bara stegen
  */
 export function skapaSkarpa({ nyckel, kostar = null }) {
-  let { punkter, takt, last, krasch, missar } = lasMinne(nyckel); // bildpunkter som är klarade (0 = grunden), och takten då
-  let prov = null; // höjningen som prövas: { punkter, bra, daliga, omtag, direkt }
+  const minne = lasMinne(nyckel);
+  let { punkter, takt, last, krasch, fina } = minne; // bildpunkter som är klarade (0 = grunden), och takten då. fina = FINARE
+  let prov = null; // höjningen som prövas: { punkter, bra, daliga, omtag, direkt, fin }
   let fran = 0, rutor = 0, snabb = 0; // DIREKT: de senaste 600 ms, och takten i dem (0 = för långsam)
-  let nasta = null, nej = 0;          // … när nästa mätning får göras, och mätningar som sa nej
-  let yta = null;  // { area, grund, tak, faktor }
+  // … och för DIREKT och FINARE var för sig: sänkningar, mätningar som sa nej och när nästa mätning får göras
+  const full = { missar: minne.missar, nej: 0, nasta: 0 }, finare = { missar: minne.finaMissar, nej: 0, nasta: 0 };
+  let yta = null;  // { area, grund, tak, topp, faktor }
   let forra = null, start = 0, lugnTill = 0;
   let tider = [];  // ms mellan bildrutorna i sekunden som pågår
   let flyt = [];   // takten i de senaste sekunderna, så länge de flyter
@@ -94,15 +84,12 @@ export function skapaSkarpa({ nyckel, kostar = null }) {
 
   const ritade = () => yta.area * yta.faktor ** 2;
   const arHojd = () => !!yta && yta.faktor > yta.grund + LIKA;
+  const arFin = () => yta.faktor > yta.tak + LIKA;
   function spara(forsok = false) {
-    try {
-      const minns = { punkter, takt, last: last || forsok };
-      if (krasch || forsok) minns.krasch = true; // kraschar fliken nu försöker den inte igen
-      if (missar) minns.missar = missar;
-      lager("sessionStorage").setItem(nyckel, JSON.stringify(minns));
-    } catch {
-      /* spärrat eller fullt lager */
-    }
+    skrivMinne(nyckel, {
+      punkter, takt, last: last || forsok, krasch: krasch || forsok, // kraschar fliken nu försöker den inte igen
+      missar: full.missar, fina, finaMissar: finare.missar,
+    });
   }
   function borjaOm(nu, lugn = LUGN_MS) {
     forra = start = fran = nu;
@@ -115,22 +102,23 @@ export function skapaSkarpa({ nyckel, kostar = null }) {
   }
 
   /** Nästa mätning väntar, längre för varje gång: en dator på gränsen ska inte pendla. */
-  function skjutUpp() {
-    nasta = forra + (missar ? VANTA_MS : NEJ_MS) * VANTA_MER ** (missar + nej - 1);
+  function skjutUpp(vag) {
+    vag.nasta = forra + (vag.missar ? VANTA_MS : NEJ_MS) * VANTA_MER ** (vag.missar + vag.nej - 1);
   }
 
   /** En ny sänkning. Väntan räknas från den: ett nej dessförinnan ska inte göra den längre. */
-  function missa() {
-    missar++;
-    nej = 0;
+  function missa(vag) {
+    vag.missar++;
+    vag.nej = 0;
+    skjutUpp(vag);
   }
 
   /** Tillbaka till det som är klarat, och inga fler steg. */
   function las() {
     prov = null;
-    if (!last) missa(); // flera steg ner i rad är samma sänkning
+    if (last) skjutUpp(full);
+    else missa(full); // flera steg ner i rad är samma sänkning
     last = true;
-    skjutUpp();
     spara();
   }
 
@@ -141,17 +129,23 @@ export function skapaSkarpa({ nyckel, kostar = null }) {
     return !arHojd() || lagst >= HALLER * Math.min(takt, SENARE_FPS);
   }
 
-  function prova(nu, till, matt, direkt) {
+  /** FINARE höll inte: full skärpa igen. */
+  function slutaFint() {
+    fina = 0;
+    missa(finare);
+  }
+
+  function prova(nu, till, matt, direkt = false, fin = false) {
     // Takten får inte sjunka lite för varje steg. Mer än så är det skärmen som har bytt takt.
     takt = arHojd() && matt >= HALLER * takt ? Math.max(takt, matt) : matt;
-    prov = { punkter: till, bra: 0, daliga: 0, omtag: false, direkt };
+    prov = { punkter: till, bra: 0, daliga: 0, omtag: false, direkt, fin };
     spara(true);
     borjaOm(nu, EFTER_BYTE_MS);
   }
 
   function hoj(nu) {
     const nya = ritade() * STEG, topp = yta.tak ** 2 * yta.area;
-    prova(nu, nya * SISTA_BIT >= topp ? topp : nya, flyt.slice(-FLYT_S).sort((a, b) => a - b)[1], false);
+    prova(nu, nya * SISTA_BIT >= topp ? topp : nya, flyt.slice(-FLYT_S).sort((a, b) => a - b)[1]);
   }
 
   /** Håller datorn takten just nu? Mäts för sig: sekunderna ovan börjar först efter LUGN_MS. */
@@ -169,18 +163,20 @@ export function skapaSkarpa({ nyckel, kostar = null }) {
     rutor = 0;
   }
 
-  /** Klarar datorn full skärpa med god marginal? @returns {boolean} duken är omställd, av mätningen eller av höjningen */
+  /** Klarar datorn full skärpa, eller mer, med god marginal? @returns {boolean} duken är omställd, av mätningen eller av höjningen */
   function direkt(nu, lugnt) {
-    if (!kostar || krasch || prov || !snabb || !lugnt || nu < nasta || !yta || yta.faktor >= yta.tak - LIKA) return false;
+    if (!kostar || krasch || prov || !snabb || !lugnt || !yta) return false;
+    const fin = yta.faktor >= yta.tak - LIKA, vag = fin ? finare : full, mal = fin ? yta.topp : yta.tak;
+    if (nu < vag.nasta || yta.faktor >= mal - LIKA) return false;
     const ryms = (DEL * 1000) / Math.min(snabb, BRA_FPS), har = kostar(yta.faktor);
     // Dagens storlek säger ungefär vad den stora kostar: är den säkert för dyr behöver den aldrig ritas.
-    const klarar = (f, hogst) => har * Math.max(1, VAXER * (f / yta.faktor) ** 2) <= hogst && kostar(f) <= hogst;
-    const steg = Math.min(yta.tak, yta.faktor * Math.sqrt(STEG));
-    const till = klarar(yta.tak, ryms) ? yta.tak : last && steg < yta.tak && klarar(steg, (ryms * DEL_STEG) / DEL) ? steg : 0;
-    if (till) prova(nu, till ** 2 * yta.area, snabb, true);
+    const klarar = (f, hogst) => har * Math.max(1, (fin ? VAXER_FIN : VAXER) * (f / yta.faktor) ** 2) <= hogst && kostar(f) <= hogst;
+    const steg = yta.faktor * Math.sqrt(STEG);
+    const till = klarar(mal, ryms) ? mal : !fin && last && steg < mal && klarar(steg, (ryms * DEL_STEG) / DEL) ? steg : 0;
+    if (till) prova(nu, till ** 2 * yta.area, snabb, true, fin);
     else {
-      nej++;
-      skjutUpp();
+      vag.nej++;
+      skjutUpp(vag);
     }
     return true;
   }
@@ -197,16 +193,20 @@ export function skapaSkarpa({ nyckel, kostar = null }) {
       prov.daliga++;
       if (prov.daliga < 2 && fps >= TVARSTOPP * mot) return false;
       if (prov.direkt) {
+        if (prov.fin) slutaFint();
+        else missa(full);
         prov = null;
-        missa();
-        skjutUpp();
         spara();
       } else las();
       return true;
     }
     if (++prov.bra < 2) return false;
-    punkter = Math.max(punkter, Math.min(prov.punkter, ritade())); // ytan kan ha krympt under tiden
-    if (prov.direkt) last = false; // det var ett hack, inte datorn
+    const klarat = Math.min(prov.punkter, ritade()); // ytan kan ha krympt under tiden
+    if (prov.fin) fina = Math.max(fina, klarat);
+    else {
+      punkter = Math.max(punkter, klarat);
+      if (prov.direkt) last = false; // det var ett hack, inte datorn
+    }
     prov = null;
     spara();
     return false;
@@ -214,8 +214,14 @@ export function skapaSkarpa({ nyckel, kostar = null }) {
 
   /** @returns {boolean} har ett klarat steg blivit för långsamt? */
   function forLangsamt(fps) {
-    langsamma = fps < Math.max(SANK_FPS, SENARE * Math.min(takt, SENARE_FPS)) ? langsamma + 1 : 0;
+    const fin = arFin(); // mer än full skärpa får inte kosta någon fart alls
+    langsamma = fps < Math.max(SANK_FPS, (fin ? HALLER : SENARE) * Math.min(takt, SENARE_FPS)) ? langsamma + 1 : 0;
     if (langsamma < SANK_S) return false;
+    if (fin) {
+      slutaFint();
+      spara();
+      return true;
+    }
     const nya = ritade() / STEG;
     punkter = fps < SANK_FPS || nya <= yta.grund ** 2 * yta.area ? 0 : nya;
     las();
@@ -241,9 +247,13 @@ export function skapaSkarpa({ nyckel, kostar = null }) {
     faktor(niva, devicePixelRatio, bredd, hojd) {
       const area = bredd * hojd, grund = ytfaktor(niva, devicePixelRatio, bredd, hojd);
       const tak = niva === 0 ? grund : Math.max(grund, skarpast(devicePixelRatio, area));
-      const mal = Math.sqrt((prov ? prov.punkter : punkter) / area);
-      yta = { area, grund, tak, faktor: mal > tak - LIKA ? tak : Math.max(grund, mal) };
-      return yta.faktor;
+      const topp = niva === 0 ? grund : Math.max(tak, finast(devicePixelRatio, area));
+      const mal = Math.sqrt((prov && !prov.fin ? prov.punkter : punkter) / area);
+      const fin = Math.min(topp, Math.sqrt((prov?.fin ? prov.punkter : fina) / area));
+      let faktor = Math.max(grund, mal);
+      if (mal > tak - LIKA) faktor = fin >= FIN_MINST * tak ? fin : tak;
+      yta = { area, grund, tak, topp, faktor };
+      return faktor;
     },
     /** Ritas fler bildpunkter än grunden just nu? */
     arHojd,
@@ -257,7 +267,7 @@ export function skapaSkarpa({ nyckel, kostar = null }) {
       if (forra === null) {
         borjaOm(nu);
         // En ny omgång i samma flik får mäta direkt efter en enda sänkning: den kan ha varit ett hack.
-        if (missar > 1) skjutUpp();
+        for (const vag of [full, finare]) if (vag.missar > 1) skjutUpp(vag);
       } else rakna(nu);
       if (direkt(nu, lugnt)) {
         forra = nu;
@@ -289,10 +299,11 @@ export function skapaSkarpa({ nyckel, kostar = null }) {
       spara();
       return true;
     },
-    /** WebGL tappades. Kan ha varit minnet: dagens upplösning resten av fliken. */
+    /** WebGL tappades. Kan ha varit minnet: dagens upplösning resten av fliken. I FINARE räcker det att sluta med det. */
     tappad() {
       if (!prov && !arHojd()) return;
-      punkter = 0;
+      if (!arFin()) punkter = 0;
+      fina = 0;
       krasch = true;
       las();
     },

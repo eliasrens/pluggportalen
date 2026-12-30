@@ -16,6 +16,7 @@ vidVarjeTest();
 
 const FULLHD = [1656, 953], GRUND = ytfaktor(1, 1, ...FULLHD);
 const snabbt = (punkter) => 0.3 + (0.7 * punkter) / 1e6; // ms, ungefär som ett eget grafikkort
+const lagom = (punkter) => 0.5 + (3 * punkter) / 1e6;   // räcker till full skärpa men inte till mer (tre-finare-980.test.js)
 const spelat = (o) => ({ faktor: o.faktor, logg: o.logg, handelser: o.handelser });
 
 /** Samma dator i en ny flik med skärpan före ändringen och med den nya. */
@@ -37,9 +38,10 @@ test("en stark dator når skärmens egen täthet inom två sekunder, i alla stor
     const o = omgang({ yta, dpr, kort: snabbt });
     assert.equal(o.faktor, ytfaktor(1, dpr, ...yta), `${namn}: börjar som förut`);
     o.spela(30, stark(hz));
-    assert.equal(o.faktor, dpr, namn);
+    assert.equal(o.logg[0][1], dpr, namn);
+    assert.ok(o.faktor >= dpr, namn);
     assert.ok(o.logg[0][0] < 2000, `${namn}: ${o.logg[0][0]} ms`);
-    assert.deepEqual([o.logg.length, o.sankningar, minne().last], [1, 0, false], namn);
+    assert.deepEqual([o.sankningar, minne().last], [0, false], namn);
     o.slut();
   }
 });
@@ -48,7 +50,7 @@ test("de sex fallen: full skärpa inom några sekunder", () => {
   const d = stark(60), full = (o, namn, ms = 2000) => {
     const [nar] = o.logg.find(([, f]) => f === 1) ?? [Infinity];
     assert.ok(nar - (o.fran ?? 0) < ms, `${namn}: ${nar}`);
-    assert.equal(o.faktor, 1, namn);
+    assert.ok(o.faktor >= 1, namn);
   };
   const ny = (mer) => { nyFlik(); return omgang({ yta: FULLHD, kort: snabbt, ...mer }); };
   full(ny().spela(10, d), "ny flik");
@@ -74,7 +76,7 @@ test("de sex fallen: full skärpa inom några sekunder", () => {
   o.logg.length = 0;
   o.fran = o.nu;
   o.spela(10, d);
-  assert.equal(o.faktor, 1, "många storlekar");
+  assert.ok(o.faktor >= 1, "många storlekar");
 
   o = ny().spela(0.4, d);
   o.ruta(300);
@@ -83,7 +85,7 @@ test("de sex fallen: full skärpa inom några sekunder", () => {
 });
 
 test("två hack i ett försök låser inte: snart full skärpa igen", () => {
-  const d = stark(60), o = omgang({ yta: FULLHD, kort: snabbt }).spela(1.2, d);
+  const d = stark(60), o = omgang({ yta: FULLHD, kort: lagom }).spela(1.2, d);
   assert.equal(o.faktor, 1);
   o.spela(2, 10);
   assert.equal(o.faktor, GRUND, "tillbaka");
@@ -97,7 +99,7 @@ test("en flik som är låst sedan förut låses upp när mätningen visar god ma
   const utan = omgang({ yta: FULLHD }).spela(60, stark(60));
   assert.equal(utan.faktor, GRUND, "utan mätning: låst som förut");
   utan.slut();
-  const o = omgang({ yta: FULLHD, kort: snabbt }).spela(10, stark(60));
+  const o = omgang({ yta: FULLHD, kort: lagom }).spela(10, stark(60));
   assert.deepEqual([o.faktor, minne().last], [1, false]);
   assert.ok(o.logg[0][0] < 2000);
   o.slut();
@@ -132,7 +134,7 @@ test("mätningar som sa nej före två hack gör inte väntan längre", () => {
 });
 
 test("omladdning och krasch är olika saker: efter en krasch mitt i ett försök höjs inget mer i fliken", () => {
-  for (const kort of [snabbt, null]) {
+  for (const kort of [lagom, null]) {
     nyFlik();
     let o = omgang({ yta: FULLHD, kort });
     while (!o.hojningar) o.ruta(1000 / 60);
@@ -152,10 +154,10 @@ test("omladdning och krasch är olika saker: efter en krasch mitt i ett försök
 });
 
 test("tappad WebGL på en höjd bild: inget höjs mer i fliken, inte ens direkt", () => {
-  const o = omgang({ yta: FULLHD, kort: snabbt }).spela(10, stark(60));
+  const o = omgang({ yta: FULLHD, kort: lagom }).spela(10, stark(60));
   o.tappa();
   o.slut();
-  const igen = omgang({ yta: FULLHD, kort: snabbt }).spela(60, stark(60));
+  const igen = omgang({ yta: FULLHD, kort: lagom }).spela(60, stark(60));
   assert.deepEqual([igen.faktor, igen.matningar.length], [GRUND, 0]);
 });
 
@@ -219,7 +221,7 @@ test("för tungt trots mätningen: tillbaka inom två sekunder, och högst någr
 test("datorn blir varm eller går över på batteri: ner till något som håller, och ingen pendling", () => {
   let varm = false;
   const d = (p) => (varm && p > 1.2e6 ? 1000 / 30 : 1000 / 60);
-  const o = omgang({ yta: FULLHD, kort: snabbt }).spela(60, d);
+  const o = omgang({ yta: FULLHD, kort: lagom }).spela(60, d);
   assert.equal(o.faktor, 1);
   varm = true;
   o.logg.length = 0;
