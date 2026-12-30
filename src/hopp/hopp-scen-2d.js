@@ -23,7 +23,7 @@ const HORISONT_Z = -90;   // så långt bort syns havet: där har diset dolt sak
 const HIMMEL_Z = -36;     // solens storlek
 const HIMMEL = { x: -45, y: -14, b: 90, h: 14.5 }; // rutan som biomets platt.himmel ryms i
 const VAGRADER = 8, VAG_AVSTAND = 3, VAG_RUTA = 6, VAG_HALV = 30; // enheter
-const TATT = 0.7;         // så lite dis gör inget i 2D
+const TATT = 0.5;         // så mycket dis syns inte i 2D: det som är nära är helt tätt
 const VAG_DJUP = VAGRADER * VAG_AVSTAND;
 const FLAGGA = [
   { form: [[-0.045, 0.1], [0.045, 0.1], [0.045, 1.5], [-0.045, 1.5]].map(([x, y]) => platt(x, y, 0)), farg: 0x3b3350 },

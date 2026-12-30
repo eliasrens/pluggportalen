@@ -25,9 +25,9 @@
 // hoppet, och där var det fritt. Framåt glider havet aldrig. Platserna är valda så att det sker sällan.
 // ============================================================================
 
-import { BLOCK_BOTTEN, blockPlats, korridor, projicera } from "./hopp-vy.js";
+import { BLOCK_BOTTEN, korridor, projicera } from "./hopp-vy.js";
 
-export const ANTAL_SAKER = 20;
+export const ANTAL_SAKER = 30;
 /** Rutan som ett bioms sak ryms i vid storlek 1, foten med skummet också. Höjden räknas från vattnet. */
 export const SAK = { radie: 2, hojd: 4 };
 /** Diset börjar och är tätt så här många enheter bortom kamerans avstånd. */
@@ -37,7 +37,7 @@ const LUFT = 0.4;       // mellan en sak och blocken
 const FIGUR = 1.3;      // figurens och plattformens halva bredd
 const KANT = 20;        // px utanför bilden innan en sak får byta plats
 const NARMAST = 9;      // de första sakerna, enheter framför figuren
-const BORTERST = 80;    // … och de sista
+const BORTERST = 100;   // … och de sista
 const MARGINAL = 0.3;   // så mycket längre än den måste glider havet, så att det dröjer till nästa gång
 const BRED_BILD = 18;   // halva bilden 30 enheter bort när sakerna har full storlek
 
@@ -73,10 +73,13 @@ export function skapaDekor({ kam, slump = Math.random }) {
     return dis(narmast) < 1 && h > -KANT && v < kam.yta.bredd + KANT && n > -KANT && o < kam.yta.hojd + KANT;
   }
 
+  /** Kommer blocken så långt fram innan allt ställs om? Bortom det får saker ligga var som helst. */
+  const nasBar = (s, fram) => fram - radie(s) <= k.bort + hoppKvar * k.steg;
+
   /** Så långt från mitten måste saken vara när figuren står i (0, 0) och saken `fram` framför. 0 = var som helst. */
   function behov(s, fram) {
     const r = radie(s);
-    if (fram - r > k.bort + hoppKvar * k.steg) return 0; // dit kommer figuren inte
+    if (!nasBar(s, fram)) return 0;
     // Perspektivet drar in det som ligger bortom raden mot mitten. Närmare kameran än raden räcker det att den är
     // utanför raden i bild. Behovet växer aldrig när saken kommer närmare.
     const djup = (f) => projicera(kam.vy, kam.yta, { x: 0, y: BLOCK_BOTTEN, z: -f }).djup;
@@ -99,7 +102,7 @@ export function skapaDekor({ kam, slump = Math.random }) {
   }
 
   const ut = (s, x, z, storlek) => Object.assign(s, { x: x - nolla.x, z: z - nolla.z, s: storlek, hojd: mellan(0.85, 1.2), vrid: mellan(0, 2 * Math.PI) });
-  const krockar = (s) => saker.some((q) => q !== s && Math.hypot(q.x - s.x, q.z - s.z) < radie(q) + radie(s) + 1);
+  const krockar = (s, antal = ANTAL_SAKER) => saker.some((q, i) => i < antal && q !== s && Math.hypot(q.x - s.x, q.z - s.z) < radie(q) + radie(s) + 1);
 
   /** En ny plats långt fram där diset är tätt. */
   function langtFram(s) {
@@ -113,17 +116,21 @@ export function skapaDekor({ kam, slump = Math.random }) {
   }
 
   /** Alla på nya platser, varannan på var sida, från strax framför figuren till långt in i diset. */
-  function laggUt(antal) {
-    const steg = (BORTERST - NARMAST) / ANTAL_SAKER, sidhopp = Math.hypot(...[...Array(antal).keys()].map((i) => blockPlats(i, antal, kam.smal).x)) / Math.sqrt(antal);
+  function laggUt() {
+    const steg = (BORTERST - NARMAST) / ANTAL_SAKER, sidhopp = k.sidhopp;
     // På en smal bild måste sakerna ligga närmare, annars åker de ut ur bilden redan långt bort.
     const narmst = Math.min(1.4, (0.6 * (halvBild(15) - k.halv)) / sidhopp - 0.45);
     let sida = slump() < 0.5 ? -1 : 1;
     saker.forEach((s, i) => {
       const fram = NARMAST + (i + mellan(-0.3, 0.3)) * steg, liten = i % 3 !== 2;
-      const storlek = lagomStor(liten ? mellan(0.55, 0.9) : mellan(1.3, 1.6) + fram / 130);
+      s.s = lagomStor(liten ? mellan(0.55, 1) : mellan(1.3, 1.7) + fram / 80);
       // Så långt utanför korridoren: figuren driver i sidled på vägen dit, men saken ska hinna synas när den passerar.
       const ute = sidhopp * (narmst + 0.95 * Math.sqrt(Math.max(0, fram - k.nara) / k.steg) + mellan(0, 0.6) + (liten ? 0 : 0.4));
-      ut(s, sida * (k.halv + LUFT + ute + storlek * SAK.radie), -fram, storlek);
+      for (let n = 0; n < 12; n++) {
+        const x = nasBar(s, fram) ? k.halv + LUFT + ute + n * 0.5 + radie(s) : mellan(0.05, 1) * halvBild(BORTERST / 2);
+        ut(s, sida * x, -fram, s.s);
+        if (!krockar(s, i)) break;
+      }
       sida = -sida;
     });
     version++;
@@ -145,18 +152,18 @@ export function skapaDekor({ kam, slump = Math.random }) {
       hoppets = 0;
     },
     /** Sakerna lades ut för den andra sortens rad: mobilen vreds, och hela bilden byts ändå. */
-    yta(antal) {
+    yta() {
       k = korridor(kam.yta, flest);
-      if (!nytt) laggUt(antal);
+      if (!nytt) laggUt();
     },
     visa(pa) {
-      if (pa && !syns && !nytt) laggUt(4);
+      if (pa && !syns && !nytt) laggUt();
       syns = pa;
     },
-    fraga(antal, hogst) {
+    fraga(hogst) {
       flest = hogst;
       k = korridor(kam.yta, flest);
-      if (nytt) laggUt(antal);
+      if (nytt) laggUt();
       nytt = false;
     },
     /** Anropas när kameran har börjat röra sig mot p. */

@@ -186,7 +186,7 @@ export function skapaBana({ lugnt = false, slump } = {}) {
         const smal = kam.vy && kam.smal, antal = rad.length || 4;
         yta = { ...ny };
         kam.passa(yta, antal, direkt);
-        if (direkt && smal !== kam.smal) dekor.yta(antal);
+        if (direkt && smal !== kam.smal) dekor.yta();
       }
       return direkt;
     },
@@ -208,7 +208,7 @@ export function skapaBana({ lugnt = false, slump } = {}) {
       radTid = inTid = 0;
       rad = Array.from({ length: antal }, (_, i) => ({ i, b: null }));
       kam.passa(yta, antal, false);
-      dekor.fraga(antal, flest);
+      dekor.fraga(flest);
       for (const r of rad) {
         const p = radPlats(r);
         r.b = ta({ x: p.x - medHavet(), z: p.z - (lugnt ? 0 : KOMMER_FRAN), lyft: 0 });
