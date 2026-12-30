@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="sv">
   <head>
-    <!-- PREVIEW #968, #970, #975: Havshoppet, som i appen till höger om en meny. Adressen väljer frågorna:
+    <!-- PREVIEW #968, #970, #975, #976: Havshoppet, som i appen till höger om en meny. Adressen väljer frågorna:
            (inget)         3:ans tabell          ?tabell=2,5,10   andra tabeller
            ?division=1     även division
            ?quiz=kort | lang | tva | manga      påhittade quizfrågor
@@ -14,6 +14,8 @@
          window.hoppRatt()  numret på rätt svar (0–3)
          window.hoppTill(n) svarar rätt en gång och hamnar i biom n, räknat från 0. Går genom det riktiga bytet
          window.hoppTill2d() tappar WebGL-kontexten på riktigt: bytet till 2D, var som helst i spelet
+         Raden längst ner: pixelfaktorn, dukens storlek i bildpunkter och nivån. Skärpan höjs av sig själv när
+         det flyter. Börja om på dagens upplösning: ta bort sessionStorage["pp:havshoppet:skarpa"] och ladda om.
          Långsam dator: sessionStorage["pp:havshoppet:langsam"] = "1" och ladda om -> 2D. Ta bort den för 3D igen. -->
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -41,6 +43,7 @@
       import { skapaHelskarmsram } from "../src/helskarmsram.js";
       import { foljSpelyta } from "../src/spelyta.js";
       import { el } from "../src/ui-grund.js";
+      import { mattRad, mattText, varjeSekund } from "./matt-3d.js";
 
       const val = new URLSearchParams(location.search);
       if (val.has("niva")) sessionStorage.setItem("pp:havshoppet:niva", val.get("niva"));
@@ -106,13 +109,13 @@
       if (Number(val.get("klarade")) > 0) window.hoppTill(Number(val.get("klarade")));
 
       const matt = document.getElementById("matt");
-      let rutor = 0;
-      (function rakna() { rutor++; requestAnimationFrame(rakna); })();
-      setInterval(() => {
-        const r = window.hopp?.scen.tre?.renderer;
-        matt.textContent = `${r ? `${r.info.render.calls} ritanrop` : "2D"}, ${rutor} bilder/s`;
-        rutor = 0;
-      }, 1000);
+      const rad = mattRad();
+      varjeSekund((fps) => {
+        const tre = window.hopp?.scen.tre;
+        const text = `${fps} bilder/s, ${tre ? mattText(tre) : "2D"}`;
+        matt.textContent = tre ? `${tre.renderer.info.render.calls} ritanrop, ${text}` : text;
+        rad(text);
+      });
     </script>
   </body>
 </html>
