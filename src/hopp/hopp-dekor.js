@@ -14,8 +14,8 @@
 //   borja, yta, fraga, hoppa, flytta, tillbaka, nyttDrag, stega   anropas av banan
 //
 // NYA PLATSER: en sak byter plats bara när den är utanför bilden, och hamnar då så långt
-// fram att diset döljer den. Alla ställs om på en gång bara i borja, bakom slöjan (eller när de inte syntes,
-// eller när mobilen vrids).
+// fram att diset döljer den. Alla ställs om på en gång bara i borja, bakom slöjan (eller när
+// de inte syntes, eller när mobilen vrids så att raderna byter form).
 //
 // FRI KORRIDOR: rakt fram från figuren är det alltid fritt, så brett som blocken behöver och så långt som figuren
 // kan komma innan allt ställs om. Hoppen går upp till 4,2 enheter i sidled, så en sak som står still kan ändå hamna
@@ -23,6 +23,7 @@
 // som en enhet, precis så långt som behövs och bara medan kameran ändå rör sig. Glidet går alltid åt samma håll som
 // hoppet och är aldrig längre än hoppets steg i sidled: då har saken precis samma avstånd till figuren som före
 // hoppet, och där var det fritt. Framåt glider havet aldrig. Platserna är valda så att det sker sällan.
+// Längre bort än blocken hinner komma innan allt ställs om får sakerna ligga var som helst (nasBar).
 // ============================================================================
 
 import { BLOCK_BOTTEN, korridor, projicera } from "./hopp-vy.js";
