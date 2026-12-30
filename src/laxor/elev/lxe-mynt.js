@@ -4,7 +4,8 @@
 // lxe-glosor.js, tabellMynt i lxe-tabell.js). Laddas lat ihop med övningen
 // (OVNINGAR i lxe-bilagor.js); reglerna och talen: ../laxor-mynt.js.
 //
-//   kopplaGlosor(glosorMynt) / kopplaTabell(tabellMynt) – fyller krokarna.
+//   kopplaGlosor(glosorMynt) / kopplaTabell(tabellMynt) – fyller krokarna och
+//   betalar det som en tidigare vy lämnat kvar.
 //
 // UTBETALNINGEN går samma väg som övriga källor: data-mynt.js tjanaMynt med
 // källan "laxa" (dagskvittot, taken). Mynten per rätt samlas per bilaga och
@@ -14,6 +15,8 @@
 // SAMMA transaktion (medDok) – reglerna (lxBonusarOk) nekar då hela
 // transaktionen om bonusen redan finns, läxan inte syns eller mynten är av.
 // Läxans myntPa/arkiverad läses ur bevakningen (lärarens ändringar live).
+// Kassan betalas också före utloggningen (lxe-lamna.js). Hinner den inte det ligger
+// mynten kvar på elevens post tills samma elev är tillbaka (#969).
 //
 // Raden (myntRad) visar mynten från den här bilagan i sessionen, bonusarna
 // och MYNT_DAG_TAK_TEXT när dagstaket är nått. Övningen och sparningen av
@@ -24,7 +27,9 @@ import { escHtml } from "../../ui.js";
 import { coinIcon } from "../../icons.js";
 import { serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import { serverNow } from "../../data-class-lock.js";
+import { currentStudentId } from "../../auth.js";
 import { laxorForMe } from "./laxor-watch.js";
+import { innanUtloggning } from "./lxe-lamna.js";
 import {
   KALLA, MYNT_DAG_TAK_TEXT, attBetala, bonusBelopp, bonusFalt, efterBetalning, glosBonusar, laxaGerMynt,
   myntRadDelar, noteraTak, nyKassa, rattSvar, tabellBonusar, takIdag,
@@ -43,6 +48,9 @@ const givnaNu = new Map();
 
 const tjana = async (...a) => (await import("../../data-mynt.js")).tjanaMynt(...a);
 
+/** Är postens elev inloggad? En utloggning laddar inte om sidan (delad dator). */
+const inloggad = (p) => currentStudentId() === p.meId;
+
 function post({ laxa, bilaga, meId, myntRad }) {
   const nyckel = `${meId}/${laxa.id}/${bilaga.id}`;
   let p = poster.get(nyckel);
@@ -55,8 +63,9 @@ function post({ laxa, bilaga, meId, myntRad }) {
   return p;
 }
 
-/** Läxan som den ser ut i bevakningen just nu (null = inte synlig längre). */
+/** Läxan som den ser ut i bevakningen just nu (null = inte synlig längre, eller eleven har loggat ut). */
 async function aktuell(meId, laxaId) {
+  if (currentStudentId() !== meId) return null;
   const { laxor } = await laxorForMe(meId);
   return laxor.find((l) => l.id === laxaId) || null;
 }
@@ -103,7 +112,7 @@ function betala(p) {
   // Pågår en utbetalning tar dess slinga det nya också – annars en ny runda efteråt.
   if (p.pagar) return p.pagar.then(() => (p.kassa.vantar && !p.timer ? betala(p) : undefined));
   p.pagar = (async () => {
-    for (;;) {
+    while (inloggad(p)) {
       p.kassa.takDag = takDagar.get(p.meId) ?? p.kassa.takDag;
       const m = attBetala(p.kassa, serverNow());
       if (!m) break;
@@ -113,8 +122,9 @@ function betala(p) {
       } catch (err) {
         console.warn("Läxor: mynten kunde inte betalas", err?.code || err);
       }
+      if (res?.nekad && !inloggad(p)) res = null; // eleven loggade ut under tiden: mynten väntar
       efterBetalning(p.kassa, m, res, serverNow());
-      visaSaldo(res);
+      if (inloggad(p)) visaSaldo(res);
       if (res?.tak) takDagar.set(p.meId, p.kassa.takDag);
       rita(p);
       if (!res) {
@@ -187,21 +197,22 @@ async function vidKlar(info, nycklar) {
 }
 
 export function kopplaGlosor(krok) {
+  betalaAllt();
   krok.ratt = (info) => void vidRatt(info).catch((err) => console.warn("Läxor: mynt", err));
   krok.omgangKlar = (info) => void vidKlar(info, (har) => glosBonusar(info.procent, info.bilaga.id, [...har]))
     .catch((err) => console.warn("Läxor: mynt", err));
 }
 
 export function kopplaTabell(krok) {
+  betalaAllt();
   krok.ratt = (info) => void vidRatt(info).catch((err) => console.warn("Läxor: mynt", err));
   krok.malNatt = (info) => void vidKlar(info, (har) => tabellBonusar(info.bilaga.id, [...har]))
     .catch((err) => console.warn("Läxor: mynt", err));
 }
 
-// Fliken döljs (eller sidan stängs): betala det som väntar.
-const betalaAllt = () => {
-  for (const p of poster.values()) if (p.kassa.vantar) betala(p);
-};
+// Fliken döljs, sidan stängs eller eleven loggar ut: betala det som väntar.
+const betalaAllt = () => Promise.all([...poster.values()].filter((p) => p.kassa.vantar || p.pagar).map(betala));
+innanUtloggning(betalaAllt);
 document.addEventListener("visibilitychange", () => {
   if (document.visibilityState === "hidden") betalaAllt();
 });

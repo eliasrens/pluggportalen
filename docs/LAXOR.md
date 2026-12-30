@@ -205,8 +205,11 @@ läxor med PDF och bild.
 | --- | --- |
 | `src/mult/generator.js` | `opts.tabeller` (faktorer) + `opts.division`: påsen har varje par med minst en faktor ur listan EN gång i slumpad ordning (2×7 eller 7×2, aldrig båda i samma påse), med division även `t·k ÷ t` (`op: "div"`, nyckel `"14:2"`). Utan `tabeller` är strömmen byte för byte densamma som före #942 (avtryck i `test/mult-generator.test.js`). Kopian i `functions/matchdagen/kallor/` synkas med `npm run sync:matchdagen`. |
 | `src/laxor/larare/laxl-tabell.js` | Redigeraren bakom "+ Gångertabell" (`LAGG_TILL`): snabbvalen ur `TABELL_SNABBVAL` (ersätter kryssen), kryssrutor 0–10, "Även division", mål (1–100, tomt = 20) och en rad som säger vad eleverna tränar. |
-| `src/laxor/elev/lxe-tabell.js` | Övningen (`OVNINGAR.tabell`): "Börja öva" → snabbsvaret (`src/mult/fast-answer.js`, CSS:en laddas lat) → "Du klarade 20 rätt i rad!" → "Vill du köra en gång till?". Räknaren: rätt i rad, stapel mot målet, bästa hittills. **Myntkroken för E3:** `tabellMynt.ratt` / `tabellMynt.malNatt` (se filhuvudet). |
+| `src/laxor/elev/lxe-tabell.js` | Övningen (`OVNINGAR.tabell`), två knappar (#969, se nedan): "Hoppa på isflak" och "Skriv svaren" → snabbsvaret (`src/mult/fast-answer.js`, CSS:en laddas lat) → "Du klarade 20 rätt i rad!" → "Vill du köra en gång till?". Räknaren: rätt i rad, stapel mot målet, bästa hittills. **Myntkroken för E3:** `tabellMynt.ratt` / `tabellMynt.malNatt` (se filhuvudet). |
 | `src/laxor/elev/lxe-tabell-logik.js` | Ren logik (`test/laxor-tabell.test.js`): frågekällan (generatorn + missade tal tillbaka med två frågor emellan) och räknaren (`registrera`, `nyOmgang`, `attSpara`). |
+| `src/laxor/elev/lxe-tabell-spara.js` | `tabellSparning(…)`: den enda sparningen av `tabell[bilagaId]`, för båda övningarna (#969). |
+| `src/laxor/elev/lxe-tabell-spel.js` | `oppnaHavshoppet(…)`: Havshoppet (`src/hopp/`, laddas med `import()`) i helskärmsramen, och resultatet efter "Sluta" (#969). |
+| `src/laxor/elev/lxe-lamna.js` | `innanUtloggning(fn)`: sparningen och mynten som logga ut-knappen i `ui.js` väntar på, högst 1,5 s (#969). |
 | `src/styles/60-laxor-tabell.css` | `.lxe-tabell-*` och `.lxl-tabell-*` (bygg om `src/styles.css` med `npm run build:css`). |
 
 ### Beslut och antaganden (E2)
@@ -235,6 +238,31 @@ läxor med PDF och bild.
 
 QA: läraren skapar en läxa med "+ Gångertabell" → 2:an i `qa-laxor-939-preview.sh`
 (`qaadmin`), eleven `4a01` öppnar den (seeden har även `qa-tabell`, 2:an + 5:an).
+
+### Hoppa på isflak (Havshoppet i läxan, #969)
+
+Gäller alla läxor med bilagan Gångertabell, också de som redan ligger ute.
+Uppdraget: `docs/UTVECKLINGSUPPDRAG_HAVSHOPPET.md` §6.2 och tillägget.
+
+1. **Rollerna:** i "Hoppa på isflak" nöter eleven, i "Skriv svaren" visar eleven att
+   tabellen sitter. Läxans tabeller och "även division" gäller i båda. Målet och
+   bonusen nås bara i "Skriv svaren".
+2. **Bocken:** spelet ökar `ratt` och `forsok` (en per spelstart med minst ett svar,
+   inte per plask). `basta` skickas aldrig med, så lärarens översikt visar
+   "Bäst 0 i rad · 30 rätt" och målet ser inte klart ut.
+3. **Mynten:** ett per rätt svar genom `tabellMynt.ratt`, samma kassa och tak.
+   Spelet anropar aldrig `tabellMynt.malNatt`.
+4. **Sparningen** är gemensam (`lxe-tabell-spara.js`). Räknarna ligger kvar i minnet
+   med elevens uid i nyckeln. Det som inte gick att spara följer med nästa gång samma
+   elev öppnar läxan. Bocken får en skrivning i taget.
+5. **Delad dator:** `skrivBock` och kassan i `lxe-mynt.js` skriver bara när vyns elev
+   fortfarande är inloggad. Annars väntar de på att samma elev kommer tillbaka.
+   Logga ut-knappen väntar på den sista sparningen.
+6. **En övning i taget:** startar eleven en tabell stängs den som var igång. Spelet
+   lyssnar på hela sidans tangenter, och snabbsvaret håller kvar fokus.
+7. **Går spelet inte att öppna** visas en rad om det, och "Skriv svaren" finns kvar.
+
+Tester: `test/laxor-hopp-969.test.js`.
 
 ## Glosor för eleven (sub-issue E, #943)
 
@@ -359,8 +387,8 @@ Para ihop-bräden). Elev `4a01` / `lilla123`.
 6. **Myntraden:** mynten från bilagan i sessionen ("+12 Pluggmynt", `coinIcon`
    – inte mynt-emojin), bonusarna och takraden. Tabellens bonus visas i
    "Du klarade …"-beskedet (`data-mynt-klart`).
-7. **`meId` i krokarna:** E/E2 skickar med vyns elev; en utbetalning efter en
-   utloggning på en delad dator nekas (isSelf) och släpps.
+7. **`meId` i krokarna:** E/E2 skickar med vyns elev. Mynt som inte hann betalas före
+   en utloggning ligger kvar på elevens post tills samma elev är tillbaka (#969).
 
 **Deploy:** `firebase deploy --only firestore:rules` FÖRE webben (källan `laxa`
 och bonusregeln). Inga functions.

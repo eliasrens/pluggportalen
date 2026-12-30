@@ -90,6 +90,15 @@
 
 .lxe-tabell-sluta { justify-self: center; }
 
+/* "Hoppa på isflak" och "Skriv svaren" (#969) */
+.lxe-tabell-val { display: flex; flex-wrap: wrap; gap: 12px; }
+.lxe-tabell-val .lxe-knapp { flex-direction: column; gap: 0; }
+.lxe-tabell-val small { font-size: 0.95rem; font-weight: 600; }
+
+.lxe-tabell-spel { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; margin-top: 10px; }
+.lxe-tabell-hoppat { padding: 12px 0; }
+.lxe-tabell-hoppat h4 { margin: 0; outline: none; }
+
 .lxe-tabell-klart { justify-items: center; text-align: center; }
 .lxe-tabell-klart-emoji { font-size: 3rem; line-height: 1; }
 .lxe-tabell .lxe-tabell-klart-rubrik { font-size: 1.5rem; font-weight: 800; color: var(--gron-mork); }
@@ -99,6 +108,7 @@
   .lxe-tabell-raknare { grid-template-columns: 1fr 1fr; }
   .lxe-tabell-mot { grid-column: 1 / -1; grid-row: 2; }
   .lxe-tabell-irad, .lxe-tabell-bast { min-width: 0; }
+  .lxe-tabell-val .lxe-knapp { width: 100%; }
 }
 
 @media (prefers-reduced-motion: reduce) {

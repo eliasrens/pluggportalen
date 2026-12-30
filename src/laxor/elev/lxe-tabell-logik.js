@@ -1,7 +1,8 @@
 // ============================================================================
 // Läxor E2 (#942, spec docs/UTVECKLINGSUPPDRAG_LAXOR.md §4.3): gångertabell-
 // övningens rena logik – frågekällan och räknaren. Ingen DOM, ingen Firebase;
-// testas i Node (test/laxor-tabell.test.js). Vyn är lxe-tabell.js.
+// testas i Node (test/laxor-tabell.test.js). Vyn är lxe-tabell.js,
+// sparningen lxe-tabell-spara.js.
 //
 //   tabellKalla(bilaga, { rng?, aterEfter? }) → { next(), missad(q) }
 //     Generatorn med lärarens tabeller (opts.tabeller/division). Ett missat
@@ -10,17 +11,21 @@
 //     fråga redan visas (fast-answer.js drar den före onAnswer), den räknas
 //     alltså som den första emellan.
 //   nyRaknare(mal, sparat?) → räknaren (rätt i rad, bästa hittills, osparat)
+//   nySpelraknare()       → räknaren för "Hoppa på isflak" (#969): inget mål, och
+//                           attSpara ger aldrig basta (målet nås bara i "Skriv svaren")
+//   ateruppta(r, mal, sparat?)  vyn öppnas igen: ny omgång, det osparade är kvar
 //   registrera(r, ratt) → { malNatt, nyttBasta }
 //   nyOmgang(r)           "Vill du köra en gång till?" → rätt i rad = 0
-//   attSpara(r)           → { basta, ratt, forsok, fore } att lägga till i bocken
+//   attSpara(r)           → { basta?, ratt, forsok, fore } att lägga till i bocken
 //                           (ratt/forsok som ÖKNINGAR sedan förra sparningen,
 //                           fore = förra sparade bästa) eller null om inget nytt
 //   angraSpara(r, ut)     sparningen misslyckades → ökningarna läggs tillbaka
 //
 // BOCKENS FÄLT (§3, tabell[bilagaId]): basta = flest rätt i rad (någonsin),
 // ratt = rätt svar totalt, forsok = antal omgångar med minst ett svar (en
-// omgång = från "Börja öva"/"Kör igen" till målet eller till eleven slutar;
-// samma betydelse som glosornas "Skriv"-omgångar).
+// omgång = från "Skriv svaren"/"Kör igen" till målet eller till eleven slutar;
+// samma betydelse som glosornas "Skriv"-omgångar). I Havshoppet är en omgång en
+// spelstart, inte ett plask.
 // ============================================================================
 
 import { createMultGenerator, isMirror } from "../../mult/generator.js";
@@ -75,6 +80,18 @@ export function nyRaknare(mal, sparat = null) {
   };
 }
 
+/** Räknaren för Havshoppet: samma ökningar, men inget mål och aldrig något bästa i bocken. */
+export const nySpelraknare = () => ({ ...nyRaknare(Number.MAX_SAFE_INTEGER), spel: true });
+
+/** Vyn öppnas igen i samma session: det som inte hann sparas och bästa hittills följer med. */
+export function ateruppta(r, mal, sparat = null) {
+  const ny = nyRaknare(mal, sparat);
+  r.mal = ny.mal;
+  r.basta = Math.max(r.basta, ny.basta);
+  r.sparatBasta = Math.max(r.sparatBasta, ny.basta);
+  nyOmgang(r);
+}
+
 /** Ett svar. Rätt → +1 i rad (och kanske nytt bästa); fel → 0 i rad. */
 export function registrera(r, ratt) {
   if (r.klar) return { malNatt: false, nyttBasta: false };
@@ -102,7 +119,7 @@ export function nyOmgang(r) {
 /** Det som ska sparas nu (och nollställ ökningarna), eller null om inget är nytt. */
 export function attSpara(r) {
   if (!r.nyaRatt && !r.nyaOmgangar && r.basta <= r.sparatBasta) return null;
-  const ut = { basta: r.basta, ratt: r.nyaRatt, forsok: r.nyaOmgangar, fore: r.sparatBasta };
+  const ut = { ...(r.spel ? {} : { basta: r.basta }), ratt: r.nyaRatt, forsok: r.nyaOmgangar, fore: r.sparatBasta };
   r.nyaRatt = 0;
   r.nyaOmgangar = 0;
   r.sparatBasta = r.basta;

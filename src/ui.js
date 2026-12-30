@@ -390,6 +390,7 @@ export async function renderTopbar() {
     if (window.__ppLamnaVakt?.({ oldURL: location.href, newURL: `${location.href.split("#")[0]}#/` })) return;
     // Schack (#780 F1): ta bort elevens väntan i lobbyn medan eleven ännu är inloggad (högst 1,5 s).
     await window.__ppSchackLamna?.();
+    await window.__ppLaxorLamna?.(); // de sista svaren och mynten i läxan (#969, högst 1,5 s)
     data.logout();
     go("#/");
   });
