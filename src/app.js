@@ -41,11 +41,10 @@
 // ============================================================================
 
 import {
-  app, el, go, renderTopbar, loading, flash, getHiddenModules, getLockGate, onLockChange, escHtml,
+  app, el, go, renderTopbar, loading, flash, getHiddenModules, getLockGate, onLockChange, escHtml, minnsMal,
 } from "./ui.js";
 import { moduleForRoute, sparrMal, SCHACK_IKON, MATCHDAGEN_IKON } from "./gamemode-visibility.js";
-import { whenAuthReady } from "./auth.js";
-import { kopplaTappadSession } from "./tappad-session.js";
+import { whenAuthReady, onSessionLost, takeSessionLostNotice } from "./auth.js";
 import {
   pageElevLogin,
   pageElevAvatar,
@@ -356,7 +355,18 @@ onLockChange(async (las, prev, next, prevSchema, schema) => {
   else if (path === "/elev/plugga") router();
 });
 
-kopplaTappadSession(router);
+// Tappad session (#464): Auth blev null medan en elev- eller lärarsida var öppen (utan
+// Logga ut). Byt till inloggningen – sidornas onLeaveRoute-städning stänger lyssnarna – och
+// den visar "Du har loggats ut". Från en läxa kommer samma elev sedan tillbaka dit (#982).
+onSessionLost(({ studentId }) => {
+  const { path } = aktuellRutt();
+  const larare = path === "/larare" || path.startsWith("/larare/");
+  if (!larare && !path.startsWith("/elev/")) return void takeSessionLostNotice();
+  if (path === "/elev/laxor" && studentId) minnsMal(window.location.hash, studentId);
+  const dit = larare ? "#/larare/hem" : "#/";
+  if ((window.location.hash || "#/") === dit) router();
+  else window.location.replace(dit);
+});
 
 function router(e) {
   // Lämna-vakt (#605, hitta-ratt/hr-lamna-vakt.js): en sida mitt i en omgång kan

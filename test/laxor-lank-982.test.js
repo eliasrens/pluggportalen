@@ -4,7 +4,7 @@
 //   • utloggad → inloggningen → läxan; samma besked som förut när läxan saknas
 //   • inloggad som laddar om ser aldrig inloggningen eller beskedet
 //   • en annan elev får aldrig den förra elevens läxa, och målet används en gång
-//   • målet kan bara vara en elevsida i appen (inloggning-mal.js)
+//   • målet kan bara vara en elevsida i appen (ui-grund.js)
 // Ren Node: node --test test/laxor-lank-982.test.js
 // ============================================================================
 
@@ -107,13 +107,14 @@ describe("som förut", () => {
   });
 });
 
-describe("inloggning-mal.js", () => {
+describe("målet (ui-grund.js)", () => {
   const m = new Map();
   let mal;
   beforeEach(async () => {
     m.clear();
     globalThis.sessionStorage = { getItem: (k) => m.get(k) ?? null, setItem: (k, v) => m.set(k, v), removeItem: (k) => m.delete(k) };
-    mal = await import("../src/inloggning-mal.js");
+    globalThis.document ??= { getElementById: () => null }; // ui-grund.js slår upp sina ytor vid laddning
+    mal = await import("../src/ui-grund.js");
   });
   it("bara elevsidor i appen – varken sparat eller inplanterat går det att lämna sajten", () => {
     for (const h of ["https://ont.se", "//ont.se", "javascript:alert(1)", "#//ont.se", "#/larare/hem", "#/", "", null, "#/elev/x y"]) {

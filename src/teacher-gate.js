@@ -7,7 +7,7 @@
 // ============================================================================
 
 import { signInTeacher, takeSessionLostNotice } from "./auth.js";
-import { glomMal } from "./inloggning-mal.js";
+import { glomMal } from "./ui-grund.js";
 import { el, esc, icon } from "./teacher-shared.js";
 
 

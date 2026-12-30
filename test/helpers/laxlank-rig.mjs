@@ -181,7 +181,7 @@ for (const [vad, arg] of steg) {
     kort.querySelector("#p").value = "lilla123";
     await kort.querySelector("#form").skicka("submit");
   } else if (vad === "avatar") await hitta(app, "#save").querySelector("#save").skicka("click");
-  else if (vad === "loggaUt") { (await import("../../src/data.js")).logout(); byt("#/"); } // som sidomenyns knapp
+  else if (vad === "loggaUt") await hitta(byId("sidebar-body"), "#logout-btn").querySelector("#logout-btn").skicka("click"); // sidomenyn
   else if (vad === "tappa") await bytAuth(null);
   else if (vad === "ga") byt(arg);
   await bild();

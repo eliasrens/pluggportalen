@@ -6,7 +6,7 @@
 
 import * as data from "./data.js";
 import { AVATARS, avatarSvg, avatarName, avatarMarkup, DEFAULT_AVATAR, buyableAvatars, canUseAvatar, loadAvatarArt, kopAvatarSaljsNar } from "./avatars.js";
-import { app, el, go, loading, renderTopbar, getLockGate, escHtml } from "./ui.js";
+import { app, el, go, loading, renderTopbar, getLockGate, escHtml, glomMal, malEfterInloggning, taMal } from "./ui.js";
 import { coinIcon } from "./icons.js";
 // isTeacher re-exporteras inte via data.js – auth.js ligger redan i bootgrafen.
 import { isTeacher, takeSessionLostNotice } from "./auth.js";
@@ -14,7 +14,6 @@ import { isTeacher, takeSessionLostNotice } from "./auth.js";
 // gamemodes.js – redan i bootgrafen) avgör om ett område har SPELBART innehåll
 // för just den här eleven (issue #308).
 import { visibleGamemodesForClassArea, areaStarModes } from "./game-shared.js";
-import { glomMal, malEfterInloggning, taMal } from "./inloggning-mal.js";
 
 // --- Inloggning: porten (issue #338) -----------------------------------------
 // Elevernas inloggning är sidans "framdörr": en trägrind i spelvärldens stil

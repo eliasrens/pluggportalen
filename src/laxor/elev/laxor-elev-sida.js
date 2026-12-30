@@ -10,9 +10,8 @@
 // Försenat är lugnt orange, aldrig rött.
 // ============================================================================
 
-import { app, el, escHtml, flash, loading, renderTopbar } from "../../ui.js";
+import { app, el, escHtml, flash, loading, minnsMal, renderTopbar } from "../../ui.js";
 import { currentStudentId, isLoggedIn, isTeacher, utgangenElevId } from "../../auth.js";
-import { minnsMal } from "../../inloggning-mal.js";
 import { serverNow } from "../../data-class-lock.js";
 import { bilageIkon, bilagetyp } from "../bilagetyper.js";
 import { grupperaElevLaxor } from "../veckans-laxor.js";

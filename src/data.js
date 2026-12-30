@@ -34,7 +34,6 @@ import {
   currentStudentId,
   isLoggedIn,
 } from "./auth.js";
-import { glomMal } from "./inloggning-mal.js";
 import { defaultStudentData, ownedCount } from "./klass-membership.js";
 import { createTtlCache } from "./class-projection.js";
 import { clearContentCache, clearProjectionCache } from "./data-content.js";
@@ -77,7 +76,6 @@ export async function login(username, password, remember = false) {
 export function logout() {
   // Töm alla session-cachar så nästa elev aldrig ser förra elevens data (#274).
   clearAllSessionCaches();
-  glomMal();
   return signOutCurrent();
 }
 
