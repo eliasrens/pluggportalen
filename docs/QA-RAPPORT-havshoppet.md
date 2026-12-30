@@ -195,7 +195,8 @@ läxan eller i Plugga-förhandsvisningen.
 | 1366 × 768 | 0.77 (850 × 592) | 1.00 (1102 × 768) efter 7,3 s |
 | 1920 × 1080 | 0.53 (879 × 573) | 1.00 (1656 × 1080) efter 14,0 s |
 
-I webbläsaren utan grafikkort höjdes skärpan aldrig på datorformaten, eftersom spelet inte höll jämna steg med skärmen. Att bilden blir
+I webbläsaren utan grafikkort stannade skärpan nästan alltid på startläget på datorformaten, eftersom spelet inte höll jämna steg med
+skärmen. En enda gång på ungefär 20 försök höjdes den ett steg, från 0.77 till 0.91. Vi såg inte om det höll. Att bilden blir
 skarp av sig själv har vi alltså **inte sett på en riktig dator**. Läs gärna av raden på din.
 
 ## 8. Spelytan och helskärm
