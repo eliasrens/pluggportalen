@@ -25,7 +25,7 @@ export async function starta(flaggor = [], env = {}) {
     p.stderr.on("data", (d) => { err += d; const m = err.match(/ws:\S+/); if (m) r(m[0]); });
     p.on("exit", () => r(null)); setTimeout(r, 15000, null);
   });
-  const stang = async () => { p.kill("SIGTERM"); await new Promise((r) => { if (p.exitCode !== null) r(); p.on("exit", r); setTimeout(r, 4000); }); p.kill("SIGKILL"); try { rmSync(dir, { recursive: true, force: true }); } catch {} };
+  const stang = async () => { p.kill("SIGTERM"); await new Promise((r) => { if (p.exitCode !== null) r(); p.on("exit", r); setTimeout(r, 4000); }); p.kill("SIGKILL"); for (let i = 0; i < 10; i++) try { rmSync(dir, { recursive: true, force: true }); break; } catch { await new Promise((r) => setTimeout(r, 200)); } };
   if (!ws) { await stang(); throw new Error("startade inte: " + err.slice(0, 400)); }
   const lista = await (await fetch(`http://127.0.0.1:${new URL(ws).port}/json`)).json();
   const s = new WebSocket(lista.find((x) => x.type === "page").webSocketDebuggerUrl);

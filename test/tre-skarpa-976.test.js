@@ -264,7 +264,7 @@ test("ny storlek: aldrig fler bildpunkter än fliken har klarat, och samma skär
 
 test("ett försök som aldrig dömdes: stängt spel får försöka igen, en krasch eller tappad WebGL inte", () => {
   let o = omgang().spela(4.1, 60);
-  assert.deepEqual(minne(), { punkter: 0, takt: minne().takt, last: true }, "så länge försöket pågår");
+  assert.deepEqual(minne(), { punkter: 0, takt: minne().takt, last: true, krasch: true }, "så länge försöket pågår");
   o.slut();
   assert.equal(minne().last, false);
 

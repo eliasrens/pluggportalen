@@ -1,12 +1,13 @@
-// Mätvärden för 3D-spelen i förhandsvisningarna (#976): faktorn, dukens storlek i bildpunkter och
-// nivån, så att de går att läsa av på en riktig dator. Används av preview-havshoppet.html,
-// preview-gruvan-3d.html och preview-aventyr-3d-app.html.
+// Mätvärden för 3D-spelen i förhandsvisningarna (#976): faktorn, dukens storlek i bildpunkter, skärmens
+// täthet (devicePixelRatio), nivån och om skärpan är låst (#980), så att ett foto av raden räcker som svar.
+// Används av preview-havshoppet.html, preview-havshoppet-plugga.html, preview-gruvan-3d.html och
+// preview-aventyr-3d-app.html.
 import { NIVAER } from "../src/tre/niva.js";
 
-/** @param {{renderer:object, niva:number}} tre  scenens delar (scen.tre) */
-export function mattText({ renderer, niva }) {
+/** @param {{renderer:object, skarpa:object, niva:number}} tre  scenens delar (scen.tre) */
+export function mattText({ renderer, skarpa, niva }) {
   const { width, height } = renderer.domElement;
-  return `faktor ${renderer.getPixelRatio().toFixed(2)}, duk ${width} × ${height}, nivå ${NIVAER[niva].namn}`;
+  return `faktor ${renderer.getPixelRatio().toFixed(2)}, duk ${width} × ${height}, täthet ${devicePixelRatio.toFixed(2)}, nivå ${NIVAER[niva].namn}, skärpan ${skarpa.last ? "låst" : "inte låst"}`;
 }
 
 /** En liten rad längst ner till vänster som också syns i helskärm. @returns {(text:string) => void} */

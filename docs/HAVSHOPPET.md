@@ -103,7 +103,11 @@ spelet sköter sparningen i `paSvar` och `paSluta`.
 - **Start:** nivå Mellan, med högst så många bildpunkter som en yta på 840 × 600 (`ytfaktor` i `src/tre/niva.js`).
 - **Skarpare:** `src/tre/skarpa.js` höjer 1,4 gånger i taget när spelet håller minst 90 % av skärmens takt, aldrig under
   28 bilder/s, upp till skärmens egen täthet. Efter en sänkning höjs inget
-  mer i den fliken.
+  mer stegvis i den fliken.
+- **Direkt (#980):** håller spelet 54 bilder/s i 0,6 s mäter `src/tre/kostnad.js` vad en bild kostar på grafikkortet. Tar den i full skärpa
+  högst 40 % av tiden till nästa bild går det direkt dit, också i en låst flik. Annars gäller stegen, och nästa mätning väntar allt längre.
+- **Krasch eller omladdning:** en omladdning mitt i ett försök räknas inte (`pagehide`). Försvinner fliken utan det, eller tappas WebGL,
+  höjs inget mer i fliken.
 - **Lägre nivå:** under 24 bilder/s i 3 s sänks nivån. På Låg försvinner bakgrunden i 3D.
 - **2D:** under 15 bilder/s på Låg i 3 s, eller tappad WebGL. 2D används också från start med `?2d=1`, utan WebGL eller när 3D inte
   laddas på 4,5 s.
@@ -145,7 +149,7 @@ Rekordet skickas också som `bestScore` till `showResult`. Det är alltså inte 
   Öppna `http://127.0.0.1:8939/` och logga in som elev `4a01` / `lilla123`. Läxan heter "2:ans och 5:ans tabell". Vill du ha en annan tabell gör
   du en ny läxa som lärare, `qaadmin` / `lilla123`. Ctrl-C i terminalen stänger emulatorerna.
 
-Raden längst ner till vänster visar bilder/s, faktor, duk och nivå. Hur den läses står i
+Raden längst ner till vänster visar bilder/s, faktor, duk, täthet, nivå och om skärpan är låst. Hur den läses står i
 [QA-rapporten](QA-RAPPORT-havshoppet.md#7-skärpan-så-läser-du-av-raden).
 
 **Tester:** `test/hopp-*.test.js`, `test/havshoppet-plugga-971.test.js`, `test/laxor-hopp-969*.test.js`, `test/tre-*.test.js` och

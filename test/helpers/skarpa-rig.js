@@ -4,6 +4,8 @@
 // takt, och en bild som kostar olika mycket tid beroende på hur många bildpunkter som ritas.
 //   vidVarjeTest()                  en gång per testfil
 //   omgang({ yta, dpr, niva, vakten })   vakten = den gamla vakten, för jämförelser
+//     kort = (punkter) => ms   vad grafikkortet säger när det mäts (#980). Utan det finns bara stegen
+//     skarpan = den gamla skärpan, för jämförelser
 // ============================================================================
 
 import { beforeEach, afterEach } from "node:test";
@@ -46,13 +48,21 @@ export const ojamnDator = (hz, ms) => {
 export const stark = (hz) => dator({ hz, fast: 1, perMiljon: 1 });
 
 /** En omgång i samma flik: vakten och skärpan mot datorn. vakt = null ger den nya. */
-export function omgang({ yta = [1920, 1080], dpr = 1, niva = 1, vakten = skapaVakt } = {}) {
-  const o = { nu: 0, faktor: 0, hojningar: 0, sankningar: 0, handelser: [], logg: [], reserv: false };
-  const skarpa = skapaSkarpa({ nyckel: NYCKEL });
+export function omgang({ yta = [1920, 1080], dpr = 1, niva = 1, vakten = skapaVakt, skarpan = skapaSkarpa, kort = null } = {}) {
+  const o = { nu: 0, faktor: 0, hojningar: 0, sankningar: 0, handelser: [], logg: [], matningar: [], reserv: false };
+  let matte = 0; // ms som mätningen tog av nästa bildruta
+  const kostar = kort && ((faktor) => {
+    const ms = kort(yta[0] * yta[1] * faktor ** 2);
+    o.matningar.push(Math.round(o.nu));
+    if (Number.isFinite(ms)) matte += 3 * ms;
+    return ms;
+  });
+  const skarpa = skarpan({ nyckel: NYCKEL, kostar });
   const stall = () => { o.faktor = vakten === skapaVakt ? skarpa.faktor(niva, dpr, ...yta) : ytfaktor(niva, dpr, ...yta); };
   const satSkarpa = () => {
     const forr = o.faktor;
     stall();
+    if (o.faktor === forr) return; // bara mätt
     if (o.faktor > forr) o.hojningar++;
     else o.sankningar++;
     o.logg.push([Math.round(o.nu), Number(o.faktor.toFixed(3))]);
@@ -65,7 +75,7 @@ export function omgang({ yta = [1920, 1080], dpr = 1, niva = 1, vakten = skapaVa
   });
   stall();
   o.punkter = () => yta[0] * yta[1] * o.faktor ** 2;
-  o.ruta = (ms, vila = false, lugnt = true) => { o.nu += ms; vakt.bildruta(o.nu, vila, lugnt); };
+  o.ruta = (ms, vila = false, lugnt = true) => { o.nu += ms + matte; matte = 0; vakt.bildruta(o.nu, vila, lugnt); };
   o.spela = (s, d, vila = false, lugnt = true) => {
     for (const slut = o.nu + s * 1000; o.nu < slut && !o.reserv;) o.ruta(typeof d === "number" ? 1000 / d : d(o.punkter()), vila, lugnt);
     return o;
@@ -78,6 +88,7 @@ export function omgang({ yta = [1920, 1080], dpr = 1, niva = 1, vakten = skapaVa
   };
   o.tappa = () => canvas.dispatchEvent(new Handelse("webglcontextlost"));
   o.slut = () => vakt.stada();
+  o.lamna = () => rig.fonster.dispatchEvent(new Handelse("pagehide")); // sidan laddas om: ingen stada()
   return o;
 }
 export const minne = () => JSON.parse(lagret.get(NYCKEL) ?? "null");

@@ -17,4 +17,5 @@ export const renderare = (ritat) => ({
   setDrawingBufferSize(w, h, f) { ritat.yta = [w, h]; ritat.faktor = f; },
   render(scen, kamera) { ritat.bilder++; ritat.scen = scen; ritat.kamera = kamera; },
   dispose() { ritat.slappt++; },
+  getPixelRatio: () => ritat.faktor,
 });

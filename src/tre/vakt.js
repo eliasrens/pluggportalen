@@ -51,6 +51,8 @@ export function skapaVakt({ canvas, niva, satNiva, skarpa, satSkarpa, tillReserv
   const nyttFonster = () => nyStorlek(byte || "fonster");
   const slutaLyssna = lyssna(() => nyStorlek("helskarm"));
   window.addEventListener("resize", nyttFonster);
+  // Laddas sidan om mitt i en höjning är det ingen krasch (#980).
+  window.addEventListener("pagehide", skarpa.stada);
 
   /** Sant medan bilden lugnar sig efter ett storleksbyte. Sedan börjar en helt ny mätning. */
   function lugnarSig(nu) {
@@ -108,6 +110,7 @@ export function skapaVakt({ canvas, niva, satNiva, skarpa, satSkarpa, tillReserv
       canvas.removeEventListener("webglcontextlost", tappad);
       document.removeEventListener("visibilitychange", synlighet);
       window.removeEventListener("resize", nyttFonster);
+      window.removeEventListener("pagehide", skarpa.stada);
       slutaLyssna();
     },
   };

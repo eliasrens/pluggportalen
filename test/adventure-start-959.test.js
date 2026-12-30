@@ -127,7 +127,7 @@ test("länken startar vanliga kartan direkt, valet minns, och Spela i 3D tar til
   await vantaTills(startskarm);
   assert.equal(val(), "3d");
   assert.match(introtext(), /ner backar/);
-  assert.equal(rig.lyssnare(rig.fonster), gammal + 1, "den gamla motorn är stängd, och 3D-vakten lyssnar på fönstrets storlek (#960)");
+  assert.equal(rig.lyssnare(rig.fonster), gammal + 2, "den gamla motorn är stängd, och 3D-vakten lyssnar på fönstrets storlek (#960) och på att sidan lämnas (#980)");
   rig.tryckStarta();
   rig.ruta(2);
   assert.ok(i3d());

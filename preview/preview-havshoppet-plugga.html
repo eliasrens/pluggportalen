@@ -7,14 +7,16 @@
            ?omrade=djur    långa svar och två svar          ?omrade=lastext   läget ska inte synas
            ?dolt=omrade | klass   läraren har dolt läget    ?2d=1             2D-reserven
          Börjar om från seed vid varje omladdning. window.__fakeFs.store = databasen
-         (progress och coins i studentData/elev1). -->
+         (progress och coins i studentData/elev1). Raden längst ner i spelet: samma som i
+         preview-havshoppet.html (#980). window.havshoppet3d = 3D-scenen. -->
     <script type="importmap">
       { "imports": {
         "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js": "./mat-925/fb-app.js",
         "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js": "./mat-925/fb-auth.js",
         "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js": "./mat-925/fb-firestore.js",
         "https://www.gstatic.com/firebasejs/10.12.2/firebase-functions.js": "./mat-925/fb-functions.js",
-        "./mat-925/seed.js": "./havshoppet-plugga/seed.js"
+        "./mat-925/seed.js": "./havshoppet-plugga/seed.js",
+        "../src/hopp/hopp-scen-tre.js": "./havshoppet-plugga/scen-med-rad.js"
       } }
     </script>
     <script>
@@ -43,6 +45,14 @@
       </aside>
       <main id="app" class="container"><div class="spinner" id="boot-spinner">Laddar…</div></main>
     </div>
+    <script type="module">
+      import { mattRad, mattText, varjeSekund } from "./matt-3d.js";
+      const rad = mattRad();
+      varjeSekund((fps) => {
+        const scen = window.havshoppet3d;
+        rad(`${fps} bilder/s${scen?.el.isConnected ? `, ${mattText(scen.tre)}` : ""}`);
+      });
+    </script>
     <script type="module" src="../src/app.js"></script>
   </body>
 </html>

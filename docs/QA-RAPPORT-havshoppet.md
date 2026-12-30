@@ -53,7 +53,7 @@ Läxan kräver en testdatabas och att Java finns på datorn. Hur den startas st�
 1. **Hoppet:** känns det bra, och är 0,6 sekunder lagom?
 2. **Svaren:** går de att läsa snabbt, i alla tre världarna och när blocken gungar?
 3. **Plasket:** det rätta svaret visas i 2,5 sekunder. Hinner eleven läsa utan att det blir långtråkigt?
-4. **Bilden:** blir den skarp efter en stund? Läs av raden längst ner till vänster ([§7](#7-skärpan-så-läser-du-av-raden)).
+4. **Bilden:** blir den skarp inom ett par sekunder? Läs av raden längst ner till vänster ([§7](#7-skärpan-så-läser-du-av-raden)).
 
 ### Val vi gjorde åt dig
 
@@ -65,6 +65,10 @@ Säg till om du vill ändra något. De här märks mest:
 - **Farten** ökar 15 % per varv, till högst 1,6 gånger.
 - **En missad quizfråga** kommer inte tillbaka direkt. Ett missat tal i en gångertabell gör det.
 - **Långa quizsvar** blir A, B, C och D på blocken, med hela svaret i rutor under frågan.
+- **Skärpan** (#980): alla datorer börjar med samma lite mjuka bild som förut. Bara en dator som visar att den har gott om
+  kraft kvar hoppar direkt till full skärpa. Är det osäkert går det långsamt och försiktigt, som förut.
+- **Orkar datorn ändå inte** går bilden tillbaka. Varje nytt försök väntar längre, så att en dator på gränsen inte pendlar.
+- **Kraschar spelet** medan skärpan höjs provas det inte igen förrän i en ny flik.
 
 Alla val står i [§12](#12-alla-val-vi-gjorde).
 
@@ -175,29 +179,58 @@ Serierna visar inte hur rörelsen känns. Det behöver du bedöma på skärmen.
 
 ## 7. Skärpan: så läser du av raden
 
-Längst ner till vänster i förhandsvisningen står till exempel `60 bilder/s, faktor 1.00, duk 1102 × 768, nivå Mellan`.
+Längst ner till vänster i förhandsvisningen står till exempel
+`60 bilder/s, faktor 1.00, duk 1656 × 953, täthet 1.00, nivå Mellan, skärpan inte låst`.
 
 | Del | Betyder |
 | --- | --- |
 | bilder/s | Hur jämnt spelet flyter. 60 är bra på en vanlig skärm. Under 24 en stund sänker nivån |
-| faktor | Skärpan. **1.00 eller mer är full skärpa** på en vanlig datorskärm. 0.77 betyder att bilden ritas mindre och förstoras. På en tät skärm, som en mobil, kan den gå över 1.00 |
+| faktor | Skärpan. Är den **lika hög som tätheten eller högre är bilden helt skarp**. Lägre betyder att bilden ritas mindre och förstoras |
 | duk | Så många bildpunkter som ritas, bredd × höjd |
+| täthet | Skärmens egen. 1.00 på en vanlig skärm, 1.25 eller 1.50 om Windows eller webbläsaren förstorar |
 | nivå | Låg, Mellan eller Hög. Spelet börjar på Mellan. På Låg finns ingen bakgrund i 3D, och det är meningen |
+| låst | Datorn hann inte med förut, så skärpan höjs inte stegvis i den här fliken |
 
-**Så gör du:** spela i ungefär 20 sekunder och läs sedan av raden. Stannar faktorn under 1.00 kan du prova en ny flik, för efter ett misslyckat
-försök höjs skärpan inte mer i samma flik. I Gruvan visar raden 1.00 redan före start, så tryck på Starta först. Raden finns inte i
-läxan eller i Plugga-förhandsvisningen.
+**Så gör du:** spela i 20 sekunder och ta en bild av raden. I Gruvan syns rätt värde först när du har tryckt på Starta. Raden finns
+också i Plugga-förhandsvisningen, men inte i läxan.
 
-**Simulerat** vid jämna 60 bilder/s:
+### Varför bilden var suddig hos dig (#980)
 
-| Skärm | Från start | Full skärpa |
-| --- | --- | --- |
-| 1366 × 768 | 0.77 (850 × 592) | 1.00 (1102 × 768) efter 7,3 s |
-| 1920 × 1080 | 0.53 (879 × 573) | 1.00 (1656 × 1080) efter 14,0 s |
+**Mätt:** din bild från den 30 december är ritad med faktor 0,565 och förstorad. Det är startläget för din skärm (1656 × 953). Din tidigare
+bild har faktor 0,669, alltså starten plus ett enda steg. Förstoringen lämnar ett mönster i bilden, och samma scen ritad på ett riktigt grafikkort
+med de två faktorerna ger exakt samma mönster.
 
-I webbläsaren utan grafikkort stannade skärpan nästan alltid på startläget på datorformaten, eftersom spelet inte höll jämna steg med
-skärmen. En enda gång på ungefär 20 försök höjdes den ett steg, från 0.77 till 0.91. Vi såg inte om det höll. Att bilden blir
-skarp av sig själv har vi alltså **inte sett på en riktig dator**. Läs gärna av raden på din.
+**Orsaken:** skärpan kunde fastna på det låga läget så länge fliken var öppen. Vi hittade tre sätt, alla provade på ett riktigt grafikkort:
+
+1. Sidan laddades om medan skärpan höjdes.
+2. Två hack kom i samma försök.
+3. Skärmens takt vandrade mellan 120 och 165 bilder/s.
+
+Det första passar på båda dina bilder. **Vilket som hände hos dig går inte att bevisa.**
+
+**Nu:** starten är densamma, men en dator med gott om kraft går direkt till full skärpa. Medelvärden av tre körningar, yta 1656 × 953:
+
+| Fall | Förut | Nu, NVIDIA RTX 4050 | Nu, inbyggt Intel-kort |
+| --- | --- | --- | --- |
+| Ny flik | 14,2 s | 1,3 s | 1,1 s |
+| Öppnad i bakgrunden | 14,0 s | 0,8 s | 0,8 s |
+| Dold mitt i spelet | 21,0 s | 1,3 s | 1,0 s |
+| Omladdad mitt i en höjning | **aldrig** | 0,8 s | 0,9 s |
+| 165 bilder/s (simulerad skärm) | 14,3 s | 0,6 s | 14,0 s |
+| 120–165 bilder/s (simulerad skärm) | **aldrig** | 0,6 s | 14,0 s |
+| Ett hack i starten | 16,5 s | 1,4 s | 1,7 s |
+| Två hack i samma försök | **aldrig** | skarp igen efter ungefär 6 s | skarp igen efter ungefär 6 s |
+
+Efter en ny fönsterstorlek är bilden skarp inom ungefär 2 sekunder. "Förut" är en körning per fall på NVIDIA-kortet.
+
+- **Gruvan** är tyngre. NVIDIA-kortet blir skarpt lika fort där. Intel-kortet ligger på gränsen: det går i steg och hamnar på 0,94 eller 1,00,
+  precis som förut.
+- **Förstorad skärm** (1,25 och 1,5): datorn når skärmens egen täthet, och duken ligger nu exakt på skärmens bildpunkter. Förut blev hela rader
+  mjuka i en del fönsterstorlekar.
+- **Svaga datorer** börjar och slutar där de gjorde förut. Det är simulerat för 12, 20, 27, 30 och 45 bilder/s.
+- **Inte provat på elevernas HP-datorer.** Intel-kortet är det närmaste vi har, men kan vara nyare än deras och bevisar inget om dem.
+
+Hur det mättes står i [`qa-skarpa/README.md`](qa-skarpa/README.md).
 
 ## 8. Spelytan och helskärm
 
@@ -308,7 +341,10 @@ Quiz på mobil, från #977 och alltså äldre än slutversionen: [3D](qa-havshop
 - Bytet till 2D visar inget meddelande. Var datorn för långsam fortsätter fliken med 2D. Tar 3D mer än 4,5 sekunder att ladda startar spelet i 2D.
 
 **Skärpan och bakgrunden**
-- Skärpan börjar lågt och höjs i steg när spelet håller minst 90 % av skärmens takt, och aldrig under 28 bilder/s. Fart går före skärpa.
+- Skärpan börjar lågt. Har datorn gott om marginal går den direkt till full skärpa, annars höjs den i steg när spelet håller minst 90 % av
+  skärmens takt, och aldrig under 28 bilder/s. Fart går före skärpa.
+- God marginal betyder att en bild i full skärpa tar högst 40 % av tiden till nästa bild. Det mäts på grafikkortet, först när datorn håller
+  minst 54 bilder/s.
 - Vågorna driver inte av sig själva. Saker får synas bakom blocken.
 - Näckrosdammen har ingen strandlinje längre men tätare vass. I quiz på mobil är havet glesare.
 - Vrids mobilen läggs sakerna i havet om.
@@ -327,7 +363,7 @@ Inga allvarliga. Inget av dem är rättat.
 | Andra raden i "Säkert flak!" kapas | Mobil 375 × 667 | Litet |
 | Bakgrunden är ofta tom under frågan i quiz: 52–58 % av bilderna med blandade svar, 35–37 % med fyra svar | Mobil | Litet |
 | Havet kan läggas om i bild när adressfältet rör sig | Korta mobiler | Litet |
-| Skärpan låser sig på det lägre läget efter två hack i samma försök. En ny flik hjälper | Dator | Litet |
+| Skärpan låser sig på det lägre läget efter två hack i samma försök. Rättat för datorer med god marginal (#980). På andra hjälper en ny flik | Dator | Litet |
 | Skärpan slutar höjas om skärmen går under 54 Hz mitt i spelet | Dator | Litet |
 | Svar från den allra sista stunden, ungefär 0,7 sekunder, försvinner om sidan laddas om. Så var det före Havshoppet också | Läxan | Litet |
 | En direktlänk till ett område utan användbara frågor öppnar startskärmen, och Starta skickar tillbaka eleven | Plugga | Litet |
@@ -342,8 +378,8 @@ Inga allvarliga. Inget av dem är rättat.
 
 ## 14. Inte provat
 
-- **Datorer:** elevdator och slutversionen på en dator med grafikkort. Du provade en tidigare version på din stationära dator. Där var
-  flakens kanter skarpa men figuren mjuk, och därför gjordes figuren om.
+- **Datorer:** elevdator. Skärpan är mätt på två riktiga grafikkort (#980), men i en testwebbläsare utan fönster på en Linux-dator, inte i
+  Windows. Du provade tidigare versioner på din stationära dator.
 - **Mobil och surfplatta:** riktiga apparater och ett finger på en riktig skärm.
 - **Esc ur helskärm i 3D.** Det är bara provat i 2D.
 - **Klass-EXP mot de riktiga reglerna.**
