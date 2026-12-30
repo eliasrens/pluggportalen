@@ -49,6 +49,7 @@ const SNABB_FPS = 54;           // 60 Hz med lite marginal
 const SNABB_MS = 600;
 const HACK_MS = 50;             // en så lång bildruta börjar om de 600
 const DEL = 0.4;
+const DEL_STEG = 0.6;           // ett enda steg, för att låsa upp: lägre krav, för det är litet och prövas som alla andra
 const VAXER = 0.45;             // dubbelt så många bildpunkter kostar minst så här stor del av dubbelt så mycket
 const NEJ_MS = 1500;            // till nästa mätning efter ett nej …
 const VANTA_MS = 5000;          // … och efter en sänkning
@@ -118,10 +119,16 @@ export function skapaSkarpa({ nyckel, kostar = null }) {
     nasta = forra + (missar ? VANTA_MS : NEJ_MS) * VANTA_MER ** (missar + nej - 1);
   }
 
+  /** En ny sänkning. Väntan räknas från den: ett nej dessförinnan ska inte göra den längre. */
+  function missa() {
+    missar++;
+    nej = 0;
+  }
+
   /** Tillbaka till det som är klarat, och inga fler steg. */
   function las() {
     prov = null;
-    if (!last) missar++; // flera steg ner i rad är samma sänkning
+    if (!last) missa(); // flera steg ner i rad är samma sänkning
     last = true;
     skjutUpp();
     spara();
@@ -167,9 +174,9 @@ export function skapaSkarpa({ nyckel, kostar = null }) {
     if (!kostar || krasch || prov || !snabb || !lugnt || nu < nasta || !yta || yta.faktor >= yta.tak - LIKA) return false;
     const ryms = (DEL * 1000) / Math.min(snabb, BRA_FPS), har = kostar(yta.faktor);
     // Dagens storlek säger ungefär vad den stora kostar: är den säkert för dyr behöver den aldrig ritas.
-    const klarar = (f) => har * Math.max(1, VAXER * (f / yta.faktor) ** 2) <= ryms && kostar(f) <= ryms;
+    const klarar = (f, hogst) => har * Math.max(1, VAXER * (f / yta.faktor) ** 2) <= hogst && kostar(f) <= hogst;
     const steg = Math.min(yta.tak, yta.faktor * Math.sqrt(STEG));
-    const till = klarar(yta.tak) ? yta.tak : last && steg < yta.tak && klarar(steg) ? steg : 0;
+    const till = klarar(yta.tak, ryms) ? yta.tak : last && steg < yta.tak && klarar(steg, (ryms * DEL_STEG) / DEL) ? steg : 0;
     if (till) prova(nu, till ** 2 * yta.area, snabb, true);
     else {
       nej++;
@@ -191,7 +198,7 @@ export function skapaSkarpa({ nyckel, kostar = null }) {
       if (prov.daliga < 2 && fps >= TVARSTOPP * mot) return false;
       if (prov.direkt) {
         prov = null;
-        missar++;
+        missa();
         skjutUpp();
         spara();
       } else las();
