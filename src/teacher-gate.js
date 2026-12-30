@@ -7,6 +7,7 @@
 // ============================================================================
 
 import { signInTeacher, takeSessionLostNotice } from "./auth.js";
+import { glomMal } from "./ui-grund.js";
 import { el, esc, icon } from "./teacher-shared.js";
 
 
@@ -48,6 +49,7 @@ export function renderGate(ctx) {
         view.querySelector("#p").value
       );
       if (res.ok) {
+        glomMal(); // en elevs läxlänk från porten ska inte ligga kvar (#982)
         // Spärren visas ofta REDAN på målet (#/larare → redirect → gate); en
         // bar go() till samma hash ger ingen hashchange → tvinga om-routning.
         const h = window.location.hash;

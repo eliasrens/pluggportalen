@@ -6,7 +6,7 @@
 
 import * as data from "./data.js";
 import { AVATARS, avatarSvg, avatarName, avatarMarkup, DEFAULT_AVATAR, buyableAvatars, canUseAvatar, loadAvatarArt, kopAvatarSaljsNar } from "./avatars.js";
-import { app, el, go, loading, renderTopbar, getLockGate, escHtml } from "./ui.js";
+import { app, el, go, loading, renderTopbar, getLockGate, escHtml, glomMal, malEfterInloggning, taMal } from "./ui.js";
 import { coinIcon } from "./icons.js";
 // isTeacher re-exporteras inte via data.js – auth.js ligger redan i bootgrafen.
 import { isTeacher, takeSessionLostNotice } from "./auth.js";
@@ -28,8 +28,10 @@ export async function pageElevLogin() {
   // Redan inloggad? Gå direkt in i hus-scenen (lärare till lärarsidan) INNAN
   // topbaren ritas om: renderTopbar() på #/ gömmer sidomenyn, och den levande
   // hus-scenens visaNiva-genväg ritar aldrig om den → menyn blev kvar gömd.
-  if (data.isLoggedIn()) return go("#/elev/hus");
-  if (isTeacher()) return go("#/larare/klasser");
+  if (data.isLoggedIn() || isTeacher()) {
+    glomMal(); // hör inte till den som redan är inne (#982)
+    return go(data.isLoggedIn() ? "#/elev/hus" : "#/larare/klasser");
+  }
   renderTopbar();
 
   // Login-kortet: byggs (och riggas) EN gång och placeras sedan antingen
@@ -72,20 +74,17 @@ export async function pageElevLogin() {
         // Första gången (ingen avatar vald) → låt eleven välja sin figur.
         // Annars: landa direkt i hus-scenen (ingen mellanliggande hem-sida).
         const chosen = await data.hasChosenAvatar().catch(() => true);
+        const mal = malEfterInloggning(res.student.id, chosen); // läxlänken (#982)
         // Porten öppnas + zoom in i världen (#339). Ren dekor som ALDRIG får
-        // blockera inloggningen: modulen förladdades vid sidrenderingen, och
-        // startaPortOvergang lyfter scenen till ett självstädande overlay –
-        // navigeringen nedan sker direkt oavsett om övergången kunde starta
-        // (reduced motion / fallback-panel / fel → false, samma go()).
-        // Förstagångs-eleven går till avatarvalet UTAN animation – porten
-        // "kliver man in genom" först när man landar i världen.
-        if (chosen && overgangP) {
+        // blockera inloggningen (port-overgang.js): navigeringen nedan sker ändå.
+        // Till avatarvalet och läxan UTAN animation – den zoomar in i världen.
+        if (chosen && !mal && overgangP) {
           try {
             const mod = await overgangP;
             mod?.startaPortOvergang(card.closest(".port-scen"));
           } catch {}
         }
-        go(chosen ? "#/elev/hus" : "#/elev/avatar");
+        go(chosen ? mal || "#/elev/hus" : "#/elev/avatar");
       } else {
         msg.innerHTML = `<div class="msg error">${res.error}</div>`;
       }
@@ -221,7 +220,7 @@ export async function pageElevAvatar() {
       if (!canUseAvatar(selected, owned)) throw new Error("den figuren har du inte köpt.");
       await data.setAvatar(selected);
       await renderTopbar();
-      go(firstTime ? "#/elev/hus" : "#/elev/profil");
+      go(firstTime ? taMal(data.currentStudentId()) || "#/elev/hus" : "#/elev/profil");
     } catch (err) {
       msg.innerHTML = `<div class="msg error">Kunde inte spara: ${err.message}</div>`;
       btn.disabled = false;

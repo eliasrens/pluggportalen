@@ -6,7 +6,7 @@
            ?division=1     även division
            ?quiz=kort | lang | tva | manga      påhittade quizfrågor
            ?niva=0 | 1 | 2                       Låg, Mellan, Hög
-           ?figur=rav | ren | robot | panda
+           ?figur=rav | ren | robot | panda      ?avatar=cat&plagg=vintermossa,amulett   valfri figur och valfria plagg
            ?2d=1                                 2D-reserven från start
            ?klarade=3                            börja med det tionde svaret före biom 3 (= Ishavet, varv 2).
                                                  27 = Ishavet varv 10, 28 = Lagunen varv 10, 29 = Dammen varv 10
@@ -77,7 +77,8 @@
         robot: ["robot", []],
         panda: ["panda", ["glasogon", "ballong"]],
       };
-      const [avatarId, avatarItems] = FIGURER[val.get("figur")] || FIGURER.rav;
+      const egen = val.get("avatar") && [val.get("avatar"), (val.get("plagg") || "").split(",").filter(Boolean)];
+      const [avatarId, avatarItems] = egen || FIGURER[val.get("figur")] || FIGURER.rav;
       const kalla = () => (val.has("quiz")
         ? quizFragor(QUIZ[val.get("quiz")] || QUIZ.kort)
         : tabellFragor({ tabeller: (val.get("tabell") || "3").split(",").map(Number), division: val.get("division") === "1" }));

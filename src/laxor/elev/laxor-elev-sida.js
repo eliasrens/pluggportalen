@@ -10,8 +10,8 @@
 // Försenat är lugnt orange, aldrig rött.
 // ============================================================================
 
-import { app, el, escHtml, flash, loading, renderTopbar } from "../../ui.js";
-import { currentStudentId } from "../../auth.js";
+import { app, el, escHtml, flash, loading, markeraOppen, minnsMal, renderTopbar } from "../../ui.js";
+import { currentStudentId, isLoggedIn, isTeacher } from "../../auth.js";
 import { serverNow } from "../../data-class-lock.js";
 import { bilageIkon, bilagetyp } from "../bilagetyper.js";
 import { grupperaElevLaxor } from "../veckans-laxor.js";
@@ -104,6 +104,13 @@ function kopplaKlar(rot, hitta) {
 // --- #/elev/laxor ---------------------------------------------------------------------
 
 export async function pageLaxor() {
+  // Utloggad (#982): porten först, sedan hit igen. Utan inloggning nekas läsningen,
+  // och det såg ut som att läxan inte fanns. replace() så bakåt inte studsar.
+  if (!isLoggedIn() && !isTeacher()) {
+    minnsMal(location.hash);
+    return void location.replace("#/");
+  }
+  markeraOppen(location.hash, currentStudentId());
   const id = new URLSearchParams((location.hash.split("?")[1]) || "").get("id");
   return id ? visaLaxa(id) : visaLista();
 }

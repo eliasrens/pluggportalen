@@ -35,6 +35,7 @@ import { stegaJag, skapaInterpolering, normVinkel } from "./kg-rorelse.js";
 import { skapaGlid } from "./kg-kamera.js";
 import { NIVAER, NIVA_STANDARD, normNiva, valjRitare, lasSparadNiva, sparaNiva, skapaNivavakt } from "../../../../tre/niva.js";
 import { skapaOverlagg } from "./kg-overlagg.js";
+import { AVATAR_LUFT } from "./kg-figur.js";
 
 /** Elevens sparade nivå i localStorage – byt inte namn, då tappas sparade val. */
 export const NIVA_NYCKEL = "pp:kg:niva";
@@ -62,7 +63,7 @@ export async function skapaKgScen({
   if (lagret === null) { try { lagret = window.localStorage; } catch { lagret = null; } }
   const { harWebGL } = await import("./kg-tre.js");
   let typ = valjRitare({ harWebGL: harWebGL(), tvinga2d });
-  const bilder = skapaAvatarBilder({ roster });
+  const bilder = skapaAvatarBilder({ roster, luft: AVATAR_LUFT });
   let aktuellNiva = normNiva(niva ?? lasSparadNiva(lagret, NIVA_NYCKEL) ?? NIVA_STANDARD);
 
   async function skapaRitare(t) {

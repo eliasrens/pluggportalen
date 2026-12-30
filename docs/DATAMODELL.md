@@ -737,6 +737,9 @@ djur mellan rum/hage/laggård. Säkerhetsregler: `farm` ligger i `studentData`
 som redan är self-writable – **inga regeländringar behövs**.
 
 `progress`-resultat per gamemode: `{ completed, bestScore, stars, plays, lastPlayed, cat? }`.
+`bestScore` är elevens bästa i just det området och läget: `saveProgress` behåller det högsta av det gamla och
+det nya. Lärarens klassvy visar det ("bästa … p"). För `havshoppet` är det den längsta sträckan i en omgång i
+området. Rekordet i spelet är ett annat värde: gemensamt för läxan och alla områden, bara i webbläsaren (#984).
 `plays` (antal avklarade körningar) summeras per elev till `plays` i klass-
 projektionens members-entry (`playsTotal`, #498 – Klasscentrets statistiktavla).
 Samma members-entry har sedan #807 `ovat` (`"YYYY-MM-DD"`, lokal tid) = dagen eleven senast fick en

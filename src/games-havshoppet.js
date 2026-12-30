@@ -153,7 +153,7 @@ export function startHavshoppet({ subj, area, areaData }) {
       stars: stjarnorFor(langst),
       scoreLine: `${ratt} rätt svar · Längsta sträckan: ${langst} · Ditt rekord: ${rekord}`,
       baseCoins: ratt,
-      bestScore: rekord,
+      bestScore: langst, // per område i klassvyn (#984), rekordet är gemensamt
       catStats,
       replay: () => visaStart(),
     });
