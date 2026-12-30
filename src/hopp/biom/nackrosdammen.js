@@ -57,7 +57,7 @@ const vass = (T) => [
   ...STRAN.flatMap(([x, z, h, lut], i) => {
     const pos = (y) => [x - Math.sin(lut) * y, y, z];
     return [
-      { geo: new T.CylinderGeometry(0.04, 0.09, h + FOT, 4, 1, true), farg: VASS, pos: pos((h - FOT) / 2), vrid: [0, 0, lut] },
+      { geo: new T.CylinderGeometry(0.05, 0.12, h + FOT, 4, 1, true), farg: VASS, pos: pos((h - FOT) / 2), vrid: [0, 0, lut] },
       ...(i % 2 ? [{ geo: new T.CylinderGeometry(0.13, 0.13, 0.7, 5), farg: KOLV, pos: pos(h * 0.88), vrid: [0, 0, lut] }] : []),
     ];
   }),

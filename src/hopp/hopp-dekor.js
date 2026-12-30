@@ -22,10 +22,9 @@
 // Platserna är valda så att det sker sällan: små saker nära, stora längre ut.
 // ============================================================================
 
-import { RATT_PER_BIOM } from "./hopp-logik.js";
-import { BLOCK_BOTTEN, KOMMER_FRAN, korridor, projicera } from "./hopp-vy.js";
+import { BLOCK_BOTTEN, korridor, projicera } from "./hopp-vy.js";
 
-export const ANTAL_SAKER = 14;
+export const ANTAL_SAKER = 20;
 /** Rutan som ett bioms sak ryms i vid storlek 1, foten med skummet också. Höjden räknas från vattnet. */
 export const SAK = { radie: 2, hojd: 4 };
 /** Diset börjar och är tätt så här många enheter bortom kamerans avstånd. */
@@ -34,7 +33,9 @@ export const DIS = { fran: 8, till: 70 };
 const LUFT = 0.4;       // mellan en sak och blocken
 const FIGUR = 1.3;      // figurens och plattformens halva bredd
 const KANT = 20;        // px utanför bilden innan en sak får byta plats
+const BORTERST = 80;    // … och de sista
 const NARMAST = 9;      // de första sakerna, enheter framför figuren
+const TIDIGT = 14;     // så långt bortom blocken börjar korridoren smalt: glidet delas upp på flera hopp
 const NARA_FARA = 4.3;  // ett hopp i sidled till
 const EPS = 1e-6;
 
@@ -69,12 +70,13 @@ export function skapaDekor({ kam, slump = Math.random }) {
   /** Så långt från mitten måste saken vara när figuren står i (0, 0) och saken `fram` framför. 0 = var som helst. */
   function behov(s, fram, k) {
     const r = radie(s);
-    if (fram - r > k.bort) return 0;
+    const tidigt = 1 - Math.max(0, fram - r - k.bort) / TIDIGT; // 1 = blocken når dit nu
+    if (tidigt <= 0) return 0;
     const bak = projicera(kam.vy, kam.yta, { x: 0, y: BLOCK_BOTTEN, z: -fram - r });
     if (bak.djup <= 0) return 0;
     // Närmare kameran än raden: då räcker det att den är utanför raden i bild.
     const rad = projicera(kam.vy, kam.yta, { x: 0, y: BLOCK_BOTTEN, z: -k.nara });
-    return Math.max(FIGUR, k.halv * Math.min(1, bak.djup / rad.djup)) + LUFT + r;
+    return (Math.max(FIGUR, k.halv * Math.min(1, bak.djup / rad.djup)) + LUFT + r) * tidigt;
   }
 
   /** Kortaste glidet som ger fri korridor när figuren står i p. Sakerna byter aldrig sida om den. */
@@ -83,7 +85,7 @@ export function skapaDekor({ kam, slump = Math.random }) {
     for (const s of saker) {
       const l = lage(s), fore = l.x + kvar, rel = fore - p.x, b = behov(s, p.z - l.z, k);
       if (!b) continue;
-      const sida = behov(s, -l.z, k) ? Math.sign(fore) || 1 : 0; // 0 = nyss framme: valfri sida
+      const sida = -l.z - radie(s) <= k.bort ? Math.sign(fore) || 1 : 0; // 0 = längre bort: valfri sida
       krav.push({ fran: sida > 0 ? -Infinity : -b - rel, till: sida < 0 ? Infinity : b - rel }); // hit får glidet inte hamna
     }
     const fritt = (d) => krav.every((q) => d <= q.fran + EPS || d >= q.till - EPS);
@@ -111,15 +113,13 @@ export function skapaDekor({ kam, slump = Math.random }) {
 
   /** Alla på nya platser, från strax framför figuren till långt in i diset. */
   function laggUt(antal) {
-    const { halv, bort } = korridor(kam.yta, antal, kam.smal), steg = (88 - NARMAST) / ANTAL_SAKER;
-    const omgang = RATT_PER_BIOM * (bort - KOMMER_FRAN) + bort; // längre fram än så når blocken inte innan allt ställs om
+    const { halv } = korridor(kam.yta, antal, kam.smal), steg = (BORTERST - NARMAST) / ANTAL_SAKER;
     let sida = slump() < 0.5 ? -1 : 1;
     saker.forEach((s, i) => {
       const fram = NARMAST + (i + mellan(-0.3, 0.3)) * steg, bild = halvBild(fram);
-      const liten = i % 3 !== 2, storlek = liten ? mellan(0.4, 0.65) : mellan(0.9, 1.5);
-      const inre = halv + LUFT + Math.max(1.1 * (halv - 1.32) + mellan(0, 1.5), mellan(0.6, 0.9) * (bild - halv)) + (liten ? 0 : 1.5);
-      const x = fram > omgang ? mellan(-0.9, 0.9) * bild : sida * (inre + storlek * SAK.radie);
-      ut(s, x, -fram, storlek);
+      const liten = i % 3 !== 2, storlek = liten ? mellan(0.45, 0.75) : mellan(1.1, 1.5) + fram / 80;
+      const inre = halv + LUFT + Math.max(1.6 * (halv - 1.32) + mellan(0, 1.5), mellan(0.4, 0.85) * (bild - halv)) + (liten ? 0 : 1);
+      ut(s, sida * (inre + storlek * SAK.radie), -fram, storlek);
       sida = -sida;
     });
     version++;
