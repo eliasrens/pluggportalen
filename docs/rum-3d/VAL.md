@@ -62,7 +62,7 @@ Bilder bredvid skissen: [1366×768](jamfor-1366x768.webp), [820×1180](jamfor-82
 | I vila ritas två bilder i sekunden. De första 16 sekunderna ritas alla | Vakten behöver tiden för att se om datorn orkar högre skärpa |
 | Orkar datorn inte ens Låg säger scenen till (`tillReserv`), och 3D provas inte igen i den fliken | Samma regel som i Gruvan och Havshoppet. Vad som visas i stället bestäms i B2 |
 
-**Inte byggt här:** julljus och väder i fönstret. Inventeringen nämner det under B1, men det står inte i uppdraget för #1010.
+**Inte byggt här:** julljus och väder i fönstret. Det har flyttats till G (#1016). Själva fönstret, med dag och kväll, är byggt här.
 
 **Mätt** med 40 saker på 1366×768: 89 ritanrop när alla har recept, 95 när de är blandade. Webbläsaren i testet saknade grafikkort
 och ritade med processorn (i5-12450H): 22 till 26 bilder i sekunden i 946×532 på nivå Hög. En riktig Chromebook är inte mätt.
