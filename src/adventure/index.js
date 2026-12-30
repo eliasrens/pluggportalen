@@ -14,6 +14,7 @@ import { avatarMarkup, DEFAULT_AVATAR } from "./../avatars.js";
 import { gameFrame } from "./../game-shared.js";
 import { normalizeGenerator } from "./../exercise-types.js";
 import { startaAventyr } from "./start.js";
+import { vantaPaHandsak } from "./sen-handsak.js";
 import { skapaHelskarmsram } from "../helskarmsram.js";
 import { makeQuestionAdapter } from "./question-adapter.js";
 import { makeGeneratorAdapter } from "./generator-adapter.js";
@@ -106,6 +107,8 @@ async function spela({ theme, subj, area, mount, host, onReplay }, [areaData, sd
     return;
   }
 
+  const vantan = vantaPaHandsak({ theme, avatarItems: sd.avatarItems || [], mount });
+  if (vantan && !(await vantan)) return; // eleven gick vidare medan det laddades
   const avatarHtml = avatarMarkup(sd.avatarId || DEFAULT_AVATAR, sd.avatarItems || []);
 
   await startaAventyr({
