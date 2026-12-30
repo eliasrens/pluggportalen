@@ -5,7 +5,7 @@ utlagt. **En elevdator är inte provad.**
 
 **Vilken version gäller?** Hela spelet provades i version `5ba773d6`, 30 december 2026. Efter din provspelning rättades kläderna,
 läxlänken och klassvyn. Det som kan ha påverkats provades om i version `a8936160` samma kväll ([§15](#15-slutkontroll-efter-provspelningen)).
-Avsnitt 2–10 gäller `5ba773d6`. Skärpan ([§7](#7-skärpan-så-läser-du-av-raden)) är kontrollerad för sig i #980 och ingår inte i slutkontrollen.
+Avsnitt 2–10 gäller `5ba773d6`. Skärpan ([§7](#7-skärpan-så-läser-du-av-raden)) kontrollerades för sig i #980, i version `e535a118` på ett NVIDIA RTX 4050 och ett Intel-kort.
 
 ## Sammanfattning till Elias
 
@@ -78,6 +78,7 @@ Säg till om du vill ändra något. De här märks mest:
 - **Långa quizsvar** blir A, B, C och D på blocken, med hela svaret i rutor under frågan.
 - **Skärpan** (#980): alla datorer börjar med samma lite mjuka bild som förut. Bara en dator med ett känt, starkt
   grafikkort hoppar direkt till full skärpa. På alla andra går det i steg och tar ungefär 14 sekunder, som förut.
+- **Ännu finare än skärmen** provades och togs bort (#980), för bytet gav ett kort hack också på ett starkt grafikkort.
 - **Orkar datorn ändå inte** går bilden tillbaka. Varje nytt försök väntar längre, så att en dator på gränsen inte pendlar.
 - **Kraschar spelet** medan skärpan höjs provas det inte igen förrän i en ny flik.
 
@@ -416,7 +417,7 @@ Inga allvarliga. Inget av dem är rättat. Det vi rättade efter provspelningen 
 
 - **Datorer:** en elevdator är inte provad alls. Skärpan är mätt på två riktiga grafikkort (#980), i en testwebbläsare utan fönster på en
   Linux-dator, inte i Windows. Slutkontrollen av `a8936160` kördes utan grafikkort. Du har själv provat två tidigare versioner på din dator.
-  Vid den senaste provspelningen läste du av 166 bilder/s och faktor 1.00.
+  Vid den senaste provspelningen läste du av 166 bilder/s och faktor 1.00. Bilderna du skickade har 0,565 och 0,669, så de är från andra tillfällen ([§7](#7-skärpan-så-läser-du-av-raden)).
 - **Kurragömma:** en riktig lektion med flera elever och projektor. Vi spelade mot robotar i förhandsvisningen.
 - **Matchdagen:** en hel match från avspark till slutsignal i ett svep, och en vänskapsmatch ända till full tid. Vänskapsmatcherna är dessutom
   avstängda för eleverna, här och på `main` ([§15](#15-slutkontroll-efter-provspelningen)).
@@ -433,7 +434,8 @@ Inga allvarliga. Inget av dem är rättat. Det vi rättade efter provspelningen 
 ## 15. Slutkontroll efter provspelningen
 
 Version `a8936160`, 30 december 2026, i Chrome utan synligt fönster och utan grafikkort, 1366 × 768. Klick och tangenter skickades av skript.
-Skärpan ingår inte. #980 mätte på samma dator samtidigt, så tiderna är ungefärliga.
+Skärpan ingår inte. Den kontrollerades i #980, i version `e535a118` på ett NVIDIA RTX 4050 och ett Intel-kort ([§7](#7-skärpan-så-läser-du-av-raden)).
+#980 mätte på samma dator samtidigt, så tiderna är ungefärliga.
 
 ### Kurragömma och Matchdagen mot `main`
 
