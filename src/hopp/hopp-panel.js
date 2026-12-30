@@ -167,7 +167,7 @@ export function skapaPanel({ valj, markera, sluta }) {
       rutor.forEach((r, i) => {
         const s = svar[i];
         const lage = [r.x, r.y, r.w, r.h].map((v) => Math.round(v * 2) / 2).join(" ");
-        if (!s || s.lage === lage || s.block.k.classList.contains("fel")) return; // ✗ sjunker inte med blocket
+        if (!s || s.lage === lage) return;
         s.lage = lage;
         const { style } = s.block.k;
         const [x, y, w, h] = lage.split(" ");

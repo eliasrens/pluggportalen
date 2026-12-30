@@ -244,7 +244,8 @@ export function skapaBana({ lugnt = false } = {}) {
       plats = null;
       kam.till({ ...O_PLATS }, HOPP + 0.3);
     },
-    rutor: () => rad.map(({ b }) => kam.ruta(b)),
+    /** Svaret på blocket som sjunker ligger kvar på ytan: ✗ ska synas, men inte täcka det rätta svaret när kameran flyttas. */
+    rutor: () => rad.map(({ b }) => kam.ruta(b.sjunker === null ? b : { ...b, y: b.franY })),
     stega(dt) {
       stegaPlats(dt);
       stegaFel(dt);

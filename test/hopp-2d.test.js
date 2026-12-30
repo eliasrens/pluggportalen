@@ -129,6 +129,25 @@ test("prefers-reduced-motion i 2D: blocken och vattnet ligger still, lågt hopp,
   }
 });
 
+test("efter ett plask på mobilen: ✗ följer med kameran och täcker aldrig det rätta svaret", () => {
+  for (const platt of [false, true]) for (let fel = 1; fel < 4; fel++) {
+    starta({ platt });
+    mount.querySelector(".hopp").clientWidth = 358;
+    svara(true);
+    till("val");
+    const r = rattI(), v = (r + fel) % 4;
+    knappar()[v].click();
+    till("fel");
+    const plats = (i) => knappar()[i].style.transform.match(/-?[\d.]+/g).map(Number);
+    while (spel.lage() === "fel") {
+      const [ax, ay] = plats(r), [bx, by] = plats(v);
+      assert.ok(Math.abs(ax - bx) > 60 || Math.abs(ay - by) > 40, `${ax - bx}, ${ay - by}`);
+      rig.ruta();
+    }
+    spel.stada();
+  }
+});
+
 test("övergången till nästa biom tar ungefär 2 s", () => {
   starta({ platt: true });
   for (let i = 0; i < 10; i++) svara(true);
