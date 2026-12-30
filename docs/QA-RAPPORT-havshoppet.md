@@ -65,8 +65,8 @@ Säg till om du vill ändra något. De här märks mest:
 - **Farten** ökar 15 % per varv, till högst 1,6 gånger.
 - **En missad quizfråga** kommer inte tillbaka direkt. Ett missat tal i en gångertabell gör det.
 - **Långa quizsvar** blir A, B, C och D på blocken, med hela svaret i rutor under frågan.
-- **Skärpan** (#980): alla datorer börjar med samma lite mjuka bild som förut. Bara en dator som visar att den har gott om
-  kraft kvar hoppar direkt till full skärpa. Är det osäkert går det långsamt och försiktigt, som förut.
+- **Skärpan** (#980): alla datorer börjar med samma lite mjuka bild som förut. Bara en dator med ett känt, starkt
+  grafikkort hoppar direkt till full skärpa. På alla andra går det i steg och tar ungefär 14 sekunder, som förut.
 - **Orkar datorn ändå inte** går bilden tillbaka. Varje nytt försök väntar längre, så att en dator på gränsen inte pendlar.
 - **Kraschar spelet** medan skärpan höjs provas det inte igen förrän i en ny flik.
 
@@ -208,30 +208,34 @@ med de två faktorerna ger exakt samma mönster.
 
 Det första passar på båda dina bilder. **Vilket som hände hos dig går inte att bevisa.**
 
-**Nu:** starten är densamma, men en dator med gott om kraft går direkt till full skärpa. Havshoppet, yta 1656 × 953, minst tre körningar per fall:
+**Nu:** starten är densamma, men en dator med ett känt, starkt grafikkort går direkt till full skärpa. Havshoppet, yta 1656 × 953, minst tre körningar per fall:
 
-| Fall | Förut | Nu, NVIDIA RTX 4050 | Nu, inbyggt Intel-kort |
-| --- | --- | --- | --- |
-| Ny flik | 14,2 s | 1,3 s | 1,0 s |
-| Öppnad i bakgrunden | 14,0 s | 0,9 s | 0,9 s |
-| Dold mitt i spelet | 21,0 s | 1,3 s | 1,0 s |
-| Omladdad mitt i en höjning | **aldrig** | 0,8 s | 0,9 s |
-| 165 bilder/s (simulerad skärm) | 14,3 s | 0,6 s | 14,0 s |
-| 120–165 bilder/s (simulerad skärm) | **aldrig** | 0,6 s | 14,0 s |
-| Ett hack i starten | 16,5 s | 1,3 s | 1,0 s |
-| Två hack i samma försök | **aldrig** | skarp igen efter ungefär 6 s | skarp igen efter ungefär 6 s |
+| Fall | Förut, NVIDIA RTX 4050 | Nu, NVIDIA RTX 4050 |
+| --- | --- | --- |
+| Ny flik | 14,2 s | 1,3 s |
+| Öppnad i bakgrunden | 14,0 s | 0,9 s |
+| Dold mitt i spelet | 21,0 s | 1,3 s |
+| Omladdad mitt i en höjning | **aldrig** | 0,8 s |
+| 165 bilder/s (simulerad skärm) | 14,3 s | 0,6 s |
+| 120–165 bilder/s (simulerad skärm) | **aldrig** | 0,6 s |
+| Ett hack i starten | 16,5 s | 1,3 s |
+| Två hack i samma försök | **aldrig** | skarp igen efter ungefär 6 s |
 
-Efter en ny fönsterstorlek är bilden snart skarp igen. Ändras fönstret hela tiden väntar den tills det är lugnt. "Förut" är en körning per fall på NVIDIA-kortet.
+Efter en ny fönsterstorlek är bilden snart skarp igen. Ändras fönstret hela tiden väntar den tills det är lugnt. "Förut" är en körning per fall.
 
-- **Gruvan** är tyngre. NVIDIA-kortet blir skarpt lika fort där. Intel-kortet ligger på gränsen: det går i steg och hamnar på 0,94 eller 1,00,
-  precis som förut. **Målet, skarp inom 2 sekunder, nås inte där:** det tar oftast 10–26 sekunder. Det är godtaget.
+- **Målet, skarp inom 2 sekunder,** nås bara på kända, starka grafikkort: NVIDIA (GeForce, Quadro, RTX, GTX) och Radeon RX. Bara RTX 4050 är provat.
+- **Inbyggda och okända kort** går i vanliga steg, som förut. Det tar ungefär 14 sekunder om datorn orkar. Vårt Intel-kort nådde full skärpa på
+  14 sekunder i båda spelen. I Gruvan ligger det på gränsen och stannar ibland på 0,94.
+- **Två hack** låser inte längre bilden: Intel-kortet var helt skarpt igen efter 21 sekunder.
 - **Ritanrop i Gruvan:** 28, oförändrat och godtaget. Gränsen på 25 gäller Havshoppet, som har 9.
-- **Mätningen** märks inte på NVIDIA-kortet. På Intel-kortet blir en bildruta längre, oftast ungefär 0,06 sekunder. I Gruvan har vi sett upp till 0,2.
+- **Mätningen** görs bara på NVIDIA-kort (GeForce, Quadro, RTX, GTX) och Radeon RX, och märks inte där. På Intel-kortet hackade den, så där är den borttagen.
 - **Provat och borttaget:** att rita ännu tätare än skärmen (faktor 1,59) för jämnare kanter. Skillnaden var liten, och bytet gav ett kort hack på
   40–56 ms i de flesta körningar även på NVIDIA-kortet. En vanlig bildruta är 17 ms.
 - **Förstorad skärm** (1,25 och 1,5): datorn når skärmens egen täthet, och duken ligger nu exakt på skärmens bildpunkter. Förut blev hela rader
   mjuka i en del fönsterstorlekar.
 - **Svaga datorer** börjar och slutar där de gjorde förut. Det är simulerat för 12, 20, 27, 30 och 45 bilder/s.
+- **En dator som klarar starten men inte mer** provar ett steg till efter 5 sekunder, sedan 20, 80 och så vidare. Det gäller bara om den
+  håller 54 bilder/s på startstorleken. Varje försök varar högst ett par sekunder. Förut provade den aldrig igen.
 - **Inte provat på elevernas HP-datorer.** Intel-kortet är det närmaste vi har, men kan vara nyare än deras och bevisar inget om dem.
 
 Hur det mättes står i [`qa-skarpa/README.md`](qa-skarpa/README.md).
@@ -345,10 +349,11 @@ Quiz på mobil, från #977 och alltså äldre än slutversionen: [3D](qa-havshop
 - Bytet till 2D visar inget meddelande. Var datorn för långsam fortsätter fliken med 2D. Tar 3D mer än 4,5 sekunder att ladda startar spelet i 2D.
 
 **Skärpan och bakgrunden**
-- Skärpan börjar lågt. Har datorn gott om marginal går den direkt till full skärpa, annars höjs den i steg när spelet håller minst 90 % av
+- Skärpan börjar lågt. Ett känt, starkt grafikkort går direkt till full skärpa. På andra höjs den i steg när spelet håller minst 90 % av
   skärmens takt, och aldrig under 28 bilder/s. Fart går före skärpa.
-- God marginal betyder att en bild i full skärpa tar högst 40 % av tiden till nästa bild. Det mäts på grafikkortet, först när datorn håller
-  minst 54 bilder/s.
+- Starka kort är GeForce, Quadro, RTX, GTX och Radeon RX. De mäts först: en bild i full skärpa får ta högst 40 % av tiden till nästa bild.
+  Inbyggda och okända kort mäts aldrig, för där hackade mätningen.
+- Efter ett hack som sänkte skärpan provas ett steg till efter 5 sekunder, och sedan allt mer sällan.
 - Vågorna driver inte av sig själva. Saker får synas bakom blocken.
 - Näckrosdammen har ingen strandlinje längre men tätare vass. I quiz på mobil är havet glesare.
 - Vrids mobilen läggs sakerna i havet om.
@@ -367,7 +372,7 @@ Inga allvarliga. Inget av dem är rättat.
 | Andra raden i "Säkert flak!" kapas | Mobil 375 × 667 | Litet |
 | Bakgrunden är ofta tom under frågan i quiz: 52–58 % av bilderna med blandade svar, 35–37 % med fyra svar | Mobil | Litet |
 | Havet kan läggas om i bild när adressfältet rör sig | Korta mobiler | Litet |
-| Skärpan låser sig på det lägre läget efter två hack i samma försök. Rättat för datorer med god marginal (#980). På andra hjälper en ny flik | Dator | Litet |
+| Gruvan fryser i ungefär 2 sekunder efter 121 sekunder på det inbyggda Intel-kortet. Samma sak finns på `main` (f2daf1f0). Orsaken är okänd | Dator med Intel-kort | Medel |
 | Skärpan slutar höjas om skärmen går under 54 Hz mitt i spelet | Dator | Litet |
 | Svar från den allra sista stunden, ungefär 0,7 sekunder, försvinner om sidan laddas om. Så var det före Havshoppet också | Läxan | Litet |
 | En direktlänk till ett område utan användbara frågor öppnar startskärmen, och Starta skickar tillbaka eleven | Plugga | Litet |

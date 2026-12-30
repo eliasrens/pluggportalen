@@ -27,36 +27,59 @@ En bild som förstoras linjärt får ett mönster i andraderivatan, med frekvens
 ## De sex fallen
 
 Yta 1656 × 953. Tiden till full skärpa räknas från spelets första bild. Före: en körning per fall. Efter: tre eller fyra, minsta och största värdet.
+Tabellen gäller RTX 4050. Andra kort står under den.
 
-| Fall | Havshoppet före, RTX | Havshoppet efter, RTX | Havshoppet efter, Intel | Gruvan före, RTX | Gruvan efter, RTX | Gruvan efter, Intel |
-| --- | --- | --- | --- | --- | --- | --- |
-| 1. Ny flik | 14,2 s | 1,2–1,4 s | 0,9–1,0 s | 14,0 s | 1,3 s | 13,9–14,0 s |
-| 2a. Öppnad i bakgrunden | 14,0 s | 0,8–0,9 s | 0,7–1,3 s | 14,0 s | 0,8 s | 14,0 s |
-| 2b. Dold 5 s mitt i en höjning | 21,0 s | 1,2–1,3 s | 1,0 s | 20,4 s | 1,3–1,4 s | 20,4–20,5 s |
-| 3a. Omladdad | 14,3 s | 0,8 s | 0,8–0,9 s | 14,0 s | 0,8 s | 9,7–14,0 s |
-| 3b. Omladdad mitt i en höjning | **aldrig**, 0,56 | 0,8 s | 0,8–0,9 s | **aldrig**, 0,56 | 0,8 s | 2,4–14,0 s |
-| 4a. 165 Hz (simulerad skärm) | 14,3 s | 0,6 s | 14,0–14,1 s | 13,9 s | 0,6–0,7 s | 14,0 s |
-| 4b. 120–165 Hz (simulerad skärm) | **aldrig**, 0,56 | 0,6 s | 14,0–14,1 s | **aldrig**, 0,56 | 0,6 s | 14,0 s |
-| 5a. Ny storlek en gång | 16,0 s | 1,2–1,4 s | 1,0 s | 19,3 s | 1,3–1,4 s | 19,3 s |
-| 5b. Ny storlek 8 gånger på 14 s | 21,5 s | 12,0–12,1 s | 1,0 s | 25,9 s | 1,3–1,4 s | 25,8 s |
-| 6a. Ett hack i starten | 16,5 s | 1,2–1,4 s | 1,0 s | 16,0 s | 1,3–1,4 s | 11,0–15,3 s |
-| 6b. Två hack i samma försök | **aldrig**, 0,56 | 1,3–1,4 s | 1,0 s | **aldrig**, 0,56 | 1,3–1,4 s | 1,2–16,0 s |
+| Fall | Havshoppet före, RTX | Havshoppet efter, RTX | Gruvan före, RTX | Gruvan efter, RTX |
+| --- | --- | --- | --- | --- |
+| 1. Ny flik | 14,2 s | 1,2–1,4 s | 14,0 s | 1,3 s |
+| 2a. Öppnad i bakgrunden | 14,0 s | 0,8–0,9 s | 14,0 s | 0,8 s |
+| 2b. Dold 5 s mitt i en höjning | 21,0 s | 1,2–1,3 s | 20,4 s | 1,3–1,4 s |
+| 3a. Omladdad | 14,3 s | 0,8 s | 14,0 s | 0,8 s |
+| 3b. Omladdad mitt i en höjning | **aldrig**, 0,56 | 0,8 s | **aldrig**, 0,56 | 0,8 s |
+| 4a. 165 Hz (simulerad skärm) | 14,3 s | 0,6 s | 13,9 s | 0,6–0,7 s |
+| 4b. 120–165 Hz (simulerad skärm) | **aldrig**, 0,56 | 0,6 s | **aldrig**, 0,56 | 0,6 s |
+| 5a. Ny storlek en gång | 16,0 s | 1,2–1,4 s | 19,3 s | 1,3–1,4 s |
+| 5b. Ny storlek 8 gånger på 14 s | 21,5 s | 12,0–12,1 s | 25,9 s | 1,3–1,4 s |
+| 6a. Ett hack i starten | 16,5 s | 1,2–1,4 s | 16,0 s | 1,3–1,4 s |
+| 6b. Två hack i samma försök | **aldrig**, 0,56 | 1,3–1,4 s | **aldrig**, 0,56 | 1,3–1,4 s |
 
-- **Slutet:** alla 136 körningar i tabellen slutade på 1,00.
-- **Vilken kod:** fall 1–5 är körda på f457003a och fall 6 på 83566389. Emellan rättades ett fel som de här körningarna hittade: efter två hack
-  väntade Intel-kortet i Gruvan 80 sekunder på nästa mätning i stället för 5. Där blev 6b aldrig skarp i 2 av 3 körningar på 24 s.
+- **Slutet:** alla körningar i tabellen slutade på 1,00. De är gjorda på f457003a och 83566389.
+- **Koden som är kvar (e535a118)** har samma mätning. En ny körning per fall och spel gav 1,00 i alla 22: efter 0,6–1,6 s i 21 av dem, och 12,0 s i 5b i Havshoppet.
 - **5b på RTX, Havshoppet:** fönstret ändrades var 1,8 s i 14 s, och varje byte börjar om mätningen.
-- **6b:** tiden är till första gången. De två hacken sänkte sedan bilden till 0,56, och efter ungefär 6 s var den skarp igen. Gruvan på Intel behövde 16 s.
-- **Intel** får inte gå direkt i 165 Hz eller i Gruvan: där är marginalen för liten. Då gäller stegen, som förut.
-- **Intel i Gruvan ligger på gränsen.** I tidigare körningar samma dag slutade den ibland på 0,94, både före och efter ändringen.
-- **Målet på 2 sekunder** klaras av RTX-kortet, utom medan fönstret ändras hela tiden. Intel klarar det i Havshoppet på 60 Hz.
-- **Målet nås inte på Intel i Gruvan:** där tar det oftast 10–26 s, för marginalen är för liten för att gå direkt. Det är godtaget. Vid
-  165 Hz tar det 14 s på Intel i båda spelen, av samma orsak.
+- **6b:** tiden är till första gången. De två hacken sänkte sedan bilden till 0,56, och efter ungefär 6 s var den skarp igen.
+- **Målet på 2 sekunder** nås bara på de listade korten, utom medan fönstret ändras hela tiden.
+
+### Inbyggda och okända kort
+
+De mäts aldrig och går i vanliga steg. Inbyggt Intel-kort, e535a118, 1656 × 953, i Gruvan gick figuren hela tiden (`skript/hack.mjs`):
+
+| Fall | Havshoppet | Gruvan |
+| --- | --- | --- |
+| Ny flik | 1,00 efter 14,0 s, 2 av 2 körningar | 1,00 efter 14,0 s, 2 av 2 körningar |
+| Två hack i den första höjningen | ner till 0,56, nytt försök efter 5 s, 1,00 efter 21,3 s, 1 av 1 körning | samma, 2 av 2 körningar |
+| Längsta bildruta vid ett steg | 33 ms | 17–100 ms |
+
+- **Gruvan ligger på gränsen.** I tidigare körningar slutade den ibland på 0,94, både före och efter ändringen. Då stannar den där.
+- **Låst flik (gäller alla kort):** förut höjdes inget mer efter en sänkning (#976). Nu provas ett steg till efter 5 s, sedan 20 s, 80 s, 5 min
+  och 21 min, men bara om datorn håller 54 bilder/s på startstorleken och mer än ett helt steg är kvar. En dator som inte orkar går tillbaka
+  inom ett par sekunder. 9 tester från #976 sa "aldrig upp igen" och är ändrade till "allt längre mellan försöken".
+
+### Känt fel
+
+Gruvan fryser i ungefär 2 s på Intel-kortet efter 121 s. Det händer också på `origin/main` (f2daf1f0). Orsaken är okänd.
+
+### Inte gjort, för senare
+
+- En snabbare väg upp på inbyggda kort.
+- Mätning med spelets egna bilder. Den hackade mindre på Intel (se [Vad en bild kostar](#vad-en-bild-kostar)), men på RTX 4050 föll bilden tillbaka
+  från full skärpa i 4 av 22 körningar.
+- Fler kort på listan. Bara RTX 4050 är provat. De andra namnen är valda utan mätning.
 
 Fliken göms på riktigt, sidan laddas om på riktigt och hacken är en upptagen processor. Chrome utan fönster stannar på 60 bilder/s, så i fallen med 165
 och 120–165 driver sidan spelet i en påhittad takt. Ritandet är på riktigt även där.
 
-Rådata: [`980-sex-fall-fore.txt`](980-sex-fall-fore.txt) och [`980-sex-fall-efter.txt`](980-sex-fall-efter.txt).
+Rådata: [`980-sex-fall-fore.txt`](980-sex-fall-fore.txt) och [`980-sex-fall-efter.txt`](980-sex-fall-efter.txt). Intel-raderna i den andra filen är från
+koden före listan, när också Intel mättes.
 
 ## En svag dator
 
@@ -91,7 +114,7 @@ S=24 GANGER=3 node docs/qa-skarpa/skript/fall.mjs . intel alla gruvan | tee -a f
 python3 docs/qa-skarpa/skript/tabell.py fall.txt       # en rad per fall
 STORLEK=1536x864 DPR=1.25 S=8 V=1 node docs/qa-skarpa/skript/fall.mjs . nvidia 1 hopp   # en täthet, med tidslinje
 node docs/qa-skarpa/skript/kostnad.mjs . intel         # ms per bild och faktor
-node docs/qa-skarpa/skript/hack.mjs . intel hopp       # hur länge mätningen tar, och om den märks
+node docs/qa-skarpa/skript/hack.mjs . intel gruvan     # varje storleksbyte och mätning, med längsta bildrutan. HACK=1 lägger in två hack
 node docs/qa-skarpa/skript/rutnat.mjs .                # duken på skärmens bildpunkter
 node docs/qa-skarpa/skript/sidor.mjs . nvidia          # raden i de tre förhandsvisningarna
 ```
@@ -113,17 +136,14 @@ men läsningen måste vänta. Att det fungerar syns på att tiden växer med ant
 
 RTX-kortet sänker sin egen fart när det har lite att göra, så där är talen ojämna. Gränsen för att gå direkt är 6,7 ms vid 60 bilder/s.
 
-**Så länge tar mätningen** (`skript/hack.mjs`, 1656 × 953):
+**Mätningen görs bara på kända, starka grafikkort:** GeForce, Quadro, RTX, GTX och Radeon RX, enligt namnet i WebGL. På RTX 4050 är den längsta
+bildrutan runt den 17 ms, som annars (`skript/hack.mjs`, 1656 × 953, tre körningar per spel). Alla andra kort går i de vanliga stegen.
 
-| Kort | Mätningen | Längsta bildruta runt den | Annars |
-| --- | --- | --- | --- |
-| RTX 4050, Havshoppet | 10–12 ms | 17 ms | 17 ms |
-| Intel, Havshoppet | 65–78 ms | 50–67 ms, en gång | 17 ms |
-| Intel, Gruvan | 72–81 ms, eller 31–39 ms när den säger nej direkt | 67 ms | 33 ms |
-| Intel, Gruvan, efter omladdning eller två hack | 103–194 ms i 4 körningar | 135–195 ms | |
+Varför inte Intel: på a7e5551b, innan listan fanns, gav mätningen en bildruta på 50–81 ms, och i Gruvan 157–194 ms i 8 av 9 körningar. De vanliga
+stegen gav 50–90 ms i samma sorts körning. Kortet byter dessutom fart hela tiden: samma bild tog 4–6 ms ena stunden och 15–18 ms nästa.
 
-På Intel blir det alltså en längre bildruta för varje mätning. En dator under 54 bilder/s mäts aldrig. Sista raden är mätt av testaren på ea19bf5b,
-9–13 s in i spelet, och ska mätas om på den kod som är kvar.
+**Provat och borttaget:** att ta tiden på spelets egna bilder i stället för att rita extra. På Intel gav det högst 34 ms, men på RTX 4050 föll
+bilden tillbaka från full skärpa i 4 av 22 körningar.
 
 ## Duken på skärmens bildpunkter
 
