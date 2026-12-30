@@ -1,26 +1,33 @@
 # LÄRARSIDAN – NY DESIGN: TILLÄGG OCH UPPDRAG
 
-# ELIAS VAL
+# ELIAS VAL (2026-12-30) – GÄLLER FÖRE ALLT ANNAT
 
-**Inget slutgiltigt val än.** Elias väljer förslag (M1, M2 eller M3) och färg (Hav, Petrol, Lavendel eller Grön), se
-"STEG 1d". Skriv in valet här innan steg 2 börjar.
+**Slutligt val: M2 – Detaljer vid behov, i färgen Hav.** Elias ord: "jag tycker vi kör på M2 hav den var väldigt fin
+Tyckte jag en sak Jag funderar på det om man ska kunna flera drop Downs upp en samtidigt ifall man vill"
 
-**Efter L1–L3 (2026-12-30):** "en mix av L3 och L2. så menyn från L3 men layout från L2". Han vill också se andra färger
-än den gröna.
+- **Förlagan** är `preview/larare-forslag-m/m2/`. Menyn, listorna och detaljytan ser ut och fungerar som där.
+- **Färgen:** Hav i `preview/larare-forslag-m/farger.css`, mörkt och ljust, är grunden för lärarsidans tokens. Där
+  uppdraget säger grön (§5) gäller Hav. Gult betyder "kräver uppmärksamhet" och rött "ta bort".
+- **Flera menygrupper kan vara öppna samtidigt.** Varje grupp öppnas och stängs för sig, och ingen annan stängs när man
+  öppnar en ny. Valet sparas i webbläsaren. Gruppen för sidan man är på är öppen när man kommer dit, men går att stänga.
+  Ryms inte allt på höjden rullar bara menyn, inte sidan. Fungerar med tangentbord och `aria-expanded`.
+- **Samma regel för ihopfällda delar inne på sidorna:** att öppna en stänger inte en annan. Detaljytan till höger visar
+  fortfarande en sak i taget.
+- **Klassnamnet** har aldrig större text än raderna runt det.
+- **Bara Hav byggs.** De andra färgerna och M3:s genvägar byggs inte.
 
-**Riktningen är klar (2026-12-30):** A1 – Luftig är favoriten. Hans ord: "Min favorit av dessa 3 är den luftigare,
-däremot tyckte jag inte om att klassen står i en mycket större font än de andra", och sedan "kan du göra 3 nya skisser?
-utgå från det jag sagt tidigare".
-
-- **Klassnamnet** har aldrig större text än raderna runt det. Det syns genom vikt, ikon eller linje. Klassnamnet bredvid
-  en sidas rubrik får inte heller dominera.
-
-**Förval, inte valda av Elias** (han har inte svarat på de frågorna):
+**Förval, inte valda av Elias:**
 - Mörkt läge är standard, och ljust går att välja i profilmenyn (§5).
 - Menyns sidor och ordning följer §2.
+- **Första gången är Klassen och Undervisning öppna, Material och Admin stängda.** Alla tio uppgifterna i hitta-provet
+  (§8) nås från Hem eller de två grupperna. Klicken räknas med menyn som den ser ut första gången, och ingen uppgift får
+  ta fler klick än i dag. Visar mätningen i 2A att det inte räcker öppnas fler grupper från början.
 
-**Steg 2 startar** först när Elias har valt, Havshoppet (#965) finns i `main`, `main` är inmergad i epicgrenen och
-Barista-assistenten har gett startskottet. Ingen uppgift i hitta-provet (§8) får då ta fler klick än i dag.
+**Steg 2 startar** först när Havshoppet (#965) finns i `main`, `main` är inmergad i epicgrenen och Barista-assistenten
+har gett startskottet.
+
+**Vägen hit:** A i steg 1, A1 – Luftig i steg 1b ("däremot tyckte jag inte om att klassen står i en mycket större font än
+de andra"), "menyn från L3 men layout från L2" i steg 1c och M2 i Hav i steg 1d.
 
 ---
 
