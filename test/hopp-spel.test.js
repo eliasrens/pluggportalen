@@ -162,7 +162,7 @@ test("blir ytan smalare mitt i en fråga byter svaren till A–D, och markeringe
   try { starta({ kalla: { next: () => quiz("Norge", "Island", "Polen", "Kina"), missad() {} } }); } finally { delete globalThis.ResizeObserver; }
   till("val");
   rig.tangent("ArrowRight");
-  assert.equal(mount.querySelector(".hopp-ruta"), null);
+  assert.ok(!mount.querySelector(".hopp-ruta"));
   mount.querySelector(".hopp").clientWidth = 358;
   andrad();
   assert.deepEqual(knappar().map((k) => k.textContent), ["A", "B", "C", "D"]);
@@ -246,6 +246,27 @@ test("säkert flak: beskedet rullas fram, men aldrig så att frågan försvinner
     assert.equal(sida.scrollTop, slut);
     spel.stada();
   }
+});
+
+test("säkert flak: när ytan mäts om ligger sidan kvar där beskedet syns", () => {
+  let andrad;
+  globalThis.ResizeObserver = class { constructor(fn) { andrad = fn; } observe() {} disconnect() {} };
+  try { starta(); } finally { delete globalThis.ResizeObserver; }
+  for (let i = 1; i < SAKERT_FLAK; i++) svara(true);
+  const { sida } = rullbarSida({ ".hopp-besked": [620, 686], ".hopp-fraga": [130, 400] });
+  const stage = mount.querySelector(".hopp");
+  mount.querySelector(".hopp-topp").offsetHeight = 500; // den sjätte frågan är hög: ytan växer
+  Object.defineProperty(stage, "clientHeight", { get() {
+    if (stage.style.minHeight) return parseFloat(stage.style.minHeight);
+    if (sida.scrollTop) sida.scrollTop = 0; // utan höjden finns inget att rulla, som i webbläsaren
+    return 600;
+  } });
+  svara(true);
+  till("in");
+  assert.equal(sida.scrollTop, 19);
+  andrad();
+  assert.equal(stage.style.minHeight, "800px");
+  assert.equal(sida.scrollTop, 19);
 });
 
 test("nivå Låg: dekoren försvinner och upplösningen sänks, blocken och figuren är kvar", () => {

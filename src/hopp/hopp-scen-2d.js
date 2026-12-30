@@ -86,7 +86,7 @@ export function skapa2dScen({ bilder, biomen, lugnt = false, bana = skapaBana({ 
   el.append(hav, dekor, ...vagor);
   const block = Array.from({ length: ANTAL_BLOCK }, () => ({ ...sak(0.75), rorlig: null, sken: null }));
   const o = sak(1.6), flagga = sak(0.3, 5);
-  flagga.inre.innerHTML = svgBild(FLAGG_RUTA, svgAv(FLAGGA));
+  flagga.inre.innerHTML = svgBild(FLAGG_RUTA, svgAv(FLAGGA, false));
   const ring = nyDiv("hopp-2d-ring");
   const droppar = Array.from({ length: ANTAL_DROPPAR }, () => nyDiv("hopp-2d-droppe"));
   el.append(ring, ...droppar);

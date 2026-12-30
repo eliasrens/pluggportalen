@@ -67,7 +67,7 @@ test("en fil som aldrig svarar: spelet startar ändå inom 5 s", async () => {
     let figur;
     const figurBilder = async (o) => (figur = await laddaFigurBilder({ ...o, laddaBak: aldrig, figurkonst: aldrig, samlingskonst: aldrig }));
     const scener = await efter(ladda({ figurBilder }), 5000);
-    assert.equal(figur.fram, figur.bak);
+    assert.ok(figur.fram === figur.bak);
     assert.equal(typ(scener), "3d");
     spel.stada();
     assert.equal(typ({ skapaScen: scener.skapaReserv }), "2d");
