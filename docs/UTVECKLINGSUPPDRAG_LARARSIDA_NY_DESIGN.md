@@ -1,0 +1,284 @@
+# LÄRARSIDAN – NY DESIGN: TILLÄGG OCH UPPDRAG
+
+**Elias val efter steg 1:** inte gjort än. Skriv in det här innan steg 2 börjar.
+
+Dokumentet har två delar. **Tillägget kommer först och gäller före uppdraget** när de säger olika.
+
+---
+
+# TILLÄGG (gäller före uppdraget om de säger olika)
+
+Godkänt av Elias 2026-12-30: "Ja, och bra förslag."
+
+1. **Havshoppet** är ett nytt spelläge (epic #965, PR #979) och ska finnas i spellistan i förslagen och i bygget.
+   Lärarens "Dölj" och klassvyns "bästa i området" för Havshoppet ska få en plats i inventeringen.
+   Steg 2 utgår från `main` när Havshoppet är släppt, inte från commit 1914522.
+2. **Sökningen efter elever** läser bara den valda klassens elever när man börjar skriva. Andra klasser läses först när
+   läraren väljer att söka i dem. En admin får aldrig hela skolan läst av en sökning.
+3. **Ljust läge** får inte ändra elevsidan, projektorvyerna eller Provs "Förhandsvisa som elev", som ligger inuti
+   `.teacher-dark`. Jämför bilder före och efter.
+4. **Länkar från classroom** (det andra projektet, eliasrens/classroom) in till lärarsidan ska fungera som förut.
+   Inventera dem tillsammans med de gamla adresserna.
+
+**Stopp efter steg 1.** Bygg inget av den riktiga lärarsidan innan Elias har valt förslag. Bara Elias eget svar räknas.
+
+**Minnesregler:** alla tester med minnes- och tidsgräns, högst en webbläsare i detta arbete medan #965 pågår,
+stäng egna flikar och servrar efteråt.
+
+---
+
+# UTVECKLINGSUPPDRAG: LÄRARSIDAN – BÄTTRE SORTERAD OCH MER PROFESSIONELL
+
+Spara som `docs/UTVECKLINGSUPPDRAG_LARARSIDA_NY_DESIGN.md` och gör en epic med sub-issues (A–H, §9).
+Kontrollerat mot `main`, commit `1914522`.
+
+---
+
+# 0. LÄS FÖRST
+
+**Målet i en mening:** En lärare ska hitta vilken funktion som helst på högst tio sekunder, och sidan
+ska se ut som ett genomtänkt arbetsverktyg.
+
+**Elias ord:** lärarsidan är rörig, det är svårt att hitta och för mycket på en gång. Han vill ha
+**bättre sortering** och **en ny, mer professionell design**. Båda delarna är lika viktiga.
+
+**Detta är inte #802 en gång till.** Den epicen gjorde om menyn, men sidan har vuxit sedan dess: Läxor,
+Fråga klassen, Veckoschema, Matchdagen och Anpassningar har lagts där det fanns plats. Bygg vidare på det
+som fungerar (Att göra på Hem, elevtabellen, omdirigeringarna), men flytta det som hamnat fel.
+
+**Läs:** `docs/LARARSIDAN_STRUKTUR.md`, `LARARSIDAN_INVENTERING.md`, `LARARSIDAN_HEM_LASNINGAR.md`,
+`DESIGNSYSTEM.md`, `src/teacher-shared.js`, `teacher-mina-val.js`, `teacher-classes-sections.js`,
+`teacher-struktur.js`.
+
+**Ramar:**
+- **Ingen funktion försvinner eller ändrar beteende.** Bara plats, ordning och utseende.
+- Inga ändringar i `firestore.rules`, Cloud Functions eller datamodellen. Hem får inte läsa mer än i dag.
+- Elevsidan ska vara oförändrad, bildpunkt för bildpunkt.
+- Rollerna gäller som förut: ett årskurskonto ser aldrig adminval.
+- Lärarmoduler laddas med `import()` och hamnar inte i bootgrafen (#271). Filer under 400 rader.
+
+**Arbetet görs i två steg:**
+- **Steg 1 – Förslag.** Ta fram tre förslag på hur lärarsidan kan se ut (se nedan). **Stanna sedan och vänta på att
+  Elias väljer.** Bygg inget av den riktiga sidan innan dess.
+- **Steg 2 – Bygget.** Sub-issues A–H i §9, efter det förslag han valde.
+
+**I steg 2: bygg klart utan att stanna.** Är något oklart: välj det som gör det lättast att hitta, bygg vidare och
+skriv valet i rapporten under **"Val vi gjorde åt dig"**. Epicgrenen ska fungera efter varje sub-issue.
+**Merga inte till `main`** och deploya inte. Det gör Elias när han har tittat.
+
+---
+
+# STEG 1 – TRE FÖRSLAG ATT VÄLJA MELLAN
+
+Gör **tre förslag som skiljer sig på riktigt**, inte samma sida i tre färger. Alla följer sorteringen i §2 och har
+samma innehåll, så att det är utseendet och upplägget som jämförs.
+
+| Förslag | Idé |
+| --- | --- |
+| **A – Lugn arbetsyta** | Vänstermeny med text, mycket luft, tunna linjer och nästan inga ramar. Så som §2 och §5 beskriver |
+| **B – Översikten först** | Smal ikonmeny. Hem är en tydlig panel över dagen: vad som pågår, vad som ska göras och hur klasserna ligger till |
+| **C – Klassen i centrum** | Klasserna ligger som flikar högst upp. Man väljer klass först, och allt på sidan handlar om den |
+
+**Rita samma fyra sidor i varje förslag,** så att de går att jämföra:
+1. **Hem**
+2. **Elever**, med sidopanelen öppen för en elev
+3. **Vad eleverna ser**, med ett spel utfällt
+4. **Läxor**, med listan och knappen *Ny läxa*
+
+**Så ska förslagen vara gjorda:**
+- Klickbara skisser i webbläsaren, `preview/larare-forslag.html`, med knappar för att byta **förslag, sida och
+  mörkt/ljust**. Man ska kunna klicka i menyn, byta klass och öppna sidopanelen.
+- Påhittade elever och klasser, men realistiska mängder: 24 elever, 4 klasser och alla spel som finns i dag. Ingen
+  databas, och inga ändringar i den riktiga lärarsidan.
+- De ska fungera på 1366 × 768 och i mobilbredd.
+- Skärmdumpar av alla sidor i `docs/lararsida-forslag/`, så att Elias kan titta utan att starta något.
+
+**Avsluta steg 1 med ett kort meddelande till Elias:** hur han öppnar skisserna, en mening om vad som är bäst och
+sämst med varje förslag och vilket ni själva skulle välja. Fråga sedan:
+1. Vilket förslag väljer du, eller vilka delar från olika förslag?
+2. Mörkt eller ljust som standard?
+3. Är det något som ligger på fel plats i menyn?
+
+Hans svar går före §2 och §5 om de säger olika. Skriv in valet överst i det här dokumentet innan steg 2 börjar.
+
+---
+
+# 1. Vad som är fel i dag
+
+1. **Upp till fyra lager flikar.** Toppmeny → klassväljare → fyra klassflikar → upp till tio
+   statistikflikar. Prov, Live och Admin har dessutom en egen underrad.
+2. **Samma spel är utspritt.** Schack slås på under *Vad eleverna ser*, styrs under *Hur går det?* och
+   provas under *Material*. Matchdagens inställningar ligger under *Elever*.
+3. **Saker ligger under fel rubrik:**
+   - Veckoschemat ligger längst ned under *Fokusläge*.
+   - Läsresans och Ekvationsresans nivåer ändras inne i statistiken.
+   - Klasscentret (vem får inreda, insamling, klasskassa, pokaler, historik) ligger under elevlistan.
+4. **Sidorna är mycket långa.** *Elever* och *Vad eleverna ser* är flera skärmar höga, och allt visas samtidigt.
+5. **Text i flera lager.** Hjälpruta, ingress och stegtext säger ofta samma sak.
+6. **Ingen sökning efter funktioner.** Man måste minnas var saker ligger.
+7. **Utseendet spretar.** Lärarsidans CSS-filer har 97 olika färgkoder, 66 olika textstorlekar och 22 olika
+   hörnradier. Typsnittet är samma runda som eleverna har, nästan allt ligger i ramar inuti ramar, och det
+   finns ofta flera gröna knappar på samma vy.
+
+---
+
+# 2. Den nya sorteringen
+
+**Regeln som avgör var något hör hemma:** *Gäller det en viss klass?* → **Klassen**. *Är det något jag
+startar eller delar ut?* → **Undervisning**. *Är det något jag bygger en gång och återanvänder?* →
+**Material**. *Gäller det hela skolan?* → **Admin**.
+
+**En vänstermeny** ersätter toppmenyn på dator. Alla sidor syns direkt, grupperade med små rubriker:
+
+| Grupp | Sidor |
+| --- | --- |
+| – | **Hem** |
+| **KLASSEN** (klassväljaren sitter här) | **Hur går det?** · **Elever** · **Vad eleverna ser** · **Schema och fokus** · **Klasscentret** (admin) |
+| **UNDERVISNING** | **Läxor** · **Prov** · **Live** · **Fråga klassen** · **Mattematchen** (admin) |
+| **MATERIAL** | **Plugga-områden** · **Spel och resor** |
+| **ADMIN** (bara admin) | **Klasser** · **Lärarkonton** · **Säsong** |
+
+- **Klassen väljs på ett ställe,** i menyn, och gäller överallt: under Klassen, i Läxor, och som förval när
+  man skapar läxa, prov, Live eller en fråga. Den valda klassen syns alltid. Man kan byta klass utan att
+  lämna sidan man är på. 🔒 och 📅 visas som i dag.
+- Märket för prov att rätta ligger kvar på Prov.
+- Profilmenyn (Hjälp och guide, Logga ut) ligger längst ned i vänstermenyn.
+- **Smalare skärm:** under cirka 1 100 px blir menyn en smal rad med ikoner och namn vid hovring och fokus.
+  Under 800 px blir den ☰.
+- **Högst ett lager flikar** inne på en sida. Aldrig flikar i flikar.
+
+---
+
+# 3. Var varje sak hamnar
+
+Uppdatera först `LARARSIDAN_INVENTERING.md` med **allt** som finns i dag, även det som tillkommit efter #802.
+Den listan är facit: varje rad ska ha en ny plats och antal klick före och efter.
+
+## 3.1 Klassen
+- **Hur går det?** Bara resultat, inga inställningar. Överst en översikt med vad som sticker ut (vem har
+  inte övat, vem har fastnat), byggd av data som redan läses. Under den väljer man *Ämnen*, *Per område*,
+  *Prov* eller **ett** spel i en rullgardin, i stället för tio flikar. Avstängda spel ligger sist, nedtonade.
+- **Elever.** Tabellen som i dag. Klick på en elev öppnar **en panel från höger** med det som finns om
+  eleven: inloggning, anpassningar (Matchdagen m.m.) och nivåer i resorna. Valen i menyn ⋯ finns kvar.
+  "Hela klassen" och "Välj alla" för anpassningar ligger som knappar ovanför tabellen.
+- **Vad eleverna ser.** Två delar: *Områden* och *Spel och delar*. Varje spel är en rad med **på/av till
+  höger**. Raden går att fälla ut och visar **alla inställningar för just det spelet i den här klassen**:
+  Schackets topplista och pågående partier, Matchdagens klassinställningar, startnivåer i resorna och så
+  vidare, plus länkarna *Se resultat* och *Prova själv*. Byar och "dölj övningslägen" ligger ihopfällda.
+- **Schema och fokus.** Veckoschemat och fokusläget på samma sida, med fokusläget överst och tydligt "just
+  nu"-läge.
+- **Klasscentret.** Egen sida med flikarna *Insamling och kassa*, *Pokaler* och *Rummet*.
+
+## 3.2 Undervisning
+- **Läxor, Prov, Live och Fråga klassen** får samma upplägg: rubrik, **en** huvudknapp uppe till höger
+  (*Ny läxa*, *Nytt prov* …), det som pågår nu överst och det gamla hopfällt under.
+- *Mina prov* och *Provtillfällen* blir två flikar på sidan Prov.
+
+## 3.3 Material och Admin
+- **Spel och resor** samlar testlägena för Läsresan, Ekvationsresan, Bråkresan, Schack och Hitta rätt! som
+  kort på en sida.
+- **Admin → Klasser** samlar skapa, döp om och ta bort klass i en lista med menyn ⋯ per klass.
+
+## 3.4 Hem
+Behåll *Att göra*, *Kom igång* och klasskorten. Snabbvalen blir en rad knappar överst: *Ny läxa · Starta
+Live · Ny fråga · Nytt prov · Fokusläge*. "Dölj den här" flyttas till menyn ⋯ på kortet.
+
+---
+
+# 4. Sök: "Vad vill du göra?"
+
+Ett sökfält överst i menyn, som också öppnas med **Ctrl+K**.
+
+- Hittar **funktioner** ("byt lösenord", "fokusläge", "pokal", "schack"), **klasser** och **elever** i de
+  egna klasserna. Eleverna söks bara i data som redan är läst. Är listan inte läst hämtas den när man
+  börjar skriva, aldrig vid sidladdning.
+- Listan över funktioner är data i en fil, med **vanliga ord som lärare använder** ("dölja", "logga in",
+  "mynt"), länk och roll. Den tål små stavfel. Årskurskonton ser aldrig adminträffar.
+- Enter går dit direkt, till rätt sida, flik och utfälld rad.
+- Ett test kontrollerar att varje sida och varje inställning i inventeringen går att hitta i sökningen.
+
+---
+
+# 5. Designen
+
+**Känslan:** ett lugnt, modernt arbetsverktyg. Luft, tydlig text och få färger. Den gröna från
+Pluggporten är kvar som röd tråd, men används sparsamt.
+
+- **Bara tokens.** Alla färger, textstorlekar, avstånd, hörn och skuggor kommer från en fil. Högst
+  **6 textstorlekar, 3 hörnradier och en avståndsskala** (4, 8, 12, 16, 24, 32, 48). Inga lösa färgkoder i
+  lärarsidans CSS, och ett test som vaktar det.
+- **Typsnitt:** datorns eget (`system-ui`) i hela lärarsidan. Inget nytt att ladda. Siffror i tabeller
+  har samma bredd.
+- **Mörkt och ljust läge.** Mörkt är kvar som standard. Valet finns i profilmenyn och sparas i webbläsaren.
+  Båda ska klara kontrastkravet WCAG AA. Projektorvyerna ändras inte.
+- **Färre ramar.** Använd avstånd och tunna linjer för att gruppera. Aldrig ett kort inuti ett kort.
+- **En grön huvudknapp per vy.** Resten är neutrala. Rött används bara för att ta bort.
+- **På/av är en reglage-knapp,** inte en kryssruta i en stor ram.
+- **Linje-ikoner** ur den befintliga uppsättningen, och inga emoji i ramen (#363). Områdenas och
+  spelens egna ikoner är kvar.
+- **Tabeller:** fast rubrikrad, tätare rader, sortering där det hjälper.
+- **Text:** högst en kort förklarande mening per del. Längre hjälp ligger bakom ett litet **?**. Ta bort
+  dubbletter men tappa ingen information som behövs för att förstå vad en inställning gör.
+
+**Gemensamma byggstenar** i en egen mapp, `src/larare-ui/`: sidhuvud, knapp, reglage, tabell, sidopanel,
+flikar, meny ⋯, tomt läge, "Sparat ✓" och bekräftelse. Alla lärarsidor använder dem. Gör en sida
+`preview/larare-ui.html` som visar alla, i mörkt och ljust.
+
+---
+
+# 6. Spara på ett enda sätt
+
+- **Reglage och enkla val sparas direkt** och visar "Sparat ✓" vid raden. Går det fel hoppar reglaget
+  tillbaka och felet förklaras.
+- **Listor där man kryssar i flera** (områden, byar) och **formulär** har en Spara-knapp. Finns osparade
+  ändringar syns en rad längst ned: "Du har ändringar som inte är sparade · Spara · Ångra". Man varnas
+  innan man lämnar sidan eller byter klass.
+- Inget får göra fler skrivningar än i dag för samma ändring, utom att varje reglage skriver för sig.
+- Farliga val bekräftas som i dag, i sidan och aldrig med `confirm()`.
+
+---
+
+# 7. Adresser
+
+- Varje sida, flik och utfälld del har en egen adress, så att bakåtknappen, bokmärken och sökningen fungerar.
+- **Alla gamla adresser fungerar** genom `TEACHER_REDIRECTS`, även `?klass=`, `?flik=` och `?del=`.
+- Nya länkar i koden, hjälpen och guiderna pekar direkt på den nya adressen.
+
+---
+
+# 8. Tester och QA
+
+**Tester:** varje rad i inventeringen har en plats som går att öppna, för rätt roll. Gamla adresser leder
+rätt. Sökningen hittar allt. Inga lösa färger. Bootgrafen är oförändrad. Befintliga tester är gröna. Ett
+test som kontrollerar gammal placering får ändras, men aldrig ett som kontrollerar vad funktionen gör.
+
+**QA-rapport** `docs/QA-RAPPORT-lararsida-ny-design.md`, som admin **och** årskurslärare, på 1920, 1366, 820
+och 375 px, i mörkt och ljust:
+
+- **Hitta-provet.** Mät klick från Hem, före och efter, utan sökning: lägg upp en läxa · slå på schack ·
+  byt en elevs lösenord · ändra en elevs nivå i Läsresan · lägg in en lektion i schemat · starta Live · rätta ett
+  prov · dela ut en pokal · dölj ett område · se vem som inte övat. Inget får ta fler klick än i dag, och
+  sammanlagt ska det bli färre.
+- Antal läsningar på Hem, före och efter.
+- Tangentbord hela vägen: menyn, sökningen, sidopanelen och reglagen.
+- Skärmdumpar före och efter av varje sida.
+- Skriv tydligt vad som **inte** är provat.
+
+---
+
+# 9. Sub-issues för steg 2
+
+- **A – Inventering:** allt som finns i dag, med ny plats (§3).
+- **B – Tokens och byggstenar,** med förhandsvisningen (§5).
+- **C – Vänstermenyn, klassväljaren och adresserna** (§2, §7). De gamla sidorna visas oförändrade inuti.
+- **D – Klassen:** alla fem sidorna (§3.1, §6).
+- **E – Hem och Undervisning** (§3.2, §3.4).
+- **F – Material och Admin** (§3.3).
+- **G – Sök** (§4).
+- **H – Städa och testa:** gammal CSS som inte används tas bort, hjälpen och guiderna uppdateras, QA-rapport.
+  Skriv om `LARARSIDAN_STRUKTUR.md` med regeln i §2, så att **nästa nya funktion hamnar rätt från början**.
+
+**Till Elias när det är klart:** en kort sammanfattning på svenska: vad som är klart, vad som är kvar, hur
+han provar (länk eller kommando), "Val vi gjorde åt dig" och de tre sidor han bör titta på först.
+
+**Bygg inte nu:** nya funktioner, ändringar på elevsidan eller en app för mobilen.

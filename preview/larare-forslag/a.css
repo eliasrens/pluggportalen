@@ -1,0 +1,62 @@
+/* Förslag A – Lugn arbetsyta: vänstermeny med text, en kolumn, tunna linjer, inga ramar. */
+.a-ram { display: grid; grid-template-columns: 248px minmax(0, 1fr); align-items: stretch; min-height: calc(100vh - var(--valjare)); }
+.a-mobil { display: none; }
+.a-meny { position: sticky; top: var(--valjare); z-index: 30; display: flex; flex-direction: column; gap: var(--s2); height: calc(100vh - var(--valjare)); padding: var(--s3) var(--s3) var(--s2); background: var(--yta2); }
+.a-logga { display: flex; align-items: center; gap: var(--s2); padding: 0 var(--s2); color: var(--gron); } .a-logga b { color: var(--text); }
+.a-sokknapp { display: none; }
+.a-lista { flex: 1; min-height: 0; overflow: auto; margin: 0 calc(-1 * var(--s1)); padding: 0 var(--s1); scrollbar-width: thin; }
+.a-meny:has(.a-lista .pop) .a-lista { overflow: visible; }
+.a-grupp { display: grid; gap: 1px; padding-bottom: var(--s2); } .a-grupp h2 { padding: var(--s1) var(--s2); font-size: var(--t1); font-weight: 600; color: var(--svag); }
+.a-val { position: relative; display: flex; align-items: center; gap: var(--s3); min-height: 30px; padding: 0 var(--s2); border-radius: var(--r2); font-size: var(--t2); color: var(--svag); }
+.a-val:hover { color: var(--text); background: var(--yta3); }
+.a-val[aria-current] { background: var(--gronyta); color: var(--gron); font-weight: 650; }
+.a-val .antal { margin-left: auto; }
+.a-meny .pw { display: flex; }
+.a-klassval { display: flex; align-items: center; gap: var(--s2); width: 100%; min-height: 36px; margin-bottom: var(--s1); padding: 0 var(--s2); border: 1px solid var(--kant); border-radius: var(--r2); } .a-klassval > .ik { margin-left: auto; }
+.a-meny .profil { width: 100%; } .a-meny .profil > .ik { margin-left: auto; }
+.a-yta { width: 100%; max-width: 1064px; margin: 0 auto; padding: var(--s6) var(--s7) var(--s7); }
+.a-yta > * + * { margin-top: var(--s5); } .a-yta > section + section { margin-top: var(--s6); }
+.a-yta section > h2 { margin-bottom: var(--s1); }
+.rader > li { border-top: 1px solid var(--linje); } .rader > li:first-child { border-top: 0; }
+.a-att { display: flex; align-items: center; gap: var(--s4); min-height: 60px; } .a-ik { color: var(--svag); } .a-ik.pagar { color: var(--varn); }
+.a-att .knapp { min-width: 88px; }
+.a-klasser { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: var(--s3); }
+.a-klass { padding: 0 var(--s4); border-left: 1px solid var(--linje); font-size: var(--t2); } .a-klass:first-child { padding-left: 0; border: 0; } .a-klass:last-child { padding-right: 0; }
+.a-klass .stapel { margin: var(--s2) 0; } .a-klasstopp { display: flex; align-items: center; gap: var(--s2); }
+.a-klassnamn { min-height: 32px; font-size: var(--t5); font-weight: 650; } .a-klassnamn:hover { text-decoration: underline; text-underline-offset: 4px; }
+.a-yta .tabell thead th { position: sticky; top: var(--valjare); z-index: 2; background: var(--yta); }
+.a-yta tr.vald td { background: var(--gronyta); } .a-yta .tabell td:first-child, .a-yta .tabell th:first-child { padding-left: var(--s2); }
+.a-yta .panel { position: fixed; z-index: 35; top: var(--valjare); right: 0; bottom: 0; width: 400px; padding: var(--s5); border-left: 1px solid var(--linje); box-shadow: var(--skugga); overflow: auto; }
+.a-spelrad { display: flex; align-items: center; gap: var(--s3); } .a-spelknapp { flex: 1; min-width: 0; display: flex; align-items: center; gap: var(--s3); min-height: 52px; } .a-spelknapp > .ik { color: var(--svag); }
+.a-spelknapp .text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .a-spel.oppen .a-spelknapp > .ik { transform: rotate(180deg); }
+.a-spelknapp:hover b { text-decoration: underline; text-underline-offset: 3px; } .a-spel .lage { flex: none; }
+.a-spel .inst { max-width: 560px; margin-left: 36px; padding: 0 0 var(--s4); }
+.a-laxrad { display: flex; align-items: center; gap: var(--s4); min-height: 64px; } .a-klara { width: 128px; } .a-laxknappar { display: flex; align-items: center; gap: var(--s2); }
+.a-laxa .inteklara { padding-bottom: var(--s4); max-width: 70ch; }
+
+@media (min-width: 800px) and (max-width: 1099px) {
+  .a-ram { grid-template-columns: 64px minmax(0, 1fr); } .a-yta { padding: var(--s5); }
+  .a-meny:not(.utfalld) { padding: var(--s3) var(--s2); }
+  .a-meny.utfalld { width: 248px; box-shadow: var(--skugga); }
+  .a-meny:not(.utfalld) :is(.sok, .a-grupp h2, .a-antal, .a-logga b, .profil-namn, .profil > .ik, .a-klassval > .ik, .a-klassval .marke) { display: none; }
+  .a-meny:not(.utfalld) .a-sokknapp { display: grid; width: 48px; } .a-meny:not(.utfalld) .a-lista { overflow: visible; }
+  .a-meny:not(.utfalld) :is(.a-val, .a-klassval, .a-logga) { justify-content: center; padding: 0; } .a-meny:not(.utfalld) .profil { padding: var(--s1) 9px; }
+  .a-meny:not(.utfalld) .a-val .namn { position: absolute; left: calc(100% + 12px); z-index: 45; padding: 6px 10px; border-radius: var(--r1); background: var(--text); color: var(--yta); white-space: nowrap; opacity: 0; pointer-events: none; }
+  .a-meny:not(.utfalld) .a-val:is(:hover, :focus-visible) .namn { opacity: 1; }
+  .a-meny:not(.utfalld) .a-val .antal { position: absolute; top: -4px; right: 2px; min-width: 16px; padding: 0 4px; }
+  .a-klasser { grid-template-columns: 1fr 1fr; gap: var(--s5) 0; } .a-klass:nth-child(3) { padding-left: 0; border: 0; } .a-klass:nth-child(2) { padding-right: 0; }
+  .a-laxrad { flex-wrap: wrap; gap: var(--s2) var(--s4); padding: var(--s3) 0; } .a-laxrad > .vaxer { flex-basis: 100%; } .a-laxknappar { margin-left: auto; }
+}
+@media (max-width: 799px) {
+  .a-ram { display: block; }
+  .a-mobil { position: sticky; top: var(--valjare); z-index: 25; display: flex; align-items: center; gap: var(--s2); min-height: 48px; padding: 0 var(--s3) 0 var(--s2); background: var(--yta2); }
+  .a-meny { display: none; } .a-meny.utfalld { position: fixed; inset: var(--valjare) auto 0 0; display: flex; width: 288px; height: auto; box-shadow: var(--skugga); } .a-val { min-height: 40px; }
+  .skarm { position: fixed; inset: var(--valjare) 0 0; z-index: 28; background: #0009; }
+  .a-yta { padding: var(--s5) var(--s4) var(--s7); } .a-yta .tabell thead th { top: calc(var(--valjare) + 48px); }
+  .a-att { flex-wrap: wrap; gap: var(--s2) var(--s3); padding: var(--s3) 0; } .a-att .vaxer { flex-basis: calc(100% - 90px); } .a-att .knapp { margin-left: 30px; }
+  .a-klasser { grid-template-columns: 1fr; } .a-klass, .a-klass:first-child, .a-klass:last-child { padding: var(--s3) 0; border: 0; border-top: 1px solid var(--linje); }
+  .a-spelknapp .text { display: none; } .a-spelrad { flex-wrap: wrap; } .a-spel .sparat { order: 3; } .a-spel .inst { margin-left: 0; } .a-spelknapp { gap: var(--s2); }
+  .a-laxrad { flex-wrap: wrap; gap: var(--s2); padding: var(--s3) 0; } .a-laxrad > .vaxer, .a-klara { flex-basis: 100%; } .a-laxknappar { width: 100%; }
+}
+@media (min-width: 1100px) { .skarm { display: none; } }
+@media (min-width: 800px) and (max-width: 1099px) { .skarm { position: fixed; inset: var(--valjare) 0 0; z-index: 28; } }
