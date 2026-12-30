@@ -45,21 +45,41 @@ export function go(hash) {
 //     till en annan webbplats
 //   • används EN gång (taMal tömmer alltid), glöms vid utloggning och efter
 //     GILTIG_MS (nästa elev vid samma dator)
-//   • vet vi vems sidan var (sessionen gick ut) får bara den eleven målet
+//   • stod sidan redan öppen för en elev i den här fliken (sessionen gick ut) får
+//     bara den eleven målet. Inloggningens spegel duger inte till det: den ligger
+//     i localStorage och kan vara en annan elevs från en stängd flik
 // Här och inte i en egen fil: bootgrafen (#271) ska inte växa.
 
 const NYCKEL = "pluggportalen.efterInloggning";
+const OPPEN_NYCKEL = "pluggportalen.oppenSida";
 const GILTIG_MS = 30 * 60_000;
 const arElevsida = (hash) => typeof hash === "string" && /^#\/elev\/[^\s\\]+$/.test(hash);
 
-/** Minns `hash` till efter inloggningen. `agare` = elevens id om det är känt, annars null. */
-export function minnsMal(hash, agare = null) {
-  if (!arElevsida(hash)) return glomMal();
+/** Sidan står öppen för eleven i den här fliken (överlever en omladdning, inte en ny flik). */
+export function markeraOppen(hash, elevId) {
+  try { sessionStorage.setItem(OPPEN_NYCKEL, JSON.stringify({ hash, elevId })); } catch {}
+}
+function oppenFor(hash) {
+  try {
+    const oppen = JSON.parse(sessionStorage.getItem(OPPEN_NYCKEL));
+    return oppen?.hash === hash ? oppen.elevId : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Minns `hash` till efter inloggningen. `agare` = eleven sidan stod öppen för, null = vem som helst. */
+export function minnsMal(hash, agare = oppenFor(hash)) {
+  glomMal(); // också markeringen: öppnas länken en gång till är det av den som sitter där nu
+  if (!arElevsida(hash)) return;
   try { sessionStorage.setItem(NYCKEL, JSON.stringify({ hash, agare, tid: Date.now() })); } catch {}
 }
 
 export function glomMal() {
-  try { sessionStorage.removeItem(NYCKEL); } catch {}
+  try {
+    sessionStorage.removeItem(NYCKEL);
+    sessionStorage.removeItem(OPPEN_NYCKEL);
+  } catch {}
 }
 
 /** Målet för eleven som just loggade in, eller null. Glöms i samma stund. */

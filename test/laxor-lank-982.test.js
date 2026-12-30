@@ -77,16 +77,21 @@ describe("sessionen har gått ut", () => {
       assert.equal(r.sist.hash, hash, elev);
     }
   });
-  it("före sidladdningen: samma sak", async () => {
+  it("medan fliken laddas om: samma sak", async () => {
+    const { lager } = await kor({ hash: LANK, inne: "alva" });
     for (const [elev, hash] of [["alva", LANK], ["bo", "#/elev/hus"]]) {
-      const r = await kor({ hash: LANK, lager: spegel("alva"), steg: [["login", elev]] });
+      const r = await kor({ hash: LANK, lager, steg: [["login", elev]] });
       assert.deepEqual(r.bilder[0], PORTEN);
       assert.equal(r.sist.hash, hash, elev);
     }
+    const r = await kor({ hash: LANK, lager, steg: [["ga", LANK], ["login", "bo"]] });
+    assert.deepEqual(r.sist, LAXAN, "bo öppnar själv länken på porten");
   });
-  it("den utgångna eleven glöms efter nästa utloggning: då är länken vem som helsts", async () => {
-    const r = await kor({ hash: LANK, lager: spegel("alva"), steg: [["login", "alva"], ["loggaUt"], ["ga", LANK], ["login", "bo"]] });
-    assert.deepEqual(r.bilder.slice(2), [PORTEN, PORTEN, LAXAN]);
+  it("förra elevens flik är stängd (spegeln ligger kvar): nästa elevs länk är nästa elevs", async () => {
+    const { lager } = await kor({ hash: LANK, inne: "alva" });
+    assert.ok(lager.local["pluggportalen.session"], "alvas spegel finns kvar i webbläsaren");
+    const r = await kor({ hash: LANK, lager: { local: lager.local }, steg: [["login", "bo"]] });
+    assert.deepEqual(r.bilder, [PORTEN, LAXAN]);
   });
 });
 

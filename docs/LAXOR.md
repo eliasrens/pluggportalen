@@ -203,8 +203,8 @@ läxor med PDF och bild.
 
 `pageLaxor` skickar en utloggad elev till porten och sparar länken (`minnsMal` i `src/ui-grund.js`,
 sessionStorage). Efter inloggningen går eleven till läxan i stället för huset; en ny elev väljer figur först.
-Målet används en gång, gäller i 30 minuter och kan bara vara en `#/elev/…`-sida. Hade sessionen gått ut
-gäller det bara samma elev. Test: `test/laxor-lank-982.test.js` (hela appen i node, `test/helpers/laxlank-rig.mjs`).
+Målet används en gång, gäller i 30 minuter och kan bara vara en `#/elev/…`-sida. Stod läxan redan öppen för
+en elev i samma flik när sessionen gick ut gäller det bara den eleven. Test: `test/laxor-lank-982.test.js` (hela appen i node, `test/helpers/laxlank-rig.mjs`).
 
 ## Gångertabeller (sub-issue E2, #942)
 
