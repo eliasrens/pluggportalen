@@ -387,15 +387,23 @@ kan aldrig läsa något dokument här, inte ens sitt eget (regeltester:
 | `password`  | string?   | Klartextlösenord, ≥ 6 tecken. Saknas ⇒ "Lösenord okänt – sätt nytt" |
 | `updatedAt` | timestamp | Senaste skrivning |
 
-Skrivs (1) av lärarklienten när konton skapas (`data.upsertStudent(null, …)`,
-aldrig kastande – före regel-deployen blir lösenordet bara "okänt") och (2) av
-Cloud Functionen `updateStudentLogin` (Admin SDK) när läraren byter användarnamn/
+Skrivs av två Cloud Functions (Admin SDK): (1) `adminCreateStudent` när konton
+skapas (`data.upsertStudent(null, …)`) och (2) `updateStudentLogin` när läraren byter användarnamn/
 lösenord. Raderas av `data.deleteStudent`. Konton skapade före funktionen har
 inget dokument.
 
+### Cloud Function `adminCreateStudent` (callable, `europe-west1`)
+
+`functions/student-login-anrop.js` + `functions/student-create-core.js`. Anrop
+`{ namn, username, password, avatarId? }` från `src/data-student-login.js`, svar
+`{ uid }`. Bara admin. Skapar Auth-kontot och sedan `students`, `studentData` och
+`studentCredentials` i en batch (formen ur `klass-membership.js`, som importen).
+Misslyckas batchen tas Auth-kontot bort igen. Klassen kopplas av klienten efteråt
+(`setClassStudents`). Tester: `test/functions-student-create.test.mjs`.
+
 ### Cloud Function `updateStudentLogin` (callable, `europe-west1`)
 
-`functions/index.js` + `functions/login-core.js`. Anrop `{ uid, username?, password? }`
+`functions/student-login-anrop.js` + `functions/login-core.js`. Anrop `{ uid, username?, password? }`
 från lärarsidan (`src/data-student-login.js`). Admin får byta allt; ett
 årskurskonto bara lösenordet, och bara för elever i sina klasser (#678,
 `functions/teacher-role.js`). Målet får inte vara ett lärarkonto. Validerar användarnamn

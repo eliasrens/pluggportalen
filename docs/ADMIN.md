@@ -260,9 +260,9 @@ svara i en Guldrush-match. Predeploy-steget kopierar kistkonfigen
 
 Första gången aktiverar CLI:t Cloud Functions-, Cloud Build-, Artifact Registry-
 och Cloud Run-API:erna (godkänn frågan, eller aktivera dem i Google Cloud
-Console). Före deployen visar dialogen "Kunde inte nå inloggningstjänsten" och
-nya konton får inget sparat lösenord (regeln saknas) – kontoskapandet fungerar
-ändå.
+Console). Före deployen visar dialogen "Kunde inte nå inloggningstjänsten", och
+nya elevkonton går inte att skapa på lärarsidan (`adminCreateStudent`). Reservväg:
+`admin/importera-elever.mjs`.
 
 **QA mot emulatorerna:** `bash admin/qa-inloggning-preview.sh` startar
 functions+auth+firestore (5533/9533/8533), seedar `admin/qa-inloggning-seed.mjs`
