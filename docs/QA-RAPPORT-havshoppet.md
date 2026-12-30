@@ -226,6 +226,7 @@ Efter en ny fönsterstorlek är bilden snart skarp igen. Ändras fönstret hela 
 - **Målet, skarp inom 2 sekunder,** nås bara på kända, starka grafikkort: NVIDIA (GeForce, Quadro, RTX, GTX) och Radeon RX. Bara RTX 4050 är provat.
 - **Inbyggda och okända kort** går i vanliga steg, som förut. Det tar ungefär 14 sekunder om datorn orkar. Vårt Intel-kort nådde full skärpa på
   14 sekunder i båda spelen. I Gruvan ligger det på gränsen och stannar ibland på 0,94.
+  På en simulerad skärm med 120–165 bilder/s blev Gruvan inte helt skarp på 20 sekunder.
 - **Två hack** låser inte längre bilden: Intel-kortet var helt skarpt igen efter 21 sekunder.
 - **Ritanrop i Gruvan:** 28, oförändrat och godtaget. Gränsen på 25 gäller Havshoppet, som har 9.
 - **Mätningen** görs bara på NVIDIA-kort (GeForce, Quadro, RTX, GTX) och Radeon RX, och märks inte där. På Intel-kortet hackade den, så där är den borttagen.

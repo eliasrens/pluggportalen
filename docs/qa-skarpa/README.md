@@ -59,6 +59,17 @@ De mäts aldrig och går i vanliga steg. Inbyggt Intel-kort, e535a118, 1656 × 9
 | Två hack i den första höjningen | ner till 0,56, nytt försök efter 5 s, 1,00 efter 21,3 s, 1 av 1 körning | samma, 2 av 2 körningar |
 | Längsta bildruta vid ett steg | 33 ms | 17–100 ms |
 
+Testaren körde samma kod en gång per fall, medan datorn också gjorde annat:
+
+| Fall | Havshoppet | Gruvan |
+| --- | --- | --- |
+| Ny flik | 14,7 s (koden före #980: 14,4 s) | 13,6 s (koden före #980: 13,5 s) |
+| Omladdad mitt i en höjning, från omladdningen | 14,2 s | 13,8 s |
+| Två hack | 21,0 s | 20,9 s |
+| 120–165 Hz (simulerad skärm) | 14,5 s | **inte 1,00 på 20 s:** 0,94 efter 11,7 s, 0,79 efter 15,0 s, nytt försök på 0,94 efter 20,0 s |
+
+Hur mycket av det sista som beror på den andra lasten går inte att säga. Övriga fall är inte körda på Intel med den här koden.
+
 - **Gruvan ligger på gränsen.** I tidigare körningar slutade den ibland på 0,94, både före och efter ändringen. Då stannar den där.
 - **Låst flik (gäller alla kort):** förut höjdes inget mer efter en sänkning (#976). Nu provas ett steg till efter 5 s, sedan 20 s, 80 s, 5 min
   och 21 min, men bara om datorn håller 54 bilder/s på startstorleken och mer än ett helt steg är kvar. En dator som inte orkar går tillbaka
