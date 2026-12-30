@@ -5,6 +5,8 @@
 //   • under 24 bilder/s i 3 sekunder → nivån sänks ett steg
 //   • under 15 på Låg               → spelets 2D-reserv, och fliken minns det
 //   • WebGL tappas                  → 2D-reserven
+// Orkar datorn mer än så höjs skärpan (skarpa.js, #976). Först när dagens upplösning inte räcker
+// gäller stegen ovan: mätningen vilar medan bilden är höjd och börjar om när den är tillbaka.
 // Bilderna räknas inte medan en fråga är öppen eller fliken är dold. När helskärmen slås av
 // eller på, eller fönstret ändrar storlek, börjar mätningen om efter en lugn stund (#960):
 // långsamma sekunder från före eller under bytet säger inget om den nya storleken.
@@ -23,21 +25,31 @@ const UPPSKOV_MS = 10000; // så länge i sträck får fönstrets storlek skjuta
  * @param {HTMLCanvasElement} o.canvas
  * @param {number} o.niva                nivån från start
  * @param {(n:number)=>void} o.satNiva   scenen byter nivå
+ * @param {object} o.skarpa              spelets skärpa (skapaSkarpa)
+ * @param {() => void} o.satSkarpa       faktorn är ändrad: ställ om duken och rita om direkt
  * @param {() => void} o.tillReserv      byt till 2D-reserven
  * @param {string} o.nivaNyckel          spelets egna nycklar i sessionStorage: den sänkta nivån …
  * @param {string} o.langsamNyckel       … och att datorn var för långsam (samma som till skapaVal)
  */
-export function skapaVakt({ canvas, niva, satNiva, tillReserv, nivaNyckel, langsamNyckel }) {
+export function skapaVakt({ canvas, niva, satNiva, skarpa, satSkarpa, tillReserv, nivaNyckel, langsamNyckel }) {
   let matning = null;
   let vilade = false; // mätningen börjar om efter en paus
-  const tappad = () => tillReserv();
+  let varHojd = false; // skärpan var höjd i förra bildrutan
+  const tappad = () => {
+    skarpa.tappad();
+    tillReserv();
+  };
   const synlighet = () => { vilade = true; };
   let byte = null; // "helskarm" | "fonster": sedan förra bildrutan
   let omstart = false;
   let lugnTill = -Infinity;
   let uppskovFran = 0;
-  const nyttFonster = () => { byte = byte || "fonster"; };
-  const slutaLyssna = lyssna(() => { byte = "helskarm"; });
+  const nyStorlek = (typ) => {
+    byte = typ;
+    if (skarpa.avbryt()) satSkarpa(); // direkt, också med en fråga öppen
+  };
+  const nyttFonster = () => nyStorlek(byte || "fonster");
+  const slutaLyssna = lyssna(() => nyStorlek("helskarm"));
   window.addEventListener("resize", nyttFonster);
 
   /** Sant medan bilden lugnar sig efter ett storleksbyte. Sedan börjar en helt ny mätning. */
@@ -54,7 +66,8 @@ export function skapaVakt({ canvas, niva, satNiva, tillReserv, nivaNyckel, langs
     if (nu < lugnTill) return true;
     if (omstart) {
       matning = skapaNivavakt({ niva: matning ? matning.niva() : niva, nu });
-      omstart = vilade = false;
+      skarpa.borjaOm(nu, 0);
+      omstart = vilade = varHojd = false;
       return true;
     }
     return false;
@@ -63,8 +76,8 @@ export function skapaVakt({ canvas, niva, satNiva, tillReserv, nivaNyckel, langs
   canvas.addEventListener("webglcontextlost", tappad);
   document.addEventListener("visibilitychange", synlighet);
   return {
-    /** Efter varje ritad bild. nu = rAF-tiden i ms, vila = en fråga är öppen. */
-    bildruta(nu, vila) {
+    /** Efter varje ritad bild. nu = rAF-tiden i ms, vila = en fråga är öppen, lugnt = skärpan får höjas nu. */
+    bildruta(nu, vila, lugnt = true) {
       if (vila) {
         vilade = true;
         return;
@@ -72,9 +85,16 @@ export function skapaVakt({ canvas, niva, satNiva, tillReserv, nivaNyckel, langs
       if (lugnarSig(nu)) return;
       if (!matning) matning = skapaNivavakt({ niva, nu });
       else if (vilade) matning.satt(matning.niva(), nu); // en lugn sekund, sedan mäts det igen
+      if (vilade) skarpa.borjaOm(nu);
       vilade = false;
-      const h = matning.bildruta(nu);
-      if (!h) return;
+      const hojd = skarpa.arHojd();
+      if (varHojd && !hojd) matning.satt(matning.niva(), nu + 1000); // en lugn sekund, sedan tre att gå på
+      varHojd = hojd;
+      const h = hojd ? null : matning.bildruta(nu);
+      if (!h) {
+        if (skarpa.bildruta(nu, lugnt)) satSkarpa();
+        return;
+      }
       if (h.typ === "sankt") {
         satNiva(h.niva);
         sparaNiva(lager("sessionStorage"), nivaNyckel, h.niva);
@@ -84,6 +104,7 @@ export function skapaVakt({ canvas, niva, satNiva, tillReserv, nivaNyckel, langs
       }
     },
     stada() {
+      skarpa.stada();
       canvas.removeEventListener("webglcontextlost", tappad);
       document.removeEventListener("visibilitychange", synlighet);
       window.removeEventListener("resize", nyttFonster);

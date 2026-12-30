@@ -17,6 +17,7 @@ import { skapaVal, tvingad2d } from "../tre/val.js";
 import { skapa2dScen } from "./hopp-scen-2d.js";
 
 export const NIVA_NYCKEL = "pp:havshoppet:niva";
+export const SKARP_NYCKEL = "pp:havshoppet:skarpa";
 export const LANGSAM_NYCKEL = "pp:havshoppet:langsam";
 const { vill2d } = skapaVal({ valNyckel: "pp:havshoppet:val", langsamNyckel: LANGSAM_NYCKEL });
 

@@ -13,15 +13,17 @@
 //   skymning.js  det som står mellan kameran och figuren blir genomskinligt
 // och ur den delade src/tre/:
 //   figur.js     elevens avatar, fram och bak, med pickhackan eller saken i handen
+//   skarpa.js    fler bildpunkter på en dator som orkar
 //   vakt.js      sänker nivån när det går långsamt, och ber om 2D när inget hjälper
 // ============================================================================
 
 import { laddaThree } from "../../tre/tre-ladda.js";
-import { NIVAER, NIVA_STANDARD, lasSparadNiva, ytfaktor } from "../../tre/niva.js";
+import { NIVAER, NIVA_STANDARD, lasSparadNiva } from "../../tre/niva.js";
 import { BREDD, HOJD, LUTNING_UT, byggFigur } from "../../tre/figur.js";
 import { laddaFigurBilder } from "../../tre/figur-bild.js";
 import { slappAllt } from "../../tre/geometri.js";
 import { lager } from "../../tre/val.js";
+import { skapaSkarpa } from "../../tre/skarpa.js";
 import { skapaVakt } from "../../tre/vakt.js";
 import { createCompass } from "../compass.js";
 import { resolveHandTool } from "../hand-tool.js";
@@ -35,7 +37,7 @@ import { skapaKarta } from "./karta.js";
 import { kompassVinkel, skapaFoljKamera } from "./kamera.js";
 import { skapaStyrning } from "./styrning.js";
 import { skapaSkymning } from "./skymning.js";
-import { LANGSAM_NYCKEL, NIVA_NYCKEL } from "../val.js";
+import { LANGSAM_NYCKEL, NIVA_NYCKEL, SKARP_NYCKEL } from "../val.js";
 
 const MORKER = 0x1d1622;
 
@@ -120,12 +122,17 @@ export function skapaTreScen({ T, bilder, world, progressIcon, goal, skapaRender
   });
 
   let ro = null;
+  const skarpa = skapaSkarpa({ nyckel: SKARP_NYCKEL });
+  let visad = false; // har spelet ritat en bild?
+  let duken = "";
   function storlek() {
     const w = stage.clientWidth || 1, h = stage.clientHeight || 1;
-    renderer.setPixelRatio(ytfaktor(niva, window.devicePixelRatio, w, h));
-    renderer.setSize(w, h, false);
+    const faktor = skarpa.faktor(niva, window.devicePixelRatio, w, h);
+    if (duken === (duken = `${w} ${h} ${faktor}`)) return; // observatören ropar en gång direkt
+    renderer.setDrawingBufferSize(w, h, faktor);
     kamera.aspect = w / h;
     kamera.updateProjectionMatrix();
+    if (visad) renderer.render(scen, kamera); // duken blev tom: rita om i samma bildruta, så syns det aldrig
   }
 
   /** Låg / Mellan / Hög (tre/niva.js): upplösningen, och på Låg försvinner svampar och småsten. */
@@ -141,9 +148,9 @@ export function skapaTreScen({ T, bilder, world, progressIcon, goal, skapaRender
     stage,
     blockedAt,
     /** Delarna, för tester och mätningar. */
-    tre: { T, scen, kamera, renderer, gruva, kristaller, figur, skymning, styrning },
+    tre: { T, scen, kamera, renderer, gruva, kristaller, figur, skymning, styrning, get niva() { return niva; } },
     bevaka(tillReserv) {
-      vakt = skapaVakt({ canvas, niva, satNiva, tillReserv, nivaNyckel: NIVA_NYCKEL, langsamNyckel: LANGSAM_NYCKEL });
+      vakt = skapaVakt({ canvas, niva, satNiva, skarpa, satSkarpa: storlek, tillReserv, nivaNyckel: NIVA_NYCKEL, langsamNyckel: LANGSAM_NYCKEL });
     },
     begin() {
       storlek();
@@ -216,6 +223,7 @@ export function skapaTreScen({ T, bilder, world, progressIcon, goal, skapaRender
       figur.stega(q, styrning.riktning, kamera.position, dt);
       skymning.uppdatera(kamera.position, q, dt);
       renderer.render(scen, kamera);
+      visad = true;
       karta.rita(p, styrning.riktning);
       if (vakt && nu !== undefined) vakt.bildruta(nu, vila); // sist: kan stänga scenen
     },
