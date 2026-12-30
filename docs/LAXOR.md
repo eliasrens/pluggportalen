@@ -199,6 +199,13 @@ QA mot emulatorn: `PORT=8939 bash admin/qa-laxor-939-preview.sh` (auth, firestor
 storage) – elev `4a01` / `lilla123`; seeden `admin/qa-laxor-939-seed.mjs` lägger in
 läxor med PDF och bild.
 
+### Utloggad på en läxlänk (#982)
+
+`pageLaxor` skickar en utloggad elev till porten och sparar länken (`minnsMal` i `src/ui-grund.js`,
+sessionStorage). Efter inloggningen går eleven till läxan i stället för huset; en ny elev väljer figur först.
+Målet används en gång, gäller i 30 minuter och kan bara vara en `#/elev/…`-sida. Stod läxan redan öppen för
+en elev i samma flik när sessionen gick ut gäller det bara den eleven. Test: `test/laxor-lank-982.test.js` (hela appen i node, `test/helpers/laxlank-rig.mjs`).
+
 ## Gångertabeller (sub-issue E2, #942)
 
 | Fil | Vad |
