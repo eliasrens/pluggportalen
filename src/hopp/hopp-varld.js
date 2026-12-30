@@ -132,7 +132,7 @@ function ritaVagor(duk, { vatten, vag }) {
   }
 }
 
-/** Havet: en platt yta med vågmönster som driver. */
+/** Havet: en platt yta med vågmönster. */
 export function byggVatten(T) {
   const duk = document.createElement("canvas");
   duk.width = duk.height = 256;
@@ -149,8 +149,8 @@ export function byggVatten(T) {
       ritaVagor(duk, biom);
       map.needsUpdate = true;
     },
-    /** Mönstret ligger still i världen när kameran flyttas, och driver sakta. hav = se hopp-bana.js. */
-    dra({ x, z, drift }) { map.offset.set(((x - 0.25 * drift) / RUTA) % 1, ((0.12 * drift - z) / RUTA) % 1); },
+    /** Mönstret ligger still i världen när kameran flyttas (#977): annars rinner det under det som står i vattnet. */
+    dra({ x, z }) { map.offset.set((x / RUTA) % 1, (-z / RUTA) % 1); },
   };
 }
 

@@ -5,7 +5,7 @@
 //
 // Scenen ritar banan i hopp-bana.js med samma vy som 3D-kameran (projicera i hopp-vy.js).
 // Därför ligger allt på samma plats som i 3D, och bytet mitt i en fråga flyttar ingenting.
-// Bilderna kommer från biomets fält `platt`, i 3D-världens mått. Vattnet driver inte: medan
+// Bilderna kommer från biomets fält `platt`, i 3D-världens mått. Vattnet ligger still: medan
 // eleven tänker är det bara blocken som rör sig, så att det går fort även utan grafikkrets.
 // ============================================================================
 
