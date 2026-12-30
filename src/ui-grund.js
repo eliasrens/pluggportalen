@@ -55,9 +55,19 @@ const OPPEN_NYCKEL = "pluggportalen.oppenSida";
 const GILTIG_MS = 30 * 60_000;
 const arElevsida = (hash) => typeof hash === "string" && /^#\/elev\/[^\s\\]+$/.test(hash);
 
-/** Sidan står öppen för eleven i den här fliken (överlever en omladdning, inte en ny flik). */
+/**
+ * Sidan står öppen för eleven i den här fliken: överlever en omladdning, inte en ny
+ * flik, och glöms när eleven går till en annan sida. Är det en tappad session som
+ * byter sida har minnsMal redan sparat ägaren.
+ */
 export function markeraOppen(hash, elevId) {
   try { sessionStorage.setItem(OPPEN_NYCKEL, JSON.stringify({ hash, elevId })); } catch {}
+  const koll = () => {
+    if (window.location.hash === hash) return;
+    window.removeEventListener("hashchange", koll);
+    try { if (oppenFor(hash)) sessionStorage.removeItem(OPPEN_NYCKEL); } catch {}
+  };
+  window.addEventListener("hashchange", koll);
 }
 function oppenFor(hash) {
   try {

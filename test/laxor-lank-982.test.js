@@ -93,6 +93,14 @@ describe("sessionen har gått ut", () => {
     const r = await kor({ hash: LANK, lager: { local: lager.local }, steg: [["login", "bo"]] });
     assert.deepEqual(r.bilder, [PORTEN, LAXAN]);
   });
+  it("förra eleven hade lämnat läxan för huset: nästa elevs länk i samma flik är nästa elevs", async () => {
+    const steg = [["ga", "#/elev/hus"]];
+    const live = await kor({ hash: LANK, inne: "alva", steg: [...steg, ["tappa"], ["ga", LANK], ["login", "bo"]] });
+    assert.deepEqual(live.sist, LAXAN, "sessionen tappas i huset");
+    const { lager } = await kor({ hash: LANK, inne: "alva", steg });
+    const laddad = await kor({ hash: LANK, lager, steg: [["login", "bo"]] });
+    assert.deepEqual(laddad.bilder, [PORTEN, LAXAN], "sessionen är borta när länken laddas");
+  });
 });
 
 describe("som förut", () => {
