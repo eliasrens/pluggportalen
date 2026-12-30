@@ -469,13 +469,13 @@ Andra säsongskläder kan saknas på samma sätt. Det ingick inte här.
 ### Oberoende test (testaren)
 
 **Alla krav i #964 är uppfyllda.** Provat i Chrome utan fönster med egen autopilot och riktiga tangenttryck, mot en kopia av `b9bc89c3`.
-Rundorna i Skattjakten och Spökjakten och en av rundorna med svärd kördes på `aacbd577`, resten på `d16b49a6`. Handregeln är densamma i båda.
+De hela banorna i Skattjakten, Spökjakten och `?2d=1` med svärd och utan handsak kördes på `aacbd577`, resten på `d16b49a6`. Handregeln är densamma i båda.
 
 | Krav | Resultat |
 | --- | --- |
 | Aldrig två saker i handen | 15 saker × gång/kristall × höger/vänster: 60 av 60 rätt. Mätt på bilden: verktyget eller saken togs bort, och bara den som skulle synas ändrade den. På `b9bc89c3` syns båda i samma prov |
 | Inget blink vid gränsen | 212 vändningar vid olika tidpunkter (svärd, gitarr, paraply, svärd med minskad rörelse): saken syntes minst 437 ms, verktyget alltid framme med texten |
-| Hela banan med `?2d=1` | Klar med svärd, paraply (räkna), gitarr, julklapp och utan handsak, omspel med alla utom paraply. 0 bildrutor fel. Kortaste visning av saken 435 ms |
+| Hela banan med `?2d=1` | Klar med svärd, paraply (räkna), gitarr, julklapp och utan handsak, omspel med alla utom paraply. 0 bildrutor fel. Kortaste visning av saken 418 ms |
 | Skattjakten och Spökjakten | Spelade klart med svärd, som syns hela tiden. Spelarens markup är identisk med `b9bc89c3`, även efter en besvarad station, och ingen ny klass växlas |
 | Byte från 3D | I gång, vid kristall, med öppen fråga och i svingen: aldrig två saker, och resten av banan gick att spela klart |
 | Minskad rörelse | Verktyget framme från texten till 0,4 s efter svaret, sedan saken |
