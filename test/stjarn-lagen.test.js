@@ -25,14 +25,14 @@ const SRC = resolve(dirname(fileURLToPath(import.meta.url)), "..", "src");
 const q = (n) => ({ question: `F${n}?`, options: ["a", "b"], answerIndex: 0, category: "fakta" });
 const p = (n) => ({ term: `T${n}`, definition: `D${n}` });
 // Rymden QA-liknande område: quiz + par → quiz/läsf/kunskapsjakt/para/sanningsjakt/
-// memory + tre äventyr.
+// memory/havshoppet + tre äventyr.
 const AREA = { id: "rymden", name: "Rymden", quiz: [1, 2, 3, 4].map(q), pairs: [1, 2, 3, 4].map(p) };
 const ids = (modes) => modes.map((m) => m.id);
 
 // Eleven har 3★ i ALLT hon spelat, inklusive Memory (som aldrig ska räknas).
 function fullProgress(area, extra = {}) {
   const modes = {};
-  for (const id of ["quiz", "lasforstaelse", "kunskapsjakt", "para", "sanningsjakt", "memory",
+  for (const id of ["quiz", "lasforstaelse", "kunskapsjakt", "para", "sanningsjakt", "memory", "havshoppet",
     "aventyr:skattjakten", "aventyr:spokjakten", "aventyr:gruvan"]) {
     modes[id] = { completed: true, stars: 3, plays: 2 };
   }
@@ -101,13 +101,13 @@ test("samma område → samma nämnare i elevpanelen, Ämnen, Per område och dj
   }
 });
 
-test("QA-fallet: 3★ i alla lägen inkl. Memory → 24/24 överallt, aldrig över 100 %", () => {
+test("QA-fallet: 3★ i alla lägen inkl. Memory → 27/27 överallt, aldrig över 100 %", () => {
   const progress = fullProgress(AREA);
   const elev = panelStars(AREA, null, progress);
-  assert.deepEqual(elev, { earned: 24, max: 24 });
-  assert.deepEqual(matrixCell(AREA, null, progress), { earned: 24, max: 24 });
+  assert.deepEqual(elev, { earned: 27, max: 27 });
+  assert.deepEqual(matrixCell(AREA, null, progress), { earned: 27, max: 27 });
   const omr = perOmrade(AREA, null, progress);
-  assert.deepEqual([omr.earned, omr.max], [24, 24]);
+  assert.deepEqual([omr.earned, omr.max], [27, 27]);
 });
 
 test("intjänat i ett dolt läge räknas inte → intjänat ≤ möjligt", () => {
@@ -115,7 +115,7 @@ test("intjänat i ett dolt läge räknas inte → intjänat ≤ möjligt", () =>
   const progress = fullProgress(AREA);
   for (const v of [panelStars(AREA, cls, progress), matrixCell(AREA, cls, progress), perOmrade(AREA, cls, progress)]) {
     assert.ok(v.earned <= v.max, `${v.earned} > ${v.max}`);
-    assert.equal(v.max, 18);
+    assert.equal(v.max, 21);
   }
 });
 

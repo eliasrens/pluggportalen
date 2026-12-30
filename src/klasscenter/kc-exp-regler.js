@@ -20,7 +20,7 @@
 // Reglerna (spec §2):
 //   quiz, lasforstaelse     { ratt, totalt }  → 1 om ratt/totalt ≥ 50 %, annars 0
 //   tidsjakt                { ratt=träffar, totalt } → samma 50 %-regel (#599)
-//   para, memory, kunskapsjakt, sanningsjakt, aventyr
+//   para, memory, kunskapsjakt, sanningsjakt, aventyr, havshoppet
 //                           { klar? }         → 1 de 3 första gångerna per
 //                                               område och elev (räknare
 //                                               "<modul>|<area>"), sedan 0
@@ -171,6 +171,7 @@ for (const [modul, namn] of [
   ["kunskapsjakt", "Kunskapsjakten"],
   ["sanningsjakt", "Fånga sanningar"],
   ["aventyr", "Äventyr"],
+  ["havshoppet", "Havshoppet"], // en omgång = start → "Sluta", aldrig per plask (#971)
 ]) {
   registreraRegel(
     modul,

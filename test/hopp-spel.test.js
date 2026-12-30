@@ -180,7 +180,7 @@ test("ytan växer för en lång fråga och krymper igen för nästa", () => {
   topp.offsetHeight = 500;
   svara(true);
   till("val");
-  assert.equal(stage.style.minHeight, "800px");
+  assert.equal(stage.style.minHeight, "810px");
   topp.offsetHeight = 60;
   svara(true);
   till("val");
@@ -265,7 +265,7 @@ test("säkert flak: när ytan mäts om ligger sidan kvar där beskedet syns", ()
   till("in");
   assert.equal(sida.scrollTop, 19);
   andrad();
-  assert.equal(stage.style.minHeight, "800px");
+  assert.equal(stage.style.minHeight, "810px");
   assert.equal(sida.scrollTop, 19);
 });
 
@@ -335,4 +335,14 @@ test("knapparna följer blocken, och hoppet landar mitt på det valda blocket", 
   assert.ok(Math.abs(figur.kropp.position.x) < 1e-6 && Math.abs(figur.kropp.position.z) < 1e-6);
   assert.ok(block.some((b) => b.iBruk && b.sjunker === null && Math.abs(b.x) < 1e-6 && Math.abs(b.z) < 1e-6));
   assert.ok(Math.abs(vald.x) > 1, "figuren var på väg dit");
+});
+
+test("dubbelklick på Sluta: resultatet lämnas en gång", () => {
+  let n = 0;
+  starta({ paSluta: () => { n++; } });
+  svara(true);
+  const knapp = mount.querySelector(".hopp-sluta");
+  knapp.click();
+  knapp.click();
+  assert.equal(n, 1);
 });
