@@ -99,7 +99,9 @@ export function skapa2dRitare({ yta, karta, bilder, jagUid = "jag" }) {
     for (const [uid, f] of lista) {
       const { sx, sy } = tillSkarm(f.x, f.z);
       const bild = bilder.bild(uid);
-      const b = (hojd * bild.width) / bild.height;
+      // Bilden har luft runt figuren: figuren är hojd hög och b bred.
+      const luft = bilder.luft || 0, perPx = hojd / (bild.height - 2 * luft);
+      const b = (bild.width - 2 * luft) * perPx;
       const studs = f.gar ? Math.abs(Math.sin(nu * 0.011 + f.fas)) * 4 : 0;
       const hopp = f.hopp > 0 ? Math.sin(Math.min(1, f.hopp) * Math.PI) * 14 : 0;
       ctx.fillStyle = "rgba(30,34,64,0.15)";
@@ -110,7 +112,7 @@ export function skapa2dRitare({ yta, karta, bilder, jagUid = "jag" }) {
         ctx.fillStyle = "#2F80ED"; ctx.strokeStyle = F.kontur; ctx.lineWidth = 2;
         ctx.beginPath(); ctx.moveTo(0, -9); ctx.lineTo(-7, 5); ctx.lineTo(7, 5); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore();
       }
-      ctx.drawImage(bild, sx - b / 2, sy - hojd * 0.92 - studs - hopp, b, hojd);
+      ctx.drawImage(bild, sx - b / 2 - luft * perPx, sy - hojd * 0.92 - studs - hopp - luft * perPx, bild.width * perPx, bild.height * perPx);
       if (f.skylt && f.namn && visaNamn) skylt(sx, sy - hojd - 8 - studs, f.namn);
     }
   }

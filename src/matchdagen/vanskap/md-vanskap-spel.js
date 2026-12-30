@@ -20,7 +20,7 @@ import { motFarg } from "../delat/md-sasong.js";
 import { kaptenPlats } from "../delat/md-trupp.js";
 import { inbordesText, motsida, spegla, vLage, vy } from "../delat/md-vanskap.js";
 import { esc, ruta, valMeny, vanta } from "../vy/md-vy-delat.js";
-import { avatarBild, layout, LJUS } from "../vy/md-match-spel.js";
+import { layout, LJUS, visaAvatar } from "../vy/md-match-spel.js";
 
 /** När sidans tid i läget är ute på servern (ms) – samma som functions/md-vanskap-spel.js deadline. */
 export const deadline = (m, s) => m.fas.start + ((Number(m.tid?.[s]) || VANSKAP.tid) + VANSKAP.anim) * 1000;
@@ -78,10 +78,10 @@ export async function spelaVanskap(S, el, { moln, vakt }) {
   const kompis = String(M0.namn?.[o] || "kompisen");
   const v = layout(S, el, mot, egen);
   v.utrop.insertAdjacentHTML("afterend", `<button type="button" class="md-planknapp mdv-lamna" data-lamna>Lämna</button>`);
-  const [{ skapaPlan }, avatar] = await Promise.all([import("../plan/md-plan.js"), avatarBild(S)]);
+  const { skapaPlan } = await import("../plan/md-plan.js");
   let utropTimer = 0;
   const plan = await skapaPlan({
-    yta: v.yta, lugnt: S.lugnt, tvinga2d: S.tvinga2d, avatar,
+    yta: v.yta, lugnt: S.lugnt, tvinga2d: S.tvinga2d,
     vi: { troja: egen.farg, byxor: LJUS.has(egen.farg) ? "#1d2c4a" : "#ffffff", mv: "#ffd23f", kapten: kaptenPlats(S.K?.trupp || []) },
     dem: { troja: mot.farg, byxor: "#1c2433", mv: "#1b1b1b" },
     hooks: {
@@ -93,6 +93,7 @@ export async function spelaVanskap(S, el, { moln, vakt }) {
       },
     },
   });
+  const slutaAvatar = visaAvatar(S, plan);
   el.querySelector(".md-match").dataset.ritare = plan.typ;
   el.querySelector(".md-match").classList.add("mdv-match");
   // mdTick när serverns tid i läget (eller halvtiden) har gått och läget väntar på den – högst var 4:e sekund.
@@ -107,7 +108,7 @@ export async function spelaVanskap(S, el, { moln, vakt }) {
     moln.tick(matchId).catch(() => {});
   }, 500);
   let stangd = false;
-  const stang = () => { if (stangd) return; stangd = true; clearInterval(tickTimer); plan.dispose(); };
+  const stang = () => { if (stangd) return; stangd = true; clearInterval(tickTimer); slutaAvatar(); plan.dispose(); };
   signal?.addEventListener("abort", stang, { once: true });
   const slutAc = new AbortController(); // frågan "Lämna matchen?" stängs om matchen tar slut
   vantaPa((x) => x.status !== "pagar").then(() => slutAc.abort());

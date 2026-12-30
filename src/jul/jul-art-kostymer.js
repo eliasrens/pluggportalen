@@ -85,6 +85,7 @@ export const JUL_KOSTYMER = {
   "jul-oronmuffar": {
     viewBox: "0 0 60 32",
     par: "xMidYMax",
+    utanfor: true, // bygeln
     art:
       `<path d="M8 22 Q8 2 30 2 Q52 2 52 22" fill="none" stroke="${MORK}" stroke-width="5.4" stroke-linecap="round"/>` +
       `<path d="M8 22 Q8 2 30 2 Q52 2 52 22" fill="none" stroke="${JULROD}" stroke-width="3" stroke-linecap="round"/>` +
