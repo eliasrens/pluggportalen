@@ -208,23 +208,24 @@ med de två faktorerna ger exakt samma mönster.
 
 Det första passar på båda dina bilder. **Vilket som hände hos dig går inte att bevisa.**
 
-**Nu:** starten är densamma, men en dator med gott om kraft går direkt till full skärpa. Medelvärden av tre körningar, yta 1656 × 953:
+**Nu:** starten är densamma, men en dator med gott om kraft går direkt till full skärpa. Havshoppet, yta 1656 × 953, minst tre körningar per fall:
 
 | Fall | Förut | Nu, NVIDIA RTX 4050 | Nu, inbyggt Intel-kort |
 | --- | --- | --- | --- |
-| Ny flik | 14,2 s | 1,3 s | 1,1 s |
-| Öppnad i bakgrunden | 14,0 s | 0,8 s | 0,8 s |
+| Ny flik | 14,2 s | 1,3 s | 1,0 s |
+| Öppnad i bakgrunden | 14,0 s | 0,9 s | 0,9 s |
 | Dold mitt i spelet | 21,0 s | 1,3 s | 1,0 s |
 | Omladdad mitt i en höjning | **aldrig** | 0,8 s | 0,9 s |
 | 165 bilder/s (simulerad skärm) | 14,3 s | 0,6 s | 14,0 s |
 | 120–165 bilder/s (simulerad skärm) | **aldrig** | 0,6 s | 14,0 s |
-| Ett hack i starten | 16,5 s | 1,4 s | 1,7 s |
+| Ett hack i starten | 16,5 s | 1,3 s | 1,0 s |
 | Två hack i samma försök | **aldrig** | skarp igen efter ungefär 6 s | skarp igen efter ungefär 6 s |
 
-Efter en ny fönsterstorlek är bilden skarp inom ungefär 2 sekunder. "Förut" är en körning per fall på NVIDIA-kortet.
+Efter en ny fönsterstorlek är bilden snart skarp igen. Ändras fönstret hela tiden väntar den tills det är lugnt. "Förut" är en körning per fall på NVIDIA-kortet.
 
-- **Gruvan** är tyngre. NVIDIA-kortet blir skarpt lika fort där. Intel-kortet ligger på gränsen: det går i steg och hamnar på 0,94 eller 1,00,
-  precis som förut.
+- **Gruvan** är tyngre. NVIDIA-kortet blir skarpt lika fort där. Intel-kortet ligger på gränsen: det går i steg, är framme efter
+  ungefär 14 sekunder och hamnar på 0,94 eller 1,00, precis som förut.
+- **Mätningen** märks inte på NVIDIA-kortet. På Intel-kortet blir en enda bildruta ungefär 0,06 sekunder, just när bilden blir skarp.
 - **Förstorad skärm** (1,25 och 1,5): datorn når skärmens egen täthet, och duken ligger nu exakt på skärmens bildpunkter. Förut blev hela rader
   mjuka i en del fönsterstorlekar.
 - **Svaga datorer** börjar och slutar där de gjorde förut. Det är simulerat för 12, 20, 27, 30 och 45 bilder/s.

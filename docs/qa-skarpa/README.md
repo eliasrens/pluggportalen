@@ -26,12 +26,67 @@ En bild som förstoras linjärt får ett mönster i andraderivatan, med frekvens
 
 ## De sex fallen
 
-`node docs/qa-skarpa/skript/fall.mjs . nvidia` kör alla fall i Havshoppet på 1656 × 953. Byt `nvidia` mot `intel`, och lägg till `alla gruvan` för
-Gruvan. `GANGER=3` kör tre varv, `S=20` spelar 20 sekunder per fall och `V=1` skriver hela tidslinjen. Tiden räknas från spelets första bild.
-Före ändringen: [`980-sex-fall-fore.txt`](980-sex-fall-fore.txt).
+Yta 1656 × 953. Tiden till full skärpa räknas från spelets första bild. Före: en körning per fall. Efter: tre eller fyra, minsta och största värdet.
 
-Fliken göms på riktigt. Chrome utan fönster stannar på 60 bilder/s, så i fallen med 165 och 120–165 driver sidan spelet i en påhittad takt.
-Ritandet är på riktigt även där.
+| Fall | Havshoppet före, RTX | Havshoppet efter, RTX | Havshoppet efter, Intel | Gruvan före, RTX | Gruvan efter, RTX | Gruvan efter, Intel |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1. Ny flik | 14,2 s | 1,2–1,4 s | 0,9–1,0 s | 14,0 s | 1,3 s | 13,9–14,0 s |
+| 2a. Öppnad i bakgrunden | 14,0 s | 0,8–0,9 s | 0,7–1,3 s | 14,0 s | 0,8 s | 14,0 s |
+| 2b. Dold 5 s mitt i en höjning | 21,0 s | 1,2–1,3 s | 1,0 s | 20,4 s | 1,3–1,4 s | 20,4–20,5 s |
+| 3a. Omladdad | 14,3 s | 0,8 s | 0,8–0,9 s | 14,0 s | 0,8 s | 9,7–14,0 s |
+| 3b. Omladdad mitt i en höjning | **aldrig**, 0,56 | 0,8 s | 0,8–0,9 s | **aldrig**, 0,56 | 0,8 s | 2,4–14,0 s |
+| 4a. 165 Hz (simulerad skärm) | 14,3 s | 0,6 s | 14,0–14,1 s | 13,9 s | 0,6–0,7 s | 14,0 s |
+| 4b. 120–165 Hz (simulerad skärm) | **aldrig**, 0,56 | 0,6 s | 14,0–14,1 s | **aldrig**, 0,56 | 0,6 s | 14,0 s |
+| 5a. Ny storlek en gång | 16,0 s | 1,2–1,4 s | 1,0 s | 19,3 s | 1,3–1,4 s | 19,3 s |
+| 5b. Ny storlek 8 gånger på 14 s | 21,5 s | 12,0–12,1 s | 1,0 s | 25,9 s | 1,3–1,4 s | 25,8 s |
+| 6a. Ett hack i starten | 16,5 s | 1,2–1,4 s | 1,0 s | 16,0 s | 1,3–1,4 s | 11,0–15,3 s |
+| 6b. Två hack i samma försök | **aldrig**, 0,56 | 1,3–1,4 s | 1,0 s | **aldrig**, 0,56 | 1,3–1,4 s | 1,2–16,0 s |
+
+- **Slutet:** alla 136 körningar i tabellen slutade på 1,00.
+- **Vilken kod:** fall 1–5 är körda på f457003a och fall 6 på 83566389. Emellan rättades ett fel som de här körningarna hittade: efter två hack
+  väntade Intel-kortet i Gruvan 80 sekunder på nästa mätning i stället för 5. Där blev 6b aldrig skarp i 2 av 3 körningar på 24 s.
+- **5b på RTX, Havshoppet:** fönstret ändrades var 1,8 s i 14 s, och varje byte börjar om mätningen.
+- **6b:** tiden är till första gången. De två hacken sänkte sedan bilden till 0,56, och efter ungefär 6 s var den skarp igen. Gruvan på Intel behövde 16 s.
+- **Intel** får inte gå direkt i 165 Hz eller i Gruvan: där är marginalen för liten. Då gäller stegen, som förut.
+- **Intel i Gruvan ligger på gränsen.** I tidigare körningar samma dag slutade den ibland på 0,94, både före och efter ändringen.
+- **Kravet på 2 sekunder** klaras alltså av RTX-kortet, utom medan fönstret ändras hela tiden. Intel klarar det i Havshoppet på 60 Hz. I övrigt gör den
+  det inte, för att en dator med liten marginal ska få pröva sig fram.
+
+Fliken göms på riktigt, sidan laddas om på riktigt och hacken är en upptagen processor. Chrome utan fönster stannar på 60 bilder/s, så i fallen med 165
+och 120–165 driver sidan spelet i en påhittad takt. Ritandet är på riktigt även där.
+
+Rådata: [`980-sex-fall-fore.txt`](980-sex-fall-fore.txt) och [`980-sex-fall-efter.txt`](980-sex-fall-efter.txt).
+
+## Skärmens täthet
+
+RTX 4050, en ny flik per rad, ytan 1366 × 768 eller 1920 × 1080 på skärmen, alltså mindre i CSS-bildpunkter när tätheten är högre:
+
+| Skärm | Täthet | Havshoppet, full skärpa efter | Gruvan |
+| --- | --- | --- | --- |
+| 1366 × 768 | 1 | 1,2 s | 1,3 s |
+| 1366 × 768 | 1,25 | 1,4 s | 1,5 s |
+| 1366 × 768 | 1,5 | 1,3 s | 1,4 s |
+| 1920 × 1080 | 1 | 1,4 s | 1,4 s |
+| 1920 × 1080 | 1,25 | 1,2 s | 1,3 s |
+| 1920 × 1080 | 1,5 | 1,4 s | 1,4 s |
+
+## Kör om mätningarna
+
+Från projektets mapp. `.` är koden som ska mätas. `nvidia` och `intel` är korten i den här datorn, `mjuk` låter processorn rita.
+
+```bash
+mkdir -p /tmp/h980 && export TMPDIR=/tmp/h980          # Chrome klarar inte en lång sökväg
+S=9 GANGER=3 node docs/qa-skarpa/skript/fall.mjs . nvidia alla hopp | tee fall.txt      # de sex fallen, 7 min
+S=24 GANGER=3 node docs/qa-skarpa/skript/fall.mjs . intel alla gruvan | tee -a fall.txt # 17 min
+python3 docs/qa-skarpa/skript/tabell.py fall.txt       # en rad per fall
+STORLEK=1536x864 DPR=1.25 S=8 V=1 node docs/qa-skarpa/skript/fall.mjs . nvidia 1 hopp   # en täthet, med tidslinje
+node docs/qa-skarpa/skript/kostnad.mjs . intel         # ms per bild och faktor
+node docs/qa-skarpa/skript/hack.mjs . intel hopp       # hur länge mätningen tar, och om den märks
+node docs/qa-skarpa/skript/rutnat.mjs .                # duken på skärmens bildpunkter
+node docs/qa-skarpa/skript/sidor.mjs . nvidia          # raden i de tre förhandsvisningarna
+```
+
+Samma fall före ändringen: `git worktree add <mapp> 0d042448` och `<mapp>` i stället för `.`. Kör inget annat tungt samtidigt.
 
 ## Vad en bild kostar
 
@@ -47,7 +102,16 @@ men läsningen måste vänta. Att det fungerar syns på att tiden växer med ant
 | 2 | 6,3 miljoner | 0,7–4,2 | 11,7–15 | 211–244 |
 
 RTX-kortet sänker sin egen fart när det har lite att göra, så där är talen ojämna. Gränsen för att gå direkt är 6,7 ms vid 60 bilder/s.
-Mätningen tar 30–35 ms på Intel, alltså ungefär två bildrutor, i samma ögonblick som bilden blir skarp. Säger den nej tar den ungefär en bildruta.
+
+**Så länge tar mätningen** (`skript/hack.mjs`, 1656 × 953):
+
+| Kort | Mätningen | Längsta bildruta runt den | Annars |
+| --- | --- | --- | --- |
+| RTX 4050, Havshoppet | 10–12 ms | 17 ms | 17 ms |
+| Intel, Havshoppet | 65–78 ms | 50–67 ms, en gång | 17 ms |
+| Intel, Gruvan | 72–81 ms, eller 31–39 ms när den säger nej direkt | 67 ms | 33 ms |
+
+På Intel blir det alltså en enda längre bildruta, i samma ögonblick som bilden blir skarp. En dator under 54 bilder/s mäts aldrig.
 
 ## Duken på skärmens bildpunkter
 
@@ -65,8 +129,10 @@ På en skärm med täthet 1, som Elias, låg duken rätt hela tiden.
 
 ## Bilderna
 
-`980-*-fore.webp`: före ändringen, med faktorn som fastnade. Samma utsnitt som Elias bild, 612 × 530 i skärmens egna bildpunkter, tagna på RTX 4050
-med `skript/bild.mjs`.
+Samma utsnitt som Elias bild, 612 × 530 i skärmens egna bildpunkter, tagna på RTX 4050 med `skript/bild.mjs`. Spelet är stoppat i samma ögonblick.
+
+- `980-*-fore.webp`: före ändringen, med faktorn som fastnade (0,565 på 1920, 0,772 på 1366).
+- `980-*-efter.webp`: samma bild i full skärpa, faktor 1,00.
 
 # Skarp 3D-bild (#976), före och efter
 
