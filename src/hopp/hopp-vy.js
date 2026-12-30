@@ -7,7 +7,7 @@
 //     Minsta avståndet där alla block (med gung och glid) och figuren syns under
 //     frågan. bredd/hojd = spelytan i px, topp = px som frågan täcker upptill.
 //   projicera(vy, { bredd, hojd }, p, kam?) → {x, y, skala, djup}  px på spelytan. djup = enheter från kameran
-//   korridor(yta, antal, smal) → { sidhopp, halv, nara, bort }  där blocken kan vara, från figuren
+//   korridor(yta, flest) → { halv, nara, bort, steg }  där blocken kan vara, från figuren
 //   blockRuta(vy, yta, plats, kam?) → {x, y, w, h}  blockets ruta i px, för svarsknappen.
 //     Rutorna täcker aldrig varandra.
 //   plattorRyms(vy, yta, plattor, biom) → bool  får svarens plattor plats på blocken,
@@ -38,28 +38,11 @@ const SIN = Math.sin(LUTNING), COS = Math.cos(LUTNING);
 const TAN = Math.tan((SYNFALT * Math.PI) / 360);
 const KANT = 12; // px luft runt om
 const MAX_GLID = Math.max(...GLID);
-const MAX_BLOCK = 4;
 
 export function blockPlats(i, antal, smal) {
   const x = i - (antal - 1) / 2;
   if (!smal || antal < 3) return { x: x * BLOCK_AVSTAND, z: -RAD_AVSTAND };
   return { x: x * SMAL_BREDD, z: i % 2 ? -SMAL_BORTA : -SMAL_NARA };
-}
-
-/**
- * Vattnet som blocken behöver, räknat från figuren: så långt ut åt sidorna, från den närmaste raden och så långt fram,
- * med glidet och vägen in.
- * På en bred yta räknas alltid fyra block: nästa fråga kan ha det.
- */
-export function korridor({ bredd }, antal, smal) {
-  const n = bredd < SMAL_YTA ? antal : MAX_BLOCK;
-  const platser = Array.from({ length: n }, (_, i) => blockPlats(i, n, smal));
-  const sidhopp = Math.max(...platser.map((p) => p.x));
-  return {
-    sidhopp, halv: sidhopp + BLOCK_BREDD / 2 + MAX_GLID,
-    nara: Math.min(...platser.map((p) => -p.z)),
-    bort: Math.max(...platser.map((p) => -p.z)) + BLOCK_DJUP / 2 + KOMMER_FRAN,
-  };
 }
 
 /** Kameran står i mal + avstand snett bakåt uppåt, mal = (kam.x, 0, kam.z + malZ). */
@@ -178,4 +161,20 @@ function raknaVy(yta, topp, antal) {
   // Under en lång fråga ligger de två raderna så tätt att svaren skulle täcka varandra.
   const ryms = plattorRyms(smal, yta, { bredder: Array(antal).fill(BOKSTAV.bredd), hojd: BOKSTAV.hojd }, GLID.length - 1);
   return ryms && minstaBlock(smal, yta, antal) > minstaBlock(rad, yta, antal) ? smal : rad;
+}
+
+/**
+ * Vattnet som blocken behöver på den här ytan, vare sig nästa fråga har två, tre eller fyra svar (men aldrig fler än flest), räknat från figuren:
+ * halv = ut åt sidorna med glidet, nara … bort = från den närmaste raden till där blocken dyker upp, steg = längsta hoppet framåt.
+ */
+export function korridor(yta, flest = 4) {
+  const platser = [2, 3, 4].filter((antal) => antal <= flest).flatMap((antal) => {
+    const { smal } = yta.bredd < SMAL_YTA ? valjVy({ ...yta, antal }) : { smal: false };
+    return Array.from({ length: antal }, (_, i) => blockPlats(i, antal, smal));
+  });
+  const steg = Math.max(...platser.map((p) => -p.z));
+  return {
+    halv: Math.max(...platser.map((p) => p.x)) + BLOCK_BREDD / 2 + MAX_GLID,
+    nara: Math.min(...platser.map((p) => -p.z)), bort: steg + BLOCK_DJUP / 2 + KOMMER_FRAN, steg,
+  };
 }

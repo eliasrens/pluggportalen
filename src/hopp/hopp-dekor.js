@@ -17,14 +17,15 @@
 // fram att diset döljer den. Alla ställs om på en gång bara i borja, bakom slöjan (eller när de inte syntes,
 // eller när mobilen vrids).
 //
-// FRI KORRIDOR: inget får stå där blocken är eller flyter in, och inget framför dem i bild.
-// Hoppen går upp till 4,2 enheter i sidled och bara 4,6 framåt, så en sak som står still kan
-// hamna i vägen. Då glider HELA havet i sidled, vågorna och alla sakerna som en enhet, precis
-// så långt som behövs och bara medan kameran ändå rör sig. Framåt glider det aldrig.
-// Platserna är valda så att det sker sällan: små saker nära, stora längre ut.
+// FRI KORRIDOR: rakt fram från figuren är det alltid fritt, så brett som blocken behöver och så långt som figuren
+// kan komma innan allt ställs om. Hoppen går upp till 4,2 enheter i sidled, så en sak som står still kan ändå hamna
+// i vägen. Är den utanför bilden får den en ny plats. Syns den glider HELA havet i sidled, vågorna och alla sakerna
+// som en enhet, precis så långt som behövs och bara medan kameran ändå rör sig. Glidet går alltid åt samma håll som
+// hoppet och är aldrig längre än hoppets steg i sidled: då har saken precis samma avstånd till figuren som före
+// hoppet, och där var det fritt. Framåt glider havet aldrig. Platserna är valda så att det sker sällan.
 // ============================================================================
 
-import { BLOCK_BOTTEN, korridor, projicera } from "./hopp-vy.js";
+import { BLOCK_BOTTEN, blockPlats, korridor, projicera } from "./hopp-vy.js";
 
 export const ANTAL_SAKER = 20;
 /** Rutan som ett bioms sak ryms i vid storlek 1, foten med skummet också. Höjden räknas från vattnet. */
@@ -37,10 +38,8 @@ const FIGUR = 1.3;      // figurens och plattformens halva bredd
 const KANT = 20;        // px utanför bilden innan en sak får byta plats
 const NARMAST = 9;      // de första sakerna, enheter framför figuren
 const BORTERST = 80;    // … och de sista
-const TIDIGT = 14;      // så långt bortom blocken börjar korridoren smalt: glidet delas upp på flera hopp
-const DRIFT = 6;        // så många hopp i sidled räcker rummet åt sidan till
-const NARA_FARA = 4.3;  // ett hopp i sidled till
-const EPS = 1e-6;
+const MARGINAL = 0.3;   // så mycket längre än den måste glider havet, så att det dröjer till nästa gång
+const BRED_BILD = 18;   // halva bilden 30 enheter bort när sakerna har full storlek
 
 export function skapaDekor({ kam, slump = Math.random }) {
   const mellan = (a, b) => a + (b - a) * slump();
@@ -48,6 +47,7 @@ export function skapaDekor({ kam, slump = Math.random }) {
   const nolla = { x: 0, z: 0 };
   let version = 0, nytt = true, syns = true, tur = 0;
   let glid = { d: 0, gjort: 0, fran: 0 }; // havets glid i sidled: d enheter medan kam.andel går från `fran` till 1
+  let k = null, flest = 4, hoppKvar = 0;             // korridoren på den här ytan, och så många hopp innan allt ställs om
   let hoppets = 0;                        // så långt har havet glidit sedan hoppet började
 
   const radie = (s) => s.s * SAK.radie;
@@ -57,7 +57,7 @@ export function skapaDekor({ kam, slump = Math.random }) {
   const halvBild = (fram) => kam.yta.bredd / 2 / projicera(kam.vy, kam.yta, { x: 0, y: 0, z: -fram }).skala;
 
   /** På en smal skärm är sakerna mindre, så att de får plats bredvid blocken. */
-  const lagomStor = (storlek) => storlek * Math.min(1, halvBild(30) / 18);
+  const lagomStor = (storlek) => storlek * Math.min(1, halvBild(30) / BRED_BILD);
 
   /** Syns något av saken från där kameran är nu? */
   function iBild(s) {
@@ -74,33 +74,28 @@ export function skapaDekor({ kam, slump = Math.random }) {
   }
 
   /** Så långt från mitten måste saken vara när figuren står i (0, 0) och saken `fram` framför. 0 = var som helst. */
-  function behov(s, fram, k) {
+  function behov(s, fram) {
     const r = radie(s);
-    const tidigt = 1 - Math.max(0, fram - r - k.bort) / TIDIGT; // 1 = blocken når dit nu
-    if (tidigt <= 0) return 0;
-    const bak = projicera(kam.vy, kam.yta, { x: 0, y: BLOCK_BOTTEN, z: -fram - r });
-    if (bak.djup <= 0) return 0;
-    // Närmare kameran än raden: då räcker det att den är utanför raden i bild.
-    const rad = projicera(kam.vy, kam.yta, { x: 0, y: BLOCK_BOTTEN, z: -k.nara });
-    return (Math.max(FIGUR, k.halv * Math.min(1, bak.djup / rad.djup)) + LUFT + r) * tidigt;
+    if (fram - r > k.bort + hoppKvar * k.steg) return 0; // dit kommer figuren inte
+    // Perspektivet drar in det som ligger bortom raden mot mitten. Närmare kameran än raden räcker det att den är
+    // utanför raden i bild. Behovet växer aldrig när saken kommer närmare.
+    const djup = (f) => projicera(kam.vy, kam.yta, { x: 0, y: BLOCK_BOTTEN, z: -f }).djup;
+    if (djup(fram) <= 0) return 0;
+    return Math.max(FIGUR, (k.halv * djup(Math.min(fram, k.nara + r))) / djup(k.nara)) + LUFT + r;
   }
 
-  /** Kortaste glidet som ger fri korridor när figuren står i p. Sakerna byter aldrig sida om den. */
-  function kortaste(p, k) {
-    const kvar = glid.d - glid.gjort, krav = [];
-    for (const s of saker) {
-      const l = lage(s), fore = l.x + kvar, rel = fore - p.x, b = behov(s, p.z - l.z, k);
-      if (!b) continue;
-      const sida = -l.z - radie(s) <= k.bort ? Math.sign(fore) || 1 : 0; // 0 = längre bort: valfri sida
-      krav.push({ fran: sida > 0 ? -Infinity : -b - rel, till: sida < 0 ? Infinity : b - rel }); // hit får glidet inte hamna
+  /** Hur långt havet måste glida, åt samma håll som hoppet, för att det ska vara fritt när figuren står i p. */
+  function glidTill(p) {
+    const hall = Math.sign(p.x), kvar = glid.d - glid.gjort;
+    let d = 0;
+    for (const s of syns && hall ? saker : []) {
+      const l = lage(s), vid = (l.x + kvar) * hall;
+      const b = vid > 0 ? behov(s, p.z - l.z) : 0, fattas = b - (vid - Math.abs(p.x));
+      if (!b || fattas <= d) continue;
+      if (iBild(s)) d = Math.min(fattas + MARGINAL, Math.abs(p.x));
+      else langtFram(s);
     }
-    const fritt = (d) => krav.every((q) => d <= q.fran + EPS || d >= q.till - EPS);
-    return [0, ...krav.flatMap((q) => [q.fran, q.till])].filter((d) => Number.isFinite(d) && fritt(d))
-      .reduce((a, d) => (Math.abs(d) < Math.abs(a) ? d : a), Infinity);
-  }
-  function glidTill(p, k) {
-    const d = syns ? kortaste(p, k) : 0; // syns inget behöver havet inte glida
-    glid = { d: glid.d - glid.gjort + (Number.isFinite(d) ? d : 0), gjort: 0, fran: kam.andel };
+    glid = { d: kvar + d * hall, gjort: 0, fran: kam.andel };
   }
 
   const ut = (s, x, z, storlek) => Object.assign(s, { x: x - nolla.x, z: z - nolla.z, s: storlek, hojd: mellan(0.85, 1.2), vrid: mellan(0, 2 * Math.PI) });
@@ -119,15 +114,16 @@ export function skapaDekor({ kam, slump = Math.random }) {
 
   /** Alla på nya platser, varannan på var sida, från strax framför figuren till långt in i diset. */
   function laggUt(antal) {
-    const { halv, sidhopp } = korridor(kam.yta, antal, kam.smal), steg = (BORTERST - NARMAST) / ANTAL_SAKER;
+    const steg = (BORTERST - NARMAST) / ANTAL_SAKER, sidhopp = Math.hypot(...[...Array(antal).keys()].map((i) => blockPlats(i, antal, kam.smal).x)) / Math.sqrt(antal);
+    // På en smal bild måste sakerna ligga närmare, annars åker de ut ur bilden redan långt bort.
+    const narmst = Math.min(1.4, (0.6 * (halvBild(15) - k.halv)) / sidhopp - 0.45);
     let sida = slump() < 0.5 ? -1 : 1;
     saker.forEach((s, i) => {
       const fram = NARMAST + (i + mellan(-0.3, 0.3)) * steg, liten = i % 3 !== 2;
       const storlek = lagomStor(liten ? mellan(0.55, 0.9) : mellan(1.3, 1.6) + fram / 130);
       // Så långt utanför korridoren: figuren driver i sidled på vägen dit, men saken ska hinna synas när den passerar.
-      const rum = Math.min(halvBild(fram) - halv, DRIFT * sidhopp) * (liten ? mellan(0.5, 0.95) : mellan(0.65, 1.15));
-      const ute = Math.max(1.6 * sidhopp + mellan(0, 1.5), rum);
-      ut(s, sida * (halv + LUFT + ute + storlek * SAK.radie), -fram, storlek);
+      const ute = sidhopp * (narmst + 0.95 * Math.sqrt(Math.max(0, fram - k.nara) / k.steg) + mellan(0, 0.6) + (liten ? 0 : 0.4));
+      ut(s, sida * (k.halv + LUFT + ute + storlek * SAK.radie), -fram, storlek);
       sida = -sida;
     });
     version++;
@@ -138,28 +134,36 @@ export function skapaDekor({ kam, slump = Math.random }) {
     get version() { return version; },
     /** Hur långt i sidled havet glider under det här hoppet. */
     get glid() { return hoppets + glid.d - glid.gjort; },
+    /** Så långt det har kvar. */
+    get kvar() { return glid.d - glid.gjort; },
     /** Bakom slöjan: figuren står på startplattformen. Sakerna läggs ut när frågan är känd. */
-    borja() {
+    borja(antalHopp) {
       nytt = true;
+      hoppKvar = antalHopp;
       Object.assign(nolla, { x: 0, z: 0 });
       glid = { d: 0, gjort: 0, fran: 0 };
       hoppets = 0;
     },
     /** Sakerna lades ut för den andra sortens rad: mobilen vreds, och hela bilden byts ändå. */
-    yta(antal) { if (!nytt) laggUt(antal); },
+    yta(antal) {
+      k = korridor(kam.yta, flest);
+      if (!nytt) laggUt(antal);
+    },
     visa(pa) {
       if (pa && !syns && !nytt) laggUt(4);
       syns = pa;
     },
-    fraga(antal) {
+    fraga(antal, hogst) {
+      flest = hogst;
+      k = korridor(kam.yta, flest);
       if (nytt) laggUt(antal);
-      else if (kam.andel < 1) glidTill({ x: 0, z: 0 }, korridor(kam.yta, antal, kam.smal));
       nytt = false;
     },
     /** Anropas när kameran har börjat röra sig mot p. */
-    hoppa(p, antal) {
+    hoppa(p) {
       hoppets = 0;
-      glidTill(p, korridor(kam.yta, antal, kam.smal));
+      hoppKvar = Math.max(0, hoppKvar - 1);
+      glidTill(p);
     },
     flytta(dx, dz) { nolla.x += dx; nolla.z += dz; },
     /** Fel svar: kameran går tillbaka, och havet med. Anropas före kam.till, som de andra. */
@@ -176,10 +180,7 @@ export function skapaDekor({ kam, slump = Math.random }) {
       if (nytt || !kam.vy) return;
       const s = saker[tur = (tur + 1) % ANTAL_SAKER]; // en i taget räcker
       const { x, z } = lage(s), p = kam.lage(), fram = p.z - z, vid = Math.abs(x - p.x) - radie(s);
-      const k = korridor(kam.yta, 4, kam.smal);
-      const forbi = fram < 2, bortom = vid > halvBild(Math.max(0, fram)) + 14;
-      const fara = fram < k.bort + 12 && vid < k.halv + LUFT + NARA_FARA;
-      if ((forbi || bortom || fara) && !iBild(s)) langtFram(s);
+      if ((fram < 2 || vid > halvBild(Math.max(0, fram)) + 14) && !iBild(s)) langtFram(s);
     },
   };
 }

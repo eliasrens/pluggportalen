@@ -29,6 +29,7 @@
 
 import { HOPP_HOJD, HOPP_HOJD_LUGN, hoppBage } from "../tre/figur.js";
 import { blockLagen } from "./hopp-rorelse.js";
+import { RATT_PER_BIOM, SAKERT_FLAK } from "./hopp-logik.js";
 import { EFTER_RATT, FLYT_IN, HOPP, O_UPP } from "./hopp-tider.js";
 import { BLOCK_BOTTEN, KOMMER_FRAN, LYFT, blockPlats } from "./hopp-vy.js";
 import { skapaDekor } from "./hopp-dekor.js";
@@ -85,6 +86,9 @@ export function skapaBana({ lugnt = false, slump } = {}) {
     dekor.flytta(-x, -z);
   }
 
+  /** Glider havet i sidled flyter blocken in med det: de ligger också i vattnet. */
+  const medHavet = () => (inTid >= FLYT_IN ? 0 : dekor.kvar);
+
   function stegaRad(dt) {
     radTid += dt;
     inTid = Math.min(FLYT_IN, inTid + dt);
@@ -94,7 +98,7 @@ export function skapaBana({ lugnt = false, slump } = {}) {
       const { b } = r;
       if (b === vald || b.sjunker !== null) continue; // det valda blocket stannar
       const p = radPlats(r);
-      b.x = p.x + lagen[r.i].dx;
+      b.x = p.x + lagen[r.i].dx - medHavet();
       b.z = p.z - kvar;
       b.lyft += ((r.i === markerad ? LYFT : 0) - b.lyft) * Math.min(1, dt * 14);
       b.y = lagen[r.i].y + b.lyft;
@@ -196,18 +200,18 @@ export function skapaBana({ lugnt = false, slump } = {}) {
       oLage = { x: 0, z: 0, sjunker: null, reser: null };
       flaggaPa = sakert ? "o" : null;
       kam.stilla();
-      dekor.borja();
+      dekor.borja(sakert ? RATT_PER_BIOM - SAKERT_FLAK : RATT_PER_BIOM);
     },
-    nyFraga({ antal, biom: nr, varv }) {
+    nyFraga({ antal, flest = 4, biom: nr, varv }) {
       rorelse = { biom: nr, varv };
       vald = markerad = null;
       radTid = inTid = 0;
       rad = Array.from({ length: antal }, (_, i) => ({ i, b: null }));
       kam.passa(yta, antal, false);
-      dekor.fraga(antal);
+      dekor.fraga(antal, flest);
       for (const r of rad) {
         const p = radPlats(r);
-        r.b = ta({ x: p.x, z: p.z - (lugnt ? 0 : KOMMER_FRAN), lyft: 0 });
+        r.b = ta({ x: p.x - medHavet(), z: p.z - (lugnt ? 0 : KOMMER_FRAN), lyft: 0 });
       }
     },
     markera(i) { markerad = i; },
@@ -217,7 +221,7 @@ export function skapaBana({ lugnt = false, slump } = {}) {
       hoppaMot(vald);
       // Ett enda mjukt drag: kameran är framme när nästa fråga är det.
       kam.till({ x: vald.x, z: vald.z }, HOPP + EFTER_RATT + FLYT_IN);
-      dekor.hoppa(vald, rad.length);
+      dekor.hoppa(vald);
     },
     ratt({ flagga: sakert = false } = {}) {
       const { x, z } = vald;
