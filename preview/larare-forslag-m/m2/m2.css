@@ -56,6 +56,7 @@ main:focus, h1:focus, h2:focus { outline: none; }
 .val, .gruppknapp { position: relative; display: flex; align-items: center; gap: var(--s3); width: 100%; min-height: 36px; padding: 0 var(--s2); font-size: var(--t2); color: var(--dampad); }
 .gruppknapp { gap: var(--s2); min-height: 44px; font-weight: 550; letter-spacing: 0; color: var(--text); } .gruppknapp > .ik { color: var(--dampad); }
 .gruppknapp .namn { margin-right: auto; } .gruppknapp:hover .namn { text-decoration: underline 1px; text-underline-offset: 5px; }
+.meny [aria-expanded="true"] > .ik:last-child, .mobilklass[aria-expanded="true"] > .ik:last-child { transform: rotate(180deg); }
 .val:hover { color: var(--text); } .menylista :focus-visible { outline-offset: -2px; }
 .gruppsidor { padding-bottom: var(--s3); }
 .val[aria-current] { color: var(--text); font-weight: 650; } .val[aria-current] .ik { color: var(--accent); }
@@ -126,17 +127,6 @@ input[type="radio"] { width: 18px; height: 18px; border-radius: 50%; } input[typ
 .sida-hem .lista .vaxer { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: var(--s3); } .atgard { display: flex; justify-content: flex-end; min-width: 64px; }
 .dolda { margin-top: var(--s2); }
 
-/* Det som får plats först när listan är bred. På Hem står kolumnerna rakt under varandra. */
-.extra { display: none; } .ovat { display: contents; }
-@container lista (min-width: 860px) {
-  .sida-hem .radknapp { display: grid; grid-template-columns: 48px minmax(0, 1fr) minmax(0, 1fr) 18px; gap: var(--s4); }
-  .sida-hem .extra, .sida-laxor .extra { display: block; } .sida-hem .radknapp .extra { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .ovat { display: flex; align-items: center; gap: var(--s5); } .ovat .vaxer { flex: 0 0 148px; } .atgard { width: 88px; }
-  .namnlista, .spalter { column-gap: 96px; }
-  .sida-laxor .radknapp .extra { width: 128px; } .sida-laxor .radknapp .lage { width: 136px; justify-content: flex-end; }
-}
-@container lista (min-width: 1300px) { .sida-ser .radknapp .extra { display: block; flex: 1.6; } }
-
 /* Elever */
 .verktyg { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s1) var(--s5); } .verktyg .pw { margin-left: auto; } .verktyg.valjer { min-height: 41px; }
 .filter { display: flex; align-items: center; gap: var(--s3); flex: 1 1 150px; max-width: 220px; min-height: 40px; border-bottom: 1px solid var(--kant); color: var(--dampad); }
@@ -156,6 +146,23 @@ input[type="radio"] { width: 18px; height: 18px; border-radius: 50%; } input[typ
 
 /* Läxor */
 .datum { flex: none; width: 96px; font-size: var(--t2); } .sida-laxor .lista .rad { min-height: calc(var(--rad) + 12px); } .sida-laxor .vaxer { line-height: 1.35; }
+
+/* Det som får plats först när listan är bred. På Hem står kolumnerna rakt under varandra. */
+.extra { display: none; } .ovat { display: contents; }
+@container lista (min-width: 860px) {
+  .sida-hem .radknapp { display: grid; grid-template-columns: 36px minmax(0, 1fr) minmax(0, 1fr) 18px; }
+  .sida-hem .extra, .sida-laxor .extra { display: block; } .sida-hem .radknapp .extra { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ovat { display: flex; align-items: center; gap: var(--s5); } .ovat .vaxer { flex: 0 0 148px; } .ovat .stapel { order: -1; } .atgard { width: 88px; }
+  .namnlista, .spalter { column-gap: 96px; }
+  .sida-laxor .radknapp .extra { width: 128px; } .sida-laxor .radknapp .lage { width: 136px; justify-content: flex-end; }
+}
+@container lista (min-width: 1300px) { .sida-ser .radknapp .extra { display: block; flex: 1.6; } }
+
+/* Smal dator (strax över 1 100 px) med detaljerna öppna: samma rader, lite mindre text, så att de inte bryts. */
+@media (min-width: 1100px) { @container lista (max-width: 480px) {
+  h1 { font-size: var(--t5); } .radknapp, .rad .klassnamn { font-size: var(--t2); } .sida-hem .pil, .snabbval .ik, .tagg { display: none; }
+  .snabbval { flex-wrap: nowrap; justify-content: space-between; gap: var(--s2); } .sida-hem .stapel { width: 64px; } .datum { width: 80px; }
+} }
 
 /* --- Detaljerna --- */
 .detalj-topp { position: sticky; top: 0; z-index: 3; display: flex; align-items: flex-start; gap: var(--s2); padding: var(--s6) 0 var(--s2); background: var(--bg); }
@@ -193,7 +200,7 @@ fieldset.val label { display: inline-flex; align-items: center; gap: var(--s1); 
 /* Lägre skärm, till exempel 1366 × 768 med en rad ovanför: lite tätare, så att listan ändå får plats. */
 @media (min-width: 1100px) and (max-height: 767px) {
   :root { --rad: clamp(38px, 5.4vh, 56px); }
-  .lista { padding-block: var(--s5) var(--s4); } .detalj { padding-bottom: var(--s4); } .detalj-topp { padding-top: var(--s5); } .lista > .flikar { margin-top: 0; } .lista > .flikar + * { margin-top: var(--s3); } .spalter section + section { margin-top: var(--s3); }
+  .lista { padding-block: var(--s5) var(--s4); } .detalj { padding-bottom: var(--s4); } .detalj-topp { padding-top: var(--s5); } .detalj > section { margin-top: var(--s4); } .lista > .flikar { margin-top: 0; } .lista > .flikar + * { margin-top: var(--s3); } .spalter section + section { margin-top: var(--s3); }
 }
 
 /* --- Under 1 100 px: menyn blir ikoner, och detaljerna visas i stället för listan. Då rullar sidan som vanligt. --- */
