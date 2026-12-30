@@ -18,23 +18,30 @@ let T;
 before(async () => { T = await laddaThree(); });
 vidVarjeTest();
 
-test("kostnaden: väntar på kortet efter varje bild, och räknar inte den första i en ny storlek", () => {
+test("kostnaden: tiden för spelets egen bild, inget ritas extra", () => {
   const forr = performance.now;
-  let nu = 0, vantar = 0, faktor = 0.5;
+  let nu = 0, vantar = 30, ritade = 0, vill = true, trasig = false; // 30 ms var redan på väg till kortet
   performance.now = () => nu;
   try {
-    const kostar = skapaKostnad({
-      gl: () => ({ readPixels() { nu += vantar; vantar = 0; } }),
-      faktor: () => faktor,
-      stall(f) { faktor = f; vantar += 40; }, // minnet
-      rita() { vantar += 8 * faktor; }, // ritanropet återvänder direkt, arbetet görs sedan
+    const kostnad = skapaKostnad({
+      gl: () => ({ readPixels() { if (trasig) throw new Error("nej"); nu += vantar; vantar = 0; } }),
+      vill: () => vill,
     });
-    vantar = 30; // det som redan var på väg
-    assert.equal(kostar(0.5), 4);
-    assert.equal(kostar(1), 8);
-    assert.equal(faktor, 1);
-    assert.ok(Number.isNaN(skapaKostnad({ gl: () => ({ readPixels() {} }), faktor: () => 1, stall() {}, rita() {} })(1)), "klockan står still");
-    assert.ok(Number.isNaN(skapaKostnad({ gl() { throw new Error("nej"); }, faktor: () => 1, stall() {}, rita() {} })(1)));
+    const rita = () => { ritade++; vantar += 8; }; // ritanropet återvänder direkt, arbetet görs sedan
+    kostnad.rita(rita);
+    assert.deepEqual([kostnad.ms(), ritade], [8, 1]);
+    vill = false;
+    kostnad.rita(rita);
+    assert.deepEqual([kostnad.ms(), ritade], [NaN, 2], "ingen väntan när inget mäts");
+    vill = trasig = true;
+    kostnad.rita(rita);
+    assert.deepEqual([kostnad.ms(), ritade], [NaN, 3], "bilden ritas ändå");
+    trasig = false;
+    kostnad.rita(rita);
+    vantar = 0;
+    kostnad.rita(() => {});
+    assert.ok(Number.isNaN(kostnad.ms()), "klockan står still");
+    assert.throws(() => kostnad.rita(() => { throw new Error("scenen"); }), /scenen/, "fel i spelet göms inte");
   } finally {
     performance.now = forr;
   }

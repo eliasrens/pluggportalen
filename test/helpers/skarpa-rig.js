@@ -4,7 +4,8 @@
 // takt, och en bild som kostar olika mycket tid beroende på hur många bildpunkter som ritas.
 //   vidVarjeTest()                  en gång per testfil
 //   omgang({ yta, dpr, niva, vakten })   vakten = den gamla vakten, för jämförelser
-//     kort = (punkter) => ms   vad grafikkortet säger när det mäts (#980). Utan det finns bara stegen
+//     kort = (punkter) => ms   vad en bild kostar på grafikkortet när den mäts (#980). Utan det finns bara stegen
+//     byte = ms som den första bilden i en ny storlek tar extra
 //     skarpan = den gamla skärpan, för jämförelser
 // ============================================================================
 
@@ -48,21 +49,15 @@ export const ojamnDator = (hz, ms) => {
 export const stark = (hz) => dator({ hz, fast: 1, perMiljon: 1 });
 
 /** En omgång i samma flik: vakten och skärpan mot datorn. vakt = null ger den nya. */
-export function omgang({ yta = [1920, 1080], dpr = 1, niva = 1, vakten = skapaVakt, skarpan = skapaSkarpa, kort = null } = {}) {
-  const o = { nu: 0, faktor: 0, hojningar: 0, sankningar: 0, handelser: [], logg: [], matningar: [], reserv: false };
-  let matte = 0; // ms som mätningen tog av nästa bildruta
-  const kostar = kort && ((faktor) => {
-    const ms = kort(yta[0] * yta[1] * faktor ** 2);
-    o.matningar.push(Math.round(o.nu));
-    if (Number.isFinite(ms)) matte += 3 * ms;
-    return ms;
-  });
-  const skarpa = skarpan({ nyckel: NYCKEL, kostar });
+export function omgang({ yta = [1920, 1080], dpr = 1, niva = 1, vakten = skapaVakt, skarpan = skapaSkarpa, kort = null, byte = 0 } = {}) {
+  const o = { nu: 0, faktor: 0, hojningar: 0, sankningar: 0, handelser: [], logg: [], matningar: [], dyrast: 0, reserv: false };
+  let ms = NaN, mattes = false, extra = 0; // bildrutan som ritas, om den förra mättes, och det nya minnets tid
+  const skarpa = skarpan({ nyckel: NYCKEL, kostar: kort && (() => ms) });
   const stall = () => { o.faktor = vakten === skapaVakt ? skarpa.faktor(niva, dpr, ...yta) : ytfaktor(niva, dpr, ...yta); };
   const satSkarpa = () => {
     const forr = o.faktor;
     stall();
-    if (o.faktor === forr) return; // bara mätt
+    extra = byte;
     if (o.faktor > forr) o.hojningar++;
     else o.sankningar++;
     o.logg.push([Math.round(o.nu), Number(o.faktor.toFixed(3))]);
@@ -75,7 +70,16 @@ export function omgang({ yta = [1920, 1080], dpr = 1, niva = 1, vakten = skapaVa
   });
   stall();
   o.punkter = () => yta[0] * yta[1] * o.faktor ** 2;
-  o.ruta = (ms, vila = false, lugnt = true) => { o.nu += ms + matte; matte = 0; vakt.bildruta(o.nu, vila, lugnt); };
+  o.ruta = (tid, vila = false, lugnt = true) => {
+    const mats = kort ? skarpa.vill() : 0, punkter = o.punkter();
+    if (mats && !mattes) o.matningar.push(Math.round(o.nu)); // en mätning är flera bildrutor i rad
+    if (mats) o.dyrast = Math.max(o.dyrast, punkter); // den största duken som har mätts
+    mattes = mats;
+    ms = mats ? kort(punkter * mats) + extra : NaN; // flera gånger = lika många bildpunkter som en större bild
+    o.nu += tid + extra;
+    extra = 0;
+    vakt.bildruta(o.nu, vila, lugnt);
+  };
   o.spela = (s, d, vila = false, lugnt = true) => {
     for (const slut = o.nu + s * 1000; o.nu < slut && !o.reserv;) o.ruta(typeof d === "number" ? 1000 / d : d(o.punkter()), vila, lugnt);
     return o;
