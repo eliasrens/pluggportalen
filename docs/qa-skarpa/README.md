@@ -40,7 +40,7 @@ figuren 225 punkter bred, och texturminnet med mipmaps:
 
 | Bild | Utan ändrad filtrering | Med −0,75 | Havshoppet, 2 bilder | Gruvan, 4 bilder och hackan |
 | --- | --- | --- | --- | --- |
-| 256 (förut) | 0,69 | 0,86 (−1) | 1,2 MB | 2,5 MB |
+| 256 (förut) | 0,69 | 0,86 (mätt med −1) | 1,2 MB | 2,5 MB |
 | **512 (vald)** | 0,69 | 0,99 | 4,6 MB | 10,0 MB |
 | 768 | 0,71 | 1,03 | 10,4 MB | 22,5 MB |
 
@@ -65,13 +65,13 @@ Skarpare kanter rycker alltså lite mer än mjuka, men är långt från det flim
 | Havshoppet | 1133 ms | 1166 ms | −1 ms |
 | Gruvan | 2277 ms | 2370 ms | +77 ms |
 
-Andra körningar på datorn störde (spannen är breda). Bara figuren i Gruvan, rita och ladda upp: 119 → 192 ms.
+Andra körningar på datorn störde (spridningen är stor). Bara figuren i Gruvan, rita och ladda upp: 119 → 192 ms.
 Att rita Havshoppets två bilder tog högst 110 ms. Gränsen är 3500 ms.
 
 ## Bilderna
 
-: utsnitt i full storlek ur spelen, före till vänster och efter till höger, i samma ögonblick.
-: alla figurer, fram och bak, med ett plagg per plats, i den nya storleken. 2D-bilden är ur 2D-versionen.
+`figur-*.webp`: utsnitt i full storlek ur spelen, före till vänster och efter till höger, i samma ögonblick.
+`figurer-alla-42.webp`: alla figurer, fram och bak, med ett plagg per plats, i den nya storleken. 2D-bilden är ur 2D-versionen.
 
 ## Alla figurer
 
