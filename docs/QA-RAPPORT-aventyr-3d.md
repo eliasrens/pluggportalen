@@ -465,3 +465,36 @@ Andra säsongskläder kan saknas på samma sätt. Det ingick inte här.
 
 `node --test --test-concurrency=2` på `a14d85d2`: 5 998 tester, 5 777 gröna, 220 röda, 1 överhoppad. Inget rött testnamn är nytt jämfört med `b9bc89c3`.
 `test/adventure*`: 230 av 230. Bootgrafen är 109 filer.
+
+### Oberoende test (testaren)
+
+**Alla krav i #964 är uppfyllda.** Provat i Chrome utan fönster med egen autopilot och riktiga tangenttryck, mot en kopia av `b9bc89c3`.
+Rundorna i Skattjakten och Spökjakten och en av rundorna med svärd kördes på `aacbd577`, resten på `d16b49a6`. Handregeln är densamma i båda.
+
+| Krav | Resultat |
+| --- | --- |
+| Aldrig två saker i handen | 15 saker × gång/kristall × höger/vänster: 60 av 60 rätt. Mätt på bilden: verktyget eller saken togs bort, och bara den som skulle synas ändrade den. På `b9bc89c3` syns båda i samma prov |
+| Inget blink vid gränsen | 212 vändningar vid olika tidpunkter (svärd, gitarr, paraply, svärd med minskad rörelse): saken syntes minst 437 ms, verktyget alltid framme med texten |
+| Hela banan med `?2d=1` | Klar med svärd, paraply (räkna), gitarr, julklapp och utan handsak, omspel med alla utom paraply. 0 bildrutor fel. Kortaste visning av saken 435 ms |
+| Skattjakten och Spökjakten | Spelade klart med svärd, som syns hela tiden. Spelarens markup är identisk med `b9bc89c3`, även efter en besvarad station, och ingen ny klass växlas |
+| Byte från 3D | I gång, vid kristall, med öppen fråga och i svingen: aldrig två saker, och resten av banan gick att spela klart |
+| Minskad rörelse | Verktyget framme från texten till 0,4 s efter svaret, sedan saken |
+| 3D | Hel bana med svärd och utan handsak: 0 fel, samma som `b9bc89c3` |
+| Handsaken på övriga elevsidor | Samma synlighet och storlek som på `b9bc89c3` (hus, butik, profil, rum, plugga) |
+| De fyra säsongssakerna, varje fil 0,6 s sen | Saken syns i 2D, efter omspel och efter byte från 3D. På `b9bc89c3` saknas den |
+| Teckning eller katalog kommer aldrig, `?2d=1` | Startskärm efter 3,0 s med pickhackan. Kan filen inte hämtas startar spelet direkt |
+| Tomteluva, häxhatt och påhittade id:n | Under 0,1 s väntan. Svärd, ingen handsak, svärd med julhalsduk och Skattjakten: ingen väntan |
+| Eleven lämnar sidan under väntan | Inget startar. Går eleven tillbaka direkt startar spelet en gång |
+
+**Bra att veta:**
+
+- **3D väntar utan gräns.** Kommer teckningarna aldrig fram stannar 3D-starten på "Laddar Gruvan …" (väntat i 20 s), även med svärd. Det är samma på `b9bc89c3`:
+  `tre/figur-bild.js` väntar på samma filer. Gränsen på 3 s gäller bara vanliga kartan.
+- **Tar teckningen mer än 3 s** visar 3D ändå saken, men efter ett byte till 2D syns bara pickhackan resten av omgången. Nästa omgång är rätt.
+- **Byte 60–140 px från en kristall:** 3D visar saken, 2D börjar med pickhackan tills figuren gått ur marginalen. Det är valt så att inget blinkar.
+- **Byte mitt i svingen:** svingen fortsätter inte i 2D, saken syns direkt.
+
+`node --test --test-concurrency=2` på `d16b49a6`: 5 998 tester, 5 777 gröna, 220 röda, 1 överhoppad. Inget rött testnamn är nytt jämfört med `b9bc89c3`.
+Vanliga kartan laddar ingen 3D-fil.
+
+**Inte provat:** riktiga pekskärmar, elevdatorer och andra webbläsare än Chrome.
