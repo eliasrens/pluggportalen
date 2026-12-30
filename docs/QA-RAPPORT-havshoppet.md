@@ -1,0 +1,324 @@
+# QA-rapport: Havshoppet (epic #965, slut-QA #972)
+
+**Havshoppet går att spela, i läxan och i Plugga. Vi hittade inga allvarliga fel.** Det är inte infört i `main` och inte
+utlagt. Du provspelar först. Rapporten gäller version `5ba773d6`, 30 december 2026.
+
+## Sammanfattning till Elias
+
+### Klart
+
+- **I läxan:** alla läxor med gångertabell har två knappar, "Hoppa på isflak" och "Skriv svaren". Läraren gör inget nytt.
+- **I Plugga:** Havshoppet är ett eget spelläge för områden med gångertabeller eller quizfrågor.
+- **Tre världar:** Ishavet, Sköldpaddslagunen och Näckrosdammen. Sedan börjar varv 2, lite snabbare.
+- **Dina tillägg:** plask med 5–9 rätt ger 5 av 10, rekordet sjunker aldrig och klass-EXP är kopplad till hela omgången.
+- **2D-reserv:** hinner datorn inte med 3D fortsätter samma fråga i en enklare bild.
+- **Hela ytan:** Havshoppet, Gruvan, Skattjakten och Spökjakten fyller hela ytan bredvid menyn.
+
+### Kvar
+
+- **Inte provat på elevdator.** Vi vet inte hur fort spelet går på elevernas HP-datorer. Prova på en innan klassen får det.
+- Ingen människa har spelat slutversionen. Testerna skickade nästan alla klick och tangenter med skript.
+- Ett litet fel på mobil: vid en lång quizfråga hamnar "✓ Rätt!" nedanför skärmen ([§13](#13-kända-fel)).
+- Två frågor väntar på ditt svar:
+  1. Ska rekordet vara gemensamt, som nu, eller ett per område?
+  2. Får vi rätta pärlhalsbandet och amuletten? Med dem på ritas figuren utan kläder i alla fyra spelen. Felet är äldre än Havshoppet.
+
+### Så provspelar du
+
+Starta i en terminal:
+
+```
+cd /home/elias/.barista/worktrees/pluggportalen/epics/965-havshoppet-hoppa-p-r-tt-svar-220839/pluggportalen
+PORT=4168 node server.mjs
+```
+
+Öppna sedan på samma dator:
+
+| Vad | Adress |
+| --- | --- |
+| 3:ans tabell | <http://localhost:4168/preview/preview-havshoppet.html?tabell=3> |
+| Quiz med långa svar | <http://localhost:4168/preview/preview-havshoppet.html?quiz=lang> |
+| 2D-reserven | <http://localhost:4168/preview/preview-havshoppet.html?tabell=3&2d=1> |
+| I Plugga, med tabellval och resultat | <http://localhost:4168/preview/preview-havshoppet-plugga.html> |
+| Gruvan i 3D | <http://localhost:4168/preview/preview-gruvan-3d.html> |
+
+Läxan kräver en testdatabas. Hur den startas står i [`HAVSHOPPET.md`](HAVSHOPPET.md#prova-och-mäta).
+
+### Känn efter
+
+1. **Hoppet:** känns det bra, och är 0,6 sekunder lagom?
+2. **Svaren:** går de att läsa snabbt, i alla tre världarna och när blocken gungar?
+3. **Plasket:** det rätta svaret visas i 2,5 sekunder. Hinner eleven läsa utan att det blir långtråkigt?
+4. **Bilden:** blir den skarp efter en stund? Läs av raden längst ner till vänster ([§7](#7-skärpan-så-läser-du-av-raden)).
+
+### Val vi gjorde åt dig
+
+Säg till om du vill ändra något. De här märks mest:
+
+- **Ett rekord per elev,** gemensamt för tabeller, områden och läxan. Det sparas i webbläsaren, så det följer inte med till en annan dator.
+- **Tabellvalet i Plugga** börjar på 2, 5 och 10. Sedan minns spelet elevens eget val.
+- **Lämnar eleven Plugga-spelet mitt i** utan att trycka på Sluta blir det inga mynt. I läxan sparas det som är gjort.
+- **Farten** ökar 15 % per varv, till högst 1,6 gånger.
+- **En missad quizfråga** kommer inte tillbaka direkt. Ett missat tal i en gångertabell gör det.
+- **Långa quizsvar** blir A, B, C och D på blocken, med hela svaret i rutor under frågan.
+
+Alla val står i [§12](#12-alla-val-vi-gjorde).
+
+---
+
+# Detaljer
+
+## 1. Så testades det
+
+**Dator:** Intel Core i5-12450H. Webbläsaren körde **utan grafikkort**, så processorn ritade allt. Bilder per sekund i rapporten gäller
+därför bara den uppställningen. De säger inte hur fort spelet går på din dator eller på elevernas.
+
+| Ord | Betyder |
+| --- | --- |
+| Mätt | Kört i webbläsaren, utan grafikkort |
+| Simulerat | Räknat med en påhittad jämn klocka, alltså inte riktig fart |
+| Riktig app | Hela appen mot en testdatabas på datorn |
+| Minnesapp | Hela appen med en låtsasdatabas i minnet |
+| Förhandsvisning | Bara spelet |
+
+**Bilderna:** filer som börjar med `slut-` är från slut-QA. Övriga är **äldre** och togs under bygget.
+
+## 2. Läxan, från start till nått mål
+
+Godkänt. Riktig app, 1366 × 768, läxa med 3:ans tabell och målet 20 rätt i rad.
+
+| Efter | Rätt totalt | Pluggmynt | Läraren ser |
+| --- | --- | --- | --- |
+| Hoppa på isflak: 38 rätt och 2 plask, från Ishavet in i varv 2, sedan Sluta | 38 | 38 | Bäst 0 i rad · 38 rätt (vanlig text) |
+| Skriv svaren: 3 rätt, 1 fel, 20 rätt i rad | 61 | 76 (61 + 15 i bonus) | Bäst 20 i rad · 61 rätt (grönt, målet är nått) |
+| Hoppa igen: 3 rätt, lämnar sidan mitt i | 64 | 79 | Inte kontrollerat |
+| Sidan laddad om, målet nått en gång till | 84 | 99 (ingen ny bonus) | Inte kontrollerat |
+
+- Varje rätt svar gav exakt ett mynt. Två tryck i följd på Sluta betalade en gång.
+- Plask vid 3 rätt gav 0 av 10. Plask vid 7 gav 5 av 10. Rekordet stod kvar vid båda och slutade på 33.
+- Kolumnen "Klar" visar "–" hela tiden, för eleven trycker själv på "Klar!".
+
+| Eleven | Läraren |
+| --- | --- |
+| ![Eleven efter spelet: 38 rätta svar, nytt rekord 33](qa-havshoppet/slut-laxan-efter-sluta.webp) | ![Läraren efter spelet: Bäst 0 i rad, 38 rätt](qa-havshoppet/slut-larare-efter-spelet.webp) |
+| ![Eleven har nått målet 20 rätt i rad](qa-havshoppet/slut-laxan-malet-natt.webp) | ![Läraren efter målet: Bäst 20 i rad, 61 rätt, i grönt](qa-havshoppet/slut-larare-efter-malet.webp) |
+
+## 3. Quiz och Plugga
+
+Godkänt, med ett litet fel på mobil ([§13](#13-kända-fel)).
+
+- **Långa svar** (förhandsvisning, 1366 × 768): svaren står hela i A–D-rutor och blocken överlappar inte. Ett plask visar "Rätt svar: C".
+- **Två svar** (Sant/Falskt): två block. Tangenten 3 gör inget, och vänster och höger väljer rätt block.
+- **Mobil** (minnesapp, emulerad, 390 × 844): 6 rätt av 7 gav 6 mynt, 1 stjärna, rekord 4 och rätt statistik per kategori. Ett omspel
+  med 2 rätt gav 2 mynt och texten om 80 %. Sidan gick inte att rulla i sidled.
+- **Var läget syns:** för gångertabeller, vikingar och djur. Det syns inte för ett område med bara lästexter, eller när klassen har dolt det.
+- Utan ikryssad tabell är Starta spärrad. Sluta utan rätt svar går tillbaka till området utan mynt.
+
+| Långa svar, efter ett plask | Två svar |
+| --- | --- |
+| ![Rutorna A till D med bock på rätt svar och kryss på fel](qa-havshoppet/slut-quiz-langa-svar-plask.webp) | ![Två block: Sant och Falskt](qa-havshoppet/slut-quiz-tva-svar.webp) |
+
+## 4. Plask, byte till 2D och omspel
+
+| Prov | Resultat |
+| --- | --- |
+| Plask vid 0, 4, 5 och 9 rätt i varje värld | Godkänt, 12 av 12. 0 och 4 gav 0. 5 och 9 gav 5. Flaggan och texten visar var eleven börjar om |
+| Byte till 2D mitt i en fråga | Godkänt. 3D stängdes av på riktigt. Fråga, svar, räknare, värld, rekord och blockens platser var likadana, och tre hopp till gick bra |
+| Byte till 2D mitt i ett hopp | Inte provat i webbläsaren i slut-QA. Ett automatiskt test täcker det |
+| Tio omspel | Godkänt. Alla tio gånger: 25 geometrier, 4 texturer, 12 ritprogram. Minnet pendlade mellan 15 och 29 MB utan att växa |
+
+## 5. Styrning
+
+- **Hållen tangent:** ettan hölls nere i 9 sekunder, genom ett plask och en ny fråga. Det blev ett enda hopp.
+- **Mellanslag utan valt block** gör inget.
+- **Tangenter och klick** fungerade, men skickades nästan alltid av skript.
+- **Pågår:** emulerad pekskärm, minskad rörelse, Esc ur helskärm, klass-EXP i databasen och den gröna bocken på mobil. Testaren kontrollerar
+  dem nu. Resultatet förs in här. Tills dess räknas de som inte provade.
+
+## 6. Rörelsen och bakgrunden
+
+Godkänt i bildserier: sju hopp i rad per värld i 3D och 2D, sex bilder per hopp, 1366 × 768. Klockan var simulerad men bilderna är spelets egna.
+
+- Isbergen, palmöarna och vassen kommer närmare, växer och glider förbi vid sidan. Inget dyker upp mitt i bild i serierna.
+- Havet gled lite i sidled i två av de sex serierna. Det händer när något annars skulle hamna i vägen för blocken.
+- **2 000 simulerade hopp** på fem skärmstorlekar: inget bytte plats i bild, dök upp eller täckte block eller figur. Havet gled i högst 14 % av
+  hoppen, aldrig längre än hoppet gick i sidled.
+- **Ett konstgjort värsta fall,** där frågans höjd ändras hela tiden och datorn hackar: saker vid kanten kom in 25–120 bildpunkter på en
+  gång i en liten del av hoppen.
+
+Serierna visar inte hur rörelsen känns. Det behöver du bedöma på skärmen.
+
+| | 3D | 2D |
+| --- | --- | --- |
+| Ishavet | ![Ishavet i 3D, sju hopp](qa-havshoppet/slut-serie-ishavet-3d.webp) | ![Ishavet i 2D, sju hopp](qa-havshoppet/slut-serie-ishavet-2d.webp) |
+| Lagunen | ![Lagunen i 3D, sju hopp](qa-havshoppet/slut-serie-lagunen-3d.webp) | ![Lagunen i 2D, sju hopp](qa-havshoppet/slut-serie-lagunen-2d.webp) |
+| Dammen | ![Dammen i 3D, sju hopp](qa-havshoppet/slut-serie-dammen-3d.webp) | ![Dammen i 2D, sju hopp](qa-havshoppet/slut-serie-dammen-2d.webp) |
+
+## 7. Skärpan: så läser du av raden
+
+Längst ner till vänster i förhandsvisningen står till exempel `60 bilder/s, faktor 1.00, duk 1102 × 768, nivå Mellan`.
+
+| Del | Betyder |
+| --- | --- |
+| bilder/s | Hur jämnt spelet flyter. 60 är bra på en vanlig skärm. Under 24 en stund sänker nivån |
+| faktor | Skärpan. **1.00 eller mer är full skärpa.** 0.77 betyder att bilden ritas mindre och förstoras |
+| duk | Så många bildpunkter som ritas, bredd × höjd |
+| nivå | Låg, Mellan eller Hög. Spelet börjar på Mellan. På Låg finns ingen bakgrund i 3D, och det är meningen |
+
+**Så gör du:** spela i ungefär 20 sekunder och läs sedan av raden. Stannar faktorn under 1.00 kan du prova en ny flik, för efter ett misslyckat
+försök höjs skärpan inte mer i samma flik. I Gruvan visar raden 1.00 redan före start, så tryck på Starta först. Raden finns inte i
+läxan eller i Plugga-förhandsvisningen.
+
+**Simulerat** vid jämna 60 bilder/s:
+
+| Skärm | Från start | Full skärpa |
+| --- | --- | --- |
+| 1366 × 768 | 0.77 (850 × 592) | 1.00 (1102 × 768) efter 7,3 s |
+| 1920 × 1080 | 0.53 (879 × 573) | 1.00 (1656 × 1080) efter 14,0 s |
+
+I webbläsaren utan grafikkort höjdes skärpan aldrig, eftersom farten inte räckte. Att bilden blir
+skarp av sig själv har vi alltså **inte sett på en riktig dator**. Läs gärna av raden på din.
+
+## 8. Spelytan och helskärm
+
+Godkänt vid 1366 × 768.
+
+- Läxan, Havshoppet i Plugga, Gruvan 3D, Skattjakten och Spökjakten har alla spelytan 1102 × 768 bredvid menyn. Inget behöver rullas.
+- Helskärm går in och ut i läxan och i Gruvan 3D. Knappen klickades på riktigt på vägen in. Vägen ut gjordes med skript.
+- Skattjakten och Spökjakten har ingen helskärmsknapp. Så är det i `main` också.
+
+## 9. Farten
+
+**Mätt utan grafikkort,** 24 sekunders spel med tio hopp:
+
+| Fönster | Från start | Efter 3–4 s | Bytte till 2D? |
+| --- | --- | --- | --- |
+| 900 × 600 | Mellan 1.00, 42–50 bilder/s (33 första sekunden) | Stannar på Mellan | Nej |
+| 1366 × 768 | Mellan 0.77, 22–23 bilder/s | Låg 0.46 (510 × 355), 27–30 bilder/s | Nej |
+| 1920 × 1080 | Mellan 0.53, 12–18 bilder/s | Låg 0.32 (527 × 343), 20–23 bilder/s | Nej |
+
+**Hur mycket som ritas.** Ett ritanrop är en beställning till grafikkortet, och färre är bättre. Gränsen är 25. Tabellen visar det högsta
+värdet under nio rätta hopp på nivå Mellan, 1366 × 768. Med plask inom parentes. "Före" är `59ff0648`, innan bakgrunden gjordes om i #977.
+
+| Bana | Ritanrop före | Ritanrop nu | Trianglar före | Trianglar nu |
+| --- | --- | --- | --- | --- |
+| Ishavet | 9 (10) | 9 (10) | 2 260 (2 292) | 3 340 (3 372) |
+| Sköldpaddslagunen | 11 (12) | 12 (13) | 7 080 (7 144) | 9 056 (9 120) |
+| Näckrosdammen | 9 (10) | 10 (11) | 5 720 (5 752) | 9 534 (9 566) |
+
+**Prov med strypt processor,** 1366 × 768, utan grafikkort:
+
+| Strypning | Nivå och skärpa | Bilder/s | Bytte till 2D? |
+| --- | --- | --- | --- |
+| 4 gånger långsammare | Låg 0.46 | 24–27 i 24 s | Nej |
+| 8 gånger långsammare | Låg 0.46 | 24–26 i 22 s | Nej |
+
+**Provet bevisar inget om elevernas HP-datorer.** Strypningen bromsade spelets kod men knappt själva ritandet.
+
+Bytet till 2D för en långsam dator är bara **simulerat**. Vid jämna 12 bilder/s blev det Låg efter 3,2 s och 2D efter 7,5 s, med samma fråga kvar.
+
+**Inte provat på elevdator**
+
+## 10. Bilder av världarna
+
+**De här bilderna är äldre än slutversionen.** De är från #968 och #970. Sedan dess fyller spelet hela ytan, bakgrunden är omgjord och figuren
+är skarpare. Bilder av den nya bakgrunden finns i [§6](#6-rörelsen-och-bakgrunden).
+
+| | Mellan | Låg |
+| --- | --- | --- |
+| Ishavet | ![Ishavet på Mellan](qa-havshoppet/ishavet-mellan-varv-2.webp) | ![Ishavet på Låg](qa-havshoppet/ishavet-lag-varv-2.webp) |
+| Lagunen | ![Lagunen på Mellan](qa-havshoppet/lagunen-mellan-varv-2.webp) | ![Lagunen på Låg](qa-havshoppet/lagunen-lag-varv-2.webp) |
+| Dammen | ![Dammen på Mellan](qa-havshoppet/dammen-mellan-varv-2.webp) | ![Dammen på Låg](qa-havshoppet/dammen-lag-varv-2.webp) |
+
+Mobilformat, emulerat. Också äldre:
+
+| Ishavet, 3D | Lagunen, 3D | Dammen, 2D | Långa svar |
+| --- | --- | --- | --- |
+| ![Ishavet på mobil](qa-havshoppet/ishavet-mobil-varv-10.webp) | ![Lagunen på mobil](qa-havshoppet/lagunen-mobil-varv-10.webp) | ![Dammen på mobil i 2D](qa-havshoppet/dammen-mobil-2d-varv-10.webp) | ![Långa svar på mobil](qa-havshoppet/mobil-langa-svar.webp) |
+
+Nyare bilder av quiz på mobil, från #977: [3D](qa-havshoppet/mobil-quiz-390-3d.webp) och [2D](qa-havshoppet/mobil-quiz-390-2d.webp).
+
+## 11. Automatiska tester och utläggning
+
+**Inga nya röda tester jämfört med `main`.**
+
+| Hela sviten | Tester | Gröna | Röda | Överhoppade |
+| --- | --- | --- | --- | --- |
+| Havshoppet (`5ba773d6`) | 6 181 | 5 978 | 202 | 1 |
+| `main` (`f2daf1f0`) | 5 998 | – | 220 | – |
+
+- Varje rött namn finns också på `main`. Skillnaden på 18 är filer som bara kom med i körningen av `main`: två
+  `functions-kurragomma-leta`-filer, som hänger sig, och 16 hjälpfiler.
+- De röda beror på paket som saknas på testdatorn (`firebase-admin`, `rules-unit-testing` och `firebase`).
+- **Sex av de röda filerna gäller läxornas regler.** Sviten har alltså inte provat dem här. Havshoppet ändrar inga regelfiler.
+- Testerna för uppdragets §9 finns: spelreglerna, svarsalternativen, 1 000 tidpunkter per värld och varv, hållen tangent genom fem frågor,
+  30 rätt i läxan utan bonus, och att appens startfiler inte laddar spelet.
+
+**Behövs en functions-deploy? Nej, enligt en läsning av koden.** En fil under `functions/` är ändrad, serverns kopia av spellägena
+(`gamemode-visibility.js`). Inget på servern använder det nya i den. Regler och index är oförändrade. Ingen har provat en deploy.
+
+`main` (`f2daf1f0`, med Gruvan i 3D) är införd i grenen.
+
+## 12. Alla val vi gjorde
+
+**Frågorna**
+- Divisionssvaren är fyra tal i följd, till exempel 6, 7, 8 och 9, med rätt svar på slumpad plats.
+- Lika quizsvar slås ihop. Frågor med färre än två olika svar hoppas över.
+- Ett område med både tabeller och quiz får tabellerna.
+
+**Spelet**
+- På mobil ligger blocken i sicksack när de annars blir för små.
+- Med tre block väljer första piltrycket det yttre åt det hållet.
+- "Säkert flak" står kvar tills eleven hoppar vidare. En lång quizfråga gör spelytan högre.
+- Med minskad rörelse är hoppet en tredjedel så högt, och bilden tonar till nästa ö.
+
+**Läxan** (mer i [`LAXOR.md`](LAXOR.md))
+- "Hoppa igen" ligger efter "Nu kan du testa att skriva svaren".
+- Logga ut väntar högst 1,5 sekunder på att svaren sparas.
+
+**Plugga**
+- Områden med Havshoppet får tre nya möjliga stjärnor.
+
+**2D-reserven**
+- Bytet till 2D visar inget meddelande. Var datorn för långsam fortsätter fliken med 2D. Tar 3D mer än 4,5 sekunder att ladda startar spelet i 2D.
+
+**Skärpan och bakgrunden**
+- Skärpan börjar lågt och höjs i steg när spelet flyter jämnt med minst 28 bilder/s. Fart går före skärpa.
+- Vågorna driver inte av sig själva. Saker får synas bakom blocken.
+- Näckrosdammen har ingen strandlinje längre men tätare vass. I quiz på mobil är havet glesare.
+- Vrids mobilen läggs sakerna i havet om.
+- Figurens bild är dubbelt så stor, 512 bildpunkter i stället för 256, för att bli skarpare.
+
+**Äventyren**
+- På en stående surfplatta är sakerna 22–35 % större i 2D. Mynten syns under räknaren, men inte i helskärm.
+
+## 13. Kända fel
+
+Inga allvarliga. Inget av dem är rättat.
+
+| Fel | Var | Hur allvarligt |
+| --- | --- | --- |
+| "✓ Rätt!" hamnar helt utanför skärmen vid en lång fråga med fyra långa svar. Vi rättade det inte, för att rulla sidan efter varje rätt svar skulle dra eleven bort från nästa fråga | Mobil 390 × 844 | Litet |
+| Andra raden i "Säkert flak!" kapas | Mobil 375 × 667 | Litet |
+| Bakgrunden är ofta tom under frågan i quiz: 52–58 % av bilderna med blandade svar, 35–37 % med fyra svar | Mobil | Litet |
+| Havet kan läggas om i bild när adressfältet rör sig | Korta mobiler | Litet |
+| Skärpan låser sig på det lägre läget efter två hack i samma försök. En ny flik hjälper | Dator | Litet |
+| Skärpan slutar höjas om skärmen går under 54 Hz mitt i spelet | Dator | Litet |
+| Svar från den allra sista stunden, ungefär 0,7 sekunder, försvinner om sidan laddas om. Så var det före Havshoppet också | Läxan | Litet |
+| En direktlänk till ett område utan användbara frågor öppnar startskärmen, och Starta skickar tillbaka eleven | Plugga | Litet |
+
+**Äldre fel, inte från Havshoppet:**
+- Pärlhalsbandet och amuletten gör att figuren ritas utan kläder i alla fyra spelen. **Väntar på ditt ja.**
+- Julrenen, öronmuffarna, riddarhjälmen och vintermössan har platta, avkapade toppar.
+- Skattjakten: webbläsarens bakåtknapp med en fråga öppen lämnar frågan kvar på nästa sida.
+- Kurragömma: figuren är mjuk på nivå Hög på en tät skärm vid 1920 × 1080.
+
+## 14. Inte provat
+
+- **Datorer:** elevdator och slutversionen på en dator med grafikkort. Du provade en tidigare version på din stationära dator. Där var
+  flakens kanter skarpa men figuren mjuk, och därför gjordes figuren om.
+- **Mobil och surfplatta:** riktiga apparater och riktig beröring.
+- **Ljud, skärmläsare och andra webbläsare.**
+- **Skarp databas** (riktiga Firebase).
+- **Läxan:** division, flera tabeller i samma läxa i webbläsaren, utloggning mitt i spelet och stängd flik mitt i spelet.
+- **Plugga:** lärarens sida. Vi såg bara att ett dolt läge inte syns för eleven.
