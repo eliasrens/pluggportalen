@@ -2476,7 +2476,7 @@ Allt importeras med `import()`. DOM-fritt och testat (`test/fraga-typer.test.js`
     fonster: { vagg, u, y } | { borta: true }           // saknas = följer rummets `window`
   }
   ```
-  - **Mått i meter.** Origo mitt på golvet, `x` åt höger (±4, i ett litet rum ±2), `z` mot tittaren (±3), `y` uppåt
+  - **Mått i meter** (en enhet = en meter). Origo mitt på golvet, `x` åt höger (±4, i ett litet rum ±2), `z` mot tittaren (±3), `y` uppåt
     (0–3). `r` = kvartsvarv 0–3 (`rotation.y = r · 90°`). `vagg`: 0 bakre, 1 vänster, 2 främre, 3 höger; `u` = längs
     väggen från mitten, `y` = höjden. Talen finns i `src/rum3d/rum-tal.js`.
   - **Nyckeln** är sak-id:t eller `"<id>#<n>"`, som i `placements`, men unik i **hela huset** och oförändrad när

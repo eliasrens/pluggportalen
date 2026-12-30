@@ -81,6 +81,40 @@ test("en annan elev loggar in innan rummet hann sparas: ändringen hamnar hos de
   await s.stang();
 });
 
+test("äldre data mitt i en sparning: det som är skickat men inte bekräftat gäller fortfarande", async () => {
+  await rigg.satt("alva", { ...elev(), ownedCounts: {} }); // en enda soffa
+  data.clearStudentDataCache();
+  const s = await oppna();
+  s.andra(H.stallUt, { id: "soffa", rum: 0, plats: G(0, 0) });
+  s.nu();
+  s.andra(H.flytta, { nyckel: "soffa", rum: 0, plats: G(1, 1) });
+  s.nu(); // två skrivningar på väg: den senaste ska vinna
+  const vagg = s.vagg(1, "himmel");
+  const gammal = await data.getStudentData();
+  assert.equal(gammal.room.tre, undefined, "cachen är äldre än skrivningarna");
+  s.farsk(gammal);
+  assert.deepEqual([s.sd.room.tre.saker, s.sd.extraRooms[0].paletteId], [{ soffa: G(1, 1) }, "himmel"]);
+  assert.equal(s.andra(H.stallUt, { id: "soffa", rum: 1, plats: G(0, 0) }).skal, "slut");
+  assert.equal(s.andra(H.flytta, { nyckel: "soffa", rum: 1, plats: G(0, 0) }).ok, true);
+  await vagg;
+  await s.stang();
+  assert.deepEqual(rigg.las("alva"), s.sd, "det som visas är det som är sparat");
+  assert.deepEqual([s.sd.room.tre.saker, s.sd.extraRooms[0].tre.saker], [{}, { soffa: G(0, 0) }]);
+});
+
+test("en bekräftad ändring läggs inte på igen: det som en annan flik sparade sedan gäller", async () => {
+  const s = await oppna();
+  s.andra(H.stallUt, { id: "lampa", rum: 0, plats: G(0, 0) });
+  await s.vagg(0, "persika");
+  await s.nu();
+  const annan = rigg.las("alva");
+  annan.room.tre.saker = {};
+  annan.room.paletteId = "himmel";
+  s.farsk(annan);
+  assert.deepEqual([s.sd.room.tre.saker, s.sd.room.paletteId], [{}, "himmel"]);
+  await s.stang();
+});
+
 test("det som väntar sparas före utloggningen", async () => {
   const s = await oppna();
   s.andra(H.stallUt, { id: "lampa", rum: 0, plats: G(1, 0) });

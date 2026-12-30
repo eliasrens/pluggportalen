@@ -168,6 +168,13 @@ Den som inte har möblerat i 3D har ett tomt rum för besökaren. Besöksdelen b
 | `src/farm-core.js` | Djurens plats: `placementFor`, `setPlacementIn`, `homeRoomFor`, `roomIndexOf`, `roomLocation`, `isRoomLocation`, `isValidLocation`, `barnPlaceCountForLevel` | Läses av 3D, skrivs bara från gården |
 | | Gårdsdjuren: `addFarmAnimalIn`, `renameFarmAnimalIn`, `feedFarmAnimalIn`, `claimGiftIn`, `giftReadyIn`, `trivselNow`, `moodForTrivsel`, `clampTrivsel`, `sammaDygn`, `withFarmAnimalPositions` | Djur (mata, namn, gåva) |
 | | Gården i övrigt: `farmFromData`, `defaultFarm`, `clampLevel`, `slotCountForTier`, `cropInSlot`, `plantCropIn`, `advanceGrowthIn`, `advanceAllGrowthIn`, `harvestFrom`, `adjustInventoryIn` | – (orört) |
+| `src/data-farm.js` | Djurens plats: `setAnimalPlacement`. Läser `farm`, skriver `farm.placedAnimals`. Anropas av 2D-rummet (`sattPlats` i `varld-rum.js`, `setLocation` i `varld-rum-djur.js`) | 3D anropar den inte för att flytta djur mellan rum. Bara om eleven väljer hagen eller ladan |
+| | Mata: `feedFarmAnimal`. Läser `farm`, skriver `farm.animals` (trivsel, `lastFedAt`) och `farm.inventoryHarvest` | Djur |
+| | Dagens gåva: `claimFarmAnimalGift`. Läser `farm` och `agdaDjur`, skriver `farm.animals` (`lastGiftAt`), `coins` och dagskvittot `myntDag/{dag}` i en transaktion (`data-mynt.js`) | Djur |
+| | Namn: `saveFarmAnimalName`, `cleanFarmAnimalName`. Skriver `farm.animals` | Djur |
+| | Vandringen: `saveFarmAnimalPositions`. Skriver `farm.animals[].pos` | – (3D ändrar aldrig `pos`) |
+| | Läsa och skriva gården: `getFarm` (via `getStudentData`), `updateFarm` (en transaktion, bara de ändrade fälten i `farm`) | Djur |
+| | Odlingen och ladan: `plantCrop`, `plantSeed` (`farm.gardenSlots`, `ownedCounts`, `lastFro`), `advanceCropGrowth`, `advanceAllCropsGrowth`, `growCropsFromExercise`, `harvestCrop` (`farm.gardenSlots`, `farm.inventoryHarvest`), `adjustHarvestInventory`, `setBarnSkin` (`farm.barnSkin`) | – (orört) |
 | `src/shop-items.js` | Vad en sak är: `getItem`, `itemIdFromKey`, `isWearable`, `isFlatItem`, `isHouseItem`, `isAnimalItem`, `isFarmAnimalItem`, `isGardenItem`, `isMultiItem`, `isRoomUpgrade`, `roomUpgradeCount`, `registerShopItems` | Används av 3D |
 | | Butiken: `isSeedItem`, `isFarmUpgradeItem`, `isConsumable`, `isMysteryBox`, `itemCollection`, `itemsInCategory`, `itemsInCollection` | – (orört) |
 | `src/mystery-items.js` | `getMysteryItem`, `isMysteryItem`, `rarityOf`, `rarityInfo`, `dupCoins`, `itemsOfRarity`, `weightedTier`, `rollMysteryItem` | – (lottningen, orörd) |
@@ -244,6 +251,7 @@ ljus, sittplats och om skissen redan har den.
 | Var | Vad den gör med rummet | Att tänka på |
 | --- | --- | --- |
 | **Gården:** `src/varld-lada-verktyg.js` (`mountLadaVerktyg`, `rita`, `stang`, `visa`), kopplad i `src/varld-gard.js` | Flyttar gårdsdjur mellan huset, hagen och ladan genom **2D-rummets kontroller**: `listFarmDjur`, `placeraFarmDjur`, `farmBarnCap` från `mountRumScen` | Försvinner 2D-rummet slutar panelen i laggården fungera. De tre funktionerna måste finnas kvar någon annanstans (Djur eller Bort) |
+| **Gården:** `src/data-farm.js` (`setAnimalPlacement`) | Den enda vägen som skriver `farm.placedAnimals` från appen. 2D-rummet, Mina djur och laggårdens panel går alla genom den | När 2D tas bort är laggårdens panel den som är kvar. Filen behålls |
 | **Gården:** `src/gard-djur.js` | Ritar gårdsdjur vars plats är hage eller lada, och lånar `rum-promenad.js` | `placedAnimals` är sanningen. 3D läser den (`agdaDjur`) och får inte kopiera den. `rum-promenad.js` behålls |
 | **Klasscentret:** `src/klasscenter/kc-rum-session.js`, `kc-rum-vy.js`, `kc-layout-plan.js` | Egen data (klassens layout), men samma kod: `rum-inredning.js`, `rum-promenad-golv.js` och CSS:en `.room-stage` / `.room-item` | Filerna och stilarna måste vara kvar |
 | **Trädgården:** `src/varld-tradgard.js` | Lånar `sakVerktygHtml` och `kopplaVridTangenter`. Data i `garden`, inte rummet | `rum-promenad-golv.js` behålls |

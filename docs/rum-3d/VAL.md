@@ -30,5 +30,6 @@ Uppdraget: [UTVECKLINGSUPPDRAG_RUM_3D.md](../UTVECKLINGSUPPDRAG_RUM_3D.md). Varj
 | Ändringar sparas 0,8 sekunder efter den sista, tuggor direkt, och allt kvar vid utloggning | Få skrivningar utan att något tappas |
 | En gammal flik får inte ändra ett rum som är sparat med nyare kod | Annars kan den skriva fel form |
 | Ångra lägger bara tillbaka saker som eleven fortfarande äger | En pokal kan ha gått till någon annan sedan dess |
+| En enhet i 3D-rummet är en meter | Det stämmer med skissens mått: dörren är 2 hög, matbordet 0,8 och sängen 2,5 lång. Rummet är alltså 8 × 6 meter |
 | Datan kontrollerar inte om möbler krockar | Det beror på möblernas form och görs i möbleringen (B2) |
 | Måtten på saker som skissen saknar är förslag | De bestäms när varje möbel byggs |

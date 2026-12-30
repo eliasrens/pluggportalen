@@ -46,12 +46,16 @@ export function rumSparning({ sd, pokaler = null, vidFel = () => {} }) {
   const meId = currentStudentId();
   let vantar = {};
   let timer = 0;
+  const skickade = new Set(); // patchar på väg till servern, i ordning
   const pagar = new Set();
 
-  async function skriv(gor) {
+  async function skriv(patch, gor) {
+    skickade.add(patch);
     try {
       await gor();
+      skickade.delete(patch);
     } catch (err) {
+      skickade.delete(patch);
       console.warn("Rummet i 3D kunde inte sparas", err);
       const farsk = await getStudentData(meId).catch(() => null);
       if (farsk) s.farsk(farsk);
@@ -68,7 +72,7 @@ export function rumSparning({ sd, pokaler = null, vidFel = () => {} }) {
     timer = 0;
     const patch = vantar;
     vantar = {};
-    if (Object.keys(patch).length) folj(skriv(() => skrivPatch(meId, patch)));
+    if (Object.keys(patch).length) folj(skriv(patch, () => skrivPatch(meId, patch)));
     return Promise.all(pagar).then(() => {});
   }
 
@@ -76,7 +80,8 @@ export function rumSparning({ sd, pokaler = null, vidFel = () => {} }) {
     sd,
     pokaler,
     farsk(ny) {
-      s.sd = medPatch(ny, vantar); // det som ännu inte har skickats gäller fortfarande
+      // `ny` kan vara läst före en skrivning som är på väg: det som inte är bekräftat gäller fortfarande.
+      s.sd = [...skickade, vantar].reduce(medPatch, ny);
     },
     andra(fn, vad) {
       if (!meId || currentStudentId() !== meId) return { ok: false, skal: "utloggad", text: "Logga in igen för att ändra i rummet." };
@@ -96,8 +101,9 @@ export function rumSparning({ sd, pokaler = null, vidFel = () => {} }) {
     vagg(rum, paletteId) {
       if (!meId || currentStudentId() !== meId) return Promise.resolve();
       const falt = rum === 0 ? "room" : `extraRooms.${rum - 1}`;
-      s.sd = medPatch(s.sd, { [`${falt}.paletteId`]: paletteId });
-      return folj(skriv(() => saveRoomAt(rum, { paletteId }, meId)));
+      const patch = { [`${falt}.paletteId`]: paletteId };
+      s.sd = medPatch(s.sd, patch);
+      return folj(skriv(patch, () => saveRoomAt(rum, { paletteId }, meId)));
     },
     nu,
     stang() {

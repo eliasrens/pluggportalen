@@ -1,7 +1,7 @@
 // ============================================================================
 // Rummet i 3D (#1009): alla tal och fasta namn på ett ställe. Ren, inga importer.
 // Måtten är skissens (docs/rum-3d/skiss.html): origo mitt på golvet, x åt höger,
-// z mot betraktaren, y uppåt. En enhet ≈ en halv meter.
+// z mot betraktaren, y uppåt. En enhet = en meter.
 // ============================================================================
 
 /** Formen på `tre`. Höj bara när gammal kod inte längre får skriva (rum-andra.js vägrar då). */

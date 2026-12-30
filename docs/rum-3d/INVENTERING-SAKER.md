@@ -3,7 +3,7 @@
 Hör till [INVENTERING.md](INVENTERING.md). 106 varor ur katalogen (`src/shop-items.js` och de som `loadCollectionArt()` lägger till),
 plus pokaler, fönstret och djuren längst ner. Id, namn, grupp och matta kommer ur koden.
 
-**Måtten är i meter** (bredd × djup, sedan höjd). För de 22 sakerna som skissen har kommer bredd och djup därifrån.
+**Måtten är i meter**, en enhet = en meter (bredd × djup, sedan höjd). För de 22 sakerna som skissen har kommer bredd och djup därifrån.
 För resten är de **förslag** i rutnätets steg om 0,5 m, valda så att de passar bredvid skissens möbler. Receptet får ändra dem.
 
 **Slag:** *golv* · *matta* (platt, inget stöter i den) · *vägg* · *tak* (hänger i 2D var som helst; skissen har inget tak,
