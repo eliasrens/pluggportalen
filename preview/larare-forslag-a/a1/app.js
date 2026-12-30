@@ -262,5 +262,5 @@ let varSmal = smal();
 addEventListener("resize", () => { if (varSmal !== smal()) { varSmal = smal(); S.meny = false; rita(); } });
 
 lasAdress();
-if (S.sida === "hem") oppnaSida("hem");
+if (S.sida === "hem" && !S.info) oppnaSida("hem");
 rita();

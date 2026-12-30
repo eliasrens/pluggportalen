@@ -14,7 +14,7 @@
     :root { color-scheme: dark; --bakom: #131716; }
     :root[data-tema="ljus"] { color-scheme: light; --bakom: #ffffff; }
     * { box-sizing: border-box; }
-    body { margin: 0; height: 100vh; height: 100dvh; display: grid; grid-template-rows: 44px minmax(0, 1fr); overflow: hidden; background: var(--bakom); font: 400 0.8125rem/1.45 system-ui, sans-serif; }
+    body { margin: 0; height: 100vh; height: 100dvh; display: grid; grid-template: 44px minmax(0, 1fr) / minmax(0, 1fr); overflow: hidden; background: var(--bakom); font: 400 0.8125rem/1.45 system-ui, sans-serif; }
     #valjare { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 0 16px; background: #2a2440; color: #f3f0ff; }
     #valjare > div { display: flex; align-items: center; gap: 2px; }
     #valjare button, #valjare select { min-height: 32px; padding: 0 12px; border: 0; border-radius: 8px; background: none; color: inherit; font: inherit; white-space: nowrap; cursor: pointer; }
@@ -29,8 +29,9 @@
     @media (max-width: 799px) {
       #valjare { gap: 8px; padding: 0 8px; }
       #valjare .namn, #valjare .sidknapp { display: none; }
-      #valjare select { display: block; min-width: 0; }
-      #valjare button, #valjare select { min-height: 36px; padding: 0 10px; }
+      #valjare > .sidval { flex: 0 1 180px; min-width: 0; }
+      #valjare select { display: block; width: 100%; }
+      #valjare button, #valjare select { min-height: 36px; padding: 0 8px; }
     }
   </style>
 </head>
@@ -59,7 +60,7 @@
     // --- Raden överst och ramarna --------------------------------------------------------
     const knapp = (falt, v, text, cls = "") => `<button type="button" class="${cls}" data-falt="${falt}" data-v="${v}">${text}</button>`;
     valjare.innerHTML = `<div role="group" aria-label="Variant">${IDN.map((id) => knapp("variant", id, `<b>${id.toUpperCase()}</b><span class="namn"> ${VARIANTER[id]}</span>`)).join("")}</div>
-      <div role="group" aria-label="Sida">${RITADE.map((s) => knapp("sida", s.id, s.namn, "sidknapp")).join("")}
+      <div role="group" aria-label="Sida" class="sidval">${RITADE.map((s) => knapp("sida", s.id, s.namn, "sidknapp")).join("")}
         <select name="sida" aria-label="Sida">${RITADE.map((s) => `<option value="${s.id}">${s.namn}</option>`).join("")}</select></div>
       <div role="group" aria-label="Läge">${Object.entries(TEMAN).map(([id, namn]) => knapp("tema", id, namn)).join("")}</div>`;
     const ram = Object.fromEntries(IDN.map((id) => [id, Object.assign(document.createElement("iframe"), { title: `${id.toUpperCase()} ${VARIANTER[id]}`, inert: true })]));
