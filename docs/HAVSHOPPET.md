@@ -115,7 +115,8 @@ spelet sköter sparningen i `paSvar` och `paSluta`.
 | `pp:havshoppet:niva`, `:skarpa`, `:langsam` | sessionStorage | Nivån, skärpan och att datorn var för långsam. Gäller fliken |
 | `pp:havshoppet:val` | localStorage | Läses, men inget i spelet skriver den i dag |
 
-Rekordet skickas också som `bestScore` till `showResult`. Det är alltså inte ett rekord per område.
+Till `showResult` skickas omgångens längsta sträcka (`langst`) som `bestScore`, inte rekordet. `saveProgress` behåller det högsta
+värdet per område, så lärarens klassvy visar elevens bästa i just det området (#984). Läxan sparar inget där.
 
 ## Lägg till ett biom
 

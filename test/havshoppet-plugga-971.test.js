@@ -95,7 +95,7 @@ const framsteg = (area) => fs.las("studentData/alva").progress[area]?.havshoppet
 const mynt = () => fs.las("studentData/alva").coins;
 const QUIZOMRADE = { id: "vikingar", quiz: [q({ category: "fakta" }), q({ question: "Text?", passage: "En text." })] };
 
-test("Sluta: mynt, stjärnor, rekord och kategorier sparas en gång. Spela igen är en ny omgång", async () => {
+test("Sluta: mynt, stjärnor, längsta sträckan och kategorier sparas en gång. Spela igen är en ny omgång", async () => {
   oppna(QUIZOMRADE);
   await starta();
   const { o } = rig.spel;
@@ -108,7 +108,7 @@ test("Sluta: mynt, stjärnor, rekord och kategorier sparas en gång. Spela igen 
   rig.spel.sluta();
   await rig.vanta();
   const { completed, stars, bestScore, plays, cat } = framsteg("vikingar");
-  assert.deepEqual({ completed, stars, bestScore, plays, cat }, { completed: true, stars: 2, bestScore: 34, plays: 1, cat: { fakta: { r: 20, t: 21 } } });
+  assert.deepEqual({ completed, stars, bestScore, plays, cat }, { completed: true, stars: 2, bestScore: 20, plays: 1, cat: { fakta: { r: 20, t: 21 } } });
   assert.equal(mynt(), 20);
   assert.match(sida.textContent, /20 rätt svar/);
 

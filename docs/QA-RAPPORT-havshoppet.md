@@ -21,9 +21,8 @@ utlagt. Du provspelar först. Rapporten gäller version `5ba773d6`, 30 december 
 - Ett litet fel på mobil: vid en lång quizfråga hamnar "✓ Rätt!" nedanför skärmen. Den gröna bocken
   på svaret syns, men bara i ungefär 0,3 sekunder ([§13](#13-kända-fel)).
 - På mobil är de bakre blocken små att trycka på. Prova gärna med fingret på en riktig mobil ([§5](#5-styrning)).
-- Två frågor väntar på ditt svar:
-  1. Ska rekordet vara gemensamt, som nu, eller ett per område?
-  2. Får vi rätta pärlhalsbandet och amuletten? Med dem på ritas figuren utan kläder i alla fyra spelen. Felet är äldre än Havshoppet.
+- En fråga väntar på ditt svar:
+  1. Får vi rätta pärlhalsbandet och amuletten? Med dem på ritas figuren utan kläder i alla fyra spelen. Felet är äldre än Havshoppet.
 
 ### Så provspelar du
 
@@ -59,7 +58,8 @@ Läxan kräver en testdatabas och att Java finns på datorn. Hur den startas st�
 
 Säg till om du vill ändra något. De här märks mest:
 
-- **Ett rekord per elev,** gemensamt för tabeller, områden och läxan. Det sparas i webbläsaren, så det följer inte med till en annan dator.
+- **Ett rekord per elev i spelet,** gemensamt för tabeller, områden och läxan. Det sparas i webbläsaren, så det följer inte med till en annan dator.
+  Klassvyn visar i stället elevens bästa i just det området. Det har du sagt ja till (#984).
 - **Tabellvalet i Plugga** börjar på 2, 5 och 10. Sedan minns spelet elevens eget val.
 - **Lämnar eleven Plugga-spelet mitt i** utan att trycka på Sluta blir det inga mynt. I läxan sparas det som är gjort.
 - **Farten** ökar 15 % per varv, till högst 1,6 gånger.
