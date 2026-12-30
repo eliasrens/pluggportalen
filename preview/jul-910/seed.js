@@ -8,3 +8,8 @@ const q = new URLSearchParams(typeof location === "undefined" ? "" : location.se
 export const SEED = structuredClone(BAS);
 if (SEED["config/season"]) SEED["config/season"].jul = q.get("jul") !== "av";
 SEED["studentData/elev1"].coins = Number(q.get("mynt")) || 6000;
+// ?avatar=cat&plagg=vintermossa,amulett: elev1 äger och bär valfri figur och valfria plagg (#981).
+if (q.get("avatar")) {
+  const elev = SEED["studentData/elev1"], plagg = (q.get("plagg") || "").split(",").filter(Boolean);
+  Object.assign(elev, { avatarId: q.get("avatar"), avatarItems: plagg, ownedItems: [...(elev.ownedItems || []), q.get("avatar"), ...plagg] });
+}

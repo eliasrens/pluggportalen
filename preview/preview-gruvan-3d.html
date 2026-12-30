@@ -52,7 +52,10 @@
       const vald = new URLSearchParams(location.search).get("figur") || "rav";
       for (const [id, [namn]] of Object.entries(FIGURER)) valjare.add(new Option(namn, id, false, id === vald));
       valjare.addEventListener("change", () => { location.search = `?vy=${vy}&figur=${valjare.value}`; });
-      const [, avatarId, avatarItems] = FIGURER[vald];
+      // ?avatar=cat&plagg=vintermossa,amulett: valfri figur och valfria plagg (#981)
+      const fraga = new URLSearchParams(location.search);
+      const [, avatarId, avatarItems] = fraga.get("avatar")
+        ? ["", fraga.get("avatar"), (fraga.get("plagg") || "").split(",").filter(Boolean)] : FIGURER[vald];
       const skapa = await laddaScen({ avatarId, avatarItems });
 
       // Samma tio kristaller varje gång, så att bilderna går att jämföra.
