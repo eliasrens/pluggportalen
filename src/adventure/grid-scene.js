@@ -9,7 +9,7 @@
 // ============================================================================
 
 import { cellCenter } from "./grid.js";
-import { playerAvatarHtml, playHack } from "./hand-tool.js";
+import { playerAvatarHtml, playHack, skapaHandbyte } from "./hand-tool.js";
 import { createCompass } from "./compass.js";
 
 export function createGridScene({ space, theme, avatarHtml, progressIcon, goal }) {
@@ -62,6 +62,7 @@ export function createGridScene({ space, theme, avatarHtml, progressIcon, goal }
   stage.append(compass.el);
 
   const playerEl = stage.querySelector("#adv-player");
+  const hand = skapaHandbyte(playerEl);
   const promptEl = stage.querySelector("#adv-prompt");
   const countEl = stage.querySelector("#adv-count");
   const goalEl = stage.querySelector("#adv-goal");
@@ -104,6 +105,7 @@ export function createGridScene({ space, theme, avatarHtml, progressIcon, goal }
     playHack() {
       playHack(playerEl);
     },
+    satNara: hand.satNara,
     markStationCleared(index) {
       const node = stationsWrap.querySelector(`.adv-station[data-station="${index}"]`);
       if (node) node.classList.add("cleared");
@@ -114,8 +116,8 @@ export function createGridScene({ space, theme, avatarHtml, progressIcon, goal }
       goalEl.innerHTML = `<span class="adv-goal-art">${theme.goalArt ? theme.goalArt() : "🏆"}</span>`;
       goalEl.hidden = false;
     },
-    frame() {
-      /* grid-läget har ingen kamera – världen är hela scenen */
+    frame(pos, dt) {
+      hand.stega(dt); // grid-läget har ingen kamera – världen är hela scenen
     },
   };
 }
