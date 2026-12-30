@@ -117,7 +117,7 @@ const VATTEN = [280, 200];
 /** Vågstrecken på vattnets färg. */
 function ritaVagor(duk, { vatten, vag }) {
   const g = duk.getContext("2d");
-  g.setTransform(2, 0, 0, 2, 0, 0);
+  g.setTransform(4, 0, 0, 4, 0, 0);
   g.fillStyle = `#${vatten.toString(16).padStart(6, "0")}`;
   g.fillRect(0, 0, 128, 128);
   g.strokeStyle = vag;
@@ -135,7 +135,7 @@ function ritaVagor(duk, { vatten, vag }) {
 /** Havet: en platt yta med vågmönster som driver. */
 export function byggVatten(T) {
   const duk = document.createElement("canvas");
-  duk.width = duk.height = 256;
+  duk.width = duk.height = 512; // så att vågorna närmast är skarpa i full upplösning (#976)
   const map = new T.CanvasTexture(duk);
   map.colorSpace = T.SRGBColorSpace;
   map.wrapS = map.wrapT = T.RepeatWrapping;
