@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="sv">
   <head>
-    <!-- PREVIEW #968, #970: Havshoppet. Adressen väljer frågorna:
+    <!-- PREVIEW #968, #970, #975: Havshoppet, som i appen till höger om en meny. Adressen väljer frågorna:
            (inget)         3:ans tabell          ?tabell=2,5,10   andra tabeller
            ?division=1     även division
            ?quiz=kort | lang | tva | manga      påhittade quizfrågor
@@ -21,22 +21,25 @@
     <link rel="stylesheet" href="../src/styles.css" />
     <link rel="stylesheet" href="../src/games.css" />
     <style>
-      body { padding: 12px; }
-      .rad { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; margin: 0 auto 10px; max-width: 1100px; font-size: 0.95rem; }
-      #yta { max-width: 1100px; margin: 0 auto; }
+      .rad { display: flex; flex-wrap: wrap; gap: 10px 16px; padding: 12px; font-size: 0.95rem; }
+      @media (min-width: 821px) { .rad { flex: 0 0 264px; flex-direction: column; box-sizing: border-box; } } /* lika bred som sidomenyn */
+      @media (max-width: 820px) { .layout { display: block; } }
     </style>
   </head>
   <body>
-    <div class="rad">
+    <div class="layout">
+    <nav class="rad">
       <a href="?tabell=3">3:ans tabell</a> <a href="?tabell=3&division=1">med division</a> <a href="?tabell=2,3,4,5,6,7,8,9">blandat</a>
       <a href="?quiz=kort">quiz</a> <a href="?quiz=lang">långa svar</a> <a href="?quiz=tva">två svar</a>
       <a href="?2d=1">2D</a> <a href="?klarade=3">varv 2</a> <a href="?klarade=27">varv 10</a>
       <span id="matt"></span>
+    </nav>
+    <main class="container"><div id="yta"></div></main>
     </div>
-    <div id="yta"></div>
 
     <script type="module">
       import { skapaHelskarmsram } from "../src/helskarmsram.js";
+      import { foljSpelyta } from "../src/spelyta.js";
       import { el } from "../src/ui-grund.js";
 
       const val = new URLSearchParams(location.search);
@@ -76,7 +79,9 @@
         ? quizFragor(QUIZ[val.get("quiz")] || QUIZ.kort)
         : tabellFragor({ tabeller: (val.get("tabell") || "3").split(",").map(Number), division: val.get("division") === "1" }));
 
-      const ram = skapaHelskarmsram(document.getElementById("yta"));
+      const yta = document.getElementById("yta");
+      const ram = skapaHelskarmsram(yta);
+      foljSpelyta(yta);
       async function spela() {
         window.hopp = await startaHavshoppet({ mount: ram.mount, kalla: kalla(), uid: "forhandsvisning", avatarId, avatarItems, paSluta: visaResultat });
       }
