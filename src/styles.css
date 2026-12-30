@@ -13714,7 +13714,7 @@ html.sz-paus .julv-vinkarm { animation-play-state: paused; }
 
   /* Ingen z-index här: frågerutorna i spelet ska kunna ligga ovanför sidomenyn. */
   body.spel-lage .spelyta {
-    --spel-topp: 48px;
+    --spel-topp: 52px;
     position: absolute;
     inset: 0;
     display: grid;
