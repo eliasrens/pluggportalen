@@ -117,7 +117,7 @@ const CONTAINERS = {
     <path d="M-17 -30 Q-19 -20 -16 -12" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".45" fill="none"/>`,
   korg: () => `
     <path d="M-22 -32 Q0 -62 22 -32" fill="none" stroke="#8A6242" stroke-width="5" stroke-linecap="round"/>
-    <path d="M-22 -32 Q0 -62 22 -32" fill="none" ${L2} stroke-width="1.6"/>
+    <path d="M-22 -32 Q0 -62 22 -32" fill="none" ${L2}/>
     <path d="M-26 -30 L-20 0 L20 0 L26 -30 Z" fill="#C99A63" ${L3}/>
     <path d="M-23 -20 L23 -20 M-21 -10 L21 -10 M-10 -30 L-8 0 M0 -30 L0 0 M10 -30 L8 0" stroke="#8A6242" stroke-width="2" stroke-linecap="round"/>
     <path d="M-28 -30 Q-20 -40 -6 -36 Q4 -42 14 -36 Q24 -40 28 -30 Q20 -26 10 -29 Q0 -25 -10 -29 Q-20 -26 -28 -30 Z" fill="#EF6F6C" ${L2}/>
@@ -146,7 +146,7 @@ export function containerSvg(theme) {
 const ITEMS = {
   mynt: () => `<circle cx="0" cy="-13" r="12" fill="#F7C948" ${L2}/><circle cx="0" cy="-13" r="7.5" fill="none" stroke="#E0A12E" stroke-width="2.2"/><path d="M-3 -18 Q0 -20 3 -18" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".7" fill="none"/>`,
   present: (i) => `<rect x="-11" y="-20" width="22" height="20" rx="3" fill="${BRIGHT[i % BRIGHT.length]}" ${L2}/><rect x="-2.5" y="-20" width="5" height="20" fill="#FFF3DC"/><path d="M0 -20 Q-8 -28 -8 -22 Q-6 -19 0 -20 Q8 -28 8 -22 Q6 -19 0 -20" fill="#F7C948" ${L2}/>`,
-  apple: () => `<path d="M0 -20 Q-12 -26 -12 -12 Q-11 0 0 -2 Q11 0 12 -12 Q12 -26 0 -20 Z" fill="#EF6F6C" ${L2}/><path d="M0 -20 L1 -25" ${L2}/><path d="M2 -24 Q8 -28 9 -22 Q4 -21 2 -24 Z" fill="#6FC66F" ${L2} stroke-width="1.6"/><path d="M-7 -16 Q-8 -11 -6 -8" stroke="#fff" stroke-width="2.2" stroke-linecap="round" opacity=".6" fill="none"/>`,
+  apple: () => `<path d="M0 -20 Q-12 -26 -12 -12 Q-11 0 0 -2 Q11 0 12 -12 Q12 -26 0 -20 Z" fill="#EF6F6C" ${L2}/><path d="M0 -20 L1 -25" ${L2}/><path d="M2 -24 Q8 -28 9 -22 Q4 -21 2 -24 Z" fill="#6FC66F" ${L2}/><path d="M-7 -16 Q-8 -11 -6 -8" stroke="#fff" stroke-width="2.2" stroke-linecap="round" opacity=".6" fill="none"/>`,
   kula: (i) => `<circle cx="0" cy="-12" r="11" fill="${["#7FC7E8", "#6FC66F", "#B79BE0", "#F49E4C"][i % 4]}" ${L2}/><path d="M-6 -8 Q0 -16 7 -10" stroke="#fff" stroke-width="2.4" stroke-linecap="round" opacity=".55" fill="none"/><circle cx="-4" cy="-17" r="2.6" fill="#fff" opacity=".85"/>`,
   smasak: (i) => [
     `<path d="M0 -25 L3.5 -16 L12 -15.5 L5.5 -9.5 L7.5 -1 L0 -5.5 L-7.5 -1 L-5.5 -9.5 L-12 -15.5 L-3.5 -16 Z" fill="#F7C948" ${L2}/>`,

@@ -8,7 +8,8 @@
            ?2d=1         tvinga vanliga kartan        ?figur=jul   köpt säsongsfigur
                                                       ?figur=hatt  hög hatt
            ?hand=gitarr  byt sak i handen          ?hand=ingen  inget i handen
-         Börjar om från seed vid varje omladdning. window.gruvan3d = 3D-scenen,
+         Börjar om från seed vid varje omladdning. Raden längst ner: bilder/s,
+         pixelfaktorn, dukens storlek i bildpunkter och nivån (#976). window.gruvan3d = 3D-scenen,
          window.__fakeFs.store = databasen (progress och coins i studentData/elev1). -->
     <script type="importmap">
       { "imports": {
@@ -47,11 +48,17 @@
     </div>
     <script type="module">
       import { gruvanTheme } from "../src/adventure/themes/gruvan.js";
+      import { mattRad, mattText, varjeSekund } from "./matt-3d.js";
       const tre = gruvanTheme.tre;
       gruvanTheme.tre = async () => {
         const { laddaScen } = await tre();
         return { laddaScen: async (o) => { const skapa = await laddaScen(o); return (s) => (window.gruvan3d = skapa(s)); } };
       };
+      const rad = mattRad();
+      varjeSekund((fps) => {
+        const tre = window.gruvan3d?.stage.isConnected && window.gruvan3d.tre;
+        rad(`${fps} bilder/s${tre ? `, ${mattText(tre)}` : ""}`);
+      });
     </script>
     <script type="module" src="../src/app.js"></script>
   </body>

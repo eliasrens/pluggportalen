@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="sv">
+  <head>
+    <!-- PREVIEW #971: den RIKTIGA appen (src/app.js) med Firebase utbytt mot en Firestore i
+         minnet (preview/mat-925/), på områdessidan. Klicka på Havshoppet.
+           (inget)         gångertabeller (välj tabeller)   ?omrade=vikingar  korta svar
+           ?omrade=djur    långa svar och två svar          ?omrade=lastext   läget ska inte synas
+           ?dolt=omrade | klass   läraren har dolt läget    ?2d=1             2D-reserven
+         Börjar om från seed vid varje omladdning. window.__fakeFs.store = databasen
+         (progress och coins i studentData/elev1). Raden längst ner i spelet: samma som i
+         preview-havshoppet.html (#980). window.havshoppet3d = 3D-scenen. -->
+    <script type="importmap">
+      { "imports": {
+        "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js": "./mat-925/fb-app.js",
+        "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js": "./mat-925/fb-auth.js",
+        "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js": "./mat-925/fb-firestore.js",
+        "https://www.gstatic.com/firebasejs/10.12.2/firebase-functions.js": "./mat-925/fb-functions.js",
+        "./mat-925/seed.js": "./havshoppet-plugga/seed.js",
+        "../src/hopp/hopp-scen-tre.js": "./havshoppet-plugga/scen-med-rad.js"
+      } }
+    </script>
+    <script>
+      try {
+        localStorage.removeItem("pv925.fs");
+        localStorage.setItem("pluggportalen.session", JSON.stringify({ studentId: "elev1", namn: "Elev Ett", username: "elev1" }));
+      } catch {}
+      if (!location.hash) {
+        const omrade = new URLSearchParams(location.search).get("omrade") || "gangra";
+        location.hash = `#/elev/omrade?subj=${omrade === "gangra" ? "ma" : "so"}&area=${omrade}`;
+      }
+    </script>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Förhandsvisning – Havshoppet i Plugga</title>
+    <link rel="stylesheet" href="../src/styles.css" />
+    <link rel="stylesheet" href="../src/games.css" />
+  </head>
+  <body>
+    <button class="hamburger" id="hamburger" aria-label="Öppna meny" hidden>☰</button>
+    <div class="sidebar-overlay" id="sidebar-overlay" hidden></div>
+    <div class="layout">
+      <aside class="sidebar" id="sidebar" aria-label="Sidomeny">
+        <button class="brand" id="brand"><span class="brand-text">Pluggporten</span></button>
+        <div id="sidebar-body" class="sidebar-body"></div>
+      </aside>
+      <main id="app" class="container"><div class="spinner" id="boot-spinner">Laddar…</div></main>
+    </div>
+    <script type="module">
+      import { mattRad, mattText, varjeSekund } from "./matt-3d.js";
+      const rad = mattRad();
+      varjeSekund((fps) => {
+        const scen = window.havshoppet3d;
+        rad(`${fps} bilder/s${scen?.el.isConnected ? `, ${mattText(scen.tre)}` : ""}`);
+      });
+    </script>
+    <script type="module" src="../src/app.js"></script>
+  </body>
+</html>

@@ -8,15 +8,25 @@
 //
 // All spellogik räknar i världspixlar; skala.js räknar om. Räknaren, prompten,
 // kompassen och kartan är vanlig HTML ovanpå canvasen. Här sätts delarna ihop:
-//   figur.js     elevens avatar, fram och bak, med pickhackan eller saken i handen
 //   kamera.js    följer bakom figuren
 //   styrning.js  tangenter och finger → riktning i världen
 //   skymning.js  det som står mellan kameran och figuren blir genomskinligt
+// och ur den delade src/tre/:
+//   figur.js     elevens avatar, fram och bak, med pickhackan eller saken i handen
+//   skarpa.js    fler bildpunkter på en dator som orkar
 //   vakt.js      sänker nivån när det går långsamt, och ber om 2D när inget hjälper
 // ============================================================================
 
 import { laddaThree } from "../../tre/tre-ladda.js";
-import { NIVAER, NIVA_STANDARD, lasSparadNiva, pixelfaktor } from "../../tre/niva.js";
+import { NIVAER, NIVA_STANDARD, lasSparadNiva } from "../../tre/niva.js";
+import { BREDD, HOJD, LUTNING_UT, byggFigur } from "../../tre/figur.js";
+import { FIGUR_BREDD, laddaFigurBilder } from "../../tre/figur-bild.js";
+import { slappAllt } from "../../tre/geometri.js";
+import { lager } from "../../tre/val.js";
+import { satDuk } from "../../tre/duk.js";
+import { skapaKostnad } from "../../tre/kostnad.js";
+import { skapaSkarpa } from "../../tre/skarpa.js";
+import { skapaVakt } from "../../tre/vakt.js";
 import { createCompass } from "../compass.js";
 import { resolveHandTool } from "../hand-tool.js";
 import { gruvanTheme } from "../themes/gruvan.js";
@@ -25,28 +35,13 @@ import { till3d } from "./skala.js";
 import { JATTE_RADIE, KRISTALL_RADIE, VAGG_MARGINAL, skapaHinder } from "./hinder.js";
 import { byggGruva } from "./gruvan-varld.js";
 import { byggKristaller } from "./kristaller.js";
-import { slappAllt } from "./geometri.js";
 import { skapaKarta } from "./karta.js";
 import { kompassVinkel, skapaFoljKamera } from "./kamera.js";
 import { skapaStyrning } from "./styrning.js";
 import { skapaSkymning } from "./skymning.js";
-import { BREDD, HOJD, LUTNING_UT, byggFigur } from "./figur.js";
-import { laddaFigurBilder } from "./figur-bild.js";
-import { skapaVakt } from "./vakt.js";
-import { NIVA_NYCKEL, lager } from "../val.js";
+import { LANGSAM_NYCKEL, NIVA_NYCKEL, SKARP_NYCKEL } from "../val.js";
 
 const MORKER = 0x1d1622;
-/** Spelytan är aldrig större än så här utanför helskärm (.adventure-stage i games.css). */
-const VANLIG_YTA = 840 * 600;
-
-/**
- * Pixelfaktorn för en spelyta på w × h CSS-pixlar (#960). Upp till den vanliga spelytan är det nivåns
- * egen. Är ytan större (helskärm) ritas lika många bildpunkter som där, och webbläsaren förstorar:
- * hellre en lite mjukare bild än en dator som inte hinner med. Låg är billigare än Mellan även då.
- */
-export function ytfaktor(niva, devicePixelRatio, w, h) {
-  return pixelfaktor(niva, devicePixelRatio) * Math.min(1, Math.sqrt(VANLIG_YTA / (w * h)));
-}
 
 /**
  * Ladda three och rita elevens avatar, och ge en createScene till startAdventure.
@@ -56,7 +51,7 @@ export function ytfaktor(niva, devicePixelRatio, w, h) {
 export async function laddaScen({ avatarId, avatarItems } = {}) {
   const [T, bilder] = await Promise.all([
     laddaThree(),
-    laddaFigurBilder({ avatarId, avatarItems, verktyg: resolveHandTool(gruvanTheme) }),
+    laddaFigurBilder({ avatarId, avatarItems, bredd: FIGUR_BREDD, verktyg: resolveHandTool(gruvanTheme) }),
   ]);
   return (o) => skapaTreScen({ T, bilder, ...o });
 }
@@ -129,12 +124,28 @@ export function skapaTreScen({ T, bilder, world, progressIcon, goal, skapaRender
   });
 
   let ro = null;
+  let visad = false; // har spelet ritat en bild?
+  let duken = "";
+  const skarpa = skapaSkarpa({
+    nyckel: SKARP_NYCKEL,
+    kostar: skapaKostnad({
+      gl: () => renderer.getContext(),
+      faktor: () => renderer.getPixelRatio(),
+      stall(faktor) {
+        duken = "";
+        satDuk(renderer, canvas, stage.clientWidth || 1, stage.clientHeight || 1, faktor);
+      },
+      rita: () => renderer.render(scen, kamera),
+    }),
+  });
   function storlek() {
     const w = stage.clientWidth || 1, h = stage.clientHeight || 1;
-    renderer.setPixelRatio(ytfaktor(niva, window.devicePixelRatio, w, h));
-    renderer.setSize(w, h, false);
+    const faktor = skarpa.faktor(niva, window.devicePixelRatio, w, h);
+    if (duken === (duken = `${w} ${h} ${faktor}`)) return; // observatören ropar en gång direkt
+    satDuk(renderer, canvas, w, h, faktor);
     kamera.aspect = w / h;
     kamera.updateProjectionMatrix();
+    if (visad) renderer.render(scen, kamera); // duken blev tom: rita om i samma bildruta, så syns det aldrig
   }
 
   /** Låg / Mellan / Hög (tre/niva.js): upplösningen, och på Låg försvinner svampar och småsten. */
@@ -150,9 +161,9 @@ export function skapaTreScen({ T, bilder, world, progressIcon, goal, skapaRender
     stage,
     blockedAt,
     /** Delarna, för tester och mätningar. */
-    tre: { T, scen, kamera, renderer, gruva, kristaller, figur, skymning, styrning },
+    tre: { T, scen, kamera, renderer, gruva, kristaller, figur, skymning, styrning, skarpa, get niva() { return niva; } },
     bevaka(tillReserv) {
-      vakt = skapaVakt({ canvas, niva, satNiva, tillReserv });
+      vakt = skapaVakt({ canvas, niva, satNiva, skarpa, satSkarpa: storlek, tillReserv, nivaNyckel: NIVA_NYCKEL, langsamNyckel: LANGSAM_NYCKEL });
     },
     begin() {
       storlek();
@@ -225,6 +236,7 @@ export function skapaTreScen({ T, bilder, world, progressIcon, goal, skapaRender
       figur.stega(q, styrning.riktning, kamera.position, dt);
       skymning.uppdatera(kamera.position, q, dt);
       renderer.render(scen, kamera);
+      visad = true;
       karta.rita(p, styrning.riktning);
       if (vakt && nu !== undefined) vakt.bildruta(nu, vila); // sist: kan stänga scenen
     },

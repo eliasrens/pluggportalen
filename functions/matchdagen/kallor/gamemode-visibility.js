@@ -19,7 +19,7 @@
 // ============================================================================
 
 import { hasSanningsjaktContent } from "./sanningsjakt-content.js";
-import { hasGeneratorContent } from "./exercise-types.js";
+import { hasGeneratorContent, normalizeGenerator } from "./exercise-types.js";
 import { ADVENTURE_THEME_META } from "./adventure/themes/meta.js";
 import { normalizeHiddenModes } from "./gamemode-moduler.js";
 
@@ -49,6 +49,10 @@ export const GAMEMODES = [
   // tur inte quiz/par/läs-lägena. Själva spelet byggs i #3; här pekar bara gaten ut det.
   { id: "rakna", name: "Räkna", emoji: "🔢", color: "orange",
     sub: "Räkna ut svaret på genererade tal", needs: "generator" },
+  // Havshoppet (#971): hoppa på rätt svar. Quizfrågor utan lästext, eller gångertabeller
+  // när området är ett generator-område med multiplikation, tabeller. Laddas dynamiskt.
+  { id: "havshoppet", name: "Havshoppet", emoji: "🌊", color: "bla",
+    sub: "Hoppa på rätt svar och ta dig ut på havet", needs: "havshoppet" },
   // Ämnesläsning (#672, docs/UTVECKLINGSUPPDRAG_AMNESLASNING.md): Läsresans läsvy
   // på områdets egna texter (area.readingTexts), i alla ämnen. Tänds bara av
   // readingTexts – ett område kan ha enbart ämnestexter (§6.4). Inga stjärnor:
@@ -105,12 +109,31 @@ export function isModeHidden(area, modeId) {
   return normalizeHiddenModes(area?.hiddenModes).includes(modeId);
 }
 
+const rensad = (s) => String(s ?? "").normalize("NFC").replace(/\s+/g, " ").trim();
+
+/**
+ * Går quizfrågan att ställa i Havshoppet? Ingen lästext (den får inte plats), ett rätt
+ * svar och minst ett annat. Inline-kopia av reglerna i hopp/hopp-kallor.js (bootgrafen,
+ * #271) – test/havshoppet-plugga-971.test.js jämför dem.
+ */
+function arHoppbar(q) {
+  if (!q || !Array.isArray(q.options) || (typeof q.passage === "string" && q.passage.trim())) return false;
+  const ratt = rensad(q.options[q.answerIndex]);
+  return !!ratt && !!rensad(q.question) && q.options.some((s) => rensad(s) && rensad(s) !== ratt);
+}
+
+/** Är området ett generator-område med multiplikation, tabeller? (Havshoppet, #971) */
+export function hasMultTabeller(area) {
+  return !!normalizeGenerator(area?.generator)?.topics
+    .some((t) => t.topic === "multiplikation" && t.variants.includes("tabeller"));
+}
+
 /**
  * Vilket innehåll ett område HAR underlag för, nyckelat på GAMEMODES `needs`.
  * Ett läge kan bara spelas (och bockas i/ur) om områdets flagga här är sann.
  * Delas av elevvyn och lärar-UI:t så gaten är exakt densamma på båda hållen.
  * @param {object} area
- * @returns {{quiz:boolean, pairs:boolean, sanningsjakt:boolean, generator:boolean, timeline:boolean, readingTexts:boolean}}
+ * @returns {{quiz:boolean, pairs:boolean, sanningsjakt:boolean, generator:boolean, timeline:boolean, havshoppet:boolean, readingTexts:boolean}}
  */
 export function areaContentFlags(area) {
   return {
@@ -123,6 +146,8 @@ export function areaContentFlags(area) {
     generator: hasGeneratorContent(area),
     // Tidsjakten (#599): minst en händelse i area.timeline.
     timeline: Array.isArray(area?.timeline) && area.timeline.length > 0,
+    // Havshoppet (#971): minst en quizfråga som går att hoppa på, eller gångertabeller.
+    havshoppet: (Array.isArray(area?.quiz) && area.quiz.some(arHoppbar)) || hasMultTabeller(area),
     // Ämnesläsning (#672): minst en ämnestext med nivå 1–3 och frågor. Gamla
     // nivåtexter (#152, borttagna i #531) i samma fält har formen { levels: {…} }
     // utan level/questions och tänder alltså inget. Inline-kopia av content.js

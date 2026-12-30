@@ -20,7 +20,7 @@
 
 import { STYLE } from "../art-style.js";
 import { getItem } from "../shop-items.js";
-import { WEARABLES, wearableAnchor } from "../art-wearables.js";
+import { WEARABLES, utanforAttr, wearableAnchor } from "../art-wearables.js";
 import { AVATARS, CHARACTERS, DEFAULT_AVATAR, avatarName, avatarSvg, isBuyableAvatar } from "../avatars.js";
 import { autoBaksida, spegla } from "./bak-auto.js";
 import { BAK_FIGURER, BAK_HUVUD } from "./bak-figurer.js";
@@ -29,9 +29,9 @@ import { BAK_PLAGG, SAMMA_BAK } from "./bak-plagg.js";
 /** Slottarna i ritordning bakifrån. Ansiktet saknas med flit. */
 const LAGER = ["hals", "hatt", "hand", "rygg"];
 
-const svg = (viewBox, par, namn, art) =>
+const svg = (viewBox, par, namn, art, konst) =>
   `<svg viewBox="${viewBox}" role="img" aria-label="${namn}" ` +
-  `preserveAspectRatio="${par} meet" xmlns="http://www.w3.org/2000/svg">${art}</svg>`;
+  `preserveAspectRatio="${par} meet"${utanforAttr(konst)} xmlns="http://www.w3.org/2000/svg">${art}</svg>`;
 
 /** Hur figurens baksida är gjord: "egen" (handritad) eller "auto". */
 export function figurBakSort(id) {
@@ -45,7 +45,7 @@ export function avatarBakSvg(avatarId) {
   // data-av-vantar – annars byts den ut mot FRAMSIDAN när konsten kommer.
   if (!CHARACTERS[id]) return avatarSvg(id).replace(/ data-av-vantar="[^"]*"/, "");
   const art = BAK_FIGURER[id] || autoBaksida(CHARACTERS[id].art, { huvud: BAK_HUVUD[id] });
-  return svg(STYLE.viewBox, "xMidYMid", `${avatarName(id)} bakifrån`, art);
+  return svg(STYLE.viewBox, "xMidYMid", `${avatarName(id)} bakifrån`, art, CHARACTERS[id]);
 }
 
 /**
@@ -68,7 +68,7 @@ export function plaggBakSvg(id) {
   const w = BAK_PLAGG[id] || WEARABLES[id];
   if (!sort || !w) return null;
   const art = sort === "speglad" ? spegla(w.art, w.viewBox.split(" ")[2]) : w.art;
-  return svg(w.viewBox, w.par, getItem(id).name, art);
+  return svg(w.viewBox, w.par, getItem(id).name, art, w);
 }
 
 /**

@@ -15,7 +15,8 @@
   <body>
     <!-- Spelbar 3D-Gruva med påhittade frågor (varje kristall ger rätt svar), eller världen
          med fast kamera (?vy=start|gang|slut). ?figur= väljer avatar. Hela appen med
-         laddning, val av karta och belöning: preview-aventyr-3d-app.html. window.gruvan3d = scenen, för mätningar. -->
+         laddning, val av karta och belöning: preview-aventyr-3d-app.html. Raden längst ner: bilder/s, pixelfaktorn,
+         dukens storlek i bildpunkter och nivån (#976). window.gruvan3d = scenen, för mätningar. -->
     <div class="rad">
       <a href="?vy=spela">Spela</a> <a href="?vy=start">Startrummet</a> <a href="?vy=gang">Trång gång</a> <a href="?vy=slut">Slutkammaren</a>
       <label>Figur: <select id="figur"></select></label>
@@ -32,6 +33,7 @@
       import { createImageWorld } from "../src/adventure/world.js";
       import { gruvanTheme } from "../src/adventure/themes/gruvan.js";
       import { SPAWN_CANDIDATES } from "../src/adventure/themes/gruvan-map.js";
+      import { mattRad, mattText, varjeSekund } from "./matt-3d.js";
 
       const vy = new URLSearchParams(location.search).get("vy") || "spela";
       const yta = document.getElementById("yta");
@@ -50,7 +52,10 @@
       const vald = new URLSearchParams(location.search).get("figur") || "rav";
       for (const [id, [namn]] of Object.entries(FIGURER)) valjare.add(new Option(namn, id, false, id === vald));
       valjare.addEventListener("change", () => { location.search = `?vy=${vy}&figur=${valjare.value}`; });
-      const [, avatarId, avatarItems] = FIGURER[vald];
+      // ?avatar=cat&plagg=vintermossa,amulett: valfri figur och valfria plagg (#981)
+      const fraga = new URLSearchParams(location.search);
+      const [, avatarId, avatarItems] = fraga.get("avatar")
+        ? ["", fraga.get("avatar"), (fraga.get("plagg") || "").split(",").filter(Boolean)] : FIGURER[vald];
       const skapa = await laddaScen({ avatarId, avatarItems });
 
       // Samma tio kristaller varje gång, så att bilderna går att jämföra.
@@ -63,18 +68,17 @@
         slut: { figur: [2060, 520], kamera: [47.4, 5.2, 14.6], mal: [54.4, 1.2, 12.4] },
       };
 
-      function visaMatt(scen, dt) {
-        const r = scen.tre.renderer.info.render;
-        matt.textContent = `${r.calls} ritanrop, ${r.triangles} trianglar${dt ? `, ${Math.round(1 / dt)} bilder/s` : ""}`;
-      }
+      const rad = mattRad();
+      varjeSekund((fps) => {
+        const tre = window.gruvan3d?.tre;
+        if (!tre) return;
+        const r = tre.renderer.info.render, text = `${fps} bilder/s, ${mattText(tre)}`;
+        matt.textContent = `${r.calls} ritanrop, ${r.triangles} trianglar, ${text}`;
+        rad(text);
+      });
 
       if (vy === "spela") {
-        const createScene = (o) => {
-          const scen = skapa(o);
-          const rita = scen.frame;
-          scen.frame = (p, dt) => { rita(p, dt); if (dt) visaMatt(scen, dt); };
-          return (window.gruvan3d = scen);
-        };
+        const createScene = (o) => (window.gruvan3d = skapa(o));
         startAdventure({
           mount: yta, theme: tema, createScene, player: { avatarHtml: "" }, subj: "so", area: "test",
           questions: { hasQuestions: () => true, askNext: async () => ({ correct: true }) },
@@ -102,7 +106,6 @@
           const dt = Math.min((nu - forra) / 1000, 0.05) || 0;
           forra = nu;
           scen.frame(pos, dt);
-          visaMatt(scen, dt);
           requestAnimationFrame(ruta);
         })(forra);
       }

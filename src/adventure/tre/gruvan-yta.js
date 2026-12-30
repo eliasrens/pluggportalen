@@ -7,6 +7,7 @@
 
 import { CHAMBERS, CORRIDORS, START_ROOM, WORLD } from "../themes/gruvan-map.js";
 import { rng } from "../themes/gruvan-scen-svg.js";
+import { sken } from "../../tre/sken.js";
 import { lyktor } from "./gruvan-plan.js";
 
 /** Fyll hela grottan i en färg. dr = så många px större (+) eller mindre (−). */
@@ -25,15 +26,6 @@ export function fyllGrotta(g, dr, farg) {
     g.lineTo(s.b.x, s.b.y);
     g.stroke();
   }
-}
-
-/** Ett mjukt sken på golvet. farg = "r,g,b". */
-function sken(g, x, y, r, farg, styrka) {
-  const t = g.createRadialGradient(x, y, 0, x, y, r);
-  t.addColorStop(0, `rgba(${farg},${styrka})`);
-  t.addColorStop(1, `rgba(${farg},0)`);
-  g.fillStyle = t;
-  g.fillRect(x - r, y - r, 2 * r, 2 * r);
 }
 
 /** Golvet: mörkt berg, jord som ljusnar mot mitten av gången, grus och lyktsken. */
@@ -59,10 +51,4 @@ export function ritaGolv(canvas, bredd = 2048) {
   }
   for (const l of lyktor()) sken(g, l.x, l.y, 150, "255,196,112", 0.5);
   sken(g, 0, START_ROOM.y, START_ROOM.r * 1.6, "251,233,196", 0.4); // dagsljus från gruvöppningen
-}
-
-/** Rund, mjuk ljusfläck (vit) för kristallernas sken på golvet. */
-export function ritaSken(canvas) {
-  canvas.width = canvas.height = 64;
-  sken(canvas.getContext("2d"), 32, 32, 32, "255,255,255", 1);
 }

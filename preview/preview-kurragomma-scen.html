@@ -81,7 +81,9 @@
       const qs = new URLSearchParams(location.search);
       const $ = (s) => document.querySelector(s);
       const FARG = ["#EF6F6C", "#F7C948", "#8FCB74", "#27AE60"];
-      const roster = await skapaRosterStub(12);
+      // ?avatar=cat&plagg=vintermossa,amulett: figuren "jag" bär valfria plagg (#981)
+      const jag = qs.get("avatar") && { avatarId: qs.get("avatar"), avatarItems: (qs.get("plagg") || "").split(",").filter(Boolean) };
+      const roster = await skapaRosterStub(12, jag);
       const scen = await skapaKgScen({
         yta: $("#scen"), roster, jagUid: "jag",
         lage: qs.get("lage") || "elev-gom",

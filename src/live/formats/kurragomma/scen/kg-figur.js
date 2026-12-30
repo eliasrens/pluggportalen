@@ -15,6 +15,8 @@
 // ============================================================================
 
 export const FIGUR_HOJD_M = 2.6;
+export const AVATAR_LUFT = 24; // px runt figuren i bilden: hattar sticker upp ovanför dess ruta (#981)
+const FOT = 0.03; // så stor del av figurens höjd ligger under markpunkten
 const MAX_FIGURER = 64;
 const SKYLT_BLA = "#2F80ED";
 
@@ -68,8 +70,10 @@ export function skapaFigurer(T, { scen, bilder }) {
     const tex = new T.CanvasTexture(canvas);
     tex.colorSpace = T.SRGBColorSpace;
     const sprite = new T.Sprite(new T.SpriteMaterial({ map: tex, transparent: true, alphaTest: 0.05 }));
-    sprite.center.set(0.5, 0.03);
-    sprite.scale.set((FIGUR_HOJD_M * canvas.width) / canvas.height, FIGUR_HOJD_M, 1);
+    // Skylten är så mycket större än figuren som bildens luft: figuren är alltid FIGUR_HOJD_M hög.
+    const luft = bilder.luft || 0, figurPx = canvas.height - 2 * luft, perPx = FIGUR_HOJD_M / figurPx;
+    sprite.center.set(0.5, (luft + FOT * figurPx) / canvas.height);
+    sprite.scale.set(canvas.width * perPx, canvas.height * perPx, 1);
     const grupp = new T.Group();
     grupp.add(sprite);
     scen.add(grupp);

@@ -24,7 +24,7 @@ function pepparkaka(form, cx, cy, s = 1) {
     p = `<path d="M-3 -6 L-9 -3 Q-11 0 -8 1 L-4 0 L-6 8 Q-5 11 -2 9 L0 5 L2 9 Q5 11 6 8 L4 0 L8 1 Q11 0 9 -3 L3 -6 Z" fill="${PEPPAR}" ${THIN}/>` +
       `<circle cx="0" cy="-9" r="5" fill="${PEPPAR}" ${THIN}/>` +
       `<circle cx="-1.8" cy="-9.5" r="0.9" fill="#fff"/><circle cx="1.8" cy="-9.5" r="0.9" fill="#fff"/>` +
-      `<path d="M-2 -7.5 Q0 -6 2 -7.5" ${krist} stroke-dasharray="none"/>` +
+      `<path d="M-2 -7.5 Q0 -6 2 -7.5" ${krist}/>` +
       `<circle cx="0" cy="-1" r="1" fill="#fff"/><circle cx="0" cy="2.5" r="1" fill="#fff"/>`;
   }
   return `<g transform="translate(${cx} ${cy}) scale(${s})">${p}</g>`;
