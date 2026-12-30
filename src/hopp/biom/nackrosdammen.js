@@ -6,7 +6,7 @@
 import { platt, rundel, skala, skivor, skum, skumPlatt, svgAv } from "./former.js";
 
 const BLAD = 0x9ad662, RAND = 0x6fb04a, UNDER = 0x4d8a45, ROSA = 0xf890b7, LJUSROSA = 0xffc6da, GUL = 0xf7c948;
-const VASS = 0x6f9b4e, KOLV = 0x8a6242, ELDFLUGA = 0xfff08a, MANE = 0xfff3dc;
+const VASS = 0x83b356, KOLV = 0x9a6a44, ELDFLUGA = 0xfff08a, MANE = 0xfff3dc;
 
 /** Ett runt blad med ett jack in mot mitten, som ett riktigt näckrosblad. */
 function blad(rx, rz, jack = 0.62) {
@@ -49,7 +49,7 @@ const STRAN = [[-1.2, 0.2, 2.4, 0.12], [-0.75, -0.3, 3.3, 0.05], [-0.3, 0.4, 2.8
 const FOT = 0.3; // så djupt går stråna
 const SKUM = [2, 1.5, 0x3c7d5e, 0x5f9f7c]; // lugnt vatten: en ring, inget vitt skum
 /** Små blad i vattnet vid foten: [x, z, radie]. */
-const SMABLAD = [[-1.05, 0.7, 0.42], [0.95, 0.75, 0.5], [0.05, 0.95, 0.3]];
+const SMABLAD = [[-1.05, 0.7, 0.6], [0.95, 0.75, 0.7], [0.05, 0.95, 0.4]];
 const ELDFLUGOR = [[-1.3, 3.1, 0.4], [0.9, 3.8, -0.3], [1.6, 2.7, 0.5]];
 
 const vass = (T) => [
@@ -57,8 +57,8 @@ const vass = (T) => [
   ...STRAN.flatMap(([x, z, h, lut], i) => {
     const pos = (y) => [x - Math.sin(lut) * y, y, z];
     return [
-      { geo: new T.CylinderGeometry(0.05, 0.12, h + FOT, 4, 1, true), farg: VASS, pos: pos((h - FOT) / 2), vrid: [0, 0, lut] },
-      ...(i % 2 ? [{ geo: new T.CylinderGeometry(0.13, 0.13, 0.7, 5), farg: KOLV, pos: pos(h * 0.88), vrid: [0, 0, lut] }] : []),
+      { geo: new T.CylinderGeometry(0.09, 0.16, h + FOT, 4, 1, true), farg: VASS, pos: pos((h - FOT) / 2), vrid: [0, 0, lut] },
+      ...(i % 2 ? [{ geo: new T.CylinderGeometry(0.17, 0.17, 0.7, 5), farg: KOLV, pos: pos(h * 0.88), vrid: [0, 0, lut] }] : []),
     ];
   }),
   ...ELDFLUGOR.map((pos) => ({ geo: new T.OctahedronGeometry(0.09, 0), farg: ELDFLUGA, pos })),
@@ -67,8 +67,8 @@ const vassPlatt = [
   ...STRAN.flatMap(([x, z, h, lut], i) => {
     const p = (y, ut) => platt(x - Math.sin(lut) * y + ut, y, z);
     return [
-      { form: [p(0, -0.09), p(h, -0.03), p(h, 0.03), p(0, 0.09)], farg: VASS },
-      ...(i % 2 ? [{ form: [p(h * 0.78, -0.12), p(h * 0.98, -0.12), p(h * 0.98, 0.12), p(h * 0.78, 0.12)], farg: KOLV }] : []),
+      { form: [p(0, -0.13), p(h, -0.07), p(h, 0.07), p(0, 0.13)], farg: VASS },
+      ...(i % 2 ? [{ form: [p(h * 0.78, -0.16), p(h * 0.98, -0.16), p(h * 0.98, 0.16), p(h * 0.78, 0.16)], farg: KOLV }] : []),
     ];
   }),
   ...SMABLAD.map(([x, z, r]) => ({ klot: [x, 0, z], radie: [r, 0, r], farg: BLAD })),

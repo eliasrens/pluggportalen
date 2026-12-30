@@ -87,7 +87,7 @@ export function skapaBana({ lugnt = false, slump } = {}) {
   }
 
   /** Glider havet i sidled flyter blocken in med det: de ligger också i vattnet. */
-  const medHavet = () => (inTid >= FLYT_IN ? 0 : dekor.kvar);
+  const medHavet = () => (vald ? 0 : dekor.kvar);
 
   function stegaRad(dt) {
     radTid += dt;

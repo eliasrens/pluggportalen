@@ -31,7 +31,7 @@ export const ANTAL_SAKER = 30;
 /** Rutan som ett bioms sak ryms i vid storlek 1, foten med skummet också. Höjden räknas från vattnet. */
 export const SAK = { radie: 2, hojd: 4 };
 /** Diset börjar och är tätt så här många enheter bortom kamerans avstånd. */
-export const DIS = { fran: 8, till: 70 };
+export const DIS = { fran: 20, till: 70 };
 
 const LUFT = 0.4;       // mellan en sak och blocken
 const FIGUR = 1.3;      // figurens och plattformens halva bredd
