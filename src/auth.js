@@ -139,7 +139,8 @@ export function whenAuthReady() {
 // inloggningen med ett meddelande i stället för en tyst trasig sida.
 const sessionLostListeners = [];
 let sessionLostNotice = false;
-/** Registrera fn({ teacher }) som körs när sessionen tappas utan utloggning. */
+export let utgangenElevId = null; // eleven vars session redan hade gått ut när sidan laddades (#982)
+/** Registrera fn({ teacher, studentId }) som körs när sessionen tappas utan utloggning. */
 export function onSessionLost(fn) {
   sessionLostListeners.push(fn);
 }
@@ -183,7 +184,8 @@ onAuthStateChanged(auth, async (user) => {
       // signOutCurrent nollar spegeln FÖRE signOut → avsiktlig utloggning ger
       // ingen signal här. Vid uppstart (före authReady) finns inget att tappa.
       const tappad = readySettled && (cachedSession || teacherClaim)
-        ? { teacher: teacherClaim } : null;
+        ? { teacher: teacherClaim, studentId: cachedSession?.studentId ?? null } : null;
+      if (!readySettled) utgangenElevId = cachedSession?.studentId ?? null;
       teacherClaim = adminClaim = false;
       cachedSession = null;
       clearMirror();

@@ -11,7 +11,8 @@
 // ============================================================================
 
 import { app, el, escHtml, flash, loading, renderTopbar } from "../../ui.js";
-import { currentStudentId } from "../../auth.js";
+import { currentStudentId, isLoggedIn, isTeacher, utgangenElevId } from "../../auth.js";
+import { minnsMal } from "../../inloggning-mal.js";
 import { serverNow } from "../../data-class-lock.js";
 import { bilageIkon, bilagetyp } from "../bilagetyper.js";
 import { grupperaElevLaxor } from "../veckans-laxor.js";
@@ -104,6 +105,12 @@ function kopplaKlar(rot, hitta) {
 // --- #/elev/laxor ---------------------------------------------------------------------
 
 export async function pageLaxor() {
+  // Utloggad (#982): porten först, sedan hit igen. Utan inloggning nekas läsningen,
+  // och det såg ut som att läxan inte fanns. replace() så bakåt inte studsar.
+  if (!isLoggedIn() && !isTeacher()) {
+    minnsMal(location.hash, utgangenElevId);
+    return void location.replace("#/");
+  }
   const id = new URLSearchParams((location.hash.split("?")[1]) || "").get("id");
   return id ? visaLaxa(id) : visaLista();
 }
