@@ -1,0 +1,11 @@
+1 ny flik                          start 0.47  slut 1.00  full efter 14.2 s  (58 b/s)  {"punkter":1578168,"takt":60.00393468424157,"last":false}
+2a öppnad i bakgrunden, 5 s        start 0.00  slut 1.00  full efter 14.0 s  (60 b/s)  {"punkter":1578168,"takt":60.00393468424157,"last":false}
+2b dold 5 s mitt i en höjning      start 0.47  slut 1.00  full efter 21.0 s  (50 b/s)  {"punkter":1578168,"takt":60,"last":false}
+3a omladdad efter 1,5 s            start 0.47  slut 1.00  full efter 14.3 s  (60 b/s)  {"punkter":1578168,"takt":60,"last":false}
+3b omladdad mitt i en höjning      start 0.47  slut 0.56  full efter ALDRIG  (60 b/s)  {"punkter":0,"takt":60,"last":true}
+4a 165 Hz                          start 0.56  slut 1.00  full efter 14.3 s  (165 b/s)  {"punkter":1578168,"takt":163.94286839434756,"last":false}
+4b 120-165 Hz, varierar            start 0.56  slut 0.56  full efter ALDRIG  (142 b/s)  null
+5a ny storlek en gång mitt i       start 0.47  slut 1.00  full efter 16.0 s  (58 b/s)  {"punkter":1292400,"takt":60.00393468424157,"last":false}
+5b ny storlek 8 gånger             start 0.47  slut 1.00  full efter 21.5 s  (59 b/s)  {"punkter":1462248,"takt":60,"last":false}
+6a ett hack 300 ms efter 1,5 s     start 0.47  slut 1.00  full efter 16.5 s  (58 b/s)  {"punkter":1578168,"takt":60.00393468424157,"last":false}
+6b två hack i ett försök           start 0.47  slut 0.56  full efter ALDRIG  (58 b/s)  {"punkter":0,"takt":60,"last":true}
