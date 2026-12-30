@@ -18,7 +18,7 @@
 //   fot, lyft          figurens plats och hur högt över den hoppet är
 //   vand               figurens vridning mot blocket den tänker hoppa till, i radianer
 //   plask              { x, z, t } | null
-//   hav                { x, z }  så långt vattnet har dragit förbi
+//   hav                { x, z, drift }  kamerans plats i hela världen, och hur länge vattnet har drivit (sekunder)
 //   kam                kameran (hopp-kamera.js)
 //
 // VÄRLDEN ÄR LITEN: figurens plattform ligger i (0, 0) och raden framför den. När
@@ -173,7 +173,7 @@ export function skapaBana({ lugnt = false } = {}) {
       if (flaggaPa === "o") return this.o.syns ? { x: oLage.x - 1.5, y: oHojd(), z: oLage.z - 0.2 } : null;
       return flaggaPa?.iBruk ? { x: flaggaPa.x - 0.72, y: flaggaPa.y, z: flaggaPa.z - 0.1 } : null;
     },
-    get hav() { const k = kam.lage(); return { x: urs.x + k.x - 0.25 * drift, z: urs.z + k.z - 0.12 * drift }; },
+    get hav() { const k = kam.lage(); return { x: urs.x + k.x, z: urs.z + k.z, drift }; },
 
     /** @returns {boolean} har ytan bytt storlek (och inte bara frågan)? */
     storlek(ny) {

@@ -3,7 +3,7 @@
 // eldflugor. Vad ett biom innehåller står i registret, index.js.
 // ============================================================================
 
-import { platt, skala, skivor, svgAv } from "./former.js";
+import { platt, rundel, skala, skivor, svgAv } from "./former.js";
 
 const BLAD = 0x9ad662, RAND = 0x6fb04a, UNDER = 0x4d8a45, ROSA = 0xf890b7, LJUSROSA = 0xffc6da, GUL = 0xf7c948;
 const VASS = 0x6f9b4e, KOLV = 0x8a6242, STRAND = 0x35584f, ELDFLUGA = 0xfff08a, MANE = 0xfff3dc;
@@ -77,7 +77,7 @@ export const nackrosdammen = {
     ...[[-30, -52, 16], [4, -58, 20], [34, -54, 15]].map(([x, z, r]) => ({ geo: new T.IcosahedronGeometry(r, 1), farg: STRAND, pos: [x, -0.6, z], skala: [1.3, 0.2, 0.4] })),
     ...vass(T, -14, -24, 1), ...vass(T, -21, -30, 1.3), ...vass(T, 13, -25, 1.05), ...vass(T, 22, -32, 1.4), ...vass(T, -34, -40, 1.5), ...vass(T, 36, -42, 1.5),
     ...ELDFLUGOR.map((pos) => ({ geo: new T.OctahedronGeometry(0.16, 0), farg: ELDFLUGA, pos })),
-    { geo: new T.IcosahedronGeometry(1.7, 2), farg: MANE, pos: [8.5, 7, -40] },
+    rundel(T, 6.4, 5.8, -30, 1.2, MANE),
   ],
   plask: { farg: 0xd9f7d0, toner: [247, 185, 131, 196] },
   platt: {

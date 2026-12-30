@@ -151,8 +151,8 @@ export function byggVatten(T) {
       ritaVagor(duk, biom);
       map.needsUpdate = true;
     },
-    /** Mönstret ligger still i världen när kameran flyttas. hav = se hopp-bana.js. */
-    dra(hav) { map.offset.set((hav.x / RUTA) % 1, (-hav.z / RUTA) % 1); },
+    /** Mönstret ligger still i världen när kameran flyttas, och driver sakta. hav = se hopp-bana.js. */
+    dra({ x, z, drift }) { map.offset.set(((x - 0.25 * drift) / RUTA) % 1, ((0.12 * drift - z) / RUTA) % 1); },
   };
 }
 

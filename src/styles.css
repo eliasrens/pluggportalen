@@ -13514,8 +13514,8 @@ html.sz-paus .julv-vinkarm { animation-play-state: paused; }
   overflow: hidden; /* nederkanten är vattenlinjen */
   transform-origin: 400px 500px;
 }
-.hopp-2d-inre { position: absolute; top: 500px; left: 400px; width: 0; height: 0; }
-.hopp-2d-bild { position: absolute; top: -450px; left: -400px; width: 800px; height: 550px; }
+.hopp-2d-inre { position: absolute; top: 500px; left: 400px; width: 0; height: 0; will-change: transform; }
+.hopp-2d-inre > svg { position: absolute; }
 .hopp-2d-sken { fill: #ffd24d; }
 .hopp-2d-kropp { position: absolute; top: 0; left: 0; }
 .hopp-2d-kropp canvas { position: absolute; }

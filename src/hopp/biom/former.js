@@ -25,6 +25,9 @@ export const skala = (kant, k, kz = k) => kant.map(([x, z]) => [x * k, z * kz]);
 /** Skivor staplade på varandra: [{ kant, botten, topp, farg }]. Samma lista går till svgAv. */
 export const skivor = (T, lista) => lista.map(({ kant, botten, topp, farg }) => ({ geo: skiva(T, kant, botten, topp), farg }));
 
+/** En rund skiva på himlen, vänd mot kameran: solen eller månen. */
+export const rundel = (T, x, y, z, r, farg) => ({ geo: new T.CylinderGeometry(r, r, 0.1, 24), farg, pos: [x, y, z], vrid: [Math.PI / 2, 0, 0] });
+
 /** Punkten (x, y, z) i 3D → [x, y] i SVG:n. */
 export const platt = (x, y, z) => [x, z * SIN - y * COS];
 

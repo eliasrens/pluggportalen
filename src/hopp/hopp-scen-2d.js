@@ -5,7 +5,8 @@
 //
 // Scenen ritar banan i hopp-bana.js med samma vy som 3D-kameran (projicera i hopp-vy.js).
 // Därför ligger allt på samma plats som i 3D, och bytet mitt i en fråga flyttar ingenting.
-// Bilderna kommer från biomets fält `platt`, i 3D-världens mått.
+// Bilderna kommer från biomets fält `platt`, i 3D-världens mått. Vattnet driver inte: medan
+// eleven tänker är det bara blocken som rör sig, så att det går fort även utan grafikkrets.
 // ============================================================================
 
 import { BREDD, HOJD } from "../tre/figur.js";
@@ -36,7 +37,12 @@ function nyDiv(klass) {
   e.className = klass;
   return e;
 }
-const svgBild = (kod) => `<svg class="hopp-2d-bild" viewBox="-4 -4.5 8 5.5" aria-hidden="true">${kod}</svg>`;
+/** Rutorna [x, y, bredd, höjd] som bilderna ryms i. Små rutor är snabba att rita om. */
+const BLOCK_RUTA = [-1.2, -0.7, 2.4, 1.6], O_RUTA = [-3.2, -1.2, 6.4, 2.5], FLAGG_RUTA = [-0.9, -1.4, 1.1, 1.4];
+const svgBild = (ruta, kod) => {
+  const [x, y, b, h] = ruta.map((v) => v * U);
+  return `<svg style="left:${x}px;top:${y}px;width:${b}px;height:${h}px" viewBox="${ruta.join(" ")}" aria-hidden="true">${kod}</svg>`;
+};
 
 export function skapa2dScen({ bilder, biomen, lugnt = false, bana = skapaBana({ lugnt }) }) {
   const el = nyDiv("hopp-duk hopp-2d");
@@ -80,7 +86,7 @@ export function skapa2dScen({ bilder, biomen, lugnt = false, bana = skapaBana({ 
   el.append(hav, dekor, ...vagor);
   const block = Array.from({ length: ANTAL_BLOCK }, () => ({ ...sak(0.75), rorlig: null, sken: null }));
   const o = sak(1.6), flagga = sak(0.3, 5);
-  flagga.inre.innerHTML = svgBild(svgAv(FLAGGA));
+  flagga.inre.innerHTML = svgBild(FLAGG_RUTA, svgAv(FLAGGA));
   const ring = nyDiv("hopp-2d-ring");
   const droppar = Array.from({ length: ANTAL_DROPPAR }, () => nyDiv("hopp-2d-droppe"));
   el.append(ring, ...droppar);
@@ -101,9 +107,9 @@ export function skapa2dScen({ bilder, biomen, lugnt = false, bana = skapaBana({ 
     const b = biomen[ritat], { platt: bild } = b;
     for (const [namn, farg] of [["--himmel", hex(b.himmel)], ["--vatten", hex(b.vatten)], ["--vag", b.vag], ["--plask", hex(b.plask.farg)]]) el.style.setProperty(namn, farg);
     dekor.innerHTML = `<svg viewBox="${DEKOR.x} ${DEKOR.y} ${DEKOR.b} ${DEKOR.h}" aria-hidden="true">${bild.dekor}</svg>`;
-    o.inre.innerHTML = svgBild(bild.o);
+    o.inre.innerHTML = svgBild(O_RUTA, bild.o);
     for (const d of block) {
-      d.inre.innerHTML = svgBild(`${bild.block}<g class="hopp-2d-rorlig">${bild.rorlig?.svg ?? ""}</g><ellipse class="hopp-2d-sken" cx="0" cy="-0.05" rx="0.95" ry="0.42"/>`);
+      d.inre.innerHTML = svgBild(BLOCK_RUTA, `${bild.block}<g class="hopp-2d-rorlig">${bild.rorlig?.svg ?? ""}</g><ellipse class="hopp-2d-sken" cx="0" cy="-0.05" rx="0.95" ry="0.42"/>`);
       d.rorlig = d.inre.querySelector(".hopp-2d-rorlig");
       d.sken = d.inre.querySelector(".hopp-2d-sken");
     }
