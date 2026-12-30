@@ -1,0 +1,159 @@
+// ============================================================================
+// Havshoppet (#968): HTML-lagret ovanpå scenen – frågan, svaren, räknaren, beskedet
+// och slöjan. All text i spelet är HTML: skrift i 3D blir suddig på nivå Låg, och
+// svaren ska gå att klicka på och läsas upp. Utseendet: src/styles/63-havshoppet.css.
+//
+// SVAREN är knappar som följer blockens rutor på skärmen (placera). Är något svar
+// längre än 12 tecken får blocken A, B, C, D och svaren står i rutor under frågan med
+// samma bokstav. Rutorna går också att klicka på. Inget svar kortas av.
+// Rätt och fel visas med ✓ och ✗, inte bara med färg.
+// ============================================================================
+
+import { RATT_PER_BIOM, SAKERT_FLAK } from "./hopp-logik.js";
+
+export const LANGT_SVAR = 12; // tecken. Längre än så → A–D-rutor
+const KORT_FRAGA = 12; // "10 × 10" är stor, en quizfråga mindre (men minst 40 px)
+const TEXT_DEL = 0.32; // svarets storlek mot blockets bredd. Gränserna står i css-filen
+
+const el = (tagg, klass, text) => {
+  const e = document.createElement(tagg);
+  if (klass) e.className = klass;
+  if (text !== undefined) e.textContent = text;
+  return e;
+};
+const knapp = (klass, text) => Object.assign(el("button", klass, text), { type: "button" });
+
+/**
+ * @param {object} o
+ * @param {(i:number) => void} o.valj      klick eller tryck på ett svar
+ * @param {(i:number) => void} o.markera   ett svar fick fokus (Tabb)
+ * @param {() => void} o.sluta
+ */
+export function skapaPanel({ valj, markera, sluta }) {
+  const stage = el("div", "adventure-stage hopp");
+  stage.tabIndex = -1; // tar över fokus när svarsknapparna byts
+
+  const topp = el("div", "hopp-topp");
+  const hud = el("div", "hopp-hud");
+  const raknare = el("div", "hopp-raknare");
+  const prickar = el("span", "hopp-prickar");
+  prickar.setAttribute("aria-hidden", "true");
+  const prick = Array.from({ length: RATT_PER_BIOM }, (_, i) => {
+    const p = el("i", i + 1 === SAKERT_FLAK ? "sakert" : "");
+    prickar.append(p);
+    return p;
+  });
+  const antal = el("b");
+  raknare.append(prickar, antal);
+  const varvEl = el("span", "hopp-varv");
+  const rekordEl = el("span", "hopp-rekord");
+  const slutaKnapp = knapp("hopp-sluta", "Sluta");
+  slutaKnapp.addEventListener("click", sluta);
+  hud.append(raknare, varvEl, rekordEl, slutaKnapp);
+  const fragaEl = el("h2", "hopp-fraga");
+  fragaEl.setAttribute("aria-live", "polite");
+  const rutorEl = el("div", "hopp-rutor");
+  topp.append(hud, fragaEl, rutorEl);
+
+  const lager = el("div", "hopp-svar-lager");
+  const besked = el("div", "hopp-besked");
+  besked.setAttribute("role", "status");
+  besked.hidden = true;
+  const slojan = el("div", "hopp-sloja");
+  stage.append(topp, lager, slojan, besked);
+
+  let svar = []; // [{ block, ruta | null, tecken: [span], lage }]
+
+  /** En svarsknapp: ett block eller en ruta. */
+  function svarsknapp(klass, i, delar) {
+    const k = knapp(klass);
+    k.setAttribute("data-svar", String(i));
+    const tecken = el("span", "hopp-tecken");
+    tecken.setAttribute("aria-hidden", "true");
+    k.append(...delar);
+    (klass === "hopp-block" ? delar[0] : k).append(tecken); // på plattan, inte på hela blocket
+    k.addEventListener("click", () => valj(i));
+    k.addEventListener("focus", () => markera(i));
+    return { k, tecken };
+  }
+  const allaKnappar = (s) => [s.block, s.ruta].filter(Boolean);
+
+  /** Knapparna är på väg bort: Tabb och tangenterna fortsätter från spelytan. */
+  function slappFokus() {
+    const nu = document.activeElement;
+    if (nu && stage.contains(nu) && nu.hasAttribute("data-svar")) stage.focus({ preventScroll: true });
+  }
+
+  function satLast(last) {
+    stage.classList.toggle("last", last);
+    for (const s of svar) for (const { k } of allaKnappar(s)) k.setAttribute("aria-disabled", String(last));
+  }
+
+  return {
+    stage,
+    /** Så många px frågan täcker upptill. */
+    topp: () => topp.offsetTop * 2 + topp.offsetHeight,
+    visaFraga({ text, alternativ }) {
+      slappFokus();
+      const bokstaver = alternativ.some((a) => a.text.length > LANGT_SVAR);
+      fragaEl.textContent = text;
+      fragaEl.classList.toggle("lang", text.length > KORT_FRAGA);
+      svar = alternativ.map((a, i) => {
+        const bokstav = "ABCD"[i];
+        const block = svarsknapp("hopp-block", i, [el("span", "hopp-platta", bokstaver ? bokstav : a.text)]);
+        if (!bokstaver) return { block, ruta: null };
+        block.k.tabIndex = -1; // rutan med svaret är den som läses upp
+        block.k.setAttribute("aria-hidden", "true");
+        return { block, ruta: svarsknapp("hopp-ruta", i, [el("b", "", bokstav), el("span", "", a.text)]) };
+      });
+      lager.replaceChildren(...svar.map((s) => s.block.k));
+      rutorEl.replaceChildren(...svar.filter((s) => s.ruta).map((s) => s.ruta.k));
+      rutorEl.hidden = !bokstaver;
+      satLast(true);
+    },
+    satLast,
+    /** Lägg knapparna över blocken. synlig = 0–1 medan de flyter in. */
+    placera(rutor, synlig) {
+      lager.style.opacity = String(synlig);
+      if (rutor.length) lager.style.fontSize = `${Math.round(Math.min(...rutor.map((r) => r.w)) * TEXT_DEL)}px`;
+      rutor.forEach((r, i) => {
+        const s = svar[i];
+        const lage = [r.x, r.y, r.w, r.h].map((v) => Math.round(v * 2) / 2).join(" ");
+        if (!s || s.lage === lage || s.block.k.classList.contains("fel")) return; // ✗ sjunker inte med blocket
+        s.lage = lage;
+        const { style } = s.block.k;
+        const [x, y, w, h] = lage.split(" ");
+        style.transform = `translate(${x}px, ${y}px)`;
+        style.width = `${w}px`;
+        style.height = `${h}px`;
+      });
+    },
+    markera(vald) {
+      svar.forEach((s, i) => { for (const { k } of allaKnappar(s)) k.classList.toggle("vald", i === vald); });
+    },
+    /** Visa hur det gick: "ratt" eller "fel" på svar i. */
+    visaSvar(i, hur) {
+      for (const { k, tecken } of allaKnappar(svar[i])) {
+        k.classList.add(hur);
+        tecken.textContent = hur === "ratt" ? "✓" : "✗";
+      }
+    },
+    /** Blocken sjunker: ta bort deras knappar. A–D-rutorna står kvar till nästa fråga. */
+    tomBlock() {
+      slappFokus();
+      lager.replaceChildren();
+    },
+    visaBesked(rubrik, rad = "") {
+      besked.replaceChildren(el("b", "", rubrik), ...(rad ? [el("span", "", rad)] : []));
+      besked.hidden = false;
+    },
+    doljBesked() { besked.hidden = true; },
+    satLage({ raknare: n, varv, rekord, biom }) {
+      antal.textContent = `${n} av ${RATT_PER_BIOM}`;
+      prick.forEach((p, i) => p.classList.toggle("klar", i < n));
+      varvEl.textContent = varv > 1 ? `${biom}, varv ${varv}` : biom;
+      rekordEl.textContent = `Rekord ${rekord}`;
+    },
+    sloja(pa) { slojan.classList.toggle("pa", pa); },
+  };
+}
