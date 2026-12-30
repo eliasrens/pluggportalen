@@ -1824,7 +1824,7 @@ skriptande elev kan ge ≤ 3 EXP/15 s – spårbart per elev i `expMembers`.
 
 **Regelregistret** (`src/klasscenter/kc-exp-regler.js`): quiz/läsförståelse
 ≥ 50 % rätt = 1 varje omgång; para/memory/kunskapsjakt/sanningsjakt/
-äventyr = 1 de 3 första gångerna per område; Läsresan ≥ 5/7 = 1; Mattematchen
+äventyr/havshoppet = 1 de 3 första gångerna per område; Läsresan ≥ 5/7 = 1; Mattematchen
 var 20:e rätt = 1; Räkna 10 rätt = 1 (rest sparas i `counts`); Live/klass-
 utmaningar = lärarbonus `klassBonusFor(kalla, elevantal)` (t.ex. Live 3/elev).
 En elev i flera klasser ger EXP till varje klass (räknas i varje klass elevantal).

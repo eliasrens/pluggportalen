@@ -246,6 +246,7 @@ export function startaSpel({ mount, kalla, uid = "anon", paSvar = () => {}, paSl
     panel.stage.remove();
   }
   function sluta() {
+    if (slut) return; // dubbelklick: resultatet betalas en gång
     stada();
     paSluta(spel);
   }

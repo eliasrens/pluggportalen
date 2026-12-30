@@ -13,7 +13,7 @@
   color: var(--text);
   cursor: default;
   touch-action: manipulation;
-  --spel-topp: 0px; /* ingen knapprad överst (64-spelyta.css) */
+  --spel-topp: 0px; /* ingen knapprad överst (64-spelyta.css), utom i Plugga: se slutet */
 }
 .adventure-stage.hopp:focus { outline: none; }
 .hopp-duk { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
@@ -51,7 +51,7 @@
 
 .hopp-topp {
   position: absolute;
-  top: 10px; left: 10px; right: 10px;
+  top: calc(10px + var(--spel-topp)); left: 10px; right: 10px;
   z-index: var(--z-scen-ui);
   display: grid;
   grid-template-columns: minmax(0, 1fr); /* raden överst får aldrig göra frågan bredare än ytan */
@@ -239,7 +239,40 @@
 @media (min-width: 821px) {
   .spelyta:has(.hopp) { overflow-y: auto; }
   .spelyta > .adv-ram:has(.hopp) { align-self: start; } /* lika hög som spelytan, så att helskärmsknappen ligger längst ner */
+  /* I Plugga (#971) ligger "Till området" och titeln överst: räknaren och frågan börjar under dem. */
+  .spelyta > .back-link ~ #game-body .adv-ram:not(.adv-helskarm-pa) .hopp { --spel-topp: 52px; }
 }
+/* På en bred skärm får räknaren plats på samma rad, till höger om titeln. */
+@media (min-width: 1366px) {
+  body.spel-lage .back-link ~ #game-body .adv-ram:not(.adv-helskarm-pa) .hopp { --spel-topp: 0px; }
+  body.spel-lage .back-link ~ #game-body .adv-ram:not(.adv-helskarm-pa) .hopp-hud { margin-left: 330px; }
+}
+
+/* --- Startskärmen i Plugga (#971, src/games-havshoppet.js) ------------------------- */
+
+.hopp-start p { margin: 0; }
+.hopp-start > p:first-child { padding-inline: 44px; } /* fri från helskärmsknappen */
+.hopp-start { display: grid; justify-items: center; gap: 14px; }
+.hopp-start-val { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 0; padding: 0; border: 0; min-width: 0; }
+.hopp-start-val legend { margin-bottom: 8px; padding: 0; font-weight: 800; }
+.hopp-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 4px 14px;
+  border: 2.5px solid #3b3350;
+  border-radius: 999px;
+  background: #fff;
+  color: var(--text);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.hopp-chip input { width: 20px; height: 20px; margin: 0; }
+.hopp-chip:hover { background: #eaf4ff; }
+.hopp-chip[aria-pressed="true"], .hopp-chip:has(:checked) { background: #fff3c4; }
+.hopp-chip:focus-visible, .hopp-chip:has(:focus-visible) { outline: 3px solid var(--bla-mork); outline-offset: 2px; }
 
 @media (max-width: 620px) {
   .adventure-stage.hopp { height: 76vh; height: 76dvh; }
