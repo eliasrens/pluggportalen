@@ -40,10 +40,11 @@ for (const [namn, yta] of Object.entries(YTOR)) {
           });
         },
       });
-      // Ett quiz på mobil: korridoren är bred för en rad också, så i sicksack åker de flesta sakerna ut ur bilden längre bort.
-      const minst = antal === "blandat" && yta.bredd < 560 ? 3 : 24;
+      // Ett quiz på mobil: korridoren är bred för en rad också, så i sicksack åker sakerna ut ur bilden innan de är framme
+      // vid blocken. Med frågor av olika höjd: hopp-dekor-yta.test.js.
+      const quizMobil = antal === "blandat" && yta.bredd < 560, minst = quizMobil ? 3 : 24;
       assert.ok(passerar >= minst, `${antal} svar: bara ${passerar} saker åkte ut åt sidan på 120 hopp`);
-      assert.ok(kollade > 0);
+      assert.ok(kollade > 0 || quizMobil);
     }
   });
 
