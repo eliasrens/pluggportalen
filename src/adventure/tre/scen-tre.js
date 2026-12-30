@@ -20,7 +20,7 @@
 import { laddaThree } from "../../tre/tre-ladda.js";
 import { NIVAER, NIVA_STANDARD, lasSparadNiva } from "../../tre/niva.js";
 import { BREDD, HOJD, LUTNING_UT, byggFigur } from "../../tre/figur.js";
-import { laddaFigurBilder } from "../../tre/figur-bild.js";
+import { FIGUR_BREDD, laddaFigurBilder } from "../../tre/figur-bild.js";
 import { slappAllt } from "../../tre/geometri.js";
 import { lager } from "../../tre/val.js";
 import { skapaSkarpa } from "../../tre/skarpa.js";
@@ -49,7 +49,7 @@ const MORKER = 0x1d1622;
 export async function laddaScen({ avatarId, avatarItems } = {}) {
   const [T, bilder] = await Promise.all([
     laddaThree(),
-    laddaFigurBilder({ avatarId, avatarItems, verktyg: resolveHandTool(gruvanTheme) }),
+    laddaFigurBilder({ avatarId, avatarItems, bredd: FIGUR_BREDD, verktyg: resolveHandTool(gruvanTheme) }),
   ]);
   return (o) => skapaTreScen({ T, bilder, ...o });
 }
