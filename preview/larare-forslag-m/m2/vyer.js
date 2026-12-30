@@ -23,10 +23,10 @@ const rubrik = (S, namn, knappar = "") => `<header class="huvud"><h1 tabindex="-
 // --- Menyn ------------------------------------------------------------------------
 const marke = (n) => (n ? `<span class="antal">${n} att rätta</span>` : "");
 const val = (S, s) => lank(s.id, `${ikon(s.ikon, 18)}<span class="namn">${s.namn}</span>${marke(s.marke)}`, "val", s.id === S.sida);
-/** Rubriken är en knapp. Är gruppen stängd står det som väntar i den kvar på rubriken. */
+/** Rubriken är en knapp som bara rör sin egen grupp. Är gruppen stängd står det som väntar i den kvar på rubriken. */
 function grupp(S, g) {
   if (!g.namn) return `<div class="grupp">${g.sidor.map((s) => val(S, s)).join("")}</div>`;
-  const oppen = S.grupp === g.id, har = g.sidor.some((s) => s.id === S.sida);
+  const oppen = S.grupper.has(g.id), har = g.sidor.some((s) => s.id === S.sida);
   return `<div class="grupp ${oppen ? "oppen" : ""} ${har ? "har" : ""}"><h2><button type="button" class="gruppknapp" ${act("grupp", g.id)} aria-expanded="${oppen}"><span class="namn">${g.namn}${har && !oppen ? `<span class="sr">, du är här</span>` : ""}</span>${oppen ? "" : marke(g.sidor.reduce((n, s) => n + (s.marke || 0), 0))}${ikon("chev", 16)}</button></h2>
     ${oppen ? `<div class="gruppsidor" role="group" aria-label="${g.namn}">${g.sidor.map((s) => val(S, s)).join("")}</div>` : ""}</div>`;
 }

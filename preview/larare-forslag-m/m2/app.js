@@ -4,11 +4,13 @@
 // (även menyns andra sidor). Adressen läses vid start och vid hashchange, och
 // skrivs vid varje byte. Den ändras med location, så att ett skal runt sidan också
 // får hashchange. Vilken rad som är vald står inte där: detaljerna är stängda från början.
+// Vilka menygrupper som är öppna sparar grupper.js i webbläsaren.
 // ============================================================================
 
 import { ATT_GORA, ELEVER, KLASSER, klass } from "../../larare-forslag/data.js";
 import { SIDOR, sida } from "../../larare-forslag/sidor.js";
 import { arPa, hittaSpel, spelOmraden, syns } from "../../larare-forslag/spel.js";
+import * as grupper from "./grupper.js";
 import { traffar } from "./sok.js";
 import { rita as ritaVy } from "./vyer.js";
 
@@ -17,9 +19,11 @@ const mobil = matchMedia("(max-width: 799px)"), utanSpalt = matchMedia("(max-wid
 const TEMAN = ["mork", "ljus"], FARGER = ["hav", "petrol", "lavendel", "gron"];
 
 const S = {
-  sida: "hem", tema: "mork", klass: "4B", farg: "hav", grupp: "start", flik: "spel", tabell: false,
+  sida: "hem", tema: "mork", klass: "4B", farg: "hav", flik: "spel", tabell: false,
   /** Raden vars detaljer är öppna. null = stängt, och listan har hela bredden. */
   vald: null, listaY: 0,
+  /** Menygrupperna som är öppna. Flera kan vara det samtidigt. */
+  grupper: grupper.oppna,
   popup: null, meny: false, filter: "", valjer: false, valda: new Set(), losen: new Set(), mynt: new Set(),
   fokusAv: new Set(), doldaKlasser: new Set(), av: {}, val: {}, utkast: null, sparat: null, sokAlla: false,
   get k() { return klass(this.klass); },
@@ -85,6 +89,13 @@ function ritaRad(id, fokus) {
   if (fore !== undefined) lista.scrollTop += y() - fore;
   rad.scrollIntoView({ block: "nearest" });
 }
+/** Rullar menyn, och bara den, så att raden för sidan man kom till syns. */
+function visaMenyrad() {
+  const lista = scen.querySelector(".menylista"), rad = synlig(".menylista [aria-current], .grupp.har:not(.oppen) .gruppknapp");
+  if (!rad) return;
+  const l = lista.getBoundingClientRect(), r = rad.getBoundingClientRect();
+  lista.scrollTop += Math.min(0, r.top - l.top) + Math.max(0, r.bottom - l.bottom);
+}
 /** En lista som inte får plats under sin knapp öppnas uppåt i stället. */
 function vandLista() {
   const pop = scen.querySelector("main .pop"), ruta = S.smalt ? null : pop?.closest("[data-rull]");
@@ -108,14 +119,16 @@ function markeraSparat(nyckel) {
 }
 
 // --- Byta sida, klass och rad --------------------------------------------------------
-/** Sätter läget för en sida, utan att rita eller skriva adressen. */
+/** Sätter läget för en sida, utan att rita eller skriva adressen. Menygruppen öppnas, och de andra ligger kvar. */
 function oppnaSida(id) {
-  Object.assign(S, { sida: id, grupp: sida(id).grupp, vald: null, popup: null, meny: false, valjer: false, filter: "", utkast: null, flik: "spel", listaY: 0 });
+  Object.assign(S, { sida: id, vald: null, popup: null, meny: false, valjer: false, filter: "", utkast: null, flik: "spel", listaY: 0 });
+  grupper.oppnaFor(sida(id).grupp);
 }
 function gaTill(id) {
   oppnaSida(id);
   skrivAdress(true);
   rita("main h1");
+  visaMenyrad();
   scrollTo(0, 0);
 }
 function bytKlass(id) {
@@ -127,6 +140,7 @@ function gaTillRad(id, rad) {
   S.vald = rad;
   skrivAdress(true);
   rita("#detalj-h");
+  visaMenyrad();
   scrollTo(0, 0);
   synlig(radFor(rad))?.scrollIntoView({ block: "nearest" });
 }
@@ -144,8 +158,8 @@ function stangPopup() {
 const GOR = {
   sida(v) { gaTill(v); },
   tema(v) { S.tema = v; S.popup = null; skrivAdress(); rita('[data-act="popup"][data-v="profil"]'); },
-  /** Öppnar en menygrupp och stänger den som var öppen. Sidan ligger kvar. */
-  grupp(v) { S.grupp = S.grupp === v ? null : v; rita(); },
+  /** Öppnar eller stänger en menygrupp. De andra grupperna och sidan ligger kvar. */
+  grupp(v) { grupper.vaxla(v); rita(); },
   klass(v) {
     if (S.vald && S.smalt) scrollTo(0, 0);
     bytKlass(v);
@@ -287,9 +301,12 @@ addEventListener("hashchange", () => {
   if (location.hash === adress()) return; // vårt eget klick, redan ritat
   const oppen = S.vald, bytt = lasAdress();
   rita();
+  if (bytt) visaMenyrad();
   if (bytt || (S.smalt && oppen && !S.vald)) scrollTo(0, 0);
 });
 for (const m of [mobil, utanSpalt]) m.addEventListener("change", () => { Object.assign(S, { meny: false, popup: null }); rita(); });
 
 lasAdress();
+grupper.aterstall();
 rita();
+visaMenyrad();
