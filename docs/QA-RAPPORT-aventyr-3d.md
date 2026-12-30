@@ -431,11 +431,37 @@ Provat av kodaren i Chrome utan fönster. Banorna spelades av autopiloten med `?
 | Hela banan med `?2d=1` | Klar med svärd (två omgångar), paraply (räkna), gitarr, julklapp och utan handsak | Autopilot |
 | 3D oförändrat | Hel bana med svärd: 0 bildrutor med fel, kortast 567 ms mellan två byten. Testerna från #963 är gröna | Autopilot och test |
 
-**Fanns redan före #964, inte rättat: säsongssaker kan saknas på vanliga kartan.** Julklappen, polkagrisstaven, häxstaven och godispåsen ritas inte alls om
-deras teckningar laddas klart medan startskärmen visas, och inte heller efter ett byte från 3D. Då syns pickhackan hela tiden, alltså aldrig två saker.
-Provat med julklappen: samma resultat på `b9bc89c3`, i 2 av 3 starter med `?2d=1` och efter bytet från 3D.
+**Säsongssaker saknades ibland på vanliga kartan.** Det felet fanns redan före #964 och är rättat i Gruvan, se nedan.
 
 **Inte provat:** riktiga pekskärmar, elevdatorer och andra webbläsare än Chrome. Skattjakten och Spökjakten spelades inte klart.
 
 `node --test --test-concurrency=2`: 5 991 tester, 5 770 gröna, 220 röda, 1 överhoppad. Inget rött testnamn är nytt jämfört med `b9bc89c3`.
 `test/adventure*`: 223 av 223. Bootgrafen är fortfarande 109 filer.
+
+### Rättat: säsongssaken i handen kunde saknas (`a14d85d2`)
+
+Julklappen, polkagrisstaven, häxstaven och godispåsen ritades inte alls om deras teckningar laddades klart medan startskärmen visades, och inte heller efter
+ett byte från 3D. Nu väntar starten på teckningen innan figuren ritas (`src/adventure/sen-handsak.js`). Under väntan står det "Laddar Gruvan …".
+
+- **Vem väntar:** bara elever i ett tema med verktyg som bär en sak spelet inte känner till ännu, och ingen känd handsak. Först laddas en liten katalog som säger
+  om saken hör till handen. Gör den inte det startar spelet direkt.
+- **Hur länge:** katalogen tog 0,02–0,07 s utan nätbegränsning och 0,6 s på långsamt nät (1,6 Mbit/s). Med teckningen blev det 0,1–0,3 s och 2,2–2,4 s
+  (mätt i en provkopia av `aacbd577`, tre gånger per nät). Efter 3 s startar spelet ändå, med pickhackan i handen.
+
+| Provat i Chrome, två sekunder på startskärmen | Resultat |
+| --- | --- |
+| De fyra säsongssakerna med `?2d=1` | Saken syns i gång |
+| Byte från 3D med julklapp | Saken syns direkt. Resten av banan klar, 0 fel på 1 282 bildrutor |
+| Två hela banor med julklapp och "Spela igen" | 0 fel på 3 095 bildrutor, saken syns även efter omspelet |
+| Teckningen 1,5 s sen | Laddtexten syns, sedan startskärmen och rätt sak |
+| Teckningen kommer aldrig | Startskärmen efter 3,0 s, pickhackan i handen |
+| Teckningen eller katalogen kan inte laddas | Spelet startar, pickhackan i handen |
+| Tomteluva, teckningen kommer aldrig | Startar efter 0,06 s: bara katalogen väntas in |
+| Svärd, eller Skattjakten med julklapp, teckningen kommer aldrig | Ingen laddtext för saken |
+| Eleven lämnar sidan under väntan | Inget startar |
+
+**Kvar:** i Skattjakten och Spökjakten kan säsongssaken fortfarande saknas, precis som före #964 (2 av 2 starter med julklapp i vart tema, både före och efter).
+Andra säsongskläder kan saknas på samma sätt. Det ingick inte här.
+
+`node --test --test-concurrency=2` på `a14d85d2`: 5 998 tester, 5 777 gröna, 220 röda, 1 överhoppad. Inget rött testnamn är nytt jämfört med `b9bc89c3`.
+`test/adventure*`: 230 av 230. Bootgrafen är 109 filer.
