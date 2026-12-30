@@ -10,8 +10,8 @@ import { skapaRigg } from "./helpers/aventyr-rig.js";
 import { bilder, duk, renderare } from "./helpers/tre-rig.js";
 import { gruvanTheme } from "../src/adventure/themes/gruvan.js";
 import { WORLD } from "../src/adventure/themes/gruvan-map.js";
-import { nyttTryck } from "../src/adventure/nytt-tryck.js";
-import { HACKA_KVAR } from "../src/adventure/handregel.js";
+import { nyttTryck } from "../src/nytt-tryck.js";
+import { HACKA_KVAR } from "../src/tre/handregel.js";
 import { skapaTreScen } from "../src/adventure/tre/scen-tre.js";
 import { laddaThree } from "../src/tre/tre-ladda.js";
 

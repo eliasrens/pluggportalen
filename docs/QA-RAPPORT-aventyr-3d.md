@@ -410,7 +410,7 @@ Provat i spelet vid platsen 440, 300: saken kom fram efter 1 s när figuren gick
 
 ## 12. En sak i taget i handen på vanliga kartan (#964)
 
-Samma regel som i 3D (§11) gäller nu på vanliga kartan. Regeln ligger i `src/adventure/handregel.js` och används av både 3D och 2D.
+Samma regel som i 3D (§11) gäller nu på vanliga kartan. Regeln ligger i `src/tre/handregel.js` och används av både 3D och 2D.
 I 2D byts saken med en klass på spelaren och en regel i `games.css`. Markupen är densamma som förut.
 
 Bilder: [före och efter i spelet](qa-aventyr-3d/28-vanliga-kartan-fore-och-efter.webp) och

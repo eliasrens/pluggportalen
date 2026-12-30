@@ -9,6 +9,7 @@
 
 import { PLAN_B, PLAN_L } from "./md-formation.js";
 import { pokalSvg } from "../vy/md-pokal-svg.js";
+import { SKALA_B, SKALA_H } from "./md-avatar-matt.js";
 
 const NS = "http://www.w3.org/2000/svg";
 const NUMMER = [1, 2, 3, 6, 8, 9, 10];
@@ -53,7 +54,7 @@ export function skapa2dRitare({ yta, lugnt = false, final = false }) {
   const bollG = svg.querySelector(".md2-boll");
   let bollPos = [PLAN_L / 2, PLAN_B / 2];
   bollG.style.transform = `translate(${bollPos[0]}px,${bollPos[1]}px)`;
-  const kapten = { i: -1, bild: null };
+  const kapten = { i: -1, duk: null, bild: null };
 
   // fps i 2D: räknas med en egen rAF-räknare (bara för rapporten).
   const bilder = [];
@@ -83,11 +84,16 @@ export function skapa2dRitare({ yta, lugnt = false, final = false }) {
     const g = svg.querySelector(`[data-lag="vi"] .md2-spelare[data-i="${kapten.i}"] .md2-hopp`);
     if (!g || !kapten.bild) return;
     g.querySelector(".md2-avatar")?.remove();
-    const img = svgEl("image", { class: "md2-avatar", x: -2.2, y: -8.4, width: 4.4, height: 5.3, href: kapten.bild });
+    const b = 4.4 * SKALA_B, h = 5.3 * SKALA_H; // figuren är 4,4 × 5,3, luften ligger utanpå
+    const img = svgEl("image", { class: "md2-avatar", x: -b / 2, y: -5.75 - h / 2, width: b, height: h, href: kapten.bild });
     g.appendChild(img);
   }
   function avatar(canvas) {
-    try { kapten.bild = canvas?.toDataURL("image/png") || null; } catch { kapten.bild = null; }
+    kapten.duk = canvas;
+    uppdateraAvatar();
+  }
+  function uppdateraAvatar() {
+    try { kapten.bild = kapten.duk?.toDataURL("image/png") || null; } catch { kapten.bild = null; }
     ritaAvatar();
   }
 
@@ -145,7 +151,7 @@ export function skapa2dRitare({ yta, lugnt = false, final = false }) {
   return {
     typ: "2d",
     lag, spelare, boll, firar, malEffekt, avatar, straffVy, fest,
-    zoom() {}, uppdateraAvatar() {},
+    zoom() {}, uppdateraAvatar,
     fps() {
       if (bilder.length < 10) return { snitt: 0, lagst: 0, bilder: bilder.length };
       const d = [];

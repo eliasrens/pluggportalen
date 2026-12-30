@@ -10,7 +10,7 @@ import * as data from "./data.js";
 import { avatarMarkup, DEFAULT_AVATAR, avatarArtReady, loadAvatarArt } from "./avatars.js";
 import { coinIcon, starIcon } from "./icons.js";
 import { ALLTID_OPPNA, modulesHiddenForStudent, OPT_IN_MODULES, STUDENT_MODULES } from "./gamemode-visibility.js";
-import { sidebarBody, hamburger, toggleSidomeny, go, escHtml, el, flash } from "./ui-grund.js";
+import { sidebarBody, hamburger, toggleSidomeny, go, escHtml, el, flash, glomMal } from "./ui-grund.js";
 
 export * from "./ui-grund.js";
 
@@ -390,7 +390,9 @@ export async function renderTopbar() {
     if (window.__ppLamnaVakt?.({ oldURL: location.href, newURL: `${location.href.split("#")[0]}#/` })) return;
     // Schack (#780 F1): ta bort elevens väntan i lobbyn medan eleven ännu är inloggad (högst 1,5 s).
     await window.__ppSchackLamna?.();
+    await window.__ppLaxorLamna?.(); // de sista svaren och mynten i läxan (#969, högst 1,5 s)
     data.logout();
+    glomMal(); // läxlänken (#982)
     go("#/");
   });
 

@@ -16,7 +16,7 @@
 
 import { el } from "../ui.js";
 import { renderQuestionCard } from "../game-questions.js";
-import { nyttTryck } from "./nytt-tryck.js";
+import { nyttTryck } from "../nytt-tryck.js";
 
 /** Enkel HTML-escape för lärar-inmatad titel/underrubrik. */
 function esc(s) {

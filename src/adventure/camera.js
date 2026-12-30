@@ -10,6 +10,7 @@
 // Två garantier temat ber om:
 //   • ~1/6 av kartan syns åt gången  → fitZoom() sätter zoom utifrån viewFraction
 //     (tune:bar per tema), men aldrig så lågt att man ser UTANFÖR bildkanten.
+//     En yta bredare än VANLIG_BREDD visar mer av kartan i samma skala (#974).
 //   • Ingen hoppighet                → focus lerpas mjukt mot spelaren (bildruts-
 //     oberoende via tau) och clampas så viewporten alltid ligger inom världen.
 // ============================================================================
@@ -26,20 +27,25 @@ export function lerp(a, b, t) {
   return a + (b - a) * t;
 }
 
+/** Så bred är spelytan som mest på en vanlig sida (.container i 02-layout-meny.css). */
+export const VANLIG_BREDD = 840;
+
 /**
  * Zoom (skala världsenhet→skärmpixel) så att ~viewFraction av kartan syns, men
  * ALDRIG mindre än "cover" (då skulle man se utanför bildkanten). Med en stor
  * värld och viewFraction = 1/6 vinner det önskade zoomet; med en liten värld
- * vinner cover så bilden fyller scenen.
- * @param {{w:number,h:number}} screen  scenens pixelstorlek
+ * vinner cover så bilden fyller scenen. Över VANLIG_BREDD växer inte det önskade
+ * zoomet mer: figuren och sakerna behåller sin storlek och mer av kartan syns.
+ * @param {{w:number,h:number,bredare?:number}} screen  scenens pixelstorlek. bredare = så många
+ *   pixlar bredare än på en vanlig sida är scenen: de visar också mer av kartan
  * @param {{w:number,h:number}} world   världens storlek (bildens pixlar)
- * @param {number} viewFraction         ~andel av världsBREDDEN som ska rymmas
+ * @param {number} viewFraction         ~andel av världsBREDDEN som ska rymmas (upp till VANLIG_BREDD)
  */
 export function fitZoom(screen, world, viewFraction) {
   if (!(world.w > 0) || !(world.h > 0)) return 1;
   const cover = Math.max(screen.w / world.w, screen.h / world.h);
   const vf = viewFraction > 0 ? viewFraction : 1 / 6;
-  const desired = screen.w / (world.w * vf);
+  const desired = Math.min(screen.w - (screen.bredare || 0), VANLIG_BREDD) / (world.w * vf);
   return Math.max(cover, desired);
 }
 
@@ -92,7 +98,7 @@ export function createCamera({ world, viewFraction = 1 / 6, tau = 0.12 } = {}) {
   let primed = false; // första update:en snäpper fokus (ingen inledande glidning)
 
   function setScreen(s) {
-    screen = { w: Math.max(1, s.w), h: Math.max(1, s.h) };
+    screen = { w: Math.max(1, s.w), h: Math.max(1, s.h), bredare: s.bredare };
     zoom = fitZoom(screen, world, viewFraction);
   }
 

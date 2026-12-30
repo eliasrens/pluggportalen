@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="sv">
+  <head>
+    <!-- PREVIEW #981: plagg och figurer där de visas. Varje rad är en figur med plagg:
+         butikens kort (gratisfigurer finns inte där), profilen fram och bak, och spelens färdiga bilder (samma kod som spelen).
+         ?avatar=cat&plagg=vintermossa,amulett ritar bara den raden. -->
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Förhandsvisning – plagg i profilen, butiken och spelen</title>
+    <link rel="stylesheet" href="../src/styles.css" />
+    <style>
+      body { margin: 0; padding: 12px; background: #dcebf3; color: #3b3350; }
+      table { border-collapse: collapse; }
+      th, td { padding: 6px 10px; text-align: center; vertical-align: bottom; font-size: 0.85rem; }
+      td .avatar-figure { font-size: 150px; margin-top: 16px; }
+      td canvas { height: 210px; display: block; margin: 0 auto; }
+      td .shop-emoji { font-size: 5rem; }
+    </style>
+  </head>
+  <body>
+    <table>
+      <thead><tr><th></th><th>Butiken</th><th>Profilen</th><th>Bakifrån</th><th>Havshoppet, Gruvan</th><th>Bakifrån</th><th>Kurragömma</th><th>Matchdagen</th></tr></thead>
+      <tbody id="rader"></tbody>
+    </table>
+    <script type="module">
+      import { avatarKonstKlar, avatarMarkup } from "../src/avatars.js";
+      import { itemSvg, loadCollectionArt } from "../src/art-items.js";
+      import { wearableSvg } from "../src/art-wearables.js";
+      import { avatarBakMarkup } from "../src/avatar-bak/avatar-bak.js";
+      import { FIGUR_BREDD, laddaFigurBilder } from "../src/tre/figur-bild.js";
+      import { skapaAvatarBilder } from "../src/tre/avatar-bild.js";
+      import { AVATAR_LUFT } from "../src/live/formats/kurragomma/scen/kg-figur.js";
+      import { FIGUR_B, LUFT } from "../src/matchdagen/plan/md-avatar-matt.js";
+
+      const q = new URLSearchParams(location.search);
+      const RADER = q.get("avatar") ? [[q.get("avatar"), (q.get("plagg") || "").split(",").filter(Boolean)]] : [
+        ["fox", ["parlhalsband", "keps", "cape", "svard"]],
+        ["fox", ["amulett", "keps", "cape", "svard"]],
+        ["jul-av-ren", []],
+        ["cat", ["jul-oronmuffar"]],
+        ["cat", ["riddarhjalm"]],
+        ["cat", ["vintermossa"]],
+        ["unicorn", []],
+        ["rabbit", []],
+      ];
+      await Promise.all([avatarKonstKlar(), loadCollectionArt()]);
+      const rader = document.getElementById("rader");
+      for (const [avatarId, avatarItems] of RADER) {
+        const visa = avatarItems[0] || avatarId;
+        const rad = document.createElement("tr");
+        rad.innerHTML = `<th>${avatarId}<br />${avatarItems.join("<br />")}</th>
+          <td><div class="shop-emoji">${wearableSvg(visa) || itemSvg(visa) || ""}</div></td>
+          <td>${avatarMarkup(avatarId, avatarItems)}</td><td>${avatarBakMarkup(avatarId, avatarItems)}</td><td></td><td></td><td></td><td></td>`;
+        rader.append(rad);
+        const { fram, bak } = await laddaFigurBilder({ avatarId, avatarItems, bredd: FIGUR_BREDD });
+        const spelbild = (o) => new Promise((los) => {
+          const bilder = skapaAvatarBilder({ ...o, roster: { info: () => ({ avatarId, avatarItems }) } });
+          bilder.onKlar(() => los(bilder.bild("jag")));
+          bilder.bild("jag");
+        });
+        const kg = await spelbild({ luft: AVATAR_LUFT });
+        const md = await spelbild({ bredd: FIGUR_B, luft: LUFT });
+        [fram, bak, kg, md].forEach((duk, i) => rad.children[4 + i].append(duk));
+      }
+      document.body.dataset.klar = "1";
+    </script>
+  </body>
+</html>
