@@ -207,6 +207,28 @@ test("går spelet inte att öppna finns Skriv svaren kvar", async () => {
   assert.deepEqual(resultat(), { basta: 1, ratt: 1, forsok: 1 });
 });
 
+test("två tryck i samma ögonblick startar ett enda spel, på första knappen och på Hoppa igen", async () => {
+  let starter = 0;
+  rig.starta = async () => { starter++; await rig.vanta(3); };
+  const dubbeltryck = async (sel) => {
+    const knapp = $(sel);
+    knapp.click();
+    knapp.click();
+    await rig.vanta(40);
+    assert.deepEqual([steg(), $("[data-spelfel]").hidden, rig.spel?.stadat], ["spel", true, false], sel);
+  };
+  await dubbeltryck('[data-act="hoppa"]');
+  assert.equal(starter, 1);
+  hoppa(2);
+  rig.spel.sluta();
+  await dubbeltryck("[data-hoppa]");
+  assert.equal(starter, 2);
+  hoppa(3);
+  rig.spel.sluta();
+  await rig.vanta();
+  assert.deepEqual(resultat(), { ratt: 5, forsok: 2 });
+});
+
 test("två tabeller i samma läxa: bara en övning är igång, och båda sparas", async () => {
   const annan = await oppna("alva", { ...bilaga, id: "b2", tabeller: [4] });
   await tryck("hoppa");

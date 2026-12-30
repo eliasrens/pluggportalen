@@ -262,6 +262,23 @@ Uppdraget: `docs/UTVECKLINGSUPPDRAG_HAVSHOPPET.md` §6.2 och tillägget.
    lyssnar på hela sidans tangenter, och snabbsvaret håller kvar fokus.
 7. **Går spelet inte att öppna** visas en rad om det, och "Skriv svaren" finns kvar.
 
+#### Val som gjordes under bygget, och varför
+
+- **"Hoppa igen" ligger som andra knapp på resultatet**, efter "Nu kan du testa att
+  skriva svaren". Den som vill nöta mer behöver bara ett tryck.
+- **Resultatet visas kvar i helskärmen.** Då hoppar inte skärmen när spelet slutar.
+  Helskärmen släpps när eleven går vidare till "Skriv svaren".
+- **Bara en tabellövning i taget på sidan**, även när läxan har flera tabeller. Annars
+  går samma tangenttryck till två övningar.
+- **"Avbryt" syns medan spelet laddas**, så att en långsam dator inte låser fast eleven.
+- **Logga ut väntar högst 1,5 s på svaren och mynten**, eftersom nästa elev kan sitta vid
+  samma dator. Det krävde en rad i `src/ui.js`, utanför läxornas kod.
+- **Det som inte hann sparas ligger kvar i minnet för just den eleven**, tills samma elev
+  loggar in igen utan att sidan har laddats om. Stängs fliken helt kan de sista sekunderna
+  gå förlorade, som tidigare.
+- **Ett svar räknas när figuren landar.** Ett hopp som avbryts av att eleven lämnar sidan
+  räknas inte, varken i bocken eller i mynten.
+
 Tester: `test/laxor-hopp-969.test.js`.
 
 ## Glosor för eleven (sub-issue E, #943)

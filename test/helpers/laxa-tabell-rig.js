@@ -46,7 +46,10 @@ export async function resolve(spec, ctx, next) {
   const rig = Object.assign(globalThis.__laxRig, {
     fs, dom, spel: null, setDoc: null, starta: null,
     async startaHavshoppet(o) {
+      const vantar = dom.doc.createElement("div");
+      o.mount.replaceChildren(vantar);
       await rig.starta?.(o);
+      if (vantar.parentNode !== o.mount) return null; // som hopp-spel.js: något annat har tagit platsen
       const s = { ratt: 0, langst: 0, rekord: 7 };
       const spel = {
         o, stadat: false, spel: s,

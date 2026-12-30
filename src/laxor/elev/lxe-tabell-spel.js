@@ -27,10 +27,13 @@ const ord = (n) => (n === 1 ? "1 rätt svar" : `${n} rätta svar`);
 export function oppnaHavshoppet({ plats, bilaga, meId, paLaddar, paStart, paSvar, paSluta, paSkriv, paFel }) {
   const ram = skapaHelskarmsram(plats);
   let spel = null;
+  let laddar = false;
   let stangt = false;
   let rekordFore = 0;
 
   async function starta() {
+    if (laddar || spel || stangt) return; // "Hoppa igen" två gånger i samma ögonblick: ett spel
+    laddar = true;
     paLaddar();
     try {
       const [{ startaHavshoppet }, { tabellFragor }, utseende] = await Promise.all([
@@ -57,6 +60,8 @@ export function oppnaHavshoppet({ plats, bilaga, meId, paLaddar, paStart, paSvar
       if (stangt) return;
       console.warn("Läxor: Havshoppet kunde inte öppnas", err);
       paFel();
+    } finally {
+      laddar = false;
     }
   }
 
