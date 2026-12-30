@@ -13088,6 +13088,18 @@ html.sz-paus .julv-vinkarm { animation-play-state: paused; }
 
 .lxe-tabell-sluta { justify-self: center; }
 
+/* "Hoppa på isflak" och "Skriv svaren" (#969) */
+.lxe-tabell-val { display: flex; flex-wrap: wrap; gap: 12px; }
+.lxe-tabell-val .lxe-knapp { flex-direction: column; gap: 0; }
+.lxe-tabell-val small { font-size: 0.95rem; font-weight: 600; }
+
+.lxe-tabell-spel { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; margin-top: 10px; }
+.lxe-tabell-hoppat { padding: 12px 0; }
+.lxe-tabell-hoppat h4 { margin: 0; outline: none; }
+/* Resultatet behöver ingen helskärmsknapp. Är helskärmen på ska den gå att lämna. */
+.adv-ram:not(.adv-helskarm-pa):has(.lxe-tabell-hoppat) .adv-helskarm { display: none; }
+.adv-helskarm-pa .lxe-tabell-hoppat { padding-top: 72px; }
+
 .lxe-tabell-klart { justify-items: center; text-align: center; }
 .lxe-tabell-klart-emoji { font-size: 3rem; line-height: 1; }
 .lxe-tabell .lxe-tabell-klart-rubrik { font-size: 1.5rem; font-weight: 800; color: var(--gron-mork); }
@@ -13097,6 +13109,17 @@ html.sz-paus .julv-vinkarm { animation-play-state: paused; }
   .lxe-tabell-raknare { grid-template-columns: 1fr 1fr; }
   .lxe-tabell-mot { grid-column: 1 / -1; grid-row: 2; }
   .lxe-tabell-irad, .lxe-tabell-bast { min-width: 0; }
+  .lxe-tabell-val .lxe-knapp { width: 100%; }
+  /* Spelet går ut till kortets kanter, annars får räknaren, rekordet och Sluta inte plats. */
+  .lxe-tabell-spel [data-hav] { margin-inline: -32px; }
+  .lxe-tabell-spel .hopp-hud { flex-wrap: wrap; gap: 5px; }
+  .lxe-tabell-spel .hopp-hud > * { padding-inline: 7px; }
+  .lxe-tabell-spel .lxe-tabell-hoppat { padding-inline: 32px; }
+}
+
+/* Där menyknappen ligger fast uppe till vänster (02-layout-meny.css) ska den inte täcka räknaren. */
+@media (max-width: 820px) {
+  .lxe-tabell-spel [data-hav] { scroll-margin-top: 72px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

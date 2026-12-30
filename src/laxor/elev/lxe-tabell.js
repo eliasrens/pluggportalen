@@ -1,24 +1,26 @@
 // ============================================================================
 // Läxor E2 (#942, spec docs/UTVECKLINGSUPPDRAG_LAXOR.md §4.3): elevens
-// gångertabell-övning. Laddas lat via OVNINGAR.tabell i lxe-bilagor.js.
-// INGET nytt spel: den befintliga snabbsvarskomponenten (src/mult/fast-answer.js)
-// med generatorns opts.tabeller (frågekällan i lxe-tabell-logik.js).
+// gångertabell-övning. Laddas lat via OVNINGAR.tabell i lxe-bilagor.js. Två knappar (#969):
+//   "Hoppa på isflak"  nöta: Havshoppet (src/hopp/, kopplingen i lxe-tabell-spel.js)
+//   "Skriv svaren"     visa att det sitter: den befintliga snabbsvarskomponenten
+//                      (src/mult/fast-answer.js) med generatorns opts.tabeller
+//                      (frågekällan i lxe-tabell-logik.js)
 //
 //   tabellVy(bilaga, { laxa, meId }) → { el, destroy() }
 //
-// Flödet: "Börja öva" → frågor tills eleven klarar lärarens mål ("Klara 20
+// "Skriv svaren": frågor tills eleven klarar lärarens mål ("Klara 20
 // rätt i rad") → "Vill du köra en gång till?". Räknaren visar rätt i rad och
 // bästa hittills. Ett fel nollställer rätt i rad, och talet kommer tillbaka
 // strax efter. Snabbsvaret håller fokus i svarsfältet – därför startar
 // övningen först på knapptryck (sidans PDF och Klar!-knapp ska gå att nå), och
 // Esc eller "Sluta öva" släpper den.
 //
-// SPARNING (§3): bocken laxor/{id}/elev/{uid}.tabell[bilagaId] =
-// { basta, ratt, forsok, senast } (betydelsen: lxe-tabell-logik.js). En
-// skrivning högst var SPARA_MS under övningen (ratt/forsok som increment –
-// aldrig en läsning först), direkt när målet nås, när eleven slutar och när
-// fliken döljs. Fel vid skrivningen (t.ex. läxan arkiverad) stoppar aldrig
-// övningen – ökningarna sparas med nästa skrivning.
+// "Hoppa på isflak" ökar ratt och forsok i bocken och ger mynt per rätt svar,
+// men rör aldrig basta och anropar aldrig malNatt: målet och bonusen nås bara i
+// "Skriv svaren". Bara en övning i taget är igång på sidan.
+//
+// SPARNING (§3): lxe-tabell-spara.js, gemensam för båda. Fel vid skrivningen
+// (t.ex. läxan arkiverad) stoppar aldrig övningen.
 //
 // KROKEN FÖR PLUGGMYNT (E3 #944, §4.4): tabellMynt nedan, fylls av
 // lxe-mynt.js (kopplaTabell, via OVNINGAR i lxe-bilagor.js):
@@ -31,23 +33,21 @@
 // ============================================================================
 
 import { escHtml } from "../../ui.js";
-import { increment, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import { checkMultAnswer } from "../../mult/generator.js";
 import { mountFastAnswer } from "../../mult/fast-answer.js";
 import { laxorForMe } from "./laxor-watch.js";
-import { skrivBock } from "./lxe-bock.js";
 import { tabellNamn } from "../typer/tabell.js";
-import { attSpara, angraSpara, nyOmgang, nyRaknare, registrera, tabellKalla } from "./lxe-tabell-logik.js";
+import { innanUtloggning } from "./lxe-lamna.js";
+import { nyOmgang, registrera, tabellKalla } from "./lxe-tabell-logik.js";
+import { tabellSparning } from "./lxe-tabell-spara.js";
+import { oppnaHavshoppet } from "./lxe-tabell-spel.js";
 
 /** E3 fyller i (se ovan). */
 export const tabellMynt = { ratt: null, malNatt: null };
 
-const SPARA_MS = 5000;
-
-// Det som sparats i den här sessionen ({uid}/{laxaId}/{bilagaId} → bästa): bocken i
-// bevakningen läses bara en gång, så en ny visning av läxan börjar härifrån. uid:t
-// i nyckeln – en utloggning laddar inte om sidan (delad dator i klassrummet).
-const sparatHar = new Map();
+// Övningen som är igång på sidan (en läxa kan ha flera tabeller): spelet lyssnar på
+// hela sidans tangenter, och snabbsvaret håller kvar fokus.
+let igang = null;
 
 /** fast-answer.css en gång (samma mönster som Mattematchen). */
 function laddaCss() {
@@ -73,18 +73,12 @@ function kalla(fn, info) {
   }
 }
 
-/** Ökningarna i bocken (merge, klar rörs inte – se lxe-bock.js). */
-function skriv(laxa, meId, bid, ut) {
-  return skrivBock(laxa, meId, {
-    tabell: { [bid]: { basta: ut.basta, ratt: increment(ut.ratt), forsok: increment(ut.forsok), senast: serverTimestamp() } },
-  });
-}
-
 export async function tabellVy(b, { laxa, meId }) {
-  const nyckel = `${meId}/${laxa.id}/${b.id}`;
   const { bock } = await laxorForMe(meId);
-  const franBock = bock(laxa.id)?.tabell?.[b.id] || null;
-  const r = nyRaknare(b.mal, { basta: Math.max(Number(franBock?.basta) || 0, sparatHar.get(nyckel) || 0) });
+  const post = { laxa, meId, bilagaId: b.id };
+  const sparning = tabellSparning({ ...post, hur: "skriv", mal: b.mal, sparat: bock(laxa.id)?.tabell?.[b.id] || null });
+  const spelsparning = tabellSparning({ ...post, hur: "spel" });
+  const { r } = sparning;
   const mal = r.mal;
   const kallan = tabellKalla(b);
 
@@ -94,9 +88,18 @@ export async function tabellVy(b, { laxa, meId }) {
     <h3 class="lxe-bilaga-rubrik"><span aria-hidden="true">✖️</span> Gångertabell
       <small>${escHtml(tabellNamn(b.tabeller))}${b.division ? " · även division" : ""}</small></h3>
     <div class="lxe-tabell-start" data-steg="start">
-      <p class="lxe-tabell-mal">Målet: <b>klara ${mal} rätt i rad</b>.</p>
+      <p class="lxe-tabell-mal">Målet: <b>klara ${mal} rätt i rad</b> när du skriver svaren.</p>
       <p class="lxe-tabell-basta-text" data-basta-text></p>
-      <button type="button" class="lxe-knapp lxe-knapp-stor" data-act="borja">Börja öva</button>
+      <p class="lxe-tyst" data-spelfel role="status" hidden>Isflaken går inte att öppna just nu. Öva genom att skriva svaren i stället.</p>
+      <div class="lxe-tabell-val">
+        <button type="button" class="lxe-knapp lxe-knapp-stor" data-act="hoppa">Hoppa på isflak<small>Öva så länge du vill</small></button>
+        <button type="button" class="lxe-knapp lxe-knapp-stor lxe-knapp-ljus" data-act="borja">Skriv svaren<small>Visa att du kan</small></button>
+      </div>
+    </div>
+    <div class="lxe-tabell-spel" data-steg="spel" hidden>
+      <div data-hav></div>
+      <button type="button" class="lxe-knapp lxe-knapp-liten lxe-knapp-ljus lxe-tabell-sluta" data-act="avbryt">Avbryt</button>
+      <p class="lxe-tabell-mynt" data-mynt-spel hidden></p>
     </div>
     <div class="lxe-tabell-ovning" data-steg="ovning" hidden>
       <div class="lxe-tabell-raknare">
@@ -123,10 +126,10 @@ export async function tabellVy(b, { laxa, meId }) {
   const faRot = $("[data-fa]");
 
   let fa = null;
-  let timer = 0;
+  let hav = null;
+  let omgang = 0; // räknas upp när övningen stängs: en laddning som blir klar efteråt gäller inte
   let klartTimer = 0;
   let borta = false;
-  let skriver = Promise.resolve();
 
   function visaSteg(steg) {
     for (const x of rot.querySelectorAll("[data-steg]")) x.hidden = x.dataset.steg !== steg;
@@ -138,33 +141,32 @@ export async function tabellVy(b, { laxa, meId }) {
     $("[data-basta-text]").textContent = r.basta > 0 ? `Bästa hittills: ${r.basta} rätt i rad.` : "";
   }
 
-  function sparaNu() {
-    clearTimeout(timer);
-    timer = 0;
-    const ut = attSpara(r);
-    if (!ut) return skriver;
-    sparatHar.set(nyckel, Math.max(sparatHar.get(nyckel) || 0, ut.basta));
-    skriver = skriver.then(() => skriv(laxa, meId, b.id, ut)).catch((err) => {
-      console.warn("Läxor: tabellresultatet kunde inte sparas", err);
-      angraSpara(r, ut);
-    });
-    return skriver;
-  }
-  const sparaSnart = () => {
-    if (!timer) timer = setTimeout(sparaNu, SPARA_MS);
-  };
-
   function stang() {
+    omgang++;
     clearTimeout(klartTimer);
     fa?.destroy();
     fa = null;
+    hav?.stang();
+    hav = null;
     rot.removeEventListener("keydown", vidEsc);
+    if (igang === tillStart) igang = null;
   }
-  function sluta() {
+  function tillStart() {
     stang();
-    sparaNu();
+    sparning.nu();
+    spelsparning.nu();
     ritaRaknare();
     visaSteg("start");
+  }
+  /** Den här övningen startar: stäng det som är igång, här eller i en annan bilaga. */
+  function taOver() {
+    if (igang !== tillStart) igang?.();
+    stang();
+    igang = tillStart;
+    $("[data-spelfel]").hidden = true;
+  }
+  function sluta() {
+    tillStart();
     $('[data-act="borja"]').focus();
   }
   function vidEsc(e) {
@@ -184,7 +186,7 @@ export async function tabellVy(b, { laxa, meId }) {
     if (ratt) kalla(tabellMynt.ratt, { laxa, bilaga: b, meId, iRad: r.iRad, myntRad });
     if (malNatt) {
       kalla(tabellMynt.malNatt, { laxa, bilaga: b, meId, forstaGangen: fore < mal, myntRad: $("[data-mynt-klart]") });
-      sparaNu();
+      sparning.nu();
       // Låt "✅ RÄTT!" synas ett ögonblick innan frågan byts mot beskedet.
       fa?.setEnabled(false, "");
       klartTimer = setTimeout(() => {
@@ -194,38 +196,75 @@ export async function tabellVy(b, { laxa, meId }) {
       }, 600);
       return;
     }
-    sparaSnart();
+    sparning.snart();
   }
 
   async function borja() {
+    taOver();
     nyOmgang(r);
     ritaRaknare();
     visaSteg("ovning");
+    const min = omgang;
     await laddaCss();
-    if (borta) return;
-    stang();
+    if (min !== omgang) return;
     fa = mountFastAnswer(faRot, { source: kallan, check: checkMultAnswer, onAnswer: vidSvar });
     rot.addEventListener("keydown", vidEsc);
+  }
+
+  // --- Hoppa på isflak -------------------------------------------------------------
+
+  function vidHopp({ ratt }) {
+    if (borta) return;
+    registrera(spelsparning.r, ratt);
+    if (ratt) kalla(tabellMynt.ratt, { laxa, bilaga: b, meId, iRad: spelsparning.r.iRad, myntRad: $("[data-mynt-spel]") });
+    spelsparning.snart();
+  }
+
+  function hoppa() {
+    taOver();
+    visaSteg("spel");
+    const avbryt = $('[data-act="avbryt"]');
+    hav = oppnaHavshoppet({
+      plats: $("[data-hav]"),
+      bilaga: b,
+      meId,
+      paLaddar: () => {
+        nyOmgang(spelsparning.r); // ett försök per spelstart
+        avbryt.hidden = false;
+      },
+      paStart: () => { avbryt.hidden = true; },
+      paSvar: vidHopp,
+      paSluta: () => spelsparning.nu(),
+      paSkriv: borja,
+      paFel: () => {
+        tillStart();
+        $("[data-spelfel]").hidden = false;
+        $('[data-act="borja"]').focus();
+      },
+    });
   }
 
   rot.addEventListener("click", (e) => {
     const act = e.target.closest("[data-act]")?.dataset.act;
     if (act === "borja" || act === "igen") borja();
     else if (act === "sluta") sluta();
+    else if (act === "hoppa") hoppa();
+    else if (act === "avbryt") {
+      tillStart();
+      $('[data-act="hoppa"]').focus();
+    }
   });
-  const vidDold = () => {
-    if (document.visibilityState === "hidden") sparaNu();
-  };
-  document.addEventListener("visibilitychange", vidDold);
+  const slutaVanta = innanUtloggning(tillStart);
   ritaRaknare();
 
   return {
     el: rot,
     destroy() {
       borta = true;
-      document.removeEventListener("visibilitychange", vidDold);
+      slutaVanta();
       stang();
-      sparaNu();
+      sparning.stang();
+      spelsparning.stang();
     },
   };
 }
