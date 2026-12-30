@@ -27,6 +27,34 @@ stäng egna flikar och servrar efteråt.
 
 ---
 
+# STEG 1b – TRE VARIANTER AV FÖRSLAG A (Elias 2026-12-30)
+
+Elias ord: "Jag tycker om A gör tre olika mock ups utifrån A och se tre agenter så det går snabbt en gör en egen mock
+ups alltså och så sätter ihop allting så jag lätt kan bläddra ihop mellan dem."
+
+**Gemensamt för alla tre (det Elias gillade i A):** vänstermeny med text där alla sidor syns, grupperade som i §2,
+klassväljaren i menyn, sökfältet överst, lugnt uttryck. Samma innehåll, elever, klasser och spel som i A
+(`preview/larare-forslag/`, återanvänd data och `spel.js`). Lös det A var sämst på: långa sidor.
+
+| Variant | Mapp | Idé |
+| --- | --- | --- |
+| **A1 – Luftig** | `preview/larare-forslag-a/a1/` | A förfinad. Stor tydlig text, mycket luft, tunna linjer, inga rutor. Det mesta är ihopfällt tills man behöver det |
+| **A2 – Kompakt** | `preview/larare-forslag-a/a2/` | Allt ryms på en skärm. Täta rader, lista till vänster och detaljer till höger, så att man slipper rulla. "Vad eleverna ser" i kolumner som i förslag B |
+| **A3 – Varm** | `preview/larare-forslag-a/a3/` | Mjuka ytor, rundare former, mer av Pluggportens gröna och områdenas färger. Vänlig men fortfarande proffsig. Hem visar dagen tydligt |
+
+Skillnaden ska synas direkt i upplägg och känsla, inte bara i färgton.
+
+**Tekniskt avtal, så att allt går att sätta ihop utan krockar:**
+- Varje variant är en egen fristående sida, `index.html` i sin mapp, och ändrar inga filer utanför mappen.
+- Den läser `#sida=hem|elever|ser|laxor&tema=mork|ljus` vid start och vid `hashchange`, och uppdaterar samma adress
+  när man klickar i menyn. Ingen egen rad för att byta förslag.
+- Fyra sidor: Hem, Elever med sidopanelen öppen, Vad eleverna ser med Schack utfällt, Läxor. Mörkt och ljust.
+- Ihopsättningen är `preview/larare-forslag-a.html`: ett skal som visar en variant i taget i en ram.
+
+`src/`, regler och functions rörs inte. Steg 2 är fortfarande stoppat tills Elias valt.
+
+---
+
 # UTVECKLINGSUPPDRAG: LÄRARSIDAN – BÄTTRE SORTERAD OCH MER PROFESSIONELL
 
 Spara som `docs/UTVECKLINGSUPPDRAG_LARARSIDA_NY_DESIGN.md` och gör en epic med sub-issues (A–H, §9).
