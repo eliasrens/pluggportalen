@@ -53,11 +53,11 @@ const hex = (farg) => `#${farg.toString(16).padStart(6, "0")}`;
 const tal = (v) => String(Math.round(v * 1000) / 1000);
 const polygon = (punkter, stil) => `<polygon points="${punkter.map((q) => q.map(tal).join(",")).join(" ")}" ${stil}/>`;
 
-/** En del av bilden → [form] eller [sidan, ovansidan], var och en { rita(stil), farg }. */
+/** En del av bilden → [form] eller [sidan, ovansidan]: { rita(stil), farg, egen? }. egen = har en egen kontur, så att en sak på ön syns. */
 function ritdelar(d) {
   if (d.klot) {
     const [x, y] = platt(...d.klot), [rx, ry, rz] = d.radie;
-    return [{ rita: (stil) => `<ellipse cx="${tal(x)}" cy="${tal(y)}" rx="${tal(rx)}" ry="${tal(Math.hypot(ry * COS, rz * SIN))}" ${stil}/>`, farg: d.farg }];
+    return [{ rita: (stil) => `<ellipse cx="${tal(x)}" cy="${tal(y)}" rx="${tal(rx)}" ry="${tal(Math.hypot(ry * COS, rz * SIN))}" ${stil}/>`, farg: d.farg, egen: true }];
   }
   if (d.form) return [{ rita: (stil) => polygon(d.form, stil), farg: d.farg }];
   const botten = Math.max(d.botten, BLOCK_BOTTEN - 0.02); // resten är under vattnet
@@ -80,5 +80,6 @@ function ritdelar(d) {
 export function svgAv(delar, kontur = true) {
   const alla = delar.flatMap(ritdelar);
   const kant = kontur ? alla.map((d) => d.rita(`fill="${KONTUR}" stroke="${KONTUR}" stroke-width="0.1" stroke-linejoin="round"`)) : [];
-  return [...kant, ...alla.map((d) => d.rita(`fill="${hex(d.farg)}"`))].join("");
+  const fyll = (d) => `fill="${hex(d.farg)}"${kontur && d.egen ? ` stroke="${KONTUR}" stroke-width="0.05"` : ""}`;
+  return [...kant, ...alla.map((d) => d.rita(fyll(d)))].join("");
 }
