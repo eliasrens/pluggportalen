@@ -64,7 +64,7 @@ before(async () => {
   rig.doc.exitFullscreen = () => { visad = null; return byt(); };
   Object.defineProperty(rig.doc, "fullscreenElement", { get: () => (visad?.isConnected ? visad : null) });
   ({ pageElevAventyr } = await import("../src/adventure/index.js"));
-  ({ skapaHelskarmsram } = await import("../src/adventure/helskarmsram.js"));
+  ({ skapaHelskarmsram } = await import("../src/helskarmsram.js"));
   ({ skapaTreScen } = await import("../src/adventure/tre/scen-tre.js"));
   const { THEMES } = await import("../src/adventure/themes/index.js");
   ({ gruvan, skattjakten } = THEMES);

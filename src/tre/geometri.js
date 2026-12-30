@@ -1,5 +1,5 @@
 // ============================================================================
-// Pluggporten – äventyret i 3D: geometri.js  (#957)
+// Geometrihjälpare för 3D-spelen: geometri.js  (#957, utbrutna ur Gruvan i #966)
 // ----------------------------------------------------------------------------
 // Slår ihop enkla former till EN geometri med färg per hörn → ett ritanrop per
 // sak i stället för ett per del. T = three-modulen (laddas av tre/tre-ladda.js).

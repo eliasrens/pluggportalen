@@ -1,15 +1,15 @@
 // ============================================================================
-// Pluggporten – äventyret i 3D: figur-bild.js  (#958)
+// Bilderna till figur.js: figur-bild.js  (#958, utbruten ur Gruvan i #966)
 // ----------------------------------------------------------------------------
 // Ritar bilderna som figur.js visar: elevens avatar med kläder framifrån och
-// bakifrån, och temats verktyg (pickhackan). Bär eleven en sak i handen ritas figuren
+// bakifrån, och spelets verktyg om det har något (pickhackan). Bär eleven en sak i handen ritas figuren
 // både med och utan den (#963). Görs en gång innan spelet startar.
 // ============================================================================
 
-import { avatarKonstKlar, DEFAULT_AVATAR } from "../../avatars.js";
-import { loadCollectionArt } from "../../art-items.js";
-import { getItem } from "../../shop-items.js";
-import { BILD_BREDD, BILD_HOJD, laddaBild, ritaAvatar, ritaMarkup } from "../../tre/avatar-bild.js";
+import { avatarKonstKlar, DEFAULT_AVATAR } from "../avatars.js";
+import { loadCollectionArt } from "../art-items.js";
+import { getItem } from "../shop-items.js";
+import { BILD_BREDD, BILD_HOJD, laddaBild, ritaAvatar, ritaMarkup } from "./avatar-bild.js";
 
 export const LUFT = 24; // px runt figuren: hattar sticker upp ovanför dess ruta
 const VERKTYG_PX = 192;
@@ -45,7 +45,7 @@ async function ritaVerktyg(svg) {
  */
 export async function laddaFigurBilder({ avatarId = DEFAULT_AVATAR, avatarItems = [], verktyg = null } = {}) {
   // Utan konsten blir säsongsfigurer en grå siluett och säsongsplagg saknas.
-  const [bak] = await Promise.all([import("../../avatar-bak/avatar-bak.js"), avatarKonstKlar(), loadCollectionArt()]);
+  const [bak] = await Promise.all([import("../avatar-bak/avatar-bak.js"), avatarKonstKlar(), loadCollectionArt()]);
   // Hela figuren ritas om i stället för att saken får ett eget lager: bakifrån ligger manteln över den.
   const ritaSidor = async (plagg) => {
     const [framDuk, bakDuk] = [0, 1].map(() => nyDuk(BILD_BREDD + 2 * LUFT, BILD_HOJD + 2 * LUFT));

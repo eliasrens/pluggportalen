@@ -9,8 +9,8 @@
 import { KRIST_VARIANTER } from "../themes/gruvan.js";
 import { rng } from "../themes/gruvan-scen-svg.js";
 import { till3d } from "./skala.js";
-import { instanser, slaIhop } from "./geometri.js";
-import { ritaSken } from "./gruvan-yta.js";
+import { instanser, slaIhop } from "../../tre/geometri.js";
+import { ritaSken } from "../../tre/sken.js";
 
 const STEN = 0x6e6254;
 const HACK_TID = 0.28; // s innan pickhackan träffar och kristallen spricker

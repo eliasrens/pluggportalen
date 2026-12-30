@@ -1,5 +1,5 @@
 // ============================================================================
-// Pluggporten – äventyrsmotorn: nytt-tryck.js  (#963)
+// En hållen tangent svarar inte: nytt-tryck.js  (#963, utbruten ur äventyren i #966)
 // ----------------------------------------------------------------------------
 // Frågan öppnas med mellanslag, Enter eller E och får fokus direkt. Hålls tangenten kvar
 // skulle den annars svara: Enter trycker på en knapp när den upprepas, mellanslag när den

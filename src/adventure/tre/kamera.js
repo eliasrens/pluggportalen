@@ -9,6 +9,8 @@
 // samma som kompassen och kartan. `yaw` = hållet kameran tittar åt, alltså "framåt".
 // ============================================================================
 
+import { vinkelDiff } from "../../tre/vinkel.js";
+
 export const BAKOM = 4.2;
 export const UPP = 4.4;
 const BLICKHOJD = 0.9;
@@ -17,9 +19,6 @@ const FOLJ_TAKT = 9; // hur snabbt kameran hinner ikapp figurens plats (per seku
 const SVANG_TAKT = 5; // … och figurens riktning
 const MAX_SVANG = 4.2; // rad/s: vid en helomvändning syns ansiktet en kort stund
 const PEK_SVANG = 1.7; // rad/s när fingret pekar rakt åt sidan
-
-/** Kortaste vägen från vinkeln b till a, −π…π. */
-export const vinkelDiff = (a, b) => Math.atan2(Math.sin(a - b), Math.cos(a - b));
 
 export function skapaFoljKamera() {
   let x = 0, z = 0, yaw = 0, satt = false;

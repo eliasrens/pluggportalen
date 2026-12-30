@@ -1,24 +1,25 @@
 // ============================================================================
-// Pluggporten – äventyrsmotorn: helskarmsram.js  (#960)
+// Ramen som visas i helskärm: helskarmsram.js  (#960, utbruten ur äventyren i #966)
 // ----------------------------------------------------------------------------
-// Ramen som visas i helskärm. Allt under spelet ligger inuti den: startskärmen, spelytan
-// (3D eller vanliga kartan), frågerutan, bytestexten och resultatet. Motorn ritar om i
+// Allt under spelet ligger inuti den: startskärmen, spelytan
+// (3D eller 2D), frågerutan, bytestexten och resultatet. Spelet ritar om i
 // `mount`, men ramen och knappen ligger kvar. Därför överlever helskärmen bytet
-// 3D → 2D och omspel. Lämnar eleven sidan (hashchange) avslutas den.
+// 3D → 2D och omspel. Lämnar eleven sidan (hashchange) avslutas den, eller med `stada`.
 //
-// Bara äventyr som finns i 3D har ramen. Laddas bara via index.js (lat), aldrig av
-// bootgrafen. Logiken för själva helskärmen ligger i den delade src/helskarm.js.
+// Laddas bara av lata moduler, aldrig av bootgrafen. Logiken för själva helskärmen ligger
+// i src/helskarm.js och utseendet i games.css (.adv-ram).
 // ============================================================================
 
-import { createFullscreenButton, goUt, helskarmElement, lyssna } from "../helskarm.js";
+import { createFullscreenButton, goUt, helskarmElement, lyssna } from "./helskarm.js";
 
 export const HELSKARM_KLASS = "adv-helskarm-pa";
 
 /**
  * Lägg ramen i `plats`.
  * @param {HTMLElement} plats
- * @returns {{el:HTMLElement, mount:HTMLElement}}  el = helskärmselementet (lägg frågerutorna här),
- *   mount = där motorn ritar. Saknar webbläsaren helskärm finns ramen men ingen knapp.
+ * @returns {{el:HTMLElement, mount:HTMLElement, stada:() => void}}  el = helskärmselementet (lägg frågerutorna här),
+ *   mount = där spelet ritar, stada = avsluta helskärmen när spelet stängs utan att sidan byts.
+ *   Saknar webbläsaren helskärm finns ramen men ingen knapp.
  */
 export function skapaHelskarmsram(plats) {
   const el = document.createElement("div");
@@ -29,7 +30,7 @@ export function skapaHelskarmsram(plats) {
   if (knapp) el.append(knapp.el);
   el.append(mount);
   plats.replaceChildren(el);
-  if (!knapp) return { el, mount };
+  if (!knapp) return { el, mount, stada() {} };
 
   // Mellanslag och Enter på knappen gäller knappen, inte kristallen. Efteråt släpper den
   // fokus, så att nästa tryck går till spelet igen.
@@ -55,5 +56,5 @@ export function skapaHelskarmsram(plats) {
   };
   window.addEventListener("keydown", paEsc, true);
   window.addEventListener("hashchange", stada);
-  return { el, mount };
+  return { el, mount, stada };
 }

@@ -10,10 +10,10 @@ import { Handelse } from "./helpers/prov-mini-dom.js";
 import { skapaRigg } from "./helpers/aventyr-rig.js";
 import { bilder, duk, renderare } from "./helpers/tre-rig.js";
 import { laddaThree } from "../src/tre/tre-ladda.js";
-import { NIVAER, pixelfaktor } from "../src/tre/niva.js";
-import { skapaTreScen, ytfaktor } from "../src/adventure/tre/scen-tre.js";
-import { skapaVakt } from "../src/adventure/tre/vakt.js";
-import { NIVA_NYCKEL } from "../src/adventure/val.js";
+import { NIVAER, pixelfaktor, ytfaktor } from "../src/tre/niva.js";
+import { skapaTreScen } from "../src/adventure/tre/scen-tre.js";
+import { skapaVakt } from "../src/tre/vakt.js";
+import { LANGSAM_NYCKEL, NIVA_NYCKEL } from "../src/adventure/val.js";
 
 const VANLIG = 840 * 600;
 const punkter = (niva, w, h, dpr = 1) => (w * ytfaktor(niva, dpr, w, h)) * (h * ytfaktor(niva, dpr, w, h));
@@ -81,7 +81,7 @@ test("scenen: faktorn sänks när ytan växer, CSS-storleken är oförändrad, o
 function vaktrigg(niva = 1) {
   const r = { nu: 0, nivaer: [], reserv: 0 };
   const canvas = rig.doc.createElement("canvas");
-  r.vakt = skapaVakt({ canvas, niva, satNiva: (n) => r.nivaer.push(n), tillReserv: () => r.reserv++ });
+  r.vakt = skapaVakt({ canvas, niva, satNiva: (n) => r.nivaer.push(n), tillReserv: () => r.reserv++, nivaNyckel: NIVA_NYCKEL, langsamNyckel: LANGSAM_NYCKEL });
   r.spela = (s, fps, vila = false) => { for (let i = 0; i < Math.round(s * fps); i++) r.vakt.bildruta((r.nu += 1000 / fps), vila); };
   r.helskarm = () => rig.doc.dispatchEvent(new Handelse("fullscreenchange"));
   r.fonster = () => rig.fonster.dispatchEvent(new Handelse("resize"));
