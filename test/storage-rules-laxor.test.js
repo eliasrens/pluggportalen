@@ -88,6 +88,14 @@ describe("läsa en fil", () => {
     await assertFails(las(ctx.elev("e4a"), "laxor/4a/Lfram/f1.pdf"));
     await assertFails(las(ctx.elev("e4a"), "laxor/4a/Lark/f1.pdf"));
   });
+  it("ett konto utan elevdokument, som ingen klass har i sin elevlista, nekas läsa och ladda upp", async () => {
+    // Elevlistan (studentIds) skrivs bara av admin: den är kontokravet här.
+    const konto = ctx.elev("utan-dokument");
+    await assertFails(las(konto, "laxor/4a/L1/f1.pdf"));
+    await assertFails(fil(konto, "laxor/4a/L1/f1.pdf").getDownloadURL());
+    await assertFails(fil(konto, "laxor/4a/L1").listAll());
+    await assertFails(ladda(konto, "laxor/4a/L1/f2.pdf"));
+  });
   it("en fil vars läxa hör till en annan klass än sökvägen nekas eleven", async () => {
     // L5 är 5a:s läxa – en kopia under 4a:s mapp ger inte 4a-eleven tillgång.
     await testEnv.withSecurityRulesDisabled((c) => c.storage().ref("laxor/4a/L5/f1.pdf").put(bytes(), PDF));

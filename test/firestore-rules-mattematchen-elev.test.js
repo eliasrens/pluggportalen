@@ -17,7 +17,7 @@ import {
   doc, getDoc, getDocs, setDoc, collection, query, where, orderBy, limit,
   writeBatch, increment, serverTimestamp, Timestamp,
 } from "firebase/firestore";
-import { createRulesEnv } from "./helpers/rules-env.js";
+import { createRulesEnv, seedElever } from "./helpers/rules-env.js";
 import { planMathAnswerWrites, pickShard } from "../src/tavling/answer-writes.js";
 import { newAttemptId } from "../src/mult/attempt-id.js";
 import { createMultGenerator, checkMultAnswer, seededRng } from "../src/mult/generator.js";
@@ -55,12 +55,13 @@ after(async () => { if (testEnv) await testEnv.cleanup(); });
 
 beforeEach(async () => {
   await testEnv.clearFirestore();
+  await seedElever({ testEnv }, { alma: ["4b"], clara: ["5e"], sixten: ["6a"] });
   await testEnv.withSecurityRulesDisabled(async (ctx) => {
     const db = ctx.firestore();
     await setDoc(doc(db, "classes", "4b"), { name: "4B", studentIds: ["alma", ...ids("x", 19)] });
     await setDoc(doc(db, "classes", "5e"), { name: "5E", studentIds: ["clara"] });
     await setDoc(doc(db, "classes", "6a"), { name: "6A", studentIds: ["sixten"] });
-    await setDoc(doc(db, "students", "alma"), { namn: "Alma" });
+    await setDoc(doc(db, "students", "alma"), { namn: "Alma", classIds: ["4b"] });
     await setDoc(doc(db, "studentData", "alma"), { coins: 37 });
     await setDoc(doc(db, "mathCompetitions", "mm1"), comp());
     await setDoc(doc(db, "mathCompetitions", "annan"), comp({ participatingClassIds: ["6a"] }));

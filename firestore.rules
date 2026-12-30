@@ -80,21 +80,26 @@ service cloud.firestore {
     // Eleven själv = den inloggades uid == dokumentets id (uid sattes = det
     // gamla doc-id:t vid migreringen, se admin/migrate-passwords.mjs).
     function isSelf(id)  { return signedIn() && request.auth.uid == id; }
-    // Klassmedlem = autentiserad elev som finns i classes/{classId}.studentIds.
-    // Används av de klassmedlem-skrivbara doc:en classProjections (#231/#232)
-    // och classProjects (#331). exists-guarden gör att en påhittad klass aldrig
-    // blir skrivbar.
+    // ------------------------------------------------------------------
+    // KONTOKRAVET: uppgifter om personer läses av ett riktigt konto.
+    //   riktigElev()     inloggad, inte lärare, med ett eget dokument i students
+    //   larare()         admin eller aktivt årskurskonto
+    //   riktigtKonto()   någon av dem
+    //   egenKlass(id)    riktig elev som står i classes/{id}.studentIds
+    // Läsregler använder egenKlass. Skrivregler använder isClassMember: elevlistan
+    // skrivs bara av admin, och ett anrop mindre per svar håller regeln under
+    // gränsen på 10 dokumentanrop. get() ger null för ett saknat dokument (ETT
+    // anrop, som i adminAccountOk). functions/elev-konto.js gör samma kontroll.
+    // ------------------------------------------------------------------
+    function elevDok() { return get(/databases/$(database)/documents/students/$(request.auth.uid)); }
+    function riktigElev() { return signedIn() && !isTeacher() && elevDok() != null; }
+    function larare() { return isAdmin() || isGradeTeacher(); }
+    function riktigtKonto() { return larare() || riktigElev(); }
     function isClassMember(classId) {
-      return signedIn() &&
-        exists(/databases/$(database)/documents/classes/$(classId)) &&
-        request.auth.uid in get(/databases/$(database)/documents/classes/$(classId)).data.studentIds;
+      let k = get(/databases/$(database)/documents/classes/$(classId));
+      return signedIn() && k != null && request.auth.uid in k.data.get('studentIds', []);
     }
-
-    // (#114) De klass-scopade hjälparna (classIdsOf/sharesClass/isClassMember)
-    // är borttagna: students/studentData-läsning är numera öppen för alla
-    // inloggade (grannby-vyn går in i andra klassers rum), och de denormaliserade
-    // classStats/looks-kollektionerna som isClassMember skyddade finns inte kvar.
-    // Isoleringen ligger nu i skrivreglerna (isSelf/isTeacher) + huslåset.
+    function egenKlass(classId) { return riktigElev() && isClassMember(classId); }
 
     // Lärarkonton (#677): bara admin läser och skriver (i praktiken skriver
     // Cloud Functions adminCreateTeacher m.fl. med Admin SDK); ett konto får
@@ -127,16 +132,16 @@ service cloud.firestore {
         d.updatedBy == request.auth.uid;
     }
 
-    // Kunskapsinnehåll (ämnen/arbetsområden): alla INLOGGADE får läsa.
+    // Kunskapsinnehåll (ämnen/arbetsområden): alla riktiga konton får läsa.
     // Ämnesdokumentet skriver bara admin. Områden (#678, §2.3): årskurskontot
     // skapar i ett BEFINTLIGT ämne med createdBy = sig själv, och ändrar/
     // raderar bara sitt eget (createdBy får inte bytas). Område utan
     // createdBy = admins. Andras material används/dupliceras via läsningen.
     match /subjects/{subjectId} {
-      allow read:  if signedIn();
+      allow read:  if riktigtKonto();
       allow write: if isAdmin();
       match /areas/{areaId} {
-        allow read:  if signedIn();
+        allow read:  if riktigtKonto();
         allow create: if isAdmin() || (isGradeTeacher() &&
           request.resource.data.get('createdBy', null) == request.auth.uid &&
           exists(/databases/$(database)/documents/subjects/$(subjectId)));
@@ -152,15 +157,15 @@ service cloud.firestore {
     // Inga lösenord finns kvar här (de bor i Firebase Auth) → ingen världsläsbar
     // lösenordslista. Elever kan inte skapa/ändra konton (bara läraren).
     //
-    // LÄSNING (#114): öppen för ALLA inloggade. Grannby-vyn (#/elev/grannby) ska
+    // LÄSNING (#114): öppen för alla riktiga konton. Grannby-vyn (#/elev/grannby) ska
     // kunna gå in i en ANNAN klass elevers hus/rum som läs-vy (produktägar-beslut,
     // river #37 för utseende-data mellan klasser). students-dokumentet bär bara
     // namn/avatar/klasstillhörighet – inga lösenord/coins/progress – så det är
-    // ofarligt att låta alla inloggade läsa det. Skrivning: fortfarande bara läraren.
+    // öppet för alla elever och lärare. Skrivning: fortfarande bara läraren.
     // (#678) Elevkonton skapas/ändras/raderas bara av admin (§2.2) –
     // lösenordsbyte går via Cloud Functionen updateStudentLogin.
     match /students/{studentId} {
-      allow read:  if signedIn();
+      allow read:  if isSelf(studentId) || riktigtKonto();
       allow write: if isAdmin();
     }
 
@@ -182,7 +187,7 @@ service cloud.firestore {
 
     // Elevdata (framsteg, pluggcoins, shop-saker, rummets placering): eleven
     // äger sitt eget; lärare läser alla (klassöversikt) och skriver (ge coins).
-    // Alla inloggade får LÄSA (byn/grannbyn/kompisrummet visar hus, avatar och
+    // Alla elever får LÄSA (byn/grannbyn/kompisrummet visar hus, avatar och
     // palett) – men aldrig skriva. Endast eleven själv/läraren skriver.
     //
     // HUSLÅS (#33 + Epic C:s by-fix): fältet `husLast` (bool) på studentData. När
@@ -196,7 +201,7 @@ service cloud.firestore {
     //
     // LÄSNING (#114): tidigare var annan-elev-läsning scopad till samma klass.
     // Grannby-vyn ska nu kunna gå in i en ANNAN klass elevers rum
-    // som läs-vy → läsning öppnas för ALLA inloggade, MEN huslås-guarden behålls
+    // som läs-vy → läsning öppnas för alla elever, MEN huslås-guarden behålls
     // oförändrad (en låst elevs rum går inte att kika in i, varken inom eller
     // mellan klasser). OBS: studentData bär även coins/progress/inventarie – de
     // blir därmed tekniskt läsbara mellan klasser (klasskamrater hade redan den
@@ -209,8 +214,8 @@ service cloud.firestore {
     // klasser nekas) och skriver bara gradeStudentDataOk nedan.
     match /studentData/{studentId} {
       allow read:  if isSelf(studentId) || hasStudent(studentId) ||
-        (signedIn() && !isTeacher() && resource.data.get('husLast', false) != true);
-      allow create: if (isSelf(studentId) && kopAvatarOk() && brakdrakeOk() && schackOk() && matTuggOk()) || isAdmin();
+        (riktigElev() && resource.data.get('husLast', false) != true);
+      allow create: if (isSelf(studentId) && riktigElev() && kopAvatarOk() && brakdrakeOk() && schackOk() && matTuggOk()) || isAdmin();
       allow update: if (isSelf(studentId) && kopAvatarOk() && brakdrakeOk() && schackOk() && matTuggOk()) || isAdmin() ||
         (gradeStudent(studentId) && gradeStudentDataOk(studentId));
       allow delete: if isSelf(studentId) || isAdmin();
@@ -638,12 +643,12 @@ service cloud.firestore {
         d.equation is map;
     }
 
-    // Klasser: alla inloggade läser (eleven behöver sin tilldelning);
+    // Klasser: alla riktiga konton läser (eleven behöver sin tilldelning);
     // bara lärare skriver.
     //
     // BY-SYNLIGHET (#391): fältet `hiddenVillages` (lista med klass-id som DÖLJS
     // i den här klassens områdesvy) bor på klass-dokumentet. Läsning: som övriga
-    // klass-fält (alla inloggade → klassens elever kan filtrera skolan).
+    // klass-fält (alla riktiga konton → klassens elever kan filtrera skolan).
     // Skrivning: bara lärare, och fältet måste vara en lista (max 200 id) om det
     // skickas med. Saknat fält = allt synligt (bakåtkompatibelt). Det finns ingen
     // ägar-modell per klass i datat – "lärare" = teacher-claimen, som för resten
@@ -656,7 +661,7 @@ service cloud.firestore {
     }
     // MODUL-SYNLIGHET (#412): fältet `hiddenModules` (modul-id som DÖLJS i
     // klassens elevmeny + rutter, t.ex. "lasresan", "plugga") speglar regeln
-    // ovan: läsbart för alla inloggade (eleven filtrerar sin sidomeny), skrivbart
+    // ovan: läsbart för alla riktiga konton (eleven filtrerar sin sidomeny), skrivbart
     // bara av lärare och då som lista (max 20 id). Saknat fält = allt synligt.
     // ⚠️ DEPLOY: `firebase deploy --only firestore:rules` (separat från Pages).
     function validHiddenModules() {
@@ -666,7 +671,7 @@ service cloud.firestore {
     }
     // OPT-IN-MODULER (#605): fältet `enabledModules` (modul-id som SLÅS PÅ för
     // klassen, t.ex. "hittaratt") är en exakt spegling av hiddenModules ovan:
-    // läsbart för alla inloggade, skrivbart bara av lärare, lista med max 20 id.
+    // läsbart för alla riktiga konton, skrivbart bara av lärare, lista med max 20 id.
     // Saknat fält = opt-in-modulerna är AV.
     // ⚠️ DEPLOY: `firebase deploy --only firestore:rules` (separat från Pages).
     // Matchdagen slås på för hela klassen här (#876) eller per elev (elevModuler nedan, #867).
@@ -677,7 +682,7 @@ service cloud.firestore {
     }
     // MODULER PER ELEV (#867, docs/MATCHDAGEN.md): `elevModuler` = { [uid]: [modul-id] }
     // – moduler som bara de listade eleverna ser (perElev i STUDENT_MODULES). Läsbart
-    // för alla inloggade (elevens meny), skrivbart av lärare med klassen (hasClass via
+    // för alla riktiga konton (elevens meny), skrivbart av lärare med klassen (hasClass via
     // classes-regeln). En ÄNDRAD map: högst 100 elever, bara klassens studentIds som
     // nycklar och bara kända listor (i dag bara ["matchdagen"]). En oförändrad map
     // stoppar inte andra klass-skrivningar (en elev som tagits ur klassen ligger kvar
@@ -693,7 +698,7 @@ service cloud.firestore {
     }
     // MATCHDAGEN FÖR KLASSEN (#876, docs/MATCHDAGEN.md): `matchdagenInst` = klassens
     // frågeinställningar, samma form som matchdagenInst/{uid} (validMatchdagenInst nedan).
-    // Elever utan egna spelar med dem. Läsbart för alla inloggade (klassdokumentet),
+    // Elever utan egna spelar med dem. Läsbart för alla riktiga konton (klassdokumentet),
     // skrivbart av lärare med klassen. Bara en ÄNDRAD map prövas (uttrycksgränsen).
     // ⚠️ DEPLOY: `firebase deploy --only firestore:rules` (separat från Pages).
     function validKlassMatchdagenInst() {
@@ -704,7 +709,7 @@ service cloud.firestore {
     }
     // FOKUSLÄGE / KLASS-LÅS (#436): fältet `lock` = { mal: { typ, id?, namn? },
     // till: <epoch-ms>, doljOvrigt: bool, efter?: { lage, moduler? } (#788) }.
-    // Läsbart för alla inloggade (elevens klient tillämpar låset), skrivbart bara av lärare. Ett NYTT/ändrat lås
+    // Läsbart för alla riktiga konton (elevens klient tillämpar låset), skrivbart bara av lärare. Ett NYTT/ändrat lås
     // valideras mot SERVERNS klocka: `till` ligger framåt och högst 24 h bort,
     // så ingen klient (med fel klocka) kan spara ett evigt lås. Ett oförändrat
     // (ev. redan utgånget) lås stoppar inte andra klass-skrivningar. Borttaget
@@ -745,7 +750,7 @@ service cloud.firestore {
     }
     // VECKOSCHEMA (#900, docs/VECKOSCHEMA.md): `schema` = { pa, lektioner, koppling, updatedAt,
     // updatedBy } – klassens lektioner (högst 60) och vilket ämne varje inlärningsmodul hör till
-    // (src/klass-schema.js). Läsbart för alla inloggade (elevens klient tillämpar det), skrivbart
+    // (src/klass-schema.js). Läsbart för alla riktiga konton (elevens klient tillämpar det), skrivbart
     // av lärare med klassen (hasClass via classes-regeln). Bara ett ÄNDRAT schema prövas.
     // Lektionernas innehåll (dag 1–5, "HH:MM", start < slut, ämnet ≤ 100 tecken, inget överlapp)
     // prövar KLIENTEN (normalizeSchema släpper en ogiltig lektion): reglerna kan inte loopa, och
@@ -787,7 +792,7 @@ service cloud.firestore {
     //   `lasresaStartLevel`   – heltal 1–7, SPEGEL i gamla skalan (nivå − 3,
     //                           klampad) så att gamla cachade klienter läser
     //                           och skriver ofarligt (src/lasresan/level-scale.js)
-    // Läsbart för alla inloggade (elevens klient läser sin klass), skrivbart
+    // Läsbart för alla riktiga konton (elevens klient läser sin klass), skrivbart
     // bara av lärare. Saknade fält = standardnivån. Klienten skriver bara
     // värden som även reglerna FÖRE #519 godtar, så den fungerar före deploy.
     // Elevernas individuella nivå (studentData.lasresa.level10/level m.fl.)
@@ -810,7 +815,7 @@ service cloud.firestore {
         validLasresaStartLevel();
     }
     match /classes/{classId} {
-      allow read:  if signedIn();
+      allow read:  if riktigtKonto();
       allow create: if isAdmin() && classValid();
       allow update: if classValid() && (isAdmin() || (gradeClass(classId) &&
         request.resource.data.diff(resource.data).affectedKeys().hasOnly(['assignedAreas',
@@ -1149,7 +1154,7 @@ service cloud.firestore {
     // `members` är en MAP keyad på studentId; varje entry bär bara KOSMETISK
     // översikts-data (namn, avatar, palett, husskal, stjärnor/xp/klarade, husLast).
     //
-    // LÄSNING: öppen för alla inloggade – speglar den redan uppmjukade
+    // LÄSNING: öppen för alla riktiga konton – speglar den redan uppmjukade
     // cross-class-läsningen av students/studentData (#114/#111). Datat här är en
     // delmängd av det som redan är läsbart, så ingen ny exponering.
     //
@@ -1164,7 +1169,7 @@ service cloud.firestore {
     // översikts-cache i sin EGEN klass (self-heal återställer den ur källan).
     // Coins/progress/lösenord finns inte här. Lärare får också skriva (backfill).
     match /classProjections/{classId} {
-      allow read:  if signedIn();
+      allow read:  if riktigtKonto();
       allow write: if isAdmin() || isClassMember(classId);
     }
 
@@ -1172,7 +1177,7 @@ service cloud.firestore {
     // byns gemensamma ytor (stadshus/skola/park). ETT dokument per klass med en
     // `projects`-map (byggnads-id → { goalAmount, collected, contributions }),
     // se docs/DATAMODELL.md. SPEGLAR classProjections-posturen ovan: läsning
-    // öppen för alla inloggade (samma relaxade läshållning som #114 – datat är
+    // öppen för alla riktiga konton (samma relaxade läshållning som #114 – datat är
     // klass-gemensamt och okänsligt), skrivning för klassMEDLEM (donationer går
     // i en klient-transaktion i data-classes.js som samtidigt drar elevens
     // coins – coins-avdraget skyddas redan av studentData-regeln ovan) eller
@@ -1185,7 +1190,7 @@ service cloud.firestore {
     // (separat från Pages-deployen) – innan dess ger classProjects-skrivningar
     // "Missing or insufficient permissions" i prod.
     match /classProjects/{classId} {
-      allow read:  if signedIn();
+      allow read:  if riktigtKonto();
       allow write: if isAdmin() || isClassMember(classId);
     }
     // ------------------------------------------------------------------------
@@ -1392,7 +1397,7 @@ service cloud.firestore {
       // ROLLER (#678, §2.2): bara admin skapar, startar, stoppar, avslutar
       // och nollställer. Årskurskontot läser statistiken för sina klasser
       // (dokumentens classId – en lista måste filtrera på sina klasser).
-      allow read: if signedIn();
+      allow read: if riktigtKonto();
       allow create, update: if isAdmin() && validCompetition();
       allow delete: if isAdmin();
 
@@ -1424,14 +1429,14 @@ service cloud.firestore {
       }
       // Topp 25: elever får läsa enstaka poster och LISTA högst 25 åt gången.
       match /scores/{uid} {
-        allow get: if signedIn();
-        allow list: if hasClass(resource.data.classId) || (signedIn() && request.query.limit <= 25);
+        allow get: if riktigtKonto();
+        allow list: if hasClass(resource.data.classId) || (riktigtKonto() && request.query.limit <= 25);
         allow create, update: if mmScoreBump(uid);
         allow delete: if isAdmin();
       }
       // Klasskamp: summan av klassens shards / klassens elevantal.
       match /classCounters/{counterId} {
-        allow read: if signedIn();
+        allow read: if riktigtKonto();
         allow create, update: if validCounterId(counterId) &&
           counterBump(mmAnkare(request.resource.data.lastAttemptId), counterId);
         allow delete: if isAdmin();
@@ -1547,7 +1552,7 @@ service cloud.firestore {
           ('startedAt' in n && n.endsAt == n.startedAt +
             duration.value(n.countdownSeconds + n.durationSeconds, 's')));
     }
-    // Matchslut vid 00:00 (#460): VILKEN inloggad klient som helst (elev,
+    // Matchslut vid 00:00 (#460): VILKET riktigt konto som helst (elev,
     // projektor) får markera live → finished – men bara efter det officiella
     // slutet (startedAt + nedräkning + längd mot request.time), och bara
     // status + finishedAt (= serverns tid) ändras. Ingen kan avsluta i förtid
@@ -1555,7 +1560,7 @@ service cloud.firestore {
     function liveAutoFinishOk() {
       let o = resource.data;
       let n = request.resource.data;
-      return signedIn() && o.status == 'live' && n.status == 'finished' &&
+      return riktigtKonto() && o.status == 'live' && n.status == 'finished' &&
         n.diff(o).affectedKeys().hasOnly(['status', 'finishedAt']) &&
         n.finishedAt == request.time &&
         request.time >= o.startedAt + duration.value(o.countdownSeconds + o.durationSeconds, 's');
@@ -1565,7 +1570,7 @@ service cloud.firestore {
     // (snilleblixt-core.js: datamodellen) och docs/DATAMODELL.md.
     //  • sessionen: egna inställningar (inga nämnare/räknare/matchklocka);
     //    q = PÅGÅENDE fråga { index, phase, openedAt, closedAt?, question,
-    //    facit? } – alla inloggade läser den, men question kopieras först när
+    //    facit? } – alla riktiga konton läser den, men question kopieras först när
     //    läraren öppnar frågan och facit först vid avslöjandet (båda måste
     //    vara exakt ögonblicksbildens post). Inställningarna låses vid skapandet.
     //  • sbPrivate/snapshot: { questions, facit } – BARA lärare läser.
@@ -2053,7 +2058,7 @@ service cloud.firestore {
           getAfter(sd).data.get('coins', 0) == fore + d.total;
       }
 
-      // Alla inloggade läser sessionen (eleven ser lobby/status). Admin
+      // Alla riktiga konton läser sessionen (eleven ser lobby/status). Admin
       // skapar/styr alla sessioner (projektorn i vilket klassrum som helst),
       // årskurskontot sessioner med sina klasser (gradeLiveClassesOk – både
       // före och efter en ändring, #678). Formatet avgör regelgrenen
@@ -2063,7 +2068,7 @@ service cloud.firestore {
         return isAdmin() || (gradeAnyClass(resource.data.participatingClassIds) &&
           gradeLiveClassesOk(request.resource.data));
       }
-      allow read: if signedIn();
+      allow read: if riktigtKonto();
       allow create: if liveCreator() &&
         (sbFormat(request.resource.data) ? sbSessionCreateOk()
           : grFormat(request.resource.data) ? grSessionCreateOk()
@@ -2153,7 +2158,7 @@ service cloud.firestore {
         allow delete: if liveLobbyCleanup();
       }
       match /grPublic/{docId} {
-        allow read: if signedIn();
+        allow read: if riktigtKonto();
         allow create: if grQuizDocCreate(docId, 'questions', 'questions');
         allow update: if false;
         allow delete: if liveLobbyCleanup();
@@ -2257,7 +2262,7 @@ service cloud.firestore {
         allow delete: if liveLobbyCleanup();
       }
       match /dkPublic/{docId} {
-        allow read: if signedIn();
+        allow read: if riktigtKonto();
         allow create: if dkQuizDocCreate(docId, 'questions', 'questions');
         allow update: if false;
         allow delete: if liveLobbyCleanup();
@@ -2300,7 +2305,7 @@ service cloud.firestore {
     // "Klasscentret" och skrivplanen i src/klasscenter/kc-exp-skriv.js.
     //
     //  • expShards/{0..4}: klassens EXP = summan av shardarnas `exp`. Läses av
-    //    alla inloggade (mätaren syns även för gäster). Får BARA öka:
+    //    alla riktiga konton (mätaren syns även för gäster). Får BARA öka:
     //      – elev: klassMEDLEM, +1..+3, och i SAMMA batch som den egna
     //        expMembers-posten ökar lika mycket och pekar på just den shardn
     //        (getAfter) → ingen shard-ökning utan spårbar elevpost.
@@ -2378,7 +2383,7 @@ service cloud.firestore {
       }
 
       match /expShards/{shardId} {
-        allow read: if signedIn();
+        allow read: if riktigtKonto();
         allow create, update: if kcShardStudent(shardId) || kcShardTeacher(shardId);
         allow delete: if isAdmin();
       }
@@ -2395,7 +2400,7 @@ service cloud.firestore {
       //   studentData/{uid}.coins − n, donations/{nytt id} {uid,itemId,amount,at},
       //   fund/{itemId} {targetPrice, fundedAmount, isUnlocked, unlockedAt?,
       //   lastDonationId}.
-      //  • fund: läses av alla inloggade. Klassmedlem skriver bara ihop med
+      //  • fund: läses av alla riktiga konton. Klassmedlem skriver bara ihop med
       //    en NY donationspost (lastDonationId, existsAfter men ej exists):
       //    fundedAmount ökar exakt donationens amount, aldrig över
       //    targetPrice (= katalogpriset kcPris, låst), isUnlocked ==
@@ -2468,7 +2473,7 @@ service cloud.firestore {
       }
 
       match /fund/{itemId} {
-        allow read: if signedIn();
+        allow read: if riktigtKonto();
         allow create, update: if kcFundWrite(itemId);
       }
       match /donations/{donationId} {
@@ -2537,11 +2542,11 @@ service cloud.firestore {
       }
 
       match /kassa/{docId} {
-        allow read: if isClassMember(classId) || hasClass(classId);
+        allow read: if egenKlass(classId) || hasClass(classId);
         allow create, update: if kcKassaSaldo(docId);
       }
       match /kassaHistorik/{txId} {
-        allow read: if isClassMember(classId) || hasClass(classId);
+        allow read: if egenKlass(classId) || hasClass(classId);
         allow create: if (request.resource.data.typ == 'in' && kcKassaIn(txId)) ||
           (request.resource.data.typ == 'ut' && kcKassaUt(txId));
       }
@@ -2552,7 +2557,7 @@ service cloud.firestore {
       // transaktion med två set utan merge):
       //   layout/current {placedItems, version, updatedBy, updatedAt}
       //   layoutHistory/{version % 10} {placedItems, savedBy, savedAt, version}
-      //  • Läses av alla inloggade (gästläge, spec §7).
+      //  • Läses av alla riktiga konton (gästläge, spec §7).
       //  • Skrivs av lärare, eller klassmedlem som INTE står i klassprofilens
       //    inredningSparr. current: version == gammal + 1 (create: 1) och
       //    historikslot version % 10 skrivs i SAMMA batch med samma
@@ -2652,7 +2657,7 @@ service cloud.firestore {
       // Pokaler (#494, epic #474). Register + transaktion: src/klasscenter/
       // kc-pokal-typer.js (korPokalUtdelning), SDK-lager kc-pokal-data.js.
       //   trophies/{typ}-{kallaId} {typ, kallaId, titel, detalj?, motiv?, wonAt, awardedBy}
-      //  • Läses av alla inloggade (gästläge, spec §7).
+      //  • Läses av alla riktiga konton (gästläge, spec §7).
       //  • Skapas BARA av lärare (lärarklienten som avslutar tävlingen/
       //    matchen, öppnar klassen – Läsresan-milstolpar – eller delar ut en
       //    egen pokal), create-only (ingen ändring; radering bara av lärarens
@@ -2736,7 +2741,7 @@ service cloud.firestore {
       }
 
       match /trophies/{trophyId} {
-        allow read: if signedIn();
+        allow read: if riktigtKonto();
         allow create: if kcPokalCreate(trophyId);
         allow delete: if isAdmin() && resource.data.typ == 'larare';
       }
@@ -2745,7 +2750,7 @@ service cloud.firestore {
       // Läses bara av klassen och lärare (#500): spärrlistan säger vilka
       // elever läraren bockat ur – gästläget behöver den inte. kassorer
       // (#526) = de elever läraren utsett till klasskassörer.
-      allow read: if isClassMember(classId) || hasClass(classId);
+      allow read: if egenKlass(classId) || hasClass(classId);
       allow create, update: if isAdmin() && changedOnly(['inredningSparr', 'kassorer']) &&
         request.resource.data.get('inredningSparr', []) is list &&
         request.resource.data.get('inredningSparr', []).size() <= 200 &&
@@ -2753,12 +2758,12 @@ service cloud.firestore {
         request.resource.data.get('kassorer', []).size() <= 50;
 
       match /layout/{docId} {
-        allow read: if signedIn();
+        allow read: if riktigtKonto();
         allow create, update: if docId == 'current' && kcLayoutCurrent();
         allow delete: if isAdmin();
       }
       match /layoutHistory/{slot} {
-        allow read: if signedIn();
+        allow read: if riktigtKonto();
         allow create, update: if kcLayoutHistory(slot);
         allow delete: if isAdmin();
       }
@@ -2771,7 +2776,7 @@ service cloud.firestore {
     // ledare skrivs enbart av Cloud Functionen hittaRattSubmit (Admin SDK,
     // förbi reglerna) – eleven kan inte skriva högre poäng, sänka någon
     // annans rekord eller hitta på en klass. Topplistan = ETT dok per pack
-    // (alla inloggade läser – namn + klass + bästa, inget mer); ledarna ett
+    // (alla riktiga konton läser – namn + klass + bästa, inget mer); ledarna ett
     // dok för husens pokaler.
     // ⚠️ DEPLOY KRÄVS: firebase deploy --only firestore:rules + functions.
     // ------------------------------------------------------------------
@@ -2781,7 +2786,7 @@ service cloud.firestore {
     // samma sak).
     match /hittaRattAttempts/{attemptId} {
       allow read: if (signedIn() && resource.data.uid == request.auth.uid) || hasStudent(resource.data.uid);
-      allow create: if signedIn() && validAttemptId(attemptId) &&
+      allow create: if riktigElev() && validAttemptId(attemptId) &&
         request.resource.data.keys().hasOnly(['uid', 'packId', 'startedAt', 'status']) &&
         request.resource.data.uid == request.auth.uid &&
         request.resource.data.packId is string &&
@@ -2795,21 +2800,21 @@ service cloud.firestore {
       allow write: if false;
     }
     match /hittaRattBoards/{packId} {
-      allow read: if signedIn();
+      allow read: if riktigtKonto();
       allow write: if false;
     }
     match /hittaRattMeta/{docId} {
-      allow read: if signedIn();
+      allow read: if riktigtKonto();
       allow write: if false;
     }
     // Lärarens egna pack (#633, epic #612, arkitektur §11.2): ett dok per
     // pack med alla items. Katalogen hittaRattMeta/egnaPack täcks av regeln
-    // ovan. Läsning för alla inloggade (som subjects, #114) – synligheten per
+    // ovan. Läsning för alla riktiga konton (som subjects, #114) – synligheten per
     // klass är ett UI-filter, poängen skyddas av hittaRattSubmit. Skriv bara
     // via hittaRattSparaPack/RaderaPack (Admin SDK): reglerna kan inte loopa
     // över items, så validering + versionsnollställning ligger på servern.
     match /hittaRattPacks/{packId} {
-      allow read: if signedIn();
+      allow read: if riktigtKonto();
       allow write: if false;
     }
     // Bilderna till egna pack (#637, arkitektur §11.8): inget Storage – läraren
@@ -2819,7 +2824,7 @@ service cloud.firestore {
     // på egna bilder och raderar oanvända, hittaRattRaderaPack resten.
     // Läsning som packen (eleven läser bara bilder i packet hen spelar).
     match /hittaRattBilder/{bildId} {
-      allow read: if signedIn();
+      allow read: if riktigtKonto();
       allow create: if isAdmin() &&
         bildId.matches('^e-[a-z0-9]{12}--[a-z0-9]{8}$') &&
         request.resource.data.keys().hasOnly(['ownerUid', 'packId', 'mime', 'bredd', 'hojd', 'data', 'skapad']) &&
@@ -2851,7 +2856,6 @@ service cloud.firestore {
     // bär classId så att raderingen fungerar även om tillfället redan är borta.
     // ⚠️ DEPLOY KRÄVS: `firebase deploy --only firestore:rules,firestore:indexes`.
     // ------------------------------------------------------------------
-    function provLarare() { return isAdmin() || isGradeTeacher(); }
     function validProvDoc(d) {
       return d.namn is string && d.namn.size() >= 1 && d.namn.size() <= 80 &&
         d.fragor is list && d.fragor.size() <= 60 &&
@@ -2881,8 +2885,8 @@ service cloud.firestore {
     // Årskurskonton läser ALLA prov (kopiera kollegors, som områdena);
     // ändrar och raderar bara sina egna. Elever läser aldrig provet.
     match /prov/{provId} {
-      allow read: if provLarare();
-      allow create: if provLarare() && validProvDoc(request.resource.data) &&
+      allow read: if larare();
+      allow create: if larare() && validProvDoc(request.resource.data) &&
         request.resource.data.createdBy == request.auth.uid;
       allow update: if validProvDoc(request.resource.data) &&
         request.resource.data.get('createdBy', null) == resource.data.get('createdBy', null) &&
@@ -2924,7 +2928,7 @@ service cloud.firestore {
       // (where classId in … + status) kan inte filtrera på elevIds, och
       // tillfället saknar facit. Att starta och skriva kräver elevIds (svar).
       allow read: if hasClass(resource.data.classId) ||
-        (resource.data.status in ['oppet', 'stangt'] && isClassMember(resource.data.classId));
+        (resource.data.status in ['oppet', 'stangt'] && egenKlass(resource.data.classId));
       allow create: if hasClass(request.resource.data.classId) &&
         validTillfalle(request.resource.data) &&
         (!('installningar' in request.resource.data) || provInstOk(request.resource.data.installningar)) &&
@@ -3213,7 +3217,7 @@ service cloud.firestore {
     match /brakresaRecommendations/{recId} {
       allow read: if signedIn() && (
         resource.data.get('studentId', null) == request.auth.uid ||
-        (resource.data.get('classId', null) is string && isClassMember(resource.data.classId)) ||
+        (resource.data.get('classId', null) is string && egenKlass(resource.data.classId)) ||
         brRecTeacher(resource.data));
       allow create: if brRecShapeOk(request.resource.data) && brRecTeacher(request.resource.data) &&
         request.resource.data.teacherId == request.auth.uid &&
@@ -3230,12 +3234,12 @@ service cloud.firestore {
     // läser live. schackPartier/{id} läses av de två spelarna och läraren med
     // klassen – INTE av andra elever i klassen (lärarens åskådarläge i 2C går via
     // hasClass; en fråga måste filtrera på classId == klassen). Ett SAKNAT parti
-    // får varje inloggad hämta (tomt svar): så ger lyssnaParti cb(null) för ett
+    // får varje riktigt konto hämta (tomt svar): så ger lyssnaParti cb(null) för ett
     // gammalt id i stället för ett fel. Id:n är slumpade (20 tecken) och
     // dokumentet avslöjar inget när det inte finns.
     // ⚠️ DEPLOY KRÄVS: `firebase deploy --only firestore:rules` (+ functions).
     match /schackKlass/{classId} {
-      allow read: if isClassMember(classId) || hasClass(classId);
+      allow read: if egenKlass(classId) || hasClass(classId);
       allow write: if false;
     }
     // Schackets pluggmynt (#798, docs/SCHACK.md §18): kvittot schackMynt/{uid} =
@@ -3250,7 +3254,7 @@ service cloud.firestore {
     }
     match /schackPartier/{partiId} {
       allow read: if signedIn() && (
-        resource == null ||
+        (resource == null && riktigtKonto()) ||
         request.auth.uid == resource.data.get('vit', '') ||
         request.auth.uid == resource.data.get('svart', '') ||
         hasClass(resource.data.get('classId', '')));
@@ -3261,7 +3265,7 @@ service cloud.firestore {
     // skriver ALDRIG här: allt går genom callables (mdUtmana, mdSvara, mdFraga, mdSvar, mdTick, mdGeUpp –
     // Admin SDK förbi reglerna). mdLobby/{classId} läses live av klassens elever SOM HAR Matchdagen
     // (enabledModules eller elevModuler, #876) och av läraren med klassen. mdVanskap/{id} läses av de två spelarna och läraren
-    // (ett SAKNAT dokument får varje inloggad hämta, som schackPartier). privat/{uid} = elevens fråga
+    // (ett SAKNAT dokument får varje riktigt konto hämta, som schackPartier). privat/{uid} = elevens fråga
     // UTAN facit – bara eleven själv och läraren, aldrig motståndaren. facit/{uid} = frågebanken MED
     // facit – bara läraren. mdVanskapElev/{uid} = spärren och dagens antal: eleven och läraren.
     // ⚠️ DEPLOY: rules → functions → webben.
@@ -3271,11 +3275,11 @@ service cloud.firestore {
         k.get('elevModuler', {}).get(request.auth.uid, []).hasAny(['matchdagen']);
     }
     match /mdLobby/{classId} {
-      allow read: if hasClass(classId) || (isClassMember(classId) && mdHarMatchdagen(classId));
+      allow read: if hasClass(classId) || (egenKlass(classId) && mdHarMatchdagen(classId));
       allow write: if false;
     }
     match /mdVanskap/{matchId} {
-      allow read: if signedIn() && (resource == null || request.auth.uid in resource.data.get('spelare', []) ||
+      allow read: if signedIn() && ((resource == null && riktigtKonto()) || request.auth.uid in resource.data.get('spelare', []) ||
         hasClass(resource.data.get('classId', '')));
       allow write: if false;
       match /privat/{uid} {
@@ -3292,10 +3296,10 @@ service cloud.firestore {
       allow write: if false;
     }
     // Matchdagen (#880): topplistan per årskurs, mdTopplista/skolan – topp 5 per årskurs med namn,
-    // lag och klass (som hittaRattBoards). Varje inloggad läser; bara Cloud Functions (mdTopplista,
+    // lag och klass (som hittaRattBoards). Varje riktigt konto läser; bara Cloud Functions (mdTopplista,
     // schemalagd varje timme) skriver. ⚠️ DEPLOY: rules → functions → webben.
     match /mdTopplista/{docId} {
-      allow read: if signedIn();
+      allow read: if riktigtKonto();
       allow write: if false;
     }
 
@@ -3371,7 +3375,7 @@ service cloud.firestore {
     }
     match /laxor/{laxaId} {
       allow read: if hasClass(resource.data.classId) ||
-        (isClassMember(resource.data.classId) && lxSynlig(resource.data));
+        (egenKlass(resource.data.classId) && lxSynlig(resource.data));
       allow create: if hasClass(request.resource.data.classId) &&
         lxLaxaOk(request.resource.data, laxaId) &&
         request.resource.data.createdBy == request.auth.uid;
@@ -3454,7 +3458,7 @@ service cloud.firestore {
     }
     match /fragestunder/{fsId} {
       allow read: if hasClass(resource.data.classId) ||
-        (resource.data.status in ['oppen', 'stangd'] && isClassMember(resource.data.classId));
+        (resource.data.status in ['oppen', 'stangd'] && egenKlass(resource.data.classId));
       allow create: if hasClass(request.resource.data.classId) &&
         fkFragestundOk(request.resource.data) &&
         request.resource.data.createdBy == request.auth.uid &&

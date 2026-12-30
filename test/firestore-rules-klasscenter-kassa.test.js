@@ -21,7 +21,7 @@ import {
   doc, getDoc, getDocFromServer, getDocs, setDoc, updateDoc, deleteDoc, addDoc, collection, writeBatch,
   increment, serverTimestamp, Timestamp,
 } from "firebase/firestore";
-import { createRulesEnv } from "./helpers/rules-env.js";
+import { createRulesEnv, seedElever } from "./helpers/rules-env.js";
 import {
   korLivePris, korKassaUt, livePrisPoster, planKassaInWrites, planKassaUt, planKassaUtWrites,
 } from "../src/klasscenter/kc-kassa-plan.js";
@@ -78,6 +78,7 @@ after(async () => {
 });
 beforeEach(async () => {
   await testEnv.clearFirestore();
+  await seedElever({ testEnv }, { elev1: ["6a"], elev3: ["6a"], elev2: ["6b"] });
   await seed(async (db) => {
     await setDoc(doc(db, "classes", "6a"), { name: "6A", studentIds: ["elev1", "elev3"] });
     await setDoc(doc(db, "classes", "6b"), { name: "6B", studentIds: ["elev2"] });
