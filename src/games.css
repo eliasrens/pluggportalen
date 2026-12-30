@@ -1174,6 +1174,9 @@
    egen spegling (mer specifik selektor vinner) så den inte flippas dubbelt. */
 .adventure-player.vand-vanster .adv-fig { transform: scaleX(-1); }
 .adventure-player.vand-vanster .adv-fig .avatar-figure { transform: none; }
+/* En sak i taget i handen (#964): .adv-handsak = elevens sak framme, annars verktyget. */
+.adventure-player.adv-handsak .adv-hand-tool,
+.adventure-player:not(.adv-handsak) .adv-fig .af-hand { visibility: hidden; }
 /* Hack/hugg: kort sving på verktyget + liten kroppsansträngning (self-cleaning
    klass .adv-hacking sätts av playHack). .gar tas bort under interaktionen så
    bob:en krockar inte. */
