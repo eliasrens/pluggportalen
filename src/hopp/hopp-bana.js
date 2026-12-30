@@ -179,8 +179,10 @@ export function skapaBana({ lugnt = false, slump } = {}) {
     storlek(ny) {
       const direkt = ny.bredd !== yta.bredd || ny.hojd !== yta.hojd;
       if (direkt || ny.topp !== yta.topp) {
+        const smal = kam.vy && kam.smal, antal = rad.length || 4;
         yta = { ...ny };
-        kam.passa(yta, rad.length || 4, direkt);
+        kam.passa(yta, antal, direkt);
+        if (direkt && smal !== kam.smal) dekor.yta(antal);
       }
       return direkt;
     },

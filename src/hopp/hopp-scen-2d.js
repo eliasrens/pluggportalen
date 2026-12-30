@@ -144,6 +144,7 @@ export function skapa2dScen({ bilder, biomen, lugnt = false, bana = skapaBana({ 
    *  skulle synas genom en sak. Det som är utanför bilden ritas inte. */
   function ritaSaker() {
     const { dekor } = bana;
+    dekor.visa(true);
     dekor.saker.forEach((s, i) => {
       const d = saker[i], syns = dekor.iBild(s);
       stil(d, { display: syns ? "" : "none" });

@@ -99,6 +99,7 @@ export function skapaTreScen({ T, bilder, biomen, lugnt = false, bana = skapaBan
     scen.fog.far = vy.avstand + DIS.till;
     vatten.mesh.position.x = k.x; // ytan följer kameran, mönstret ligger still (dra)
     vatten.mesh.position.z = k.z;
+    bana.dekor.visa(dekor.visible);
     saker.rita(bana.dekor, k);
   }
 

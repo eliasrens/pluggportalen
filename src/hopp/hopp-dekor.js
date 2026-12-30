@@ -10,10 +10,12 @@
 //            Vågmönstret räknas från samma punkt (bana.hav), så sakerna följer det exakt
 //   version  ändras när någon sak har fått en ny plats
 //   lage(s), iBild(s), dis(djup)
-//   borja, fraga, hoppa, flytta, tillbaka, nyttDrag, stega   anropas av banan
+//   visa(pa)                                  anropas av scenen: på nivå Låg syns sakerna inte
+//   borja, yta, fraga, hoppa, flytta, tillbaka, nyttDrag, stega   anropas av banan
 //
 // NYA PLATSER: en sak byter plats bara när den är utanför bilden, och hamnar då så långt
-// fram att diset döljer den. Alla ställs om på en gång bara i borja, bakom slöjan.
+// fram att diset döljer den. Alla ställs om på en gång bara i borja, bakom slöjan (eller när de inte syntes,
+// eller när mobilen vrids).
 //
 // FRI KORRIDOR: inget får stå där blocken är eller flyter in, och inget framför dem i bild.
 // Hoppen går upp till 4,2 enheter i sidled och bara 4,6 framåt, så en sak som står still kan
@@ -33,9 +35,9 @@ export const DIS = { fran: 8, till: 70 };
 const LUFT = 0.4;       // mellan en sak och blocken
 const FIGUR = 1.3;      // figurens och plattformens halva bredd
 const KANT = 20;        // px utanför bilden innan en sak får byta plats
-const BORTERST = 80;    // … och de sista
 const NARMAST = 9;      // de första sakerna, enheter framför figuren
-const TIDIGT = 14;     // så långt bortom blocken börjar korridoren smalt: glidet delas upp på flera hopp
+const BORTERST = 80;    // … och de sista
+const TIDIGT = 14;      // så långt bortom blocken börjar korridoren smalt: glidet delas upp på flera hopp
 const DRIFT = 6;        // så många hopp i sidled räcker rummet åt sidan till
 const NARA_FARA = 4.3;  // ett hopp i sidled till
 const EPS = 1e-6;
@@ -44,7 +46,7 @@ export function skapaDekor({ kam, slump = Math.random }) {
   const mellan = (a, b) => a + (b - a) * slump();
   const saker = Array.from({ length: ANTAL_SAKER }, () => ({ x: 0, z: 0, s: 1, hojd: 1, vrid: 0 }));
   const nolla = { x: 0, z: 0 };
-  let version = 0, nytt = true, tur = 0;
+  let version = 0, nytt = true, syns = true, tur = 0;
   let glid = { d: 0, gjort: 0, fran: 0 }; // havets glid i sidled: d enheter medan kam.andel går från `fran` till 1
   let hoppets = 0;                        // så långt har havet glidit sedan hoppet började
 
@@ -97,7 +99,7 @@ export function skapaDekor({ kam, slump = Math.random }) {
       .reduce((a, d) => (Math.abs(d) < Math.abs(a) ? d : a), Infinity);
   }
   function glidTill(p, k) {
-    const d = kortaste(p, k);
+    const d = syns ? kortaste(p, k) : 0; // syns inget behöver havet inte glida
     glid = { d: glid.d - glid.gjort + (Number.isFinite(d) ? d : 0), gjort: 0, fran: kam.andel };
   }
 
@@ -142,6 +144,12 @@ export function skapaDekor({ kam, slump = Math.random }) {
       Object.assign(nolla, { x: 0, z: 0 });
       glid = { d: 0, gjort: 0, fran: 0 };
       hoppets = 0;
+    },
+    /** Sakerna lades ut för den andra sortens rad: mobilen vreds, och hela bilden byts ändå. */
+    yta(antal) { if (!nytt) laggUt(antal); },
+    visa(pa) {
+      if (pa && !syns && !nytt) laggUt(4);
+      syns = pa;
     },
     fraga(antal) {
       if (nytt) laggUt(antal);
