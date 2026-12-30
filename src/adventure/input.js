@@ -14,8 +14,8 @@
 // Riktningen är i BÅDA fallen samma normaliserade {x,y} (−1..1/axel) så motorn,
 // moveStep och kollisionen är HELT oförändrade. input.js är tema-agnostisk: den vet
 // inte om spelet kör grid- eller scroll-läge. Engine berättar var avatarens
-// skärmpunkt finns via option `getAimOrigin` (grid: #adv-player-centret; scroll:
-// null ⇒ spelytans mitt, eftersom avataren då är visuellt centrerad).
+// skärmpunkt finns via option `getAimOrigin`, som frågar scenen. Avataren är inte
+// alltid mitt i bild (null ⇒ spelytans mitt).
 //
 // FRYSNING (edge case §4 i planen): när frågemodalen är öppen ska varken tangenter
 // eller finger röra avataren bakom modalen, och interagera-signalen inte dubbel-
@@ -66,7 +66,7 @@ export function pointerDir(point, origin, deadzone = DEADZONE) {
  * @param {HTMLElement} [o.pointerTarget]  spelytan som PEK-lyssnarna kopplas på
  *   (t.ex. scene.stage). Utelämnas ⇒ ingen touch-styrning (bara tangentbord).
  * @param {() => ({x:number,y:number}|null)} [o.getAimOrigin]  avatarens SKÄRMPUNKT
- *   (grid-läge). null/utelämnad ⇒ pointerTargetens rect-centrum (scroll-läge).
+ *   från scenen. null/utelämnad ⇒ pointerTargetens rect-centrum.
  * @returns {{
  *   dir: () => {x:number,y:number},   // rå riktning (−1..1/axel), {0,0} när fryst
  *   pekar: () => boolean,             // kommer dir() från fingret (inte tangenterna)?

@@ -13744,3 +13744,111 @@ html.sz-paus .julv-vinkarm { animation-play-state: paused; }
   .hopp-besked b { font-size: 1.45rem; }
   .hopp-besked span { font-size: 1rem; }
 }
+
+/* ── src/styles/64-spelyta.css ── */
+/* ==========================================================================
+   Spelet fyller ytan (#974): världen täcker allt till höger om sidomenyn, kant i
+   kant, som husvärlden i Hem (body.varld-lage, 18-varld.css). Gäller över 820 px.
+   Under det är menyn en låda med en fast hamburgerknapp, och sidan ser ut som förut.
+
+   SÅ HÄR ANVÄNDER ETT ANNAT SPEL DET:
+     1. import { foljSpelyta } from "…/spelyta.js"  (i en modul som laddas lat, #271)
+     2. foljSpelyta(plats) när `plats` ligger på sidan. `plats` är elementet som spelet
+        ritas i, var som helst i innehållsytan. Resten av sidan göms så länge.
+     3. Spelets egen yta har klassen .adventure-stage, och finns bara medan man spelar.
+   Mer behövs inte. src/spelyta.js sätter body.spel-lage och .spelyta på `plats` medan
+   ytan finns, och tar bort dem vid resultatet, vid ruttbyte och när `plats` försvinner.
+   Sätt aldrig klasserna själv.
+
+   Direkt i `plats` blir .back-link och .game-head (gameFrame i game-shared.js) knappar
+   uppe till vänster. De är frivilliga. Det spelet själv har överst flyttas ner med
+     top: calc(10px + var(--spel-topp, 0px))
+   där --spel-topp är knappradens höjd, och 0 i helskärm (då syns inte raden).
+   Har spelet ingen knapprad sätter det --spel-topp: 0px på sin .adventure-stage.
+   ========================================================================== */
+
+@media (min-width: 821px) {
+  body.spel-lage .layout { min-height: 100vh; min-height: 100dvh; }
+  body.spel-lage .container {
+    position: relative;
+    max-width: none;
+    height: 100vh;
+    height: 100dvh;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    overflow: clip;
+  }
+  /* Resten av sidan: varken synlig eller nåbar med Tabb. Inte .container själv: den är
+     sidans <main>, som skärmläsare ska hitta också medan man spelar. */
+  body.spel-lage .container > * { visibility: hidden; }
+  /* .spelyta mäts mot .container, även när den ligger djupt inne i en sida. */
+  body.spel-lage .container :has(.spelyta) { position: static; transform: none; container-type: normal; }
+
+  /* Ingen z-index här: frågerutorna i spelet ska kunna ligga ovanför sidomenyn. */
+  body.spel-lage .spelyta {
+    --spel-topp: 52px;
+    --spel-bredare: 40px; /* utan .containers luft, 20 px per sida. Vanliga kartans skala räknar bort den */
+    position: absolute;
+    inset: 0;
+    display: grid;
+    grid-template: minmax(0, 1fr) / auto minmax(0, 1fr);
+    margin: 0;
+    padding: 0;
+    visibility: visible;
+  }
+  .spelyta .adv-helskarm-pa { --spel-topp: 0px; }
+  .spelyta > * { grid-area: 1 / 1 / 2 / 3; min-width: 0; }
+  body.spel-lage .spelyta .adventure-stage {
+    height: 100vh;
+    height: 100dvh;
+    min-height: 0;
+    max-height: none;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  /* --- Knappraden: tillbaka, titeln och det som ligger till höger om den ---------- */
+  .spelyta > .back-link,
+  .spelyta > .game-head { z-index: var(--z-scen-ui); align-self: start; justify-self: start; }
+  /* Som knapparna i Hem (.varld-knapp). */
+  .spelyta > .back-link {
+    grid-area: 1 / 1;
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;
+    margin: 10px 0 0 12px;
+    padding: 0 14px;
+    border: 2.5px solid #3b3350;
+    border-radius: 999px;
+    background: #fff;
+    box-shadow: 3px 3px 0 rgba(59, 51, 80, 0.18);
+    color: #3b3350;
+    font-size: 14px;
+    font-weight: 800;
+    white-space: nowrap;
+  }
+  .spelyta > .game-head {
+    grid-area: 1 / 2;
+    gap: 8px;
+    margin: 10px 64px 0 10px; /* fri från kompassen uppe till höger */
+    pointer-events: none;
+  }
+  .spelyta > .game-head .game-title {
+    min-width: 0;
+    padding: 0 14px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.92);
+    font-size: 1rem;
+    line-height: 40px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .spelyta > .game-head .game-emoji { font-size: 1.1em; }
+  .spelyta > .game-head .game-head-right { pointer-events: auto; }
+
+  /* --- Under knappraden --------------------------------------------------------- */
+  .spelyta .adv-hud { top: calc(10px + var(--spel-topp)); }
+  .spelyta .adv-byt-rad { top: calc(60px + var(--spel-topp)); }
+}
