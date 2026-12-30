@@ -84,6 +84,10 @@ describe("sessionen har gått ut", () => {
       assert.equal(r.sist.hash, hash, elev);
     }
   });
+  it("den utgångna eleven glöms efter nästa utloggning: då är länken vem som helsts", async () => {
+    const r = await kor({ hash: LANK, lager: spegel("alva"), steg: [["login", "alva"], ["loggaUt"], ["ga", LANK], ["login", "bo"]] });
+    assert.deepEqual(r.bilder.slice(2), [PORTEN, PORTEN, LAXAN]);
+  });
 });
 
 describe("som förut", () => {

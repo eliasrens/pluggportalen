@@ -185,7 +185,7 @@ onAuthStateChanged(auth, async (user) => {
       // ingen signal här. Vid uppstart (före authReady) finns inget att tappa.
       const tappad = readySettled && (cachedSession || teacherClaim)
         ? { teacher: teacherClaim, studentId: cachedSession?.studentId ?? null } : null;
-      if (!readySettled) utgangenElevId = cachedSession?.studentId ?? null;
+      utgangenElevId = readySettled ? null : cachedSession?.studentId ?? null;
       teacherClaim = adminClaim = false;
       cachedSession = null;
       clearMirror();
