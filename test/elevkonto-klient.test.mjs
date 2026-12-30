@@ -90,3 +90,11 @@ test("inloggning utan elevdokument: utloggad igen med ett tydligt besked", async
   assert.equal(data.isLoggedIn(), false);
   assert.equal(await finns(`studentData/${uid}`), false, "inget dokument skapas");
 });
+
+test("en kvarvarande session utan elevdokument: elevdata skapas inte, samma besked", async () => {
+  const inloggad = await klientAuth.signInStudent("utandok906", PW);
+  assert.equal(inloggad.ok, true, inloggad.error);
+  for (let i = 0; i < 100 && !data.isLoggedIn(); i++) await new Promise((r) => setTimeout(r, 20)); // sessionen sätts i Auth-lyssnaren
+  await assert.rejects(data.getStudentData(), (e) => e.message === "Kontot är inte klart. Säg till din lärare.");
+  assert.equal(await finns(`studentData/${inloggad.uid}`), false);
+});

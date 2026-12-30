@@ -215,7 +215,7 @@ service cloud.firestore {
     match /studentData/{studentId} {
       allow read:  if isSelf(studentId) || hasStudent(studentId) ||
         (riktigElev() && resource.data.get('husLast', false) != true);
-      allow create: if (isSelf(studentId) && riktigElev() && kopAvatarOk() && brakdrakeOk() && schackOk() && matTuggOk()) || isAdmin();
+      allow create: if (riktigElev() && isSelf(studentId) && kopAvatarOk() && brakdrakeOk() && schackOk() && matTuggOk()) || isAdmin();
       allow update: if (isSelf(studentId) && kopAvatarOk() && brakdrakeOk() && schackOk() && matTuggOk()) || isAdmin() ||
         (gradeStudent(studentId) && gradeStudentDataOk(studentId));
       allow delete: if isSelf(studentId) || isAdmin();
