@@ -9,7 +9,8 @@
 //             takten är under SEG_FPS. Då går det inte att veta om skärmen är på 30 Hz eller om datorn
 //             precis hinner med, så där krävs mer. Under FLYT_FPS höjs aldrig något.
 //   PRÖVA     skärmen begränsar takten, så vad datorn orkar syns först efter höjningen. Den döms mot
-//             takten före: två sekunder i samma takt och steget är klarat. Annars tillbaka.
+//             takten före: två sekunder i samma takt och steget är klarat. Annars tillbaka. En enda bildruta
+//             som fastnar säger inget om datorn: höll resten av sekunden takten görs provet om, en gång.
 //   SÄNKA     blir ett klarat steg långsamt senare går det ner ett steg i taget, eller direkt till grunden
 //             om det är under gränsen där vakten sänker nivån.
 //   LÅST      efter en enda sänkning höjs inget mer i den fliken.
@@ -31,6 +32,7 @@ const SEG_FPS = 45;
 export const FLYT_S_SEG = 6;
 const HALLER = 0.9;             // så stor del av takten ska vara kvar
 const TVARSTOPP = 0.75;         // under det räcker en enda sekund för att gå tillbaka
+const FRUSEN = 3;               // så många gånger längre än vanligt är en bildruta som har fastnat
 const BRA_FPS = 120;            // snabbare än så syns inte
 const SENARE = 0.8;             // ett klarat steg får tappa mer: scenen är olika tung …
 const SENARE_FPS = 60;          // … och en skärm kan gå ner från 120 till 60 Hz på batteri
@@ -60,7 +62,7 @@ function lasMinne(nyckel) {
 /** @param {{nyckel:string}} o  spelets egen nyckel i sessionStorage */
 export function skapaSkarpa({ nyckel }) {
   let { punkter, takt, last } = lasMinne(nyckel); // bildpunkter som är klarade (0 = grunden), och takten då
-  let prov = null; // höjningen som prövas: { punkter, bra, daliga }
+  let prov = null; // höjningen som prövas: { punkter, bra, daliga, omtag }
   let yta = null;  // { area, grund, tak, faktor }
   let forra = null, start = 0, lugnTill = 0;
   let tider = [];  // ms mellan bildrutorna i sekunden som pågår
@@ -104,15 +106,20 @@ export function skapaSkarpa({ nyckel }) {
     const matt = flyt.slice(-FLYT_S).sort((a, b) => a - b)[1];
     // Takten får inte sjunka lite för varje steg. Mer än så är det skärmen som har bytt takt.
     takt = arHojd() && matt >= HALLER * takt ? Math.max(takt, matt) : matt;
-    prov = { punkter: nya * SISTA_BIT >= topp ? topp : nya, bra: 0, daliga: 0 };
+    prov = { punkter: nya * SISTA_BIT >= topp ? topp : nya, bra: 0, daliga: 0, omtag: false };
     spara(true); // kraschar fliken nu försöker den inte igen
     borjaOm(nu, EFTER_BYTE_MS);
   }
 
-  /** @returns {boolean} gick det inte? */
-  function dom(fps) {
-    const mot = Math.min(takt, BRA_FPS);
-    if (fps < Math.max(SANK_FPS, HALLER * mot)) {
+  /** langst = sekundens längsta bildruta i ms, resten = takten utan den. @returns {boolean} gick det inte? */
+  function dom(fps, langst, resten) {
+    const mot = Math.min(takt, BRA_FPS), grans = Math.max(SANK_FPS, HALLER * mot);
+    if (fps < grans) {
+      if (!prov.omtag && resten >= grans && langst >= (FRUSEN * 1000) / mot) {
+        prov.omtag = true;
+        prov.bra = 0;
+        return false;
+      }
       prov.daliga++;
       if (prov.daliga < 2 && fps >= TVARSTOPP * mot) return false;
       las();
@@ -137,12 +144,14 @@ export function skapaSkarpa({ nyckel }) {
 
   /** En hel sekund är mätt. @returns {boolean} ska bilden sänkas? */
   function sekund(nu) {
-    const fps = (tider.length * 1000) / (nu - start);
-    const skarm = 1000 / tider.sort((a, b) => a - b)[Math.floor(tider.length / 10)]; // de snabbaste bildrutorna
+    const antal = tider.length, tid = nu - start, fps = (antal * 1000) / tid;
+    tider.sort((a, b) => a - b);
+    const skarm = 1000 / tider[Math.floor(antal / 10)]; // de snabbaste bildrutorna
+    const langst = tider[antal - 1];
     start = nu;
     tider = [];
     flyt = fps >= FLYT_FPS && fps >= HALLER * skarm ? [...flyt, fps].slice(-FLYT_S_SEG) : [];
-    if (prov) return dom(fps);
+    if (prov) return dom(fps, langst, ((antal - 1) * 1000) / (tid - langst));
     return arHojd() && forLangsamt(fps);
   }
 
