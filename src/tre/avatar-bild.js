@@ -145,7 +145,9 @@ export function skapaAvatarBilder({ roster, bredd = BILD_BREDD, luft = 0 } = {})
     // Ritas vid sidan om och kopieras färdig: en äldre bild som blir klar sent målar aldrig över en nyare.
     const ritaKlar = async () => {
       const ny = nyDuk();
-      await ritaAvatar(ny, { ...figur, luft });
+      // Platshållaren för ett plagg som saknas är inte giltig XML: med den kvar tappar figuren alla sina kläder.
+      const markup = avatarMarkup(figur.avatarId, figur.avatarItems).replace(/<span class="af-kostym-vantar"[^>]*><\/span>/g, "");
+      await ritaMarkup(ny, markup, avatarSvg(figur.avatarId), luft);
       if (!galler()) return;
       const ctx = post.canvas.getContext("2d");
       ctx.clearRect(0, 0, dukB, dukH);

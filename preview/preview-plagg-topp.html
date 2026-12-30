@@ -2,7 +2,7 @@
 <html lang="sv">
   <head>
     <!-- PREVIEW #981: plagg och figurer där de visas. Varje rad är en figur med plagg:
-         butikens kort, profilen fram och bak, och spelens färdiga bilder (samma kod som spelen).
+         butikens kort (gratisfigurer finns inte där), profilen fram och bak, och spelens färdiga bilder (samma kod som spelen).
          ?avatar=cat&plagg=vintermossa,amulett ritar bara den raden. -->
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -49,7 +49,7 @@
         const visa = avatarItems[0] || avatarId;
         const rad = document.createElement("tr");
         rad.innerHTML = `<th>${avatarId}<br />${avatarItems.join("<br />")}</th>
-          <td><div class="shop-emoji">${wearableSvg(visa) || itemSvg(visa)}</div></td>
+          <td><div class="shop-emoji">${wearableSvg(visa) || itemSvg(visa) || ""}</div></td>
           <td>${avatarMarkup(avatarId, avatarItems)}</td><td>${avatarBakMarkup(avatarId, avatarItems)}</td><td></td><td></td><td></td><td></td>`;
         rader.append(rad);
         const { fram, bak } = await laddaFigurBilder({ avatarId, avatarItems, bredd: FIGUR_BREDD });

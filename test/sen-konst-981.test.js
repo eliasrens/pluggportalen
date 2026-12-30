@@ -16,7 +16,7 @@ senKonst({ "jul/jul-konst.js": SEN, "jul/jul-avatarer.js": SEN, "halloween/hw-ko
 const { skapaAvatarBilder } = await import("../src/tre/avatar-bild.js");
 const { visaAvatar } = await import("../src/matchdagen/vy/md-match-spel.js");
 
-const SILUETT = /data-av-vantar/, OPLATSAD = /af-kostym-vantar/;
+const SILUETT = /data-av-vantar/;
 let rig, forrImage, ritade = [], drojImage = null;
 before(async () => {
   rig = await skapaRigg();
@@ -52,14 +52,17 @@ test("en figur utan säsongskonst ritas direkt och väntar inte", async () => {
 
 test("långsam fil: renen väntar på sin konst, katten ritas genast och får öronmuffarna sedan", async () => {
   ritade = [];
-  const elever = { ren: { avatarId: "jul-av-ren", avatarItems: ["riddarhjalm"] }, katt: { avatarId: "cat", avatarItems: ["jul-oronmuffar", "hw-kattoron"] } };
+  const elever = { ren: { avatarId: "jul-av-ren", avatarItems: ["riddarhjalm"] }, katt: { avatarId: "cat", avatarItems: ["jul-oronmuffar", "hw-kattoron", "cape"] } };
   const b = skapaAvatarBilder({ roster: { info: (uid) => elever[uid] }, luft: 24 });
   const klara = [];
   b.onKlar((uid) => klara.push(uid));
   assert.ok(b.bild("ren") && b.bild("katt"), "canvasen finns genast, med platshållaren");
   await tills(() => klara.length === 1);
   assert.deepEqual(klara, ["katt"]);
-  assert.match(figurbilder()[0], OPLATSAD);
+  assert.match(figurbilder()[0], /class="af-wear af-rygg"/, "de andra kläderna är på");
+  assert.doesNotMatch(figurbilder()[0], /class="af-wear af-hatt/);
+  // Bilden läses som strikt XML: ett attribut utan värde (hidden) och katten tappar alla sina andra kläder.
+  for (const [tagg] of figurbilder()[0].matchAll(/<[a-z][^>]*>/gi)) assert.match(tagg, /^<[\w:-]+(\s+[\w:-]+=("[^"]*"|'[^']*'))*\s*\/?>$/);
   assert.ok(!b.klar("ren"));
   // Halloweens figurer svarar aldrig, men det stoppar inte julens.
   await tills(() => klara.length === 3);
