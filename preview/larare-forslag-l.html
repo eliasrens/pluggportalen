@@ -26,7 +26,7 @@
     iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: var(--bakom); }
     /* Inte display: none, för då tappar ramen sin storlek och måste ritas om när den visas. */
     iframe:not(.visas) { visibility: hidden; }
-    @media (max-width: 799px) {
+    @media (max-width: 859px) {
       #valjare { gap: 8px; padding: 0 8px; }
       #valjare .namn, #valjare .sidknapp { display: none; }
       #valjare > .sidval { flex: 0 1 180px; min-width: 0; }
@@ -104,6 +104,14 @@
       bytVariant(IDN[(IDN.indexOf(S.variant) + steg + IDN.length) % IDN.length]);
     }
     addEventListener("keydown", pil);
+    // Ctrl+K hör till skissen: står man i raden överst skickas den vidare till ramen som syns.
+    addEventListener("keydown", (e) => {
+      if (!(e.ctrlKey || e.metaKey) || e.key.toLowerCase() !== "k" || !klara.has(S.variant)) return;
+      e.preventDefault();
+      const w = ram[S.variant].contentWindow;
+      w.focus();
+      w.document.body.dispatchEvent(new w.KeyboardEvent("keydown", { key: "k", ctrlKey: true, bubbles: true, cancelable: true }));
+    });
 
     valjare.addEventListener("click", (e) => {
       const b = e.target.closest("button");
