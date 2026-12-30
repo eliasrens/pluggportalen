@@ -96,6 +96,17 @@ test("fram, bak, saken i handen och verktyget läses skarpare än grafikkortet v
   }
 });
 
+test("bilden laddas upp som canvasen har den, och ritas rättvänd med alfan redan inräknad", () => {
+  for (const { material: m } of delar().skyltar) {
+    assert.deepEqual([m.map.premultiplyAlpha, m.blending, m.blendSrc, m.blendDst], [true, T.CustomBlending, T.OneFactor, T.OneMinusSrcAlphaFactor]);
+    assert.equal(m.premultipliedAlpha, false, "annars räknas alfan in två gånger");
+    assert.equal(m.fog, false, "dimman läggs på före blandningen och skulle synas i det genomskinliga");
+    m.map.updateMatrix();
+    const uv = new T.Vector2(0.25, 1).applyMatrix3(m.map.matrix);
+    assert.deepEqual([m.map.flipY, uv.x, uv.y], [false, 0.25, 0], "huvudet, bildens första rad, är överst");
+  }
+});
+
 test("har three bytt namn på raden ritas figuren som vanligt", () => {
   const annan = "vec4 farg = texture( bild, uv );";
   const T2 = { ...T, ShaderChunk: { ...T.ShaderChunk, map_fragment: annan } };

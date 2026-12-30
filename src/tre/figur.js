@@ -24,7 +24,7 @@ const FOT_HOJD = 0.1; // ovanför rälsen
 
 // Grafikkortet väljer själv en mindre version av bilden och blandar den med nästa, så att figuren
 // blir mjuk hur stor bilden än är (#978). −0,75 är en lagom mycket större version: skarp i alla
-// storlekar. Vid −1 blir kanterna hackiga och flimrar mer när figuren är liten.
+// storlekar. Vid −1 blir kanterna lite hackiga, och utan mindre versioner flimrar figuren i rörelse.
 const SKARP_BIAS = -0.75;
 const LAS_BILD = "texture2D( map, vMapUv )";
 
@@ -104,7 +104,16 @@ export function byggFigur(T, { bilder, lugnt }) {
     const map = new T.CanvasTexture(bild);
     map.colorSpace = T.SRGBColorSpace;
     map.anisotropy = 4;
-    const mat = new T.MeshBasicMaterial({ map, transparent: true, alphaTest: 0.02, depthWrite: false, side: T.DoubleSide });
+    // Canvasens egna format: ovänd och med alfan inräknad i färgen. Då kopieras den rakt av, vilket
+    // halverar tiden, och kanten blandas aldrig med svart från det tomma runt om (#978).
+    map.flipY = false;
+    map.repeat.y = -1;
+    map.offset.y = 1;
+    map.premultiplyAlpha = true;
+    const mat = new T.MeshBasicMaterial({
+      map, transparent: true, alphaTest: 0.02, depthWrite: false, side: T.DoubleSide, fog: false,
+      blending: T.CustomBlending, blendSrc: T.OneFactor, blendDst: T.OneMinusSrcAlphaFactor,
+    });
     skarpBild(T, mat);
     const mesh = new T.Mesh(geo, mat);
     mesh.renderOrder = ordning;
