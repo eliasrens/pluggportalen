@@ -93,7 +93,7 @@ spelet sköter sparningen i `paSvar` och `paSluta`.
   och biomet byts med en toning, utan ö.
 
 **Prestanda och laddning**
-- Högst 25 ritanrop. Inget nytt byggs under spelet, och `stada()` släpper allt.
+- Högst 25 ritanrop i Havshoppet. Inget nytt byggs under spelet, och `stada()` släpper allt.
 - `src/hopp/` laddas bara med `import()` och får inte hamna i bootgrafen (#271). Filerna är under 400 rader och importerar inget från
   `src/adventure/`.
 - Spelet startar inom ungefär 5 s även om en fil aldrig svarar. Då blir det 2D.
@@ -106,6 +106,9 @@ spelet sköter sparningen i `paSvar` och `paSluta`.
   mer stegvis i den fliken.
 - **Direkt (#980):** håller spelet 54 bilder/s i 0,6 s mäter `src/tre/kostnad.js` vad en bild kostar på grafikkortet. Tar den i full skärpa
   högst 40 % av tiden till nästa bild går det direkt dit, också i en låst flik. Annars gäller stegen, och nästa mätning väntar allt längre.
+- **Aldrig tätare än skärmen:** det provades i #980 och togs bort, för bytet gav ett kort hack också på ett starkt grafikkort
+  ([siffrorna](qa-skarpa/README.md#provat-och-borttaget-finare-än-skärmen)).
+- **Målet på 2 sekunder** nås inte på ett inbyggt Intel-kort i Gruvan (oftast 10–26 s). Det är godtaget.
 - **Krasch eller omladdning:** en omladdning mitt i ett försök räknas inte (`pagehide`). Försvinner fliken utan det, eller tappas WebGL,
   höjs inget mer i fliken.
 - **Lägre nivå:** under 24 bilder/s i 3 s sänks nivån. På Låg försvinner bakgrunden i 3D.

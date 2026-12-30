@@ -49,8 +49,9 @@ Yta 1656 × 953. Tiden till full skärpa räknas från spelets första bild. Fö
 - **6b:** tiden är till första gången. De två hacken sänkte sedan bilden till 0,56, och efter ungefär 6 s var den skarp igen. Gruvan på Intel behövde 16 s.
 - **Intel** får inte gå direkt i 165 Hz eller i Gruvan: där är marginalen för liten. Då gäller stegen, som förut.
 - **Intel i Gruvan ligger på gränsen.** I tidigare körningar samma dag slutade den ibland på 0,94, både före och efter ändringen.
-- **Kravet på 2 sekunder** klaras alltså av RTX-kortet, utom medan fönstret ändras hela tiden. Intel klarar det i Havshoppet på 60 Hz. I övrigt gör den
-  det inte, för att en dator med liten marginal ska få pröva sig fram.
+- **Målet på 2 sekunder** klaras av RTX-kortet, utom medan fönstret ändras hela tiden. Intel klarar det i Havshoppet på 60 Hz.
+- **Målet nås inte på Intel i Gruvan:** där tar det oftast 10–26 s, för marginalen är för liten för att gå direkt. Det är godtaget. Vid
+  165 Hz tar det 14 s på Intel i båda spelen, av samma orsak.
 
 Fliken göms på riktigt, sidan laddas om på riktigt och hacken är en upptagen processor. Chrome utan fönster stannar på 60 bilder/s, så i fallen med 165
 och 120–165 driver sidan spelet i en påhittad takt. Ritandet är på riktigt även där.
@@ -60,7 +61,7 @@ Rådata: [`980-sex-fall-fore.txt`](980-sex-fall-fore.txt) och [`980-sex-fall-eft
 ## En svag dator
 
 När processorn ritar (`mjuk`, 1656 × 953, 14 s) startar och slutar Havshoppet likadant före och efter: 26 bilder/s, nivå Mellan, faktor 0,56, i sju
-varvade körningar av varje version. I en av sju med bara den direkta höjningen (utan FINARE) hann ett vanligt steg till 0,67 börja efter 11 s, enligt
+varvade körningar av varje version. I en av sju körningar av koden som är kvar hann ett vanligt steg till 0,67 börja efter 11 s, enligt
 de gamla reglerna. Takten ligger nära gränsen på 24 bilder/s, så vid annan last på datorn blev det ibland Låg, i både den gamla och den nya koden.
 För 12, 20, 27, 30 och 45 bilder/s är vägen exakt densamma i de simulerade testerna (`test/tre-direkt-980.test.js`).
 
@@ -70,12 +71,14 @@ RTX 4050, en ny flik per rad, ytan 1366 × 768 eller 1920 × 1080 på skärmen, 
 
 | Skärm | Täthet | Havshoppet, full skärpa efter | Gruvan |
 | --- | --- | --- | --- |
-| 1366 × 768 | 1 | 1,2 s | 1,3 s |
-| 1366 × 768 | 1,25 | 1,4 s | 1,5 s |
-| 1366 × 768 | 1,5 | 1,3 s | 1,4 s |
-| 1920 × 1080 | 1 | 1,4 s | 1,4 s |
-| 1920 × 1080 | 1,25 | 1,2 s | 1,3 s |
-| 1920 × 1080 | 1,5 | 1,4 s | 1,4 s |
+| 1366 × 768 | 1 | 1,4 s | 1,3 s |
+| 1366 × 768 | 1,25 | 1,3 s | 1,3 s |
+| 1366 × 768 | 1,5 | 1,3 s | 1,2 s |
+| 1920 × 1080 | 1 | 1,3 s | 1,3 s |
+| 1920 × 1080 | 1,25 | 1,3 s | 1,4 s |
+| 1920 × 1080 | 1,5 | 1,3 s | 1,3 s |
+
+Alla stannade på skärmens egen täthet, aldrig över.
 
 ## Kör om mätningarna
 
@@ -117,8 +120,10 @@ RTX-kortet sänker sin egen fart när det har lite att göra, så där är talen
 | RTX 4050, Havshoppet | 10–12 ms | 17 ms | 17 ms |
 | Intel, Havshoppet | 65–78 ms | 50–67 ms, en gång | 17 ms |
 | Intel, Gruvan | 72–81 ms, eller 31–39 ms när den säger nej direkt | 67 ms | 33 ms |
+| Intel, Gruvan, efter omladdning eller två hack | 103–194 ms i 4 körningar | 135–195 ms | |
 
-På Intel blir det alltså en enda längre bildruta, i samma ögonblick som bilden blir skarp. En dator under 54 bilder/s mäts aldrig.
+På Intel blir det alltså en längre bildruta för varje mätning. En dator under 54 bilder/s mäts aldrig. Sista raden är mätt av testaren på ea19bf5b,
+9–13 s in i spelet, och ska mätas om på den kod som är kvar.
 
 ## Duken på skärmens bildpunkter
 
@@ -139,7 +144,26 @@ På en skärm med täthet 1, som Elias, låg duken rätt hela tiden.
 Samma utsnitt som Elias bild, 612 × 530 i skärmens egna bildpunkter, tagna på RTX 4050 med `skript/bild.mjs`. Spelet är stoppat i samma ögonblick.
 
 - `980-*-fore.webp`: före ändringen, med faktorn som fastnade (0,565 på 1920, 0,772 på 1366).
-- `980-*-efter.webp`: samma bild i full skärpa, faktor 1,00.
+- `980-*-efter.webp`: samma bild i full skärpa, faktor 1,00. Så ser spelet ut nu.
+
+## Provat och borttaget: finare än skärmen
+
+**Faktor 1,59 finns inte i spelet.** Den provades i 2cc3033b och togs bort igen. En stark dator gick då vidare från 1,00 till 1,59 ungefär 3 s in i
+spelet, för att sneda kanter och tunna linjer skulle bli lite jämnare. Bytet gav en enda lång bildruta också på RTX 4050, och vinsten var liten.
+Testarens siffror på ea19bf5b, 1656 × 953:
+
+| Spel och takt | Längsta bildruta vid bytet | Vanlig bildruta |
+| --- | --- | --- |
+| Havshoppet, 60 Hz | 40–46 ms i 6 av 6 körningar | 17 ms |
+| Gruvan, gående, 60 Hz | 19–56 ms i 6 körningar, 50 eller mer i 3 av dem | 17 ms |
+| Havshoppet, 165 Hz (simulerad skärm) | 15–42 ms i 10 körningar | 6 ms |
+| Gruvan, 165 Hz (simulerad skärm) | 19–52 ms i 10 körningar | 6 ms |
+
+Bilder per sekund sjönk inte. De vanliga stegen i koden före #980 gav ingen lång bildruta (17 ms).
+
+Jämförelsebilderna ligger kvar: `980-*-jamfor.webp` (före, 1,00 och 1,59 i full storlek), `980-kanter-6x.webp` (flakets kant i flera faktorer) och
+`980-figuren-3x.webp` (figurens filtrering). I dem syns också varför annat valdes bort: 8 prov i stället för 4 (MSAA) gjorde skuggan för ljus, och en annan
+filtrering eller en större bild av figuren blev inte bättre än dagens.
 
 # Skarp 3D-bild (#976), före och efter
 

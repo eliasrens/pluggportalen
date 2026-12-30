@@ -185,7 +185,7 @@ Längst ner till vänster i förhandsvisningen står till exempel
 | Del | Betyder |
 | --- | --- |
 | bilder/s | Hur jämnt spelet flyter. 60 är bra på en vanlig skärm. Under 24 en stund sänker nivån |
-| faktor | Skärpan. Är den **lika hög som tätheten eller högre är bilden helt skarp**. Lägre betyder att bilden ritas mindre och förstoras |
+| faktor | Skärpan. Är den **lika hög som tätheten är bilden helt skarp**. Lägre betyder att bilden ritas mindre och förstoras |
 | duk | Så många bildpunkter som ritas, bredd × höjd |
 | täthet | Skärmens egen. 1.00 på en vanlig skärm, 1.25 eller 1.50 om Windows eller webbläsaren förstorar |
 | nivå | Låg, Mellan eller Hög. Spelet börjar på Mellan. På Låg finns ingen bakgrund i 3D, och det är meningen |
@@ -223,9 +223,12 @@ Det första passar på båda dina bilder. **Vilket som hände hos dig går inte 
 
 Efter en ny fönsterstorlek är bilden snart skarp igen. Ändras fönstret hela tiden väntar den tills det är lugnt. "Förut" är en körning per fall på NVIDIA-kortet.
 
-- **Gruvan** är tyngre. NVIDIA-kortet blir skarpt lika fort där. Intel-kortet ligger på gränsen: det går i steg, är framme efter
-  ungefär 14 sekunder och hamnar på 0,94 eller 1,00, precis som förut.
-- **Mätningen** märks inte på NVIDIA-kortet. På Intel-kortet blir en enda bildruta ungefär 0,06 sekunder, just när bilden blir skarp.
+- **Gruvan** är tyngre. NVIDIA-kortet blir skarpt lika fort där. Intel-kortet ligger på gränsen: det går i steg och hamnar på 0,94 eller 1,00,
+  precis som förut. **Målet, skarp inom 2 sekunder, nås inte där:** det tar oftast 10–26 sekunder. Det är godtaget.
+- **Ritanrop i Gruvan:** 28, oförändrat och godtaget. Gränsen på 25 gäller Havshoppet, som har 9.
+- **Mätningen** märks inte på NVIDIA-kortet. På Intel-kortet blir en bildruta längre, oftast ungefär 0,06 sekunder. I Gruvan har vi sett upp till 0,2.
+- **Provat och borttaget:** att rita ännu tätare än skärmen (faktor 1,59) för jämnare kanter. Skillnaden var liten, och bytet gav ett kort hack på
+  40–56 ms i de flesta körningar även på NVIDIA-kortet. En vanlig bildruta är 17 ms.
 - **Förstorad skärm** (1,25 och 1,5): datorn når skärmens egen täthet, och duken ligger nu exakt på skärmens bildpunkter. Förut blev hela rader
   mjuka i en del fönsterstorlekar.
 - **Svaga datorer** börjar och slutar där de gjorde förut. Det är simulerat för 12, 20, 27, 30 och 45 bilder/s.
