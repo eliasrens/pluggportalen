@@ -13134,6 +13134,8 @@ html.sz-paus .julv-vinkarm { animation-play-state: paused; }
     border-radius: 18px;
     background: rgba(255, 255, 255, 0.92);
     color: var(--text);
+    font-size: 0.95rem;
+    line-height: 1.3;
     pointer-events: none;
   }
 }
