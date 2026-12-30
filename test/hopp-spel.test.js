@@ -336,3 +336,13 @@ test("knapparna följer blocken, och hoppet landar mitt på det valda blocket", 
   assert.ok(block.some((b) => b.iBruk && b.sjunker === null && Math.abs(b.x) < 1e-6 && Math.abs(b.z) < 1e-6));
   assert.ok(Math.abs(vald.x) > 1, "figuren var på väg dit");
 });
+
+test("dubbelklick på Sluta: resultatet lämnas en gång", () => {
+  let n = 0;
+  starta({ paSluta: () => { n++; } });
+  svara(true);
+  const knapp = mount.querySelector(".hopp-sluta");
+  knapp.click();
+  knapp.click();
+  assert.equal(n, 1);
+});

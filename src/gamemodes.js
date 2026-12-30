@@ -310,6 +310,8 @@ export async function pageElevSpela() {
     case "rakna": return import("./games-rakna.js").then((m) => m.startRakna(ctx));
     // Tidsjakten (#599): samma dynamiska mönster.
     case "tidsjakt": return import("./games-tidsjakt.js").then((m) => m.startTidsjakt(ctx));
+    // Havshoppet (#971): samma dynamiska mönster.
+    case "havshoppet": return import("./games-havshoppet.js").then((m) => m.startHavshoppet(ctx));
     // Ämnesläsning (#672): Läsresans läsvy på områdets texter – samma mönster.
     case "amneslasning": return import("./amneslasning/page-amneslasning.js").then((m) => m.startAmneslasning(ctx));
     default: return go(`#/elev/omrade?subj=${enc(subj)}&area=${enc(area)}`);

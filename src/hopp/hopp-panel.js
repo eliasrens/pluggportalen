@@ -15,6 +15,7 @@ import { RATT_PER_BIOM, SAKERT_FLAK } from "./hopp-logik.js";
 export const LANGT_SVAR = 12; // tecken. Längre än så → A–D-rutor
 const KORT_FRAGA = 9; // tecken: "10 × 10" är stor, en quizfråga mindre (men minst 40 px)
 const TEXT_DEL = 0.32; // svarets storlek mot blockets bredd
+const LUFT = 10; // px under frågan
 const MINSTA_TEXT = 28, STORSTA_TEXT = 52; // px
 
 const el = (tagg, klass, text) => {
@@ -121,7 +122,7 @@ export function skapaPanel({ valj, markera, sluta }) {
     /** Står svaren i A–D-rutor? */
     get bokstaver() { return bokstaver; },
     /** Så många px frågan täcker upptill. */
-    topp: () => topp.offsetTop * 2 + topp.offsetHeight,
+    topp: () => topp.offsetTop + topp.offsetHeight + LUFT,
     /**
      * Spelytan blir minst så hög, eller så hög som den brukar vara. Sidan ligger kvar där den är rullad:
      * medan höjden mäts är ytan lägre, och då kan webbläsaren flytta den.
