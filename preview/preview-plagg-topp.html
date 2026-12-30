@@ -29,6 +29,7 @@
       import { avatarBakMarkup } from "../src/avatar-bak/avatar-bak.js";
       import { FIGUR_BREDD, laddaFigurBilder } from "../src/tre/figur-bild.js";
       import { skapaAvatarBilder } from "../src/tre/avatar-bild.js";
+      import { AVATAR_LUFT } from "../src/live/formats/kurragomma/scen/kg-figur.js";
       import { avatarBild } from "../src/matchdagen/vy/md-match-spel.js";
 
       const q = new URLSearchParams(location.search);
@@ -50,7 +51,7 @@
           <td>${avatarMarkup(avatarId, avatarItems)}</td><td>${avatarBakMarkup(avatarId, avatarItems)}</td><td></td><td></td><td></td><td></td>`;
         rader.append(rad);
         const { fram, bak } = await laddaFigurBilder({ avatarId, avatarItems, bredd: FIGUR_BREDD });
-        const bilder = skapaAvatarBilder({ roster: { info: () => ({ avatarId, avatarItems }) } });
+        const bilder = skapaAvatarBilder({ luft: AVATAR_LUFT, roster: { info: () => ({ avatarId, avatarItems }) } });
         const kg = await new Promise((los) => { bilder.onKlar(() => los(bilder.bild("jag"))); bilder.bild("jag"); });
         const md = await avatarBild({ avatar: { avatarId, avatarItems } });
         [fram, bak, kg, md].forEach((duk, i) => rad.children[4 + i].append(duk));
