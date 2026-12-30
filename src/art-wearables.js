@@ -15,7 +15,6 @@
 // (sparas i Firestore).
 // ============================================================================
 
-import { utanforAttr } from "./art-utanfor.js";
 import { getItem } from "./shop-items.js";
 import { HATT_WEARABLES } from "./art-wearables-hatt.js";
 import { ANSIKTE_WEARABLES } from "./art-wearables-ansikte.js";
@@ -24,7 +23,7 @@ import { HAND_WEARABLES } from "./art-wearables-hand.js";
 import { RYGG_WEARABLES } from "./art-wearables-rygg.js";
 import { MYSTERY_WEARABLES } from "./art-mystery.js";
 
-/** id → { viewBox, par (preserveAspectRatio), art[, anchor, utanfor (se art-utanfor.js)] } – sammanslaget från slot-modulerna. */
+/** id → { viewBox, par (preserveAspectRatio), art[, anchor, utanfor (se utanforAttr)] } – sammanslaget från slot-modulerna. */
 export const WEARABLES = {
   ...HATT_WEARABLES,
   ...ANSIKTE_WEARABLES,
@@ -34,6 +33,13 @@ export const WEARABLES = {
   // Mystery-kläder (vinns ur mysteryboxen) – samma slots & konvention.
   ...MYSTERY_WEARABLES,
 };
+
+/**
+ * Attributet till <svg …> för konst som når lite utanför sin viewBox: `utanfor: true` i registret
+ * (plagg, figurer och saker, #981), "" för all annan. Utan det skär webbläsaren av tofsen eller plymen.
+ * En högre viewBox hade gjort plagget mindre och flyttat det i sin slot-box; så här sitter det kvar.
+ */
+export const utanforAttr = (konst) => (konst && konst.utanfor ? ' overflow="visible"' : "");
 
 /** Slå in fler plagg (samma form), t.ex. Halloween-kostymerna (lazy, hw-konst.js). */
 export function registerWearables(reg) {

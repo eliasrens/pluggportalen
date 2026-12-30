@@ -19,9 +19,8 @@
 // ============================================================================
 
 import { STYLE } from "../art-style.js";
-import { utanforAttr } from "../art-utanfor.js";
 import { getItem } from "../shop-items.js";
-import { WEARABLES, wearableAnchor } from "../art-wearables.js";
+import { WEARABLES, utanforAttr, wearableAnchor } from "../art-wearables.js";
 import { AVATARS, CHARACTERS, DEFAULT_AVATAR, avatarName, avatarSvg, isBuyableAvatar } from "../avatars.js";
 import { autoBaksida, spegla } from "./bak-auto.js";
 import { BAK_FIGURER, BAK_HUVUD } from "./bak-figurer.js";

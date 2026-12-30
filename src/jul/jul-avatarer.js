@@ -158,7 +158,7 @@ const KONST = {
 
 export const JUL_AVATAR_IDS = Object.keys(KONST);
 
-/** Figurer som når ovanför sin viewBox (se art-utanfor.js): renens horn. */
+/** Figurer som når ovanför sin viewBox (se utanforAttr i art-wearables.js): renens horn. */
 const UTANFOR = new Set(["jul-av-ren"]);
 
 let klar = false;

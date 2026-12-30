@@ -11,7 +11,7 @@
 // ============================================================================
 
 import { STYLE } from "./art-style.js";
-import { utanforAttr } from "./art-utanfor.js";
+import { utanforAttr } from "./art-wearables.js";
 import { CHARACTER_ART } from "./art-characters-art.js";
 import { ROBOT_EVOLUTION } from "./art-characters-robot.js";
 

@@ -13,7 +13,7 @@
 // ============================================================================
 
 import { LINE, THIN, limb } from "./art-style.js";
-import { utanforAttr } from "./art-utanfor.js";
+import { utanforAttr } from "./art-wearables.js";
 import { getItem, CATEGORIES } from "./shop-items.js";
 import { FURNITURE } from "./art-furniture.js";
 import { PETS } from "./art-pets.js";
