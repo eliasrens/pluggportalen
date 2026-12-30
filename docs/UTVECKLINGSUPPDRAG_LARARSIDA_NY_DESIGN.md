@@ -19,9 +19,12 @@ Tyckte jag en sak Jag funderar på det om man ska kunna flera drop Downs upp en 
 **Förval, inte valda av Elias:**
 - Mörkt läge är standard, och ljust går att välja i profilmenyn (§5).
 - Menyns sidor och ordning följer §2.
-- **Första gången är Klassen och Undervisning öppna, Material och Admin stängda.** Alla tio uppgifterna i hitta-provet
-  (§8) nås från Hem eller de två grupperna. Klicken räknas med menyn som den ser ut första gången, och ingen uppgift får
-  ta fler klick än i dag. Visar mätningen i 2A att det inte räcker öppnas fler grupper från början.
+
+**Val vi gjorde åt dig** (beslut av Barista-assistenten 2026-12-30, Elias har inte svarat på frågan):
+- **Första gången är Klassen och Undervisning öppna, Material och Admin stängda.** Elias valde L3:s meny för att mindre
+  syns samtidigt. Valet sparas, så det extra klicket till Material och Admin kostar bara en gång.
+- **Undantag:** klicken i hitta-provet (§8) räknas med menyn som den ser ut första gången. Visar mätningen i 2A att en
+  uppgift tar fler klick än i dag är den gruppen öppen från början.
 
 **Steg 2 startar** först när Havshoppet (#965) finns i `main`, `main` är inmergad i epicgrenen och Barista-assistenten
 har gett startskottet.
