@@ -68,6 +68,13 @@ export function skapaPanel({ valj, markera, sluta }) {
   let svar = []; // [{ block, ruta | null, lage }]
   let rullat = []; // [{ e, fore, efter }] det som skrollaTillBesked flyttade
 
+  /** Det som kan rulla runt spelytan: sidan, eller ramen i helskärm. */
+  function omgivning() {
+    const ut = [];
+    for (let e = stage.parentElement; e; e = e.parentElement) ut.push(e);
+    return ut;
+  }
+
   /** En svarsknapp: ett block eller en ruta. */
   function svarsknapp(klass, i, delar) {
     const k = knapp(klass);
@@ -115,6 +122,19 @@ export function skapaPanel({ valj, markera, sluta }) {
     get bokstaver() { return bokstaver; },
     /** Så många px frågan täcker upptill. */
     topp: () => topp.offsetTop * 2 + topp.offsetHeight,
+    /**
+     * Spelytan blir minst så hög, eller så hög som den brukar vara. Sidan ligger kvar där den är rullad:
+     * medan höjden mäts är ytan lägre, och då kan webbläsaren flytta den.
+     * @returns {{bredd:number, hojd:number}} px
+     */
+    satMinst(minst) {
+      const fore = omgivning().map((e) => [e, e.scrollTop]);
+      stage.style.minHeight = "";
+      if (minst > stage.clientHeight) stage.style.minHeight = `${minst}px`;
+      const matt = { bredd: stage.clientWidth, hojd: stage.clientHeight };
+      for (const [e, y] of fore) if (e.scrollTop !== y) e.scrollTop = y;
+      return matt;
+    },
     visaFraga({ text, alternativ: nya }) {
       alternativ = nya;
       bokstaver = nya.some((a) => a.text.length > LANGT_SVAR);
@@ -129,13 +149,12 @@ export function skapaPanel({ valj, markera, sluta }) {
      */
     passaText(blockbredd, ryms) {
       const plattor = svar.map((s) => s.block.k.children[0]);
-      let px = Math.min(STORSTA_TEXT, Math.max(MINSTA_TEXT, Math.round(blockbredd * TEXT_DEL)));
-      for (;;) {
+      const provar = (px) => {
         lager.style.fontSize = `${px}px`;
-        if (ryms({ bredder: plattor.map((p) => p.offsetWidth), hojd: plattor[0].offsetHeight })) return true;
-        if (px === MINSTA_TEXT) return false;
-        px = Math.max(MINSTA_TEXT, px - 6);
-      }
+        return ryms({ bredder: plattor.map((p) => p.offsetWidth), hojd: plattor[0].offsetHeight });
+      };
+      for (let px = Math.min(STORSTA_TEXT, Math.round(blockbredd * TEXT_DEL)); px > MINSTA_TEXT; px -= 6) if (provar(px)) return true;
+      return provar(MINSTA_TEXT);
     },
     bytTillBokstaver() {
       bokstaver = true;
@@ -148,7 +167,7 @@ export function skapaPanel({ valj, markera, sluta }) {
       rutor.forEach((r, i) => {
         const s = svar[i];
         const lage = [r.x, r.y, r.w, r.h].map((v) => Math.round(v * 2) / 2).join(" ");
-        if (!s || s.lage === lage || s.block.k.classList.contains("fel")) return; // ✗ sjunker inte med blocket
+        if (!s || s.lage === lage) return;
         s.lage = lage;
         const { style } = s.block.k;
         const [x, y, w, h] = lage.split(" ");
@@ -178,8 +197,7 @@ export function skapaPanel({ valj, markera, sluta }) {
     },
     /** Beskedet ska synas helt, också när spelytan är högre än skärmen. */
     skrollaTillBesked() {
-      rullat = []; // sidan, eller ramen i helskärm
-      for (let e = stage.parentElement; e; e = e.parentElement) rullat.push({ e, fore: e.scrollTop });
+      rullat = omgivning().map((e) => ({ e, fore: e.scrollTop }));
       besked.scrollIntoView?.({ block: "nearest" });
       rullat = rullat.map((r) => ({ ...r, efter: r.e.scrollTop })).filter((r) => r.efter !== r.fore);
     },
@@ -201,6 +219,10 @@ export function skapaPanel({ valj, markera, sluta }) {
       varvEl.textContent = varv > 1 ? `${biom}, varv ${varv}` : biom;
       rekordEl.textContent = `Rekord ${rekord}`;
     },
-    sloja(pa) { slojan.classList.toggle("pa", pa); },
+    /** himmel = färgen på biomet som kommer, så att bytet inte blinkar till. */
+    sloja(pa, himmel) {
+      if (himmel !== undefined) slojan.style.background = `#${himmel.toString(16).padStart(6, "0")}`;
+      slojan.classList.toggle("pa", pa);
+    },
   };
 }

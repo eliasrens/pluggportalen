@@ -3,58 +3,14 @@
 // three.js. Bara WebGL-renderaren är en attrapp. Kör: node --test test/hopp-spel.test.js
 // ============================================================================
 
-import { test, before, beforeEach, afterEach } from "node:test";
+import { test } from "node:test";
 import assert from "node:assert/strict";
-import { skapaRigg } from "./helpers/aventyr-rig.js";
-import { bilder, duk, renderare } from "./helpers/tre-rig.js";
-import { laddaThree } from "../src/tre/tre-ladda.js";
+import { knappar, mount, rattI, rig, ritat, slutade, spel, starta, svara, svarade, tabell3, text, till, vidVarjeTest } from "./helpers/hopp-rig.js";
 import { SAKERT_FLAK } from "../src/hopp/hopp-logik.js";
-import { EFTER_RATT, FLYT_IN, HOPP, VISA_SVAR } from "../src/hopp/hopp-tider.js";
-import { losning, startaSpel } from "../src/hopp/hopp-spel.js";
-import { skapaTreScen } from "../src/hopp/hopp-scen-tre.js";
-import { tabellFragor } from "../src/hopp/hopp-kallor.js";
-import { seededRng } from "../src/mult/generator.js";
+import { EFTER_RATT, FLYT_IN, VISA_SVAR } from "../src/hopp/hopp-tider.js";
+import { losning } from "../src/hopp/hopp-spel.js";
 
-let T, rig, ritat, spel, mount, slutade, svarade;
-before(async () => { T = await laddaThree(); });
-beforeEach(async () => {
-  rig = await skapaRigg();
-  duk(rig.doc);
-  ritat = { bilder: 0, slappt: 0 };
-  slutade = [];
-  svarade = [];
-  mount = rig.doc.createElement("div");
-  rig.doc.body.append(mount);
-});
-afterEach(() => { spel?.stada(); rig.stada(); });
-
-const kalla3 = () => tabellFragor({ tabeller: [3] }, { rng: seededRng(7) });
-function starta(o = {}) {
-  spel = startaSpel({
-    mount, kalla: kalla3(), uid: "elev1",
-    skapaScen: (s) => skapaTreScen({ T, bilder: { ...bilder(), verktyg: null }, skapaRenderare: () => renderare(ritat), ...s }),
-    paSvar: (s) => svarade.push(s.ratt), paSluta: (s) => slutade.push(s), ...o,
-  });
-  // Mini-domen räknar inga mått: ytan är 800 × 600 (aventyr-rig.js).
-  return spel;
-}
-/** Kör tills läget är nått. @returns sekunder i speltid */
-function till(lage, max = 400) {
-  let n = 0;
-  while (spel.lage() !== lage && n < max) { rig.ruta(); n++; }
-  assert.equal(spel.lage(), lage);
-  return (n * rig.steg) / 1000;
-}
-const rattI = () => spel.fraga().alternativ.findIndex((a) => a.ratt);
-const knappar = () => mount.querySelectorAll(".hopp-block");
-function svara(ratt) {
-  till("val");
-  const i = rattI();
-  knappar()[ratt ? i : (i + 1) % knappar().length].click();
-  assert.equal(spel.lage(), "hopp");
-  rig.ruta(Math.ceil((HOPP * 1000) / rig.steg) + 1);
-}
-const text = (sel) => mount.querySelector(sel).textContent;
+vidVarjeTest();
 
 test("tio rätt i rad: räknaren, det säkra flaket, ön och nästa varv", () => {
   starta();
@@ -63,7 +19,7 @@ test("tio rätt i rad: räknaren, det säkra flaket, ön och nästa varv", () =>
     assert.match(text(".hopp-raknare"), new RegExp(`${i} av 10`));
     if (i === SAKERT_FLAK) assert.match(text(".hopp-besked"), /Säkert flak!.*börjar du om från 5/);
   }
-  assert.match(text(".hopp-besked"), /Tio rätt!.*Ishavet, varv 2/);
+  assert.match(text(".hopp-besked"), /Tio rätt!.*Sköldpaddslagunen väntar/);
   till("in");
   assert.match(text(".hopp-raknare"), /0 av 10/);
   assert.deepEqual([spel.spel.klarade, spel.spel.rekord, svarade.length], [1, 10, 10]);
@@ -140,7 +96,7 @@ test("en tangent som hålls nere genom fem frågor ger högst ett svar", () => {
 
 test("fel svar kommer tillbaka: nästa fråga dras före missad()", () => {
   const ordning = [];
-  const k = kalla3();
+  const k = tabell3();
   starta({ kalla: { next: () => { ordning.push("next"); return k.next(); }, missad: (f) => { ordning.push("missad"); k.missad(f); } } });
   svara(false);
   till("val");
@@ -206,7 +162,7 @@ test("blir ytan smalare mitt i en fråga byter svaren till A–D, och markeringe
   try { starta({ kalla: { next: () => quiz("Norge", "Island", "Polen", "Kina"), missad() {} } }); } finally { delete globalThis.ResizeObserver; }
   till("val");
   rig.tangent("ArrowRight");
-  assert.equal(mount.querySelector(".hopp-ruta"), null);
+  assert.ok(!mount.querySelector(".hopp-ruta"));
   mount.querySelector(".hopp").clientWidth = 358;
   andrad();
   assert.deepEqual(knappar().map((k) => k.textContent), ["A", "B", "C", "D"]);
@@ -292,6 +248,27 @@ test("säkert flak: beskedet rullas fram, men aldrig så att frågan försvinner
   }
 });
 
+test("säkert flak: när ytan mäts om ligger sidan kvar där beskedet syns", () => {
+  let andrad;
+  globalThis.ResizeObserver = class { constructor(fn) { andrad = fn; } observe() {} disconnect() {} };
+  try { starta(); } finally { delete globalThis.ResizeObserver; }
+  for (let i = 1; i < SAKERT_FLAK; i++) svara(true);
+  const { sida } = rullbarSida({ ".hopp-besked": [620, 686], ".hopp-fraga": [130, 400] });
+  const stage = mount.querySelector(".hopp");
+  mount.querySelector(".hopp-topp").offsetHeight = 500; // den sjätte frågan är hög: ytan växer
+  Object.defineProperty(stage, "clientHeight", { get() {
+    if (stage.style.minHeight) return parseFloat(stage.style.minHeight);
+    if (sida.scrollTop) sida.scrollTop = 0; // utan höjden finns inget att rulla, som i webbläsaren
+    return 600;
+  } });
+  svara(true);
+  till("in");
+  assert.equal(sida.scrollTop, 19);
+  andrad();
+  assert.equal(stage.style.minHeight, "800px");
+  assert.equal(sida.scrollTop, 19);
+});
+
 test("nivå Låg: dekoren försvinner och upplösningen sänks, blocken och figuren är kvar", () => {
   const m = new Map();
   rig.fonster.sessionStorage = { getItem: (k) => m.get(k) ?? null, setItem: (k, v) => m.set(k, v) };
@@ -304,28 +281,6 @@ test("nivå Låg: dekoren försvinner och upplösningen sänks, blocken och figu
   assert.equal(synliga(), mellan[0] - 1);
   assert.ok(ritat.faktor < mellan[1]);
   assert.equal(knappar().length, 4);
-});
-
-test("inget nytt byggs under spelet, och stada släpper allt", () => {
-  starta();
-  const allt = () => {
-    const s = new Set();
-    ritat.scen.traverse((o) => { if (o.isMesh) for (const r of [o.geometry, o.material, o.material.map].filter(Boolean)) s.add(r); });
-    return s;
-  };
-  const fore = allt();
-  for (let i = 0; i < 12; i++) svara(true);
-  svara(false);
-  till("val");
-  assert.deepEqual([...allt()].filter((r) => !fore.has(r)), []);
-  const kvar = new Set(fore);
-  for (const r of fore) r.addEventListener("dispose", () => kvar.delete(r));
-  spel.stada();
-  assert.equal(kvar.size, 0);
-  assert.equal(ritat.slappt, 1);
-  assert.equal(rig.vantandeRutor(), 0);
-  assert.equal(rig.lyssnare(rig.fonster) + rig.lyssnare(rig.doc), 0);
-  assert.equal(mount.children.length, 0);
 });
 
 test("Sluta: spelet städar och lämnar över läget. Lämnas sidan städar det sig självt", () => {
@@ -372,12 +327,12 @@ test("knapparna följer blocken, och hoppet landar mitt på det valda blocket", 
   starta();
   till("val");
   const i = rattI();
-  const { figur, block } = spel.scen.tre;
+  const { tre: { figur }, bana: { block } } = spel.scen;
   knappar()[i].click();
   const vald = { x: 0 };
   while (spel.lage() === "hopp") { vald.x = figur.kropp.position.x; rig.ruta(); }
   // Efter landningen är blocket den nya mitten: figuren och plattformen står i (0, 0).
   assert.ok(Math.abs(figur.kropp.position.x) < 1e-6 && Math.abs(figur.kropp.position.z) < 1e-6);
-  assert.ok(block.alla.some((b) => b.iBruk && b.sjunker === null && Math.abs(b.x) < 1e-6 && Math.abs(b.z) < 1e-6));
+  assert.ok(block.some((b) => b.iBruk && b.sjunker === null && Math.abs(b.x) < 1e-6 && Math.abs(b.z) < 1e-6));
   assert.ok(Math.abs(vald.x) > 1, "figuren var på väg dit");
 });

@@ -1,13 +1,20 @@
 <!doctype html>
 <html lang="sv">
   <head>
-    <!-- PREVIEW #968: Havshoppet, Ishavet i 3D. Adressen väljer frågorna:
+    <!-- PREVIEW #968, #970: Havshoppet. Adressen väljer frågorna:
            (inget)         3:ans tabell          ?tabell=2,5,10   andra tabeller
            ?division=1     även division
            ?quiz=kort | lang | tva | manga      påhittade quizfrågor
            ?niva=0 | 1 | 2                       Låg, Mellan, Hög
            ?figur=rav | ren | robot | panda
-         window.hopp = spelet (hopp.scen.tre = 3D-delarna, för mätningar), window.hoppRatt() = rätt svar. -->
+           ?2d=1                                 2D-reserven från start
+           ?klarade=3                            börja med det tionde svaret före biom 3 (= Ishavet, varv 2).
+                                                 27 = Ishavet varv 10, 28 = Lagunen varv 10, 29 = Dammen varv 10
+         window.hopp        spelet (hopp.scen.tre = 3D-delarna, för mätningar, saknas i 2D)
+         window.hoppRatt()  numret på rätt svar (0–3)
+         window.hoppTill(n) svarar rätt en gång och hamnar i biom n, räknat från 0. Går genom det riktiga bytet
+         window.hoppTill2d() tappar WebGL-kontexten på riktigt: bytet till 2D, var som helst i spelet
+         Långsam dator: sessionStorage["pp:havshoppet:langsam"] = "1" och ladda om -> 2D. Ta bort den för 3D igen. -->
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Förhandsvisning – Havshoppet</title>
@@ -23,6 +30,7 @@
     <div class="rad">
       <a href="?tabell=3">3:ans tabell</a> <a href="?tabell=3&division=1">med division</a> <a href="?tabell=2,3,4,5,6,7,8,9">blandat</a>
       <a href="?quiz=kort">quiz</a> <a href="?quiz=lang">långa svar</a> <a href="?quiz=tva">två svar</a>
+      <a href="?2d=1">2D</a> <a href="?klarade=3">varv 2</a> <a href="?klarade=27">varv 10</a>
       <span id="matt"></span>
     </div>
     <div id="yta"></div>
@@ -80,14 +88,24 @@
         ram.mount.replaceChildren(kort);
       }
       window.hoppRatt = () => window.hopp.fraga().alternativ.findIndex((a) => a.ratt);
+      const nar = (lage) => new Promise((los) => (function titta() { if (window.hopp.lage() === lage) los(); else requestAnimationFrame(titta); })());
+      window.hoppTill = async (n) => {
+        await nar("val");
+        Object.assign(window.hopp.spel, { klarade: n - 1, raknare: 9 });
+        document.querySelectorAll(".hopp-block")[window.hoppRatt()].click();
+        await nar("in");
+        await nar("val");
+      };
+      window.hoppTill2d = () => window.hopp.scen.tre.renderer.forceContextLoss();
       await spela();
+      if (Number(val.get("klarade")) > 0) window.hoppTill(Number(val.get("klarade")));
 
       const matt = document.getElementById("matt");
       let rutor = 0;
       (function rakna() { rutor++; requestAnimationFrame(rakna); })();
       setInterval(() => {
-        const r = window.hopp?.scen.tre.renderer;
-        matt.textContent = `${r.info.render.calls} ritanrop, ${rutor} bilder/s`;
+        const r = window.hopp?.scen.tre?.renderer;
+        matt.textContent = `${r ? `${r.info.render.calls} ritanrop` : "2D"}, ${rutor} bilder/s`;
         rutor = 0;
       }, 1000);
     </script>

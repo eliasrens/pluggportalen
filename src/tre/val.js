@@ -36,6 +36,11 @@ function las(namn, nyckel) {
   }
 }
 
+/** ?2d=1, före eller efter # i adressen. */
+export function tvingad2d({ search = "", hash = "" } = window.location) {
+  return [search, hash.split("?")[1]].some((q) => new URLSearchParams(q || "").get("2d") === "1");
+}
+
 export const markeraLangsam = (langsamNyckel) => skriv("sessionStorage", langsamNyckel, "1");
 
 /** @param {{valNyckel:string, langsamNyckel:string}} o  spelets egna nycklar */

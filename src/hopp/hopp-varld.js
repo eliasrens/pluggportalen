@@ -1,16 +1,15 @@
 // ============================================================================
 // Havshoppet (#968): det scenen ritar utom figuren – blocken, plattformen, flaggan,
 // vattnet, dekoren och plasket. Allt skapas en gång och återanvänds: inget nytt byggs
-// under spelet, och omspel lämnar inget kvar. hopp-scen-tre.js flyttar delarna.
+// under spelet, och omspel lämnar inget kvar. Var delarna är står i hopp-bana.js.
 // ============================================================================
 
 import { slaIhop } from "../tre/geometri.js";
+import { ANTAL_BLOCK, ANTAL_DROPPAR, PLASK_TID, droppe } from "./hopp-bana.js";
 import { BLOCK_BOTTEN } from "./hopp-vy.js";
 
 const KONTUR = 0x3b3350; // art-style.js
-const VIT = [1, 1, 1];
-/** Fyra nya, fyra på väg bort, plattformen och den förra plattformen. */
-const ANTAL_BLOCK = 10;
+const LYSER = [1, 0.82, 0.3]; // blockets färg gånger detta när svaret är rätt
 const KONTUR_TJOCK = 0.05;
 
 /** Varje del lite större, sedd inifrån: en mörk kant runt om, till priset av ett ritanrop. */
@@ -26,11 +25,17 @@ function konturAv(T, delar) {
   }));
 }
 
-/** Ett bioms geometrier. Byggs för alla biom före start, så att bytet inte hackar. */
+/**
+ * Ett bioms geometrier. Byggs för alla biom före start, så att bytet inte hackar.
+ * Delar som rör sig (biom.rorlig) räknas från sin led.
+ */
 export function byggFormer(T, biom) {
+  const r = biom.rorlig;
+  const iLed = (delar) => slaIhop(T, delar).translate(...r.led.map((v) => -v));
   return {
     biom,
     block: slaIhop(T, biom.block(T)), blockKontur: konturAv(T, biom.block(T)),
+    rorlig: r ? iLed(r.delar(T)) : null, rorligKontur: r ? iLed([{ geo: konturAv(T, r.delar(T)), farg: KONTUR }]) : null,
     o: slaIhop(T, biom.o(T)), oKontur: konturAv(T, biom.o(T)),
     dekor: slaIhop(T, biom.dekor(T)),
   };
@@ -39,32 +44,50 @@ export function byggFormer(T, biom) {
 const farg = (T, o = {}) => new T.MeshLambertMaterial({ vertexColors: true, flatShading: true, ...o });
 const kant = (T) => new T.MeshBasicMaterial({ color: KONTUR, side: T.BackSide });
 
-/** Blocken: två ritanrop oavsett antal. */
-export function byggBlock(T) {
+/** En form och dess kontur på ANTAL_BLOCK platser: två ritanrop oavsett antal. */
+function byggFlera(T, grupp) {
   const tom = new T.BufferGeometry();
   const mesh = new T.InstancedMesh(tom, farg(T), ANTAL_BLOCK);
   const kontur = new T.InstancedMesh(tom, kant(T), ANTAL_BLOCK);
   kontur.instanceMatrix = mesh.instanceMatrix; // samma platser
   mesh.frustumCulled = kontur.frustumCulled = false;
-  const grupp = new T.Group();
   grupp.add(mesh, kontur);
-  const alla = Array.from({ length: ANTAL_BLOCK }, () => ({ iBruk: false, x: 0, y: 0, z: 0, lut: 0, farg: VIT }));
-  const m = new T.Matrix4(), q = new T.Quaternion(), e = new T.Euler(), c = new T.Color();
-  const p = new T.Vector3(), en = new T.Vector3(1, 1, 1), noll = new T.Vector3(0, 0, 0);
+  return {
+    mesh,
+    satForm(geo, kontGeo) { mesh.geometry = geo; kontur.geometry = kontGeo; },
+    visa(pa) { mesh.count = kontur.count = pa ? ANTAL_BLOCK : 0; },
+  };
+}
+
+/** Blocken, och delen som rör sig på dem om biomet har en (sköldpaddans huvud). */
+export function byggBlock(T) {
+  const grupp = new T.Group();
+  const kropp = byggFlera(T, grupp), del = byggFlera(T, grupp);
+  const m = new T.Matrix4(), led = new T.Matrix4(), q = new T.Quaternion(), e = new T.Euler(), c = new T.Color();
+  const p = new T.Vector3(), en = new T.Vector3(1, 1, 1), noll = new T.Vector3(0, 0, 0), axel = new T.Vector3();
+  let biom = null;
   return {
     grupp,
-    alla,
-    satForm(f) { mesh.geometry = f.block; kontur.geometry = f.blockKontur; },
-    ta(o) {
-      return Object.assign(alla.find((b) => !b.iBruk), { iBruk: true, y: 0, lut: 0, farg: VIT, sjunker: null }, o);
+    satForm(f) {
+      biom = f.biom;
+      kropp.satForm(f.block, f.blockKontur);
+      del.satForm(f.rorlig ?? f.block, f.rorligKontur ?? f.blockKontur);
+      del.visa(!!f.rorlig); // utan delen blir det inget ritanrop
     },
-    rita() {
-      alla.forEach((b, i) => {
-        q.setFromEuler(e.set(0, 0, b.lut));
-        mesh.setMatrixAt(i, m.compose(p.set(b.x, b.y, b.z), q, b.iBruk ? en : noll));
-        mesh.setColorAt(i, c.setRGB(...b.farg));
+    rita(block) {
+      const r = biom.rorlig;
+      block.forEach((b, i) => {
+        q.setFromEuler(e.set(0, 0, b.lut + (biom.dyk ?? 0) * b.dyk));
+        m.compose(p.set(b.x, b.y, b.z), q, b.iBruk ? en : noll);
+        kropp.mesh.setMatrixAt(i, m);
+        c.setRGB(...LYSER.map((v) => 1 + (v - 1) * b.lyser));
+        kropp.mesh.setColorAt(i, c);
+        if (!r) return;
+        led.makeRotationAxis(axel.set(...r.axel).normalize(), r.vinkel * b.titt).setPosition(...r.led);
+        del.mesh.setMatrixAt(i, m.multiply(led));
+        del.mesh.setColorAt(i, c);
       });
-      mesh.instanceMatrix.needsUpdate = mesh.instanceColor.needsUpdate = true;
+      for (const { mesh } of r ? [kropp, del] : [kropp]) mesh.instanceMatrix.needsUpdate = mesh.instanceColor.needsUpdate = true;
     },
   };
 }
@@ -126,16 +149,10 @@ export function byggVatten(T) {
       ritaVagor(duk, biom);
       map.needsUpdate = true;
     },
-    /** Världen flyttas dx, dz: mönstret följer med, så att det inte hoppar. */
-    flytta(dx, dz) {
-      map.offset.x = (map.offset.x - dx / RUTA) % 1;
-      map.offset.y = (map.offset.y + dz / RUTA) % 1;
-    },
+    /** Mönstret ligger still i världen när kameran flyttas, och driver sakta. hav = se hopp-bana.js. */
+    dra({ x, z, drift }) { map.offset.set(((x - 0.25 * drift) / RUTA) % 1, ((0.12 * drift - z) / RUTA) % 1); },
   };
 }
-
-const ANTAL_DROPPAR = 12;
-const PLASK_TID = 0.9;
 
 /** Plasket: en ring och tolv droppar. lugnt: bara ringen. */
 export function byggPlask(T, { lugnt }) {
@@ -148,30 +165,43 @@ export function byggPlask(T, { lugnt }) {
   grupp.add(ring, droppar);
   grupp.visible = false;
   const m = new T.Matrix4();
-  let tid = null;
   return {
     grupp,
     satBiom({ plask }) { ring.material.color.setHex(plask.farg); droppar.material.color.setHex(plask.farg); },
-    starta(x, z) {
-      tid = 0;
-      grupp.position.set(x, 0, z);
-      grupp.visible = true;
-      droppar.visible = !lugnt;
-    },
-    sluta() { tid = null; grupp.visible = false; },
-    stega(dt) {
-      if (tid === null) return;
-      tid += dt;
-      if (tid >= PLASK_TID) return this.sluta();
-      const u = tid / PLASK_TID;
+    /** plask = { x, z, t } | null ur banan. */
+    rita(plask) {
+      grupp.visible = !!plask;
+      if (!plask) return;
+      const u = plask.t / PLASK_TID;
+      grupp.position.set(plask.x, 0, plask.z);
       ring.scale.setScalar(0.9 + 1.5 * u);
       ring.material.opacity = 0.9 * (1 - u);
+      droppar.visible = !lugnt;
       for (let i = 0; i < ANTAL_DROPPAR; i++) {
-        const v = (i / ANTAL_DROPPAR) * 2 * Math.PI, ut = 1.3 + (i % 3) * 0.5, upp = 4.2 + (i % 4) * 0.7;
-        m.makeTranslation(Math.cos(v) * (0.5 + ut * tid), BLOCK_BOTTEN + upp * tid - 7 * tid * tid, Math.sin(v) * (0.4 + ut * tid));
-        droppar.setMatrixAt(i, m);
+        const { x, y, z } = droppe(i, plask.t);
+        droppar.setMatrixAt(i, m.makeTranslation(x, y, z));
       }
       droppar.instanceMatrix.needsUpdate = true;
+    },
+  };
+}
+
+/** Himlens och solens ljus när biomet inte har ett eget (fältet ljus). */
+const DAGSLJUS = { himmel: 0xffffff, vatten: 0x8fb4cc, styrka: 2.2, sol: 0xfff2d8, solstyrka: 1.4 };
+
+export function byggLjus(T) {
+  const himmel = new T.HemisphereLight();
+  const sol = new T.DirectionalLight();
+  sol.position.set(-5, 9, 6);
+  return {
+    delar: [himmel, sol],
+    satBiom({ ljus }) {
+      const l = { ...DAGSLJUS, ...ljus };
+      himmel.color.setHex(l.himmel);
+      himmel.groundColor.setHex(l.vatten);
+      himmel.intensity = l.styrka;
+      sol.color.setHex(l.sol);
+      sol.intensity = l.solstyrka;
     },
   };
 }
