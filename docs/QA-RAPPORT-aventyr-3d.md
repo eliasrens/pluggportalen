@@ -329,7 +329,7 @@ visar samma prov felet i 10 av 12 fall; bara E i quizområdet var bra redan. En 
 Spärren ligger i `nytt-tryck.js` och används av äventyrens två frågerutor, alltså även i Skattjakten och Spökjakten. Inga andra spel använder dem.
 
 **Vanliga kartan (2D): ja, pickhackan krockar likadant där.** Den ritas ovanpå handsaken hela tiden: [svärd, paraply och gitarr](qa-aventyr-3d/27-vanliga-kartan-krock.webp).
-Inget är ändrat där.
+Inget är ändrat där i #963. Rättat i #964, se §12.
 
 **Inte provat:** riktiga pekskärmar, elevdatorer och andra webbläsare än Chrome. Känslan i bytet är inte bedömd på en skärm.
 
@@ -407,3 +407,35 @@ Provat i spelet vid platsen 440, 300: saken kom fram efter 1 s när figuren gick
 `node --test --test-concurrency=2`: 5 980 tester, 5 759 gröna, 220 röda, 1 överhoppad. Inget rött testnamn är nytt jämfört med `c5372747`. `test/adventure*`: 212 av 212.
 
 **Inte provat:** riktiga pekskärmar, elevdatorer och andra webbläsare än Chrome.
+
+## 12. En sak i taget i handen på vanliga kartan (#964)
+
+Samma regel som i 3D (§11) gäller nu på vanliga kartan. Regeln ligger i `src/adventure/handregel.js` och används av både 3D och 2D.
+I 2D byts saken med en klass på spelaren och en regel i `games.css`. Markupen är densamma som förut.
+
+Bilder: [före och efter i spelet](qa-aventyr-3d/28-vanliga-kartan-fore-och-efter.webp) och
+[alla 15 saker med slot `hand`, före och efter](qa-aventyr-3d/29-vanliga-kartan-handsaker.webp).
+
+Provat av kodaren i Chrome utan fönster. Banorna spelades av autopiloten med `?2d=1`. Tabellen gäller `229999d1`, "före" är `b9bc89c3`.
+
+| Krav | Resultat | Hur |
+| --- | --- | --- |
+| Aldrig två saker i handen, höger och vänster | 15 av 15 saker rätt. 0 fel på 8 575 bildrutor i sex hela banor | Bildkarta och autopilot |
+| Pickhackan framme vid text, fråga och sving | Alltid, 0 bildrutor fel | Autopilot |
+| Inget blink vid gränsen | Handsaken syntes minst 450 ms varje gång (svärd, gitarr, paraply, ut och in efter 150–900 ms) | Webbläsare. Test: alla vändpunkter 1–45 bildrutor |
+| Minskad rörelse | Ingen sving, samma byten, kortast 450 ms | Webbläsare |
+| Utan handsak | Pickhackan alltid framme, inga byten | Autopilot och test |
+| Skattjakten och Spökjakten | Spelarens markup är identisk med före, tecken för tecken, och ingen ny klass växlas | Webbläsare och test |
+| Byte från 3D mitt i spelet | Rätt sak direkt, i gången och med öppen fråga. Resten av banan gick att spela klart i 2D | Webbläsare (tappad WebGL) och test |
+| Omspel | Rätt i nästa omgång | Autopilot och test |
+| Hela banan med `?2d=1` | Klar med svärd (två omgångar), paraply (räkna), gitarr, julklapp och utan handsak | Autopilot |
+| 3D oförändrat | Hel bana med svärd: 0 bildrutor med fel, kortast 567 ms mellan två byten. Testerna från #963 är gröna | Autopilot och test |
+
+**Fanns redan före #964, inte rättat: säsongssaker kan saknas på vanliga kartan.** Julklappen, polkagrisstaven, häxstaven och godispåsen ritas inte alls om
+deras teckningar laddas klart medan startskärmen visas, och inte heller efter ett byte från 3D. Då syns pickhackan hela tiden, alltså aldrig två saker.
+Provat med julklappen: samma resultat på `b9bc89c3`, i 2 av 3 starter med `?2d=1` och efter bytet från 3D.
+
+**Inte provat:** riktiga pekskärmar, elevdatorer och andra webbläsare än Chrome. Skattjakten och Spökjakten spelades inte klart.
+
+`node --test --test-concurrency=2`: 5 991 tester, 5 770 gröna, 220 röda, 1 överhoppad. Inget rött testnamn är nytt jämfört med `b9bc89c3`.
+`test/adventure*`: 223 av 223. Bootgrafen är fortfarande 109 filer.
