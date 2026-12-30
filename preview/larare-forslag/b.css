@@ -1,18 +1,18 @@
 /* Förslag B – Översikten först: ikonlist, tät topprad och brickor sida vid sida. */
 [data-f="b"][data-tema="mork"] { --yta: #0e1211; --yta2: #181e1c; --yta3: #252d2a; }
 [data-f="b"][data-tema="ljus"] { --yta: #e9efec; --yta2: #ffffff; --yta3: #e6ece9; --svag: #4d5b54; }
-.b-ram { display: grid; grid-template-columns: 88px minmax(0, 1fr); min-height: calc(100vh - var(--valjare)); }
+.b-ram { display: grid; grid-template-columns: 96px minmax(0, 1fr); min-height: calc(100vh - var(--valjare)); background: linear-gradient(90deg, var(--yta2) 95px, var(--linje) 95px 96px, transparent 96px); }
 .b-list { position: sticky; top: var(--valjare); z-index: 30; display: flex; flex-direction: column; align-items: stretch; gap: var(--s1); height: calc(100vh - var(--valjare)); padding: var(--s3) var(--s1); background: var(--yta2); border-right: 1px solid var(--linje); }
 .b-logga { display: grid; place-items: center; height: 40px; margin-bottom: var(--s2); color: var(--gron); }
 .b-list .pw { display: flex; }
 .b-grupp { position: relative; display: grid; justify-items: center; gap: var(--s1); width: 100%; padding: var(--s2) 0; border-radius: var(--r2); color: var(--svag); font-size: var(--t1); font-weight: 550; text-align: center; }
 .b-grupp:hover, .oppen > .b-grupp { background: var(--yta3); color: var(--text); } .b-grupp.aktiv { background: var(--gronyta); color: var(--gron); }
-.b-grupp .antal { position: absolute; top: 2px; right: 14px; }
+.b-grupp .antal { position: absolute; top: 2px; right: 18px; }
 .pop.ut { top: 0; left: calc(100% + 8px); } .pop-rubrik { display: block; padding: var(--s2) var(--s3); font-size: var(--t2); font-weight: 650; } .pop-rad .antal { margin-left: auto; }
 .b-topp { position: sticky; top: var(--valjare); z-index: 25; display: flex; align-items: center; gap: var(--s4); min-height: 56px; padding: 0 var(--s5); background: var(--yta); }
 .b-topp .sok { width: 300px; } .b-topp .sok-falt { background: var(--yta2); }
 .b-klassval { display: flex; align-items: center; gap: var(--s2); min-height: 36px; padding: 0 var(--s3); border: 1px solid var(--kant); border-radius: var(--r2); background: var(--yta2); }
-.b-yta { padding: var(--s2) var(--s5) var(--s5); } .b-yta > * + * { margin-top: var(--s4); } .b-yta h1 { font-size: var(--t5); }
+.b-yta { padding: var(--s1) var(--s5) var(--s4); } .b-yta > * + * { margin-top: var(--s4); } .b-yta h1 { font-size: var(--t5); }
 .bricka { padding: var(--s4); border-radius: var(--r3); background: var(--yta2); min-width: 0; }
 .bricka > h2 { margin-bottom: var(--s2); }
 .b-yta .huvud .knapp:not(.huvudknapp) { background: var(--yta2); } .b-yta .flikar { border: 0; }
@@ -37,16 +37,16 @@
 
 @media (max-width: 1099px) {
   .b-ser { grid-template-columns: 1fr 1fr; } .b-hoger { display: none; } .b-spel.vald .b-inne { display: block; padding: var(--s3) 0; }
-  .b-topp .sok { width: 200px; } .b-topp .profil-namn, .b-plats { display: none; } .b-klasser .nu { display: none; }
+  .b-topp .sok { width: 200px; } .b-topp .sok-traffar { left: auto; right: 0; } .b-topp .profil-namn, .b-plats { display: none; } .b-klasser .nu { display: none; }
   .b-dagar { grid-template-columns: 1fr; } .b-dag { min-height: 0; } .b-dela.medpanel { grid-template-columns: minmax(0, 1fr) 340px; } .b-dela.medpanel :is(.mynt, .anv) { display: none; }
 }
 @media (max-width: 799px) {
-  .b-ram { display: block; padding-bottom: 68px; }
+  .b-ram { display: block; background: none; padding-bottom: 68px; }
   .b-list { position: fixed; top: auto; bottom: 0; left: 0; right: 0; flex-direction: row; height: 64px; padding: var(--s1); border: 0; border-top: 1px solid var(--linje); } .b-logga { display: none; } .b-list > * { flex: 1; min-width: 0; }
   .b-grupp { padding: 6px 0; } .pop.ut { position: fixed; top: auto; bottom: 68px; left: var(--s2); right: var(--s2); } .pop.ut .pop-rad { min-height: 44px; }
   .b-topp { gap: var(--s2); padding: 0 var(--s3); } .b-topp > .vaxer { display: none; } .b-topp .sok { flex: 1; width: 0; min-width: 0; } .b-topp .profil > .ik, .b-klassord { display: none; } .b-topp .sok-traffar { left: auto; right: -48px; }
   .b-yta { padding: var(--s2) var(--s3) var(--s4); } .b-hem, .b-ser, .b-dela.medpanel { grid-template-columns: minmax(0, 1fr); }
   .b-ovat .stapel { width: 64px; } .b-klasser .elevnamn + .svag { display: none; } .b-dag.tom { display: none; }
-  .b-att { flex-wrap: wrap; padding: var(--s2) 0; } .b-att .vaxer { flex-basis: calc(100% - 60px); } .b-att .knapp { margin-left: 44px; }
-  .b-forrarad { flex-wrap: wrap; padding: var(--s2) 0; } .b-forrarad .vaxer { flex-basis: 70%; }
+  .b-att { gap: var(--s2); padding: var(--s1) 0; } .b-att .knapp { min-width: 80px; } .b-grupp .antal { right: calc(50% - 26px); }
+  .b-forrarad { flex-wrap: wrap; padding: var(--s2) 0; } .b-forrarad .vaxer { flex-basis: 100%; } .b-forrarad .pw { margin-left: auto; }
 }

@@ -41,7 +41,7 @@ const elever = (S) => `<header class="huvud"><h1>Elever <span class="svag">${S.k
 const detalj = (S, x) => `<div class="b-detalj"><header><h2 id="detalj-h" tabindex="-1">${I.spelNamn(x)}${x.namn}</h2>${sparat(S, x.id)}</header><p class="svag">${x.text}</p>${I.spelInst(S, x.id)}</div>`;
 const rad = (S, x) => {
   const vald = S.spel === x.id;
-  return `<li class="b-spel ${vald ? "vald" : ""}"><div class="b-spelrad"><button type="button" class="b-spelknapp" ${act("spel", x.id)} aria-expanded="${vald}">${I.spelNamn(x)}<b>${x.namn}</b><span class="svag lage">${x.spel ? lage(S, x).replace("Syns på ", "") : ""}</span></button>${I.spelReglage(S, x)}</div>${vald ? `<div class="b-inne">${detalj(S, x)}</div>` : ""}</li>`;
+  return `<li class="b-spel ${vald ? "vald" : ""}"><div class="b-spelrad"><button type="button" class="b-spelknapp" ${act("spel", x.id)} aria-expanded="${vald}">${I.spelNamn(x)}<b>${x.namn}</b><span class="svag lage">${lage(S, x)}</span></button>${I.spelReglage(S, x)}</div>${vald ? `<div class="b-inne">${detalj(S, x)}</div>` : ""}</li>`;
 };
 const ser = (S) => {
   const x = S.spel && hittaSpel(S.spel);

@@ -39,7 +39,7 @@ export const elevLista = (S) => {
 export const elevVerktyg = (S) => S.valjer
   ? `<div class="verktyg valjer"><b>${S.valda.size} valda</b>${knapp("Välj alla", "valjalla")}${knapp("Slå på Matchdagen", "massa", "1", { attr: S.valda.size ? "" : "disabled" })}${knapp("Slå av Matchdagen", "massa", "0", { attr: S.valda.size ? "" : "disabled" })}${knapp("Klar", "valjer", "", { cls: "tyst" })}</div>`
   : `<div class="verktyg"><label class="filter">${ikon("search", 16)}<input id="filter" type="text" value="${esc(S.filter)}" placeholder="Sök elev i ${S.klass}" aria-label="Sök elev i ${S.klass}" /></label>
-    ${skiss("Skriv ut inloggningskort", { ik: "printer" })}${skiss("Hela klassen", { v: "Anpassningar för hela klassen", attr: 'title="Anpassningar för hela klassen"' })}${knapp("Välj flera", "valjer")}${skiss("Ge klassen mynt")}</div>`;
+    ${skiss("Skriv ut inloggningskort", { ik: "printer" })}${skiss("Anpassa hela klassen")}${knapp("Välj flera", "valjer")}${skiss("Ge klassen mynt")}</div>`;
 export const losen = (S, e) => (S.losen.has(e.id) ? `<code>${e.losen}</code>` : knapp("Visa", "losen", e.id, { cls: "lankknapp", attr: `aria-label="Visa lösenordet för ${esc(e.namn)}"` }));
 export const mynt = (S, e) => (S.mynt.has(e.id) ? `<span class="tal">${e.mynt}</span>` : knapp("Visa", "mynt", e.id, { cls: "lankknapp", attr: `aria-label="Visa mynt för ${esc(e.namn)}"` }));
 export const harMatchdagen = (S, e) => S.val[`${S.klass}/${e.id}/matchdagen`] ?? e.matchdagen;

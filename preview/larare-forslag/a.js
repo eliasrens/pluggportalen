@@ -10,8 +10,8 @@ import * as I from "./innehall.js";
 import { DELAR, LIVESPEL, SPEL, lage } from "./spel.js";
 
 const meny = (S) => `<nav class="a-meny ${S.meny ? "utfalld" : ""}" aria-label="Lärarsidan" id="a-meny">
-  <div class="a-topp"><span class="a-logga">${ikon("school", 20)}<b>Pluggporten</b></span></div>
-  <button type="button" class="a-sokknapp ikonknapp" ${act("meny", "sok")} aria-label="Sök">${ikon("search", 18)}</button>${sok()}
+  <div class="a-topp"><span class="a-logga" title="Pluggporten">${ikon("school", 22)}</span>${sok()}</div>
+  <button type="button" class="a-sokknapp ikonknapp" ${act("meny", "sok")} aria-label="Sök">${ikon("search", 18)}</button>
   <div class="a-lista">${GRUPPER.map((g) => `<div class="a-grupp" role="group" aria-label="${g.namn || "Start"}">${g.namn ? `<h2>${g.namn}</h2>` : ""}
     ${g.id === "klassen" ? popup(S, "klass", `<b>${S.klass}</b><span class="svag a-antal">24 elever</span>${klassMarken(S, { ...S.k })}${ikon("chev", 16)}`, klassRader(S), { cls: "a-klassval", namn: `Vald klass: ${S.klass}. Byt klass`, lista: "bred" }) : ""}
     ${g.sidor.map((s) => lank(s.id, `${ikon(s.ikon, 18)}<span class="namn">${s.namn}</span>${s.marke ? `<span class="antal"><span class="sr">, </span>${s.marke}<span class="sr"> att rätta</span></span>` : ""}`, "a-val", s.id === S.sida)).join("")}</div>`).join("")}</div>

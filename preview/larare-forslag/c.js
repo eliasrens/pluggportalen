@@ -35,13 +35,13 @@ const hem = (S) => {
 };
 
 const elever = (S) => `<header class="huvud"><h1>Elever <span class="svag">24 i ${S.klass}</span></h1>${skiss("Lägg till elev", { ik: "plus", cls: "huvudknapp" })}</header>
-  <div class="c-dela ${S.elev ? "medpanel" : ""}"><div>${I.elevVerktyg(S)}<ul class="c-elever">${I.elevLista(S).map((e) => `<li class="${S.elev === e.id ? "vald" : ""}">${I.elevKryss(S, e)}<span class="vaxer"><button type="button" class="elevnamn" ${act("elev", e.id)} aria-expanded="${S.elev === e.id}">${e.namn}</button>${I.harMatchdagen(S, e) ? `<span class="tagg">Matchdagen</span>` : ""}
-    <span class="svag c-anv">${e.anv}</span><span class="c-elevrad"><span>Lösenord ${I.losen(S, e)}</span><span>Mynt ${I.mynt(S, e)}</span></span></span>${I.elevMeny(S, e)}</li>`).join("")}</ul></div>${I.elevPanel(S)}</div>`;
+  <div class="c-dela ${S.elev ? "medpanel" : ""}"><div>${I.elevVerktyg(S)}<ul class="c-elever">${I.elevLista(S).map((e) => `<li class="${S.elev === e.id ? "vald" : ""}">${I.elevKryss(S, e)}<span class="vaxer"><button type="button" class="elevnamn" ${act("elev", e.id)} aria-expanded="${S.elev === e.id}">${e.namn}</button><span class="svag c-anv">${e.anv}</span>${I.harMatchdagen(S, e) ? `<span class="tagg">Matchdagen</span>` : ""}
+    <span class="c-elevrad"><span>Lösenord ${I.losen(S, e)}</span><span>Mynt ${I.mynt(S, e)}</span></span></span>${I.elevMeny(S, e)}</li>`).join("")}</ul></div>${I.elevPanel(S)}</div>`;
 
 const ruta = (S, x) => {
   const oppen = S.spel === x.id;
   return `<li class="c-spel ${oppen ? "oppen" : ""}"><div class="c-speltopp">${I.spelNamn(x)}<span class="vaxer"></span>${sparat(S, x.id)}${I.spelReglage(S, x)}</div>
-    <button type="button" class="c-spelknapp" ${act("spel", x.id)} aria-expanded="${oppen}"><b>${x.namn}</b>${ikon("chev", 16)}</button><span class="svag lage">${lage(S, x)}</span>${oppen ? `<p class="svag">${x.text}</p>${I.spelInst(S, x.id)}` : ""}</li>`;
+    <button type="button" class="c-spelknapp" ${act("spel", x.id)} aria-expanded="${oppen}"><b>${x.namn}</b>${ikon("chev", 16)}</button><span class="svag lage">${lage(S, x) || x.text}</span>${oppen ? I.spelInst(S, x.id) : ""}</li>`;
 };
 const ser = (S) => `<header class="huvud"><h1>Vad ${S.klass} ser</h1>${flikar(S, "flik", [["spel", "Spel och delar"], ["omraden", "Områden"]], "Vad eleverna ser")}</header>
   ${S.flik === "omraden" ? I.omradenVy(S) : `<section><h2>Delar i elevernas meny</h2><ul class="c-rutor">${DELAR.map((x) => ruta(S, x)).join("")}</ul></section>

@@ -10,7 +10,7 @@
 :root[data-tema="mork"] {
   color-scheme: dark;
   --yta: #131716; --yta2: #1a201e; --yta3: #232a28; --linje: #2c3432; --kant: #6f7c77;
-  --text: #e9eeec; --svag: #a3b0ab; --gron: #4fd48a; --knapp: #2ec16e; --knapptext: #05200f; --gronyta: #17322499;
+  --text: #e9eeec; --svag: #a3b0ab; --gron: #4fd48a; --knapp: #2ec16e; --knapptext: #05200f; --gronyta: #1a3526;
   --varn: #ecc05c; --varnyta: #33290f; --fara: #ff968c; --skugga: 0 12px 32px #0009;
 }
 :root[data-tema="ljus"] {
@@ -20,6 +20,7 @@
   --varn: #7a5200; --varnyta: #fdf1d3; --fara: #b3261e; --skugga: 0 12px 32px #17211c2e;
 }
 *, *::before, *::after { box-sizing: border-box; }
+* { scrollbar-width: thin; scrollbar-color: var(--kant) transparent; }
 html { scroll-padding-top: calc(var(--valjare) + 72px); }
 body { margin: 0; background: var(--yta); color: var(--text); font: 400 var(--t3)/1.45 system-ui, sans-serif; }
 h1, h2, h3, h4, p, ul, dl, dd, fieldset { margin: 0; padding: 0; border: 0; }
@@ -131,7 +132,7 @@ kbd { flex: none; font: 500 var(--t1)/1 system-ui, sans-serif; color: var(--svag
 .tabell th { text-align: left; font-weight: 550; color: var(--svag); }
 .tabell th, .tabell td { height: 44px; padding: 0 var(--s3) 0 0; border-bottom: 1px solid var(--linje); }
 .tabell .sist { width: 36px; padding: 0; } .tabell .tagg { margin-left: var(--s2); }
-.elevnamn { min-height: 28px; font-weight: 600; } .elevnamn:hover { text-decoration: underline; text-underline-offset: 3px; }
+.elevnamn { min-width: 28px; min-height: 28px; font-weight: 600; } .elevnamn:hover { text-decoration: underline; text-underline-offset: 3px; }
 .verktyg { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2); }
 .filter { display: flex; align-items: center; gap: var(--s2); flex: 1 1 180px; max-width: 260px; min-height: 36px; padding: 0 var(--s2); border: 1px solid var(--kant); border-radius: var(--r2); color: var(--svag); }
 .filter:focus-within { outline: 2px solid var(--gron); outline-offset: 1px; }
@@ -170,7 +171,7 @@ summary { cursor: pointer; min-height: 40px; padding: var(--s2) 0; font-weight: 
 @media (max-width: 1099px) { #valjare > div > button > .ord, #valjare > div > .ord { display: none; } }
 @media (max-width: 799px) {
   :root { --valjare: 84px; --t6: 1.625rem; }
-  #valjare { flex-wrap: wrap; align-content: center; gap: 0 var(--s2); padding: 0 var(--s2); }
+  #valjare { flex-wrap: wrap; align-content: center; gap: var(--s1) var(--s2); padding: 0 var(--s2); }
   #valjare .sidval { order: 3; width: 100%; justify-content: space-between; }
   #valjare button { padding: 0 var(--s2); min-width: 32px; text-align: center; }
   kbd, .tabell .mynt, .tabell .anv, .tabell .omr { display: none; }

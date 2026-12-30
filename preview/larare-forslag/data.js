@@ -20,7 +20,7 @@ export const OMRADEN = [
   { id: "medeltiden", namn: "Medeltiden", amne: "SO", har: ["tidslinje", "texter"] },
   { id: "norden", namn: "Nordens länder", amne: "SO", har: ["texter"] },
   { id: "multiplikation", namn: "Multiplikation 0–10", amne: "Matte", har: ["tal"] },
-  { id: "brak", namn: "Bråk, grunden", amne: "Matte", har: ["tal"] },
+  { id: "brak", namn: "Bråkens grunder", amne: "Matte", har: ["tal"] },
   { id: "kroppen", namn: "Kroppen", amne: "NO", har: ["texter"] },
   { id: "family", namn: "Family and friends", amne: "Engelska", har: [] },
   { id: "sjljudet", namn: "Stavning: sj-ljudet", amne: "Svenska", har: [] },

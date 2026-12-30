@@ -14,6 +14,7 @@ import * as C from "./c.js";
 
 const FORSLAG = { a: ["A", "Lugn arbetsyta", A], b: ["B", "Översikten först", B], c: ["C", "Klassen i centrum", C] };
 const scen = document.getElementById("scen"), valjare = document.getElementById("valjare"), besked = document.getElementById("besked");
+const OPPEN = 4; // eleven vars panel är öppen från början: hen har Matchdagen, så alla anpassningar syns
 const smal = () => window.matchMedia("(max-width: 799px)").matches;
 
 const S = {
@@ -31,7 +32,7 @@ function lasAdress() {
   if (["mork", "ljus"].includes(q.get("tema"))) S.tema = q.get("tema");
   if (ELEVER[q.get("klass")]) S.klass = q.get("klass");
   // Elever visas med panelen öppen från början (uppdraget, steg 1); på en smal skärm skulle den täcka listan.
-  S.elev = q.has("elev") ? (ELEVER[S.klass].some((e) => e.id === q.get("elev")) ? q.get("elev") : null) : smal() ? null : ELEVER[S.klass][0].id;
+  S.elev = q.has("elev") ? (ELEVER[S.klass].some((e) => e.id === q.get("elev")) ? q.get("elev") : null) : smal() ? null : ELEVER[S.klass][OPPEN].id;
   if (q.has("spel")) S.spel = hittaSpel(q.get("spel")) ? q.get("spel") : null;
 }
 function skrivAdress(ny) {
@@ -99,7 +100,7 @@ function gaTill(id, { klassId, uppifran = true } = {}) {
   if (klassId && klassId !== S.klass) bytKlass(klassId);
   nollstallVy();
   S.sida = id;
-  if (id === "elever" && S.elev === null && !smal()) S.elev = ELEVER[S.klass][0].id;
+  if (id === "elever" && S.elev === null && !smal()) S.elev = ELEVER[S.klass][OPPEN].id;
   skrivAdress(true);
   rita();
   if (uppifran) scrollTo(0, 0);

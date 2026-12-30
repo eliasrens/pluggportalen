@@ -1,5 +1,5 @@
 /* Förslag C – Klassen i centrum: klasserna är pärmflikar i ett grönt band, sidan är pärmen. */
-[data-f="c"][data-tema="mork"] { --band: #0a1d14; --bandtext: #d5e6dc; --bandhover: #17352599; }
+[data-f="c"][data-tema="mork"] { --band: #11331f; --bandtext: #d5e6dc; --bandhover: #1c4a2f; }
 [data-f="c"][data-tema="ljus"] { --band: #17452c; --bandtext: #e2f1e8; --bandhover: #245a3c; }
 .c-band { position: relative; z-index: 30; display: flex; align-items: flex-end; gap: var(--s4); min-height: 60px; padding: 0 var(--s6); background: var(--band); color: var(--bandtext); }
 .c-band :focus-visible { outline-color: #ffffff; }
@@ -12,7 +12,7 @@
 .c-ovrigt { display: flex; align-items: center; gap: var(--s1); min-height: 36px; padding: 0 var(--s2); border-radius: var(--r2); font-size: var(--t2); font-weight: 600; } .c-ovrigt:hover, .oppen > .c-ovrigt, .c-band .profil:hover { background: var(--bandhover); } .c-ovrigt.aktiv { background: var(--yta); color: var(--text); }
 .c-band .profil small { color: var(--bandtext); } .c-band .pop { color: var(--text); } .c-band .profil-namn { display: none; }
 .c-nav { position: sticky; top: var(--valjare); z-index: 25; padding: 0 var(--s6); background: var(--yta); border-bottom: 1px solid var(--linje); }
-.c-menyknapp, .c-bara-liten { display: none; }
+.c-menyknapp, .c-del.c-bara-liten { display: none; }
 .c-sidor { display: flex; gap: var(--s5); max-width: 1240px; margin: 0 auto; } .c-del { display: flex; gap: var(--s4); } .c-del h2 { display: none; }
 .c-del + .c-del { padding-left: var(--s5); box-shadow: inset 1px 0 0 var(--linje); }
 .c-sida { display: flex; align-items: center; gap: var(--s1); min-height: 48px; border-bottom: 3px solid transparent; font-size: var(--t2); font-weight: 550; color: var(--svag); white-space: nowrap; } .c-sida:hover { color: var(--text); } .c-sida[aria-current] { border-color: var(--gron); color: var(--text); font-weight: 650; }
@@ -38,18 +38,18 @@
 .c-laxknappar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2); margin-top: var(--s2); } .c-laxa .inteklara { margin-top: var(--s1); } .c-klara { width: 264px; flex: none; } .c-klara .c-pinnar i { height: 14px; }
 
 @media (max-width: 1199px) {
-  .c-band { padding: 0 var(--s4); gap: var(--s3); } .c-klass { min-width: 68px; padding: 0 var(--s3); } .c-hoger .sok { width: 170px; } .c-hoger kbd { display: none; }
+  .c-band { padding: 0 var(--s4); gap: var(--s3); } .c-klass { min-width: 68px; padding: 0 var(--s3); } .c-logga { display: none; } .c-hoger .sok { width: 160px; } .c-hoger .sok-traffar { left: auto; right: 0; } .c-hoger kbd { display: none; }
   .c-nav { padding: 0 var(--s4); } .c-menyknapp { display: flex; align-items: center; gap: var(--s2); width: 100%; min-height: 48px; }
   .c-sidor { display: none; } .c-nav.utfalld .c-sidor { position: absolute; left: 0; right: 0; top: 100%; display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: var(--s4); max-height: calc(100vh - var(--valjare) - 60px); padding: var(--s4); overflow: auto; background: var(--yta2); box-shadow: var(--skugga); }
-  .c-del { display: block; } .c-del + .c-del { padding: 0; box-shadow: none; } .c-del h2 { display: block; font-size: var(--t2); color: var(--svag); } .c-sida { min-height: 40px; border: 0; } .c-sida[aria-current] { color: var(--gron); }
+  .c-del, .c-del.c-bara-liten { display: block; } .c-del + .c-del { padding: 0; box-shadow: none; } .c-del h2 { display: block; font-size: var(--t2); color: var(--svag); } .c-sida { min-height: 40px; border: 0; } .c-sida[aria-current] { color: var(--gron); }
   .c-yta { padding: var(--s5) var(--s4); } .c-hem { grid-template-columns: minmax(0, 1fr); gap: var(--s6); } .c-rutor { grid-template-columns: repeat(4, minmax(0, 1fr)); } .c-elever, .medpanel .c-elever { grid-template-columns: repeat(2, minmax(0, 1fr)); } .c-dela.medpanel { grid-template-columns: minmax(0, 1fr) 340px; } .c-dela.medpanel .c-elever { grid-template-columns: 1fr; }
   .c-tidslinje section { grid-template-columns: 1fr; gap: 0; }
 }
 @media (max-width: 799px) {
   .c-band { gap: var(--s1); padding: 0 var(--s2); min-height: 56px; } .c-logga, .c-hoger, .c-band > .vaxer { display: none; } .c-klasser { flex: 1; gap: 2px; } .c-klass { flex: 1; min-width: 0; padding: 0 var(--s1); gap: 2px; } .c-klass .marke .ik { width: 12px; } .c-band .profil > .ik { display: none; }
-  .c-bara-liten { display: block; } .c-nav.utfalld .c-sidor { grid-template-columns: 1fr 1fr; }
+  .c-nav.utfalld .c-sidor { grid-template-columns: 1fr 1fr; }
   .c-yta { padding: var(--s4); } .c-hem h1 { font-size: 2.5rem; } .c-andra { padding: var(--s4); } .c-pinnar { gap: 2px; }
-  .c-att { flex-wrap: wrap; gap: var(--s2) var(--s3); padding: var(--s3) 0; } .c-att .vaxer { flex-basis: calc(100% - 40px); } .c-att .knapp { margin-left: 32px; }
+  .c-att { gap: var(--s2); padding: var(--s2) 0; } .c-att .knapp { min-width: 80px; }
   .c-dela.medpanel, .c-elever, .c-dela.medpanel .c-elever, .medpanel .c-elever { grid-template-columns: minmax(0, 1fr); } .c-rutor { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .c-laxa { flex-wrap: wrap; gap: var(--s2) var(--s3); } .c-klara { width: 100%; padding-left: 68px; }
 }

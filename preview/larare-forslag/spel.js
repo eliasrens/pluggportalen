@@ -11,7 +11,7 @@ import { klassOmraden } from "./data.js";
 const HAVSHOPPET = { id: "havshoppet", name: "Havshoppet", emoji: "🌊", sub: "Hoppa på rätt svar och ta dig ut på havet" };
 
 const MODULTEXT = {
-  plugga: "Klassens områden, med spelen här bredvid", lasresan: "Läsning på elevens nivå, 1–10", shop: "Kläder, möbler och djur för mynt",
+  plugga: "Klassens områden och spelen i dem", lasresan: "Läsning på elevens nivå, 1–10", shop: "Kläder, möbler och djur för mynt",
   hittaratt: "Hitta platser på kartan", ekvationsresan: "Ekvationer steg för steg", brakresan: "Bråk i äventyrsform",
   schack: "Lektioner, pussel och partier", matchdagen: "Fotboll där rätt svar ger mål",
 };
@@ -45,12 +45,12 @@ export function arPa(S, id, klassId = S.klass) {
 /** Syns spelet på ett visst område? */
 export const syns = (S, id, omr, klassId = S.klass) => S.av[`${klassId}/${id}/${omr}`] ?? !(DOLT[klassId] || []).includes(id);
 
-/** Kort läge till raden: "På", "Av", "Syns på 2 av 3 områden". */
+/** Kort läge till raden för spelen i Plugga: "3 områden", "2 av 3 områden" eller "Dolt". Delarna i menyn har bara på/av. */
 export function lage(S, x) {
-  if (!x.spel) return arPa(S, x.id) ? "På" : "Av";
+  if (!x.spel) return "";
   const o = spelOmraden(S.klass, x), n = o.filter((a) => syns(S, x.id, a.id)).length;
   if (!n) return "Dolt";
-  return n === o.length ? `Syns på ${n === 1 ? "1 område" : `alla ${n}`}` : `Syns på ${n} av ${o.length}`;
+  return n < o.length ? `${n} av ${o.length} områden` : n === 1 ? "1 område" : `${n} områden`;
 }
 
 /** Live-spelen startas under Live och har inget på/av per klass (src/live/formats/index.js). */
