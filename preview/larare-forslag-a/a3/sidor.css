@@ -1,0 +1,102 @@
+/* A3 – Varm: menyn och de fyra sidorna. */
+.ram { display: grid; grid-template-columns: 264px minmax(0, 1fr); align-items: start; }
+.mobil, .klassnu, .sokknapp, .skarm { display: none; }
+main { width: 100%; max-width: 1240px; margin: 0 auto; padding: 20px var(--s5) var(--s6) var(--s4); }
+main > * + * { margin-top: var(--s4); }
+main.medpanel { max-width: none; padding-right: 416px; }
+
+/* Menyn ligger direkt på bakgrunden. Klassväljaren och klassens sidor delar en yta: de hör ihop. */
+.meny { position: sticky; top: 0; z-index: 30; display: flex; flex-direction: column; gap: var(--s2); height: 100vh; height: 100dvh; padding: var(--s3); background: var(--grund); }
+.meny-topp { display: flex; align-items: center; gap: var(--s2); }
+.logga { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: var(--r1); background: var(--djup); color: var(--djuptext); }
+.meny-lista { flex: 1; min-height: 0; overflow: auto; }
+.grupp { padding: 0 var(--s2) 6px; } .grupp h2 { padding: 2px var(--s2) 2px; font-size: var(--t1); font-weight: 650; color: var(--svag); }
+.grupp-klassen { margin: 2px 0 6px; padding: 6px var(--s2) var(--s2); border-radius: var(--r2); background: var(--yta); }
+.val-sida { position: relative; display: flex; align-items: center; gap: var(--s3); min-height: 29px; padding: 0 var(--s2); border-radius: var(--r1); font-size: var(--t2); color: var(--svag); }
+.val-sida:hover { color: var(--text); background: var(--yta2); }
+.val-sida[aria-current] { background: var(--gronyta); color: var(--gron); font-weight: 700; }
+.val-sida .antal { margin-left: auto; }
+.klassval { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--s1); margin: 2px 0 6px; }
+.klassknapp { display: grid; align-content: center; justify-items: center; min-height: 42px; border-radius: var(--r1); background: var(--yta2); font-size: var(--t3); font-weight: 650; line-height: 1.2; } .klassknapp:hover { background: color-mix(in srgb, var(--yta2), var(--text) 9%); }
+.klassknapp[aria-pressed="true"] { background: var(--djup); color: var(--djuptext); }
+.marken { display: flex; gap: 2px; } .klassknapp[aria-pressed="true"] .marke { color: var(--djupsvag); }
+.meny > .pw { display: flex; }
+
+/* Hem: dagen i ett grönt band, det man ska göra och klasserna bredvid varandra under. */
+.datum { font-size: var(--t3); }
+.nu { padding: var(--s4) var(--s5) 20px; border-radius: var(--r3); background: var(--djup); color: var(--djuptext); }
+.nu ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); margin-top: var(--s2); }
+.nu li { display: flex; flex-direction: column; padding: 0 var(--s5); border-left: 1px solid var(--djuplinje); } .nu li:first-child { padding-left: 0; border: 0; } .nu li:last-child { padding-right: 0; }
+.nu-klass { display: flex; align-items: center; gap: 6px; font-size: var(--t2); color: var(--djupsvag); } .nu h3 { font-size: var(--t4); }
+.nu-text { color: var(--djupsvag); font-size: var(--t2); } .nu .stapel { margin-top: var(--s2); background: var(--djupknapp); } .nu .stapel i { background: var(--djupstapel); }
+.nu .knapp { align-self: flex-start; margin-top: auto; background: var(--djupknapp); color: var(--djuptext); } .nu .knapp:hover { background: color-mix(in srgb, var(--djupknapp), #000 25%); } .nu :focus-visible { outline-color: var(--djuptext); }
+.nu li > :nth-last-child(2) { margin-bottom: var(--s3); }
+.hem-delar, .veckor { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s4); align-items: start; } .hem-delar { align-items: stretch; }
+.att, .klassrad { display: flex; align-items: center; gap: var(--s3); min-height: 66px; } .att .knapp { min-width: 72px; }
+.bricka { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: var(--r1); background: var(--varnyta); color: var(--varn); } .bricka.inaktiva { background: var(--yta2); color: var(--svag); }
+.klassring { flex: none; position: relative; display: grid; place-items: center; width: 50px; height: 50px; border-radius: var(--r3); } .klassring:hover { background: var(--yta2); }
+.ring { position: absolute; inset: 1px; transform: rotate(-90deg); fill: none; stroke: var(--yta2); stroke-width: 5; } .ring .fylld { stroke: var(--gron); }
+.klassrad p { font-size: var(--t2); } .fargrad { display: flex; flex-wrap: wrap; gap: var(--s1); margin-top: 3px; }
+.dolda { margin-top: var(--s2); }
+
+/* Elever: två spalter, uppifrån och ned. Lösenord och mynt syns i listan när det finns plats, annars i panelen. */
+.elever { container-type: inline-size; padding: var(--s2); }
+.elever ul { display: grid; grid-auto-flow: column; grid-template-rows: repeat(var(--rader), auto); grid-template-columns: 1fr 1fr; gap: 0 var(--s4); }
+.elev { position: relative; display: flex; align-items: center; gap: var(--s3); min-height: 46px; padding: 0 var(--s1) 0 var(--s2); border-radius: var(--r2); }
+.elev:hover { background: color-mix(in srgb, var(--yta), var(--yta2) 60%); } .elev.vald { background: var(--gronyta); } .elev.vald .ava { background: var(--knapp); color: var(--knapptext); }
+.elev > :is(.hemligt, .kryss, .pw) { position: relative; z-index: 1; } .elev > .pw.oppen { z-index: 5; }
+.vem { flex: 1; min-width: 0; line-height: 1.3; } .vem .svag { display: block; font-size: var(--t1); } .elevnamn { display: block; font-weight: 650; } .elevnamn::after { content: ""; position: absolute; inset: 0; border-radius: var(--r2); }
+.elevnamn:focus-visible { outline: none; } .elevnamn:focus-visible::after { outline: 3px solid var(--gron); outline-offset: -3px; }
+.elever > p { padding: var(--s4); }
+@container (max-width: 860px) { .hemligt { display: none; } }
+@container (max-width: 540px) { .elever ul { grid-auto-flow: row; grid-template-rows: none; grid-template-columns: 1fr; } .hemligt:not(.mynt) { display: block; } }
+
+/* Vad eleverna ser: brickor. Den öppna brickan sitter ihop med sina inställningar. */
+.brickor { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s2) var(--s3); }
+.spelkort { position: relative; display: flex; align-items: center; gap: var(--s3); padding-right: var(--s4); border-radius: var(--r2); background: var(--yta); }
+.spelknapp { flex: 1; min-width: 0; display: flex; align-items: center; gap: var(--s3); min-height: 62px; padding-left: 10px; border-radius: var(--r2); } .spelknapp > .ik { color: var(--svag); } .spelknapp:hover b { text-decoration: underline; text-underline-offset: 3px; }
+.spelknapp .vaxer .svag { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.spelbild { flex: none; display: grid; place-items: center; width: 42px; height: 42px; border-radius: var(--r1); background: var(--fyta); }
+.spelkort.oppen { border-radius: var(--r2) var(--r2) 0 0; } .spelkort.oppen::after { content: ""; position: absolute; inset: 100% 0 auto; height: var(--s2); background: var(--yta); } .spelkort.oppen .spelknapp > .ik { transform: rotate(180deg); }
+.spelinst { grid-column: 1 / -1; padding: var(--s3) 20px var(--s4); border-radius: var(--r2); background: var(--yta); } .spelinst.plats0 { border-top-left-radius: 0; } .spelinst.plats1 { border-top-right-radius: 0; }
+.bylada { padding-block: var(--s3); }
+.omraden { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: var(--s3); } .omraden legend { float: left; width: 100%; margin-bottom: var(--s2); } .omraden .farg { font-size: var(--t2); }
+.kryssrad { clear: both; display: flex; align-items: center; gap: var(--s3); min-height: 38px; }
+
+/* Läxor: veckorna bredvid varandra, datumlappen har ämnets färg. */
+.laxa { display: flex; align-items: flex-start; gap: var(--s3); padding: var(--s3) 0; } .laxa:last-child { padding-bottom: 0; }
+.datumlapp { flex: none; display: grid; justify-items: center; align-content: center; width: 52px; height: 56px; border-radius: var(--r2); background: var(--fyta); color: var(--f); font-size: var(--t1); font-weight: 600; line-height: 1.15; } .datumlapp b { font-size: var(--t5); font-weight: 700; }
+.laxa .stapel { margin-top: var(--s2); } .laxfot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s1) var(--s3); min-height: 32px; margin-top: var(--s2); } .laxfot .knapp { min-height: 32px; padding: 0 var(--s3); }
+.forra .rader { display: grid; grid-template-columns: 1fr 1fr; gap: 0 calc(var(--s4) + 40px); } .forra .laxa { border: 0; }
+
+/* Mellan 800 och 1 100 px: en smal rad med ikoner. */
+@media (max-width: 1099px) {
+  .klassnu { display: grid; place-items: center; min-width: 44px; min-height: 36px; border-radius: var(--r1); background: var(--djup); color: var(--djuptext); font-weight: 700; }
+  .meny.utfalld { width: 280px; border-radius: 0 var(--r3) var(--r3) 0; box-shadow: var(--skugga); } .meny.utfalld .klassnu { display: none; }
+  .menyskarm { display: block; position: fixed; inset: 0; z-index: 28; background: var(--skarm); }
+}
+@media (min-width: 800px) and (max-width: 1099px) {
+  .ram { grid-template-columns: 72px minmax(0, 1fr); }
+  .meny:not(.utfalld) { align-items: center; padding: var(--s3) var(--s2); }
+  .meny:not(.utfalld) :is(.sok, .grupp h2, .klassval, .profil-namn, .profil > .ik) { display: none; } .meny:not(.utfalld) .sokknapp { display: grid; width: 44px; }
+  .meny:not(.utfalld) .meny-lista { overflow: visible; } .meny:not(.utfalld) .grupp { padding: 0 0 6px; } .meny:not(.utfalld) .grupp-klassen { padding: var(--s1) 0; }
+  .meny:not(.utfalld) .val-sida { justify-content: center; width: 48px; padding: 0; } .meny:not(.utfalld) .antal { position: absolute; top: -4px; right: 0; min-width: 18px; padding: 0 5px; }
+  .meny:not(.utfalld) .val-sida .namn { position: absolute; left: calc(100% + 10px); z-index: 45; padding: 6px 12px; border-radius: var(--r1); background: var(--text); color: var(--grund); font-weight: 600; white-space: nowrap; opacity: 0; pointer-events: none; }
+  .meny:not(.utfalld) .val-sida:is(:hover, :focus-visible) .namn { opacity: 1; }
+  .veckor, .forra .rader { grid-template-columns: 1fr; }
+}
+@media (max-width: 959px) { main.medpanel { padding-right: var(--s5); } .panelskarm { display: block; position: fixed; inset: 0; z-index: 34; background: var(--skarm); } .hem-delar { grid-template-columns: 1fr; } }
+@media (max-width: 799px) {
+  .ram { display: block; } h1 { font-size: 1.625rem; } kbd { display: none; }
+  .mobil { position: sticky; top: 0; z-index: 25; display: flex; align-items: center; gap: var(--s2); min-height: 52px; padding: 0 var(--s4) 0 var(--s2); background: var(--grund); }
+  .meny { display: none; } .meny.utfalld { position: fixed; inset: 0 auto 0 0; display: flex; } .meny .val-sida { min-height: 40px; }
+  main, main.medpanel { padding: var(--s2) var(--s3) var(--s6); } .yta { padding: var(--s4); }
+  .snabbval { flex-wrap: nowrap; overflow-x: auto; width: calc(100% + 24px); margin: 0 -12px; padding: 4px 12px; scrollbar-width: none; } .huvud:has(.snabbval) > div:first-child { width: 100%; }
+  .nu { padding: var(--s4); } .nu ul { grid-template-columns: 1fr; } .nu li, .nu li:first-child, .nu li:last-child { padding: var(--s3) 0; border: 0; border-top: 1px solid var(--djuplinje); } .nu li:first-child { border: 0; } .nu li:last-child { padding-bottom: 0; }
+  .elever { padding: var(--s1); }
+  .brickor, .inst, .veckor, .forra .rader { grid-template-columns: minmax(0, 1fr); } .inst .parti { grid-column: 1; grid-row: auto; } .spelinst { border-radius: 0 0 var(--r2) var(--r2); padding: var(--s3) var(--s4) var(--s4); }
+  .spelkort { flex-wrap: wrap; gap: 0 var(--s2); padding-right: var(--s3); } .spelkort .sparat { order: 3; width: 100%; padding: 0 0 var(--s2) 64px; } .spelknapp .lage { display: none; } .huvud .flikar { width: 100%; } .flik { flex: 1; padding: 0 6px; text-align: center; }
+  /* Panelen är ett ark som skjuts upp underifrån. */
+  .panel { inset: 40px 0 0; width: auto; border-radius: var(--r3) var(--r3) 0 0; }
+}
+@media (min-width: 1100px) and (max-height: 760px) { .val-sida { min-height: 26px; } .klassknapp { min-height: 38px; } .meny { padding-block: var(--s2); } }
