@@ -13534,11 +13534,13 @@ html.sz-paus .julv-vinkarm { animation-play-state: paused; }
   top: 10px; left: 10px; right: 10px;
   z-index: var(--z-scen-ui);
   display: grid;
+  grid-template-columns: minmax(0, 1fr); /* raden överst får aldrig göra frågan bredare än ytan */
   gap: 8px;
   justify-items: center;
   pointer-events: none;
+  container: hopp-topp / inline-size;
 }
-.hopp-hud { justify-self: stretch; display: flex; align-items: center; gap: 8px; }
+.hopp-hud { justify-self: stretch; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .hopp-hud > * {
   display: inline-flex;
   align-items: center;
@@ -13606,6 +13608,30 @@ html.sz-paus .julv-vinkarm { animation-play-state: paused; }
   pointer-events: auto;
 }
 .hopp-ruta b { font-size: 28px; line-height: 1; color: var(--bla-mork); }
+
+/* Efter spelytans bredd, inte fönstrets: i läxan är ytan smalare än fönstret. Gränserna är
+   raden med "10 av 10", ett tresiffrigt rekord och det längsta biomnamnet på varv 10.
+   Räcker det ändå inte bryts raden. */
+@container hopp-topp (max-width: 745px) {
+  .hopp-hud > * { min-height: 34px; padding: 4px 9px; font-size: 0.9rem; }
+  .hopp-prickar i { width: 8px; height: 8px; border-width: 1.5px; }
+  .hopp-prickar i.sakert { width: 12px; height: 12px; }
+}
+@container hopp-topp (max-width: 590px) {
+  .hopp-varv { display: none; }
+  .hopp-rekord { margin-left: auto; }
+  .hopp-fraga.lang { padding: 6px 10px; }
+  .hopp-ruta { gap: 7px; padding: 5px 8px; font-size: 1.1rem; }
+}
+/* Smala mobiler: prickarna ovanför "3 av 10". Raden är lika hög som annars, så att blocken behåller sin plats. */
+@container hopp-topp (max-width: 366px) {
+  .hopp-hud { gap: 5px; }
+  .hopp-raknare { flex-direction: column; justify-content: center; gap: 0; padding: 3px 7px 1px; line-height: 1.15; }
+  .hopp-rekord { padding: 4px 7px; }
+  .hopp-prickar { gap: 2px; }
+  .hopp-sluta { position: relative; }
+  .hopp-sluta::after { content: ""; position: absolute; inset: -5px; } /* 44 px högt att trycka på */
+}
 
 /* --- Svaren på blocken ------------------------------------------------------------ */
 
@@ -13691,13 +13717,6 @@ html.sz-paus .julv-vinkarm { animation-play-state: paused; }
 
 @media (max-width: 620px) {
   .adventure-stage.hopp { height: 76vh; height: 76dvh; }
-  .hopp-hud > * { min-height: 34px; padding: 4px 9px; font-size: 0.9rem; }
-  .hopp-varv { display: none; }
-  .hopp-rekord { margin-left: auto; }
-  .hopp-prickar i { width: 8px; height: 8px; border-width: 1.5px; }
-  .hopp-prickar i.sakert { width: 12px; height: 12px; }
-  .hopp-fraga.lang { padding: 6px 10px; }
-  .hopp-ruta { gap: 7px; padding: 5px 8px; font-size: 1.1rem; }
   .hopp-besked { bottom: 68px; max-width: calc(100% - 20px); padding: 6px 14px; }
   .hopp-besked b { font-size: 1.45rem; }
   .hopp-besked span { font-size: 1rem; }
