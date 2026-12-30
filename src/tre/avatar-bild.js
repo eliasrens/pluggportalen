@@ -108,7 +108,7 @@ export async function ritaMarkup(canvas, markup, reservSvg, luft = 0) {
 }
 
 /** Platshållaren tills bilden är klar: en mjuk, ljus silhuett. */
-function platshallare(ctx, w, h) {
+export function platshallare(ctx, w, h) {
   ctx.fillStyle = "rgba(255,255,255,0.55)";
   ctx.beginPath();
   ctx.ellipse(w / 2, h * 0.3, w * 0.22, h * 0.18, 0, 0, Math.PI * 2);

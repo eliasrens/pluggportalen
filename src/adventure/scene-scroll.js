@@ -16,7 +16,7 @@
 // ============================================================================
 
 import { createCamera } from "./camera.js";
-import { playerAvatarHtml, playHack } from "./hand-tool.js";
+import { playerAvatarHtml, playHack, skapaHandbyte } from "./hand-tool.js";
 import { createCompass } from "./compass.js";
 
 export function createScrollScene({ world, theme, avatarHtml, progressIcon, goal }) {
@@ -56,6 +56,7 @@ export function createScrollScene({ world, theme, avatarHtml, progressIcon, goal
   const playerEl = document.createElement("div");
   playerEl.className = "adventure-player";
   playerEl.innerHTML = playerAvatarHtml(avatarHtml, theme);
+  const hand = skapaHandbyte(playerEl);
 
   worldEl.append(mapEl, objectsEl, goalEl, playerEl);
 
@@ -141,6 +142,7 @@ export function createScrollScene({ world, theme, avatarHtml, progressIcon, goal
     playHack() {
       playHack(playerEl);
     },
+    satNara: hand.satNara,
     markStationCleared(index) {
       const node = stationNode(index);
       if (node) {
@@ -197,6 +199,7 @@ export function createScrollScene({ world, theme, avatarHtml, progressIcon, goal
     },
     frame(pos, dt) {
       worldEl.style.transform = camera.update(pos, dt);
+      hand.stega(dt);
     },
     teardown() {
       if (ro) ro.disconnect();

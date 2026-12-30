@@ -11,7 +11,12 @@
 // (samma 1em×1.2em-box som .avatar-figure). Spegling (vänd vänster) flippas på
 // wrappern så figur + verktyg vänder ihop; hack-animationen (playHack) svingar
 // verktyget en kort stund när en station "bryts" (se games.css).
+//
+// Bär eleven en sak i handen (slot "hand", .af-hand) syns bara en av dem i taget:
+// klassen .adv-handsak på spelaren = saken framme, utan den = verktyget (#964).
 // ============================================================================
+
+import { skapaHandregel } from "../tre/handregel.js";
 
 /**
  * Plocka ut verktygs-SVG:n ur ett tema. Tolerant kontrakt så teman kan skriva
@@ -66,4 +71,24 @@ export function playHack(playerEl) {
   void playerEl.offsetWidth; // tvinga reflow → animationen kan starta om direkt
   playerEl.classList.add("adv-hacking");
   window.setTimeout(() => playerEl.classList.remove("adv-hacking"), 560);
+}
+
+/**
+ * Byt mellan verktyget och elevens handsak enligt tre/handregel.js. Utan verktyg eller handsak ändras
+ * inget. Handsaken letas upp varje gång: säsongssaker kan laddas efter att spelet startat.
+ * @param {HTMLElement} playerEl  .adventure-player-elementet
+ * @returns {{satNara:(nara:boolean, nastan:boolean)=>void, stega:(dt:number)=>void}}
+ */
+export function skapaHandbyte(playerEl) {
+  const harVerktyg = !!playerEl.querySelector(".adv-hand-tool");
+  // Verktyget börjar framme: byter spelet från 3D nära en kristall blinkar handsaken inte till.
+  const regel = skapaHandregel(true);
+  return {
+    satNara: regel.satNara,
+    stega(dt) {
+      if (!harVerktyg) return;
+      const verktyget = regel.stega(dt, playerEl.classList.contains("adv-hacking"));
+      playerEl.classList.toggle("adv-handsak", !verktyget && !!playerEl.querySelector(".af-hand"));
+    },
+  };
 }

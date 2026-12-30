@@ -146,6 +146,7 @@ export function startAdventure({ mount, theme, questions, player, subj, area, on
   function showScene() {
     scene.begin();
     scene.placePlayer(pos, facingLeft);
+    visaNara(); // rätt sak i handen redan i första bilden, även efter ett byte (#964)
     scene.frame(pos, 0); // initiera kameran på spelaren (scroll: snäpp, grid: no-op)
   }
 
@@ -183,6 +184,11 @@ export function startAdventure({ mount, theme, questions, player, subj, area, on
     }
     if (!best) return null;
     return { type: "station", index: best.index };
+  }
+
+  /** Säg till scenen om något är inom räckhåll: samma koll som prompten, men även under frågan (#963). */
+  function visaNara() {
+    if (scene.satNara) scene.satNara(!!currentTarget(), !!currentTarget(space.speed * NASTAN_TID));
   }
 
   function updatePrompt() {
@@ -336,7 +342,7 @@ export function startAdventure({ mount, theme, questions, player, subj, area, on
       if (step.moving) scene.placePlayer(pos, facingLeft);
     }
     if (bytRad && !busy) bytRad.stega(dt);
-    if (scene.satNara) scene.satNara(!!currentTarget(), !!currentTarget(space.speed * NASTAN_TID)); // som prompten, även under frågan
+    visaNara();
     scene.frame(pos, dt, { nu: now, vila: busy }); // mjuk kamera-följning (scroll); no-op i grid-läget
     runFlee(dt); // flyende spöken (#276): no-op när fleeing/busy/goalActive/ej startad
     updatePrompt();
