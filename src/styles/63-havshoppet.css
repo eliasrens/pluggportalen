@@ -122,7 +122,7 @@
   border: 3px solid #3b3350;
   border-radius: 12px;
   background: #fff;
-  font-size: clamp(28px, 1em, 52px); /* 1em sätts i hopp-panel.js, lika på alla block */
+  font-size: 1em; /* 28–52 px, sätts i hopp-panel.js (passaText), lika på alla block */
   font-weight: 800;
   line-height: 1.2;
   white-space: nowrap;
@@ -188,5 +188,7 @@
   .hopp-prickar i.sakert { width: 12px; height: 12px; }
   .hopp-fraga.lang { padding: 6px 10px; }
   .hopp-ruta { gap: 7px; padding: 5px 8px; font-size: 1.1rem; }
-  .hopp-besked { bottom: 68px; max-width: calc(100% - 20px); }
+  .hopp-besked { bottom: 68px; max-width: calc(100% - 20px); padding: 6px 14px; }
+  .hopp-besked b { font-size: 1.45rem; }
+  .hopp-besked span { font-size: 1rem; }
 }

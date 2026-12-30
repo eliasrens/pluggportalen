@@ -9,9 +9,11 @@
 //   projicera(vy, { bredd, hojd }, p, kam?) → {x, y, skala}  px på spelytan
 //   blockRuta(vy, yta, plats, kam?) → {x, y, w, h}  blockets ruta i px, för svarsknappen.
 //     Rutorna täcker aldrig varandra.
+//   plattorRyms(vy, yta, plattor, biom) → bool  får svarens plattor plats på blocken,
+//     var blocken än är i sin rörelse? plattor = { bredder: [px], hojd: px }
 //
 // SMAL SKÄRM: en rad med fyra block blir för små på en mobil. Då ligger de i sicksack,
-// två nära och två längre bort. Ordningen från vänster är densamma, så 1–4 och
+// två nära och två längre bort, om höjden räcker. Ordningen från vänster är densamma, så 1–4 och
 // vänster/höger fungerar likadant.
 // ============================================================================
 
@@ -59,9 +61,15 @@ const horn = ({ x, y = 0, z }, glid = 0) =>
     { x: x + a * (BLOCK_BREDD / 2 + glid), y: h + y, z: z + (b * BLOCK_DJUP) / 2 }))));
 
 function ram(vy, yta, punkter, kam) {
-  const p = punkter.map((q) => projicera(vy, yta, q, kam));
-  const xs = p.map((q) => q.x), ys = p.map((q) => q.y);
-  return { v: Math.min(...xs), h: Math.max(...xs), o: Math.min(...ys), n: Math.max(...ys) };
+  let v = Infinity, h = -Infinity, o = Infinity, n = -Infinity;
+  for (const q of punkter) {
+    const { x, y } = projicera(vy, yta, q, kam);
+    if (x < v) v = x;
+    if (x > h) h = x;
+    if (y < o) o = y;
+    if (y > n) n = y;
+  }
+  return { v, h, o, n };
 }
 
 /** Allt av blocket på skärmen, med hörnen som sticker ut i perspektivet. */
@@ -71,6 +79,28 @@ export function blockRuta(vy, yta, plats, kam) {
   const { o, n } = blockRam(vy, yta, plats, kam);
   const { x, skala } = projicera(vy, yta, { x: plats.x, y: plats.y ?? 0, z: plats.z }, kam);
   return { x: x - (skala * BLOCK_BREDD) / 2, y: o, w: skala * BLOCK_BREDD, h: n - o };
+}
+
+/** Bredden på det minsta blocket i px (det som ligger längst bort). */
+export const minstaBlock = (vy, yta, antal) =>
+  Math.min(...Array.from({ length: antal }, (_, i) => blockRuta(vy, yta, blockPlats(i, antal, vy.smal)).w));
+
+const PLATT_LUFT = 10; // px mellan två plattor i bredd: markeringens ring är 8
+const PLATT_LUFT_HOJD = 1;
+const BOKSTAV = { bredd: 46, hojd: 40 }; // plattan med A, B, C eller D i minsta storleken
+
+/** Plattan ligger mitt på blockets ruta och kan vara bredare än blocket. */
+export function plattorRyms(vy, yta, { bredder, hojd }, biom = 0) {
+  const p = bredder.map((w, i) => {
+    const r = blockRuta(vy, yta, blockPlats(i, bredder.length, vy.smal));
+    const skala = r.w / BLOCK_BREDD;
+    return { x: r.x + r.w / 2, y: r.y + r.h / 2, w, dx: GLID[Math.min(biom, GLID.length - 1)] * skala, dy: GUNG * skala * COS, lyft: LYFT * skala * COS };
+  });
+  return p.every((a, i) => (
+    a.x - a.w / 2 - a.dx >= PLATT_LUFT && a.x + a.w / 2 + a.dx <= yta.bredd - PLATT_LUFT
+    && p.slice(0, i).every((b) => (
+      Math.abs(a.x - b.x) - a.dx - b.dx >= (a.w + b.w) / 2 + PLATT_LUFT
+      || Math.abs(a.y - b.y) - a.dy - b.dy - Math.max(a.lyft, b.lyft) >= hojd + PLATT_LUFT_HOJD))));
 }
 
 /** Allt som måste synas när eleven väljer: blocken som högst och längst ut, och figuren. */
@@ -84,7 +114,7 @@ function maste(antal, smal) {
 const HUVUD = { x: 0, y: 1.7, z: 0 };
 
 function halvera(lag, hog, forLiten) {
-  for (let i = 0; i < 30; i++) {
+  for (let i = 0; i < 18; i++) {
     const m = (lag + hog) / 2;
     if (forLiten(m)) lag = m;
     else hog = m;
@@ -114,11 +144,19 @@ function passa(yta, topp, antal, smal) {
   return vid(avstand);
 }
 
+let senast = { nyckel: "", vy: null }; // spelet och kameran frågar om samma yta
+
 export function valjVy({ bredd, hojd, topp = 0, antal = 4 }) {
-  const yta = { bredd, hojd };
+  const nyckel = [bredd, hojd, topp, antal].join();
+  if (senast.nyckel !== nyckel) senast = { nyckel, vy: raknaVy({ bredd, hojd }, topp, antal) };
+  return senast.vy;
+}
+
+function raknaVy(yta, topp, antal) {
   const rad = passa(yta, topp, antal, false);
-  if (antal < 3 || bredd >= SMAL_YTA) return rad;
+  if (antal < 3 || yta.bredd >= SMAL_YTA) return rad;
   const smal = passa(yta, topp, antal, true);
-  const vidd = (vy) => blockRuta(vy, yta, blockPlats(0, antal, vy.smal)).w;
-  return vidd(smal) > vidd(rad) ? smal : rad;
+  // Under en lång fråga ligger de två raderna så tätt att svaren skulle täcka varandra.
+  const ryms = plattorRyms(smal, yta, { bredder: Array(antal).fill(BOKSTAV.bredd), hojd: BOKSTAV.hojd }, GLID.length - 1);
+  return ryms && minstaBlock(smal, yta, antal) > minstaBlock(rad, yta, antal) ? smal : rad;
 }

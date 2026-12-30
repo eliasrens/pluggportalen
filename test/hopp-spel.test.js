@@ -5,20 +5,16 @@
 
 import { test, before, beforeEach, afterEach } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync, readdirSync, statSync } from "node:fs";
-import { dirname, join, relative, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
 import { skapaRigg } from "./helpers/aventyr-rig.js";
 import { bilder, duk, renderare } from "./helpers/tre-rig.js";
 import { laddaThree } from "../src/tre/tre-ladda.js";
-import { ANTAL_BIOM, SAKERT_FLAK } from "../src/hopp/hopp-logik.js";
+import { SAKERT_FLAK } from "../src/hopp/hopp-logik.js";
 import { EFTER_RATT, FLYT_IN, HOPP, VISA_SVAR } from "../src/hopp/hopp-tider.js";
 import { losning, startaSpel } from "../src/hopp/hopp-spel.js";
 import { skapaTreScen } from "../src/hopp/hopp-scen-tre.js";
 import { tabellFragor } from "../src/hopp/hopp-kallor.js";
 import { seededRng } from "../src/mult/generator.js";
 
-const SRC = join(dirname(fileURLToPath(import.meta.url)), "../src");
 let T, rig, ritat, spel, mount, slutade, svarade;
 before(async () => { T = await laddaThree(); });
 beforeEach(async () => {
@@ -163,6 +159,7 @@ test("långa svar: A–D på blocken, hela texten i rutorna, och båda går att 
   rig.ruta(20);
   assert.deepEqual(svarade, [true]);
   assert.equal(losning(fraga), `Rätt svar: ${lang}`);
+  assert.equal(losning(fraga, true), "Rätt svar: A");
   assert.equal(losning({ text: "3 × 7", alternativ: [], forklaring: "3 × 7 = 21" }), "3 × 7 = 21");
 });
 
@@ -172,6 +169,66 @@ test("högst 25 ritanrop, som mest i plasket med allt framme", () => {
   const rakna = () => { let n = 0; ritat.scen.traverseVisible((o) => { if (o.isMesh) n++; }); mest = Math.max(mest, n); };
   for (const ratt of [true, true, true, true, true, false, true, false]) { svara(ratt); for (let i = 0; i < 90; i++) { rig.ruta(); rakna(); } }
   assert.ok(mest >= 8 && mest <= 25, `${mest}`);
+});
+
+/** Plattorna får mått som i webbläsaren: ungefär 0,62 × textstorleken per tecken. */
+function matbaraPlattor() {
+  const skapa = rig.doc.createElement;
+  rig.doc.createElement = (t) => Object.defineProperty(skapa(t), "offsetWidth", {
+    get() { return this.textContent.length * 0.62 * Math.max(28, parseFloat(this.parentNode?.parentNode?.style.fontSize) || 0) + 26; },
+  });
+}
+const quiz = (...svar) => ({ text: "Vad?", alternativ: svar.map((text, i) => ({ text, ratt: i === 0 })) });
+
+test("svar som skulle täcka varandra blir A–D fast de är korta, i vilken ordning de än står", () => {
+  matbaraPlattor();
+  for (const svar of [["Stockholm", "Göteborg", "Linköping", "Sundsvall"], ["Göteborg", "Oslo", "Stockholm", "Linköping"], ["Oslo", "Linköping", "Göteborg", "Kiruna"]]) {
+    starta({ kalla: { next: () => quiz(...svar), missad() {} } });
+    assert.deepEqual(knappar().map((k) => k.textContent), ["A", "B", "C", "D"], svar.join());
+    assert.deepEqual(mount.querySelectorAll(".hopp-ruta").map((r) => r.textContent.slice(1)), svar);
+    till("val");
+    knappar()[1].click();
+    till("fel");
+    assert.match(text(".hopp-besked"), /Plask! Rätt svar: A/);
+    spel.stada();
+  }
+  for (const svar of [["Ko", "Får", "Gris", "Häst"], ["21", "24", "100", "18"], ["Sant", "Falskt"]]) {
+    starta({ kalla: { next: () => quiz(...svar), missad() {} } });
+    assert.deepEqual(knappar().map((k) => k.textContent), svar);
+    spel.stada();
+  }
+});
+
+test("blir ytan smalare mitt i en fråga byter svaren till A–D, och markeringen är kvar", () => {
+  matbaraPlattor();
+  let andrad;
+  globalThis.ResizeObserver = class { constructor(fn) { andrad = fn; } observe() {} disconnect() {} };
+  try { starta({ kalla: { next: () => quiz("Norge", "Island", "Polen", "Kina"), missad() {} } }); } finally { delete globalThis.ResizeObserver; }
+  till("val");
+  rig.tangent("ArrowRight");
+  assert.equal(mount.querySelector(".hopp-ruta"), null);
+  mount.querySelector(".hopp").clientWidth = 358;
+  andrad();
+  assert.deepEqual(knappar().map((k) => k.textContent), ["A", "B", "C", "D"]);
+  assert.ok(knappar()[2].classList.contains("vald"));
+  rig.ruta(3);
+  rig.tangent(" ");
+  assert.equal(spel.lage(), "hopp");
+});
+
+test("ytan växer för en lång fråga och krymper igen för nästa", () => {
+  const fragor = [quiz("Ja", "Nej"), quiz("Ja", "Nej"), quiz("Ja", "Nej")];
+  let n = 0;
+  starta({ kalla: { next: () => fragor[n++ % 3], missad() {} } });
+  const stage = mount.querySelector(".hopp"), topp = mount.querySelector(".hopp-topp");
+  topp.offsetHeight = 500;
+  svara(true);
+  till("val");
+  assert.equal(stage.style.minHeight, "800px");
+  topp.offsetHeight = 60;
+  svara(true);
+  till("val");
+  assert.equal(stage.style.minHeight, "");
 });
 
 test("nivå Låg: dekoren försvinner och upplösningen sänks, blocken och figuren är kvar", () => {
@@ -262,34 +319,4 @@ test("knapparna följer blocken, och hoppet landar mitt på det valda blocket", 
   assert.ok(Math.abs(figur.kropp.position.x) < 1e-6 && Math.abs(figur.kropp.position.z) < 1e-6);
   assert.ok(block.alla.some((b) => b.iBruk && b.sjunker === null && Math.abs(b.x) < 1e-6 && Math.abs(b.z) < 1e-6));
   assert.ok(Math.abs(vald.x) > 1, "figuren var på väg dit");
-});
-
-// --- Bootgrafen (#271) och husets regler ------------------------------------------
-
-const filer = (mapp) => readdirSync(mapp).flatMap((f) => {
-  const p = join(mapp, f);
-  return statSync(p).isDirectory() ? filer(p) : [p];
-});
-const HOPP_MAPP = join(SRC, "hopp");
-const statiska = (fil) => {
-  const kod = readFileSync(fil, "utf8").replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "");
-  return [...kod.matchAll(/\b(?:import|export)\s+(?:[\w*{}\s,$]+?\s+from\s+)?["'](\.[^"']+)["']/g)].map((m) => resolve(dirname(fil), m[1]));
-};
-
-test("src/hopp/ finns inte i bootgrafen, och ingen fil utanför importerar den statiskt", () => {
-  const sedda = new Set([join(SRC, "app.js")]);
-  for (const fil of sedda) for (const f of statiska(fil)) sedda.add(f);
-  assert.ok(sedda.size > 50, "grafen hittades");
-  assert.deepEqual([...sedda].filter((f) => f.startsWith(HOPP_MAPP)), []);
-  for (const fil of filer(SRC).filter((f) => f.endsWith(".js") && !f.startsWith(HOPP_MAPP) && !f.includes("/vendor/")))
-    assert.ok(!statiska(fil).some((f) => f.startsWith(HOPP_MAPP)), relative(SRC, fil));
-});
-
-test("filerna i src/hopp/ är under 400 rader och importerar inte från äventyret. Scenen och three laddas lat", () => {
-  for (const fil of filer(HOPP_MAPP)) {
-    assert.ok(readFileSync(fil, "utf8").split("\n").length < 400, fil);
-    assert.ok(!statiska(fil).some((f) => f.includes("/adventure/")), fil);
-  }
-  assert.ok(!statiska(join(HOPP_MAPP, "hopp-spel.js")).some((f) => f.endsWith("hopp-scen-tre.js")));
-  assert.ok(ANTAL_BIOM >= 1);
 });

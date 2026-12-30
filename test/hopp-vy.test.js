@@ -3,7 +3,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { GLID, blockLagen } from "../src/hopp/hopp-rorelse.js";
-import { LYFT, SYNFALT, blockPlats, blockRam, blockRuta, kameraPlats, projicera, valjVy } from "../src/hopp/hopp-vy.js";
+import { LYFT, SYNFALT, blockPlats, blockRam, blockRuta, kameraPlats, plattorRyms, projicera, valjVy } from "../src/hopp/hopp-vy.js";
+import { seededRng } from "../src/mult/generator.js";
 import { laddaThree } from "../src/tre/tre-ladda.js";
 
 const HUD = 120; // räknaren och en kort fråga
@@ -50,6 +51,53 @@ test("mobilen: sicksack, och varje block är stort nog att trycka på. Dator och
     for (let i = 0; i < 4; i++) {
       const r = blockRuta(vy, { bredd, hojd }, blockPlats(i, 4, vy.smal));
       assert.ok(r.w >= 64 && r.h >= 34, `${namn}: ${Math.round(r.w)} × ${Math.round(r.h)}`);
+    }
+  }
+});
+
+/** Täcker plattorna varandra eller sticker de ut ur ytan någon gång? Räknat bildruta för bildruta. */
+function krockar(vy, yta, { bredder, hojd }, biom) {
+  for (let tid = 0; tid < 60; tid += 0.29) {
+    const p = blockLagen(tid, { biom, varv: 10, antal: bredder.length }).map(({ y, dx }, i) => {
+      const q = blockPlats(i, bredder.length, vy.smal);
+      const r = blockRuta(vy, yta, { x: q.x + dx, y: y + (i === Math.floor(tid) % 4 ? LYFT : 0), z: q.z });
+      return { x: r.x + r.w / 2, y: r.y + r.h / 2, w: bredder[i] };
+    });
+    for (let i = 0; i < p.length; i++) {
+      if (p[i].x - p[i].w / 2 < 0 || p[i].x + p[i].w / 2 > yta.bredd) return true;
+      for (let k = 0; k < i; k++)
+        if (Math.abs(p[i].x - p[k].x) < (p[i].w + p[k].w) / 2 && Math.abs(p[i].y - p[k].y) < hojd) return true;
+    }
+  }
+  return false;
+}
+
+test("svarens plattor: det plattorRyms godkänner täcker aldrig varandra och sticker aldrig ut", () => {
+  const rng = seededRng(5);
+  let ja = 0, nej = 0;
+  for (const [namn, bredd, hojd] of YTOR) for (const antal of [2, 3, 4]) for (const biom of [0, 1, 2]) {
+    const vy = valjVy({ bredd, hojd, topp: HUD, antal });
+    for (let n = 0; n < 60; n++) {
+      const plattor = { bredder: Array.from({ length: antal }, () => 40 + rng() * 260), hojd: 40 + rng() * 24 };
+      if (!plattorRyms(vy, { bredd, hojd }, plattor, biom)) { nej++; continue; }
+      ja++;
+      assert.ok(!krockar(vy, { bredd, hojd }, plattor, biom), `${namn}, biom ${biom}: ${plattor.bredder.map(Math.round)}`);
+    }
+  }
+  assert.ok(ja > 200 && nej > 200, `${ja} ja, ${nej} nej`);
+});
+
+test("plattorna: tabellsvar får alltid plats, A–D också under en lång fråga, fyra långa ord inte i sidan", () => {
+  for (const [namn, bredd, hojd] of YTOR) {
+    const yta = { bredd, hojd };
+    const vy = valjVy({ ...yta, topp: HUD });
+    for (const biom of [0, 1, 2]) {
+      assert.ok(plattorRyms(vy, yta, { bredder: [76, 76, 76, 76], hojd: 40 }, biom), `"100" (74 px i webbläsaren) ryms: ${namn}, biom ${biom}`);
+      for (let fri = 300; fri < hojd - HUD; fri += 20) {
+        const lag = valjVy({ ...yta, topp: hojd - fri });
+        assert.ok(!krockar(lag, yta, { bredder: [45, 45, 45, 45], hojd: 40 }, biom), `A–D: ${namn}, ${fri} px, biom ${biom}`);
+      }
+      if (bredd <= 840) assert.ok(!plattorRyms(vy, yta, { bredder: [240, 235, 230, 230], hojd: 40 }, biom), `långa ord: ${namn}`);
     }
   }
 });

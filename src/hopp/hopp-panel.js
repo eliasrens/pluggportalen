@@ -4,16 +4,18 @@
 // svaren ska gå att klicka på och läsas upp. Utseendet: src/styles/63-havshoppet.css.
 //
 // SVAREN är knappar som följer blockens rutor på skärmen (placera). Är något svar
-// längre än 12 tecken får blocken A, B, C, D och svaren står i rutor under frågan med
-// samma bokstav. Rutorna går också att klicka på. Inget svar kortas av.
+// längre än 12 tecken, eller så brett att plattorna skulle täcka varandra (passaText),
+// får blocken A, B, C, D och svaren står i rutor under frågan med samma bokstav.
+// Rutorna går också att klicka på. Inget svar kortas av.
 // Rätt och fel visas med ✓ och ✗, inte bara med färg.
 // ============================================================================
 
 import { RATT_PER_BIOM, SAKERT_FLAK } from "./hopp-logik.js";
 
 export const LANGT_SVAR = 12; // tecken. Längre än så → A–D-rutor
-const KORT_FRAGA = 12; // "10 × 10" är stor, en quizfråga mindre (men minst 40 px)
-const TEXT_DEL = 0.32; // svarets storlek mot blockets bredd. Gränserna står i css-filen
+const KORT_FRAGA = 9; // tecken: "10 × 10" är stor, en quizfråga mindre (men minst 40 px)
+const TEXT_DEL = 0.32; // svarets storlek mot blockets bredd
+const MINSTA_TEXT = 28, STORSTA_TEXT = 52; // px
 
 const el = (tagg, klass, text) => {
   const e = document.createElement(tagg);
@@ -62,7 +64,8 @@ export function skapaPanel({ valj, markera, sluta }) {
   const slojan = el("div", "hopp-sloja");
   stage.append(topp, lager, slojan, besked);
 
-  let svar = []; // [{ block, ruta | null, tecken: [span], lage }]
+  let alternativ = [], bokstaver = false;
+  let svar = []; // [{ block, ruta | null, lage }]
 
   /** En svarsknapp: ett block eller en ruta. */
   function svarsknapp(klass, i, delar) {
@@ -89,33 +92,58 @@ export function skapaPanel({ valj, markera, sluta }) {
     for (const s of svar) for (const { k } of allaKnappar(s)) k.setAttribute("aria-disabled", String(last));
   }
 
+  function byggSvar() {
+    slappFokus();
+    svar = alternativ.map((a, i) => {
+      const bokstav = "ABCD"[i];
+      const block = svarsknapp("hopp-block", i, [el("span", "hopp-platta", bokstaver ? bokstav : a.text)]);
+      if (!bokstaver) return { block, ruta: null };
+      block.k.tabIndex = -1; // rutan med svaret är den som läses upp
+      block.k.setAttribute("aria-hidden", "true");
+      return { block, ruta: svarsknapp("hopp-ruta", i, [el("b", "", bokstav), el("span", "", a.text)]) };
+    });
+    lager.replaceChildren(...svar.map((s) => s.block.k));
+    rutorEl.replaceChildren(...svar.filter((s) => s.ruta).map((s) => s.ruta.k));
+    rutorEl.hidden = !bokstaver;
+    satLast(true);
+  }
+
   return {
     stage,
+    /** Står svaren i A–D-rutor? */
+    get bokstaver() { return bokstaver; },
     /** Så många px frågan täcker upptill. */
     topp: () => topp.offsetTop * 2 + topp.offsetHeight,
-    visaFraga({ text, alternativ }) {
-      slappFokus();
-      const bokstaver = alternativ.some((a) => a.text.length > LANGT_SVAR);
+    visaFraga({ text, alternativ: nya }) {
+      alternativ = nya;
+      bokstaver = nya.some((a) => a.text.length > LANGT_SVAR);
       fragaEl.textContent = text;
       fragaEl.classList.toggle("lang", text.length > KORT_FRAGA);
-      svar = alternativ.map((a, i) => {
-        const bokstav = "ABCD"[i];
-        const block = svarsknapp("hopp-block", i, [el("span", "hopp-platta", bokstaver ? bokstav : a.text)]);
-        if (!bokstaver) return { block, ruta: null };
-        block.k.tabIndex = -1; // rutan med svaret är den som läses upp
-        block.k.setAttribute("aria-hidden", "true");
-        return { block, ruta: svarsknapp("hopp-ruta", i, [el("b", "", bokstav), el("span", "", a.text)]) };
-      });
-      lager.replaceChildren(...svar.map((s) => s.block.k));
-      rutorEl.replaceChildren(...svar.filter((s) => s.ruta).map((s) => s.ruta.k));
-      rutorEl.hidden = !bokstaver;
-      satLast(true);
+      byggSvar();
+    },
+    /**
+     * Sätt svarens storlek efter blockens bredd, eller mindre om de annars inte får plats.
+     * @param {(plattor:{bredder:number[], hojd:number}) => boolean} ryms
+     * @returns {boolean} false: de får inte plats ens i minsta storleken, använd bokstaver
+     */
+    passaText(blockbredd, ryms) {
+      const plattor = svar.map((s) => s.block.k.children[0]);
+      let px = Math.min(STORSTA_TEXT, Math.max(MINSTA_TEXT, Math.round(blockbredd * TEXT_DEL)));
+      for (;;) {
+        lager.style.fontSize = `${px}px`;
+        if (ryms({ bredder: plattor.map((p) => p.offsetWidth), hojd: plattor[0].offsetHeight })) return true;
+        if (px === MINSTA_TEXT) return false;
+        px = Math.max(MINSTA_TEXT, px - 6);
+      }
+    },
+    bytTillBokstaver() {
+      bokstaver = true;
+      byggSvar();
     },
     satLast,
     /** Lägg knapparna över blocken. synlig = 0–1 medan de flyter in. */
     placera(rutor, synlig) {
       lager.style.opacity = String(synlig);
-      if (rutor.length) lager.style.fontSize = `${Math.round(Math.min(...rutor.map((r) => r.w)) * TEXT_DEL)}px`;
       rutor.forEach((r, i) => {
         const s = svar[i];
         const lage = [r.x, r.y, r.w, r.h].map((v) => Math.round(v * 2) / 2).join(" ");
@@ -147,6 +175,8 @@ export function skapaPanel({ valj, markera, sluta }) {
       besked.replaceChildren(el("b", "", rubrik), ...(rad ? [el("span", "", rad)] : []));
       besked.hidden = false;
     },
+    /** Beskedet ska synas helt, också när spelytan är högre än skärmen. */
+    skrollaTillBesked() { besked.scrollIntoView?.({ block: "nearest" }); },
     doljBesked() { besked.hidden = true; },
     satLage({ raknare: n, varv, rekord, biom }) {
       antal.textContent = `${n} av ${RATT_PER_BIOM}`;

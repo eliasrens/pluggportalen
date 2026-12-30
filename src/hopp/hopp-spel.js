@@ -21,6 +21,7 @@
 import { BIOM } from "./biom/index.js";
 import { RATT_PER_BIOM, SAKERT_FLAK, biomNr, lasRekord, nyttSpel, sparaRekord, svara, varv } from "./hopp-logik.js";
 import { EFTER_RATT, FLYT_IN, HOPP, O_LANDAT, O_UPP, SLOJA, VISA_SVAR } from "./hopp-tider.js";
+import { minstaBlock, plattorRyms, valjVy } from "./hopp-vy.js";
 import { flyttaMarkering, lyssnaTangenter } from "./hopp-inmatning.js";
 import { skapaPanel } from "./hopp-panel.js";
 import { lager } from "../tre/val.js";
@@ -29,9 +30,16 @@ import { sound } from "../fx.js";
 const MAX_STEG = 0.1; // sekunder: efter en paus fortsätter spelet där det var
 const MINSTA_FRI = 300; // px under frågan som blocken alltid får
 
-/** Lösningen som visas efter ett plask: "3 × 7 = 21", eller det rätta svaret på en quizfråga. */
-export function losning({ text, alternativ, forklaring = "" }) {
-  return forklaring.startsWith(`${text} =`) ? forklaring : `Rätt svar: ${alternativ.find((a) => a.ratt).text}`;
+/** "3 × 7 = 21" på en tabellfråga, annars "". */
+const utrakning = ({ text, forklaring = "" }) => (forklaring.startsWith(`${text} =`) ? forklaring : "");
+
+/**
+ * Lösningen som visas efter ett plask: uträkningen, eller det rätta svaret på en quizfråga.
+ * Står svaren i A–D-rutor räcker bokstaven: rutan med svaret lyser, och beskedet får plats.
+ */
+export function losning(fraga, bokstaver = false) {
+  const i = fraga.alternativ.findIndex((a) => a.ratt);
+  return utrakning(fraga) || `Rätt svar: ${bokstaver ? "ABCD"[i] : fraga.alternativ[i].text}`;
 }
 
 export async function startaHavshoppet({ avatarId, avatarItems, ...o }) {
@@ -63,12 +71,26 @@ export function startaSpel({ mount, kalla, uid = "anon", paSvar = () => {}, paSl
   function matt() {
     const { stage } = panel;
     const topp = panel.topp();
-    // En lång quizfråga får ytan att växa, så att blocken alltid får plats under den.
+    // En lång quizfråga får ytan att växa, så att blocken alltid får plats under den. Nästa korta krymper den.
     const minst = topp + MINSTA_FRI;
+    stage.style.minHeight = "";
     if (minst > stage.clientHeight) stage.style.minHeight = `${minst}px`;
-    scen.storlek({ bredd: stage.clientWidth || 1, hojd: Math.max(minst, stage.clientHeight), topp });
+    const yta = { bredd: stage.clientWidth || 1, hojd: Math.max(minst, stage.clientHeight), topp };
+    if (!textenRyms(yta)) return matt(); // nu med bokstäver, och rutorna gör frågan högre
+    scen.storlek(yta);
   }
-  const ro = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(() => { panel.stage.style.minHeight = ""; matt(); });
+  /** Skulle svaren täcka varandra byter de till A–D. Efter hoppet ändras de inte. */
+  function textenRyms(yta) {
+    if (lage !== "in" && lage !== "val") return true;
+    const antal = fraga.alternativ.length;
+    const vy = valjVy({ ...yta, antal });
+    if (panel.passaText(minstaBlock(vy, yta, antal), (p) => plattorRyms(vy, yta, p, biomNr(spel))) || panel.bokstaver) return true;
+    panel.bytTillBokstaver();
+    panel.satLast(lage !== "val");
+    panel.markera(markerad);
+    return false;
+  }
+  const ro = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(matt);
   ro?.observe(panel.stage);
 
   function visaLage(raknare = spel.raknare) {
@@ -86,12 +108,12 @@ export function startaSpel({ mount, kalla, uid = "anon", paSvar = () => {}, paSl
     fraga = nasta || kalla.next();
     nasta = null;
     vald = null;
+    satLage("in");
     panel.visaFraga(fraga);
     markera(null);
     visaLage();
     matt();
     scen.nyFraga({ antal: fraga.alternativ.length, biom: biomNr(spel), varv: varv(spel) });
-    satLage("in");
   }
 
   function oppna() {
@@ -131,7 +153,7 @@ export function startaSpel({ mount, kalla, uid = "anon", paSvar = () => {}, paSl
     scen.ratt({ flagga: sakert });
     visaLage(nyttBiom ? RATT_PER_BIOM : spel.raknare);
     if (sakert) panel.visaBesked("Säkert flak!", `Plaskar du nu börjar du om från ${SAKERT_FLAK}.`);
-    else panel.visaBesked(`✓ ${losning(fraga)}`);
+    else panel.visaBesked(`✓ ${utrakning(fraga) || "Rätt!"}`);
     if (!nyttBiom) return satLage("ratt");
     panel.visaBesked("Tio rätt!", `${biomen[biomNr(spel)].namn}${varv(spel) > 1 ? `, varv ${varv(spel)}` : ""} väntar.`);
     scen.visaO();
@@ -144,9 +166,10 @@ export function startaSpel({ mount, kalla, uid = "anon", paSvar = () => {}, paSl
     panel.visaSvar(rattI, "ratt");
     scen.fel(rattI);
     sound.plask(biomen[biomNr(spel)].plask.toner);
-    panel.visaBesked(`Plask! ${losning(fraga)}`, spel.raknare
+    panel.visaBesked(`Plask! ${losning(fraga, panel.bokstaver)}`, spel.raknare
       ? `Du börjar om från det säkra flaket: ${spel.raknare} av ${RATT_PER_BIOM}.`
       : `Du börjar om från 0 av ${RATT_PER_BIOM}.`);
+    panel.skrollaTillBesked();
     satLage("fel");
   }
 
