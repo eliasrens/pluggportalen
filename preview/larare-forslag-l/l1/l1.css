@@ -129,7 +129,7 @@ section > h2 { margin-bottom: var(--s2); }
 .stapel { display: block; width: 128px; height: 2px; background: var(--linje); } .stapel i { display: block; height: 4px; margin-top: -1px; background: var(--gron); }
 .visafler { display: flex; align-items: center; gap: var(--s2); min-height: 44px; color: var(--svag); font-size: var(--t2); font-weight: 550; } .visafler:hover { color: var(--text); }
 .dolda { margin-top: var(--s3); }
-.delar { border-bottom: 1px solid var(--linje); } .del { border-top: 1px solid var(--linje); } .del > h2 { margin: 0; }
+.delar { border-bottom: 1px solid var(--linje); } .del { border-top: 1px solid var(--linje); } .del > h2 { margin: 0; } .yta .del + .del { margin-top: 0; } .del-knapp > .svag { margin-left: var(--s3); }
 .del-knapp { display: flex; align-items: center; width: 100%; min-height: var(--rad2); } .del-knapp > .ik { margin-left: auto; }
 .del > .rader { padding-bottom: var(--s4); }
 
@@ -137,7 +137,7 @@ section > h2 { margin-bottom: var(--s2); }
 .verktyg { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s1) var(--s5); } .verktyg .pw { margin-left: auto; } .verktyg.valjer { min-height: 41px; }
 .filter { display: flex; align-items: center; gap: var(--s3); flex: 1 1 160px; max-width: 220px; min-height: 40px; border-bottom: 1px solid var(--kant); color: var(--svag); }
 .namnlista { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(var(--rader), auto); grid-auto-flow: column; column-gap: var(--s7); }
-.namnlista > li { display: flex; align-items: center; gap: var(--s3); min-height: 44px; border-bottom: 1px solid var(--linje); } .namnlista .vaxer { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: var(--s3); }
+.namnlista > li { display: flex; align-items: center; gap: var(--s3); min-height: var(--rad); border-bottom: 1px solid var(--linje); } .namnlista .vaxer { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: var(--s3); }
 .elevnamn { min-height: 32px; } .elevnamn:hover { text-decoration: underline 1px; text-underline-offset: 5px; } .vald .elevnamn { color: var(--gron); font-weight: 650; }
 .tagg { color: var(--svag); font-size: var(--t1); white-space: nowrap; }
 .tabell { width: 100%; border-collapse: collapse; font-size: var(--t2); } .tabell th { text-align: left; font-size: var(--t1); font-weight: 500; color: var(--svag); }
@@ -162,6 +162,7 @@ fieldset.val label { display: inline-flex; align-items: center; gap: var(--s1); 
 .spel .veck-knapp, .spel .veck-rad { gap: var(--s3); } .spel .veck-inre { padding-left: 36px; } .spel .lage { white-space: nowrap; }
 /* "Sparat" visas en stund på undantagets plats till vänster om pilen, så att inget i raden flyttar sig. */
 .spel .veck-rad { position: relative; } .spel .veck-rad > .sparat { position: absolute; right: 86px; pointer-events: none; } .spel .veck-rad:has(> .sparat:not(:empty)) .lage { visibility: hidden; }
+.rader > .falt { min-height: var(--rad); font-size: var(--t3); }
 .spalter { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: var(--s7); align-items: start; }
 .inst > * + * { margin-top: var(--s1); } .inst h4 { padding-top: var(--s2); color: var(--svag); font-weight: 400; }
 .partirad { display: flex; align-items: center; gap: var(--s4); min-height: 32px; } .partirad > span:first-child { flex: 1; } .instlankar { display: flex; gap: var(--s5); padding-top: var(--s1); }
@@ -208,7 +209,7 @@ fieldset.val label { display: inline-flex; align-items: center; gap: var(--s1); 
   .veck-knapp { gap: var(--s3); } .klassnamn { width: 36px; } .sida-hem .veck-inre, .spel .veck-inre { padding-left: 0; } .sida-hem .stapel { display: none; }
   .spel .lage { font-size: var(--t1); }
   .sida-laxor .veck-knapp { flex-wrap: wrap; gap: 0 var(--s3); padding: var(--s3) 0; } .datum { width: 100%; } .sida-laxor .veck-inre { padding-left: 0; } .sida-laxor .lage { font-size: var(--t1); }
-  .verktyg { column-gap: var(--s4); } .filter { flex-basis: 100%; max-width: none; } .namnlista { column-gap: var(--s5); } .namnlista .pw, .tabell .anv { display: none; } .namnlista > li { min-height: 52px; } .elevnamn { min-height: 28px; }
+  .verktyg { column-gap: var(--s4); } .filter { flex-basis: 100%; max-width: none; } .namnlista { column-gap: var(--s5); } .namnlista .pw, .tabell .anv { display: none; } .elevnamn { min-height: 28px; }
   .panel { position: fixed; z-index: 50; inset: 0; height: auto; padding: var(--s5) var(--s4) var(--s6); border: 0; }
   .omraden { grid-template-columns: 1fr; gap: var(--s5); }
 }
