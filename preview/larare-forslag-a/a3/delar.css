@@ -1,6 +1,7 @@
 /* A3 – Varm: byggstenarna. Samma klassnamn som ../../larare-forslag/delar.js och innehall.js skriver ut. */
 *, *::before, *::after { box-sizing: border-box; }
 * { scrollbar-width: thin; scrollbar-color: var(--kant) transparent; }
+html { scrollbar-gutter: stable; }
 body { margin: 0; background: var(--grund); color: var(--text); font: 400 var(--t3)/1.45 system-ui, sans-serif; }
 h1, h2, h3, h4, p, ul, dl, dd, fieldset, legend { margin: 0; padding: 0; border: 0; }
 ul { list-style: none; }
@@ -29,6 +30,8 @@ h1 .svag { font-size: inherit; font-weight: 400; } h2 .svag { font-weight: 400; 
 /* Knappar: en grön per vy, resten neutrala. */
 .knapp { display: inline-flex; align-items: center; justify-content: center; gap: var(--s2); min-height: 36px; padding: 0 14px; border-radius: var(--r1); background: var(--yta2); font-size: var(--t2); font-weight: 600; white-space: nowrap; }
 .knapp:hover { background: color-mix(in srgb, var(--yta2), var(--text) 9%); }
+/* Knappar som ligger direkt på bakgrunden får en ljusare yta, annars försvinner de. */
+:is(.huvud, .verktyg) .knapp:not(.huvudknapp, .tyst) { background: var(--yta); } :is(.huvud, .verktyg) .knapp:not(.huvudknapp):hover:enabled { background: var(--yta2); }
 .knapp:disabled { opacity: 0.5; cursor: default; }
 .knapp.huvudknapp { background: var(--knapp); color: var(--knapptext); }
 .knapp.huvudknapp:hover { background: color-mix(in srgb, var(--knapp), var(--text) 14%); }
@@ -102,7 +105,7 @@ summary { cursor: pointer; font-weight: 650; }
 
 /* Inställningarna för ett spel */
 .spelikon { display: inline-grid; place-items: center; font-size: 1.25rem; line-height: 1; }
-.inst { display: grid; grid-template-columns: 1fr 1fr; align-items: start; gap: var(--s2) var(--s6); font-size: var(--t2); }
+.inst { display: grid; grid-template-columns: 1fr 1fr; align-items: start; gap: var(--s2) calc(var(--s6) + var(--s3)); font-size: var(--t2); }
 .inst > :is(h4, p) { grid-column: 1 / -1; }
 .inst .parti { grid-column: 2; grid-row: 1 / span 2; } .inst h4 { font-size: var(--t2); color: var(--svag); }
 .partirad { display: flex; align-items: center; min-height: 32px; } .partirad > span { flex: 1; }
