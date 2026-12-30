@@ -126,8 +126,18 @@ export function skapaTreScen({ T, bilder, world, progressIcon, goal, skapaRender
   let ro = null;
   let visad = false; // har spelet ritat en bild?
   let duken = "";
-  const kostnad = skapaKostnad({ gl: () => renderer.getContext(), vill: () => skarpa.vill() });
-  const skarpa = skapaSkarpa({ nyckel: SKARP_NYCKEL, kostar: kostnad.ms });
+  const skarpa = skapaSkarpa({
+    nyckel: SKARP_NYCKEL,
+    kostar: skapaKostnad({
+      gl: () => renderer.getContext(),
+      faktor: () => renderer.getPixelRatio(),
+      stall(faktor) {
+        duken = "";
+        satDuk(renderer, canvas, stage.clientWidth || 1, stage.clientHeight || 1, faktor);
+      },
+      rita: () => renderer.render(scen, kamera),
+    }),
+  });
   function storlek() {
     const w = stage.clientWidth || 1, h = stage.clientHeight || 1;
     const faktor = skarpa.faktor(niva, window.devicePixelRatio, w, h);
@@ -225,7 +235,7 @@ export function skapaTreScen({ T, bilder, world, progressIcon, goal, skapaRender
       pekar = false; // styr() anropas inte när en fråga är öppen
       figur.stega(q, styrning.riktning, kamera.position, dt);
       skymning.uppdatera(kamera.position, q, dt);
-      kostnad.rita(() => renderer.render(scen, kamera));
+      renderer.render(scen, kamera);
       visad = true;
       karta.rita(p, styrning.riktning);
       if (vakt && nu !== undefined) vakt.bildruta(nu, vila); // sist: kan stänga scenen

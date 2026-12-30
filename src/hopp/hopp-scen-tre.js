@@ -78,8 +78,15 @@ export function skapaTreScen({ T, bilder, biomen, lugnt = false, bana = skapaBan
     scen.fog.color.setHex(f.biom.himmel);
   }
 
-  const kostnad = skapaKostnad({ gl: () => renderer.getContext(), vill: () => skarpa.vill() });
-  const skarpa = skapaSkarpa({ nyckel: SKARP_NYCKEL, kostar: kostnad.ms });
+  const skarpa = skapaSkarpa({
+    nyckel: SKARP_NYCKEL,
+    kostar: skapaKostnad({
+      gl: () => renderer.getContext(),
+      faktor: () => renderer.getPixelRatio(),
+      stall: (faktor) => satDuk(renderer, canvas, bana.kam.yta.bredd, bana.kam.yta.hojd, faktor),
+      rita: () => renderer.render(scen, kamera),
+    }),
+  });
   let visad = false; // har spelet ritat en bild?
   function satYta() {
     const { bredd, hojd } = bana.kam.yta;
@@ -133,7 +140,7 @@ export function skapaTreScen({ T, bilder, biomen, lugnt = false, bana = skapaBan
     if (f) flagga.position.set(f.x, f.y, f.z);
     plask.rita(bana.plask);
     block.rita(bana.block);
-    kostnad.rita(() => renderer.render(scen, kamera));
+    renderer.render(scen, kamera);
   }
 
   /** Allt ritas en gång före start: då laddas former, bilder och ritprogram upp, och första plasket hackar inte. */

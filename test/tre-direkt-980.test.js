@@ -167,41 +167,6 @@ test("mätningar som sa nej före två hack gör inte väntan längre", () => {
   o.slut();
 });
 
-test("den första bilden i en ny storlek är långsam: ett starkt kort går direkt ändå, och bara en gång", () => {
-  const o = omgang({ yta: FULLHD, kort: snabbt, byte: 94 }).spela(60, stark(60));
-  assert.deepEqual([o.faktor, o.logg.length], [1, 1], JSON.stringify(o.logg));
-  assert.ok(o.logg[0][0] < 2000);
-  o.slut();
-});
-
-test("full skärpa blir dyrare än mätningen lovade: tillbaka direkt, ett enda hopp på en minut, och stegen tar över", () => {
-  const kort = (p) => (p > 1.55e6 ? 18 : 1.5);
-  const o = omgang({ yta: FULLHD, kort, byte: 94 }).spela(9, stark(60));
-  const [[ut, full], [hem, grund], ...steg] = o.logg;
-  assert.deepEqual([full, grund], [1, Number(GRUND.toFixed(3))]);
-  assert.ok(hem - ut < 250, `${hem - ut} ms`);
-  assert.ok(steg.length && steg.every(([, f]) => f < 1), JSON.stringify(steg));
-  o.spela(50, stark(60));
-  assert.deepEqual([o.faktor, o.sankningar, minne().last], [1, 1, false], "stegen når dit på sitt sätt");
-  o.slut();
-});
-
-test("ett kort som säger nej flera gånger: aldrig ett hopp, utan samma steg vid samma tid som förut", () => {
-  const kort = (p) => 3.5 + (6 * p) / 1e6; // 6,5 ms på grunden, 13 i full skärpa
-  for (const s of [120, 600]) {
-    const [fore, efter] = bada(() => stark(60), { s, kort });
-    assert.deepEqual(spelat(efter), spelat(fore));
-    assert.ok(efter.matningar.length >= 3 && efter.matningar.length <= 6, String(efter.matningar));
-  }
-  // Snabbt på en liten bild, men 14 ms i full skärpa: led 2 säger nej.
-  const [fore, efter] = bada(() => stark(60), { s: 120, kort: (p) => (p > 1.5e6 ? 14 : 2.7) });
-  assert.deepEqual(spelat(efter), spelat(fore), "ingen skarp glimt och tillbaka");
-  nyFlik();
-  const o = omgang({ yta: FULLHD, kort }).spela(3, stark(60));
-  assert.ok(o.matningar.length >= 2 && o.dyrast < 0.51e6, "inget dyrare än starten ritas för mätningens skull");
-  o.slut();
-});
-
 test("omladdning och krasch är olika saker: efter en krasch mitt i ett försök höjs inget mer i fliken", () => {
   for (const kort of [snabbt, null]) {
     nyFlik();

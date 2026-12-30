@@ -52,39 +52,28 @@ test("vilka grafikkort som mäts: bara kända, starka och egna", () => {
     "llvmpipe (LLVM 17.0.6, 256 bits)",
     "Apple GPU", "Mali-G57", "WebKit WebGL", "", null, undefined,
   ]) assert.equal(starktNamn(namn), false, String(namn));
-  const mats = (gl) => !!skapaKostnad({ gl, vill: () => 1 }).ms;
+  const mats = (gl) => !!skapaKostnad({ gl, faktor: () => 1, stall() {}, rita() {} });
   assert.deepEqual([mats(() => kortet(RTX)), mats(() => kortet(INTEL)), mats(() => kortet(RTX, { dolt: true })), mats(() => kortet("WebKit WebGL", { dolt: true }))], [true, false, true, false]);
   for (const trasig of [() => null, () => ({}), () => { throw new Error("nej"); }]) assert.equal(mats(trasig), false);
 });
 
-test("kostnaden: tiden för spelets egen bild, inget ritas extra", () => {
+test("kostnaden: väntar på kortet efter varje bild, och räknar inte den första i en ny storlek", () => {
   const forr = performance.now;
-  let nu = 0, vantar = 30, ritade = 0, vill = 1, trasig = false; // 30 ms var redan på väg till kortet
+  let nu = 0, vantar = 0, faktor = 0.5;
   performance.now = () => nu;
   try {
-    const kostnad = skapaKostnad({
-      gl: () => ({ ...kortet(RTX), readPixels() { if (trasig) throw new Error("nej"); nu += vantar; vantar = 0; } }),
-      vill: () => vill,
+    const kostar = skapaKostnad({
+      gl: () => ({ ...kortet(RTX), readPixels() { nu += vantar; vantar = 0; } }),
+      faktor: () => faktor,
+      stall(f) { faktor = f; vantar += 40; }, // minnet
+      rita() { vantar += 8 * faktor; }, // ritanropet återvänder direkt, arbetet görs sedan
     });
-    const rita = () => { ritade++; vantar += 8; }; // ritanropet återvänder direkt, arbetet görs sedan
-    kostnad.rita(rita);
-    assert.deepEqual([kostnad.ms(), ritade], [8, 1]);
-    vill = 3;
-    kostnad.rita(rita);
-    assert.deepEqual([kostnad.ms(), ritade], [24, 4], "ett prov på en större bild");
-    vill = 0;
-    kostnad.rita(rita);
-    assert.deepEqual([kostnad.ms(), ritade], [NaN, 5], "ingen väntan när inget mäts");
-    vill = 1;
-    trasig = true;
-    kostnad.rita(rita);
-    assert.deepEqual([kostnad.ms(), ritade], [NaN, 6], "bilden ritas ändå");
-    trasig = false;
-    kostnad.rita(rita);
-    vantar = 0;
-    kostnad.rita(() => {});
-    assert.ok(Number.isNaN(kostnad.ms()), "klockan står still");
-    assert.throws(() => kostnad.rita(() => { throw new Error("scenen"); }), /scenen/, "fel i spelet göms inte");
+    vantar = 30; // det som redan var på väg
+    assert.equal(kostar(0.5), 4);
+    assert.equal(kostar(1), 8);
+    assert.equal(faktor, 1);
+    assert.ok(Number.isNaN(skapaKostnad({ gl: () => ({ ...kortet(RTX), readPixels() {} }), faktor: () => 1, stall() {}, rita() {} })(1)), "klockan står still");
+    assert.ok(Number.isNaN(skapaKostnad({ gl: () => ({ ...kortet(RTX), readPixels() { throw new Error("nej"); } }), faktor: () => 1, stall() {}, rita() {} })(1)));
   } finally {
     performance.now = forr;
   }
