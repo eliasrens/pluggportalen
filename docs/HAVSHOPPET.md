@@ -106,8 +106,6 @@ spelet sköter sparningen i `paSvar` och `paSluta`.
   mer stegvis i den fliken.
 - **Direkt (#980):** håller spelet 54 bilder/s i 0,6 s mäter `src/tre/kostnad.js` vad en bild kostar på grafikkortet. Tar den i full skärpa
   högst 40 % av tiden till nästa bild går det direkt dit, också i en låst flik. Annars gäller stegen, och nästa mätning väntar allt längre.
-- **Finare (#980):** ryms det också i 40 % ritas 1,45–2 gånger så tätt som skärmen (`src/tre/skarpa-tak.js`), högst 4 miljoner bildpunkter.
-  Vägen tillbaka är full skärpa, aldrig starten.
 - **Krasch eller omladdning:** en omladdning mitt i ett försök räknas inte (`pagehide`). Försvinner fliken utan det, eller tappas WebGL,
   höjs inget mer i fliken.
 - **Lägre nivå:** under 24 bilder/s i 3 s sänks nivån. På Låg försvinner bakgrunden i 3D.

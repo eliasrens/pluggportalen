@@ -67,7 +67,6 @@ Säg till om du vill ändra något. De här märks mest:
 - **Långa quizsvar** blir A, B, C och D på blocken, med hela svaret i rutor under frågan.
 - **Skärpan** (#980): alla datorer börjar med samma lite mjuka bild som förut. Bara en dator som visar att den har gott om
   kraft kvar hoppar direkt till full skärpa. Är det osäkert går det långsamt och försiktigt, som förut.
-- **Riktigt starka datorer** ritar bilden ännu tätare än skärmen, så att kanterna blir jämnare. Skillnaden är liten, och vi tar bort det om du vill.
 - **Orkar datorn ändå inte** går bilden tillbaka. Varje nytt försök väntar längre, så att en dator på gränsen inte pendlar.
 - **Kraschar spelet** medan skärpan höjs provas det inte igen förrän i en ny flik.
 
@@ -186,7 +185,7 @@ Längst ner till vänster i förhandsvisningen står till exempel
 | Del | Betyder |
 | --- | --- |
 | bilder/s | Hur jämnt spelet flyter. 60 är bra på en vanlig skärm. Under 24 en stund sänker nivån |
-| faktor | Skärpan. Är den **lika hög som tätheten eller högre är bilden helt skarp**. Lägre betyder att bilden ritas mindre och förstoras. En stark dator hamnar högre, till exempel 1.59 på din skärm, för jämnare kanter |
+| faktor | Skärpan. Är den **lika hög som tätheten eller högre är bilden helt skarp**. Lägre betyder att bilden ritas mindre och förstoras |
 | duk | Så många bildpunkter som ritas, bredd × höjd |
 | täthet | Skärmens egen. 1.00 på en vanlig skärm, 1.25 eller 1.50 om Windows eller webbläsaren förstorar |
 | nivå | Låg, Mellan eller Hög. Spelet börjar på Mellan. På Låg finns ingen bakgrund i 3D, och det är meningen |
@@ -226,7 +225,6 @@ Efter en ny fönsterstorlek är bilden snart skarp igen. Ändras fönstret hela 
 
 - **Gruvan** är tyngre. NVIDIA-kortet blir skarpt lika fort där. Intel-kortet ligger på gränsen: det går i steg, är framme efter
   ungefär 14 sekunder och hamnar på 0,94 eller 1,00, precis som förut.
-- **Finare än skärmen:** NVIDIA-kortet fortsätter till 1,59 efter 3–4 sekunder. Intel-kortet stannar på 1,00.
 - **Mätningen** märks inte på NVIDIA-kortet. På Intel-kortet blir en enda bildruta ungefär 0,06 sekunder, just när bilden blir skarp.
 - **Förstorad skärm** (1,25 och 1,5): datorn når skärmens egen täthet, och duken ligger nu exakt på skärmens bildpunkter. Förut blev hela rader
   mjuka i en del fönsterstorlekar.
@@ -346,7 +344,6 @@ Quiz på mobil, från #977 och alltså äldre än slutversionen: [3D](qa-havshop
 **Skärpan och bakgrunden**
 - Skärpan börjar lågt. Har datorn gott om marginal går den direkt till full skärpa, annars höjs den i steg när spelet håller minst 90 % av
   skärmens takt, och aldrig under 28 bilder/s. Fart går före skärpa.
-- Finns det marginal kvar vid full skärpa ritas upp till dubbelt så tätt, inom 4 miljoner bildpunkter. Går det inte är det tillbaka till full skärpa.
 - God marginal betyder att en bild i full skärpa tar högst 40 % av tiden till nästa bild. Det mäts på grafikkortet, först när datorn håller
   minst 54 bilder/s.
 - Vågorna driver inte av sig själva. Saker får synas bakom blocken.

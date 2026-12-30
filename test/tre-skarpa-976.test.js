@@ -10,7 +10,7 @@ import { NYCKEL, dator, lagret, minne, nyFlik, ojamnDator, omgang, rig, stark, v
 import { skapaVakt as gamlaVakten } from "./fixtures/vakt-fore-976.js";
 import { rng } from "../src/adventure/themes/gruvan-scen-svg.js";
 import { ytfaktor } from "../src/tre/niva.js";
-import { skarpast } from "../src/tre/skarpa-tak.js";
+import { skarpast } from "../src/tre/skarpa.js";
 import { skapaVakt } from "../src/tre/vakt.js";
 
 vidVarjeTest();

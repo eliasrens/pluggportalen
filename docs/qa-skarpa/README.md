@@ -141,39 +141,6 @@ Samma utsnitt som Elias bild, 612 × 530 i skärmens egna bildpunkter, tagna på
 - `980-*-fore.webp`: före ändringen, med faktorn som fastnade (0,565 på 1920, 0,772 på 1366).
 - `980-*-efter.webp`: samma bild i full skärpa, faktor 1,00.
 
-## Finare än skärmen
-
-Vid faktor 1 är bilden skarp, men en tunn linje på ett flak blir streckad och sneda kanter lite trappiga. Därför jämfördes sätten att få jämnare kanter,
-på samma stoppade ögonblick (RTX 4050, 1656 × 953):
-
-| Sätt | Vad som syns | Val |
-| --- | --- | --- |
-| Faktor 1,39 | Nästan ingen vinst, och ljusa hack längs en ytterkant | Nej, minst 1,45 gånger |
-| Faktor 1,59 | Jämnare ytterkant, lugnare tunna linjer | Ja, så mycket som ryms i 4 miljoner bildpunkter här |
-| Faktor 2 | Bäst, men skillnaden mot 1,59 är liten | Ja, där ytan är mindre |
-| 8 prov i stället för 4 (MSAA) | Jämna kanter, men skuggan blev för ljus, och det krävs en extra rityta | Nej |
-| Figuren utan förskjutning, eller med −1,5 | Mjukare, eller hackiga kanter | Nej, −0,75 är kvar |
-| Figurens bild i 1024 bildpunkter i stället för 512 | Ingen skillnad | Nej |
-
-**Titta på de här, i full storlek:**
-
-- `980-havshoppet-1920-jamfor.webp` och `980-gruvan-1920-jamfor.webp`: före, 1,00 och 1,59 bredvid varandra, i skärmens egna bildpunkter.
-- `980-kanter-6x.webp`: flakets kant sex gånger förstorad, i alla faktorer och med 8 prov.
-- `980-figuren-3x.webp`: figurens filtrering tre gånger förstorad.
-
-**Skillnaden mellan före och 1,00 är stor. Den mellan 1,00 och 1,59 är liten.**
-
-**Så fungerar det** (FINARE i `src/tre/skarpa.js`): först full skärpa. När den har hållit i två sekunder mäts det igen, och ryms den finare bilden i 40 % av
-tiden till nästa bild ritas den. Stegen leder aldrig dit. Går det inte bra blir det full skärpa igen, aldrig starten, och fliken låses inte.
-
-Resultat, 1656 × 953 ([`980-sex-fall-finare.txt`](980-sex-fall-finare.txt), 66 körningar):
-
-- **RTX 4050:** full skärpa lika fort som i tabellen ovan, sedan 1,59 efter 3–4 s. Med två hack i början: 1,59 efter ungefär 12 s.
-- **Intel:** stannar på 1,00 i alla fall i båda spelen, och den finare bilden ritas inte ens på prov.
-- **Andra skärmar på RTX 4050:** 2,00 vid 1366 × 768 och 1,50 vid 1920 × 1080. Vid täthet 1,25 blir det 2,00 och 1,91, alltså 1,6 och 1,5 gånger skärmen.
-  Vid täthet 1,5 stannar den på skärmens egen, för vinsten blir för liten.
-- **Simulerat:** en dator som är snabb i mätningen men långsam i spelet, eller som blir varm, går tillbaka till 1,00 inom några sekunder.
-
 # Skarp 3D-bild (#976), före och efter
 
 **Faktorn är framtvingad i alla bilder i det här avsnittet.** Testwebbläsaren saknar grafikkort, ritar 5–20 bilder/s och höjs därför
