@@ -54,6 +54,9 @@ export function skapaDekor({ kam, slump = Math.random }) {
   /** Halva bildens bredd i enheter, så långt framför figuren. */
   const halvBild = (fram) => kam.yta.bredd / 2 / projicera(kam.vy, kam.yta, { x: 0, y: 0, z: -fram }).skala;
 
+  /** På en smal skärm är sakerna mindre, så att de får plats bredvid blocken. */
+  const lagomStor = (storlek) => storlek * Math.min(1, halvBild(30) / 18);
+
   /** Syns något av saken från där kameran är nu? */
   function iBild(s) {
     const { x, z } = lage(s), r = radie(s), k = kam.lage(), topp = BLOCK_BOTTEN + s.s * s.hojd * SAK.hojd;
@@ -103,7 +106,7 @@ export function skapaDekor({ kam, slump = Math.random }) {
 
   /** En ny plats långt fram där diset är tätt. */
   function langtFram(s) {
-    const p = kam.lage(), storlek = mellan(0.6, 1.7);
+    const p = kam.lage(), storlek = lagomStor(mellan(0.6, 1.8));
     const fram = (DIS.till + storlek * 3) / Math.cos(Math.PI / 6) - kam.vy.malZ + storlek * SAK.radie;
     for (let i = 0; i < 12; i++) {
       ut(s, p.x + mellan(-1, 1) * halvBild(45), p.z - fram - mellan(0, 10), storlek);
@@ -118,9 +121,9 @@ export function skapaDekor({ kam, slump = Math.random }) {
     let sida = slump() < 0.5 ? -1 : 1;
     saker.forEach((s, i) => {
       const fram = NARMAST + (i + mellan(-0.3, 0.3)) * steg, liten = i % 3 !== 2;
-      const storlek = liten ? mellan(0.45, 0.75) : mellan(1.1, 1.4) + fram / 130;
+      const storlek = lagomStor(liten ? mellan(0.55, 0.9) : mellan(1.3, 1.6) + fram / 130);
       // Så långt utanför korridoren: figuren driver i sidled på vägen dit, men saken ska hinna synas när den passerar.
-      const rum = Math.min(halvBild(fram) - halv, DRIFT * sidhopp) * (liten ? mellan(0.5, 1) : mellan(0.7, 1.2));
+      const rum = Math.min(halvBild(fram) - halv, DRIFT * sidhopp) * (liten ? mellan(0.5, 0.95) : mellan(0.65, 1.15));
       const ute = Math.max(1.6 * sidhopp + mellan(0, 1.5), rum);
       ut(s, sida * (halv + LUFT + ute + storlek * SAK.radie), -fram, storlek);
       sida = -sida;
