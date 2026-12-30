@@ -378,3 +378,32 @@ Gick figuren ut ur räckhåll och in igen efter 0,3–0,4 s syntes handsaken bar
 - Backar figuren in i en vägg innanför marginalen ligger pickhackan kvar tills den går åt ett annat håll. Det händer vid en av kristallplatserna.
 
 `node --test --test-concurrency=2` på `4181ad80`: 5 980 tester, 5 759 gröna, 220 röda, 1 överhoppad. Inget rött test är nytt jämfört med `c5372747`.
+
+### Omprov av rättningen (testaren, på `fae8ebeb`)
+
+**Blinket är borta.** Kortaste visningen av handsaken var 433 ms.
+
+| Provat | Resultat |
+| --- | --- |
+| Slumpgång i motorn i node, 60 banor, samma steg på gammal och ny kod | Ny: 939 visningar, kortast 433 ms. Gammal (`07d8dc95`): 171 visningar under 350 ms, kortast 17 ms |
+| Gränsen i Chrome: rakt, snett och längs kanten, med svärd, gitarr och paraply | Kortast 451 ms |
+| Pickhackan när texten, frågan eller svingen syns | Alltid framme, 0 bildrutor med fel. Målet fungerar, även efter omspel |
+| Bruten kristall, figuren står still | Handsaken är tillbaka efter cirka 1,1 s, med minskad rörelse efter cirka 0,65 s |
+| Utan handsak | Inga byten. Hela banan klar i båda områdena |
+
+**Syns handsaken tillräckligt?** Andel av gångtiden med handsaken framme, autopilot, samma tre banor per område före och efter:
+
+| Område | Före | Efter | Per bana efter |
+| --- | --- | --- | --- |
+| Quiz (svärd) | 82 % | 77 % | 82, 58 och 82 % |
+| Räkna (paraply) | 82 % | 78 % | 75, 86 och 71 % |
+
+Autopiloten går raka vägen. I slumpgången, som stannar mer vid kristallerna, sjönk andelen från 79 till 62 %. Lägst blir den när kristallerna ligger tätt.
+
+**Rättelse om väggfallet ovan:** det gäller inte bara en kristallplats. Vid alla 18 möjliga platser finns håll där figuren backar in i en vägg innanför
+marginalen (uträknat ur kartan, som är densamma i båda områdena). Pickhackan fastnar ändå inte: från varje punkt är vägen ut högst cirka 1,6 s gång.
+Provat i spelet vid platsen 440, 300: saken kom fram efter 1 s när figuren gick mot gången.
+
+`node --test --test-concurrency=2`: 5 980 tester, 5 759 gröna, 220 röda, 1 överhoppad. Inget rött testnamn är nytt jämfört med `c5372747`. `test/adventure*`: 212 av 212.
+
+**Inte provat:** riktiga pekskärmar, elevdatorer och andra webbläsare än Chrome.
