@@ -280,6 +280,15 @@ node admin/delete-student.mjs --id=elev1            # torrkörning
 node admin/delete-student.mjs --id=elev1 --commit   # raderar Auth + dokument
 ```
 
+**Kontokontroll (läser bara)** – listar konton i Authentication utan dokument i
+`students` och `teacherAccounts` (skapad, senast inloggad), elever i en klass utan
+elevdokument och elevdokument utan `username`. Mot det riktiga projektet krävs
+projektets id. Utskriften innehåller användarnamn: spara den aldrig i repot.
+
+```bash
+node admin/kontokontroll.mjs --projekt=<projekt-id>
+```
+
 ---
 
 ## 7. LIVE-gång – EXAKT ordning (annars slutar login funka)
