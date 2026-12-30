@@ -107,7 +107,12 @@ kbd { flex: none; font: 500 var(--t1)/1 system-ui, sans-serif; }
 .reglage i { display: block; width: 20px; height: 20px; border-radius: 50%; background: var(--bg); transition: transform 0.12s; }
 .reglage[aria-checked="true"] { background: var(--fyll); } .reglage[aria-checked="true"] i { transform: translateX(18px); } .reglage:focus-visible { border-radius: 13px; }
 .sparat { display: inline-flex; align-items: center; gap: var(--s1); color: var(--accent); font-size: var(--t1); font-weight: 600; } .sparat:empty { display: none; }
-.kryss { flex: none; width: 24px; height: 24px; margin: 0; accent-color: var(--fyll); }
+/* Kryssrutor och valknappar ritas här, så att även de tomma får palettens färger. */
+.kryss, input[type="radio"] { appearance: none; display: grid; place-items: center; flex: none; width: 24px; height: 24px; margin: 0; border: 2px solid var(--kant); border-radius: var(--r1); cursor: pointer; }
+.kryss:checked { border-color: var(--fyll); background: var(--fyll); }
+.kryss:checked::after { content: ""; width: 7px; height: 13px; margin-top: -3px; border: solid var(--pa-fyll); border-width: 0 2.5px 2.5px 0; transform: rotate(45deg); }
+input[type="radio"] { width: 18px; height: 18px; border-radius: 50%; } input[type="radio"]:checked { border: 5px solid var(--fyll); } input[type="radio"]:focus-visible { border-radius: 50%; }
+option { background: var(--yta); color: var(--text); }
 
 /* --- Listan: en rad väljs, den fälls aldrig ut --- */
 .huvud { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--s2) var(--s5); min-height: 46px; }
@@ -169,13 +174,13 @@ kbd { flex: none; font: 500 var(--t1)/1 system-ui, sans-serif; }
 .falt { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s3); min-height: 44px; font-size: var(--t2); } .falt > span:first-child { flex: 1; min-width: 0; } .falt small { display: block; color: var(--dampad); font-size: var(--t1); }
 select { min-height: 36px; max-width: 100%; padding: 0 var(--s1); border: 0; border-bottom: 1px solid var(--kant); background: var(--bg); font-size: var(--t2); }
 fieldset.val { gap: 0 var(--s5); padding: var(--s1) 0; color: inherit; } fieldset.val legend { float: left; width: 100%; padding: 0; }
-fieldset.val label { display: inline-flex; align-items: center; gap: var(--s1); min-height: 28px; } input[type="radio"] { accent-color: var(--fyll); }
+fieldset.val label { display: inline-flex; align-items: center; gap: var(--s2); min-height: 28px; }
 .spelikon { display: inline-grid; place-items: center; width: 24px; flex: none; font-size: var(--t4); line-height: 1; }
 .inst > * + * { margin-top: var(--s1); } .inst h4 { padding-top: var(--s2); color: var(--dampad); font-weight: 400; }
 .partirad { display: flex; align-items: center; gap: var(--s4); min-height: 32px; } .partirad > span:first-child { flex: 1; } .instlankar { display: flex; gap: var(--s5); padding-top: var(--s1); }
 .flikar { display: flex; gap: var(--s6); } .flik { min-height: 40px; border-bottom: 2px solid transparent; color: var(--dampad); font-weight: 550; } .flik:hover { color: var(--text); } .flik[aria-pressed="true"] { border-color: var(--accent); color: var(--text); }
 .lista > .flikar { margin-top: var(--s2); } .lista > .flikar + * { margin-top: var(--s4); }
-.omraden { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s6) var(--s7); } .omraden > p, .omraden > .osparat, .omraden > .sparat { grid-column: 1 / -1; } .omraden legend { margin-bottom: var(--s1); font-size: var(--t4); font-weight: 600; }
+.omraden { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s6) var(--s7); } .omraden > p, .omraden > .osparat, .omraden > .sparat { grid-column: 1 / -1; } .omraden legend { padding: 0; margin-bottom: var(--s1); font-size: var(--t4); font-weight: 600; }
 .kryssrad { display: flex; align-items: center; gap: var(--s3); min-height: 44px; }
 .osparat { position: sticky; bottom: 0; display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s5); padding: var(--s4) 0; border-top: 1px solid var(--varning); background: var(--bg); font-size: var(--t2); } .osparat > span { flex: 1; min-width: 200px; color: var(--varning); }
 
