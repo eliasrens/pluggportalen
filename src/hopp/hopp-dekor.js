@@ -120,6 +120,7 @@ export function skapaDekor({ kam, slump = Math.random }) {
     const steg = (BORTERST - NARMAST) / ANTAL_SAKER, sidhopp = k.sidhopp;
     // På en smal bild måste sakerna ligga närmare, annars åker de ut ur bilden redan långt bort.
     const narmst = Math.min(1.4, (0.6 * (halvBild(15) - k.halv)) / sidhopp - 0.45);
+    const mitt = kam.mot; // dit figuren är på väg
     let sida = slump() < 0.5 ? -1 : 1;
     saker.forEach((s, i) => {
       const fram = NARMAST + (i + mellan(-0.3, 0.3)) * steg, liten = i % 3 !== 2;
@@ -128,7 +129,7 @@ export function skapaDekor({ kam, slump = Math.random }) {
       const ute = sidhopp * (narmst + 0.95 * Math.sqrt(Math.max(0, fram - k.nara) / k.steg) + mellan(0, 0.6) + (liten ? 0 : 0.4));
       for (let n = 0; n < 12; n++) {
         const x = nasBar(s, fram) ? k.halv + LUFT + ute + n * 0.5 + radie(s) : mellan(0.05, 1) * halvBild(BORTERST / 2);
-        ut(s, sida * x, -fram, s.s);
+        ut(s, mitt.x + sida * x, mitt.z - fram, s.s);
         if (!krockar(s, i)) break;
       }
       sida = -sida;
@@ -151,10 +152,14 @@ export function skapaDekor({ kam, slump = Math.random }) {
       glid = { d: 0, gjort: 0, fran: 0 };
       hoppets = 0;
     },
-    /** Sakerna lades ut för den andra sortens rad: mobilen vreds, och hela bilden byts ändå. */
+    /** Vrids mobilen så att raderna ligger på ett annat sätt byts hela bilden: då läggs sakerna om. Annars står de kvar. */
     yta() {
+      const fore = k;
       k = korridor(kam.yta, flest);
-      if (!nytt) laggUt();
+      if (nytt || (fore.halv === k.halv && fore.bort === k.bort)) return;
+      glid = { d: 0, gjort: 0, fran: 0 };
+      hoppets = 0;
+      laggUt();
     },
     visa(pa) {
       if (pa && !syns && !nytt) laggUt();

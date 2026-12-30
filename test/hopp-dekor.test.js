@@ -168,6 +168,45 @@ test("fel svar: havet går tillbaka med kameran till precis där det låg", () =
   assert.ok(Math.hypot(bana.hav.x - fore.x, bana.hav.z - fore.z) < 1e-6, JSON.stringify([fore, bana.hav]));
 });
 
+test("mobilen vrids mitt i ett hopp: fri korridor efteråt. Byter bara fönstret storlek står sakerna kvar", () => {
+  const smal = YTOR["390×844"], bred = { bredd: 804, hojd: 390, topp: 90 }, storre = { ...bred, bredd: 1000, hojd: 700 };
+  for (let fro = 1; fro <= 30; fro++) {
+    const rng = seededRng(fro), bana = skapaBana({ slump: rng });
+    let yta = fro % 2 ? smal : bred;
+    const kor = (tid, kolla) => {
+      for (let i = 0; i < tid * 30; i++) {
+        bana.stega(1 / 30);
+        if (!kolla) continue;
+        for (const s of bana.dekor.saker.filter((q) => syns(bana, q))) for (const b of bana.block.filter((q) => q.iBruk && q.sjunker === null)) {
+          if (bana.dekor.lage(s).z < b.z) continue;
+          assert.ok(overlapp(konvext(holje(bana, s).p), ruta(blockRam(bana.kam.vy, bana.kam.yta, b, bana.kam.lage()))) < 1, `frö ${fro}`);
+        }
+      }
+    };
+    const fraga = () => bana.nyFraga({ antal: 4, biom: 1, varv: 1 });
+    bana.start({ biom: 0 });
+    bana.storlek(yta);
+    fraga();
+    kor(1);
+    for (let i = 0; i < 9; i++) {
+      bana.hoppa(Math.floor(rng() * 4));
+      kor(0.3);
+      const fore = bana.dekor.saker.map((s) => `${s.x},${s.z},${s.s}`).join(), hav = { ...bana.hav };
+      if (i === 3) bana.storlek(yta = yta === smal ? bred : smal);
+      else if (i === 5 && yta === bred) {
+        bana.storlek(yta = storre);
+        assert.equal(bana.dekor.saker.map((s) => `${s.x},${s.z},${s.s}`).join(), fore);
+        assert.ok(Math.hypot(hav.x - bana.hav.x, hav.z - bana.hav.z) < 1e-9);
+      }
+      kor(HOPP - 0.3);
+      bana.ratt();
+      kor(EFTER_RATT, i > 3);
+      fraga();
+      kor(FLYT_IN + 0.2, i > 3);
+    }
+  }
+});
+
 test("raden är på plats i samma ögonblick och på samma ställe som utan glid, också med ojämna bildrutor", () => {
   for (const lugnt of [false, true]) for (const smal of [false, true]) {
     const rng = seededRng(21), bana = skapaBana({ slump: rng, lugnt }), yta = smal ? YTOR["390×844"] : YTOR["1366×768"];
@@ -201,12 +240,10 @@ test("raden är på plats i samma ögonblick och på samma ställe som utan glid
         radTid += h;
         const fore = rad().map((b) => b.x), { kvar } = bana.dekor;
         bana.stega(h);
-        if (t < FLYT_IN) {
-          // På vägen in ligger blocken lika långt efter som havet har kvar att glida.
-          if (radTid < FLYT_IN) rad().forEach((b, j) => assert.ok(Math.abs(b.x + kvar - blockPlats(j, 4, bana.kam.smal).x) < 1e-6, "följer havet in"));
-          continue; // nu får eleven svara
-        }
         const lagen = blockLagen(Math.max(0, radTid - FLYT_IN), { biom: 1, varv: 1, antal: 4, stilla: lugnt });
+        // På vägen in ligger blocken lika långt efter som havet har kvar att glida.
+        rad().forEach((b, j) => assert.ok(Math.abs(b.x + kvar - blockPlats(j, 4, bana.kam.smal).x - lagen[j].dx) < 1e-6, "följer havet"));
+        if (t < FLYT_IN) continue; // nu får eleven svara
         const nu = rad();
         assert.equal(nu.length, 4);
         if (forst) assert.ok(Math.abs(bana.dekor.kvar) < 0.05, `havet har ${bana.dekor.kvar} kvar när eleven får svara`);

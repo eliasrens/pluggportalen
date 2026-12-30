@@ -9,6 +9,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { Handelse } from "./helpers/prov-mini-dom.js";
 import { T, mount, rig, ritat, spel, starta, svara, till, vidVarjeTest } from "./helpers/hopp-rig.js";
+import { renderare } from "./helpers/tre-rig.js";
 import { seededRng } from "../src/mult/generator.js";
 import { ANTAL_SAKER } from "../src/hopp/hopp-dekor.js";
 import { quizFragor, tabellFragor } from "../src/hopp/hopp-kallor.js";
@@ -96,6 +97,46 @@ test("i 3D följer vågmönstret sakerna: båda flyttas lika långt i varje bild
     till("val");
   }
   assert.ok(rorelse > 10 && bana.dekor.saker.length === ANTAL_SAKER);
+});
+
+test("varje bild som ritas har havet och sakerna där banan har dem, också när skärpan eller fönstret ändras mitt i ett hopp", () => {
+  const rit = renderare(ritat);
+  let kolla = false, ritade = 0, utanfor = 0, iRuta = false, storlekar = new Set();
+  const raknande = {
+    ...rit,
+    setDrawingBufferSize(...a) { storlekar.add(a.join()); rit.setDrawingBufferSize?.(...a); },
+    render(scen, kamera) {
+      rit.render(scen, kamera);
+      if (!kolla) return;
+      ritade++;
+      if (!iRuta) utanfor++;
+      const { bana } = spel.scen, { x, z } = bana.dekor.lage(bana.dekor.saker[0]);
+      const mesh = dekorn().children.find((o) => o.isInstancedMesh), m = new T.Matrix4();
+      mesh.getMatrixAt(0, m);
+      const p = new T.Vector3().setFromMatrixPosition(m);
+      const g = mesh.parent.position.clone().add(mesh.position);
+      assert.ok(Math.hypot(p.x + g.x - x, p.z + g.z - z) < 1e-3, "saken");
+      let vatten = null;
+      scen.traverse((o) => { if (o.material?.map?.repeat?.x > 1) vatten = o; });
+      const { map } = vatten.material, bredd = vatten.geometry.parameters.width / map.repeat.x;
+      const fel = (bana.hav.x / bredd - map.offset.x) % 1;
+      assert.ok(Math.min(Math.abs(fel), 1 - Math.abs(fel)) < 1e-6 && Math.abs(vatten.position.x - bana.kam.lage().x) < 1e-9, "vågorna");
+    },
+  };
+  starta({ skapaRenderare: () => raknande });
+  till("val");
+  kolla = true;
+  const { yta } = spel.scen.bana.kam;
+  for (let i = 0; i < 8; i++) {
+    svara(true);
+    rig.ruta(5);
+    iRuta = false;
+    spel.scen.storlek({ ...yta, bredd: i % 2 ? 1000 : 700 });
+    iRuta = true;
+    till("val");
+  }
+  assert.ok(utanfor >= 8, `${utanfor} bilder utanför bildrutorna`);
+  assert.ok(ritade > 300 && storlekar.size >= 2);
 });
 
 test("frågekällorna säger hur många svar det kan bli, och korridoren håller också för blandade quiz och källor utan flest", () => {

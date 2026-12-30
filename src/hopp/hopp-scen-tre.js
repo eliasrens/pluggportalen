@@ -22,14 +22,15 @@
 // tillReserv() anropas när datorn är för långsam eller WebGL tappas: städa scenen och byt.
 // ============================================================================
 
-import { NIVAER, NIVA_STANDARD, lasSparadNiva, ytfaktor } from "../tre/niva.js";
+import { NIVAER, NIVA_STANDARD, lasSparadNiva } from "../tre/niva.js";
 import { byggFigur } from "../tre/figur.js";
 import { slappAllt } from "../tre/geometri.js";
 import { lager } from "../tre/val.js";
+import { skapaSkarpa } from "../tre/skarpa.js";
 import { skapaVakt } from "../tre/vakt.js";
 import { HOPPETS_HOJD, skapaBana } from "./hopp-bana.js";
 import { DIS } from "./hopp-dekor.js";
-import { LANGSAM_NYCKEL, NIVA_NYCKEL } from "./hopp-ladda.js";
+import { LANGSAM_NYCKEL, NIVA_NYCKEL, SKARP_NYCKEL } from "./hopp-ladda.js";
 import { HOPP } from "./hopp-tider.js";
 import { SYNFALT } from "./hopp-vy.js";
 import { byggBlock, byggDekor, byggFlagga, byggFormer, byggLjus, byggO, byggPlask, byggVatten } from "./hopp-varld.js";
@@ -75,10 +76,14 @@ export function skapaTreScen({ T, bilder, biomen, lugnt = false, bana = skapaBan
     scen.fog.color.setHex(f.biom.himmel);
   }
 
+  const skarpa = skapaSkarpa({ nyckel: SKARP_NYCKEL });
+  let visad = false; // har spelet ritat en bild?
   function satYta() {
     const { bredd, hojd } = bana.kam.yta;
-    renderer.setPixelRatio(ytfaktor(niva, window.devicePixelRatio, bredd, hojd));
-    renderer.setSize(bredd, hojd, false);
+    renderer.setDrawingBufferSize(bredd, hojd, skarpa.faktor(niva, window.devicePixelRatio, bredd, hojd));
+    if (!visad) return;
+    riktaKamera();
+    renderer.render(scen, kamera); // duken blev tom: rita om i samma bildruta, så syns det aldrig
   }
   /** Låg / Mellan / Hög: upplösningen, och på Låg försvinner dekoren. */
   function satNiva(n) {
@@ -87,7 +92,7 @@ export function skapaTreScen({ T, bilder, biomen, lugnt = false, bana = skapaBan
     satYta();
   }
   dekor.visible = NIVAER[niva].dekor;
-  const vakt = skapaVakt({ canvas, niva, satNiva, tillReserv, nivaNyckel: NIVA_NYCKEL, langsamNyckel: LANGSAM_NYCKEL });
+  const vakt = skapaVakt({ canvas, niva, satNiva, skarpa, satSkarpa: satYta, tillReserv, nivaNyckel: NIVA_NYCKEL, langsamNyckel: LANGSAM_NYCKEL });
 
   function riktaKamera() {
     const { vy, yta, plats: p } = bana.kam, k = bana.kam.lage();
@@ -99,6 +104,7 @@ export function skapaTreScen({ T, bilder, biomen, lugnt = false, bana = skapaBan
     scen.fog.far = vy.avstand + DIS.till;
     vatten.mesh.position.x = k.x; // ytan följer kameran, mönstret ligger still (dra)
     vatten.mesh.position.z = k.z;
+    vatten.dra(bana.hav);
     bana.dekor.visa(dekor.visible);
     saker.rita(bana.dekor, k);
   }
@@ -115,7 +121,6 @@ export function skapaTreScen({ T, bilder, biomen, lugnt = false, bana = skapaBan
 
   function rita(dt) {
     riktaKamera();
-    vatten.dra(bana.hav);
     ritaFigur(dt);
     const plattform = bana.o;
     o.grupp.position.set(plattform.x, plattform.y, plattform.z);
@@ -149,7 +154,7 @@ export function skapaTreScen({ T, bilder, biomen, lugnt = false, bana = skapaBan
     bana, nyFraga, markera, ratt, fel, visaO, rutor,
     el: canvas,
     /** Delarna, för tester och mätningar. */
-    tre: { scen, kamera, renderer, figur },
+    tre: { scen, kamera, renderer, figur, get niva() { return niva; } },
     storlek(ny) { if (bana.storlek(ny)) satYta(); },
     start(o) {
       satBiom(o.biom);
@@ -166,7 +171,9 @@ export function skapaTreScen({ T, bilder, biomen, lugnt = false, bana = skapaBan
     ruta(dt, nu) {
       bana.stega(dt);
       rita(dt);
-      if (nu !== undefined) vakt.bildruta(nu, false); // sist: kan stänga scenen
+      visad = true;
+      // Skärpan höjs inte mitt i ett hopp eller plask. Sist: kan stänga scenen.
+      if (nu !== undefined) vakt.bildruta(nu, false, !bana.lyft && !bana.plask);
     },
     stada() {
       vakt.stada(); // före forceContextLoss: en vanlig stängning är inget byte

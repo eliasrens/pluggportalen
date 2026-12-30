@@ -9,6 +9,7 @@ import { skapaRigg } from "./helpers/aventyr-rig.js";
 import { bilder, duk } from "./helpers/tre-rig.js";
 import { HOJD, HOPP_HOJD, HOPP_TID, byggFigur } from "../src/tre/figur.js";
 import { laddaThree } from "../src/tre/tre-ladda.js";
+import { skapaSkarpa } from "../src/tre/skarpa.js";
 import { skapaVakt } from "../src/tre/vakt.js";
 import { skapaVal } from "../src/tre/val.js";
 import * as aventyr from "../src/adventure/val.js";
@@ -89,6 +90,7 @@ test("två spel skriver inte över varandras val, och Gruvans nycklar är som f�
   let reserv = 0, nu = 0;
   const vakt = skapaVakt({
     canvas: rig.doc.createElement("canvas"), niva: 1, satNiva() {}, tillReserv: () => reserv++,
+    skarpa: skapaSkarpa({ nyckel: "pp:hopp:skarpa" }), satSkarpa() {},
     nivaNyckel: "pp:hopp:niva", langsamNyckel: "pp:hopp:langsam",
   });
   while (!reserv && nu < 60000) vakt.bildruta((nu += 100));
