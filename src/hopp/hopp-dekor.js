@@ -36,6 +36,7 @@ const KANT = 20;        // px utanför bilden innan en sak får byta plats
 const BORTERST = 80;    // … och de sista
 const NARMAST = 9;      // de första sakerna, enheter framför figuren
 const TIDIGT = 14;     // så långt bortom blocken börjar korridoren smalt: glidet delas upp på flera hopp
+const DRIFT = 6;        // så många hopp i sidled räcker rummet åt sidan till
 const NARA_FARA = 4.3;  // ett hopp i sidled till
 const EPS = 1e-6;
 
@@ -105,21 +106,23 @@ export function skapaDekor({ kam, slump = Math.random }) {
     const p = kam.lage(), storlek = mellan(0.6, 1.7);
     const fram = (DIS.till + storlek * 3) / Math.cos(Math.PI / 6) - kam.vy.malZ + storlek * SAK.radie;
     for (let i = 0; i < 12; i++) {
-      ut(s, p.x + mellan(-1, 1) * halvBild(fram), p.z - fram - mellan(0, 10), storlek);
+      ut(s, p.x + mellan(-1, 1) * halvBild(45), p.z - fram - mellan(0, 10), storlek);
       if (!krockar(s)) break;
     }
     version++;
   }
 
-  /** Alla på nya platser, från strax framför figuren till långt in i diset. */
+  /** Alla på nya platser, varannan på var sida, från strax framför figuren till långt in i diset. */
   function laggUt(antal) {
-    const { halv } = korridor(kam.yta, antal, kam.smal), steg = (BORTERST - NARMAST) / ANTAL_SAKER;
+    const { halv, sidhopp } = korridor(kam.yta, antal, kam.smal), steg = (BORTERST - NARMAST) / ANTAL_SAKER;
     let sida = slump() < 0.5 ? -1 : 1;
     saker.forEach((s, i) => {
-      const fram = NARMAST + (i + mellan(-0.3, 0.3)) * steg, bild = halvBild(fram);
-      const liten = i % 3 !== 2, storlek = liten ? mellan(0.45, 0.75) : mellan(1.1, 1.5) + fram / 80;
-      const inre = halv + LUFT + Math.max(1.6 * (halv - 1.32) + mellan(0, 1.5), mellan(0.4, 0.85) * (bild - halv)) + (liten ? 0 : 1);
-      ut(s, sida * (inre + storlek * SAK.radie), -fram, storlek);
+      const fram = NARMAST + (i + mellan(-0.3, 0.3)) * steg, liten = i % 3 !== 2;
+      const storlek = liten ? mellan(0.45, 0.75) : mellan(1.1, 1.4) + fram / 130;
+      // Så långt utanför korridoren: figuren driver i sidled på vägen dit, men saken ska hinna synas när den passerar.
+      const rum = Math.min(halvBild(fram) - halv, DRIFT * sidhopp) * (liten ? mellan(0.5, 1) : mellan(0.7, 1.2));
+      const ute = Math.max(1.6 * sidhopp + mellan(0, 1.5), rum);
+      ut(s, sida * (halv + LUFT + ute + storlek * SAK.radie), -fram, storlek);
       sida = -sida;
     });
     version++;

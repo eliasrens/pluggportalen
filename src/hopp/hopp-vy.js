@@ -7,7 +7,7 @@
 //     Minsta avståndet där alla block (med gung och glid) och figuren syns under
 //     frågan. bredd/hojd = spelytan i px, topp = px som frågan täcker upptill.
 //   projicera(vy, { bredd, hojd }, p, kam?) → {x, y, skala, djup}  px på spelytan. djup = enheter från kameran
-//   korridor(yta, antal, smal) → { halv, nara, bort }  där blocken kan vara, från figuren
+//   korridor(yta, antal, smal) → { sidhopp, halv, nara, bort }  där blocken kan vara, från figuren
 //   blockRuta(vy, yta, plats, kam?) → {x, y, w, h}  blockets ruta i px, för svarsknappen.
 //     Rutorna täcker aldrig varandra.
 //   plattorRyms(vy, yta, plattor, biom) → bool  får svarens plattor plats på blocken,
@@ -54,8 +54,9 @@ export function blockPlats(i, antal, smal) {
 export function korridor({ bredd }, antal, smal) {
   const n = bredd < SMAL_YTA ? antal : MAX_BLOCK;
   const platser = Array.from({ length: n }, (_, i) => blockPlats(i, n, smal));
+  const sidhopp = Math.max(...platser.map((p) => p.x));
   return {
-    halv: Math.max(...platser.map((p) => p.x)) + BLOCK_BREDD / 2 + MAX_GLID,
+    sidhopp, halv: sidhopp + BLOCK_BREDD / 2 + MAX_GLID,
     nara: Math.min(...platser.map((p) => -p.z)),
     bort: Math.max(...platser.map((p) => -p.z)) + BLOCK_DJUP / 2 + KOMMER_FRAN,
   };
