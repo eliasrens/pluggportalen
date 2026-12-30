@@ -1,23 +1,22 @@
 # LÄRARSIDAN – NY DESIGN: TILLÄGG OCH UPPDRAG
 
-# ELIAS VAL (2026-12-30)
+# ELIAS VAL
 
-**Valt av Elias: A1 – Luftig.** Hans ord: "Min favorit av dessa 3 är den luftigare, däremot tyckte jag inte om att
-klassen står i en mycket större font än de andra".
+**Inget slutgiltigt val än.** Elias väljer mellan L1, L2 och L3 (se "STEG 1c"). Skriv in valet här innan steg 2 börjar.
 
-- **Utseendet:** skissen `preview/larare-forslag-a/a1/` är förlagan. Den går före §5 där de skiljer sig.
-- **Klassnamnet** i menyns klassväljare har samma textstorlek som de andra menyraderna. Att klassen är vald syns genom
-  vikt, ikon eller ram, aldrig genom större text. Klassnamnet bredvid en sidas rubrik får inte heller dominera.
+**Riktningen är klar (2026-12-30):** A1 – Luftig är favoriten. Hans ord: "Min favorit av dessa 3 är den luftigare,
+däremot tyckte jag inte om att klassen står i en mycket större font än de andra", och sedan "kan du göra 3 nya skisser?
+utgå från det jag sagt tidigare".
+
+- **Klassnamnet** har aldrig större text än raderna runt det. Det syns genom vikt, ikon eller linje. Klassnamnet bredvid
+  en sidas rubrik får inte heller dominera.
 
 **Förval, inte valda av Elias** (han har inte svarat på de frågorna):
 - Mörkt läge är standard, och ljust går att välja i profilmenyn (§5).
 - Menyns sidor och ordning följer §2.
 
-**Känd svaghet i A1:** "Vad eleverna ser" blir lång, och mycket ligger hopfällt. Behåll utseendet, men ingen uppgift i
-hitta-provet (§8) får ta fler klick än i dag.
-
-**Steg 2 startar** först när Havshoppet (#965) finns i `main`, `main` är inmergad i epicgrenen och Barista-assistenten
-har gett startskottet.
+**Steg 2 startar** först när Elias har valt, Havshoppet (#965) finns i `main`, `main` är inmergad i epicgrenen och
+Barista-assistenten har gett startskottet. Ingen uppgift i hitta-provet (§8) får då ta fler klick än i dag.
 
 ---
 
@@ -71,6 +70,31 @@ Skillnaden ska synas direkt i upplägg och känsla, inte bara i färgton.
 - Ihopsättningen är `preview/larare-forslag-a.html`: ett skal som visar en variant i taget i en ram.
 
 `src/`, regler och functions rörs inte. Steg 2 är fortfarande stoppat tills Elias valt.
+
+---
+
+# STEG 1c – TRE NYA SKISSER UTIFRÅN A1 LUFTIG (Elias 2026-12-30)
+
+Elias ord: "Min favorit av dessa 3 är den luftigare, däremot tyckte jag inte om att klassen står i en mycket större font
+än de andra" och sedan "kan du göra 3 nya skisser? utgå från det jag sagt tidigare".
+
+**Det Elias har sagt, och som gäller i alla tre:**
+- Lärarsidan är rörig, det är svårt att hitta och för mycket på en gång. Den ska vara bättre sorterad och mer proffsig.
+- Tycker om A: vänstermeny där alla sidor har namn, sökfältet överst, lugnt uttryck. Favoriten är A1: luft, tunna linjer, inga rutor.
+- **Klassnamnet har aldrig större text än menyraderna runt det.** Det markeras med vikt, ikon eller linje. Det gäller även
+  klassnamnet bredvid sidrubriken, som inte får dominera.
+
+| Skiss | Mapp | Idé |
+| --- | --- | --- |
+| **L1 – Luftig, finslipad** | `preview/larare-forslag-l/l1/` | Närmast A1. Klassen i samma storlek som menyn, jämnare rubriker och avstånd, mindre som är ihopfällt på Vad eleverna ser |
+| **L2 – Luftig med detaljer bredvid** | `preview/larare-forslag-l/l2/` | A1:s utseende, men man väljer något i en lista och ser det till höger. Inget fälls ut så att sidan blir lång |
+| **L3 – Luftig med en sak i taget** | `preview/larare-forslag-l/l3/` | A1:s utseende, men så lite som möjligt syns samtidigt: bara den aktiva menygruppen är öppen (de andra gruppernas rubriker syns och öppnas med ett klick), och Hem visar det viktigaste först |
+
+De ska skilja sig i **hur man arbetar i sidan**, inte i färg. Alla ska kännas som A1.
+Samma avtal som i steg 1b: fyra sidor, mörkt och ljust, `#sida=…&tema=…`, varje kodare bara i sin mapp, samma data.
+Lägg till `&klass=` i avtalet, så att vald klass följer med när man byter skiss.
+Ihopsättning: `preview/larare-forslag-l.html` (samma skal som i 1b), bilder i `docs/lararsida-forslag-l/`.
+Valet av A1 är alltså inte slutgiltigt: Elias väljer mellan L1, L2 och L3. Steg 2 är stoppat tills dess.
 
 ---
 
