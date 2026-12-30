@@ -15,6 +15,7 @@
 // (sparas i Firestore).
 // ============================================================================
 
+import { utanforAttr } from "./art-utanfor.js";
 import { getItem } from "./shop-items.js";
 import { HATT_WEARABLES } from "./art-wearables-hatt.js";
 import { ANSIKTE_WEARABLES } from "./art-wearables-ansikte.js";
@@ -23,7 +24,7 @@ import { HAND_WEARABLES } from "./art-wearables-hand.js";
 import { RYGG_WEARABLES } from "./art-wearables-rygg.js";
 import { MYSTERY_WEARABLES } from "./art-mystery.js";
 
-/** id → { viewBox, par (preserveAspectRatio), art } – sammanslaget från slot-modulerna. */
+/** id → { viewBox, par (preserveAspectRatio), art[, anchor, utanfor (se art-utanfor.js)] } – sammanslaget från slot-modulerna. */
 export const WEARABLES = {
   ...HATT_WEARABLES,
   ...ANSIKTE_WEARABLES,
@@ -60,6 +61,6 @@ export function wearableSvg(id) {
   const name = (getItem(id) || {}).name || id;
   return (
     `<svg viewBox="${w.viewBox}" role="img" aria-label="${name}" ` +
-    `preserveAspectRatio="${w.par} meet" xmlns="http://www.w3.org/2000/svg">${w.art}</svg>`
+    `preserveAspectRatio="${w.par} meet"${utanforAttr(w)} xmlns="http://www.w3.org/2000/svg">${w.art}</svg>`
   );
 }

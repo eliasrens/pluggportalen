@@ -11,6 +11,7 @@
 // ============================================================================
 
 import { STYLE } from "./art-style.js";
+import { utanforAttr } from "./art-utanfor.js";
 import { CHARACTER_ART } from "./art-characters-art.js";
 import { ROBOT_EVOLUTION } from "./art-characters-robot.js";
 
@@ -99,6 +100,6 @@ export function characterSvg(id, evo = {}) {
   }
   return (
     `<svg viewBox="${STYLE.viewBox}" role="img" aria-label="${label}" ` +
-    `preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">${art}</svg>`
+    `preserveAspectRatio="xMidYMid meet"${utanforAttr(c)} xmlns="http://www.w3.org/2000/svg">${art}</svg>`
   );
 }

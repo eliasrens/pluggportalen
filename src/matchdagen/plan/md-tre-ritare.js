@@ -21,6 +21,7 @@ import { skapaFigur, skapaFigurDelar, stegaFigur } from "./md-tre-figur.js";
 import { skapaFest } from "./md-tre-fest.js";
 import { SMAL, dimma, fovFor, foljVy, lugnVy } from "./md-tre-kamera.js";
 import { PLAN_B, PLAN_L } from "./md-formation.js";
+import { SKALA_B, SKALA_H } from "./md-avatar-matt.js";
 
 const BOLL_R = 0.3;
 const tillX = (x) => x - PLAN_L / 2;
@@ -102,7 +103,6 @@ export function skapa3dRitare({ T, yta, lugnt = false, final = false }) {
     const tex = new T.CanvasTexture(bild);
     tex.colorSpace = T.SRGBColorSpace;
     avatarSprite = new T.Sprite(new T.SpriteMaterial({ map: tex, depthTest: false }));
-    avatarSprite.scale.set(1.5, 1.8, 1);
     avatarSprite.userData.tex = tex;
     placeraAvatar();
   }
@@ -110,7 +110,7 @@ export function skapa3dRitare({ T, yta, lugnt = false, final = false }) {
     const f = lagen.vi.figurer[lagen.vi.kapten];
     if (!f || !avatarSprite) return;
     avatarSprite.position.set(0, 2.95, 0); // i figurens skala (1,5)
-    avatarSprite.scale.set(1, 1.2, 1);
+    avatarSprite.scale.set(SKALA_B, 1.2 * SKALA_H, 1); // figuren är 1 × 1,2, luften ligger utanpå
     f.add(avatarSprite);
   }
   const uppdateraAvatar = () => { if (avatarSprite) avatarSprite.userData.tex.needsUpdate = true; };

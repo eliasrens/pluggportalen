@@ -40,7 +40,7 @@ test("standardmåttet är oförändrat: 256 × 308 med 24 px luft, verktyget 192
   assert.deepEqual([BILD_BREDD, BILD_HOJD, LUFT], [256, 308, 24]);
   const b = await ladda();
   assert.deepEqual([matt(b.fram), matt(b.bak), matt(b.verktyg)], [[304, 356], [304, 356], [192, 192]]);
-  assert.deepEqual(matt(skapaAvatarBilder({}).bild("elev")), [256, 308], "Kurragömma");
+  assert.deepEqual(matt(skapaAvatarBilder({}).bild("elev")), [256, 308], "utan luft");
 });
 
 test("bredd: figuren, luften och verktyget växer i samma skala, åt alla håll", async () => {

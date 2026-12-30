@@ -13,6 +13,7 @@
 // ============================================================================
 
 import { LINE, THIN, limb } from "./art-style.js";
+import { utanforAttr } from "./art-utanfor.js";
 import { getItem, CATEGORIES } from "./shop-items.js";
 import { FURNITURE } from "./art-furniture.js";
 import { PETS } from "./art-pets.js";
@@ -91,7 +92,7 @@ export function itemSvg(id, { rot = 0, steg = 0 } = {}) {
   const art = (steg >= 1 && it.steg && it.steg[steg - 1]) || vy.art;
   return (
     `<svg viewBox="${vy.viewBox}" role="img" aria-label="${name}" ` +
-    `preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">${art}</svg>`
+    `preserveAspectRatio="xMidYMid meet"${utanforAttr(it)} xmlns="http://www.w3.org/2000/svg">${art}</svg>`
   );
 }
 

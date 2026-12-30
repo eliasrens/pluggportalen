@@ -9,6 +9,7 @@
 
 import { PLAN_B, PLAN_L } from "./md-formation.js";
 import { pokalSvg } from "../vy/md-pokal-svg.js";
+import { SKALA_B, SKALA_H } from "./md-avatar-matt.js";
 
 const NS = "http://www.w3.org/2000/svg";
 const NUMMER = [1, 2, 3, 6, 8, 9, 10];
@@ -83,7 +84,8 @@ export function skapa2dRitare({ yta, lugnt = false, final = false }) {
     const g = svg.querySelector(`[data-lag="vi"] .md2-spelare[data-i="${kapten.i}"] .md2-hopp`);
     if (!g || !kapten.bild) return;
     g.querySelector(".md2-avatar")?.remove();
-    const img = svgEl("image", { class: "md2-avatar", x: -2.2, y: -8.4, width: 4.4, height: 5.3, href: kapten.bild });
+    const b = 4.4 * SKALA_B, h = 5.3 * SKALA_H; // figuren är 4,4 × 5,3, luften ligger utanpå
+    const img = svgEl("image", { class: "md2-avatar", x: -b / 2, y: -5.75 - h / 2, width: b, height: h, href: kapten.bild });
     g.appendChild(img);
   }
   function avatar(canvas) {

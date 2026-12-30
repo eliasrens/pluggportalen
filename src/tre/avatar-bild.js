@@ -12,7 +12,8 @@
 // utan kläder (avatarSvg) i stället – aldrig en tom figur.
 //
 // API
-//   skapaAvatarBilder({ roster, bredd? }) → {
+//   skapaAvatarBilder({ roster, bredd?, luft? }) → {   luft = px runt figuren, utanpå bredden (0)
+//     luft
 //     bild(uid) → canvas            (platshållare tills bilden är klar)
 //     onKlar(fn(uid))               (texturen ska laddas om)
 //     uppdatera(uid)                (avataren ändrades – rita om)
@@ -101,23 +102,26 @@ export async function ritaMarkup(canvas, markup, reservSvg, luft = 0) {
     if (ritad(ctx, w, h)) return "klader";
   } catch { /* foreignObject stöds inte – rita utan kläder */ }
   ctx.clearRect(0, 0, w, h);
-  const svg = reservSvg.replace(/ xmlns="[^"]*"/, "").replace("<svg ", `<svg xmlns="${SVG_NS}" width="${w}" height="${h}" `);
-  const img = await laddaBild(svg);
-  ctx.drawImage(img, luft, luft, w - 2 * luft, h - 2 * luft);
+  // Figuren ligger i en egen <svg> inuti: det som når utanför dess ruta (renens horn) får plats i luften.
+  const inre = reservSvg.replace(/ xmlns="[^"]*"/, "")
+    .replace("<svg ", `<svg x="${luft}" y="${luft}" width="${w - 2 * luft}" height="${h - 2 * luft}" `);
+  const img = await laddaBild(`<svg xmlns="${SVG_NS}" width="${w}" height="${h}">${inre}</svg>`);
+  ctx.drawImage(img, 0, 0, w, h);
   return "utan-klader";
 }
 
 /** Platshållaren tills bilden är klar: en mjuk, ljus silhuett. */
-export function platshallare(ctx, w, h) {
+export function platshallare(ctx, w, h, luft = 0) {
+  const b = w - 2 * luft, hojd = h - 2 * luft;
   ctx.fillStyle = "rgba(255,255,255,0.55)";
   ctx.beginPath();
-  ctx.ellipse(w / 2, h * 0.3, w * 0.22, h * 0.18, 0, 0, Math.PI * 2);
-  ctx.ellipse(w / 2, h * 0.72, w * 0.2, h * 0.22, 0, 0, Math.PI * 2);
+  ctx.ellipse(w / 2, luft + hojd * 0.3, b * 0.22, hojd * 0.18, 0, 0, Math.PI * 2);
+  ctx.ellipse(w / 2, luft + hojd * 0.72, b * 0.2, hojd * 0.22, 0, 0, Math.PI * 2);
   ctx.fill();
 }
 
-export function skapaAvatarBilder({ roster, bredd = BILD_BREDD } = {}) {
-  const hojd = Math.round((bredd * BILD_HOJD) / BILD_BREDD);
+export function skapaAvatarBilder({ roster, bredd = BILD_BREDD, luft = 0 } = {}) {
+  const dukB = bredd + 2 * luft, dukH = Math.round((bredd * BILD_HOJD) / BILD_BREDD) + 2 * luft;
   const bilder = new Map(); // uid → { canvas, klar: bool, version }
   const lyssnare = new Set();
   const emit = (uid) => { for (const fn of lyssnare) { try { fn(uid); } catch (e) { console.warn("Avatarbilden:", e); } } };
@@ -129,7 +133,7 @@ export function skapaAvatarBilder({ roster, bredd = BILD_BREDD } = {}) {
 
   function rita(uid, post) {
     const v = ++post.version;
-    ritaAvatar(post.canvas, info(uid))
+    ritaAvatar(post.canvas, { ...info(uid), luft })
       .then(() => { if (v === post.version) { post.klar = true; emit(uid); } })
       .catch((e) => console.warn("Avatarbilden: avataren kunde inte ritas", uid, e));
   }
@@ -138,9 +142,9 @@ export function skapaAvatarBilder({ roster, bredd = BILD_BREDD } = {}) {
     let post = bilder.get(uid);
     if (post) return post.canvas;
     const canvas = document.createElement("canvas");
-    canvas.width = bredd;
-    canvas.height = hojd;
-    platshallare(canvas.getContext("2d"), bredd, hojd);
+    canvas.width = dukB;
+    canvas.height = dukH;
+    platshallare(canvas.getContext("2d"), dukB, dukH, luft);
     post = { canvas, klar: false, version: 0 };
     bilder.set(uid, post);
     rita(uid, post);
@@ -155,6 +159,7 @@ export function skapaAvatarBilder({ roster, bredd = BILD_BREDD } = {}) {
   }
 
   return {
+    luft,
     bild,
     uppdatera,
     klar: (uid) => !!(bilder.get(uid) && bilder.get(uid).klar),

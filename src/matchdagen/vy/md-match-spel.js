@@ -24,6 +24,7 @@ import { mcKlar } from "../delat/md-mastarcup.js";
 import { laggIKo, rensaPagaende, sparaPagaende } from "../md-lokal.js";
 import { kaptenPlats } from "../delat/md-trupp.js";
 import { sparaKon } from "../md-spara.js";
+import { DUK_B, DUK_H, LUFT } from "../plan/md-avatar-matt.js";
 import { kortNamn } from "../plan/md-plan.js";
 import { chip, esc, ruta, valMeny, vanta } from "./md-vy-delat.js";
 import { strom } from "./md-strom.js";
@@ -36,11 +37,11 @@ export const LJUS = new Set(["#f2f2f2"]);
 export async function avatarBild(S) {
   if (!S.avatar) return null;
   try {
-    const { ritaAvatar, BILD_BREDD, BILD_HOJD } = await import("../../tre/avatar-bild.js");
+    const { ritaAvatar } = await import("../../tre/avatar-bild.js");
     const c = document.createElement("canvas");
-    c.width = BILD_BREDD / 2;
-    c.height = BILD_HOJD / 2;
-    await Promise.race([ritaAvatar(c, S.avatar), vanta(2500)]);
+    c.width = DUK_B;
+    c.height = DUK_H;
+    await Promise.race([ritaAvatar(c, { ...S.avatar, luft: LUFT }), vanta(2500)]);
     return c;
   } catch { return null; }
 }
