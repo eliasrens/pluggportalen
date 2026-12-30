@@ -1,11 +1,12 @@
 // ============================================================================
 // Havshoppet (#968): det scenen ritar utom figuren – blocken, plattformen, flaggan,
-// vattnet, dekoren och plasket. Allt skapas en gång och återanvänds: inget nytt byggs
+// vattnet, sakerna i det och plasket. Allt skapas en gång och återanvänds: inget nytt byggs
 // under spelet, och omspel lämnar inget kvar. Var delarna är står i hopp-bana.js.
 // ============================================================================
 
 import { slaIhop } from "../tre/geometri.js";
 import { ANTAL_BLOCK, ANTAL_DROPPAR, PLASK_TID, droppe } from "./hopp-bana.js";
+import { ANTAL_SAKER } from "./hopp-dekor.js";
 import { BLOCK_BOTTEN } from "./hopp-vy.js";
 
 const KONTUR = 0x3b3350; // art-style.js
@@ -37,7 +38,7 @@ export function byggFormer(T, biom) {
     block: slaIhop(T, biom.block(T)), blockKontur: konturAv(T, biom.block(T)),
     rorlig: r ? iLed(r.delar(T)) : null, rorligKontur: r ? iLed([{ geo: konturAv(T, r.delar(T)), farg: KONTUR }]) : null,
     o: slaIhop(T, biom.o(T)), oKontur: konturAv(T, biom.o(T)),
-    dekor: slaIhop(T, biom.dekor(T)),
+    sak: slaIhop(T, biom.sak(T)), himmel: biom.himmel3d ? slaIhop(T, biom.himmel3d(T)) : null,
   };
 }
 
@@ -92,6 +93,39 @@ export function byggBlock(T) {
   };
 }
 
+/**
+ * Sakerna i vattnet (hopp-dekor.js): ett ritanrop oavsett antal. De ligger still på havet, så under ett hopp
+ * flyttas bara gruppen. Matriserna skrivs när en sak har bytt plats. Solen eller månen följer kameran.
+ */
+export function byggDekor(T) {
+  const grupp = new T.Group();
+  const saker = new T.InstancedMesh(new T.BufferGeometry(), farg(T), ANTAL_SAKER);
+  const himmel = new T.Mesh(saker.geometry, new T.MeshBasicMaterial({ vertexColors: true, fog: false }));
+  saker.frustumCulled = himmel.frustumCulled = false;
+  grupp.name = "dekor";
+  grupp.add(saker, himmel);
+  const m = new T.Matrix4(), q = new T.Quaternion(), upp = new T.Vector3(0, 1, 0), p = new T.Vector3(), storlek = new T.Vector3();
+  let version = null;
+  return {
+    grupp,
+    satForm(f) {
+      saker.geometry = f.sak;
+      himmel.geometry = f.himmel ?? f.sak;
+      himmel.visible = !!f.himmel;
+    },
+    rita(dekor, k) {
+      saker.position.set(dekor.nolla.x, BLOCK_BOTTEN, dekor.nolla.z);
+      himmel.position.set(k.x, 0, k.z);
+      if (version === dekor.version) return;
+      version = dekor.version;
+      dekor.saker.forEach(({ x, z, s, hojd, vrid }, i) => {
+        saker.setMatrixAt(i, m.compose(p.set(x, 0, z), q.setFromAxisAngle(upp, vrid), storlek.set(s, s * hojd, s)));
+      });
+      saker.instanceMatrix.needsUpdate = true;
+    },
+  };
+}
+
 /** Startplattformen, som också är ön efter tio rätt. */
 export function byggO(T) {
   const grupp = new T.Group();
@@ -132,7 +166,7 @@ function ritaVagor(duk, { vatten, vag }) {
   }
 }
 
-/** Havet: en platt yta med vågmönster som driver. */
+/** Havet: en platt yta med vågmönster. */
 export function byggVatten(T) {
   const duk = document.createElement("canvas");
   duk.width = duk.height = 512; // så att vågorna närmast är skarpa i full upplösning (#976)
@@ -149,8 +183,8 @@ export function byggVatten(T) {
       ritaVagor(duk, biom);
       map.needsUpdate = true;
     },
-    /** Mönstret ligger still i världen när kameran flyttas, och driver sakta. hav = se hopp-bana.js. */
-    dra({ x, z, drift }) { map.offset.set(((x - 0.25 * drift) / RUTA) % 1, ((0.12 * drift - z) / RUTA) % 1); },
+    /** Mönstret ligger still i världen när kameran flyttas (#977): annars rinner det under det som står i vattnet. */
+    dra({ x, z }) { map.offset.set((x / RUTA) % 1, (-z / RUTA) % 1); },
   };
 }
 

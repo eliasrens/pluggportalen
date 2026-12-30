@@ -26,7 +26,19 @@ export const skala = (kant, k, kz = k) => kant.map(([x, z]) => [x * k, z * kz]);
 export const skivor = (T, lista) => lista.map(({ kant, botten, topp, farg }) => ({ geo: skiva(T, kant, botten, topp), farg }));
 
 /** En rund skiva på himlen, vänd mot kameran: solen eller månen. */
-export const rundel = (T, x, y, z, r, farg) => ({ geo: new T.CylinderGeometry(r, r, 0.1, 24), farg, pos: [x, y, z], vrid: [Math.PI / 2, 0, 0] });
+export const rundel = (T, x, y, z, r, farg) => ({ geo: new T.CircleGeometry(r, 24), farg, pos: [x, y, z] });
+
+/** Skummet runt foten på en sak i vattnet: en ljus fläck med ojämn kant, och en smal ring utanför. */
+const SKUM = [1, 0.88, 0.97, 0.9, 1, 0.86, 0.95, 0.9, 0.98, 0.87];
+const skumkant = (rx, rz) => SKUM.map((k, i) => {
+  const v = (i / SKUM.length) * 2 * Math.PI;
+  return [rx * k * Math.cos(v), rz * k * Math.sin(v)];
+});
+const SKUM_INRE = 0.84;
+/** Platt på vattnet (y = 0) och ogenomskinligt, så att det inte kostar mer än ytan. */
+export const skum = (T, rx, rz, farg, ring) => [[1, ring, 0.02], [SKUM_INRE, farg, 0.04]].map(([k, f, y]) => (
+  { geo: new T.ShapeGeometry(new T.Shape(skumkant(rx * k, rz * k).map(([x, z]) => new T.Vector2(x, -z)))).rotateX(-Math.PI / 2), farg: f, pos: [0, y, 0] }));
+export const skumPlatt = (rx, rz, farg, ring) => [[1, ring], [SKUM_INRE, farg]].map(([k, f]) => ({ form: skumkant(rx * k, rz * k).map(([x, z]) => [x, z * SIN]), farg: f }));
 
 /** Punkten (x, y, z) i 3D → [x, y] i SVG:n. */
 export const platt = (x, y, z) => [x, z * SIN - y * COS];

@@ -6,7 +6,9 @@
 //   valjVy({ bredd, hojd, topp, antal }) → { smal, avstand, malZ, topp }
 //     Minsta avståndet där alla block (med gung och glid) och figuren syns under
 //     frågan. bredd/hojd = spelytan i px, topp = px som frågan täcker upptill.
-//   projicera(vy, { bredd, hojd }, p, kam?) → {x, y, skala}  px på spelytan
+//   projicera(vy, { bredd, hojd }, p, kam?) → {x, y, skala, djup}  px på spelytan. djup = enheter från kameran
+//   radformer(yta, flest, lika) → [smal]  formerna raderna kan få så länge ytan är lika bred
+//   korridor(yta, flest, former) → { halv, nara, bort, steg, sidhopp, … }  där blocken kan vara, från figuren
 //   blockRuta(vy, yta, plats, kam?) → {x, y, w, h}  blockets ruta i px, för svarsknappen.
 //     Rutorna täcker aldrig varandra.
 //   plattorRyms(vy, yta, plattor, biom) → bool  får svarens plattor plats på blocken,
@@ -24,6 +26,7 @@ export const BLOCK_TOPP = 0.1; // blockets ovansida, där figurens fötter är (
 export const BLOCK_BOTTEN = -0.32; // vattenytan
 export const RAD_AVSTAND = 4.6; // figuren → raden
 export const LYFT = 0.1; // det markerade blocket höjs
+export const KOMMER_FRAN = 9; // så långt bort börjar blocken när de flyter in
 
 const SMAL_BREDD = 1.55; // mitt till mitt i sicksack
 const SMAL_NARA = 4.4;
@@ -36,6 +39,8 @@ const SIN = Math.sin(LUTNING), COS = Math.cos(LUTNING);
 const TAN = Math.tan((SYNFALT * Math.PI) / 360);
 const KANT = 12; // px luft runt om
 const MAX_GLID = Math.max(...GLID);
+const KAMERA_NARA = 5.6; // så nära figuren kommer kameran aldrig på en smal yta, hur hög ytan och frågan än är
+const ADRESSFALT = 0.89; // ytans höjd med mobilens adressfält framme, som del av höjden utan
 
 export function blockPlats(i, antal, smal) {
   const x = i - (antal - 1) / 2;
@@ -50,7 +55,7 @@ export function projicera(vy, { bredd, hojd }, p, kam = { x: 0, z: 0 }) {
   const djup = -y * SIN - z * COS;
   const fri = hojd - vy.topp;
   const skala = fri / 2 / TAN / djup; // px per enhet där punkten är
-  return { x: bredd / 2 + (p.x - kam.x) * skala, y: vy.topp + fri / 2 - (y * COS - z * SIN) * skala, skala };
+  return { x: bredd / 2 + (p.x - kam.x) * skala, y: vy.topp + fri / 2 - (y * COS - z * SIN) * skala, skala, djup };
 }
 
 /** Kamerans plats i 3D för samma vy. */
@@ -152,11 +157,41 @@ export function valjVy({ bredd, hojd, topp = 0, antal = 4 }) {
   return senast.vy;
 }
 
+const trang = (yta) => yta.bredd < SMAL_YTA;
+
 function raknaVy(yta, topp, antal) {
   const rad = passa(yta, topp, antal, false);
-  if (antal < 3 || yta.bredd >= SMAL_YTA) return rad;
+  if (antal < 3 || !trang(yta)) return rad;
   const smal = passa(yta, topp, antal, true);
   // Under en lång fråga ligger de två raderna så tätt att svaren skulle täcka varandra.
   const ryms = plattorRyms(smal, yta, { bredder: Array(antal).fill(BOKSTAV.bredd), hojd: BOKSTAV.hojd }, GLID.length - 1);
   return ryms && minstaBlock(smal, yta, antal) > minstaBlock(rad, yta, antal) ? smal : rad;
+}
+
+/**
+ * Formerna raderna kan få på den här ytan: false = en rad, true = sicksack. På en mobil byter de form när frågan blir
+ * lång eller adressfältet kommer fram. lika = alla frågor är lika höga och har lika många svar.
+ */
+export function radformer(yta, flest, lika) {
+  if (!trang(yta) || flest < 3) return [false];
+  if (!lika) return [false, true];
+  return [...new Set([ADRESSFALT, 1, 1 / ADRESSFALT].map((del) => valjVy({ ...yta, hojd: yta.hojd * del, antal: flest }).smal))];
+}
+
+/**
+ * Vattnet som blocken behöver på den här ytan, vare sig nästa fråga har två, tre eller fyra svar (men aldrig fler än flest), räknat från figuren:
+ * halv = ut åt sidorna med glidet, nara … bort = från den närmaste raden till där blocken dyker upp, steg = längsta hoppet framåt,
+ * sidhopp = så långt i sidled ett hopp brukar gå, kamera = kamerans minsta avstånd (null = räkna med det den har nu).
+ */
+export function korridor(yta, flest, former) {
+  const rader = [2, 3, 4].filter((antal) => antal <= flest)
+    .flatMap((antal) => former.map((smal) => Array.from({ length: antal }, (_, i) => blockPlats(i, antal, smal))));
+  const platser = rader.flat();
+  const steg = Math.max(...platser.map((p) => -p.z));
+  return {
+    halv: Math.max(...platser.map((p) => p.x)) + BLOCK_BREDD / 2 + MAX_GLID,
+    nara: Math.min(...platser.map((p) => -p.z)), bort: steg + BLOCK_DJUP / 2 + KOMMER_FRAN, steg,
+    former, trang: trang(yta), kamera: trang(yta) ? KAMERA_NARA : null,
+    sidhopp: Math.max(...rader.map((rad) => Math.sqrt(rad.reduce((sum, p) => sum + p.x ** 2, 0) / rad.length))),
+  };
 }

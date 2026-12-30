@@ -125,7 +125,7 @@ export function startaSpel({ mount, kalla, uid = "anon", paSvar = () => {}, paSl
     markera(null);
     visaLage();
     matt();
-    scen.nyFraga({ antal: fraga.alternativ.length, biom: biomNr(spel), varv: varv(spel) });
+    scen.nyFraga({ antal: fraga.alternativ.length, flest: kalla.flest, lika: kalla.lika, biom: biomNr(spel), varv: varv(spel) });
     if (spel.raknare === SAKERT_FLAK) panel.skrollaTillBeskedOchFraga();
   }
 
