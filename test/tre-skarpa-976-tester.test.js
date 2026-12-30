@@ -205,3 +205,45 @@ test("tappad WebGL på en höjd bild: 2D-reserven en gång, och nästa omgång b
   assert.deepEqual([igen.faktor, igen.hojningar], [GRUND, 0]);
   igen.slut();
 });
+
+// --- En bildruta som fastnar: provet görs om en gång (75a3e512) ---------------------------------
+
+test("28–35 bilder/s med slumpade frysningar: högst ett försök, låst efteråt, och inget av försöket räknas mot Låg", () => {
+  let forsok = 0;
+  for (let fps = 28; fps <= 35; fps += 0.5) for (const synk of [true, false]) for (const var_ of [1, 3, 10, 30]) for (let fro = 1; fro <= 6; fro++) {
+    nyFlik();
+    const m = maskin({ hz: 60, ms: 1000 / fps, fast: 0.2, synk, brus: 0.1, fro }), slump = rng(fro + 50);
+    const o = omgang().spela(300, (p) => { const t = m(p); return slump() < t / 1000 / var_ ? 300 : t; });
+    o.slut();
+    const namn = `${fps} ${synk} var ${var_} s, frö ${fro}: ${JSON.stringify([o.logg, o.handelser])}`;
+    assert.ok(o.hojningar <= 1, namn);
+    if (o.hojningar) {
+      forsok++;
+      assert.equal(o.logg.length, 2, namn);
+      assert.ok(o.logg[1][0] - o.logg[0][0] < 4500, namn);
+      assert.equal(o.faktor <= GRUND, true, namn);
+      const lag = o.handelser[0];
+      if (lag && lag[1] > o.logg[1][0]) assert.ok(lag[1] - o.logg[1][0] >= 3900, namn);
+    }
+  }
+  assert.ok(forsok > 20, String(forsok));
+});
+
+test("långsamhet som kommer som en lång bildruta i sekunden på det höjda steget: klaras aldrig", () => {
+  for (const hz of [30, 50, 60, 75, 120]) for (const lang of [200, 260, 300, 500, 800]) for (let fas = 0; fas < 1; fas += 0.1) {
+    nyFlik();
+    const o = omgang();
+    let nasta = null;
+    o.spela(120, (p) => {
+      if (p < START + 1) return 1000 / hz;
+      nasta ??= o.nu + fas * 1000;
+      if (o.nu < nasta) return 1000 / hz;
+      nasta += 1000;
+      return lang;
+    });
+    const namn = `${hz} Hz, ${lang} ms, fas ${fas.toFixed(1)}: ${JSON.stringify(o.logg)}`;
+    assert.deepEqual([o.hojningar, o.faktor, minne().last, o.handelser], [1, GRUND, true, []], namn);
+    assert.ok(o.logg[1][0] - o.logg[0][0] < 5000, namn);
+    o.slut();
+  }
+});
