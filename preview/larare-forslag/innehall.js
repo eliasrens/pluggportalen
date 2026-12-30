@@ -11,7 +11,7 @@ import { arPa, hittaSpel, spelOmraden, syns } from "./spel.js";
 // --- Fält som sparas direkt -------------------------------------------------------
 const varde = (S, nyckel, std) => S.val[nyckel] ?? std;
 export const valj = (S, nyckel, etikett, val, std) => `<label class="falt" data-rad><span>${etikett}</span>
-  <select data-val="${esc(nyckel)}">${val.map((v) => `<option${String(varde(S, nyckel, std)) === String(v) ? " selected" : ""}>${v}</option>`).join("")}</select>${sparat(S, nyckel)}</label>`;
+  <select name="${esc(nyckel)}" data-val="${esc(nyckel)}">${val.map((v) => `<option${String(varde(S, nyckel, std)) === String(v) ? " selected" : ""}>${v}</option>`).join("")}</select>${sparat(S, nyckel)}</label>`;
 const radio = (S, nyckel, etikett, val, std) => `<fieldset class="falt val" data-rad><legend>${etikett}</legend>${val.map((v) =>
   `<label><input type="radio" name="${esc(nyckel)}" value="${esc(v)}" data-val="${esc(nyckel)}"${varde(S, nyckel, std) === v ? " checked" : ""} /><span>${v}</span></label>`).join("")}${sparat(S, nyckel)}</fieldset>`;
 const paRad = (S, nyckel, etikett, std, hjalp = "") => `<div class="falt pa-rad"><span>${etikett}${hjalp ? `<small>${hjalp}</small>` : ""}</span>
@@ -45,7 +45,7 @@ export const mynt = (S, e) => (S.mynt.has(e.id) ? `<span class="tal">${e.mynt}</
 export const harMatchdagen = (S, e) => S.val[`${S.klass}/${e.id}/matchdagen`] ?? e.matchdagen;
 export const elevMeny = (S, e) => mer(S, `elev-${e.id}`, `Fler val för ${e.namn}`,
   ["Byt lösenord", "Ändra namn och avatar", "Ge mynt", "Ta ur klassen"].map((t) => popRad(t, { v: `${t}: ${e.namn}` })).join("") + popRad("Ta bort konto", { fara: true, v: `Ta bort konto: ${e.namn}` }));
-export const elevKryss = (S, e) => (S.valjer ? `<input type="checkbox" class="kryss" data-valjelev="${e.id}" aria-label="Välj ${esc(e.namn)}"${S.valda.has(e.id) ? " checked" : ""} />` : "");
+export const elevKryss = (S, e) => (S.valjer ? `<input type="checkbox" class="kryss" name="valj" data-valjelev="${e.id}" aria-label="Välj ${esc(e.namn)}"${S.valda.has(e.id) ? " checked" : ""} />` : "");
 
 const NIVA = Array.from({ length: 10 }, (_, i) => i + 1);
 /** Panelen från höger: inloggning, anpassningar och nivåer på ett ställe (§3.1). */
@@ -123,7 +123,7 @@ export function omradenVy(S) {
   const andrat = !!S.utkast;
   return `<div class="omraden"><p class="svag">Eleverna i ${S.klass} ser bara områdena du kryssar i. Kryssar du inte i något ser de allt.</p>
     ${[...new Set(OMRADEN.map((o) => o.amne))].map((amne) => `<fieldset><legend>${amne}</legend>${OMRADEN.filter((o) => o.amne === amne).map((o) =>
-      `<label class="kryssrad"><input type="checkbox" class="kryss" data-omrade="${o.id}"${valda.includes(o.id) ? " checked" : ""} /><span>${o.namn}</span></label>`).join("")}</fieldset>`).join("")}
+      `<label class="kryssrad"><input type="checkbox" class="kryss" name="omrade" data-omrade="${o.id}"${valda.includes(o.id) ? " checked" : ""} /><span>${o.namn}</span></label>`).join("")}</fieldset>`).join("")}
     ${andrat ? `<div class="osparat" role="status"><span>Du har ändringar som inte är sparade</span>${knapp("Spara", "sparaomr", "", { cls: "huvudknapp" })}${knapp("Ångra", "angraomr", "", { cls: "tyst" })}</div>` : sparat(S, "omraden")}</div>`;
 }
 

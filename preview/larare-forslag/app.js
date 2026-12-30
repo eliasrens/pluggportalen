@@ -22,6 +22,7 @@ const S = {
   popup: null, meny: false, filter: "", valjer: false, valda: new Set(), losen: new Set(), mynt: new Set(),
   fokusAv: new Set(), doldaKlasser: new Set(), av: {}, val: {}, utkast: null, klara: null, sparat: null,
   get k() { return klass(this.klass); },
+  get smal() { return smal(); },
 };
 
 // --- Adressen -----------------------------------------------------------------

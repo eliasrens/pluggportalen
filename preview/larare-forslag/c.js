@@ -18,9 +18,9 @@ const topp = (S) => {
   const utanfor = ["material", "admin"].includes(sida(S.sida).grupp);
   return `<div class="c-band"><span class="c-logga" aria-hidden="true">${ikon("school", 22)}</span>
     <div class="c-klasser" role="group" aria-label="Klass">${KLASSER.map((k) => `<button type="button" class="c-klass" ${act("klass", k.id)} aria-pressed="${k.id === S.klass && !utanfor}"><b>${k.id}</b>${klassMarken(S, k)}</button>`).join("")}</div>
-    <span class="vaxer"></span><div class="c-hoger">${sok()}${ovrigt(S, "material")}${ovrigt(S, "admin")}</div>${profil(S, "profil", "hoger")}</div>
+    <span class="vaxer"></span><div class="c-hoger">${S.smal ? "" : sok()}${ovrigt(S, "material")}${ovrigt(S, "admin")}</div>${profil(S, "profil", "hoger")}</div>
   <nav class="c-nav ${S.meny ? "utfalld" : ""}" aria-label="${utanfor ? "Lärarsidan" : `Sidor för ${S.klass}`}"><button type="button" class="c-menyknapp" ${act("meny", "")} aria-expanded="${S.meny}" aria-controls="c-sidor">${ikon("menu", 20)}<b>${sida(S.sida).namn}</b>${ikon("chev", 16)}</button>
-    <div class="c-sidor" id="c-sidor">${GRUPPER.map((g) => `<div class="c-del ${["material", "admin"].includes(g.id) ? "c-bara-liten" : ""}" role="group" aria-label="${g.namn || "Start"}">${g.namn ? `<h2>${g.namn}</h2>` : ""}${g.sidor.map((s) => sidlank(S, s)).join("")}</div>`).join("")}</div></nav>`;
+    <div class="c-sidor" id="c-sidor">${S.smal ? sok() : ""}${GRUPPER.map((g) => `<div class="c-del ${["material", "admin"].includes(g.id) ? "c-bara-liten" : ""}" role="group" aria-label="${g.namn || "Start"}">${g.namn ? `<h2>${g.namn}</h2>` : ""}${g.sidor.map((s) => sidlank(S, s)).join("")}</div>`).join("")}</div></nav>`;
 };
 
 const attrad = (r, huvud) => `<li class="c-att">${ikon(r.ikon, 20)}<span class="vaxer"><b>${r.titel}</b><span class="svag">${r.text}</span></span>${I.attKnapp(r, huvud)}</li>`;

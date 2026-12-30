@@ -5,9 +5,9 @@
 .a-topp { display: flex; align-items: center; gap: var(--s2); } .a-topp .sok { flex: 1; min-width: 0; } .a-logga { display: flex; padding-left: 6px; color: var(--gron); }
 .a-sokknapp { display: none; }
 .a-lista { flex: 1; min-height: 0; overflow: auto; margin: 0 calc(-1 * var(--s1)); padding: 0 var(--s1); scrollbar-width: thin; }
-.a-meny:has(.a-lista .pop) .a-lista { overflow: visible; }
-.a-grupp { display: grid; gap: 1px; padding-bottom: 5px; } .a-grupp h2 { padding: var(--s1) var(--s2); font-size: var(--t1); font-weight: 600; color: var(--svag); }
-.a-val { position: relative; display: flex; align-items: center; gap: var(--s3); min-height: 28px; padding: 0 var(--s2); border-radius: var(--r2); font-size: var(--t2); color: var(--svag); }
+.a-lista .pop.bred { min-width: 0; right: 0; }
+.a-grupp { display: grid; padding-bottom: var(--s1); } .a-grupp h2 { padding: var(--s1) var(--s2); font-size: var(--t1); font-weight: 600; color: var(--svag); }
+.a-val { position: relative; display: flex; align-items: center; gap: var(--s3); min-height: 27px; padding: 0 var(--s2); border-radius: var(--r2); font-size: var(--t2); color: var(--svag); }
 .a-val:hover { color: var(--text); background: var(--yta3); }
 .a-val[aria-current] { background: var(--gronyta); color: var(--gron); font-weight: 650; }
 .a-val .antal { margin-left: auto; }
@@ -40,7 +40,7 @@
   .a-meny:not(.utfalld) .a-topp { justify-content: center; } .a-meny:not(.utfalld) .a-logga { padding: 0; }
   .a-meny.utfalld { width: 248px; box-shadow: var(--skugga); }
   .a-meny:not(.utfalld) :is(.sok, .a-grupp h2, .a-antal, .profil-namn, .profil > .ik, .a-klassval > .ik, .a-klassval .marke) { display: none; }
-  .a-meny:not(.utfalld) .a-sokknapp { display: grid; width: 48px; } .a-meny:not(.utfalld) .a-lista { overflow: visible; }
+  .a-meny:not(.utfalld) .a-sokknapp { display: grid; width: 48px; } .a-meny:not(.utfalld) .a-lista { overflow: visible; } .a-meny:not(.utfalld) .pop.bred { min-width: 232px; right: auto; }
   .a-meny:not(.utfalld) :is(.a-val, .a-klassval, .a-logga) { justify-content: center; padding: 0; } .a-meny:not(.utfalld) .profil { padding: var(--s1) 9px; }
   .a-meny:not(.utfalld) .a-val .namn { position: absolute; left: calc(100% + 12px); z-index: 45; padding: 6px 10px; border-radius: var(--r1); background: var(--text); color: var(--yta); white-space: nowrap; opacity: 0; pointer-events: none; }
   .a-meny:not(.utfalld) .a-val:is(:hover, :focus-visible) .namn { opacity: 1; }
