@@ -9,6 +9,7 @@ import { T, ritat, spel, starta, svara, synliga, text, till, vidVarjeTest, rig }
 import { slaIhop } from "../src/tre/geometri.js";
 import { BIOM } from "../src/hopp/biom/index.js";
 import { BLOCK_BREDD } from "../src/hopp/hopp-rorelse.js";
+import { SAK } from "../src/hopp/hopp-dekor.js";
 import { BLOCK_DJUP, BLOCK_TOPP } from "../src/hopp/hopp-vy.js";
 
 vidVarjeTest();
@@ -42,7 +43,10 @@ for (const b of BIOM) {
     if (b.rorlig) inom(matt(b.rorlig.delar(T)), BLOCK_BREDD, BLOCK_DJUP, "den rörliga delen");
     inom(matt(b.o(T)), 6, 3.4, "ön");
     assert.ok(b.plask.toner.length && /^#[0-9a-f]{6}$/.test(b.vag));
-    for (const k of ["block", "o", "dekor"]) assert.match(b.platt[k], /^<(polygon|ellipse) /, k);
+    for (const k of ["block", "o", "sak", ...(b.himmel3d ? ["himmel"] : [])]) assert.match(b.platt[k], /^<(polygon|ellipse) /, k);
+    const sak = matt(b.sak(T)); // höjden 0 = vattenytan
+    inom(sak, 2 * SAK.radie, 2 * SAK.radie, "saken i vattnet");
+    assert.ok(sak.max.y <= SAK.hojd + 0.02 && sak.min.y < 0, `foten går under vattnet: ${sak.min.y} … ${sak.max.y}`);
     assert.ok(!/NaN|undefined/.test(JSON.stringify(b.platt)));
   });
 }
