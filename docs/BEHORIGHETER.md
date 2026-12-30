@@ -94,6 +94,7 @@ tabellerna, om en rad saknar test, eller om en testfil inte körs av
 | LS | `test/storage-rules-laxor.test.js` (Storage, `npm run test:rules:storage`) |
 | FK | `test/firestore-rules-fragestunder.test.js` |
 | EK | `test/functions-student-create.test.mjs` |
+| KK | `test/functions-elev-konto.test.mjs` |
 
 Admin-kolumnen bevisas dessutom av OG test 25 (lärare utan roll gör allt som
 admin) och av alla äldre regeltester, som kör sina lärare som admin (§7 test 26).
@@ -174,19 +175,19 @@ admin, eller ett årskurskonto med minst en egen klass i sessionens
 | `adminCreateStudent` | ja (som `updateStudentLogin`). Skapar inloggningen och `students`, `studentData`, `studentCredentials` – allt eller inget. Svarar bara med uid. | nej | EK |
 | `hittaRattSparaPack`, `hittaRattRaderaPack`, `hittaRattSattTopplista` | ja (som `updateStudentLogin`) | nej | FR test 19, FR H3 |
 | `adminCreateTeacher`, `adminUpdateTeacher`, `adminSetTeacherPassword`, `adminSetTeacherActive`, `adminDeleteTeacher` | ja (färska claims i Auth; inte sin egen roll eller det sista adminkontot) | nej | FT test 19–23, FR test 19 |
-| `guldrushAnswer`, `guldrushOpenChest`, `guldrushChooseVictim`, `datakuppAnswer`, `datakuppOpenFile`, `datakuppChooseTarget`, `datakuppGuessCode`, `datakuppPickCode`, `hittaRattSubmit` | elevfunktioner, inga lärarvägar | – | GR, DK, HR |
-| `brakresaStartRound`, `brakresaAnswer`, `brakresaRework`, `brakresaFinishRound`, `brakresaAbortRound`, `brakresaAckDragon`, `brakresaRenameDragon`, `brakresaHunt` | nej – elevfunktioner; lärarkonton nekas (testläget körs i klienten och skriver aldrig, #708) | nej | BF |
-| `schackVanta`, `schackSlutaVanta`, `schackGaMed`, `schackUtmana`, `schackSvara`, `schackDrag`, `schackGeUpp`, `schackRemi`, `schackKravaVinst` (#779) | nej – elevfunktioner: anroparen måste stå i klassens `studentIds`, klassen ha `schack` i `enabledModules` och inget aktivt fokuslås (kärnan: `test/functions-schack-core.test.mjs`, `test/functions-schack-parti.test.mjs`) | nej | SF |
-| `schackDatorVinst`, `schackLektionMynt`, `schackPusselMynt` (#798) | nej – elevfunktioner: anroparen måste stå i en klass med `schack` i `enabledModules` (inte dold) och ingen av elevens klasser får ha ett aktivt fokuslås. Servern kontrollerar partiet/lösningen och betalar en gång per nivå/lektion/pussel (kvittot `schackMynt/{uid}`) | nej | SX |
-| `mdUtmana`, `mdSvara`, `mdFraga`, `mdSvar`, `mdTick`, `mdGeUpp` (#874) | nej – elevfunktioner; lärarkonton (claim `teacher`) nekas. Anroparen (och kompisen) måste stå i klassens `studentIds`, ha Matchdagen (klassens `enabledModules`, #876, eller `elevModuler`), ingen aktivt fokuslås och var sin klubb; en vänskapsmatch åt gången. Bara spelarna anropar matchens callables. Servern rättar svaren och skriver kassan och de inbördes mötena (kärnan: `test/functions-matchdagen-vanskap.test.mjs`) | nej | VF |
+| `guldrushAnswer`, `guldrushOpenChest`, `guldrushChooseVictim`, `datakuppAnswer`, `datakuppOpenFile`, `datakuppChooseTarget`, `datakuppGuessCode`, `datakuppPickCode`, `hittaRattSubmit` | elevfunktioner, inga lärarvägar. Matcherna kräver att eleven gått med; `hittaRattSubmit` ett elevkonto¹ | – | GR, DK, HR, KK |
+| `brakresaStartRound`, `brakresaAnswer`, `brakresaRework`, `brakresaFinishRound`, `brakresaAbortRound`, `brakresaAckDragon`, `brakresaRenameDragon`, `brakresaHunt` | nej – elevfunktioner¹; lärarkonton nekas (testläget körs i klienten och skriver aldrig, #708) | nej | BF, KK |
+| `schackVanta`, `schackSlutaVanta`, `schackGaMed`, `schackUtmana`, `schackSvara`, `schackDrag`, `schackGeUpp`, `schackRemi`, `schackKravaVinst` (#779) | nej – elevfunktioner¹: anroparen måste stå i klassens `studentIds`, klassen ha `schack` i `enabledModules` och inget aktivt fokuslås (kärnan: `test/functions-schack-core.test.mjs`, `test/functions-schack-parti.test.mjs`) | nej | SF, KK |
+| `schackDatorVinst`, `schackLektionMynt`, `schackPusselMynt` (#798) | nej – elevfunktioner¹: anroparen måste stå i en klass med `schack` i `enabledModules` (inte dold) och ingen av elevens klasser får ha ett aktivt fokuslås. Servern kontrollerar partiet/lösningen och betalar en gång per nivå/lektion/pussel (kvittot `schackMynt/{uid}`) | nej | SX, KK |
+| `mdUtmana`, `mdSvara`, `mdFraga`, `mdSvar`, `mdTick`, `mdGeUpp` (#874) | nej – elevfunktioner¹; lärarkonton (claim `teacher`) nekas. Anroparen (och kompisen) måste stå i klassens `studentIds`, ha Matchdagen (klassens `enabledModules`, #876, eller `elevModuler`), ingen aktivt fokuslås och var sin klubb; en vänskapsmatch åt gången. Bara spelarna anropar matchens callables. Servern rättar svaren och skriver kassan och de inbördes mötena (kärnan: `test/functions-matchdagen-vanskap.test.mjs`) | nej | VF, KK |
 | `mdTopplista` (#880, schemalagd varje timme – ingen callable) | – (ingen anropar den) | – | TF |
-| `butikKop` (#854) | nej – elevfunktion; lärarkonton (claim `teacher`) nekas. Ingen klass- eller låskontroll (butiken är inte låsgrindad). Klienten skickar bara varans id: priset tas ur katalogen och mysterylådan lottas på servern, en transaktion per köp | nej | BK |
+| `butikKop` (#854) | nej – elevfunktion¹; lärarkonton (claim `teacher`) nekas. Ingen klass- eller låskontroll (butiken är inte låsgrindad). Klienten skickar bara varans id: priset tas ur katalogen och mysterylådan lottas på servern, en transaktion per köp | nej | BK, KK |
 | `msAgera`, `msRatta`, `msLage` (#821) | nej – elevfunktioner: anroparen måste ha gått med (`players/{uid}`) i en av sessionens klasser | nej | MF |
 | `kgAnslut`, `kgLas`, `kgSvara`, `kgLeta` (#838) | nej – elevfunktioner: anroparen måste ha gått med (`players/{uid}`) i en av sessionens klasser. Fasbytet sker lat i varje anrop. | nej | KF |
 | `kgStarta`, `kgTick` (#838) | ja (alla sessioner) | ja, sessioner med en egen klass (kontot läses färskt). En deltagare (elev) får också anropa dem: de gör bara det lata fasbytet och frågorna som ändå körs i varje anrop. | KF |
-| `kgAvsluta` (#838) | ja (alla sessioner; en pågående avslutas nu) | ja, sessioner med en egen klass (kontot läses färskt). Deltagare (elev) först efter slutet eller när alla är hittade. | KF |
+| `kgAvsluta` (#838) | ja (alla sessioner; en pågående avslutas nu) | ja, sessioner med en egen klass (kontot läses färskt). Ett färdigt resultat lämnas bara till dem och till deltagare. Deltagare (elev) avslutar först efter slutet eller när alla är hittade. | KF, KK |
 | `kgLarareVissla` (#840) | ja (alla sessioner) | ja, sessioner med en egen klass (kontot läses färskt). Elever nekas alltid. Visslar åt en gömd elev under letfasen – händelsen ser ut som en vanlig vissling (docs/KURRAGOMMA.md §12.4). | KF |
-| `msAvsluta` (#821) | ja (alla sessioner; en pågående avslutas nu) | ja, sessioner med en egen klass (kontot läses färskt). Deltagare (elev) först efter slutet. | MF |
+| `msAvsluta` (#821) | ja (alla sessioner; en pågående avslutas nu) | ja, sessioner med en egen klass (kontot läses färskt). Ett färdigt resultat lämnas bara till dem och till deltagare. Deltagare (elev) avslutar först efter slutet. | MF, KK |
 | `schackLarareAvsluta`, `schackLarareTopplista` (#779) | ja (som `hasClass`: alla klasser) | ja, bara egna klasser (kontot läses färskt). Elever nekas. | SF |
 
 ## Realtime Database (Kurragömma, #838)
@@ -199,6 +200,9 @@ serverns medlemslista `med/{uid}`; inget här läser Firestore.
 | --- | --- | --- | --- |
 | `/kg/{sid}/roll`, `med`, `hand`, `status` | den som står i `med/{uid}` eller ett konto med `teacher`-claimet (admin och årskurskonto) | ingen klient – bara servern (Admin SDK) | KD |
 | `/kg/{sid}/pos/{uid}` | som ovan (hela `pos`) | bara `uid` själv och bara när `roll/{uid}` = `sokare`; exakt fälten `x`, `z` (±40), `yaw` (±7), `t` (±2 min från serverns klocka). Att ta bort sin egen pos (`onDisconnect().remove()`, `stang()`) får alla, även gömmare och projektor. Gömmare skriver aldrig en position. | KD |
+
+¹ Kräver ett elevkonto (`functions/elev-konto.js`): inloggad, inte lärare och med ett dokument i `students`.
+Ett konto utan elevdokument får "Kontot är inte klart. Säg till din lärare."
 
 Utloggad nekas allt. `kgAvsluta` tar bort hela `/kg/{sid}`.
 

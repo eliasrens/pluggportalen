@@ -50,6 +50,7 @@ after(async () => {
 
 test("seed + inloggning", async () => {
   await admin.auth(adminApp).createUser({ uid: ELEV, email: `${ELEV}@elev.pluggportalen.local`, password: PW }).catch(() => {});
+  await adb.doc(`students/${ELEV}`).set({ namn: "Elev", username: ELEV });
   await satt({ coins: 10000, ownedItems: [], xp: 0 });
   await sasong({ jul: true, julUntil: null });
   await signInWithEmailAndPassword(auth, `${ELEV}@elev.pluggportalen.local`, PW);

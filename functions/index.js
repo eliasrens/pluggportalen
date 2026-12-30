@@ -90,6 +90,7 @@ import {
 import { HrFel, submit as hittaRattSubmitCore } from "./hitta-ratt-core.js";
 import { sparaPack, raderaPack, sattTopplista } from "./hitta-ratt-egna.js";
 import { callerRole } from "./teacher-role.js";
+import { kravElev } from "./elev-konto.js";
 import {
   TeacherError, createTeacher, updateTeacher, setTeacherPassword, setTeacherActive, deleteTeacher,
 } from "./teacher-accounts-core.js";
@@ -160,10 +161,9 @@ export const datakuppPickCode = guldrushCall("datakuppPickCode", dkPickCode);
 export const hittaRattSubmit = onCall(
   { region: "europe-west1", memory: "256MiB", concurrency: 40, cpu: 1, maxInstances: 3 },
   async (request) => {
-    const uid = request.auth?.uid;
-    if (!uid) throw new HttpsError("unauthenticated", "Logga in först.");
     try {
-      return await hittaRattSubmitCore({ db: getFirestore(), FieldValue, Timestamp, now: Date.now }, uid, request.data || {});
+      await kravElev(getFirestore(), request.auth, HrFel);
+      return await hittaRattSubmitCore({ db: getFirestore(), FieldValue, Timestamp, now: Date.now }, request.auth.uid, request.data || {});
     } catch (err) {
       if (err instanceof HrFel) throw new HttpsError(err.code, err.message);
       logger.error("hittaRattSubmit oväntat fel", err);
@@ -223,18 +223,14 @@ export const adminDeleteTeacher = adminCall("adminDeleteTeacher", deleteTeacher)
 // --- Bråkresan (#708) ----------------------------------------------------------
 // Ett anrop per svar/avslut. Allt är idempotent (låst första svar, belöning
 // per händelse-id), så klienten anropar igen med samma id efter ett nätfel.
-// Lärare (claims teacher) nekas: inget lärarflöde får mutera elevdata (§12).
+// Bara elevkonton (kravElev): inget lärarflöde får mutera elevdata (§12).
 const BR_OPTS = { region: "europe-west1", memory: "512MiB", cpu: 1, concurrency: 40, maxInstances: 4 };
 
 function brakresaCall(name, core) {
   return onCall(BR_OPTS, async (request) => {
-    const uid = request.auth?.uid;
-    if (!uid) throw new HttpsError("unauthenticated", "Logga in först.");
-    if (request.auth.token?.teacher === true) {
-      throw new HttpsError("permission-denied", "Lärare provar Bråkresan i testläget – inget sparas på elever.");
-    }
     try {
-      return await core({ db: getFirestore(), FieldValue, Timestamp, now: Date.now }, uid, request.data || {});
+      await kravElev(getFirestore(), request.auth, BrFel, { larare: "Lärare provar Bråkresan i testläget – inget sparas på elever." });
+      return await core({ db: getFirestore(), FieldValue, Timestamp, now: Date.now }, request.auth.uid, request.data || {});
     } catch (err) {
       if (err instanceof BrFel) throw new HttpsError(err.code, err.message);
       logger.error(`${name} oväntat fel`, err);
@@ -253,18 +249,17 @@ export const brakresaRenameDragon = brakresaCall("brakresaRenameDragon", brRenam
 // Servertid avgör dagen (Europe/Stockholm) – klienten skickar inga fält (#715).
 export const brakresaHunt = brakresaCall("brakresaHunt", (deps, uid) => brHunt(deps, uid));
 // --- Schack (#779) ---------------------------------------------------------------
-// Ett anrop per drag/lobbyhandling. Lärarkonton nekas i elevanropen redan av
-// klassgrinden (en lärare står inte i studentIds); lärarens egna anrop går
-// genom assertLarare (hasClass). Slumpen (färgen) ur node:crypto.
+// Ett anrop per drag/lobbyhandling. Elevanropen kräver ett elevkonto (kravElev)
+// och klassgrinden; lärarens egna anrop går genom assertLarare (hasClass).
+// Slumpen (färgen) ur node:crypto.
 const SC_OPTS = { region: "europe-west1", memory: "256MiB", cpu: 1, concurrency: 40, maxInstances: 3 };
 const scDeps = () => ({ db: getFirestore(), FieldValue, now: Date.now });
 
 function schackCall(name, core, opts = SC_OPTS) {
   return onCall(opts, async (request) => {
-    const uid = request.auth?.uid;
-    if (!uid) throw new HttpsError("unauthenticated", "Logga in först.");
     try {
-      return await core(scDeps(), uid, request.data || {});
+      await kravElev(getFirestore(), request.auth, SchackFel, { larare: "Bara elever spelar schack här." });
+      return await core(scDeps(), request.auth.uid, request.data || {});
     } catch (err) {
       if (err instanceof SchackFel) throw new HttpsError(err.code, err.message);
       logger.error(`${name} oväntat fel`, err);
