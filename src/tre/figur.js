@@ -1,15 +1,15 @@
 // ============================================================================
-// Pluggporten – äventyret i 3D: figur.js  (#958)
+// Elevens avatar i 3D: figur.js  (#958, utbruten ur Gruvan i #966)
 // ----------------------------------------------------------------------------
-// Elevens avatar i 3D (uppdragets §7.1): en platt bild som alltid vänds mot
-// kameran, med en framsida och en baksida, pickhackan i handen och en mjuk mörk
-// fläck under fötterna. Bär eleven en sak i handen syns den i stället för pickhackan,
-// utom vid en kristall eller målet och i svingen (#963). Bilderna görs i figur-bild.js.
+// En platt bild som alltid vänds mot kameran, med en framsida och en baksida, ett
+// verktyg i handen (Gruvans pickhacka) och en mjuk mörk fläck under fötterna. Bär eleven
+// en sak i handen syns den i stället för verktyget, utom vid en kristall eller målet och
+// i svingen (#963). Utan verktyg syns elevens sak hela tiden. Bilderna görs i figur-bild.js.
 // ============================================================================
 
-import { vinkelDiff } from "./kamera.js";
-import { ritaSken } from "./gruvan-yta.js";
-import { BILD_BREDD } from "../../tre/avatar-bild.js";
+import { vinkelDiff } from "./vinkel.js";
+import { ritaSken } from "./sken.js";
+import { BILD_BREDD } from "./avatar-bild.js";
 import { LUFT } from "./figur-bild.js";
 
 export const BREDD = 1.25;
@@ -30,7 +30,8 @@ const STUDS_TAKT = 10;
 export const HOPP_TID = 0.5;
 export const HOPP_HOJD = HOJD / 2;
 /** prefers-reduced-motion: samma tid men en tredjedel så högt, alltså också långsammare. */
-export const HOPP_HOJD_LUGN = HOPP_HOJD / 3;
+const LUGN_DEL = 3;
+export const HOPP_HOJD_LUGN = HOPP_HOJD / LUGN_DEL;
 
 // Verktygets ruta och grepp, samma mått som .adv-hand-tool i games.css (figuren är 1 × 1,2 em).
 const VERKTYG_STORLEK = 0.58 * BREDD;
@@ -56,9 +57,9 @@ export function valjVy(vy, vinkel) {
   return Math.abs(vinkelDiff(vinkel, 0)) > grans ? "fram" : "bak";
 }
 
-/** Hoppets båge: 0 → 1 → 0. `t` = sekunder sedan avstampet. */
-export function hoppBage(t) {
-  const u = t / HOPP_TID;
+/** Hoppets båge: 0 → 1 → 0. `t` = sekunder sedan avstampet, `tid` = hela hoppet. */
+export function hoppBage(t, tid = HOPP_TID) {
+  const u = t / tid;
   return u <= 0 || u >= 1 ? 0 : 4 * u * (1 - u);
 }
 
@@ -120,6 +121,7 @@ export function byggFigur(T, { bilder, lugnt }) {
   grupp.add(skugga);
 
   let vy = "bak", gar = false, gangTid = 0, svingTid = null, hoppTid = null;
+  let hopp = { tid: HOPP_TID, hojd: HOPP_HOJD };
   let nara = false, nastan = false, hackaKvar = 0, hackan = !handsak;
   return {
     grupp,
@@ -129,9 +131,15 @@ export function byggFigur(T, { bilder, lugnt }) {
     verktyg,
     skugga,
     get vy() { return vy; },
-    /** Hoppa. Är figuren redan i luften händer inget. */
-    hoppa() {
-      if (hoppTid === null) hoppTid = 0;
+    /**
+     * Hoppa. Är figuren redan i luften händer inget. Standardvärdena är Gruvans.
+     * @param {{tid?:number, hojd?:number}} [o]  sekunder, och 3D-enheter i hoppets topp (en tredjedel
+     *   så högt vid prefers-reduced-motion)
+     */
+    hoppa({ tid = HOPP_TID, hojd = HOPP_HOJD } = {}) {
+      if (hoppTid !== null) return;
+      hopp = { tid, hojd: lugnt ? hojd / LUGN_DEL : hojd };
+      hoppTid = 0;
     },
     satGar(v) { gar = v; },
     /**
@@ -146,9 +154,9 @@ export function byggFigur(T, { bilder, lugnt }) {
     stega(p, riktning, kam, dt) {
       gangTid = gar ? gangTid + dt : 0;
       const studs = lugnt ? 0 : Math.abs(Math.sin(gangTid * STUDS_TAKT)) * STUDS;
-      if (hoppTid !== null) hoppTid = hoppTid + dt < HOPP_TID ? hoppTid + dt : null;
-      const bage = hoppTid === null ? 0 : hoppBage(hoppTid);
-      const lyft = bage * (lugnt ? HOPP_HOJD_LUGN : HOPP_HOJD);
+      if (hoppTid !== null) hoppTid = hoppTid + dt < hopp.tid ? hoppTid + dt : null;
+      const bage = hoppTid === null ? 0 : hoppBage(hoppTid, hopp.tid);
+      const lyft = bage * hopp.hojd;
       // Det högsta av de två, inte summan: då går studsen mjukt över i hoppet och tillbaka.
       kropp.position.set(p.x, FOT_HOJD + Math.max(studs, lyft), p.z);
       kropp.rotation.set(-LUTNING, Math.atan2(kam.x - p.x, kam.z - p.z), 0);

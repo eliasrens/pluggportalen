@@ -17,7 +17,7 @@ import { glidSteg } from "../src/adventure/movement.js";
 import { createImageWorld } from "../src/adventure/world.js";
 import { laddaThree } from "../src/tre/tre-ladda.js";
 import { skapaTreScen } from "../src/adventure/tre/scen-tre.js";
-import { BREDD, HOJD, HOPP_HOJD, HOPP_TID } from "../src/adventure/tre/figur.js";
+import { BREDD, HOJD, HOPP_HOJD, HOPP_TID } from "../src/tre/figur.js";
 import { BACK_FART, SVANG_FART } from "../src/adventure/tre/styrning.js";
 import { tillVarld } from "../src/adventure/tre/skala.js";
 

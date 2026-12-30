@@ -29,7 +29,7 @@
 import { el } from "../ui.js";
 import { createScratchCard } from "../scratchpad.js";
 import { problemDisplay, checkAnswer, expectedAnswerText } from "../rakna-core.js";
-import { nyttTryck } from "./nytt-tryck.js";
+import { nyttTryck } from "../nytt-tryck.js";
 
 /** Enkel HTML-escape för uppgiftstext/titel. */
 function esc(s) {

@@ -8,15 +8,21 @@
 //
 // All spellogik räknar i världspixlar; skala.js räknar om. Räknaren, prompten,
 // kompassen och kartan är vanlig HTML ovanpå canvasen. Här sätts delarna ihop:
-//   figur.js     elevens avatar, fram och bak, med pickhackan eller saken i handen
 //   kamera.js    följer bakom figuren
 //   styrning.js  tangenter och finger → riktning i världen
 //   skymning.js  det som står mellan kameran och figuren blir genomskinligt
+// och ur den delade src/tre/:
+//   figur.js     elevens avatar, fram och bak, med pickhackan eller saken i handen
 //   vakt.js      sänker nivån när det går långsamt, och ber om 2D när inget hjälper
 // ============================================================================
 
 import { laddaThree } from "../../tre/tre-ladda.js";
-import { NIVAER, NIVA_STANDARD, lasSparadNiva, pixelfaktor } from "../../tre/niva.js";
+import { NIVAER, NIVA_STANDARD, lasSparadNiva, ytfaktor } from "../../tre/niva.js";
+import { BREDD, HOJD, LUTNING_UT, byggFigur } from "../../tre/figur.js";
+import { laddaFigurBilder } from "../../tre/figur-bild.js";
+import { slappAllt } from "../../tre/geometri.js";
+import { lager } from "../../tre/val.js";
+import { skapaVakt } from "../../tre/vakt.js";
 import { createCompass } from "../compass.js";
 import { resolveHandTool } from "../hand-tool.js";
 import { gruvanTheme } from "../themes/gruvan.js";
@@ -25,28 +31,13 @@ import { till3d } from "./skala.js";
 import { JATTE_RADIE, KRISTALL_RADIE, VAGG_MARGINAL, skapaHinder } from "./hinder.js";
 import { byggGruva } from "./gruvan-varld.js";
 import { byggKristaller } from "./kristaller.js";
-import { slappAllt } from "./geometri.js";
 import { skapaKarta } from "./karta.js";
 import { kompassVinkel, skapaFoljKamera } from "./kamera.js";
 import { skapaStyrning } from "./styrning.js";
 import { skapaSkymning } from "./skymning.js";
-import { BREDD, HOJD, LUTNING_UT, byggFigur } from "./figur.js";
-import { laddaFigurBilder } from "./figur-bild.js";
-import { skapaVakt } from "./vakt.js";
-import { NIVA_NYCKEL, lager } from "../val.js";
+import { LANGSAM_NYCKEL, NIVA_NYCKEL } from "../val.js";
 
 const MORKER = 0x1d1622;
-/** Spelytan är aldrig större än så här utanför helskärm (.adventure-stage i games.css). */
-const VANLIG_YTA = 840 * 600;
-
-/**
- * Pixelfaktorn för en spelyta på w × h CSS-pixlar (#960). Upp till den vanliga spelytan är det nivåns
- * egen. Är ytan större (helskärm) ritas lika många bildpunkter som där, och webbläsaren förstorar:
- * hellre en lite mjukare bild än en dator som inte hinner med. Låg är billigare än Mellan även då.
- */
-export function ytfaktor(niva, devicePixelRatio, w, h) {
-  return pixelfaktor(niva, devicePixelRatio) * Math.min(1, Math.sqrt(VANLIG_YTA / (w * h)));
-}
 
 /**
  * Ladda three och rita elevens avatar, och ge en createScene till startAdventure.
@@ -152,7 +143,7 @@ export function skapaTreScen({ T, bilder, world, progressIcon, goal, skapaRender
     /** Delarna, för tester och mätningar. */
     tre: { T, scen, kamera, renderer, gruva, kristaller, figur, skymning, styrning },
     bevaka(tillReserv) {
-      vakt = skapaVakt({ canvas, niva, satNiva, tillReserv });
+      vakt = skapaVakt({ canvas, niva, satNiva, tillReserv, nivaNyckel: NIVA_NYCKEL, langsamNyckel: LANGSAM_NYCKEL });
     },
     begin() {
       storlek();

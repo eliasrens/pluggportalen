@@ -14,7 +14,7 @@ import { avatarMarkup, DEFAULT_AVATAR } from "./../avatars.js";
 import { gameFrame } from "./../game-shared.js";
 import { normalizeGenerator } from "./../exercise-types.js";
 import { startaAventyr } from "./start.js";
-import { skapaHelskarmsram } from "./helskarmsram.js";
+import { skapaHelskarmsram } from "../helskarmsram.js";
 import { makeQuestionAdapter } from "./question-adapter.js";
 import { makeGeneratorAdapter } from "./generator-adapter.js";
 import { THEMES } from "./themes/index.js";
