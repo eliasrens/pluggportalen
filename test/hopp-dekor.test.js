@@ -170,7 +170,7 @@ test("fel svar: havet går tillbaka med kameran till precis där det låg", () =
 
 test("mobilen vrids mitt i ett hopp: fri korridor efteråt. Byter bara fönstret storlek står sakerna kvar", () => {
   const smal = YTOR["390×844"], bred = { bredd: 804, hojd: 390, topp: 90 }, storre = { ...bred, bredd: 1000, hojd: 700 };
-  for (let fro = 1; fro <= 30; fro++) {
+  for (let fro = 1; fro <= 60; fro++) {
     const rng = seededRng(fro), bana = skapaBana({ slump: rng });
     let yta = fro % 2 ? smal : bred;
     const kor = (tid, kolla) => {
@@ -200,9 +200,9 @@ test("mobilen vrids mitt i ett hopp: fri korridor efteråt. Byter bara fönstret
       }
       kor(HOPP - 0.3);
       bana.ratt();
-      kor(EFTER_RATT, i > 3);
+      kor(EFTER_RATT, i >= 3);
       fraga();
-      kor(FLYT_IN + 0.2, i > 3);
+      kor(FLYT_IN + 0.2, i >= 3);
     }
   }
 });
