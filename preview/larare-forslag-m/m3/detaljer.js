@@ -73,7 +73,7 @@ function elever(S) {
 /** Fliken Områden: det eleverna får se med de områden som är ikryssade just nu. */
 function omraden(S) {
   const valda = S.utkast ?? klass(S.klass).omraden, L = OMRADEN.filter((o) => !valda.length || valda.includes(o.id));
-  return `${topp(`Det här ser ${S.klass}`, `${valda.length ? `${L.length} av ${OMRADEN.length} områden` : "Alla områden, för inget är ikryssat"}${S.utkast ? ", när du har sparat" : ""}`)}
+  return `${topp("Det här ser eleverna", `${S.klass} · ${valda.length ? `${L.length} av ${OMRADEN.length} områden` : "alla områden, för inget är ikryssat"}${S.utkast ? ", när du har sparat" : ""}`)}
     <section><ul class="rader sma">${L.map((o) => `<li><span class="vaxer">${o.namn}</span><span class="svag">${o.amne}</span></li>`).join("")}</ul></section>`;
 }
 function ser(S) {

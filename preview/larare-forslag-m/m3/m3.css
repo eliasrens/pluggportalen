@@ -33,7 +33,7 @@ h3, h4 { font-size: var(--t2); font-weight: 600; }
 button, input, select { font: inherit; color: inherit; }
 button { cursor: pointer; background: none; border: 0; padding: 0; text-align: left; }
 a { color: inherit; text-decoration: none; }
-b { font-weight: 550; }
+b { font-weight: 550; } legend { padding: 0; }
 code { font: 500 var(--t2)/1.4 ui-monospace, monospace; }
 [hidden] { display: none !important; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: var(--r1); }
@@ -59,7 +59,7 @@ main:focus, h1:focus, h2:focus { outline: none; }
 /* Menyn: klassraden står fast överst och genvägarna under den. Sedan är en grupp i taget öppen. */
 .meny { position: sticky; top: 0; z-index: 30; display: flex; flex-direction: column; gap: var(--s2); height: 100vh; height: 100dvh; padding: var(--s4) var(--s4) var(--s2); border-right: 1px solid var(--linje); background: var(--bg); }
 .menyrull { flex: 1; min-height: 0; display: flex; flex-direction: column; margin: 0 calc(-1 * var(--s4)); }
-.menylista { flex: 1; min-height: 0; overflow-y: auto; padding: 0 var(--s4); }
+.menylista { flex: 1; min-height: 0; overflow: hidden auto; padding: 0 var(--s4); }
 .menyrad { position: relative; display: flex; align-items: center; }
 .menyval, .gruppknapp { position: relative; display: flex; flex: 1; min-width: 0; align-items: center; gap: var(--s3); width: 100%; min-height: var(--menyrad); padding: 0 var(--s2); font-size: var(--t2); color: var(--dampad); }
 .menyval:hover { color: var(--text); } .menyrull :focus-visible { outline-offset: -2px; }
@@ -79,7 +79,7 @@ main:focus, h1:focus, h2:focus { outline: none; }
 .klassval { display: flex; align-items: center; gap: var(--s2); width: 100%; min-height: 44px; padding: 0 var(--s2); border-bottom: 1px solid var(--kant); font-size: var(--t2); }
 .klassval > .ik:first-child { margin-right: var(--s1); color: var(--accent); } .klassval > .ik:last-child, .klassval-ord { color: var(--dampad); } .klassval b, .mobilklass b { font-weight: 700; } .klassval:hover, .mobilklass:hover { border-color: var(--accent); }
 .byt { margin-left: auto; color: var(--accent); } .klassval:hover .byt { text-decoration: underline 1px; text-underline-offset: 4px; }
-.marke { display: inline-grid; align-self: center; color: var(--varning); }
+.marke { display: inline-grid; align-self: center; color: var(--dampad); }
 @media (max-height: 740px) and (min-width: 1100px) { :root { --menyrad: 30px; } .stjarna { height: 30px; } }
 @media (min-height: 860px) and (min-width: 1100px) { :root { --menyrad: 38px; } }
 /* Mycket låg skärm: då rullar genvägarna med resten av menyn. */
@@ -209,6 +209,14 @@ fieldset.val label { display: inline-flex; align-items: center; gap: var(--s1); 
   .lista, .detalj { padding-block: var(--s5) var(--s4); } .lista > .flikar { margin-top: 0; } .lista > .flikar + * { margin-top: var(--s3); } .spalter section + section { margin-top: var(--s3); }
 }
 
+/* Mellan 1 100 och 1 340 px är listan smal: spelen står i en spalt, och listan rullar för sig. */
+@media (min-width: 1100px) and (max-width: 1339px) {
+  :root { --t6: 2rem; }
+  .lista { padding-inline: var(--s6) var(--s5); } .rad { padding-block: 2px; }
+  .spalter { grid-template-columns: 1fr; } .spalter > div + div { margin-top: var(--s4); }
+  .namnlista { column-gap: var(--s5); } .sida-hem .lista .stapel { width: 72px; }
+}
+
 /* --- Under 1 100 px: menyn blir ikoner, och detaljerna visas i stället för listan. Då rullar sidan som vanligt. --- */
 @media (max-width: 1099px) {
   :root { --menybredd: 64px; --rad: 52px; }
@@ -219,15 +227,15 @@ fieldset.val label { display: inline-flex; align-items: center; gap: var(--s1); 
   .skarm { display: block; position: fixed; inset: 0; z-index: 28; background: var(--sloja); }
 }
 @media (min-width: 800px) and (max-width: 1099px) {
-  :root { --menybredd: 120px; }
+  :root { --menybredd: 128px; }
   .meny.utfalld { width: 256px; }
   .meny:not(.utfalld) { padding-inline: var(--s2); }
-  .meny:not(.utfalld) .menyrull { margin-inline: calc(-1 * var(--s2)); } .meny:not(.utfalld) .menylista { padding-inline: var(--s2); } .meny:not(.utfalld) .genvagar { margin-inline: var(--s2); }
+  .meny:not(.utfalld) .menyrull { margin-inline: calc(-1 * var(--s2)); } .meny:not(.utfalld) .menylista { padding-inline: var(--s2) 2px; } .meny:not(.utfalld) .genvagar { margin-inline: var(--s2); }
   .meny:not(.utfalld) :is(.sok, .klassval > .ik:first-child, .klassval .marke, .byt, .profil-namn, .profil > .ik) { display: none; }
   .meny:not(.utfalld) .sokknapp { display: grid; width: 100%; }
   /* Ikon med namnet under och stjärnan i hörnet. Allt i raden har samma textstorlek, klassen också. */
   .meny:not(.utfalld) :is(.menyval, .gruppknapp, .klassval) { font-size: var(--t1); }
-  .meny:not(.utfalld) .menyval { flex-direction: column; justify-content: center; gap: 2px; min-height: 52px; padding: 0; text-align: center; line-height: 1.2; }
+  .meny:not(.utfalld) .menyval { flex-direction: column; justify-content: center; gap: 2px; min-height: 52px; padding: 5px 0; text-align: center; line-height: 1.2; }
   .meny:not(.utfalld) .stjarna { position: absolute; top: 0; right: 0; width: 28px; height: 28px; margin: 0; }
   .meny:not(.utfalld) .gruppknapp { display: grid; grid-template-columns: 1fr auto; align-content: center; gap: 0; min-height: 44px; padding: 0; } .meny:not(.utfalld) .gruppknapp .antal { grid-row: 2; margin: 0; }
   .meny:not(.utfalld) .menyval .antal { margin: 0; } .meny:not(.utfalld) .genvagar :is(h2, p) { padding-inline: 0; }

@@ -21,7 +21,7 @@ const rad = (S, s) => `<div class="menyrad">${lank(s.id, `${ikon(s.ikon, 18)}<sp
 const genvagar = (S) => {
   const n = S.genvagar.length;
   return `<div class="genvagar" role="group" aria-labelledby="genvagar-h"><h2 id="genvagar-h">Genvägar${n ? `<span class="${S.fullt ? "fullt" : ""}">${n} av ${MAX_GENVAGAR}</span>` : ""}</h2>
-    ${n ? S.genvagar.map((id) => rad(S, sida(id))).join("") : `<p tabindex="-1">Stjärnmärk en sida så syns den här.</p>`}</div>`;
+    ${n ? S.genvagar.map((id) => rad(S, sida(id))).join("") : `<p tabindex="-1">Välj sidor med stjärnan.</p>`}</div>`;
 };
 /** Rubriken är en knapp. Är gruppen stängd står det som väntar i den kvar på rubriken, om det inte redan syns bland genvägarna. */
 function grupp(S, g) {
