@@ -57,6 +57,13 @@ och 120–165 driver sidan spelet i en påhittad takt. Ritandet är på riktigt 
 
 Rådata: [`980-sex-fall-fore.txt`](980-sex-fall-fore.txt) och [`980-sex-fall-efter.txt`](980-sex-fall-efter.txt).
 
+## En svag dator
+
+När processorn ritar (`mjuk`, 1656 × 953, 14 s) startar och slutar Havshoppet likadant före och efter: 26 bilder/s, nivå Mellan, faktor 0,56, i sju
+varvade körningar av varje version. I en av sju med bara den direkta höjningen (utan FINARE) hann ett vanligt steg till 0,67 börja efter 11 s, enligt
+de gamla reglerna. Takten ligger nära gränsen på 24 bilder/s, så vid annan last på datorn blev det ibland Låg, i både den gamla och den nya koden.
+För 12, 20, 27, 30 och 45 bilder/s är vägen exakt densamma i de simulerade testerna (`test/tre-direkt-980.test.js`).
+
 ## Skärmens täthet
 
 RTX 4050, en ny flik per rad, ytan 1366 × 768 eller 1920 × 1080 på skärmen, alltså mindre i CSS-bildpunkter när tätheten är högre:
