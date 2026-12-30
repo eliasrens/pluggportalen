@@ -1,0 +1,13 @@
+/* Lärarsidan steg 1d: gemensamma färger. Kopieras oförändrad till preview/larare-forslag-m/farger.css.
+   Välj med <html data-farg="hav|petrol|lavendel|gron" data-tema="mork|ljus">.
+   Gult = kräver uppmärksamhet och rött = ta bort är samma i alla färger. */
+[data-tema="mork"][data-farg="hav"]      { --bg:#10141B; --yta:#181E28; --linje:#2B3442; --text:#EEF2F8; --dampad:#A3AEBF; --accent:#7DB2FF; --fyll:#7DB2FF; --pa-fyll:#0B1524; --mjuk:#1B2B45; }
+[data-tema="mork"][data-farg="petrol"]   { --bg:#0F1618; --yta:#172124; --linje:#29383C; --text:#EDF4F5; --dampad:#9FB1B5; --accent:#56CBD6; --fyll:#56CBD6; --pa-fyll:#06191C; --mjuk:#143238; }
+[data-tema="mork"][data-farg="lavendel"] { --bg:#14131A; --yta:#1D1B26; --linje:#332F42; --text:#F2F0F8; --dampad:#ADA7BE; --accent:#BBA6FF; --fyll:#BBA6FF; --pa-fyll:#181029; --mjuk:#2D2547; }
+[data-tema="mork"][data-farg="gron"]     { --bg:#111716; --yta:#19211F; --linje:#2B3633; --text:#EEF4F1; --dampad:#A2B0AB; --accent:#4FD08A; --fyll:#2FC272; --pa-fyll:#06180E; --mjuk:#16351F; }
+[data-tema="ljus"][data-farg="hav"]      { --bg:#FAFBFD; --yta:#F0F4FA; --linje:#D5DDE9; --text:#141B26; --dampad:#4F5C70; --accent:#1D5FC4; --fyll:#1D5FC4; --pa-fyll:#FFFFFF; --mjuk:#DFEAFB; }
+[data-tema="ljus"][data-farg="petrol"]   { --bg:#FAFCFC; --yta:#EEF5F6; --linje:#D0DEE0; --text:#122022; --dampad:#4B6064; --accent:#0B6B77; --fyll:#0B6B77; --pa-fyll:#FFFFFF; --mjuk:#D8EEF1; }
+[data-tema="ljus"][data-farg="lavendel"] { --bg:#FBFAFD; --yta:#F3F1FA; --linje:#DCD7EA; --text:#1B1826; --dampad:#5B5570; --accent:#6442C4; --fyll:#6442C4; --pa-fyll:#FFFFFF; --mjuk:#E8E1FB; }
+[data-tema="ljus"][data-farg="gron"]     { --bg:#FAFCFB; --yta:#EFF5F1; --linje:#D2DED7; --text:#13201A; --dampad:#4C6156; --accent:#14703F; --fyll:#14703F; --pa-fyll:#FFFFFF; --mjuk:#D9F0E2; }
+[data-tema="mork"] { --varning:#F5C451; --fara:#FF9A8B; }
+[data-tema="ljus"] { --varning:#805500; --fara:#B3261E; }

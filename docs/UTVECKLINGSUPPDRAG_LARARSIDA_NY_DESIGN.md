@@ -2,7 +2,11 @@
 
 # ELIAS VAL
 
-**Inget slutgiltigt val än.** Elias väljer mellan L1, L2 och L3 (se "STEG 1c"). Skriv in valet här innan steg 2 börjar.
+**Inget slutgiltigt val än.** Elias väljer förslag (M1, M2 eller M3) och färg (Hav, Petrol, Lavendel eller Grön), se
+"STEG 1d". Skriv in valet här innan steg 2 börjar.
+
+**Efter L1–L3 (2026-12-30):** "en mix av L3 och L2. så menyn från L3 men layout från L2". Han vill också se andra färger
+än den gröna.
 
 **Riktningen är klar (2026-12-30):** A1 – Luftig är favoriten. Hans ord: "Min favorit av dessa 3 är den luftigare,
 däremot tyckte jag inte om att klassen står i en mycket större font än de andra", och sedan "kan du göra 3 nya skisser?
@@ -95,6 +99,35 @@ Samma avtal som i steg 1b: fyra sidor, mörkt och ljust, `#sida=…&tema=…`, v
 Lägg till `&klass=` i avtalet, så att vald klass följer med när man byter skiss.
 Ihopsättning: `preview/larare-forslag-l.html` (samma skal som i 1b), bilder i `docs/lararsida-forslag-l/`.
 Valet av A1 är alltså inte slutgiltigt: Elias väljer mellan L1, L2 och L3. Steg 2 är stoppat tills dess.
+
+---
+
+# STEG 1d – TRE FÖRSLAG: L3:S MENY + L2:S LAYOUT, MED VALBAR FÄRG (Elias 2026-12-30)
+
+Elias ord: "en mix av L3 och L2. så menyn från L3 men layout från L2... Kan du skapa 3 till förslag? Se även över den
+gröna färgtonen, kan vi arbeta med någon annan färgton? kan du också ha alternativ i de 3 förslagen där man kan trycka
+bland flera färger så får jag välja... Eller att du väljer 3 trendiga bra färger typ?"
+
+**Gemensamt:** menyn från L3 (klassen överst med Byt, bara den aktiva gruppen öppen, gruppernas rubriker syns alltid) och
+layouten från L2 (lista och detaljer bredvid, ingen sida rullar på dator). Luftigt, tunna linjer, inga rutor.
+Klassnamnet har aldrig större text än raderna runt det.
+
+| Förslag | Mapp | Idé |
+| --- | --- | --- |
+| **M1 – Rak mix** | `preview/larare-forslag-m/m1/` | Precis L3:s meny och L2:s layout, välputsat. Detaljerna syns alltid till höger |
+| **M2 – Detaljer vid behov** | `preview/larare-forslag-m/m2/` | Listan har hela bredden och mer luft. Detaljerna öppnas till höger först när man väljer något, och går att stänga |
+| **M3 – Med genvägar** | `preview/larare-forslag-m/m3/` | Överst i menyn ligger lärarens egna genvägar (högst fyra sidor, stjärnmärks), så att L3:s extra klick försvinner. Hem börjar med "Viktigast nu" från L3 |
+
+**Färger:** `/home/elias/.barista/uppdrag/lararsida-ny-design/farger.css` läggs oförändrad som
+`preview/larare-forslag-m/farger.css`, i epicgrenen innan kodarna startar. Alla tre använder bara de variablerna.
+- **Hav** (blå, förval), **Petrol** (blågrön), **Lavendel** (lila) och **Grön** (dagens, för jämförelse).
+- Färgen gäller knappar, reglage, markeringar, staplar och bakgrundens ton. Gult och rött behåller sin betydelse.
+- Inget grönt får vara kvar i de andra tre färgerna, utom i spelens och områdenas egna ikoner.
+
+**Avtal:** som 1c, plus `&farg=hav|petrol|lavendel|gron`. Ihopsättning `preview/larare-forslag-m.html`: raden överst får
+fyra färgknappar med namn och färgprov. Förslag, sida, klass, läge **och färg** följer med vid varje byte.
+Bilder i `docs/lararsida-forslag-m/`: varje förslag × fyra sidor i Hav mörkt, plus Hem i alla färger i mörkt och ljust.
+Steg 2 är stoppat tills Elias valt förslag och färg.
 
 ---
 
