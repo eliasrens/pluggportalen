@@ -30,7 +30,7 @@ const S = {
 };
 
 // --- Adressen -----------------------------------------------------------------
-const adress = () => `#sida=${S.sida}&tema=${S.tema}&klass=${S.klass}`;
+const adress = (id = S.sida) => `#sida=${id}&tema=${S.tema}&klass=${S.klass}`;
 /** `ny` = en ny sida, som bakåtknappen kan gå tillbaka från. */
 function skrivAdress(ny) {
   if (location.hash === adress()) return;
@@ -67,6 +67,7 @@ function rita(fokus) {
   document.documentElement.dataset.tema = S.tema;
   document.title = `${sida(S.sida).namn} – L2 Luftig med detaljer bredvid – Lärarsidan`;
   scen.innerHTML = ritaVy(S);
+  scen.querySelectorAll('a[data-act="sida"]').forEach((a) => { a.hash = adress(a.dataset.v); }); // så att en ny flik får samma läge och klass
   rullat.forEach(([n, y]) => { const e = scen.querySelector(`[data-rull="${CSS.escape(n)}"]`); if (e) e.scrollTop = y; });
   vandLista();
   // Den utfällda menyn ligger ovanpå sidan: då ska Tab inte hamna under den.
