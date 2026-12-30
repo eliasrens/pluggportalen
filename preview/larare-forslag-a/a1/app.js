@@ -166,11 +166,11 @@ const GOR = {
 
 document.addEventListener("click", (e) => {
   const b = e.target.closest("[data-act]");
+  if (S.popup && !e.target.closest(".pw.oppen")) stangPopup();
   if (b) {
     if (b.tagName === "A") { if (e.ctrlKey || e.metaKey) return; e.preventDefault(); }
     return GOR[b.dataset.act](b.dataset.v);
   }
-  if (S.popup && !e.target.closest(".pop")) stangPopup();
   if (!e.target.closest(".sok")) stangSok();
 });
 document.addEventListener("change", (e) => {

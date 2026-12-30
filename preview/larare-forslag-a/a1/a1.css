@@ -57,7 +57,7 @@ main:focus, h1:focus, h2:focus { outline: none; }
 .grupp { display: grid; padding-bottom: var(--s2); }
 .grupp h2 { padding: 2px var(--s2); font-size: var(--t1); font-weight: 500; letter-spacing: 0; color: var(--svag); }
 .val { position: relative; display: flex; align-items: center; gap: var(--s3); min-height: 28px; padding: 0 var(--s2); font-size: var(--t2); color: var(--svag); }
-.val:hover { color: var(--text); }
+.val:hover { color: var(--text); } .menylista :focus-visible { outline-offset: -2px; }
 .val[aria-current] { color: var(--text); font-weight: 650; } .val[aria-current] .ik { color: var(--gron); }
 .val[aria-current]::before { content: ""; position: absolute; left: calc(-1 * var(--s4)); top: 4px; bottom: 4px; width: 3px; background: var(--gron); }
 .antal { margin-left: auto; color: var(--varn); font-weight: 700; font-variant-numeric: tabular-nums; }
@@ -66,6 +66,7 @@ main:focus, h1:focus, h2:focus { outline: none; }
 .klassval-ord { font-size: var(--t1); color: var(--svag); } .klassval b { font-size: var(--t5); font-weight: 600; line-height: 36px; letter-spacing: -0.02em; }
 .klassval > .ik { margin-left: auto; align-self: center; color: var(--svag); } .klassval:hover > .ik { color: var(--text); } .klassval .marke { align-self: center; }
 .marke { display: inline-grid; color: var(--varn); }
+@media (max-height: 740px) and (min-width: 800px) { .val { min-height: 26px; } }
 @media (min-height: 860px) { .val { min-height: 34px; } .grupp { padding-bottom: var(--s4); } .grupp h2 { padding-block: var(--s1); } }
 
 /* Sök och profil */
@@ -117,7 +118,7 @@ section > h2 { margin-bottom: var(--s2); }
 [aria-expanded="true"] > .ik:last-child { transform: rotate(180deg); }
 .veck.oppen b { font-weight: 650; }
 .veck-inre { padding: 0 0 var(--s4); font-size: var(--t2); } .veck-inre > * + * { margin-top: var(--s2); }
-.hoger { display: inline-flex; align-items: center; gap: var(--s3); font-variant-numeric: tabular-nums; }
+.lage { display: inline-flex; align-items: center; gap: var(--s3); font-variant-numeric: tabular-nums; }
 .att { min-height: 72px; } .pagar { color: var(--varn); font-weight: 600; }
 .klassnamn { width: 48px; font-size: var(--t4); font-weight: 600; }
 .sida-hem .veck-inre { padding-left: 64px; }
@@ -165,7 +166,7 @@ fieldset.val label { display: inline-flex; align-items: center; gap: var(--s1); 
 
 /* Läxor */
 .datum { flex: none; width: 112px; font-size: var(--t2); font-weight: 550; } .datum .svag { font-weight: 400; }
-.sida-laxor .veck-knapp { min-height: 72px; } .sida-laxor .veck-inre { padding-left: 128px; } .sida-laxor .hoger { flex: none; }
+.sida-laxor .veck-knapp { min-height: 72px; } .sida-laxor .veck-inre { padding-left: 128px; } .sida-laxor .lage { flex: none; }
 .aldre > li { display: flex; align-items: center; justify-content: space-between; min-height: 48px; }
 
 /* "Sparat" står utanför raden när det finns plats, så att inget i raden flyttar sig. */
@@ -174,14 +175,12 @@ fieldset.val label { display: inline-flex; align-items: center; gap: var(--s1); 
 #besked { position: fixed; z-index: 70; left: 50%; bottom: var(--s5); max-width: min(92vw, 560px); width: max-content; padding: var(--s3) var(--s5); border-radius: var(--r3); background: var(--text); color: var(--yta); font-size: var(--t2); transform: translate(-50%, 16px); opacity: 0; pointer-events: none; transition: opacity 0.15s, transform 0.15s; }
 #besked.syns { opacity: 1; transform: translate(-50%, 0); }
 
-/* --- Smalare: menyn blir ikoner under 1 100 px och ☰ under 800 px. Panelen läggs ovanpå. --- */
+/* --- Smalare: menyn blir ikoner under 1 100 px och ☰ under 800 px. Då täcker panelen sidan. --- */
 @media (max-width: 1099px) {
-  .ram.medpanel { grid-template-columns: var(--menybredd) minmax(0, 1fr); }
-  .panel { position: fixed; z-index: 35; top: 0; right: 0; bottom: 0; width: var(--panelbredd); height: auto; box-shadow: var(--skugga); }
   .skarm { display: block; position: fixed; inset: 0; z-index: 28; background: #0009; }
 }
 @media (min-width: 800px) and (max-width: 1099px) {
-  :root { --menybredd: 64px; }
+  :root { --menybredd: 64px; --panelbredd: 344px; }
   .meny.utfalld { width: 256px; }
   .meny:not(.utfalld) { padding-inline: var(--s2); }
   .meny:not(.utfalld) .menylista { overflow: visible; margin: 0; padding: 0; }
@@ -193,7 +192,8 @@ fieldset.val label { display: inline-flex; align-items: center; gap: var(--s1); 
   .meny:not(.utfalld) .val .namn { position: absolute; left: calc(100% + 12px); z-index: 45; padding: 6px 12px; border-radius: var(--r2); background: var(--text); color: var(--yta); white-space: nowrap; opacity: 0; pointer-events: none; }
   .meny:not(.utfalld) .val:is(:hover, :focus-visible) .namn { opacity: 1; }
   .meny:not(.utfalld) .val .antal { position: absolute; top: -4px; right: 6px; font-size: var(--t1); }
-  .yta { padding-left: var(--s7); }
+  .yta { padding-left: var(--s7); } .medpanel .yta { padding-inline: var(--s6); } .medpanel .panel { padding-inline: var(--s5); }
+  .medpanel .namnlista { grid-template-columns: 1fr; grid-template-rows: none; grid-auto-flow: row; } .medpanel .tabell .anv { display: none; }
 }
 @media (max-width: 799px) {
   :root { --t6: 2rem; --topp: 56px; }
@@ -203,10 +203,10 @@ fieldset.val label { display: inline-flex; align-items: center; gap: var(--s1); 
   .yta { padding: var(--s6) var(--s4) var(--s7); } .yta > section + section, .yta > .snabbval + section { margin-top: var(--s6); }
   .att { gap: var(--s3); padding: var(--s3) 0; } .att .huvudknapp { padding: 0 var(--s4); }
   .veck-knapp { gap: var(--s3); } .klassnamn { width: 36px; } .sida-hem .veck-inre, .spel .veck-inre { padding-left: 0; } .sida-hem .stapel { display: none; }
-  .veck-rad { flex-wrap: wrap; gap: 0 var(--s2); } .spel .sparat { order: 3; padding-bottom: var(--s2); } .spel .hoger { font-size: var(--t1); }
-  .sida-laxor .veck-knapp { flex-wrap: wrap; gap: 0 var(--s3); padding: var(--s3) 0; } .datum { width: 100%; } .sida-laxor .veck-inre { padding-left: 0; } .sida-laxor .hoger { font-size: var(--t1); }
-  .filter { flex-basis: 100%; max-width: none; } .namnlista { column-gap: var(--s5); } .namnlista .pw, .tabell .anv { display: none; } .namnlista > li { min-height: 52px; } .elevnamn { min-height: 28px; }
-  .panel { z-index: 50; width: 100%; padding: var(--s5) var(--s4) var(--s6); border: 0; }
+  .veck-rad { flex-wrap: wrap; gap: 0 var(--s2); } .spel .sparat { order: 3; padding-bottom: var(--s2); } .spel .lage { font-size: var(--t1); }
+  .sida-laxor .veck-knapp { flex-wrap: wrap; gap: 0 var(--s3); padding: var(--s3) 0; } .datum { width: 100%; } .sida-laxor .veck-inre { padding-left: 0; } .sida-laxor .lage { font-size: var(--t1); }
+  .verktyg { column-gap: var(--s4); } .filter { flex-basis: 100%; max-width: none; } .namnlista { column-gap: var(--s5); } .namnlista .pw, .tabell .anv { display: none; } .namnlista > li { min-height: 52px; } .elevnamn { min-height: 28px; }
+  .panel { position: fixed; z-index: 50; inset: 0; height: auto; padding: var(--s5) var(--s4) var(--s6); border: 0; }
   .omraden { grid-template-columns: 1fr; gap: var(--s5); }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }

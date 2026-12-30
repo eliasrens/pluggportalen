@@ -17,7 +17,7 @@ const VISAS = 3; // så många rader i Att göra syns innan man fäller ut reste
 export function veck(S, nyckel, { titel, text = "", fore = "", hoger = "", efter = "" }, inre) {
   const oppen = S.oppna.has(nyckel);
   return `<li class="veck ${oppen ? "oppen" : ""}"><div class="veck-rad"><button type="button" class="veck-knapp" ${act("veck", nyckel)} aria-expanded="${oppen}">
-    ${fore}<span class="vaxer"><b>${titel}</b>${text ? `<span class="svag">${text}</span>` : ""}</span>${hoger ? `<span class="hoger svag">${hoger}</span>` : ""}${ikon("chev", 18)}</button>${efter}</div>
+    ${fore}<span class="vaxer"><b>${titel}</b>${text ? `<span class="svag">${text}</span>` : ""}</span>${hoger ? `<span class="lage svag">${hoger}</span>` : ""}${ikon("chev", 18)}</button>${efter}</div>
     ${oppen ? `<div class="veck-inre">${inre()}</div>` : ""}</li>`;
 }
 /** En hel del av sidan som fälls ut: rubriken är knappen. */
