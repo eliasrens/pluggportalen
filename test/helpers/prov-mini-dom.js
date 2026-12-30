@@ -31,6 +31,7 @@ class Nod {
     this.childNodes.push(n);
     return n;
   }
+  prepend(...ns) { const forr = this.childNodes; this.childNodes = []; this.append(...ns); this.childNodes.push(...forr); }
   removeChild(n) { this.childNodes = this.childNodes.filter((x) => x !== n); n.parentNode = null; return n; }
   replaceChildren(...ns) { for (const n of [...this.childNodes]) this.removeChild(n); this.append(...ns); }
   after(...ns) {

@@ -17,6 +17,8 @@ class SpelEl extends El {
     this.style = { setProperty: (k, v) => { this.style[k] = v; } };
     this.clientWidth = 800;
     this.clientHeight = 600;
+    this.offsetTop = 0;
+    this.offsetHeight = 60;
     this.dataset = new Proxy({}, {
       get: (_, k) => this.getAttribute(`data-${k}`) ?? undefined,
       set: (_, k, v) => { this.setAttribute(`data-${k}`, v); return true; },

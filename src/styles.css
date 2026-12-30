@@ -13477,3 +13477,199 @@ html.sz-paus .julv-vinkarm { animation-play-state: paused; }
   .lxe-glos-stegnamn { font-size: 0.95rem; }
   .lxe-glos-kort { height: 180px; }
 }
+
+/* ── src/styles/63-havshoppet.css ── */
+/* ==========================================================================
+   Havshoppet (#968, src/hopp/): HTML-lagret ovanpå 3D-scenen. Ytan är samma
+   .adventure-stage som äventyren har (games.css), så helskärmsramen fungerar
+   likadant. Texten är alltid mörk på ljusa plattor: den ska gå att läsa mot
+   alla biom.
+   ========================================================================== */
+
+.adventure-stage.hopp {
+  height: min(74vh, 720px);
+  min-height: 440px;
+  max-height: none;
+  background: #cfe8f5;
+  color: var(--text);
+  cursor: default;
+  touch-action: manipulation;
+}
+.adventure-stage.hopp:focus { outline: none; }
+.hopp-duk { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+
+/* --- Överst: räknaren, frågan och A–D-rutorna ----------------------------------- */
+
+.hopp-topp {
+  position: absolute;
+  top: 10px; left: 10px; right: 10px;
+  z-index: var(--z-scen-ui);
+  display: grid;
+  gap: 8px;
+  justify-items: center;
+  pointer-events: none;
+}
+.hopp-hud { justify-self: stretch; display: flex; align-items: center; gap: 8px; }
+.hopp-hud > * {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.92);
+  font-weight: 700;
+  white-space: nowrap;
+}
+.hopp-prickar { display: inline-flex; align-items: center; gap: 3px; }
+.hopp-prickar i { width: 11px; height: 11px; border: 2px solid #3b3350; border-radius: 50%; background: #fff; }
+.hopp-prickar i.klar { background: var(--gron); }
+/* Femte pricken är det säkra flaket: större och fyrkantig, med en flagga. */
+.hopp-prickar i.sakert { position: relative; width: 15px; height: 15px; border-radius: 4px; }
+.hopp-prickar i.sakert::after {
+  content: "";
+  position: absolute;
+  left: 4px; bottom: 9px;
+  width: 9px; height: 13px;
+  background: linear-gradient(#3b3350, #3b3350) left / 2px 100% no-repeat, linear-gradient(#ef6f6c, #ef6f6c) 2px 0 / 7px 7px no-repeat;
+}
+.hopp-varv { margin-left: auto; }
+.hopp-sluta { border: 0; color: var(--bla-mork); font: inherit; font-weight: 800; cursor: pointer; pointer-events: auto; }
+.hopp-sluta:hover { background: #fff; }
+.hopp-sluta:focus-visible { outline: 3px solid var(--bla-mork); outline-offset: 2px; }
+
+.hopp-fraga {
+  max-width: 100%;
+  margin: 0;
+  padding: 2px 26px;
+  border-radius: 20px;
+  background: #fff;
+  box-shadow: 0 2px 0 rgba(59, 51, 80, 0.35);
+  font-size: 56px;
+  font-weight: 800;
+  line-height: 1.15;
+  text-align: center;
+  overflow-wrap: anywhere;
+  hyphens: auto;
+}
+.hopp-fraga.lang { padding: 6px 18px; font-size: 40px; line-height: 1.1; }
+
+.hopp-rutor { width: min(100%, 900px); display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.hopp-rutor[hidden], .hopp-besked[hidden] { display: none; }
+.hopp-ruta {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 6px 12px;
+  border: 3px solid #3b3350;
+  border-radius: 14px;
+  background: #fff;
+  color: var(--text);
+  font: inherit;
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: left;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+  pointer-events: auto;
+}
+.hopp-ruta b { font-size: 28px; line-height: 1; color: var(--bla-mork); }
+
+/* --- Svaren på blocken ------------------------------------------------------------ */
+
+.hopp-svar-lager { position: absolute; inset: 0; pointer-events: none; }
+.hopp-block {
+  /* rutan runt blocket: hela blocket går att trycka på */
+  position: absolute;
+  top: 0; left: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+  pointer-events: auto;
+  touch-action: manipulation;
+}
+.hopp-platta {
+  position: relative;
+  padding: 0 0.35em;
+  border: 3px solid #3b3350;
+  border-radius: 12px;
+  background: #fff;
+  font-size: 1em; /* 28–52 px, sätts i hopp-panel.js (passaText), lika på alla block */
+  font-weight: 800;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+.hopp-block:focus, .hopp-ruta:focus { outline: none; }
+.hopp-block:hover .hopp-platta, .hopp-ruta:hover { background: #eaf4ff; }
+.hopp-block.vald .hopp-platta, .hopp-ruta.vald { background: #fff3c4; box-shadow: 0 0 0 4px #fff, 0 0 0 8px var(--bla-mork); }
+.hopp.last .hopp-block, .hopp.last .hopp-ruta { cursor: default; }
+.hopp-block.ratt .hopp-platta, .hopp-ruta.ratt { background: #d6f5df; border-color: var(--gron-mork); }
+.hopp-block.fel .hopp-platta, .hopp-ruta.fel { background: #ffe1df; border-color: #b83737; }
+.hopp-tecken { display: none; }
+.ratt .hopp-tecken, .fel .hopp-tecken {
+  position: absolute;
+  top: -22px; right: -20px;
+  display: grid;
+  place-items: center;
+  width: 32px; height: 32px;
+  border-radius: 50%;
+  background: var(--gron-mork);
+  color: #fff;
+  font-size: 20px;
+  font-weight: 800;
+}
+.hopp-ruta .hopp-tecken { top: -12px; right: -6px; }
+.fel .hopp-tecken { background: #b83737; }
+
+/* --- Beskedet och slöjan ------------------------------------------------------------ */
+
+.hopp-besked {
+  position: absolute;
+  bottom: 14px; left: 50%;
+  z-index: var(--z-scen-ui);
+  display: grid;
+  gap: 2px;
+  width: max-content;
+  max-width: calc(100% - 150px); /* fri från helskärmsknappen */
+  padding: 8px 20px;
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: 0 2px 0 rgba(59, 51, 80, 0.35);
+  text-align: center;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+.hopp-besked b { font-size: 1.7rem; line-height: 1.2; }
+.hopp-besked span { font-size: 1.1rem; font-weight: 600; }
+.hopp-sloja {
+  position: absolute;
+  inset: 0;
+  background: #f6fbff;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s;
+}
+.hopp-sloja.pa { opacity: 1; }
+
+@media (max-width: 620px) {
+  .adventure-stage.hopp { height: 76vh; height: 76dvh; }
+  .hopp-hud > * { min-height: 34px; padding: 4px 9px; font-size: 0.9rem; }
+  .hopp-varv { display: none; }
+  .hopp-rekord { margin-left: auto; }
+  .hopp-prickar i { width: 8px; height: 8px; border-width: 1.5px; }
+  .hopp-prickar i.sakert { width: 12px; height: 12px; }
+  .hopp-fraga.lang { padding: 6px 10px; }
+  .hopp-ruta { gap: 7px; padding: 5px 8px; font-size: 1.1rem; }
+  .hopp-besked { bottom: 68px; max-width: calc(100% - 20px); padding: 6px 14px; }
+  .hopp-besked b { font-size: 1.45rem; }
+  .hopp-besked span { font-size: 1rem; }
+}

@@ -115,6 +115,10 @@ export const sound = {
   nom() {
     tone([330, 262], { type: "square", dur: 0.07, gain: 0.07, gap: 0.1 });
   },
+  // Havshoppet (#968): plasket. Tonerna hör till biomet.
+  plask(toner) {
+    tone(toner, { type: "sine", dur: 0.18, gain: 0.14, gap: 0.07 });
+  },
   click() {
     tone(520, { type: "sine", dur: 0.06, gain: 0.06 });
   },

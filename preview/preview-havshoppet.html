@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="sv">
+  <head>
+    <!-- PREVIEW #968: Havshoppet, Ishavet i 3D. Adressen väljer frågorna:
+           (inget)         3:ans tabell          ?tabell=2,5,10   andra tabeller
+           ?division=1     även division
+           ?quiz=kort | lang | tva | manga      påhittade quizfrågor
+           ?niva=0 | 1 | 2                       Låg, Mellan, Hög
+           ?figur=rav | ren | robot | panda
+         window.hopp = spelet (hopp.scen.tre = 3D-delarna, för mätningar), window.hoppRatt() = rätt svar. -->
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Förhandsvisning – Havshoppet</title>
+    <link rel="stylesheet" href="../src/styles.css" />
+    <link rel="stylesheet" href="../src/games.css" />
+    <style>
+      body { padding: 12px; }
+      .rad { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; margin: 0 auto 10px; max-width: 1100px; font-size: 0.95rem; }
+      #yta { max-width: 1100px; margin: 0 auto; }
+    </style>
+  </head>
+  <body>
+    <div class="rad">
+      <a href="?tabell=3">3:ans tabell</a> <a href="?tabell=3&division=1">med division</a> <a href="?tabell=2,3,4,5,6,7,8,9">blandat</a>
+      <a href="?quiz=kort">quiz</a> <a href="?quiz=lang">långa svar</a> <a href="?quiz=tva">två svar</a>
+      <span id="matt"></span>
+    </div>
+    <div id="yta"></div>
+
+    <script type="module">
+      import { skapaHelskarmsram } from "../src/helskarmsram.js";
+      import { el } from "../src/ui-grund.js";
+
+      const val = new URLSearchParams(location.search);
+      if (val.has("niva")) sessionStorage.setItem("pp:havshoppet:niva", val.get("niva"));
+
+      const { startaHavshoppet } = await import("../src/hopp/hopp-spel.js");
+      const { tabellFragor, quizFragor } = await import("../src/hopp/hopp-kallor.js");
+
+      const QUIZ = {
+        kort: [
+          { question: "Vad heter Sveriges huvudstad?", options: ["Oslo", "Stockholm", "Malmö", "Kiruna"], answerIndex: 1 },
+          { question: "Vilket djur säger mu?", options: ["Ko", "Får", "Gris", "Häst"], answerIndex: 0 },
+          { question: "Vilken färg får blått och gult?", options: ["Lila", "Orange", "Grön", "Brun"], answerIndex: 2 },
+        ],
+        lang: [
+          { question: "Varför byggde vikingarna långa och smala skepp med platt botten?", options: ["För att kunna segla snabbt och ta sig upp i grunda floder", "För att skeppen skulle se farliga ut", "För att de inte hade tillräckligt med trä", "För att få plats med hästar och kor på däck"], answerIndex: 0 },
+          { question: "Vad är fotosyntes?", options: ["Växter gör socker av solljus, vatten och koldioxid", "Djur andas in syre", "Ett sätt att fotografera", "När löven faller"], answerIndex: 0 },
+        ],
+        tva: [
+          { question: "En val är en fisk.", options: ["Sant", "Falskt"], answerIndex: 1 },
+          { question: "Is flyter på vatten.", options: ["Sant", "Falskt"], answerIndex: 0 },
+        ],
+        manga: [
+          { question: "Vilket av talen är ett primtal?", options: ["4", "6", "7", "8", "9", "10"], answerIndex: 2 },
+          { question: "Vilken planet är störst?", options: ["Mars", "Jupiter", "Venus", "Jorden", "Saturnus"], answerIndex: 1 },
+          { question: "Vilket land gränsar till Sverige?", options: ["Norge", "Spanien", "Italien"], answerIndex: 0 },
+        ],
+      };
+      const FIGURER = {
+        rav: ["fox", ["keps", "cape", "svard"]],
+        ren: ["jul-av-ren", ["jul-stickad-halsduk", "jul-paket"]],
+        robot: ["robot", []],
+        panda: ["panda", ["glasogon", "ballong"]],
+      };
+      const [avatarId, avatarItems] = FIGURER[val.get("figur")] || FIGURER.rav;
+      const kalla = () => (val.has("quiz")
+        ? quizFragor(QUIZ[val.get("quiz")] || QUIZ.kort)
+        : tabellFragor({ tabeller: (val.get("tabell") || "3").split(",").map(Number), division: val.get("division") === "1" }));
+
+      const ram = skapaHelskarmsram(document.getElementById("yta"));
+      async function spela() {
+        window.hopp = await startaHavshoppet({ mount: ram.mount, kalla: kalla(), uid: "forhandsvisning", avatarId, avatarItems, paSluta: visaResultat });
+      }
+      function visaResultat(s) {
+        const kort = el(`<div class="panel center"><h2>Bra hoppat!</h2>
+          <p>${s.ratt} rätt svar. Längsta sträckan: <b>${s.langst}</b>. Rekord: <b>${s.rekord}</b>.</p>
+          <button class="btn" type="button">Spela igen</button></div>`);
+        kort.querySelector("button").addEventListener("click", spela);
+        ram.mount.replaceChildren(kort);
+      }
+      window.hoppRatt = () => window.hopp.fraga().alternativ.findIndex((a) => a.ratt);
+      await spela();
+
+      const matt = document.getElementById("matt");
+      let rutor = 0;
+      (function rakna() { rutor++; requestAnimationFrame(rakna); })();
+      setInterval(() => {
+        const r = window.hopp?.scen.tre.renderer;
+        matt.textContent = `${r.info.render.calls} ritanrop, ${rutor} bilder/s`;
+        rutor = 0;
+      }, 1000);
+    </script>
+  </body>
+</html>
