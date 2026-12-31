@@ -71,7 +71,8 @@ function skruvora(d, [x, y, b, h], H) {
 /** Ryggen i steg 1: batterilucka med blixt, galler och skruvar i nacken. */
 const baksida = ({ hy, ky, mork, H, K }, lucka = [40, 68, 20, 24, 4]) => {
   const [x, y, b, h, r] = lucka, mx = x + b / 2, my = y + h / 2, [hx, hh] = [H.halv[0] - 7.5, H.halv[1] - 6.2];
-  const blixt = `M${mx + 2.5} ${my - 9} L${mx - 5.5} ${my + 1} L${mx - 0.5} ${my + 1} L${mx - 3} ${my + 9} L${mx + 5.5} ${my - 1.5} L${mx + 0.5} ${my - 1.5} L${mx + 2.5} ${my - 9}`;
+  // Spegelvänd mot robotBak: figurens x går åt andra hållet när man ser den bakifrån.
+  const blixt = `M${mx - 2.5} ${my - 9} L${mx - 0.5} ${my - 1.5} L${mx - 5.5} ${my - 1.5} L${mx + 3} ${my + 9} L${mx + 0.5} ${my + 1} L${mx + 5.5} ${my + 1} L${mx - 2.5} ${my - 9}`;
   return [
     lock("bal", [x - 1.1, y - 1.1, b + 2.2, h + 2.2, r + 1.1], ky, BLACK, { sida: -1, glod: 2 }),
     lock("bal", [x + 1.1, y + 1.1, b - 2.2, h - 2.2, r - 1.1], ky, mork, { sida: -1, lyft: 0.8 }),

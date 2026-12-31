@@ -106,7 +106,7 @@ Materialet är som möblernas i `rum3d/rum-bygg.js`: matt, färg per hörn, och 
 
 ### Den enklare formen
 
-Samma recept med färre steg i varje form, runt en fjärdedel av trianglarna. Använd den när figuren är **under 200 bildpunkter hög** på skärmen. Då syns ingen skillnad. I närbild blir konturen kantig.
+Samma recept med färre steg i varje form, mellan en fjärdedel och en tredjedel av trianglarna. Använd den när figuren är **under 200 bildpunkter hög** på skärmen. Då syns ingen skillnad. I närbild blir konturen kantig.
 
 | | Hel | Enklare | Hel, fem plagg | Enklare, fem plagg |
 |---|---|---|---|---|
@@ -184,7 +184,7 @@ export const recept = { plats: "hatt", delar: ({ hatt }) => passaHatt(keps(), ha
 Knappen **Mät siluetterna** eller konsolen ger likheten i procent:
 
 ```js
-await matSiluett("fox")                        // { fram: 94.9, bak: 85.3, fargFram, fargBak, trianglar }
+await matSiluett("fox")                        // { fram: 94.7, bak: 85.3, fargFram, fargBak, trianglar }
 await matAlla({ klader: ["keps"], enkel: true }) // alla registrerade figurer
 ```
 
