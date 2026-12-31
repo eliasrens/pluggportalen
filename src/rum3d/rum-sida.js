@@ -60,6 +60,7 @@ export function oppnaRumSida({ lager, titel, vidFarg = () => {}, laddaScen = lad
   /** Ritar om allt som kan ha ändrats. */
   function visa() {
     if (stangd || !m) return;
+    const fokus = document.activeElement;
     const { rum, hall, vald } = m, { saker, fonster } = m.syns();
     if (scen) {
       const { index, paletteId, golv } = rum, nytt = [index, paletteId, golv].join();
@@ -74,8 +75,8 @@ export function oppnaRumSida({ lager, titel, vidFarg = () => {}, laddaScen = lad
     if (!hall) lada.rita();
     const drar = !!styr?.drar;
     hud.visa({ m, drar, tips: hall && !drar ? TEXT.hall : forstaGangen(m.rumLista) ? TEXT.valkommen : "" });
-    const knapp = document.activeElement; // en knapp som försvann får inte ta tangentbordet med sig
-    if (rot.contains(knapp) && (knapp.disabled || knapp.hidden)) yta.focus();
+    // En knapp som försvann får inte ta tangentbordet med sig.
+    if (rot.contains(fokus) && (fokus.disabled || fokus.hidden)) yta.focus();
   }
 
   /** Efter något eleven gjort: ett nej förklaras, och en stängd dörr nämns en gång. */
