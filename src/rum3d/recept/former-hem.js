@@ -6,7 +6,8 @@
 //   bojtRor(punkter, radie, farg)     rör genom flera punkter
 //   remsa(punkter, tjock, djup, farg) band genom punkter [x, y], `djup` brett längs z
 //   skiva(radie, tjock, farg, pos)    rund platta med framsidan mot +z
-//   stjarna(radie, farg, pos, val)    femuddig stjärna mot +z. val: tjock, kant, glod, ligger (platt, sedd uppifrån)
+//   stjarna(radie, farg, pos, val)    femuddig stjärna mot +z. val: tjock, kant, glod, ligger (platt, sedd uppifrån),
+//                                     fri (syns bakifrån också: konturen är en tunnare platta mitt i)
 //   medKant(del, kant, bak)           en platt del på en annan, med jämn kontur runt om. bak = så långt bakom framsidan
 //   lutad(v, ut)                      `vrid` för en del som är vänd åt v runt lodlinjen och lutar `ut` radianer åt det hållet
 //   plus(storlek, farg, pos)          litet kors som lyser
@@ -53,8 +54,8 @@ const uddar = (r, tjock, farg, pos, { ligger, ...val }) => Array.from({ length: 
 });
 
 /** Konturen är en större mörk stjärna bakom. Annars hade varje udde fått sin egen kontur. */
-export function stjarna(r, farg, [x, y, z], { tjock = 0.03, kant = 0.02, ...val } = {}) {
-  const bak = kant ? uddar(r + kant / 0.373, tjock, INK, [x, y, z - Math.min(tjock, kant) / 2], {}) : [];
+export function stjarna(r, farg, [x, y, z], { tjock = 0.03, kant = 0.02, fri = false, ...val } = {}) {
+  const bak = kant ? uddar(r + kant / 0.373, fri ? tjock / 2 : tjock, INK, [x, y, fri ? z : z - Math.min(tjock, kant) / 2], {}) : [];
   return [...bak, ...uddar(r, tjock, farg, [x, y, z], val)];
 }
 
