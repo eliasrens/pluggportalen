@@ -18,15 +18,16 @@ function vinge(d) {
   const oval = agg([50 + d * 19, 58, VINGE_Z], [8.9, 12.9, 1.8], 18, 10);
   return del("bal", { tri: oval.tri, pos: oval.pos.map(([x, y, z]) => [x, y, z - 0.35 * (Math.abs(x - 50) - 19)]) }, VINGE, { kant: TUNN, glod: 0.6 });
 }
+/** Knopparna sitter en aning längre in än i bilden, så att hela antennen ryms under kepsen, som där. */
 const antenn = (d) => [
-  ritat("huvud", ror([[50 + d * 7, 17, 0], [50 + d * 8.8, 11, 0], [50 + d * 11, 7, 0], [50 + d * 13, 6, 0]], TUNN / 2, { nu: 8, nv: 8 }), BLACK, { glod: 2 }),
-  ritat("huvud", agg([50 + d * 13, 5.5, 0], [2, 2, 2], 10, 6), RAND, { glod: 2 }),
+  ritat("huvud", ror([[50 + d * 7, 17, 0], [50 + d * 8.8, 11, 0], [50 + d * 10.2, 8.4, 0], [50 + d * 11.5, 7.3, 0]], TUNN / 2, { nu: 8, nv: 8 }), BLACK, { glod: 2 }),
+  ritat("huvud", agg([50 + d * 11.5, 6.9, 0], [1.8, 1.8, 1.8], 10, 6), RAND, { glod: 2 }),
 ];
 
 export const recept = {
   matt: stdMatt({
-    mun: 47, sticker: stickerPar("antenn", [57, 16], [63, 5.5], 2),
-    rygg: { yta: (x, y) => -Math.max(kropp(x, y), 2 - VINGE_Z), djup: 16.5, vingar: { x: 69, y: 58, z: VINGE_Z } },
+    mun: 47, sticker: stickerPar("antenn", [57, 16], [61.5, 6.9], 2),
+    rygg: { yta: (x, y) => -Math.max(kropp(x, y), 2 - VINGE_Z), djup: 17.7, sjunk: 1.5, vingar: { x: 69, y: 58, z: VINGE_Z } },
   }),
   delar: (matt) => [
     ...par(vinge),

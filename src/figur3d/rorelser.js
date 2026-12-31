@@ -61,7 +61,7 @@ const RAK = () => ({
 
 /** Så mycket längre ner foten når när benet är svängt vinkeln v än när det hänger rakt ner. */
 function fotNer({ fot }, v) {
-  const [, hoft, z0] = LEDER.benV.vid, y = fot.y - hoft, z = fot.z - z0, ry = fot.r[1] + LINJE, rz = fot.r[2] + LINJE;
+  const [, hoft, z0] = LEDER.benV.vid, y = fot.y - hoft, z = fot.z - z0, ry = fot.r[1] + fot.kant, rz = fot.r[2] + fot.kant;
   return y * cos(v) + z * sin(v) + hypot(ry * cos(v), rz * sin(v)) - y - ry;
 }
 
@@ -120,7 +120,7 @@ const POSER = {
   sova(p, t, { rygg }, { hojd }) {
     const a = sin(t * 1.3);
     p.lut = -PI / 2;
-    p.lyft = hojd + rygg.djup + LINJE - SJUNK;
+    p.lyft = hojd + rygg.djup + LINJE - SJUNK - rygg.sjunk;
     p.bak = 44; // figurens mitt hamnar över gruppens mitt, med huvudet bakåt
     p.bred = 1 + 0.02 * a;
     p.huvud = [0.16, 0, 0.12];

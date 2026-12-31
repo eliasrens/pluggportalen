@@ -24,7 +24,7 @@ function puffar() {
 }
 
 export const recept = {
-  matt: stdMatt({ mun: 48, buk: 107, rygg: { djup: 16.5 } }),
+  matt: stdMatt({ mun: 48, buk: 109.1, rygg: { djup: 16.3 } }),
   delar: ({ fot }) => [
     ...benen(fot, MORK),
     del("bal", svarvad(STDKROPP, DJUP, 26), ULL),

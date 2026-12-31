@@ -47,7 +47,7 @@ export const recept = {
     vila: { armV: 32, armH: 55 },
     leder: { armV: { vid: [37, 68, 11] }, armH: { vid: [63, 68, 11] } },
     hand: { V: [28, 83, 9.6], H: [79, 79, 9.6] },
-    rygg: { yta: (x, y) => -kropp(x, y) - 4, djup: 19 }, // utanpå taggarna
+    rygg: { yta: (x, y) => -kropp(x, y) - 4, djup: 20.2, sjunk: 4 }, // utanpå taggarna
   }),
   delar: ({ fot }) => [
     ...benen(fot, HUD),

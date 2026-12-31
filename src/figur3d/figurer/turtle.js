@@ -54,7 +54,7 @@ export const recept = {
     kropp: { profil: PROFIL, djup: DJUP, runt }, mun: 47,
     leder: { armV: { vid: [37, 66, AXEL] }, armH: { vid: [63, 66, AXEL] } },
     hand: { V: [28, 81, AXEL - 1.4], H: [79, 77, AXEL - 1.4] },
-    rygg: { yta: (x, y) => -rygg(x, y), djup: 20 }, // skalet sjunker ner lite i madrassen
+    rygg: { yta: (x, y) => -rygg(x, y), djup: 22.4, sjunk: 5.5 },
   }),
   delar: ({ fot }) => [
     ...benen(fot, HUD),

@@ -16,9 +16,11 @@ const vinge = (led, dir) => vingarm(led, dir, "M27 56 Q16 70 26 84", "M33 62 Q32
 const NABBEN = kudde("M50 39 L45 45 Q50 49 55 45 L50 39", [50, 44], { z: kropp(50, 44) - 1, fram: 7, bak: 1, inn: 1.1 });
 const nabbYta = (x, y) => (Math.abs(x - 50) < 5 && y > 39.5 && y < 47 ? NABBEN.yta(x, y) : 0);
 
-/** Tre tår, utan kontur som i bilden. */
-const tar = (led, fx) => [[-4, 7], [0, 10], [4, 7]].map(([ut, fram]) =>
-  ritat(led, ror([[fx, 105.5, 1], [fx + ut * 0.6, 111, 1 + fram * 0.4], [fx + ut, 113.8, 1 + fram]], 1.7, { nu: 8, nv: 5 }), NABB));
+/** Tre tår framåt och en bakåt, utan kontur som i bilden. Undersidan är rundad, så att foten rullar på golvet. */
+const tar = (led, fx) => [
+  ...[-4, 0, 4].map((ut) => [[fx, 105.5, 1], [fx + ut * 0.55, 111.5, 1.8], [fx + ut * 0.85, 113.8, 3.6], [fx + ut, 112.8, 6]]),
+  [[fx, 108, 0.5], [fx, 112.8, -0.5], [fx, 112.8, -3]],
+].map((p) => ritat(led, ror(p, 1.7, { nu: 8, nv: 5 }), NABB));
 
 export const recept = {
   matt: skapaMatt({
@@ -29,7 +31,7 @@ export const recept = {
     leder: { armV: { vid: [30, 60, 6] }, armH: { vid: [70, 60, 6] } },
     hals: { nacke: 54.5 },
     hand: { V: [26, 82, 6], H: [74, 82, 6], r: 3 }, // vingspetsarna
-    fot: { y: 110.5, z: 5, r: [5.5, 2, 7.5] },
+    fot: { y: 114.1, z: 1.6, r: [5.7, 1, 5.6], kant: 0 },
     sticker: stickerPar("örontofs", [66, 19], [73, 8], 5),
   }),
   delar: ({ fot }) => [
