@@ -1,6 +1,7 @@
 // Recept i 3D: vardagsrummet (soffa, TV, bokhylla …). Så skrivs ett recept: delar.js.
 
 import { lada, cyl, kula, ben, TRA, TRAM, GRON, GRONM, GRONL, GUL, ROSA, BLA, KRAM, ROD, LILA, GRA, INK } from "./delar.js";
+import { bojtRor, ror } from "./former-hem.js";
 
 export const VARDAGSRUM = {
   lampa: {
@@ -64,7 +65,22 @@ export const VARDAGSRUM = {
       lada([0.42, 0.42, 0.16], GUL, [-0.62, 0.83, -0.08], { runda: 0.08, vrid: [-0.25, 0, 0.15] }),
     ],
   },
-  gungstol: { yta: [1, 1], hojd: 1.2 },
+  gungstol: {
+    yta: [1, 1], hojd: 1.2, sitt: [0.6, 0.06],
+    delar: [
+      // Medar, ben och armstöd, lika på båda sidor.
+      ...[-0.33, 0.33].flatMap((x) => [
+        ...bojtRor([[-0.45, 0.15], [-0.3, 0.075], [-0.1, 0.04], [0.1, 0.04], [0.3, 0.075], [0.45, 0.15]].map(([z, y]) => [x, y, z]), 0.035, TRAM),
+        ror([x, 0.06, 0.25], [x, 0.76, 0.27], 0.035, TRA),
+        ror([x, 0.06, -0.25], [x, 0.5, -0.22], 0.035, TRA),
+        lada([0.1, 0.06, 0.58], TRA, [x, 0.78, 0.04], { runda: 0.025 }),
+      ]),
+      lada([0.74, 0.12, 0.62], TRA, [0, 0.45, 0.02], { runda: 0.05 }),
+      lada([0.7, 0.72, 0.09], TRA, [0, 0.8, -0.32], { runda: 0.045, vrid: [-0.14, 0, 0] }),
+      ...[-0.2, 0, 0.2].map((x) => lada([0.06, 0.52, 0.02], "#e0b98c", [x, 0.82, -0.272], { runda: 0.008, kant: 0, vrid: [-0.14, 0, 0] })),
+      lada([0.56, 0.14, 0.5], ROD, [0, 0.56, 0.05], { runda: 0.065 }),
+    ],
+  },
   bokhylla: {
     yta: [1.5, 0.5], hojd: 1.86, bord: 1.86,
     delar: [

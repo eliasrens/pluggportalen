@@ -1,6 +1,26 @@
 // Recept i 3D: sovrummet och förvaringen (sängar, byrå, skrivbord, dator, garderob). Så skrivs ett recept: delar.js.
 
-import { lada, cyl, kula, ben, TRA, TRAM, TRAL, GUL, BLA, KRAM, GRA, INK } from "./delar.js";
+import { lada, cyl, kula, ben, TRA, TRAM, TRAL, GUL, ROSA, BLA, KRAM, ROD, LILA, GRA, INK } from "./delar.js";
+import { remsa, ror, stjarna } from "./former-hem.js";
+
+const GRONT = "#6fc66f";
+/** Hängmattans duk från sidan. */
+const DUK = [-0.6, -0.48, -0.34, -0.18, 0, 0.18, 0.34, 0.48, 0.6].map((x) => [x, 0.45 + 0.9 * x * x]);
+
+/** Sömmen på ett täcke: prickar längs tre kanter. pos = mitt på täckets ovansida. */
+const prickar = (farg, b, l, [x, y, z]) => [
+  ...[-1, 1].flatMap((s) => [0, 1, 2, 3, 4].map((i) => [x + (s * b) / 2, z - l / 2 + (i * l) / 5])),
+  ...[0, 1, 2, 3, 4].map((i) => [x - b / 2 + (i * b) / 4, z + l / 2]),
+].map(([px, pz]) => cyl([0.018, 0.018, 0.008], farg, [px, y, pz], { sidor: 8, kant: 0 }));
+
+/** Täcke med vågig kant längs sidorna och prickad söm, som i shoppens bild. */
+const tacke = (farg, b, l, [x, y, z]) => [
+  lada([b, 0.18, l], farg, [x, y, z], { runda: 0.08 }),
+  ...[0, 1, 2, 3].map((i) => cyl([l / 8, l / 8, b - 0.03], farg, [x, y - 0.03, z - l / 2 + (l * (i + 0.5)) / 4],
+    { sidor: 14, vrid: [0, 0, Math.PI / 2], skala: [0.13 / (l / 8), 1, 0.96], kant: 0.018 })),
+  ...prickar(LJUS[farg], b - 0.18, l - 0.18, [x, y + 0.09, z]),
+];
+const LJUS = { [GRONT]: "#c9f0dc", [ROSA]: "#ffd3e2" };
 
 export const SOVRUM = {
   sang: {
@@ -16,10 +36,61 @@ export const SOVRUM = {
       lada([0.85, 0.2, 0.42], "#ffffff", [0, 0.69, -0.8], { runda: 0.09 }),
     ],
   },
-  enkelsang: { yta: [1, 2], hojd: 1 },
-  vaningsang: { yta: [1.5, 2.5], hojd: 2.2 },
-  hangmatta: { yta: [2, 1], hojd: 1.4 },
-  golvmadrass: { yta: [1, 2], hojd: 0.25 },
+  enkelsang: {
+    yta: [1, 2], hojd: 1, sitt: [0.62, 0.3],
+    delar: [
+      ...ben(0.38, 0.86, 0.2, TRAM, 0.06),
+      lada([0.9, 0.2, 1.84], TRA, [0, 0.28, 0]),
+      lada([0.94, 0.84, 0.13], TRA, [0, 0.55, -0.9]),
+      lada([0.94, 0.5, 0.12], TRA, [0, 0.4, 0.9]),
+      lada([0.86, 0.2, 1.68], KRAM, [0, 0.47, 0], { runda: 0.08 }),
+      ...tacke(GRONT, 0.92, 1.12, [0, 0.52, 0.27]),
+      lada([0.62, 0.18, 0.36], BLA, [0, 0.63, -0.6], { runda: 0.08 }),
+    ],
+  },
+  vaningsang: {
+    // Eleven sitter i den övre sängen. I den undre hade huvudet gått igenom den övre.
+    yta: [1.5, 2.5], hojd: 2.2, sitt: [1.76, 0.2],
+    delar: [
+      ...[[-0.66, -1.12], [0.66, -1.12], [-0.66, 1.06], [0.66, 1.06]].map(([x, z]) => lada([0.12, 2.16, 0.12], TRA, [x, 1.08, z], { runda: 0.04 })),
+      ...[[0.5, GRONT, GUL], [1.6, ROSA, BLA]].flatMap(([y, farg, kudde]) => [
+        lada([1.3, 0.12, 2.16], TRA, [0, y - 0.14, -0.03], { runda: 0.03 }),
+        lada([1.22, 0.24, 2.08], KRAM, [0, y, -0.03], { runda: 0.09 }),
+        ...tacke(farg, 1.3, 1.36, [0, y + 0.07, 0.3]),
+        lada([0.8, 0.18, 0.38], kudde, [0, y + 0.19, -0.78], { runda: 0.08 }),
+      ]),
+      ...[-0.66, 0.66].map((x) => ror([x, 1.96, -1.1], [x, 1.96, 1.04], 0.035, TRAM)),
+      ror([-0.66, 1.96, -1.12], [0.66, 1.96, -1.12], 0.035, TRAM),
+      ...[0.06, 0.5].map((x) => ror([x, 0, 1.18], [x, 1.86, 1.18], 0.035, TRAM, { andar: true })),
+      ...[0.3, 0.66, 1.02, 1.38].map((y) => ror([0.06, y, 1.18], [0.5, y, 1.18], 0.028, TRAM)),
+    ],
+  },
+  hangmatta: {
+    yta: [2, 1], hojd: 1.4, sitt: [0.56, 0.05],
+    delar: [
+      ...[-1, 1].flatMap((s) => [
+        ror([s * 0.93, 0, -0.4], [s * 0.8, 1.32, 0], 0.045, TRA),
+        ror([s * 0.66, 0, 0.4], [s * 0.8, 1.32, 0], 0.045, TRA),
+        kula(0.07, TRA, [s * 0.8, 1.31, 0]),
+        ...[-0.32, 0, 0.32].map((z) => ror([s * 0.8, 1.27, 0], [s * 0.58, 0.79, z], 0.012, INK, { sidor: 6, kant: 0 })),
+        ror([s * 0.585, 0.78, -0.38], [s * 0.585, 0.78, 0.38], 0.03, TRAM, { andar: true }),
+      ]),
+      ...remsa(DUK, 0.05, 0.74, "#f49e4c"),
+      ...[-0.22, 0.22].flatMap((z) => remsa(DUK.map(([x, y]) => [x, y + 0.027]), 0.01, 0.05, "#fde9a8", { z, kant: 0 })),
+      lada([0.24, 0.13, 0.46], BLA, [-0.38, 0.69, 0], { runda: 0.06, vrid: [0, 0, -0.5] }),
+    ],
+  },
+  golvmadrass: {
+    yta: [1, 2], hojd: 0.35, sitt: [0.26, 0.3],
+    delar: [
+      lada([0.9, 0.2, 1.9], KRAM, [0, 0.13, 0], { runda: 0.09 }),
+      ...[-0.7, -0.4].flatMap((z) => [-0.45, 0.45].map((x) => kula(0.022, TRAM, [x, 0.13, z], { kant: 0 }))),
+      ...[-0.25, 0.25].map((x) => kula(0.022, TRAM, [x, 0.13, 0.95], { kant: 0 })),
+      lada([0.94, 0.17, 1.02], ROD, [0, 0.175, 0.39], { runda: 0.07 }),
+      ...prickar("#ffb1b8", 0.76, 0.84, [0, 0.262, 0.39]),
+      lada([0.62, 0.15, 0.36], LILA, [0, 0.265, -0.66], { runda: 0.07 }),
+    ],
+  },
   nattduksbord: {
     yta: [0.5, 0.5], hojd: 0.6, bord: 0.6,
     delar: [
@@ -62,5 +133,16 @@ export const SOVRUM = {
       lada([0.32, 0.13, 0.04], "#e6c49c", [0.46, 0.41, 0.31], { runda: 0.02, kant: 0.014 }),
     ],
   },
-  garderob: { yta: [1, 0.5], hojd: 2 },
+  garderob: {
+    yta: [1, 0.5], hojd: 2,
+    delar: [
+      ...ben(0.36, 0.15, 0.14, TRAM),
+      lada([0.94, 1.82, 0.42], TRA, [0, 1.04, -0.02]),
+      ...[[-1, ROSA], [1, BLA]].flatMap(([s, farg]) => [
+        lada([0.41, 1.68, 0.03], "#e0b98c", [s * 0.215, 1.04, 0.2], { runda: 0.012, kant: 0.014 }),
+        kula(0.035, TRAM, [s * 0.07, 1.02, 0.225], { kant: 0.01 }),
+        ...stjarna(0.12, farg, [s * 0.215, 1.45, 0.218], { tjock: 0.012, kant: 0 }),
+      ]),
+    ],
+  },
 };

@@ -1,9 +1,37 @@
 // Recept i 3D: dekor, och värmelampan. Så skrivs ett recept: delar.js.
 
-import { lada, cyl, kula, TRA, GRON, ROSA, ROD, GRA, INK } from "./delar.js";
+import { lada, cyl, kula, TRA, TRAM, GRON, GUL, ROSA, BLA, KRAM, ROD, LILA, GRA, INK } from "./delar.js";
+import { bojtRor, plus, remsa, ror, skiva, stjarna } from "./former-hem.js";
+
+const STAL = "#a8bad1";
+const GULD = "#f2a93b";
+
+/** Halvcirkeln i regnbågen, och snöret som vimplarna hänger i. */
+const bage = (r) => Array.from({ length: 15 }, (_, i) => [-Math.cos((i * Math.PI) / 14) * r, -0.28 + Math.sin((i * Math.PI) / 14) * r]);
+const snore = (x) => 0.05 + 0.18 * x * x;
+
+/** Discokulans speglar: rader av små plattor runt klotet. */
+const speglar = (r, [x, y, z]) => [-0.96, -0.48, 0, 0.48, 0.96].flatMap((hojd, rad) => {
+  const antal = Math.round(12 * Math.cos(hojd)), ut = r * 0.985;
+  return Array.from({ length: antal }, (_, i) => {
+    const a = (i * 2 * Math.PI) / antal, [s, c, sh, ch] = [Math.sin(a), Math.cos(a), Math.sin(hojd), Math.cos(hojd)];
+    return lada([0.068, 0.068, 0.02], (i + rad) % 3 ? "#c9eefb" : "#ffffff", [x + s * ch * ut, y + sh * ut, z + c * ch * ut],
+      { runda: 0, kant: 0, glod: true, vrid: [Math.atan2(-sh, c * ch), Math.asin(s * ch), Math.atan2(s * sh, c)] });
+  });
+});
 
 export const DEKOR = {
-  varmelampa: { yta: [0.5, 0.5], hojd: 0.8, sort: "smasak" },
+  varmelampa: {
+    yta: [0.5, 0.5], hojd: 0.8, sort: "smasak", lyser: 0.45,
+    delar: [
+      cyl([0.12, 0.14, 0.04], STAL, [-0.08, 0.02, 0]),
+      ...bojtRor([[-0.15, 0.03, 0], [-0.15, 0.6, 0], [-0.13, 0.68, 0], [-0.08, 0.72, 0], [0.08, 0.72, 0]], 0.022, STAL),
+      cyl([0.135, 0.09, 0.22], ROD, [0.08, 0.64, 0]),
+      kula(0.085, "#fde9a8", [0.08, 0.52, 0], { skala: [1, 0.75, 1], kant: 0.018, glod: true }),
+      ...[-0.06, 0, 0.06].flatMap((x) => bojtRor([[0.08 + x, 0.42, 0], [0.08 + x * 1.3, 0.35, 0], [0.08 + x, 0.28, 0], [0.08 + x * 1.3, 0.21, 0]],
+        0.009, GUL, { sidor: 6, kant: 0, glod: true })),
+    ],
+  },
   krukvaxt: {
     yta: [0.5, 0.5], hojd: 1.1,
     delar: [
@@ -39,8 +67,25 @@ export const DEKOR = {
       lada([0.72, 0.17, 0.01], "#5b8fc7", [0, -0.2, 0.092], { runda: 0.004, kant: 0 }),
     ],
   },
-  stjarnor: { yta: [1.5, 0], hojd: 1, sort: "vagg" },
-  regnbage: { yta: [1.5, 0], hojd: 1, sort: "vagg" },
+  stjarnor: {
+    yta: [1.5, 0], hojd: 1, sort: "vagg", lyser: 0.05,
+    delar: [
+      ...stjarna(0.4, GUL, [-0.26, 0.04, 0.04], { tjock: 0.05, glod: true }),
+      ...stjarna(0.22, ROSA, [0.4, 0.22, 0.04], { tjock: 0.05, glod: true }),
+      ...stjarna(0.21, BLA, [0.36, -0.24, 0.04], { tjock: 0.05, glod: true }),
+      skiva(0.05, 0.01, "#fff9e8", [-0.32, 0.12, 0.068], { sidor: 14, kant: 0, glod: true }),
+      ...plus(0.15, GUL, [-0.56, -0.36, 0.02]),
+    ],
+  },
+  regnbage: {
+    yta: [1.5, 0], hojd: 1, sort: "vagg",
+    delar: [
+      ...remsa(bage(0.4), 0.58, 0.04, INK, { z: 0.02, kant: 0 }),
+      ...[ROD, "#f49e4c", GUL, "#6fc66f", BLA].flatMap((farg, i) => remsa(bage(0.616 - i * 0.108), 0.108, 0.05, farg, { z: 0.045 - i * 0.003, kant: 0 })),
+      ...[-0.52, 0.52].flatMap((x) => [[-0.12, -0.02, 0.11], [0.02, 0.06, 0.14], [0.12, -0.02, 0.1]].map(([dx, dy, r]) =>
+        kula(r, "#ffffff", [x + dx, -0.3 + dy, 0.08], { skala: [1, 0.9, 0.5], kant: 0.02 }))),
+    ],
+  },
   akvarium: {
     yta: [1, 0.5], hojd: 0.5, sort: "smasak",
     delar: [
@@ -52,9 +97,51 @@ export const DEKOR = {
       lada([0.85, 0.05, 0.4], INK, [0, 0.5, 0], { runda: 0.02 }),
     ],
   },
-  girlang: { yta: [2, 0], hojd: 0.5, sort: "vagg" },
-  ballonger: { yta: [0.5, 0.5], hojd: 1.6 },
-  kaktus: { yta: [0.5, 0.5], hojd: 0.6, sort: "smasak" },
+  girlang: {
+    yta: [2, 0], hojd: 0.5, sort: "vagg",
+    delar: [
+      ...bojtRor([-0.9, -0.6, -0.3, 0, 0.3, 0.6, 0.9].map((x) => [x, snore(x), 0.03]), 0.014, INK, { sidor: 6, kant: 0 }),
+      ...[[ROD, "#ffb1b8"], [GUL, "#fde9a8"], ["#6fc66f", "#c9f0dc"], [BLA, "#c9eefb"]].flatMap(([farg, ljus], i) => {
+        const x = -0.57 + i * 0.38, y = snore(x) - 0.1;
+        return [
+          cyl([0.2, 0.2, 0.03], farg, [x, y, 0.03], { sidor: 3, vrid: [Math.PI / 2, 0, 0], kant: 0.018 }),
+          skiva(0.035, 0.01, ljus, [x, y + 0.02, 0.048], { sidor: 12, kant: 0 }),
+        ];
+      }),
+      ...[-0.9, 0.9].flatMap((x) => [-1, 1].map((s) =>
+        cyl([0.07, 0.07, 0.03], LILA, [x + s * 0.045, snore(x), 0.035], { sidor: 3, vrid: [Math.PI / 2, (-s * Math.PI) / 2, 0], kant: 0.014 }))),
+    ],
+  },
+  ballonger: {
+    yta: [1, 1], hojd: 1.6,
+    delar: [
+      ...[[ROD, -0.2, 1.24, -0.08, 0.25], [BLA, 0.21, 1.28, -0.1, 0.25], [GUL, 0.01, 0.96, 0.16, 0.23]].flatMap(([farg, x, y, z, r]) => [
+        kula(r, farg, [x, y, z], { skala: [1, 1.16, 1] }),
+        cyl([0.012, 0.045, 0.06], farg, [x, y - r * 1.16 - 0.02, z], { sidor: 10, kant: 0.012 }),
+        kula(0.055, "#ffffff", [x - r * 0.42, y + r * 0.55, z + r * 0.74], { skala: [0.8, 1.2, 0.4], kant: 0, vrid: [-0.5, -0.4, 0] }),
+        ror([x, y - r * 1.16 - 0.04, z], [0, 0.12, 0], 0.009, INK, { sidor: 6, kant: 0 }),
+      ]),
+      cyl([0.05, 0.11, 0.12], ROSA, [0, 0.06, 0]),
+      kula(0.06, ROSA, [-0.08, 0.14, 0], { skala: [1.2, 0.8, 0.7], kant: 0.018 }),
+      kula(0.06, ROSA, [0.08, 0.14, 0], { skala: [1.2, 0.8, 0.7], kant: 0.018 }),
+    ],
+  },
+  kaktus: {
+    yta: [0.5, 0.5], hojd: 0.6, sort: "smasak",
+    delar: [
+      cyl([0.1, 0.12, 0.15], "#f49e4c", [0, 0.075, 0]),
+      ...[-0.5, 0, 0.5].map((v) => ror([Math.sin(v) * 0.121, 0.03, Math.cos(v) * 0.121], [Math.sin(v) * 0.108, 0.12, Math.cos(v) * 0.108], 0.01, "#ffe9cc", { kant: 0, sidor: 6 })),
+      cyl([0.13, 0.13, 0.06], "#f08a3c", [0, 0.17, 0], { kant: 0.02 }),
+      kula(0.1, "#6fc66f", [0, 0.34, 0], { skala: [1, 1.75, 1] }),
+      ...[[-1, 0.27], [1, 0.31]].flatMap(([s, y]) => [
+        ror([s * 0.07, y, 0], [s * 0.17, y + 0.02, 0], 0.035, "#6fc66f"),
+        kula(0.047, "#6fc66f", [s * 0.17, y + 0.075, 0], { skala: [1, 1.7, 1], kant: 0.02 }),
+      ]),
+      ...[[0, 0.42], [-0.045, 0.34], [0.045, 0.34], [0, 0.27]].map(([x, y]) => lada([0.008, 0.035, 0.01], INK, [x, y, 0.094], { runda: 0, kant: 0 })),
+      ...stjarna(0.07, ROSA, [0, 0.505, 0.03], { tjock: 0.03, kant: 0.012 }),
+      skiva(0.018, 0.01, "#fde9a8", [0, 0.505, 0.048], { sidor: 10, kant: 0 }),
+    ],
+  },
   vaggklocka: {
     yta: [0.5, 0], hojd: 0.5, sort: "vagg",
     delar: [
@@ -91,8 +178,53 @@ export const DEKOR = {
       cyl([0.03, 0.07, 0.1], GRA, [0, 0.53, 0]),
     ],
   },
-  discokula: { yta: [0.5, 0.5], hojd: 0.5, sort: "vagg" },
-  spegel: { yta: [1, 0.5], hojd: 1.8 },
-  pokal: { yta: [0.5, 0.5], hojd: 0.5, sort: "smasak" },
-  teleskop: { yta: [1, 1], hojd: 1.5 },
+  discokula: {
+    yta: [0.5, 0], hojd: 0.5, sort: "vagg", lyser: 0.05,
+    delar: [
+      skiva(0.05, 0.03, TRAM, [0, 0.21, 0.015], { kant: 0.015 }),
+      ror([0, 0.21, 0.02], [0, 0.21, 0.22], 0.014, TRAM, { kant: 0.012 }),
+      cyl([0.035, 0.04, 0.06], TRAM, [0, 0.165, 0.22], { kant: 0.015 }),
+      kula(0.175, "#8fd0ea", [0, -0.03, 0.22], { kant: 0.022 }),
+      ...speglar(0.175, [0, -0.03, 0.22]),
+      ...plus(0.08, GUL, [-0.2, 0.12, 0.02]),
+      ...plus(0.08, ROSA, [0.2, -0.17, 0.02]),
+    ],
+  },
+  spegel: {
+    yta: [1, 0.5], hojd: 1.8,
+    delar: [
+      ...[-0.22, 0.22].flatMap((x) => [ror([x * 1.35, 0, 0.17], [x, 0.36, 0], 0.03, TRAM), ror([x * 1.35, 0, -0.2], [x, 0.5, -0.02], 0.03, TRAM)]),
+      skiva(1, 0.09, TRA, [0, 0.95, 0], { sidor: 36, skala: [0.44, 1, 0.77] }),
+      skiva(1, 0.02, "#c9eefb", [0, 0.95, 0.045], { sidor: 36, skala: [0.33, 1, 0.65], kant: 0.014 }),
+      ...remsa([[-0.17, 1.35], [-0.215, 1.18], [-0.23, 1], [-0.215, 0.8]], 0.045, 0.01, "#ffffff", { z: 0.057, kant: 0 }),
+      ...remsa([[-0.06, 1.47], [0.02, 1.49], [0.09, 1.46]], 0.035, 0.01, "#ffffff", { z: 0.057, kant: 0 }),
+      kula(0.05, TRAM, [0, 1.74, 0], { kant: 0.018 }),
+    ],
+  },
+  pokal: {
+    yta: [0.5, 0.5], hojd: 0.5, sort: "smasak",
+    delar: [
+      lada([0.27, 0.09, 0.2], TRA, [0, 0.05, 0], { runda: 0.025 }),
+      lada([0.16, 0.035, 0.01], KRAM, [0, 0.05, 0.102], { runda: 0, kant: 0 }),
+      cyl([0.035, 0.05, 0.1], GULD, [0, 0.14, 0]),
+      cyl([0.12, 0.05, 0.1], GUL, [0, 0.23, 0]),
+      cyl([0.14, 0.12, 0.2], GUL, [0, 0.375, 0]),
+      cyl([0.12, 0.12, 0.01], GULD, [0, 0.473, 0], { kant: 0 }),
+      ...[-1, 1].flatMap((s) => bojtRor([[0.13, 0.44], [0.19, 0.44], [0.215, 0.4], [0.2, 0.34], [0.16, 0.3], [0.11, 0.285]].map(([x, y]) => [s * x, y, 0]),
+        0.017, GULD, { sidor: 8, kant: 0.014 })),
+      ...stjarna(0.065, KRAM, [0, 0.375, 0.14], { tjock: 0.02, kant: 0.01 }),
+    ],
+  },
+  teleskop: {
+    yta: [1, 1], hojd: 1.5,
+    delar: [
+      ...[[-0.4, 0.22, TRAM], [0.4, 0.22, TRAM], [0, -0.42, TRA]].map(([x, z, farg]) => ror([x, 0, z], [x * 0.1, 0.84, z * 0.1], 0.03, farg)),
+      cyl([0.07, 0.08, 0.12], TRAM, [0, 0.84, 0]),
+      ror([-0.28, 0.7, 0], [0.3, 1.24, 0], [0.13, 0.1], BLA, { andar: true, sidor: 18 }),
+      ror([-0.38, 0.607, 0], [-0.28, 0.7, 0], 0.055, TRAM, { andar: true, sidor: 14 }),
+      ror([0.17, 1.119, 0], [0.23, 1.175, 0], 0.142, GUL, { andar: true, sidor: 18, kant: 0.016 }),
+      ror([0.3, 1.24, 0], [0.306, 1.2456, 0], 0.105, "#c9eefb", { sidor: 18, kant: 0 }),
+      ...stjarna(0.08, GUL, [-0.03, 0.935, 0.118], { tjock: 0.02, kant: 0.012 }),
+    ],
+  },
 };
