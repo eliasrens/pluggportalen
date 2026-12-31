@@ -22,7 +22,7 @@ import { activeLock, formatKlockslag, lockLabel } from "./class-lock.js";
 import { clearClassLock, serverNow } from "./data-class-lock.js";
 import { klasserAndrade } from "./teacher-classes-store.js";
 import {
-  LAGRING, SNABBVAL, attGoraRader, harOmraden, inaktiva, klassKort, komIgangSteg, synligaKlasser, visaKomIgang,
+  LAGRING, SNABBVAL, attGoraRader, harOmraden, inaktiva, klassKort, komIgangSteg, matchensKlasser, synligaKlasser, visaKomIgang,
 } from "./teacher-hem-logik.js";
 import { doldaKlasser, lasHem, lasLokalt, sparaDoldaKlasser, sparaLokalt, FIRESTORE } from "./teacher-hem-data.js";
 import { avsnitt, detaljyta, h, knapp, rader, sidhuvud } from "./larare-ui/index.js";
@@ -94,7 +94,7 @@ export async function pageLarareHem(ctx) {
       }),
       live: st.live.map((s) => {
         const ids = s.participatingClassIds || [];
-        return { id: s.id, namn: s.name || "Live-match", lobby: s.status === "lobby", classId: ids.length === 1 ? ids[0] : null, klass: ids.map(namnPa).join(", ") };
+        return { id: s.id, namn: s.name || "Live-match", lobby: s.status === "lobby", classId: ids.length === 1 ? ids[0] : null, klass: matchensKlasser(s, classes) };
       }),
       inaktiva: visas.map((c) => ({ classId: c.id, klass: klassNamn(c), elever: members.get(c.id) ? inaktiva(members.get(c.id), c.studentIds) : [] })),
     });

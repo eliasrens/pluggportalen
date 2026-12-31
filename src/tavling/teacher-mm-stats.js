@@ -114,7 +114,8 @@ export function renderMmTable(ctx, host, { students, statsById, competition, loa
   const open = (tr) => {
     const id = tr?.dataset.student;
     if (!byId.has(id)) return;
-    onOppna?.(openMmStudentDetail(byId.get(id), rowById.get(id), { competition, loadTraining }).ruta, tr);
+    const { ruta } = openMmStudentDetail(byId.get(id), rowById.get(id), { competition, loadTraining });
+    onOppna?.(ruta, tr);
   };
   tbody.addEventListener("click", (e) => open(e.target.closest("tr.lrt-row")));
   tbody.addEventListener("keydown", (e) => {

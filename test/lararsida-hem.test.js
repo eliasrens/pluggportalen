@@ -15,7 +15,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import {
   KOM_IGANG, LAGRING, SNABBVAL, attGoraRader, dagarSedan, fintNamn, harOmraden, inaktiva, klassKort, komIgangSteg,
-  namnLista, omradesNamn, ovatDenHarVeckan, synligaKlasser, veckostart, visaKomIgang,
+  matchensKlasser, namnLista, omradesNamn, ovatDenHarVeckan, synligaKlasser, veckostart, visaKomIgang,
 } from "../src/teacher-hem-logik.js";
 import { ovatIdag } from "../src/projection-sync.js";
 
@@ -116,6 +116,13 @@ describe("klasskort, Att göra och Snabbval", () => {
     assert.equal(rader[4].titel, "3 elever i 4B har inte övat på 2 veckor");
     assert.equal(rader[4].text, "David, Ines och Kevin");
     assert.equal(rader[4].hash, "#/larare/klassen/elever?klass=4b");
+  });
+  it("Live på Hem (#996): en klass läraren inte har visas med namnet från matchen, inte med id:t", () => {
+    const classes = [{ id: "klass-a", name: "4A" }];
+    const match = { participatingClassIds: ["klass-a", "klass-b", "klass-c"], classNames: { "klass-a": "3A", "klass-b": "4B" } };
+    assert.equal(matchensKlasser(match, classes), "4A, 4B, klass-c");
+    assert.equal(matchensKlasser({ participatingClassIds: ["klass-a"] }, classes), "4A", "äldre match utan namn");
+    assert.equal(matchensKlasser({}, classes), "");
   });
   it("Snabbval (#996): fem knappar rakt till det öppna formuläret; områdena nås i menyn", () => {
     assert.deepEqual(SNABBVAL.map((s) => [s.titel, s.hash]), [

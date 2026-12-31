@@ -39,7 +39,7 @@
 .mmt-sida .mmt-ak[aria-pressed="true"] { border-color: var(--lu-markering); color: var(--lu-text); }
 
 /* --- Resultatet ---------------------------------------------------------------------------- */
-.mmt-sida .mmt-historik { display: grid; gap: var(--lu-avst-24); }
+.mmt-sida .mmt-historik { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--lu-avst-24); }
 .mmt-sida .mmt-historik > .lu-fakta { max-width: 760px; }
 
 /* --- Tabellerna: tunna linjer och namnen till vänster ------------------------------------------ */

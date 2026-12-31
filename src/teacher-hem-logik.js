@@ -119,6 +119,10 @@ export function omradesNamn(assigned, namnKarta = {}) {
     .filter(Boolean);
 }
 
+/** Matchens klasser på Hem: namnet nu, eller namnet från matchen när läraren inte har klassen. */
+export const matchensKlasser = (match, classes) => (match.participatingClassIds || [])
+  .map((id) => classes.find((c) => c.id === id)?.name || match.classNames?.[id] || id).join(", ");
+
 /**
  * Ett kompakt klasskort (2.4).
  * @param {object} c  klassdokumentet
