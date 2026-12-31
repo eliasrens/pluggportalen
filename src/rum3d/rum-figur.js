@@ -14,6 +14,7 @@
 //       p, riktning   där den står och hållet den är vänd åt      golv = mattans höjd      kam = kamerans plats
 //       fart          meter i sekunden, minus = baklänges         vila = platsen den sitter eller ligger på (rum-vila.js)
 //   figur.hoppa(), figur.satKvall(pa), figur.slapp()
+//   figur.flytta()              eleven är i ett nytt rum: nästa steg ställer figuren där direkt, utan att den glider
 //   figur.matt()                måtten när den ligger på rygg, till sovplats() i rum-vila.js
 // ============================================================================
 

@@ -269,3 +269,25 @@ test("kameran glider upp över sängen när figuren sover och ner igen. Med mins
     g.stang();
   }
 });
+
+test("byter eleven rum från sängen, från soffan och under gång är figuren och kameran på plats i första bilden", async () => {
+  for (const id of ["sang", "soffa", null]) for (const utseende of [() => i3d("fox"), platt]) {
+    const start = { rum: 0, x: MITT.x, z: MITT.z + 1.55, riktning: -Math.PI / 2 };
+    const g = rigg.gaIn({ rum: [id ? { [id]: { ...MITT, r: 0 } } : {}, {}], plats: start, utseende: await utseende() }), vad = `${id} ${g.inne.figur.rorelse ? "3D" : "platt"}`;
+    if (id) g.tryck("e");
+    else g.ner("w");
+    g.steg(id ? 40 : 10);
+    assert.equal(g.inne.vila, { sang: "sova", soffa: "sitta" }[id] ?? null, vad);
+    g.m.bytRum(1);
+    g.inne.satRum(g.m.rum); // rumsknapparna: utan dörr
+    g.scen.visaRum(g.ritas());
+    g.steg(1);
+    const { x, z, riktning } = g.inne.plats, { grupp, kropp, rorelse } = g.inne.figur, f = rorelse ? grupp.position : kropp.position, oga = g.scen.tre.kamera.position;
+    assert.ok(Math.hypot(f.x - x, f.z - z) < 0.01 && Math.abs(grupp.position.y) < 0.1, `${vad}: figuren ${f.x.toFixed(2)}, ${f.z.toFixed(2)}, ska vara ${x.toFixed(2)}, ${z.toFixed(2)}`);
+    // Kameran hinner släpa ett steg efter den som går.
+    const bakom = { x: x - 2.9 * Math.cos(riktning), y: 1.95, z: z - 2.9 * Math.sin(riktning) }, bort = Math.hypot(oga.x - bakom.x, oga.y - bakom.y, oga.z - bakom.z);
+    assert.ok(bort < 0.15, `${vad}: kameran är ${bort.toFixed(2)} m från sin plats`);
+    if (rorelse) assert.equal(rorelse, id ? "sta" : "ga", vad);
+    g.stang();
+  }
+});

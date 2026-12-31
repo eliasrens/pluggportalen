@@ -105,6 +105,8 @@ export function skapaInne({ scen, utseende, lugnt, yta, rum: forstaRum, plats = 
     styrning = skapaStyrning({ yaw: () => f.yaw, riktning: dit.riktning });
     f.folj(p, dit.riktning, 0);
     res();
+    [ovan, over] = [0, null];
+    figur.flytta();
     armerad = { ...p };
     scen.lysVid(p);
     if (golv.trangt(p, dorrar.filter((d) => d.till !== null).map((d) => d.golv))) vid.sag(TEXT.trangt);

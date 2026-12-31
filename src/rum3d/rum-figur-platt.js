@@ -37,6 +37,7 @@ export function skapaPlattFigur(T, bilder, { lugnt }) {
       if (luft <= 0) luft = HOPP_TID;
       figur.hoppa({ hojd: HOPP.hojd });
     },
+    flytta() {}, // den platta är alltid på plats direkt
     satKvall(pa) {
       for (const s of skyltar) s.material.color.setHex(pa ? BILD_KVALL : 0xffffff);
     },

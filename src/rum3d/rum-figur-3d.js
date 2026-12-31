@@ -60,6 +60,7 @@ export function skapaFigur3d(T, { figur3d: figur, gangfart }, { lugnt }) {
     get rorelse() { return figur.rorelse; },
     matt: () => (matten ??= mat()),
     hoppa: () => figur.satRorelse("hoppa", HOPP),
+    flytta() { nu = vilar = resa = null; },
     satKvall: (pa) => figur.satEgenljus(pa ? BILD_KVALL : 0xffffff),
     stega({ p, golv = 0, riktning, dt, gar, fart, vila }) {
       if (vila) figur.satRorelse(vila.sort, { hojd: vila.hojd - (vila.sort === "sova" ? SJUNK : 0) });

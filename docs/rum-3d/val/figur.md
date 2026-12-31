@@ -38,12 +38,15 @@ await karta([...TRE.map((figur) => ({ figur, klader: K, lage: "ga", vrid: 205, t
   { figur: "fox", mobel: "sang", lage: "sova", platt: true, text: "platt figur i sängen" }], M);
 ```
 
+**Saknas:** en bild av en sovande figur bakifrån. Den tas när armarna har flyttats (#1034).
+
 Utan `vrid` är det elevens egen kamera. Bilderna ur appen är tagna i `preview/preview-rum-3d-app.html?som=elev1`.
 
 ## 3D eller platt
 
 - Saknas figuren eller ett enda plagg i 3D, eller går laddningen fel, visas **hela** figuren platt. En 3D-figur utan plagget hade
   sett ut som om plagget var borta.
+- Byter eleven rum från sängen, soffan eller under gång står figuren och kameran direkt på plats i det nya rummet.
 - Vid klädbyte byggs en ny figur, och den gamla släpps. Figuren sitter eller ligger kvar under tiden.
 
 ## Sova
