@@ -8,7 +8,7 @@ const PALS = "#C9996B", LJUS = "#F0DFC2", FLACK = "#A97B4F";
 const NOS = nosmatt(47, 9, 6.2, 24), ansikte = hogst(huvud, kulYta(...NOS));
 
 export const recept = {
-  matt: stdMatt({ ansikte, mun: 49, svans: SVANS }),
+  matt: stdMatt({ ansikte, mun: 49, svans: SVANS, vila: { upp: 120 } }),
   delar: (matt) => [
     ...stdKropp(matt, PALS, LJUS),
     ...svansUr("M65 96 Q80 92 82 80", PALS),

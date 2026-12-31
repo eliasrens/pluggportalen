@@ -121,7 +121,7 @@ function axlar([x, y, b, h, r], djup, farg) {
 
 /** Det som är lika i alla tre grenarna i steg 3 (robot3Frame). */
 const STOR = {
-  huvud: [21, 10, 58, 47, 15, 21], kropp: [26, 57, 48, 48, 12, 15.5], ora: null, vila: { armV: 26, armH: 26, sova: 0 },
+  huvud: [21, 10, 58, 47, 15, 21], kropp: [26, 57, 48, 48, 12, 15.5], ora: null, vila: { armV: 26, armH: 26, sova: 0, upp: 110 },
 };
 const storFot = (mork) => [54, 101, 24, 12, 6, 10, blanda(mork)];
 /** Vitt till hälften ovanpå fotens färg, som i bilden. */

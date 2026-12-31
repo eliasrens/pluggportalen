@@ -1,10 +1,13 @@
-// Figurerna i 3D (#1034): pärlhalsbandet mot armarna och vingarna i alla rörelser. Varje pärla ska vara hel utanför armen
+// Figurerna i 3D (#1034): lyfta armar i alla rörelser. Handen går inte in i huvudet, och varje pärla på halsbandet är hel utanför armen
 // eller helt dold i den. Räknas i armens egen ställning, så att bara pärlorna flyttas och inte hela armen.
 import test from "node:test";
 import assert from "node:assert/strict";
 import { recept as halsband } from "../src/figur3d/plagg/parlhalsband.js";
 import { REGISTER } from "../src/figur3d/register.js";
 import { RORELSER, stallning } from "../src/figur3d/rorelser.js";
+import { PER_METER } from "../src/figur3d/delar.js";
+import { skapaFigur } from "../src/figur3d/figur3d.js";
+import { rigg } from "./helpers/figur3d-rigg.js";
 
 const G = Math.PI / 180, KANT = 1.6; // pärlornas kontur
 const minus = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
@@ -81,3 +84,33 @@ for (const [namn, ladda] of alla) {
     assert.deepEqual(fel, []);
   });
 }
+
+// Mätt på den färdiga figuren, för huvudet lutar också. Nära 1 är en hand som nuddar.
+test("handen går inte in i huvudet, öronen eller manen när armen är som högst", async () => {
+  const T = await rigg(), fel = [], val = Object.keys(REGISTER.figurer).map((avatarId) => ({ avatarId }));
+  val.push({ avatarId: "robot", evo: { stage: 2 } }, ...["kraft", "vass", "blixt"].map((branch) => ({ avatarId: "robot", evo: { stage: 3, branch } })));
+  for (const { avatarId, evo } of val) {
+    const { recept: { matt, delar } } = evo ? await REGISTER.utveckling[avatarId][evo.branch ?? evo.stage]() : await REGISTER.figurer[avatarId]();
+    const lista = delar(matt), huvud = lista.filter((d) => d.led === "huvud" && d.kant && d.nat.tri.length > 60).map((d) => d.nat);
+    const f = skapaFigur(T, { avatarId, evo });
+    await f.klar;
+    let skelett;
+    f.grupp.traverse((o) => { skelett ??= o.skeleton; });
+    const led = (namn) => { const i = skelett.bones.findIndex((b) => b.name === namn); return new T.Matrix4().multiplyMatrices(skelett.bones[i].matrixWorld, skelett.boneInverses[i]); };
+    for (const [rorelse, t] of [["hoppa", 0.65], ["vinka", 0.87]]) {
+      f.satRorelse("sta");
+      f.stega(2);
+      f.satRorelse(rorelse);
+      for (let i = 0; i < Math.round(t * 60); i++) f.stega(1 / 60);
+      f.grupp.updateMatrixWorld(true);
+      const till = led("huvud").invert().multiply(led("armH")), hand = lista.filter((d) => d.led === "armH").flatMap((d) => d.nat.pos).filter((p) => Math.hypot(...minus(p, matt.leder.armH.vid)) > 11).filter((_, i) => i % 2);
+      const djup = Math.min(...hand.map(([x, y, z]) => {
+        const v = new T.Vector3((x - 50) / PER_METER, (matt.golv - y) / PER_METER, z / PER_METER).applyMatrix4(till);
+        return Math.min(...huvud.map((n) => avstand([v.x * PER_METER + 50, matt.golv - v.y * PER_METER, v.z * PER_METER], n)));
+      }));
+      if (djup < -1.2) fel.push(`${avatarId} ${evo?.branch ?? ""} ${rorelse} ${t}: ${djup.toFixed(1)}`);
+    }
+    f.slapp();
+  }
+  assert.deepEqual(fel, []);
+});

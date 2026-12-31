@@ -19,10 +19,10 @@ export const par = (f) => [-1, 1].flatMap(f);
 export const over = (yta, lyft = 0.5) => (x, y) => yta(x, y) + lyft;
 
 /** Måtten för standardkroppen. Receptet anger det som skiljer. */
-export const stdMatt = (val = {}) => skapaMatt({
+export const stdMatt = ({ vila, ...val } = {}) => skapaMatt({
   kropp: { profil: STDKROPP, djup: DJUP },
   huvud: kulHuvud(...HUVUD),
-  vila: { armV: 31, armH: 55 },
+  vila: { armV: 31, armH: 55, ...vila },
   ...val,
 });
 /** Något som sticker upp genom hatten på båda sidor. fot och spets som till höger i bilden. */
