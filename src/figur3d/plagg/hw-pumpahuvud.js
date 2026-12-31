@@ -1,11 +1,11 @@
 // Pumpahuvudet i 3D. Måtten kommer ur hw-art-kostymer.js: en liten pumpa på hjässan. Den täcker pannan som i bilden, inte ansiktet.
 
-import { TUNN, del, ritat } from "../delar.js";
+import { TUNN, black, del, ritat } from "../delar.js";
 import { STRECK, fotstreck, hattrecept } from "../hattar.js";
 import { antal, bana, kudde, kulYta, oval, pa, ror, rutnat, streck, utat } from "../nat.js";
 import { malad, urBild } from "../plaggbild.js";
 
-const B = urBild("hatt", 60, 46), PUMPA = "#F49E4C", MORK = "#F08A3C", ANSIKTE = "#2F2B3A", MITT = [50, B.y(30), 0], R = [16.4, 9.6, 14.6], KLYFTOR = 8;
+const B = urBild("hatt", 60, 46), PUMPA = "#F49E4C", ANSIKTE = "#2F2B3A", MITT = [50, B.y(30), 0], R = [16.4, 9.6, 14.6], KLYFTOR = 8;
 
 /** Pumpan: en platt kula med räfflor. a = 0 rakt fram, mitt på en klyfta. */
 const skal = (a, b, ut = 0) => {
@@ -19,7 +19,7 @@ const pumpahuvud = () => [
   del("huvud", utat(rutnat(antal(KLYFTOR * 6, KLYFTOR * 3), antal(14, 8), (u, v) => skal(u * 2 * Math.PI, v * Math.PI))), PUMPA, { kant: STRECK }),
   fotstreck(12.2),
   // räfflorna mellan klyftorna
-  ...Array.from({ length: KLYFTOR }, (_, i) => ritat("huvud", ror([0.12, 0.25, 0.4, 0.55, 0.7, 0.85].map((t) => skal(((i + 0.5) / KLYFTOR) * 2 * Math.PI, t * Math.PI, 0.1)), 0.8, { nu: 5, nv: 8 }), MORK, { glod: 0.5 })),
+  ...Array.from({ length: KLYFTOR }, (_, i) => black("huvud", ror([0.12, 0.25, 0.4, 0.55, 0.7, 0.85].map((t) => skal(((i + 0.5) / KLYFTOR) * 2 * Math.PI, t * Math.PI, 0.1)), 0.85, { nu: 5, nv: 8 }))),
   linje("M21 28 Q24 24.5 27 28", 1.5), linje("M33 28 Q36 24.5 39 28", 1.5), linje("M24 33 Q30 39 36 33", 1.5),
   ...[20, 40].flatMap((x) => malad("huvud", oval(B.x(x), B.y(34), 2, 1.4, 12), [B.x(x), B.y(34)], framsida, "#F890B7")),
   del("huvud", ror([[50, B.y(17), 0], [B.x(29.6), B.y(11), 0], [B.x(32.4), B.y(5), 0]], (t) => 1.9 - 0.5 * t, { nu: 8, nv: 6 }), "#6E9B4E", { kant: TUNN * 0.8 }),

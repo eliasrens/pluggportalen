@@ -7,7 +7,7 @@ import { urBild } from "../plaggbild.js";
 
 const B = urBild("hatt", 58, 44), ROD = "#EF6F6C", VIT = "#ffffff";
 /** Mössan nerifrån och upp: [y, vänster kant, höger kant] ur bildens form. */
-const LUVA = [[36, 9.5, 46.5], [32, 10, 46.8], [26, 10.9, 47.8], [20, 13, 47.4], [14, 16.8, 44.6], [9.5, 21.6, 39.8], [7.4, 26, 35], [6.8, 30.5, 30.5]];
+const LUVA = [[36, 9.5, 46.5], [32, 10, 46.8], [26, 10.9, 47.8], [20, 13, 47.4], [14, 15.6, 45.4], [9.5, 19.6, 41.8], [7.4, 24.6, 36.4], [6.8, 30.5, 30.5]];
 
 const tomtemossa = () => [
   del("huvud", utat(rutnat(antal(26, 14), LUVA.length - 1, (u, _v, _i, j) => {

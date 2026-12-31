@@ -13,6 +13,7 @@
 //   ansikte  { yta(x, y), ogon: { y, dx, r }, mun: { y } }     yta = z längst fram, med nos eller näbb
 //   hatt     { kant, bredd, djup, lut, platt }  hattens nederkant (y) och dess halva bredd och djup där. lut = grader bakåt,
 //            platt = huvudet är platt ovanpå
+//            luva = så mycket högre de smala hattarna står på den som har en egen luva
 //   sticker  [{ namn, fot, spets, r }]   det som sticker upp genom hatten: öron, horn, antenn
 //   hals     { nacke, fram, axel }      bandets höjd (y) bak och fram. Bandet ligger nära kroppen, innanför armarna.
 //            axel = [från, till] grader från rakt fram där armen sitter, null när en lyft arm går fri från hela bandet

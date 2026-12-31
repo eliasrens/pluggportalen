@@ -5,7 +5,7 @@
 //   insida, fotstreck, bratte, vulst, kupa, krona, bygel   formerna
 //
 // Huvudet är en kula. En hatt som är smalare än huvudet når därför inte lika långt ner i pannan som i den platta bilden:
-// den står på hjässan, med toppen på bildens höjd..
+// den står på hjässan, med toppen på bildens höjd.
 // ============================================================================
 
 import { black, del, ritat } from "./delar.js";
@@ -15,7 +15,8 @@ import { antal, kroppYta, ror, rutnat, slinga, svarvad, utat } from "./nat.js";
 /** Konturens tjocklek på hattar: bildens streck blir lite smalare, för hattens bild är förminskad. */
 export const STRECK = 2.4;
 
-export const hattrecept = (bygg, vila) => ({ plats: "hatt", delar: ({ hatt }) => passaHatt(bygg(), hatt, vila) });
+/** Alla hattar utom kepsen, som är så vid att den går utanpå också en egen luva. hatt.luva = så mycket högre de andra står på en sådan. */
+export const hattrecept = (bygg, vila) => ({ plats: "hatt", delar: ({ hatt }) => passaHatt(bygg(), { ...hatt, kant: hatt.kant - (hatt.luva ?? 0) }, vila) });
 
 /** Hattens undersida: en skiva på höjden y, vänd neråt. Utan den syns hattens insida som svarta fläckar. */
 export const insida = (r, y, farg) => ritat("huvud", rutnat(antal(24, 12), 2, (u, v) => {

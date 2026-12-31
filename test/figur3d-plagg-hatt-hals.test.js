@@ -63,3 +63,18 @@ test("armarna skär inte av halssakerna i någon rörelse", () => {
   }
   assert.deepEqual(fel, []);
 });
+
+test("varje hatt når ner i huvudet och slutar på bildens höjd", () => {
+  for (const { id, delar } of hattar) {
+    const p = delar({ hatt: HATT }).filter((d) => !d.genom).flatMap((d) => d.nat.pos);
+    assert.ok(p.some(([x, y, z]) => Math.hypot((x - 50) / 20.5, (y - 36) / 20.5, z / 19.5) < 1), `${id} rör huvudet`);
+    const topp = Math.min(...p.map((v) => v[1])), bredd = Math.max(...p.map((v) => Math.abs(v[0] - 50)));
+    assert.ok(topp > -9 && topp < 13 && bredd < 31, `${id}: topp ${topp.toFixed(1)}, bredd ${bredd.toFixed(1)}`);
+  }
+});
+
+test("hattarna står på tomtenissens luva, och kepsen går utanpå den", () => {
+  const nisse = figurer.find((f) => f.namn === "jul-av-tomtenisse").matt, topp = (id, matt) => Math.min(...plagg.find((p) => p.id === id).delar(matt).flatMap((d) => d.nat.pos.map((v) => v[1])));
+  assert.ok(Math.abs(topp("partyhatt", fox) - topp("partyhatt", nisse) - nisse.hatt.luva) < 1e-6);
+  assert.ok(Math.abs(topp("keps", fox) - topp("keps", nisse)) < 1e-6);
+});
