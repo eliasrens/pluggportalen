@@ -84,7 +84,7 @@ Elias har inte fått frågorna. Det som gör det lättast att hitta har valts, e
     rullgardin, och har man fler än åtta klasser finns sökfältet kvar ovanför.
 23. **Logga ut väntar tills det sista i rättningen har sparats,** men högst tre sekunder, så att det går att logga ut även utan nät.
 
-**Val från del D (#995)** (24–32 och 48)
+**Val från del D (#995)** (24–32 och 61)
 
 24. **Knapp, reglage eller Spara.** Reglage, val med ett enda svar och nivåer sparas direkt. Kryssrutor i listor, scheman och
     formulär har Spara. Varje reglage skriver för sig; i övrigt blir det inte fler skrivningar än förut.
@@ -97,7 +97,7 @@ Elias har inte fått frågorna. Det som gör det lättast att hitta har valts, e
 30. **En lektion öppnas direkt i panelen till höger.** Det är ett klick mindre än Ändra i dag. Ta bort lektion frågar inte, som i dag.
 31. **Klasscentrets flikar läses när de öppnas** och ligger sedan kvar. Att byta fram och tillbaka läser inget nytt.
 32. **Byar, övningslägen och ämneskopplingen har egna adresser,** så bakåtknappen fäller ihop dem.
-48. **Allt som är ifyllt men inte sparat stoppar sidbytet** under Klassen, även belopp, rekommendationer, namn, lösenord, nya elevkonton och klassens nivå. Ett orört formulär stoppar inte. Krysset på en liten ruta (mynt, namn) och Stäng i lösenordsrutan kastar det ifyllda, för där väljer läraren det själv.
+61. **Allt som är ifyllt men inte sparat stoppar sidbytet** under Klassen, även belopp, rekommendationer, namn, lösenord, nya elevkonton och klassens nivå. Ett orört formulär stoppar inte. Krysset på en liten ruta (mynt, namn) och Stäng i lösenordsrutan kastar det ifyllda, för där väljer läraren det själv.
 
 **Val från del E (#996)** (33–47)
 
