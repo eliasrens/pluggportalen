@@ -92,6 +92,7 @@ export const BADRUM = {
     yta: [0.5, 1], hojd: 0.9, sitt: [0.46, 0.12],
     delar: [
       lada([0.24, 0.32, 0.5], VIT, [0, 0.16, -0.1], { runda: 0.05, kant: 0.02 }),
+      lada([0.27, 0.24, 0.26], VIT, [0, 0.32, -0.23], { runda: 0.04, kant: 0.02 }), // bär cisternen, och når fram till skålen
       oval(0.44, 0.62, 0.26, VIT, [0, 0.29, 0.13], { ner: 0.6, kant: 0.02 }),
       oval(0.42, 0.59, 0.03, SKUGGA, [0, 0.33, 0.13], { ner: 0.97, kant: 0 }),
       lada([0.42, 0.42, 0.2], VIT, [0, 0.62, -0.35], { runda: 0.05, kant: 0.02 }),

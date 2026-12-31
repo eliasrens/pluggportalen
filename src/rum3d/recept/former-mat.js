@@ -61,7 +61,7 @@ export function snitt(r, lager, kvar, topp) {
     ...[START[kvar], START[kvar] + kvar].map((q) => q * KVART).flatMap((v) => {
       const [x, z] = [Math.sin(v), Math.cos(v)];
       return [
-        ...lager.map(([y, h, farg], i) => lada([langd(i), h, 0.006 + i * 0.004], farg, [(x * langd(i)) / 2, y, (z * langd(i)) / 2],
+        ...lager.map(([y, h, farg], i) => lada([langd(i), h, i ? 0.009 : 0.006], farg, [(x * langd(i)) / 2, y, (z * langd(i)) / 2],
           { runda: 0, kant: 0, vrid: [0, v - KVART, 0] })),
         ror([0, topp, 0], [x * r, topp, z * r], 0.005, INK, { sidor: 6, kant: 0 }),
       ];

@@ -11,7 +11,7 @@ import { ritanrop, skapaRumRigg } from "./helpers/rum3d-scen.js";
 import { MAT_VAROR, MAT_TUGGOR } from "../src/mat-katalog.js";
 import { GRUPPER, receptFor } from "../src/rum3d/recept.js";
 import { matDelar } from "../src/rum3d/recept/mat.js";
-import { byggMaterial, byggSak } from "../src/rum3d/rum-bygg.js";
+import { byggMaterial, byggSak, visaKontur } from "../src/rum3d/rum-bygg.js";
 import { RUM_MATT } from "../src/rum3d/rum-tal.js";
 
 installeraFirebaseStubbe();
@@ -129,4 +129,17 @@ test("tvättmaskinens skiva är på höjden `bord`, och maten får plats på den
     const fot = matt(matDelar(id), -9, 0.01), ut = yta[0] / 2 - 0.25;
     for (const a of [0, 2]) assert.ok(ut + fot.max[a] <= max[a] + 0.03 && -ut + fot.min[a] >= min[a] - 0.03, `${id} når utanför`);
   }
+});
+
+test("toalettens cistern sitter ihop med foten och skålen, sedd rakt från sidan", () => {
+  const geo = byggSak(T, receptFor("toalett").delar);
+  visaKontur(geo, false);
+  const mesh = new T.Mesh(geo, new T.MeshBasicMaterial({ side: T.DoubleSide })), stral = new T.Raycaster();
+  const tomt = (y, z) => {
+    stral.set(new T.Vector3(3, y, z), new T.Vector3(-1, 0, 0));
+    return !stral.intersectObject(mesh).length;
+  };
+  const steg = (fran, till) => Array.from({ length: Math.round((till - fran) / 0.01) + 1 }, (_, i) => fran + i * 0.01);
+  assert.equal(steg(0.03, 0.85).filter((y) => tomt(y, -0.303)).map((y) => y.toFixed(2)).join(), "", "luft under cisternen");
+  assert.equal(steg(-0.4, 0.3).filter((z) => tomt(0.425, z)).map((z) => z.toFixed(2)).join(), "", "luft mellan cisternen och sitsen");
 });
