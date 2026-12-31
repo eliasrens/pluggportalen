@@ -28,6 +28,12 @@ describe("medKrockOmforsok", () => {
     }, { forsok: 10, vanta }), (e) => e.krock === false && e.code === "permission-denied");
     assert.equal(varv, 2);
   });
+  it("nekad redan vid läsningen → verkligt nekad (krock=false), inga fler varv", async () => {
+    let varv = 0;
+    await assert.rejects(medKrockOmforsok(() => { varv++; throw krock(); }, { forsok: 10, vanta }),
+      (e) => e.krock === false && e.code === "permission-denied");
+    assert.equal(varv, 1);
+  });
   it("försöken tar slut → krock=true", async () => {
     let varv = 0;
     await assert.rejects(medKrockOmforsok((ctx) => {
