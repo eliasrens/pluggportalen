@@ -7,7 +7,7 @@
 
 import { kulHuvud, skapaMatt } from "./fasten.js";
 import { agg, antal, bana, fyll, kroppYta, kryss, kudde, kulYta, langd, mellan, oronYta, oval, pa, ror, rutnat, slinga, spetsora, svarvad, utat } from "./nat.js";
-import { LINJE, STDKROPP, TUNN, arm, benen, black, del, ritat, svans } from "./delar.js";
+import { LINJE, STDKROPP, TUNN, armar, benen, black, del, ritat, svans } from "./delar.js";
 
 export const HUVUD = [[50, 36, 0], [20.5, 20.5, 19.5]];
 export const DJUP = 0.82;
@@ -24,19 +24,17 @@ export const stdMatt = (val = {}) => skapaMatt({
   huvud: kulHuvud(...HUVUD),
   vila: { armV: 31, armH: 55 },
   ...val,
-  hals: { nacke: 61, axlar: 7.4, ...val.hals },
 });
 /** Något som sticker upp genom hatten på båda sidor. fot och spets som till höger i bilden. */
 export const stickerPar = (namn, [fx, fy, fz = 0], [sx, sy, sz = 0], r) =>
   par((d) => [{ namn, fot: [50 + d * (fx - 50), fy, fz], spets: [50 + d * (sx - 50), sy, sz], r }]);
 
 /** Ben, bål, mage och armar. mage: null = ingen. */
-export const stdKropp = ({ fot }, pals, mage, { fotter = pals, ben = pals, armar = pals } = {}) => [
+export const stdKropp = ({ fot }, pals, mage, { fotter = pals, ben = pals, armfarg = pals } = {}) => [
   ...benen(fot, fotter, ben),
   del("bal", svarvad(STDKROPP, DJUP, 30), pals),
   ...(mage ? [ritat("bal", pa(fyll(oval(50, 87, 12.5, 13.5, 24), [50, 87], 5), kropp, 0.5), mage, { glod: 0.5 })] : []),
-  ...arm("armV", "M37 66 Q29 72 28 80", [28, 81], armar),
-  ...arm("armH", "M63 66 Q75 68 78 75", [79, 77], armar),
+  ...armar(armfarg),
 ];
 export const stdHuvud = (farg, [mitt, r] = HUVUD) => del("huvud", agg(mitt, r, 28, 16), farg);
 

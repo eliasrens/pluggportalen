@@ -2,10 +2,10 @@
 // sköldpadda: framtill är det bildens mönster på magen, och baktill är det högt och rundat.
 
 import { bana, mjuk, radieVid, rutnat, ror, slinga, utat, antal, svarvad } from "../nat.js";
-import { BLACK, STDKROPP, TUNN, arm, benen, black, del, kinder, ogon, profilUr } from "../delar.js";
+import { BLACK, STDKROPP, TUNN, armar, benen, black, del, kinder, ogon, profilUr } from "../delar.js";
 import { DJUP, huvud, leende, nos, stdHuvud, stdMatt } from "../standard.js";
 
-const HUD = "#8FCB7A", SKAL = "#7B9E5A", KANT_Y = 86.5, AXEL = -1; // skalets nederkant, och armarnas z
+const HUD = "#8FCB7A", SKAL = "#7B9E5A", KANT_Y = 86.5; // skalets nederkant
 const RAND = profilUr("M50 60 Q28 60 30 88", 14).slice(0, -1).concat([[18.5, KANT_Y]]); // skalets halva bredd uppifrån och ner
 const bredd = (y) => (y < RAND.at(-1)[1] ? radieVid(RAND, y) : RAND.at(-1)[0]);
 
@@ -52,15 +52,12 @@ const PROFIL = [...RAND.map(([r, y], i) => [i ? radie(y) : r, y]), ...STDKROPP.f
 export const recept = {
   matt: stdMatt({
     kropp: { profil: PROFIL, djup: DJUP, runt }, mun: 47, vila: { armV: 31, armH: 55, ga: 40 },
-    leder: { armV: { vid: [37, 66, AXEL] }, armH: { vid: [63, 66, AXEL] } },
-    hand: { V: [28, 81, AXEL - 1.4], H: [79, 77, AXEL - 1.4] },
     rygg: { yta: (x, y) => -rygg(x, y), djup: 22.4, sjunk: 5.5 },
   }),
   delar: ({ fot }) => [
     ...benen(fot, HUD),
     del("bal", svarvad(STDKROPP, DJUP, 30), HUD),
-    ...arm("armV", "M37 66 Q29 72 28 80", [28, 81], HUD, AXEL),
-    ...arm("armH", "M63 66 Q75 68 78 75", [79, 77], HUD, AXEL),
+    ...armar(HUD),
     del("bal", skal(), SKAL), kanten(), ...kanterna(), ...monster(mage, 1), ...monster(rygg, -1),
     stdHuvud(HUD),
     nos(huvud, 45, BLACK, 2, 1.6), leende(huvud, 47, 5),

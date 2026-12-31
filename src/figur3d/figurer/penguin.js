@@ -32,9 +32,9 @@ export const recept = {
     huvud: aggHuvud(AGG, DJUP, 68), // huvudet är äggets övre del
     ansikte: (x, y) => Math.max(kropp(x, y), nabbYta(x, y)),
     vila: { armV: 9, armH: 9 },
-    leder: { armV: { vid: [30, 61, 4.5] }, armH: { vid: [70, 61, 4.5] } },
-    hals: { nacke: 54.5, axlar: 0 },
-    hand: { V: [24, 82, 4.5], H: [76, 82, 4.5], r: 3 }, // vingspetsarna
+    leder: { armV: { vid: [30, 61, 0] }, armH: { vid: [70, 61, 0] } },
+    hals: { nacke: 54.5 },
+    hand: { V: [24, 82, 0], H: [76, 82, 0], r: 3 }, // vingspetsarna
     fot: { y: 108, r: [6.5, 3.1, 9] },
   }),
   delar: ({ fot }) => [

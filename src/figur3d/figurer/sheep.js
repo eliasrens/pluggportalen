@@ -2,7 +2,7 @@
 // en mössa av ull över hjässan och nacken, som i dagens bild och baksida.
 
 import { agg, bana, fyll, kudde, pa, radieVid, svarvad } from "../nat.js";
-import { STDKROPP, LINJE, arm, benen, black, del, kinder, ogon, ritat } from "../delar.js";
+import { STDKROPP, LINJE, armar, benen, black, del, kinder, ogon, ritat } from "../delar.js";
 import { DJUP, HUVUD, fastring, huvud, kalott, leende, linje, nos, over, par, stdMatt } from "../standard.js";
 
 const ULL = "#F4F1F6", MORK = "#5E5766";
@@ -28,8 +28,7 @@ export const recept = {
   delar: ({ fot }) => [
     ...benen(fot, MORK),
     del("bal", svarvad(STDKROPP, DJUP, 26), ULL),
-    ...arm("armV", "M37 66 Q29 72 28 80", [28, 81], MORK),
-    ...arm("armH", "M63 66 Q75 68 78 75", [79, 77], MORK),
+    ...armar(MORK),
     ...puffar(),
     // hängande öron, med ett streck där de sitter fast
     ...par((d) => [del("huvud", agg([50 + d * 23, 35, 0], [5, 2.5, 3], 12, 7), MORK), black("huvud", agg([50 + d * 19.8, 35, 0], [1.4, 5.3, 5.8], 12, 6))]),

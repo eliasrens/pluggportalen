@@ -11,7 +11,7 @@
 //   ansikte  { yta(x, y), ogon: { y, dx, r }, mun: { y } }     yta = z längst fram, med nos eller näbb
 //   hatt     { kant, bredd, djup, lut }  hattens nederkant (y) och dess halva bredd och djup där. lut = grader bakåt
 //   sticker  [{ namn, fot, spets, r }]   det som sticker upp genom hatten: öron, horn, antenn
-//   hals     { nacke, fram, axlar }     bandets höjd (y) bak och fram, och hur långt ut det går för att ligga ovanpå armarna
+//   hals     { nacke, fram }            bandets höjd (y) bak och fram. Bandet ligger nära kroppen, innanför armarna
 //   hand     { V, H, r }            händernas mitt [x, y, z]. H är till höger i bilden, där saker bärs (led handH)
 //   rygg     { yta(x, y), axlar, djup, sjunk, vingar }   yta = z baktill (negativt), axlar = y där en mantel börjar,
 //            djup = hur långt bak ryggen når, sjunk = så mycket djupare än andra den trycks ner i madrassen (skal, taggar),
@@ -28,7 +28,7 @@ import { kroppYta, kulYta, radieVid } from "./nat.js";
 /** Hatten som alla hattar är ritade för. passaHatt flyttar den till figurens huvud. */
 export const HATT = { kant: 21, bredd: 18.3, djup: 18.3, lut: 0 };
 const FOT = { x: 10, y: 109, z: 3, r: [6.5, 3.7, 9], kant: LINJE, horn: null };
-const HAND = { V: [28, 81, 9.6], H: [79, 77, 9.6], r: 4.4 };
+const HAND = { V: LEDER.handV.vid, H: LEDER.handH.vid, r: 4.4 };
 
 const rund = (v) => Math.sqrt(Math.max(0, 1 - v * v));
 
@@ -63,7 +63,7 @@ export function skapaMatt({ kropp, huvud, ansikte = huvud.yta, vila, leder = {},
     kropp: { runt: (a, y) => { const r = radieVid(kropp.profil, y); return [r * Math.sin(a), r * kropp.djup * Math.cos(a)]; }, ...kropp, yta: bal },
     ansikte: { yta: ansikte, ogon, mun: { y: mun } },
     hatt: { ...HATT, ...hatt },
-    hals: { nacke: 61, fram: 68.4, axlar: 0, ...hals },
+    hals: { nacke: 61, fram: 68.4, ...hals },
     hand: hander,
     rygg: { yta: (x, y) => -bal(x, y), axlar: 61, djup, sjunk: 0, vingar: null, ...rygg },
     fot: fotter,

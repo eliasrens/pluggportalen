@@ -17,7 +17,7 @@ function ogonflack(d) {
 export const recept = {
   matt: stdMatt({ ansikte, ogon: OGON, mun: 47, sticker: rundaSticker() }),
   delar: (matt) => [
-    ...stdKropp(matt, VIT, null, { fotter: MORK, ben: MORK, armar: MORK }),
+    ...stdKropp(matt, VIT, null, { fotter: MORK, ben: MORK, armfarg: MORK }),
     ...rundaOron(MORK, MORK),
     stdHuvud(VIT),
     ...par(ogonflack),

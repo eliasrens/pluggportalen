@@ -7,8 +7,7 @@ function parlhalsband({ kropp, hals }) {
   /** Punkt på kroppen: vinkeln 0 är rakt fram. Bandet hänger djupast där. */
   const vid = (a, luft) => {
     const fram = Math.max(0, Math.cos(a)), y = hals.nacke + (hals.fram - hals.nacke) * fram ** 1.8, [x, z] = kropp.runt(a, y);
-    const ut = luft + hals.axlar * Math.exp(-(((Math.abs(a) - 0.85) / 0.4) ** 2));
-    return [50 + x + ut * Math.sin(a), y, z + ut * Math.cos(a)];
+    return [50 + x + luft * Math.sin(a), y, z + luft * Math.cos(a)];
   };
   const N = antal(36, 20), ring = Array.from({ length: N + 1 }, (_, i) => vid((i / N) * 2 * Math.PI, 1.4));
   const parlor = [-1, 1].flatMap((s) => [0.36, 0.64, 0.95, 1.3, 1.7, 2.12, 2.58].map((a) => s * a)).concat(Math.PI);

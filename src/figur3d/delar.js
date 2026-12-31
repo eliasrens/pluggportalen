@@ -31,10 +31,10 @@ export const LEDER = {
   huvud: { i: "bal", vid: [50, 57, 0] },
   ogon: { i: "huvud", vid: [50, 34, 12] },
   blund: { i: "huvud", vid: [50, 35, 12] },
-  armV: { i: "bal", vid: [37, 66, 11] },
-  armH: { i: "bal", vid: [63, 66, 11] },
-  handV: { i: "armV", vid: [28, 81, 9.6] },
-  handH: { i: "armH", vid: [79, 77, 9.6] },
+  armV: { i: "bal", vid: [35, 66, 0] },
+  armH: { i: "bal", vid: [65, 66, 0] },
+  handV: { i: "armV", vid: [27, 81, 1.5] },
+  handH: { i: "armH", vid: [80, 77, 1.5] },
   benV: { i: "rot", vid: [43, 98, -1] },
   benH: { i: "rot", vid: [57, 98, -1] },
   lagV: { i: "benV", vid: [43, 98, -1] },
@@ -61,19 +61,25 @@ export function profilUr(d, steg = 14, inn = LINJE / 2) {
 /** Standardkroppen, stdBody i art-style.js. */
 export const STDKROPP = profilUr("M50 58.5 Q42 58.5 35 62 C29 82 29 104 50 104", 9);
 
+/** Så mycket längre fram än axeln handen är. */
+export const HANDFRAM = 1.5;
 /**
- * Arm med rund hand. d = armens path i bilden, hand = [x, y]. z = hur långt fram armen sitter: samma tal i matt.leder
- * och matt.hand. Resten är för den som inte har standardarmar: tjock och nave = radier, nave 0 = ingen hand.
+ * Arm med rund hand. Axeln sitter vid kroppens sida, mitt i djupet. d = armens path framifrån, hand = [x, y]. z = axelns
+ * djup, 0 = mitt i kroppen: samma tal i matt.leder, och z + HANDFRAM i matt.hand. Resten är för den som inte har
+ * standardarmar: tjock och nave = radier, nave 0 = ingen hand.
  */
-export function arm(led, d, hand, farg, z = 11, { tjock = 4, nave = 4.4, handfarg = farg, handkant = 2 } = {}) {
-  // Axeln sitter lite längre fram, så att den runda änden inte sjunker in i magen.
-  const p = bana(d, 4).map(([x, y], i, alla) => [x, y, z - (2 * i) / alla.length + 2 * Math.max(0, 1 - i / 2)]);
-  // Konturen ligger lite framåt: annars syns den inte där armen ligger mot magen, som den gör i bilden.
+export function arm(led, d, hand, farg, z = 0, { tjock = 4, nave = 4.4, handfarg = farg, handkant = 2 } = {}) {
+  const p = bana(d, 4).map(([x, y], i, alla) => [x, y, z + (HANDFRAM * i) / (alla.length - 1)]);
   return [
-    del(led, ror(p, tjock, { nu: 10, nv: 6 }), farg, { kant: 2.25, fram: 2 }),
-    ...(nave ? [del(led, agg([...hand, z - 1.4], [nave, nave, nave], 12, 8), handfarg, { kant: handkant })] : []),
+    del(led, ror(p, tjock, { nu: 10, nv: 6 }), farg, { kant: 2.25 }),
+    ...(nave ? [del(led, agg([...hand, z + HANDFRAM], [nave, nave, nave], 12, 8), handfarg, { kant: handkant })] : []),
   ];
 }
+/** Standardkroppens båda armar, limb i art-style.js. Axlarna är 2 längre ut än i bilden. ner = längre ner på kroppen. */
+export const armar = (farg, { ner = 0, z = 0 } = {}) => [
+  ...arm("armV", `M35 ${66 + ner} Q28.5 ${71 + ner} 27 ${80 + ner}`, [27, 81 + ner], farg, z),
+  ...arm("armH", `M65 ${66 + ner} Q76 ${67.5 + ner} 79 ${75 + ner}`, [80, 77 + ner], farg, z),
+];
 
 /**
  * Båda benen med fötter. I bilden syns bara foten, så benet har en egen led (lagV, lagH) och växer fram först när
@@ -93,7 +99,7 @@ export function benen({ x, y, z, r }, farg, benfarg = farg, { tjock = 4, kant = 
  * Vinge som en arm, ur bildens löv: smal framifrån och bred från sidan. ut och inn = lövets två kanter till vänster i
  * bilden, från axeln till spetsen. dir = −1 vänster, 1 höger.
  */
-export function vingarm(led, dir, ut, inn, farg, z = 4.5) {
+export function vingarm(led, dir, ut, inn, farg, z = 0) {
   const a0 = bana(ut, 10), b0 = bana(inn, 10), NV = a0.length - 1;
   const nat = rutnat(12, NV, (u, _v, _i, j) => {
     const a = u * 2 * Math.PI, [x0, y0] = a0[j], [x1, y1] = b0[j], t = j / NV;
@@ -101,7 +107,7 @@ export function vingarm(led, dir, ut, inn, farg, z = 4.5) {
     const slut = j === 0 || j === NV ? 0 : 1;
     return [50 + dir * (50 - (mitt + halv * slut * Math.cos(a))), (y0 + y1) / 2 + ((y1 - y0) / 2) * slut * Math.cos(a), z + djup * slut * Math.sin(a)];
   });
-  return del(led, utat(nat), farg, { fram: 2.5 });
+  return del(led, utat(nat), farg);
 }
 
 /** Ögonen när receptet inte säger något annat: eyes() i art-style.js. */

@@ -4,7 +4,7 @@
 import { kulHuvud } from "../fasten.js";
 import { tagg } from "../kantigt.js";
 import { antal, bana, fyll, kroppYta, mellan, oval, pa, radieVid, svarvad } from "../nat.js";
-import { BLACK, LINJE, arm, benen, del, kinder, ogon, profilUr, ritat } from "../delar.js";
+import { BLACK, HANDFRAM, LINJE, armar, benen, del, kinder, ogon, profilUr, ritat } from "../delar.js";
 import { DJUP, HUVUD, huvud, kalott, leende, linje, nos, over, par, stdHuvud, stdMatt, tat } from "../standard.js";
 
 const TAGG = "#8A6242", HUD = "#E7C9A5", MAGE = "#F3E3CE", KANT = 1.6;
@@ -45,8 +45,8 @@ export const recept = {
   matt: stdMatt({
     kropp: { profil: KROPP, djup: DJUP }, huvud: kulHuvud(...HUVUD), mun: 50,
     vila: { armV: 32, armH: 55, ga: 35 },
-    leder: { armV: { vid: [37, 68, 11] }, armH: { vid: [63, 68, 11] } },
-    hand: { V: [28, 83, 9.6], H: [79, 79, 9.6] },
+    leder: { armV: { vid: [35, 68, 0] }, armH: { vid: [65, 68, 0] } },
+    hand: { V: [27, 83, HANDFRAM], H: [80, 79, HANDFRAM] },
     rygg: { yta: (x, y) => -kropp(x, y) - 4, djup: 20.2, sjunk: 4 }, // utanpå taggarna
   }),
   delar: ({ fot }) => [
@@ -55,8 +55,7 @@ export const recept = {
     ...par((d) => del("bal", tagg([50 + d * 15, 66, 0], [50 + d * 16.3, 57.5, 0], 3.4), TAGG, { kant: 2.4 })), // axlarnas taggar
     ...ryggtaggar(),
     ritat("bal", pa(fyll(oval(50, 89.5, 12, 11.4, 24), [50, 89.5], 5), kropp, 0.7), MAGE, { glod: 0.5 }),
-    ...arm("armV", "M37 68 Q29 74 28 82", [28, 83], HUD),
-    ...arm("armH", "M63 68 Q75 70 78 77", [79, 79], HUD),
+    ...armar(HUD, { ner: 2 }),
     stdHuvud(HUD),
     kalott(TAGG, { lut: 20 }), // taggarnas botten på hjässan och i nacken
     ...krona(), ...nacktaggar(),

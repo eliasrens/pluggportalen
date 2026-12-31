@@ -2,7 +2,7 @@
 
 import { kulHuvud, skapaMatt } from "../fasten.js";
 import { agg, bana, fyll, hogst, kroppYta, kulYta, mellan, oronYta, oval, pa, ror, spetsora, streck, svarvad } from "../nat.js";
-import { STDKROPP, TUNN, arm, benen, black, del, kinder, ogon, ritat, svans } from "../delar.js";
+import { STDKROPP, TUNN, armar, benen, black, del, kinder, ogon, ritat, svans } from "../delar.js";
 
 const PALS = "#A8BAD1", MAGE = "#E8EFF9", ROSA = "#F5C1CB", NOSFARG = "#E88A9C";
 const HUVUD = [[50, 36, 0], [20.5, 20.5, 19.5]], NOS = [[50, 45, 9], [8.5, 6, 13]], DJUP = 0.82;
@@ -29,7 +29,6 @@ export const recept = {
     kropp: { profil: STDKROPP, djup: DJUP },
     huvud: kulHuvud(...HUVUD), ansikte,
     vila: { armV: 31, armH: 55 },
-    hals: { nacke: 61, axlar: 7.4 },
     svans: { fast: [50, 95, -13], r: 5 },
     sticker: ORON,
   }),
@@ -37,8 +36,7 @@ export const recept = {
     ...benen(fot, PALS),
     del("bal", svarvad(STDKROPP, DJUP, 32), PALS),
     ritat("bal", pa(fyll(oval(50, 87, 12.5, 13.5, 24), [50, 87], 5), kropp, 0.5), MAGE, { glod: 0.5 }),
-    ...arm("armV", "M37 66 Q29 72 28 80", [28, 81], PALS),
-    ...arm("armH", "M63 66 Q75 68 78 75", [79, 77], PALS),
+    ...armar(PALS),
     // svans som ringlar
     ...svans([[50, 95, -13], [60, 98, -18], [72, 98.5, -18], [81, 94, -16], [83.5, 85, -14], [80.5, 79, -12], [74, 78, -11]], 3.5, PALS, { kant: 2.25, nu: 10, nv: 18 }),
     ...ora(-1), ...ora(1),

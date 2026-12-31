@@ -10,7 +10,7 @@ const AGG = profilUr("M50 14 C26 14 24 42 26 68 C28 96 36 106 50 106", 16);
 
 const kropp = kroppYta(AGG, DJUP);
 const hals = (y) => { const v = mjuk(68, 50, y); return [["huvud", v], ["bal", 1 - v]]; };
-const vinge = (led, dir) => vingarm(led, dir, "M27 56 Q16 70 26 84", "M33 62 Q32 76 26 84", VINGE, 6);
+const vinge = (led, dir) => vingarm(led, dir, "M27 56 Q16 70 26 84", "M33 62 Q32 76 26 84", VINGE);
 
 /** Näbben: bildens form vid ansiktet, som smalnar av framåt och nedåt. */
 const NABBEN = kudde("M50 39 L45 45 Q50 49 55 45 L50 39", [50, 44], { z: kropp(50, 44) - 1, fram: 7, bak: 1, inn: 1.1 });
@@ -28,9 +28,9 @@ export const recept = {
     huvud: aggHuvud(AGG, DJUP, 68), ogon: OGON, mun: 46,
     ansikte: (x, y) => Math.max(kropp(x, y), nabbYta(x, y)),
     vila: { armV: 9, armH: 9 },
-    leder: { armV: { vid: [30, 60, 6] }, armH: { vid: [70, 60, 6] } },
+    leder: { armV: { vid: [30, 60, 0] }, armH: { vid: [70, 60, 0] } },
     hals: { nacke: 54.5 },
-    hand: { V: [26, 82, 6], H: [74, 82, 6], r: 3 }, // vingspetsarna
+    hand: { V: [26, 82, 0], H: [74, 82, 0], r: 3 }, // vingspetsarna
     fot: { y: 114.1, z: 1.6, r: [5.7, 1, 5.6], kant: 0 },
     sticker: stickerPar("örontofs", [66, 19], [73, 8], 5),
   }),
