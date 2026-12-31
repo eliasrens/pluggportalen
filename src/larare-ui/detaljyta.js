@@ -5,7 +5,8 @@
 // listan kvar och detaljerna öppnas till höger; en annan rad byter innehållet, så
 // att en sak visas i taget. Stäng och Esc stänger, och fokus går tillbaka till
 // raden. Under 1 100 px visas detaljerna i stället för listan, med en väg
-// tillbaka (delar.css). Raderna är knappar med data-lu-valj (rad(), tabell()).
+// tillbaka (delar.css). Raderna är knappar med data-lu-valj (rad(), tabell());
+// raden runt knappen är en li, en tr eller ett element med data-lu-rad.
 // ============================================================================
 
 import { fokusNara, h, ikon, nyttId, pilfokus } from "./grund.js";
@@ -59,7 +60,7 @@ export function detaljyta({ lista, sidnamn, visa, farLamna, onByt }) {
     for (const b of knappar()) {
       const ar = b.getAttribute("data-lu-valj") === vald;
       if (ar) b.setAttribute("aria-current", "true"); else b.removeAttribute("aria-current");
-      b.closest("li, tr")?.classList.toggle("lu-vald", ar);
+      b.closest("li, tr, [data-lu-rad]")?.classList.toggle("lu-vald", ar);
     }
   }
   /** Ändra ytan utan att raden man tryckte på flyttar sig, även när listan byter bredd. */
