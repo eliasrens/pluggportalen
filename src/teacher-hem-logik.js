@@ -1,7 +1,7 @@
 // ============================================================================
 // Pluggporten – lärarsidan: Hem, ren logik (teacher-hem-logik.js, #807)
 // ----------------------------------------------------------------------------
-// Epic #802 DEL 2. Utan importer och utan DOM, så att den testas i node
+// Epic #802 DEL 2. Utan DOM och Firebase, så att den testas i node
 // (test/lararsida-hem.test.js). Sidan är teacher-hem.js, läsningarna
 // teacher-hem-data.js.
 //   KOM_IGANG / komIgangSteg / visaKomIgang  – 2.1 (bara årskurslärare)
@@ -12,6 +12,8 @@
 // "Övat" = members.<uid>.ovat i classProjections (dagen eleven senast fick en
 // övning godkänd, projection-sync.js ovatIdag) – EN läsning per klass.
 // ============================================================================
+
+import { visar } from "./gamemode-visibility.js";
 
 const klassHash = (id, sida) => `#/larare/klassen/${sida}${id ? `?${new URLSearchParams({ klass: id })}` : ""}`;
 
@@ -47,7 +49,7 @@ export const SNABBVAL = [
   { key: "omrade", titel: "Skapa nytt område", text: "Frågor, par och texter", hash: "#/larare/material/plugga", icon: "book" },
   { key: "prov", titel: "Skapa ett prov", text: "Blandade frågetyper", hash: "#/larare/prov?vy=ny", icon: "clipboard" },
   { key: "laxa", titel: "Lägg upp läxa", text: "PDF, länk eller text till klassen", hash: "#/larare/laxor?vy=ny", icon: "bag" }, // #938
-  { key: "live", titel: "Starta Live", text: "Tävling i klassen eller mot en annan", hash: "#/larare/live?vy=ny", icon: "bolt" },
+  { key: "live", titel: "Starta Live", text: visar("live") ? "Tävling i klassen eller mot en annan" : "Tävling i klassen", hash: "#/larare/live?vy=ny", icon: "bolt" },
   // Fråga klassen (#931): direkt till formuläret.
   { key: "fraga", titel: "Fråga klassen", text: "Rösta, önska eller tyck till", hash: "#/larare/fraga?vy=ny", icon: "chat" },
 ];

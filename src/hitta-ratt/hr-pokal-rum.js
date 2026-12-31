@@ -1,17 +1,20 @@
 // ============================================================================
 // Hitta rätt! – Kartmästare-pokalerna i huset (src/hitta-ratt/hr-pokal-rum.js) · #610
 // ----------------------------------------------------------------------------
-// Bron mellan hittaRattMeta/ledare och rummen. Laddas bara DYNAMISKT av
+// Bron mellan elevens pokaldokument (hittaRattPokaler/{uid}, skrivs av
+// functions/hitta-ratt-pokaler.js) och rummen. Laddas bara DYNAMISKT av
 // varld-rum.js (eget hus) och pages-klasskamrat.js (kompisens hus, läsläge).
-// EN läsning per hus (#231): ledardokumentet, cachat LEDARE_TTL_MS per
-// session och delat av alla hus (även kompisars). hr-data.js nollar cachen
-// när eleven själv skickat en omgång, så en ny etta ser pokalen direkt.
+// EN läsning per hus (#231), cachad POKALER_TTL_MS per elev. hr-data.js nollar
+// cachen när eleven själv skickat en omgång, så en ny etta ser pokalen direkt.
 //
 // API
-//   hamtaLedare({ farsk })                   → meta-dokumentet eller null (läsfel)
-//   invalideraLedare()
-//   laddaHusPokaler({ uid, rum, schack })   → null (läsfel – rör inget) eller
-//       { pokaler: Map<nyckel, pokal>, rensade: number[] }
+//   hamtaPokaler(uid)      → { packId: { titel, typ, scope? } }, eller null när
+//                            dokumentet saknas eller inte gick att läsa
+//   invalideraPokaler()
+//   laddaHusPokaler({ uid, rum, schack }) → { pokaler: Map<nyckel, pokal>, rensade: number[] }
+//       Servern skriver alltid ALLA kartor eleven leder: en karta som saknas i
+//       dokumentet är tappad och placeringen städas. Utan dokument (null) ritas
+//       inga Kartmästare-pokaler och deras placeringar rörs inte.
 //       schack = husägarens studentData.schack: schackets pokaler (#798, t.ex.
 //       "Damens besegrare") ritas med samma väg – ingen extra läsning, konsten
 //       laddas dynamiskt bara när eleven har en.
@@ -27,29 +30,30 @@ import { db } from "../firebase-config.js";
 import { doc, getDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import { rumSakHtml, ramLeft } from "../rum-promenad-golv.js";
 import { kartmastareSvg, POKAL_STORLEK } from "./hr-pokal-art.js";
-import { minaPokaler, rensaPokaler, schackPokaler } from "./hr-pokal.js";
+import { arPokalNyckel, minaPokaler, rensaPokaler, schackPokaler } from "./hr-pokal.js";
 
 export { POKAL_STORLEK };
 
-const LEDARE_TTL_MS = 60_000;
-let cache = null; // { at, p: Promise<meta|null> }
+const POKALER_TTL_MS = 60_000;
+const cache = new Map(); // uid → { at, p: Promise<packs|null> }
 
-/** hittaRattMeta/ledare (alla inloggade läser). Läsfel → null, cachas inte. */
-export function hamtaLedare({ farsk = false } = {}) {
+/** Elevens kartor ur hittaRattPokaler/{uid} (eleven själv och klasskamrater). Läsfel cachas inte. */
+export function hamtaPokaler(uid) {
   const nu = Date.now();
-  if (!farsk && cache && nu - cache.at < LEDARE_TTL_MS) return cache.p;
-  const p = getDoc(doc(db, "hittaRattMeta", "ledare"))
-    .then((s) => (s.exists() ? s.data() : {}))
+  const hit = cache.get(uid);
+  if (hit && nu - hit.at < POKALER_TTL_MS) return hit.p;
+  const p = getDoc(doc(db, "hittaRattPokaler", uid))
+    .then((s) => (s.exists() ? s.data().packs || {} : null))
     .catch(() => {
-      if (cache?.p === p) cache = null;
+      if (cache.get(uid)?.p === p) cache.delete(uid);
       return null;
     });
-  cache = { at: nu, p };
+  cache.set(uid, { at: nu, p });
   return p;
 }
 
-export function invalideraLedare() {
-  cache = null;
+export function invalideraPokaler() {
+  cache.clear();
 }
 
 function ensureStyles() {
@@ -67,13 +71,15 @@ function ensureStyles() {
  */
 export async function laddaHusPokaler({ uid, rum = [], schack = null }) {
   ensureStyles();
-  const [meta, schackLista] = await Promise.all([hamtaLedare(), laddaSchackPokaler(schack)]);
-  if (meta === null) return null; // läsfel: rita inga pokaler men städa inget
-  const lista = [...minaPokaler(meta, uid), ...(schackLista || [])];
+  const [packs, schackLista] = await Promise.all([hamtaPokaler(uid), laddaSchackPokaler(schack)]);
+  const mina = Object.fromEntries(Object.entries(packs || {}).map(([id, p]) => [id, { ...p, uids: [uid] }]));
+  const lista = [...minaPokaler({ packs: mina }, uid), ...(schackLista || [])];
   const pokaler = new Map(lista.map((p) => [p.nyckel, p]));
   const giltiga = new Set(pokaler.keys());
-  // Schackkonsten kunde inte laddas: rita inte schackpokalen nu, men städa inte bort dess plats.
-  if (schackLista === null) for (const pl of rum) for (const k of Object.keys(pl || {})) if (k.startsWith("hrpokal-schack-")) giltiga.add(k);
+  // En sort som inte kunde läsas (kartorna) eller laddas (schackkonsten) ritas inte nu, men platsen får stå kvar.
+  for (const pl of rum) for (const k of Object.keys(pl || {})) {
+    if (arPokalNyckel(k) && (k.startsWith("hrpokal-schack-") ? schackLista : packs) === null) giltiga.add(k);
+  }
   const rensade = [];
   rum.forEach((pl, i) => {
     if (rensaPokaler(pl, giltiga) > 0) rensade.push(i);

@@ -6,6 +6,8 @@
 // Bara dynamiskt laddad (via teacher-role.js) – aldrig i bootgrafen (#271).
 // ============================================================================
 
+import { visar } from "./gamemode-visibility.js";
+
 /** Bara kontots klasser (admin: alla). */
 export function filterClasses(classes, role) {
   if (!role || role.admin || !role.classIds) return classes;
@@ -58,12 +60,12 @@ export function liveClassChoices(classes, formatId, role) {
 
 /**
  * Formaten i "Skapa Live-match" (#884): experiment-format (`experiment: true`,
- * t.ex. Kurragömma) bara för admin. Filtrerar BARA väljaren – registret hittar
+ * t.ex. Kurragömma) bara för admin, och format som kräver flera klasser bara
+ * när Live spelas mellan klasser. Filtrerar BARA väljaren – registret hittar
  * dem som förut (historik, projektor, elevvy).
  */
 export function liveFormatChoices(formats, role) {
-  if (role?.admin) return formats;
-  return formats.filter((f) => !f.experiment);
+  return formats.filter((f) => (role?.admin || !f.experiment) && (visar("live") || !(f.minClasses > 1)));
 }
 
 /** Inställningar bara admin får sätta (mynt-pris till klasskassan). */

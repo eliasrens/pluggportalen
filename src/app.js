@@ -43,7 +43,7 @@
 import {
   app, el, go, renderTopbar, loading, flash, getHiddenModules, getLockGate, onLockChange, escHtml, minnsMal,
 } from "./ui.js";
-import { moduleForRoute, sparrMal, SCHACK_IKON, MATCHDAGEN_IKON } from "./gamemode-visibility.js";
+import { moduleForRoute, sparrMal, visar, SCHACK_IKON, MATCHDAGEN_IKON } from "./gamemode-visibility.js";
 import { whenAuthReady, onSessionLost, takeSessionLostNotice } from "./auth.js";
 import {
   pageElevLogin,
@@ -263,14 +263,14 @@ const routes = {
   // Kompis-hus-nivån (#/elev/kompis?id=…): zooma in till en kamrats hus-
   // exteriör (läs-vy) innan man går in i deras rum – samma scen, ny zoomnivå.
   "/elev/kompis": () => pageElevVarld("kompis"),
-  // Skol-nivån (#/elev/skolan): zooma UT från byn och se andra klassers byar.
-  "/elev/skolan": () => pageElevVarld("skola"),
+  // Skol-nivån (#/elev/skolan): zooma UT från byn och se andra klassers byar. Är delen av (visar) → egna byn.
+  "/elev/skolan": () => (visar("grannbyar") ? pageElevVarld("skola") : go("#/elev/by")),
   // Grannby-nivån (#/elev/grannby?id=…): zooma in till en annan klass by-
   // översikt (läs-vy med deras riktiga hus + stjärnor) – samma scen, ny zoomnivå.
-  "/elev/grannby": () => pageElevVarld("grannby"),
+  "/elev/grannby": () => (visar("grannbyar") ? pageElevVarld("grannby") : go("#/elev/by")),
   // Grannby-HUS-nivån (#/elev/grannhus?id=…&klass=…): gå in i en annan klass elevs
   // hus-exteriör (läs-vy) innan man går in i deras rum (#114) – samma scen, ny nivå.
-  "/elev/grannhus": () => pageElevVarld("grannhus"),
+  "/elev/grannhus": () => (visar("besok") ? pageElevVarld("grannhus") : go("#/elev/by")),
   // Husdjuren bor numera i Mitt rum – gamla länkar skickas dit.
   "/elev/husdjur": () => go("#/elev/rum"),
   "/elev/profil": pageElevProfil,

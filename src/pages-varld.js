@@ -47,6 +47,7 @@ import { BY_ZOOM } from "./varld-by.js";
 import { mountByScen } from "./varld-by-scen.js";
 import { createKompisVy } from "./varld-kompis.js";
 import { OMRADE_ZOOM, mountOmradeScen, visibleVillageClasses } from "./varld-omrade.js";
+import { visar } from "./gamemode-visibility.js";
 import { createGrannbyVy } from "./varld-grannby.js";
 import { mountNavSkyltar } from "./varld-navskylt.js";
 import { aggregateKlassStats } from "./leveling.js";
@@ -132,9 +133,8 @@ export async function pageElevVarld(startNiva) {
   try {
     sd = await data.getStudentData();
     // Husdjuren: migrera ev. gammalt singular-pet och kläck färdiga ägg.
-    // Klasslistan behövs för skylten vid gårdskanten OCH för skol-nivån (andra
-    // klassers byar). EN läsning av classes-kollektionen (alla inloggade får
-    // läsa den) – vi härleder den egna klassen ur den, ingen extra runda.
+    // Klasslistan behövs för skylten vid gårdskanten OCH för skol-nivån: EN
+    // fråga (getClasses, för eleven de egna klasserna), ingen extra runda.
     // Säsongssamlingarnas konst (#692, lazy) före första ritningen, så köpta
     // Halloween-saker/hus syns direkt i rum, trädgård och by.
     const [res, klassRes] = await Promise.all([
@@ -157,9 +157,9 @@ export async function pageElevVarld(startNiva) {
   // klass filtreras bort, egna klassen syns alltid. allClasses behålls ofiltrerad
   // för egna byns projektion (getOwnVillageOverview).
   const synligaKlasser = visibleVillageClasses(allClasses, meId);
-  // "Andra byar"-knappen (zooma ut till skolan) syns bara om det finns MER än
-  // den egna klassen att titta på.
-  const flerByar = synligaKlasser.length > 1;
+  // "Andra byar"-knappen (zooma ut till skolan) syns bara när grannbyarna visas
+  // (MELLAN_KLASSER) och det finns MER än den egna klassen att titta på.
+  const flerByar = visar("grannbyar") && synligaKlasser.length > 1;
 
   const pal = getPalette(paletteIdFromStudentData(sd));
   const avatarId = sd.avatarId || DEFAULT_AVATAR;

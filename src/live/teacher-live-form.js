@@ -11,13 +11,15 @@
 //                   (answerKindsFor) – annars inget val. Förval "free" (skriv
 //                   själv) om möjligt. Sparas som liveSessions.answerKind och
 //                   låses när matchen startar (firestore.rules, #551)
-//   4. klasser      inom formatets minClasses–maxClasses
+//   4. klasser      inom formatets minClasses–maxClasses; högst en när Live bara
+//                   spelas inom klassen (MELLAN_KLASSER.live, gamemode-visibility.js)
 //   5. inställningar formatets setupFields, ritade generiskt (live-setup-
 //                   fields.js; matchlängden vid pacing "tid")
 //   6. Skapa        → status "lobby" → lobbyn öppnas direkt
-// Klassmatchen är förvald (DEFAULT_FORMAT): samma fält, samma ordning och
-// samma antal klick som före #548 (nämnare, trollkarlsval #536, matchlängd,
-// mynt-pris #526 är Klassmatchens setupFields).
+// Klassmatchen är förvald (DEFAULT_FORMAT) när den går att välja: samma fält,
+// samma ordning och samma antal klick som före #548 (nämnare, trollkarlsval #536,
+// matchlängd, mynt-pris #526 är Klassmatchens setupFields). Annars är det första
+// formatet i väljaren förvalt.
 //
 // API: renderCreateForm(host, { classes, uid, createdByName, onCreated(sid), role? })
 //   role = myRole() (#678): årskurskontot får inget kassapris och – utom i
@@ -31,13 +33,16 @@ import { createLiveSession } from "./live-data.js";
 import { validateSessionInput } from "./live-core.js";
 import { defaultSessionName } from "./formats/klassmatch/klassmatch-core.js";
 import { liveClassChoices, liveFieldsFor, liveFormatChoices } from "../teacher-role-core.js";
+import { visar } from "../gamemode-visibility.js";
 import {
-  fieldsFor, setupFieldsHtml, perClassRowsHtml, coerceSetupValue, CUSTOM_CHOICE, coerceCustomChoice, formatPickerHtml, answerKindHtml, classHint,
+  valbart, setupFieldsHtml, perClassRowsHtml, coerceSetupValue, CUSTOM_CHOICE, coerceCustomChoice, formatPickerHtml, answerKindHtml, classHint,
   answerKindDefaults,
 } from "./live-setup-fields.js";
 
 export function renderCreateForm(host, opts) {
-  const keep = { formatId: DEFAULT_FORMAT, classIds: [], name: "", nameTouched: false, mode: null, perClass: {} };
+  const val = liveFormatChoices(listFormats(), opts.role);
+  const formatId = val.some((f) => f.id === DEFAULT_FORMAT) ? DEFAULT_FORMAT : val[0].id;
+  const keep = { formatId, classIds: [], name: "", nameTouched: false, mode: null, perClass: {} };
   drawForm(host, opts, keep);
 }
 
@@ -46,7 +51,8 @@ function drawForm(host, opts, keep) {
   const format = requireFormat(keep.formatId);
   const modes = listGameModes().filter((m) => format.compatibleGameModes(m));
   // Årskurskontot (#678): inget kassapris, och utom i Klassmatchen bara sina klasser.
-  const fields = liveFieldsFor(fieldsFor(format), role);
+  const { fields: allaFalt, fasta, maxClasses } = valbart(format);
+  const fields = liveFieldsFor(allaFalt, role);
   const classes = liveClassChoices(opts.classes, format.id, role);
   keep.classIds = keep.classIds.filter((id) => classes.some((c) => c.id === id));
   const modeId = modes.some((m) => m.id === keep.mode) ? keep.mode
@@ -61,15 +67,16 @@ function drawForm(host, opts, keep) {
     </div>
     <div class="live-mode-setup"></div>
     <div class="field live-answerkind" hidden></div>
-    <div class="field"><label>Klasser <small class="hint">(${esc(classHint(format))})</small></label>
+    <div class="field"><label>Klasser <small class="hint">(${esc(classHint(format, maxClasses))})</small></label>
       <div class="live-classes">${classes.map((c) => `<label class="live-chip">
         <input type="checkbox" name="klass" value="${esc(c.id)}" ${keep.classIds.includes(c.id) ? "checked" : ""} />
         <span>${esc(c.name || c.id)} <small>(${(c.studentIds || []).length})</small></span></label>`).join("") ||
         `<p class="hint">Inga klasser ännu – admin skapar dem under Admin → Klasser.</p>`}</div>
+      ${visar("live") ? "" : `<p class="hint">Live spelas just nu med en klass i taget.</p>`}
     </div>
     ${setupFieldsHtml(fields)}
     <div class="field"><label for="live-name">Matchnamn</label>
-      <input id="live-name" maxlength="80" placeholder="t.ex. 4B mot 5E" /></div>
+      <input id="live-name" maxlength="80" placeholder="t.ex. ${visar("live") ? "4B mot 5E" : "4B"}" /></div>
     <div class="live-form-msg"></div>
     <button class="btn stor gron" type="submit">Skapa lobby</button>
   </form>`);
@@ -152,12 +159,12 @@ function drawForm(host, opts, keep) {
       nameInput.value = keep.name = format.defaultSessionName ? format.defaultSessionName(names) : defaultSessionName(names);
     }
     form.querySelectorAll('input[name="klass"]').forEach((i) => {
-      i.disabled = !i.checked && ids.length >= format.maxClasses;
+      i.disabled = !i.checked && ids.length >= maxClasses;
     });
   }
 
   function readSetup() {
-    const out = {};
+    const out = { ...fasta };
     for (const f of [...fields, ...modeFields]) {
       if (f.kind === "perClass") {
         const vals = keep.perClass[f.key] || {};
@@ -185,7 +192,7 @@ function drawForm(host, opts, keep) {
   form.querySelectorAll('input[name="format"]').forEach((i) => i.addEventListener("change", () => {
     keep.formatId = i.value;
     keep.mode = selectedMode()?.id;
-    keep.classIds = keep.classIds.slice(0, requireFormat(i.value).maxClasses);
+    keep.classIds = keep.classIds.slice(0, valbart(requireFormat(i.value)).maxClasses);
     drawForm(host, opts, keep);
   }));
   syncModeSetup();

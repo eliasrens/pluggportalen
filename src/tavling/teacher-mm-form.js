@@ -33,6 +33,7 @@ export function renderCompetitionForm(host, { classes, competition, api, onSaved
     <div class="field">
       <label for="mmt-namn">Tävlingsnamn</label>
       <input id="mmt-namn" class="mmt-namn" type="text" maxlength="${NAME_MAX}" value="${esc(name)}" autocomplete="off" />
+      <p class="hint">Namnet syns för alla klasser som är med. Skriv inga klass- eller elevnamn.</p>
     </div>
     <fieldset class="mmt-klasser">
       <legend>Deltagande klasser</legend>

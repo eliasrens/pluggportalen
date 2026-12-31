@@ -21,7 +21,7 @@
 // ============================================================================
 
 import * as data from "./data.js";
-import { normalizeHiddenVillages } from "./gamemode-visibility.js";
+import { normalizeHiddenVillages, visar } from "./gamemode-visibility.js";
 import { el, esc, emptyState, icon } from "./teacher-shared.js";
 import { possessiv } from "./text-format.js";
 
@@ -51,6 +51,7 @@ export function renderClassVillages(ctx, cls, host, classes) {
     return;
   }
 
+  const avstangt = visar("grannbyar") ? "" : `<p class="hint">Just nu ser eleverna bara sin egen by. Valet här gäller när andra klassers byar visas igen.</p>`;
   const hidden = new Set(normalizeHiddenVillages(cls.hiddenVillages));
   const rows = others
     .map((c) => {
@@ -68,6 +69,7 @@ export function renderClassVillages(ctx, cls, host, classes) {
     <p class="hint">Kryssa i de andra klassers byar som <b>${esc(cls.name || cls.id)}</b> ska
       <b>se</b> i världens områdesvy ("Andra byar"). Urbockade byar döljs för klassen.
       Klassens egen by syns alltid. Lämnar du allt ikryssat ser eleverna alla byar.</p>
+    ${avstangt}
     <div class="member-grid">${rows}</div>
     <div class="row-inline" style="margin-top:12px">
       <button class="btn gron small" data-act="save-villages">${icon("save", 16)}<span>Spara byar</span></button>

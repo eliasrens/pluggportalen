@@ -8,7 +8,8 @@
 //   #/elev/hitta-ratt?vy=topplistor[&lista=<packId>]   🏆-vyn (#609): skolans
 //                                     Top 15 + egen rad per pack, EN läsning per valt pack;
 //                                     gruppen "Från din lärare" = egna pack med
-//                                     skoltopplistan PÅ (#635, samma cachade katalog)
+//                                     skoltopplistan PÅ (#635, samma cachade katalog).
+//                                     Startsidan när MELLAN_KLASSER.topplistor är av.
 //
 // Routen ligger i app.js med DYNAMISK import (som Läsresan, #271), så inget
 // här hamnar i bootgrafen. Synligheten (opt-in per klass, enabledModules)
@@ -21,6 +22,7 @@ import { startsidaHtml } from "./hr-start-vy.js";
 import { topplisteGrupper, topplistorVyHtml } from "./hr-topplista-vy.js";
 import { hamtaPersonbasta } from "./hr-best.js";
 import { arEget } from "./hr-egna.js";
+import { visar } from "../gamemode-visibility.js";
 
 const HASH = "#/elev/hitta-ratt";
 
@@ -60,8 +62,8 @@ export function laddaPackIndex() {
 export async function pageHittaRatt() {
   loading();
   const p = getParams();
-  const start = !p.pack && !p.vy;
-  const tl = p.vy === "topplistor";
+  const tl = p.vy === "topplistor" && visar("topplistor");
+  const start = !p.pack && !tl;
   // Startsidan: index (statisk) + personbästa (1) + katalogen över egna pack (1).
   // 🏆-vyn: index + katalogen (samma 60 s-cache som startsidan).
   const [, index, bast, egna] = await Promise.all([
@@ -79,7 +81,7 @@ export async function pageHittaRatt() {
 
 function visaStart(index, bast, egna) {
   const vy = el(startsidaHtml(index, bast, egna));
-  vy.querySelector(".hr-topplistor-knapp").addEventListener("click", () => go(`${HASH}?vy=topplistor`));
+  vy.querySelector(".hr-topplistor-knapp")?.addEventListener("click", () => go(`${HASH}?vy=topplistor`));
   vy.querySelectorAll(".hr-spela").forEach((b) =>
     b.addEventListener("click", () => go(`${HASH}?pack=${encodeURIComponent(b.dataset.pack)}`))
   );

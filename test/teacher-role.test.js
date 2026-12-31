@@ -109,10 +109,22 @@ test("liveClassChoices/liveFieldsFor: valfri motståndare bara i Klassmatchen, i
 
 test("liveFormatChoices (#884): experiment-format bara för admin", async () => {
   const { liveFormatChoices } = await import("../src/teacher-role-core.js");
-  const formats = [{ id: "klassmatch" }, { id: "kurragomma", experiment: true }];
-  assert.deepEqual(liveFormatChoices(formats, ak4).map((f) => f.id), ["klassmatch"]);
-  assert.deepEqual(liveFormatChoices(formats, null).map((f) => f.id), ["klassmatch"]);
-  assert.deepEqual(liveFormatChoices(formats, admin).map((f) => f.id), ["klassmatch", "kurragomma"]);
+  const formats = [{ id: "snilleblixt", minClasses: 1 }, { id: "kurragomma", minClasses: 1, experiment: true }];
+  assert.deepEqual(liveFormatChoices(formats, ak4).map((f) => f.id), ["snilleblixt"]);
+  assert.deepEqual(liveFormatChoices(formats, null).map((f) => f.id), ["snilleblixt"]);
+  assert.deepEqual(liveFormatChoices(formats, admin).map((f) => f.id), ["snilleblixt", "kurragomma"]);
+});
+
+test("liveFormatChoices: format för flera klasser följer MELLAN_KLASSER.live", async (t) => {
+  const { liveFormatChoices } = await import("../src/teacher-role-core.js");
+  const formats = [{ id: "klassmatch", minClasses: 2 }, { id: "guldrush", minClasses: 1 }];
+  t.after(() => { delete globalThis.__PP_MELLAN_KLASSER; });
+  for (const role of [ak4, admin]) {
+    globalThis.__PP_MELLAN_KLASSER = { live: false };
+    assert.deepEqual(liveFormatChoices(formats, role).map((f) => f.id), ["guldrush"]);
+    globalThis.__PP_MELLAN_KLASSER = { live: true };
+    assert.deepEqual(liveFormatChoices(formats, role).map((f) => f.id), ["klassmatch", "guldrush"]);
+  }
 });
 
 test("withOwner (#680): nytt område stämplas, befintligt behåller ägaren", () => {

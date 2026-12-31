@@ -176,13 +176,17 @@ describe("korSparning + korAterstallning (fake-SDK)", () => {
     const riktig = sdk.runTransaction;
     let n = 0;
     sdk.runTransaction = async (db, fn) => {
-      if (++n === 1) throw Object.assign(new Error("nej"), { code: "permission-denied" });
+      if (++n === 1) { // läst, sedan nekad vid skrivningen
+        await riktig(db, (tx) => fn({ ...tx, set: () => {} }));
+        throw Object.assign(new Error("nej"), { code: "permission-denied" });
+      }
+      state["classCenters/6a/layout/current"] = { version: 1, placedItems: {} };
       return riktig(db, fn);
     };
     const r = await korSparning(sdk, null, { classId: "6a", uid: "u", placedItems: {} });
-    assert.equal(r.version, 1);
+    assert.equal(r.version, 2);
     assert.equal(n, 2);
-    assert.equal(state["classCenters/6a/layout/current"].version, 1);
+    assert.equal(state["classCenters/6a/layout/current"].version, 2);
     sdk.runTransaction = async () => { throw Object.assign(new Error("x"), { code: "unavailable" }); };
     await assert.rejects(korSparning(sdk, null, { classId: "6a", uid: "u", placedItems: {} }));
   });
