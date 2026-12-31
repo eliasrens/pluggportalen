@@ -115,7 +115,7 @@ Samma recept med färre steg i varje form, mellan en fjärdedel och en tredjedel
 | Katten | 12 084 | 3 284 (27 %) | 23 738 | 7 098 |
 | Pingvinen | 8 516 | 2 547 (30 %) | 20 570 | 6 505 |
 
-Gränser i testet: 13 000 och 4 000 trianglar för en figur, 7 000 och 3 200 för ett plagg. Tyngst är fjäderboan (6 472) och luciakronan (6 268, i den enklare formen 3 056). Strecken där öron och horn går genom hatten kommer till, högst 3 030 och 760. Öronen själva räknas till figuren: de ritas en gång, med kroppen eller med hatten.
+Gränser i testet: 13 000 och 4 000 trianglar för en figur, 7 000 och 3 200 för ett plagg. Tyngst är fjäderboan (6 472) och luciakronan (6 268, i den enklare formen 3 056). Strecken där öron och horn går genom hatten kommer till, högst 3 936 (koalan i stråhatten) och 1 104. Öronen själva räknas till figuren: de ritas en gång, med kroppen eller med hatten.
 
 ### Ritanrop
 
@@ -292,7 +292,7 @@ Mätt med keps och pärlhalsband är vampyren framifrån lägst, 93,3 %.
 
 ### Hattarna och halssakerna (#1036)
 
-Bilder: [alla 23 hattar bredvid dagens bild](figurer-3d/hattar.webp), [alla 10 halssaker på räven och pingvinen](figurer-3d/halssaker.webp), [på 21 figurer i rörelse, några med två klädval](figurer-3d/hattar-halssaker-figurer.webp) (rutan klipper toppen när figuren sitter eller hoppar).
+Bilder: [alla 23 hattar bredvid dagens bild](figurer-3d/hattar.webp), [alla 10 halssaker på räven och pingvinen](figurer-3d/halssaker.webp), [på 21 figurer i rörelse, några med två klädval](figurer-3d/hattar-halssaker-figurer.webp) (rutan klipper toppen när figuren sitter eller hoppar), [öron, horn och antenner i hattarna, från 0 till 90 grader](figurer-3d/hattar-horn-oron.webp).
 
 ## Tester
 

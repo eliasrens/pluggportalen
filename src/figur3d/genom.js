@@ -162,7 +162,7 @@ function genomHatten(delar, hatten) {
     return { ...d, nat: kvar, kanter: kvar.pos.map((p, i) => (snitt[i] || dold(p.map((v, k) => v + n[i][k] * d.kant)) ? Math.min(d.kant, RING) : d.kant)) };
   });
   const former = delar.filter((d) => d.glod !== 0.5 && d.farg !== BLACK);
-  return [...synliga.filter((d) => d.nat.tri.length), ...former.flatMap((d) => hinder.flatMap((h) => skarningar(d.nat, h.nat).map((l) => streck(l, d.kant)))).filter(Boolean)];
+  return [...synliga.filter((d) => d.nat.tri.length), ...former.flatMap((d) => hinder.flatMap((h) => skarningar(d.nat, h.nat).filter(({ linje }) => linje.some((p) => p[1] <= (d.over ?? Infinity))).map((l) => streck(l, d.kant)))).filter(Boolean)];
 }
 
 export function medUppstick({ delar }, hatt, matt) {
