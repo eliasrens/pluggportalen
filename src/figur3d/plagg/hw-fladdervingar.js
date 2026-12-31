@@ -13,6 +13,6 @@ export const recept = {
   delar: (matt, sallskap) => vingar(ryggkarta(matt, sallskap), VINGE, [B.x(27), B.y(27)], "#5E5679", {
     varv: 6, faste: B.y(42),
     // Benen är raka i bilden och delas upp, så att de följer vingens yta.
-    mal: (led, yta, sida) => BEN.map(([x0, y0, x1, y1]) => ritat(led, pa(streck(Array.from({ length: 7 }, (_, i) => { const t = 0.1 + (0.9 * i) / 6; return [B.x(x0 + (x1 - x0) * t), B.y(y0 + (y1 - y0) * t)]; }), 1.8), yta, 0.5, sida), "#8A7FB0", { glod: 0.5 })),
+    mal: (led, yta, sida) => BEN.map(([x0, y0, x1, y1]) => ritat(led, pa(streck(Array.from({ length: 7 }, (_, i) => { const t = 0.1 + (0.9 * i) / 6; return [B.x(x0 + (x1 - x0) * t), B.y(y0 + (y1 - y0) * t)]; }), 1.8), yta, 1, sida), "#8A7FB0", { glod: 0.5 })),
   }),
 };

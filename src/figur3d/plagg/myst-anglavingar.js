@@ -14,7 +14,7 @@ export const recept = {
     const bak = ryggkarta(matt, sallskap), z = vingyta(bak, bana(VINGE, 5), 3)(50);
     return [
       ...vingar(bak, VINGE, [B.x(22.5), B.y(14.8)], "#ffffff", {
-        streck: LINJE * B.s, glod: 0.6, faste: B.y(14.5),
+        streck: LINJE * B.s, steg: 7, glod: 0.6, faste: B.y(14.5),
         mal: (led, yta, sida) => [black(led, pa(streck(bana(PENNA, 6), TUNN * B.s), yta, 0.4, sida))],
       }),
       del("rygg", kudde(path(stjarna(B.x(28), B.y(6), 3 * B.s, 1.5)), [B.x(28), B.y(6)], { z: -z, fram: 1, inn: 0.4 }), "#F7C948", { kant: 1.6 }),

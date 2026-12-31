@@ -11,7 +11,7 @@ const VINGE = B.d("M28 10 Q8 4 4 18 L14 16 L8 26 L18 24 L14 32 Q24 30 28 16 Z"),
 export const recept = {
   plats: "rygg", sover: { lut: 14 },
   delar: (matt, sallskap) => vingar(ryggkarta(matt, sallskap), VINGE, [B.x(21.5), B.y(14)], "#6FC66F", {
-    streck: LINJE * B.s, varv: 6, faste: B.y(13),
+    streck: LINJE * B.s * 0.75, steg: 5, varv: 4, faste: B.y(13),
     mal: (led, yta, sida) => [black(led, pa(streck(bana(PENNA, 6), TUNN * B.s), yta, 0.5, sida))],
   }),
 };

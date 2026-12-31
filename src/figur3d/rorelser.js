@@ -80,7 +80,7 @@ const POSER = {
     p.armH.ut += 0.05 * a;
     p.svans = [0, 0.16 * sin(t * 1.7), 0.05 * sin(t * 1.7 + 1)];
     p.fall = [0.02 + 0.02 * a, p.svans[1], 0];
-    p.flax = 0.2 + 0.05 * sin(t * 1.7);
+    p.flax = 0.05 + 0.05 * sin(t * 1.7);
   },
   ga(p, t, matt, { langd }) {
     const f = t * TAKT, s = sin(f), c = cos(f), { k, sving, mark } = steg(langd);
@@ -100,7 +100,7 @@ const POSER = {
     p.svans = [0, -0.3 * sin(f), 0];
     // Manteln vajar med svansen och lyfter mer ju fortare det går.
     p.fall = [0.08 + 0.25 * k + 0.05 * abs(c), p.svans[1], 0];
-    p.flax = 0.2 + 0.12 * abs(s);
+    p.flax = 0.06 + 0.14 * abs(s);
   },
   hoppa(p, t, { vila }, { hojd, tid, bar }) {
     const s = min(1, t / tid); // sats 0–0,25, luft 0,25–0,75, landning
@@ -116,7 +116,7 @@ const POSER = {
     p.huvud = [0.08 * ner - 0.1 * luft, 0, 0];
     p.svans = [-0.35 * luft, 0, 0];
     p.fall = [0.5 * luft, 0, 0];
-    p.flax = 0.2 + 0.4 * luft;
+    p.flax = 0.06 + 0.44 * luft;
   },
   sitta(p, t, { golv, buk, vila }, { hojd }) {
     const a = sin(t * 2);

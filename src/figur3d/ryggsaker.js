@@ -146,12 +146,12 @@ export const spegla = (nat) => ({ pos: nat.pos.map(([x, y, z]) => [100 - x, y, z
  * mal(led, yta, sida) = det som är ritat på vingen, likadant fram och bak: yta(x, y) som i pa().
  */
 export function vingar(bak, d, mitt, farg, { tjock = 1.5, streck = LINJE, steg = 5, varv = 4, mal = () => [], faste = null, glod = 0 } = {}) {
-  const inn = streck / 2, kant = Math.min(LINJE, streck), z = vingyta(bak, bana(d, steg), tjock + 1.2), nat = kudde(d, mitt, { z: (x) => -z(x), fram: tjock, inn, steg, varv });
+  const inn = streck / 2, kant = Math.min(LINJE, streck), z = vingyta(bak, bana(d, steg), tjock + 1.2), nat = kudde(d, mitt, { z: (x) => -z(x), fram: tjock, inn, steg, varv, jamn: 3 });
   const ytor = [[nat.yta, 1], [(x, y) => nat.yta(x, y) + 2 * z(x), -1]]; // baksidan är framsidan speglad i vingens mitt
   const vanster = [del("ryggV", { pos: nat.pos, tri: nat.tri }, farg, { kant, glod }), ...ytor.flatMap(([yta, sida]) => mal("ryggV", yta, sida))];
   const hoger = vanster.map((v) => ({ ...v, led: "ryggH", nat: spegla(v.nat) }));
   // Fästet mellan ryggen och vingarna syns bara från sidan.
-  return [...vanster, ...hoger, ...(faste === null ? [] : [del("rygg", ror([[50, faste + 6, -8], [50, faste + 3, -(8 + z(50)) / 2 - 1], [50, faste, 1 - z(50)]], 2.2, { nu: 8, nv: 3 }), farg, { kant, glod, faste: true })])];
+  return [...vanster, ...hoger, ...(faste === null ? [] : [del("rygg", ror([[50, faste + 6, -8], [50, faste + 3, -(8 + z(50)) / 2 - 1], [50, faste, 3.4 - z(50)]], 2.2, { nu: 8, nv: 3 }), farg, { kant, glod, faste: true })])];
 }
 
 /**

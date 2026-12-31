@@ -260,16 +260,32 @@ export function innanfor(kant, inn) {
   });
 }
 
+/** I trånga hörn viker sig kanten när den flyttas inåt, och då vänds trianglarna. Här blir den det innersta som syns från mitten, åt varje håll. */
+function utanVeck(p, mitt) {
+  const hall = p.map((q) => Math.atan2(q[1] - mitt[1], q[0] - mitt[0])).sort((a, b) => a - b).filter((v, i, alla) => !i || v - alla[i - 1] > 0.02);
+  const kant = p.map((q, i) => [minus(q, mitt), minus(p[(i + 1) % p.length], q)]);
+  return hall.map((v) => {
+    const c = Math.cos(v), s = Math.sin(v);
+    let r = Infinity;
+    for (const [[ax, ay], [ex, ey]] of kant) {
+      const nam = c * ey - s * ex, w = (ax * s - ay * c) / nam, t = (ax * ey - ay * ex) / nam;
+      if (Math.abs(nam) > 1e-9 && t > 0.5 && w >= -1e-6 && w <= 1 + 1e-6) r = Math.min(r, t);
+    }
+    return [mitt[0] + r * c, mitt[1] + r * s];
+  });
+}
+
 /**
  * En kudde ur en sluten form i bilden: kanten är bildens och mitten buktar ut `fram` framåt och `bak` bakåt från
- * höjden z. Hela kanten måste synas från mitten. Svarar också med yta(x, y), framsidan, till det som ritas på den.
+ * höjden z. Hela kanten måste synas från mitten. jamn över 1 = platt i mitten,
+ * rund bara vid kanten och utan veck i trånga hörn: för vingar. Svarar också med yta(x, y), framsidan, till det som ritas på den.
  */
-export function kudde(d, mitt, { z = 0, fram = 4, bak = fram, inn = 1.5, steg = 6, varv = 3 } = {}) {
-  const kant = innanfor(bana(d, steg), inn), n = antal(varv, 2), hojd = typeof z === "function" ? z : () => z;
+export function kudde(d, mitt, { z = 0, fram = 4, bak = fram, inn = 1.5, steg = 6, varv = 3, jamn = 1 } = {}) {
+  const inat = innanfor(bana(d, steg), inn), kant = jamn > 1 ? utanVeck(inat, mitt) : inat, n = antal(varv, 2), hojd = typeof z === "function" ? z : () => z;
   kant.push(kant[0]);
   const nat = utat(rutnat(kant.length - 1, 2 * n, (_u, v, i) => {
     const b = v * Math.PI, [x, y] = kant[i].map((k, j) => mitt[j] + (k - mitt[j]) * Math.sin(b));
-    return [x, y, hojd(x, y) + (v < 0.5 ? fram : bak) * Math.cos(b)];
+    return [x, y, hojd(x, y) + (v < 0.5 ? fram : bak) * klam(jamn * Math.cos(b), -1, 1)];
   }));
   const yta = (x, y) => {
     const dx = x - mitt[0], dy = y - mitt[1];
@@ -280,7 +296,7 @@ export function kudde(d, mitt, { z = 0, fram = 4, bak = fram, inn = 1.5, steg = 
       const s = (ax * ey - ay * ex) / nam, w = (ax * dy - ay * dx) / nam;
       if (s > 0 && w >= -1e-6 && w <= 1 + 1e-6) t = Math.min(1, 1 / s);
     }
-    return hojd(x, y) + fram * Math.sqrt(1 - (dx || dy ? t : 0) ** 2);
+    return hojd(x, y) + fram * klam(jamn * Math.sqrt(1 - (dx || dy ? t : 0) ** 2));
   };
   return { ...nat, yta };
 }
