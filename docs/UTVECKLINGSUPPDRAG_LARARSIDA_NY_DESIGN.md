@@ -37,7 +37,10 @@ Tyckte jag en sak Jag funderar på det om man ska kunna flera drop Downs upp en 
 - **Ett avstängt spel går att slå på även från Hur går det?**, med knappen som redan finns för schack.
 - **Klassväljaren i menyn byter klass med ett val,** inte med Byt och sedan klassen som i skissen.
 - **Övningslägen döljs per område, som i dag.** Skissens reglage för hela klassen byggs inte, för det vore en ny funktion.
-- **Bråkresans rekommendationer** flyttar till spelets rad i Vad eleverna ser. Matrisen blir en hopfälld del i resultatet.
+- **Bråkresans rekommendationer** flyttar till spelets rad i Vad eleverna ser. Formuläret i elevens detaljer flyttar till elevens
+  panel på Elever. Matrisen blir en hopfälld del i resultatet.
+- **Läsresans milstolpar** (pokaler till klassen) delas ut som i dag: när admin öppnar en sida under Klassen, högst var femte
+  minut, och alltid när Klasscentret öppnas, oavsett flik.
 - **Rumstid** får sin plats i Vad eleverna ser → Spel och delar, efter spelen och före Byar. Ingen rad visas innan det finns.
 - **Avslutade provtillfällen, stängda frågor och Lives historik** fälls ihop, men är öppna när inget pågår.
 - **Visa** för lösenord och mynt blir kvar i elevtabellen.

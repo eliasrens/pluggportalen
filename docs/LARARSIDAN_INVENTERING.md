@@ -9,7 +9,7 @@ Gjord mot `main` f3676527, som är inmergad i epicgrenen (8fa91e5f), genom att l
 
 **Det viktigaste**
 
-- 553 rader: 117 tar färre klick, 332 lika många, 101 fler första gången och 3 är nya val.
+- 626 rader: 129 tar färre klick, 372 lika många, 120 fler första gången och 5 är nya val.
 - **Hitta-provet:** sammanlagt 32 klick i dag och 26 efter för admin, 29 och 24 för årskurslärare. Ingen uppgift tar fler
   klick än i dag, och bara Klassen och Undervisning behöver vara öppna från början (§4).
 - Det gäller bara om valen som är märkta **villkor** i §1 byggs (1, 3 och 5). Annars tar tre av uppgifterna fler klick än i dag.
@@ -44,8 +44,10 @@ Elias har inte fått frågorna. Det som gör det lättast att hitta har valts, e
 5. **Hem visar namnen på dem som inte övat direkt i raden** (villkor). I dag kostar det 0 klick att se dem.
 6. **Övningslägen döljs per område, som i dag,** i en hopfälld del under Områden. Skissens reglage för ett läge i hela klassen
    byggs inte. Funktionen saknar knapp i dag, så det skulle bli en ny funktion.
-7. **Bråkresans rekommendationer flyttar till spelets rad i Vad eleverna ser,** eftersom Hur går det? bara visar resultat.
-   Matrisen blir en hopfälld del under översikten, så att det inte blir flikar i flikar.
+7. **Bråkresans rekommendationer flyttar ut ur Hur går det?,** som bara visar resultat. Till hela klassen eller valfri elev: spelets
+   rad i Vad eleverna ser. Formuläret som i dag ligger i elevens detaljer gäller en viss elev och flyttar till Elever → eleven →
+   panelen. Förslag, Progression över tid, Omgångar och Utmaningar är resultat och stannar i elevens detaljer, med länken
+   *Rekommendera* till panelen. Matrisen blir en hopfälld del under översikten, så att det inte blir flikar i flikar.
 8. **Ingen fler menygrupp behöver vara öppen från början.** Alla tio uppgifterna klarar sig med Klassen och Undervisning öppna.
 9. **Klassväljaren i menyn ska byta klass med ett val.** I skissen tar det två klick (Byt och sedan klassen). I dag tar det
    ett för årskurslärare och ett för admin. Använd en rullgardin eller knappar som syns direkt.
@@ -56,6 +58,10 @@ Elias har inte fått frågorna. Det som gör det lättast att hitta har valts, e
 13. **Matchdagens inställningar för hela klassen nås på två ställen:** knappen *Hela klassen* på Elever och spelets rad i Vad
     eleverna ser. Så är det också i dag.
 14. **Adresserna under Undervisning ändras inte.** Bara Klassen, Material och Admin → Klasser får nya.
+15. **Läsresans milstolpar delas ut vid samma tillfällen som i dag.** I dag delas pokaler som saknas ut när admin öppnar en klass
+    (högst en gång per klass och fem minuter) och alltid när blocket Pokaler ritas. Efter: när admin öppnar någon sida
+    under Klassen, med samma spärr, och alltid en gång när Klasscentret öppnas, oavsett flik. Att byta flik läser inget nytt. Raden med
+    antalet texter visas i Pokaler. Annars skulle pokalerna utebli för den som går rakt till Rummet.
 
 ## 2. Sidorna
 
@@ -97,7 +103,7 @@ står i det här dokumentet.
 | Prov | `statistik.prov` | Hur går det? → Prov | 2 → 2 | D |
 | Läsresan | `statistik.lasresan` | Resultatet i rullgardinen, nivåerna i Elever och Vad eleverna ser | 2 → 2 | D |
 | Ekvationsresan | `statistik.ekvationsresan` | Som Läsresan | 2 → 2 | D |
-| Bråkresan | `statistik.brakresan` | Resultatet i rullgardinen, rekommendationerna i Vad eleverna ser | 2 → 2 | D |
+| Bråkresan | `statistik.brakresan` | Resultatet i rullgardinen, rekommendationerna i Vad eleverna ser och i elevens panel | 2 → 2 | D |
 | Schack | `statistik.schack` | Resultatet i rullgardinen, inställningar och partier i Vad eleverna ser | 2 → 2 | D |
 | Mattematchen | `statistik.mattematchen` | I rullgardinen | 2 → 2 | D |
 | Live | `statistik.live` | I rullgardinen | 2 → 2 | D |
@@ -114,11 +120,23 @@ står i det här dokumentet.
 
 ## 3. Alla funktioner
 
+Så många rader flyttar varje del:
+
+| Del | Rader | Färre klick | Lika många | Fler första gången | Nya val |
+| --- | --- | --- | --- | --- | --- |
+| C | 14 | 7 | 5 | 0 | 2 |
+| D | 214 | 89 | 108 | 15 | 2 |
+| E | 248 | 27 | 205 | 15 | 1 |
+| F | 118 | 2 | 26 | 90 | 0 |
+| H | 10 | 0 | 10 | 0 | 0 |
+| – (ligger kvar) | 22 | 4 | 18 | 0 | 0 |
+| **Summa** | **626** | **129** | **372** | **120** | **5** |
+
 ### 3.1 Ramen: menyn, klassväljaren och profilmenyn
 
 | Vad | Vem | Plats i dag | Ny plats | Adress i dag | Ny adress | Klick i dag → efter | Del |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Pluggportens märke överst (leder till Hem) | alla | Toppmenyn | Vänstermenyn | alla sidor | alla sidor | 1 → 1 | C |
+| Pluggportens märke överst leder till Hem – nytt; i dag är märket bara en bild | alla | Toppmenyn | Vänstermenyn | alla sidor | alla sidor | – → 1 | C |
 | Meny ☰ på smal skärm, med samma val – under 800 px; mellan 800 och 1 100 px smal ikonrad | alla | Toppmenyn | Vänstermenyn | alla sidor | alla sidor | 1 → 1 | C |
 | Märket "Prov 18" (prov som väntar på rättning) | alla | Toppmenyn | Vänstermenyn | alla sidor | alla sidor | 0 → 0 | C |
 | Byt klass med en knapp per klass (högst åtta klasser) – får inte bli två klick, se val 9 | alla | Klassknapparna överst i Mina klasser | Klassväljaren överst i vänstermenyn, gäller överallt | `mina-klasser?klass=` | `?klass=` på alla sidor under Klassen | 2 → 1 | C |
@@ -176,7 +194,8 @@ står i det här dokumentet.
 | Välj ämne | alla | Mina klasser → Hur går det? → Ämnen | Hur går det? → Ämnen (visas först) | `mina-klasser?flik=hur&del=amnen` | `klassen/hur?del=amnen` | 2 → 2 | D |
 | Tabellen elever × områden med stjärnor | alla | Mina klasser → Hur går det? → Ämnen | Hur går det? → Ämnen (visas först) | `mina-klasser?flik=hur&del=amnen` | `klassen/hur?del=amnen` | 1 → 1 | D |
 | ⭐ Vad betyder stjärnorna? | alla | Mina klasser → Hur går det? → Ämnen | Hur går det? → Ämnen (visas först) | `mina-klasser?flik=hur&del=amnen` | `klassen/hur?del=amnen` | 2 → 2 | D |
-| Klick på elev → elevens detaljer per område och spelläge | alla | Mina klasser → Hur går det? → Ämnen | Hur går det? → Ämnen (visas först) | `mina-klasser?flik=hur&del=amnen` | `klassen/hur?del=amnen` | 2 → 2 | D |
+| Klick på elev → elevens detaljer: fyra nyckeltal och varje område med spellägen | alla | Mina klasser → Hur går det? → Ämnen | Hur går det? → Ämnen (visas först) | `mina-klasser?flik=hur&del=amnen` | `klassen/hur?del=amnen` | 2 → 2 | D |
+| Elevens detaljer: "Behöver hjälp här 🎯" med svaga och ej påbörjade områden | alla | Mina klasser → Hur går det? → Ämnen | Hur går det? → Ämnen (visas först) | `mina-klasser?flik=hur&del=amnen` | `klassen/hur?del=amnen` | 2 → 2 | D |
 | Havshoppet, "bästa i området": 🌊 med stjärnor och "bästa X p" i elevens detaljer | alla | Mina klasser → Hur går det? → Ämnen | Hur går det? → Ämnen (visas först) | `mina-klasser?flik=hur&del=amnen` | `klassen/hur?del=amnen` | 2 → 2 | D |
 | Äventyren och övriga spellägen: stjärnor och bästa i elevens detaljer | alla | Mina klasser → Hur går det? → Ämnen | Hur går det? → Ämnen (visas först) | `mina-klasser?flik=hur&del=amnen` | `klassen/hur?del=amnen` | 2 → 2 | D |
 | Stäng elevens detaljer | alla | Mina klasser → Hur går det? → Ämnen | Hur går det? → Ämnen (visas först) | `mina-klasser?flik=hur&del=amnen` | `klassen/hur?del=amnen` | 3 → 3 | D |
@@ -184,10 +203,10 @@ står i det här dokumentet.
 | Välj arbetsområde | alla | Mina klasser → Hur går det? → Per område | Hur går det? → Per område | `mina-klasser?flik=hur&del=omraden` | `klassen/hur?del=omraden` | 3 → 3 | D |
 | Sortera: Elev, Genomförda, Rätt %, Stjärnor, Senast aktiv | alla | Mina klasser → Hur går det? → Per område | Hur går det? → Per område | `mina-klasser?flik=hur&del=omraden` | `klassen/hur?del=omraden` | 3 → 3 | D |
 | Frågekategorier för klassen | alla | Mina klasser → Hur går det? → Per område | Hur går det? → Per område | `mina-klasser?flik=hur&del=omraden` | `klassen/hur?del=omraden` | 2 → 2 | D |
-| Klick på elev → detaljer | alla | Mina klasser → Hur går det? → Per område | Hur går det? → Per område | `mina-klasser?flik=hur&del=omraden` | `klassen/hur?del=omraden` | 3 → 3 | D |
+| Klick på elev → detaljer: Per kategori och Per spelläge | alla | Mina klasser → Hur går det? → Per område | Hur går det? → Per område | `mina-klasser?flik=hur&del=omraden` | `klassen/hur?del=omraden` | 3 → 3 | D |
 | Filter: Alla, Läsresan, Ämnesläsning – ett filter, inte ett nytt lager flikar | alla | Mina klasser → Hur går det? → Läsresan | Hur går det? → Läsresan | `mina-klasser?flik=hur&del=lasresan` | `klassen/hur?del=lasresan` | 3 → 3 | D |
 | Sortera på någon av nio kolumner | alla | Mina klasser → Hur går det? → Läsresan | Hur går det? → Läsresan | `mina-klasser?flik=hur&del=lasresan` | `klassen/hur?del=lasresan` | 3 → 3 | D |
-| Klick på elev: rätt per frågetyp, senaste texterna | alla | Mina klasser → Hur går det? → Läsresan | Hur går det? → Läsresan | `mina-klasser?flik=hur&del=lasresan` | `klassen/hur?del=lasresan` | 3 → 3 | D |
+| Klick på elev → detaljer: nyckeltal, Per frågetyp, Senaste texterna | alla | Mina klasser → Hur går det? → Läsresan | Hur går det? → Läsresan | `mina-klasser?flik=hur&del=lasresan` | `klassen/hur?del=lasresan` | 3 → 3 | D |
 | Ämnesläsningens tabell med egen sortering | alla | Mina klasser → Hur går det? → Läsresan | Hur går det? → Läsresan | `mina-klasser?flik=hur&del=lasresan` | `klassen/hur?del=lasresan` | 3 → 3 | D |
 | Klassens startnivå → Spara startnivå – sparas direkt | alla | Mina klasser → Hur går det? → Läsresan | Vad eleverna ser → Spel och delar → Läsresan | `mina-klasser?flik=hur&del=lasresan` | `klassen/ser?del=spel&oppen=lasresan` | 4 → 4 | D |
 | Hela klassens nivå → Ändra nivå för klassen… → bekräfta | alla | Mina klasser → Hur går det? → Läsresan | Vad eleverna ser → Spel och delar → Läsresan | `mina-klasser?flik=hur&del=lasresan` | `klassen/ser?del=spel&oppen=lasresan` | **5 → 6** | D |
@@ -195,35 +214,54 @@ står i det här dokumentet.
 | Elevens nuvarande nivå, med märket när en ändring väntar | alla | Mina klasser → Hur går det? → Läsresan → eleven | Elever → eleven → Nivåer | `mina-klasser?flik=hur&del=lasresan` | `klassen/elever?elev=` | 3 → 2 | D |
 | Ny nivå → Spara nivå – sparas direkt | alla | Mina klasser → Hur går det? → Läsresan → eleven | Elever → eleven → Nivåer | `mina-klasser?flik=hur&del=lasresan` | `klassen/elever?elev=` | 5 → 3 | D |
 | Sortera tabellen | alla | Mina klasser → Hur går det? → Ekvationsresan | Hur går det? → Ekvationsresan | `mina-klasser?flik=hur&del=ekvationsresan` | `klassen/hur?del=ekvationsresan` | 3 → 3 | D |
-| Klick på elev: nivåer, räknegång, senaste | alla | Mina klasser → Hur går det? → Ekvationsresan | Hur går det? → Ekvationsresan | `mina-klasser?flik=hur&del=ekvationsresan` | `klassen/hur?del=ekvationsresan` | 3 → 3 | D |
+| Klick på elev → "Vad eleven kan": Problemlösning och Färdighetsindikatorer | alla | Mina klasser → Hur går det? → Ekvationsresan | Hur går det? → Ekvationsresan | `mina-klasser?flik=hur&del=ekvationsresan` | `klassen/hur?del=ekvationsresan` | 3 → 3 | D |
+| Elevens detaljer: Nivå över tid (kurvan) | alla | Mina klasser → Hur går det? → Ekvationsresan | Hur går det? → Ekvationsresan | `mina-klasser?flik=hur&del=ekvationsresan` | `klassen/hur?del=ekvationsresan` | 3 → 3 | D |
+| Elevens detaljer: Senaste uppgifterna, med drag, stjärnor och hjälp | alla | Mina klasser → Hur går det? → Ekvationsresan | Hur går det? → Ekvationsresan | `mina-klasser?flik=hur&del=ekvationsresan` | `klassen/hur?del=ekvationsresan` | 3 → 3 | D |
+| Elevens detaljer: klick på en uppgift → Elevens räknegång | alla | Mina klasser → Hur går det? → Ekvationsresan | Hur går det? → Ekvationsresan | `mina-klasser?flik=hur&del=ekvationsresan` | `klassen/hur?del=ekvationsresan` | 4 → 4 | D |
 | Hela klassens nivå → Ändra nivå för klassen… → bekräfta | alla | Mina klasser → Hur går det? → Ekvationsresan | Vad eleverna ser → Spel och delar → Ekvationsresan | `mina-klasser?flik=hur&del=ekvationsresan` | `klassen/ser?del=spel&oppen=ekvationsresan` | **5 → 6** | D |
 | Välj en annan klass i nivåkortet | alla | Mina klasser → Hur går det? → Ekvationsresan | Klassväljaren i menyn | `mina-klasser?flik=hur&del=ekvationsresan` | `?klass=` | 3 → – | D |
 | Ny nivå → Spara nivå – sparas direkt | alla | Mina klasser → Hur går det? → Ekvationsresan → eleven | Elever → eleven → Nivåer | `mina-klasser?flik=hur&del=ekvationsresan` | `klassen/elever?elev=` | 5 → 3 | D |
-| Klassens provtillfällen med resultat | alla | Mina klasser → Hur går det? → Prov | Hur går det? → Prov | `mina-klasser?flik=hur&del=prov` | `klassen/hur?del=prov` | 2 → 2 | D |
-| Klick på ett tillfälle → tillfällets resultat | alla | Mina klasser → Hur går det? → Prov | Hur går det? → Prov | `mina-klasser?flik=hur&del=prov` | `klassen/hur?del=prov` | 3 → 3 | D |
-| Välj elev → elevens prov över tid | alla | Mina klasser → Hur går det? → Prov | Hur går det? → Prov | `mina-klasser?flik=hur&del=prov` | `klassen/hur?del=prov` | 3 → 3 | D |
-| Vyn Översikt | alla | Mina klasser → Hur går det? → Bråkresan | Hur går det? → Bråkresan | `mina-klasser?flik=hur&del=brakresan` | `klassen/hur?del=brakresan` | 2 → 2 | D |
+| Klassens provtillfällen med snitt | alla | Mina klasser → Hur går det? → Prov | Hur går det? → Prov | `mina-klasser?flik=hur&del=prov` | `klassen/hur?del=prov` | 2 → 2 | D |
+| Tillfälle: Resultat | alla | Mina klasser → Hur går det? → Prov | Hur går det? → Prov | `mina-klasser?flik=hur&del=prov` | `klassen/hur?del=prov` | 3 → 3 | D |
+| En elev över tid: välj elev → kurvan och elevens alla prov | alla | Mina klasser → Hur går det? → Prov | Hur går det? → Prov | `mina-klasser?flik=hur&del=prov` | `klassen/hur?del=prov` | 3 → 3 | D |
+| Vyn Översikt: nyckeltal för klassen och elevtabellen | alla | Mina klasser → Hur går det? → Bråkresan | Hur går det? → Bråkresan | `mina-klasser?flik=hur&del=brakresan` | `klassen/hur?del=brakresan` | 2 → 2 | D |
+| Momentöversikten: elever som tränat, första svar rätt och stöd per moment | alla | Mina klasser → Hur går det? → Bråkresan | Hur går det? → Bråkresan | `mina-klasser?flik=hur&del=brakresan` | `klassen/hur?del=brakresan` | 2 → 2 | D |
+| Listorna Behöver mer träning och Går bra | alla | Mina klasser → Hur går det? → Bråkresan | Hur går det? → Bråkresan | `mina-klasser?flik=hur&del=brakresan` | `klassen/hur?del=brakresan` | 2 → 2 | D |
 | Visa: period | alla | Mina klasser → Hur går det? → Bråkresan | Hur går det? → Bråkresan | `mina-klasser?flik=hur&del=brakresan` | `klassen/hur?del=brakresan` | 3 → 3 | D |
 | Sortera tabellen | alla | Mina klasser → Hur går det? → Bråkresan | Hur går det? → Bråkresan | `mina-klasser?flik=hur&del=brakresan` | `klassen/hur?del=brakresan` | 3 → 3 | D |
 | Litet underlag (hopfällt) | alla | Mina klasser → Hur går det? → Bråkresan | Hur går det? → Bråkresan | `mina-klasser?flik=hur&del=brakresan` | `klassen/hur?del=brakresan` | 3 → 3 | D |
 | Inte tränat (hopfällt) | alla | Mina klasser → Hur går det? → Bråkresan | Hur går det? → Bråkresan | `mina-klasser?flik=hur&del=brakresan` | `klassen/hur?del=brakresan` | 3 → 3 | D |
 | Vyn Matris – hopfälld del under översikten, så att det inte blir flikar i flikar | alla | Mina klasser → Hur går det? → Bråkresan | Hur går det? → Bråkresan | `mina-klasser?flik=hur&del=brakresan` | `klassen/hur?del=brakresan` | 3 → 3 | D |
 | Matris: Ämnesgrupp | alla | Mina klasser → Hur går det? → Bråkresan | Hur går det? → Bråkresan | `mina-klasser?flik=hur&del=brakresan` | `klassen/hur?del=brakresan` | 4 → 4 | D |
-| Matris: klick på en ruta → omgången | alla | Mina klasser → Hur går det? → Bråkresan | Hur går det? → Bråkresan | `mina-klasser?flik=hur&del=brakresan` | `klassen/hur?del=brakresan` | 4 → 4 | D |
-| Klick på elev → detaljer | alla | Mina klasser → Hur går det? → Bråkresan | Hur går det? → Bråkresan | `mina-klasser?flik=hur&del=brakresan` | `klassen/hur?del=brakresan` | 3 → 3 | D |
-| Elevens detaljer: Period | alla | Mina klasser → Hur går det? → Bråkresan | Hur går det? → Bråkresan | `mina-klasser?flik=hur&del=brakresan` | `klassen/hur?del=brakresan` | 4 → 4 | D |
-| Elevens detaljer: Visa (kategori) | alla | Mina klasser → Hur går det? → Bråkresan | Hur går det? → Bråkresan | `mina-klasser?flik=hur&del=brakresan` | `klassen/hur?del=brakresan` | 4 → 4 | D |
+| Matris: klick på en ruta → elevens detaljer med utmaningen utfälld | alla | Mina klasser → Hur går det? → Bråkresan | Hur går det? → Bråkresan | `mina-klasser?flik=hur&del=brakresan` | `klassen/hur?del=brakresan` | 4 → 4 | D |
+| Klick på elev → detaljer med nyckeltal | alla | Mina klasser → Hur går det? → Bråkresan | Hur går det? → Bråkresan | `mina-klasser?flik=hur&del=brakresan` | `klassen/hur?del=brakresan` | 3 → 3 | D |
+| Elevens detaljer: Förslag (vad eleven behöver träna på och vad som går bra) | alla | Mina klasser → Hur går det? → Bråkresan | Hur går det? → Bråkresan | `mina-klasser?flik=hur&del=brakresan` | `klassen/hur?del=brakresan` | 3 → 3 | D |
+| Elevens detaljer: Progression över tid (stjärnkurvan) | alla | Mina klasser → Hur går det? → Bråkresan | Hur går det? → Bråkresan | `mina-klasser?flik=hur&del=brakresan` | `klassen/hur?del=brakresan` | 3 → 3 | D |
+| Elevens detaljer: Omgångar → Period | alla | Mina klasser → Hur går det? → Bråkresan | Hur går det? → Bråkresan | `mina-klasser?flik=hur&del=brakresan` | `klassen/hur?del=brakresan` | 4 → 4 | D |
+| Elevens detaljer: Omgångar → klick på en omgång → svaren i omgången, Stäng | alla | Mina klasser → Hur går det? → Bråkresan | Hur går det? → Bråkresan | `mina-klasser?flik=hur&del=brakresan` | `klassen/hur?del=brakresan` | 4 → 4 | D |
+| Elevens detaljer: Utmaningar → Visa (kategori) | alla | Mina klasser → Hur går det? → Bråkresan | Hur går det? → Bråkresan | `mina-klasser?flik=hur&del=brakresan` | `klassen/hur?del=brakresan` | 4 → 4 | D |
+| Elevens detaljer: Utmaningar → klick på en utmaning → dess omgångar → en omgång | alla | Mina klasser → Hur går det? → Bråkresan | Hur går det? → Bråkresan | `mina-klasser?flik=hur&del=brakresan` | `klassen/hur?del=brakresan` | 5 → 5 | D |
+| Elevens detaljer: länken Rekommendera (till elevens panel) – ny, eftersom formuläret flyttar, se val 7 | alla | Mina klasser → Hur går det? → Bråkresan | Hur går det? → Bråkresan | `mina-klasser?flik=hur&del=brakresan` | `klassen/hur?del=brakresan` | – → 4 | D |
 | Testa utmaningarna – länken *Prova själv* | alla | Mina klasser → Hur går det? → Bråkresan | Hur går det? → Bråkresan | `mina-klasser?flik=hur&del=brakresan` | `klassen/hur?del=brakresan` | 3 → 3 | D |
 | Till: hela klassen eller en elev | alla | Mina klasser → Hur går det? → Bråkresan → Rekommendationer | Vad eleverna ser → Spel och delar → Bråkresan → Rekommendationer | `mina-klasser?flik=hur&del=brakresan` | `klassen/ser?del=spel&oppen=brakresan` | 4 → 4 | D |
 | Välj utmaningar | alla | Mina klasser → Hur går det? → Bråkresan → Rekommendationer | Vad eleverna ser → Spel och delar → Bråkresan → Rekommendationer | `mina-klasser?flik=hur&del=brakresan` | `klassen/ser?del=spel&oppen=brakresan` | 4 → 4 | D |
 | Kommentar (valfri) → Rekommendera | alla | Mina klasser → Hur går det? → Bråkresan → Rekommendationer | Vad eleverna ser → Spel och delar → Bråkresan → Rekommendationer | `mina-klasser?flik=hur&del=brakresan` | `klassen/ser?del=spel&oppen=brakresan` | 5 → 5 | D |
-| Avsluta (klassens) / Ta bort (elevens rekommendation) | alla | Mina klasser → Hur går det? → Bråkresan → Rekommendationer | Vad eleverna ser → Spel och delar → Bråkresan → Rekommendationer | `mina-klasser?flik=hur&del=brakresan` | `klassen/ser?del=spel&oppen=brakresan` | 4 → 4 | D |
+| Aktiva rekommendationer (listan) | alla | Mina klasser → Hur går det? → Bråkresan → Rekommendationer | Vad eleverna ser → Spel och delar → Bråkresan → Rekommendationer | `mina-klasser?flik=hur&del=brakresan` | `klassen/ser?del=spel&oppen=brakresan` | 3 → 3 | D |
+| Avsluta (klassens) / Ta bort (elevens rekommendation) → bekräfta | alla | Mina klasser → Hur går det? → Bråkresan → Rekommendationer | Vad eleverna ser → Spel och delar → Bråkresan → Rekommendationer | `mina-klasser?flik=hur&del=brakresan` | `klassen/ser?del=spel&oppen=brakresan` | 5 → 5 | D |
+| Elevens aktiva rekommendationer (listan) – hör till en viss elev, se val 7 | alla | Mina klasser → Hur går det? → Bråkresan → eleven → Rekommendera | Elever → eleven → panelen till höger → Bråkresan | `mina-klasser?flik=hur&del=brakresan` | `klassen/elever?elev=` | 3 → 2 | D |
+| Rekommendera till just den eleven: välj utmaningar | alla | Mina klasser → Hur går det? → Bråkresan → eleven → Rekommendera | Elever → eleven → panelen till höger → Bråkresan | `mina-klasser?flik=hur&del=brakresan` | `klassen/elever?elev=` | 4 → 3 | D |
+| Kommentar (valfri) → Rekommendera | alla | Mina klasser → Hur går det? → Bråkresan → eleven → Rekommendera | Elever → eleven → panelen till höger → Bråkresan | `mina-klasser?flik=hur&del=brakresan` | `klassen/elever?elev=` | 5 → 4 | D |
+| Ta bort elevens rekommendation → bekräfta | alla | Mina klasser → Hur går det? → Bråkresan → eleven → Rekommendera | Elever → eleven → panelen till höger → Bråkresan | `mina-klasser?flik=hur&del=brakresan` | `klassen/elever?elev=` | 5 → 4 | D |
 | Period – årskurslärarens enda väg till en Mattematchs resultat | alla | Mina klasser → Hur går det? → Mattematchen | Hur går det? → Mattematchen | `mina-klasser?flik=hur&del=mattematchen` | `klassen/hur?del=mattematchen` | 3 → 3 | D |
 | Sortera tabellen | alla | Mina klasser → Hur går det? → Mattematchen | Hur går det? → Mattematchen | `mina-klasser?flik=hur&del=mattematchen` | `klassen/hur?del=mattematchen` | 3 → 3 | D |
-| Klick på elev → tabeller 0–10 och detaljer | alla | Mina klasser → Hur går det? → Mattematchen | Hur går det? → Mattematchen | `mina-klasser?flik=hur&del=mattematchen` | `klassen/hur?del=mattematchen` | 3 → 3 | D |
+| Klick på elev → Per multiplikationstabell 0–10 | alla | Mina klasser → Hur går det? → Mattematchen | Hur går det? → Mattematchen | `mina-klasser?flik=hur&del=mattematchen` | `klassen/hur?del=mattematchen` | 3 → 3 | D |
+| Elevens detaljer: Totalt i multiplikation (Mattematchen + Live) | alla | Mina klasser → Hur går det? → Mattematchen | Hur går det? → Mattematchen | `mina-klasser?flik=hur&del=mattematchen` | `klassen/hur?del=mattematchen` | 3 → 3 | D |
+| Totalt per klass: rätt, fel och felprocent, med Hela skolan – årskurslärarens enda väg till tabellen | alla | Mina klasser → Hur går det? → Mattematchen | Hur går det? → Mattematchen | `mina-klasser?flik=hur&del=mattematchen` | `klassen/hur?del=mattematchen` | 2 → 2 | D |
+| Totalt per klass: Uppdatera (när resultatet inte är sparat) | alla | Mina klasser → Hur går det? → Mattematchen | Hur går det? → Mattematchen | `mina-klasser?flik=hur&del=mattematchen` | `klassen/hur?del=mattematchen` | 3 → 3 | D |
 | Till Mattematchen | admin | Mina klasser → Hur går det? → Mattematchen | Hur går det? → Mattematchen | `mina-klasser?flik=hur&del=mattematchen` | `klassen/hur?del=mattematchen` | 3 → 3 | D |
 | Klassens Live-matcher → öppna en match | alla | Mina klasser → Hur går det? → Live | Hur går det? → Live | `mina-klasser?flik=hur&del=live` | `klassen/hur?del=live` | 3 → 3 | D |
-| Elevernas summa över matcherna | alla | Mina klasser → Hur går det? → Live | Hur går det? → Live | `mina-klasser?flik=hur&del=live` | `klassen/hur?del=live` | 2 → 2 | D |
+| Klassens svåraste frågor, uppgifter och kategorier per matchformat | alla | Mina klasser → Hur går det? → Live | Hur går det? → Live | `mina-klasser?flik=hur&del=live` | `klassen/hur?del=live` | 2 → 2 | D |
+| Elever (alla Live-matcher): matcher, rätt, fel | alla | Mina klasser → Hur går det? → Live | Hur går det? → Live | `mina-klasser?flik=hur&del=live` | `klassen/hur?del=live` | 2 → 2 | D |
 | Slå på schack (när det är av) – knappen finns kvar i det tomma läget, se val 4 | alla | Mina klasser → Hur går det? → Schack | Hur går det? → Schack | `mina-klasser?flik=hur&del=schack` | `klassen/hur?del=schack` | 3 → 3 | D |
 | Schackstatistiken per elev | alla | Mina klasser → Hur går det? → Schack | Hur går det? → Schack | `mina-klasser?flik=hur&del=schack` | `klassen/hur?del=schack` | 2 → 2 | D |
 | Hämta partier mot datorn / Uppdatera partier mot datorn | alla | Mina klasser → Hur går det? → Schack | Hur går det? → Schack | `mina-klasser?flik=hur&del=schack` | `klassen/hur?del=schack` | 3 → 3 | D |
@@ -235,7 +273,8 @@ står i det här dokumentet.
 | Topplistan: Dölj för eleverna / Visa för eleverna | alla | Mina klasser → Hur går det? → Schack | Vad eleverna ser → Spel och delar → Schack | `mina-klasser?flik=hur&del=schack` | `klassen/ser?del=spel&oppen=schack` | **3 → 4** | D |
 | Topplistan: Nollställ topplistan → bekräfta | alla | Mina klasser → Hur går det? → Schack | Vad eleverna ser → Spel och delar → Schack | `mina-klasser?flik=hur&del=schack` | `klassen/ser?del=spel&oppen=schack` | **4 → 5** | D |
 | Tabellen: speltid, matcher, rätt per källa, division, säsong – syns bara när någon elev i klassen har Matchdagen | alla | Mina klasser → Hur går det? → Matchdagen | Hur går det? → Matchdagen | `mina-klasser?flik=hur&del=matchdagen` | `klassen/hur?del=matchdagen` | 2 → 2 | D |
-| Klick på elev → matcher, veckolinje, lagnamn | alla | Mina klasser → Hur går det? → Matchdagen | Hur går det? → Matchdagen | `mina-klasser?flik=hur&del=matchdagen` | `klassen/hur?del=matchdagen` | 3 → 3 | D |
+| Klick på elev → matcherna och andel rätt per vecka | alla | Mina klasser → Hur går det? → Matchdagen | Hur går det? → Matchdagen | `mina-klasser?flik=hur&del=matchdagen` | `klassen/hur?del=matchdagen` | 3 → 3 | D |
+| Elevens detaljer: lagnamn, rekord, cuper, tidigare klubbar och vänskapsmatcher | alla | Mina klasser → Hur går det? → Matchdagen | Hur går det? → Matchdagen | `mina-klasser?flik=hur&del=matchdagen` | `klassen/hur?del=matchdagen` | 3 → 3 | D |
 | Återställ lagnamn | alla | Mina klasser → Hur går det? → Matchdagen | Elever → eleven → Matchdagen | `mina-klasser?flik=hur&del=matchdagen` | `klassen/elever?elev=` | 4 → 4 | D |
 | Märket "av" på delar som är avstängda | alla | Mina klasser → Hur går det? → avstängd del | Hur går det? → avstängt spel, sist och nedtonat | `mina-klasser?flik=hur&del=` | `klassen/hur?del=` | 2 → 2 | D |
 | Länken till Vad eleverna ser – kompletteras med *Slå på*, se val 4 | alla | Mina klasser → Hur går det? → avstängd del | Hur går det? → avstängt spel, sist och nedtonat | `mina-klasser?flik=hur&del=` | `klassen/hur?del=` | 3 → 3 | D |
@@ -369,7 +408,10 @@ står i det här dokumentet.
 | Form: Guldpokal, Stjärna, Hjärta, Medalj | admin | Mina klasser → Elever → Klasscentret → Pokaler | Klassen → Klasscentret → Pokaler (visas först) | `mina-klasser?flik=elever` | `klassen/klasscentret?del=pokaler` | 3 → 2 | D |
 | Titel och Text | admin | Mina klasser → Elever → Klasscentret → Pokaler | Klassen → Klasscentret → Pokaler (visas först) | `mina-klasser?flik=elever` | `klassen/klasscentret?del=pokaler` | 2 → 1 | D |
 | 🏆 Dela ut pokalen | admin | Mina klasser → Elever → Klasscentret → Pokaler | Klassen → Klasscentret → Pokaler (visas först) | `mina-klasser?flik=elever` | `klassen/klasscentret?del=pokaler` | 3 → 2 | D |
-| Utdelade pokaler → Ta bort → bekräfta | admin | Mina klasser → Elever → Klasscentret → Pokaler | Klassen → Klasscentret → Pokaler (visas först) | `mina-klasser?flik=elever` | `klassen/klasscentret?del=pokaler` | 4 → 3 | D |
+| Raden om Läsresan: antal lästa texter, nästa milstolpe och "Ny pokal: … texter!" | admin | Mina klasser → Elever → Klasscentret → Pokaler | Klassen → Klasscentret → Pokaler (visas först) | `mina-klasser?flik=elever` | `klassen/klasscentret?del=pokaler` | 2 → 1 | D |
+| Läsresans milstolpar delas ut av sig själva när sidan öppnas – händer oavsett flik, se val 15 | admin | Mina klasser → Elever → Klasscentret → Pokaler | Klassen → Klasscentret → Pokaler (visas först) | `mina-klasser?flik=elever` | `klassen/klasscentret?del=pokaler` | 2 → 1 | D |
+| Klassens pokaler: listan, även de som delats ut automatiskt | admin | Mina klasser → Elever → Klasscentret → Pokaler | Klassen → Klasscentret → Pokaler (visas först) | `mina-klasser?flik=elever` | `klassen/klasscentret?del=pokaler` | 2 → 1 | D |
+| Klassens pokaler: Ta bort (egna pokaler) → bekräfta – `confirm()` i dag, ruta i sidan sedan | admin | Mina klasser → Elever → Klasscentret → Pokaler | Klassen → Klasscentret → Pokaler (visas först) | `mina-klasser?flik=elever` | `klassen/klasscentret?del=pokaler` | 4 → 3 | D |
 | Insamlingens mätare | admin | Mina klasser → Elever → Klasscentret → Insamling och Klasskassan | Klassen → Klasscentret → Insamling och kassa | `mina-klasser?flik=elever` | `klassen/klasscentret?del=kassa` | 2 → 2 | D |
 | Vem som har donerat | admin | Mina klasser → Elever → Klasscentret → Insamling och Klasskassan | Klassen → Klasscentret → Insamling och kassa | `mina-klasser?flik=elever` | `klassen/klasscentret?del=kassa` | 2 → 2 | D |
 | Klasskassans saldo | admin | Mina klasser → Elever → Klasscentret → Insamling och Klasskassan | Klassen → Klasscentret → Insamling och kassa | `mina-klasser?flik=elever` | `klassen/klasscentret?del=kassa` | 2 → 2 | D |
@@ -401,11 +443,12 @@ står i det här dokumentet.
 | Titel | alla | Läxor → Ny läxa | Undervisning → Läxor → Ny läxa | `laxor?vy=ny` | `laxor?vy=ny` | 1 → 1 | E |
 | Ämne (valfritt) | alla | Läxor → Ny läxa | Undervisning → Läxor → Ny läxa | `laxor?vy=ny` | `laxor?vy=ny` | 2 → 2 | E |
 | Beskrivning (valfri) | alla | Läxor → Ny läxa | Undervisning → Läxor → Ny läxa | `laxor?vy=ny` | `laxor?vy=ny` | 1 → 1 | E |
-| Bilaga PDF eller bild (Byt fil, Öppna) | alla | Läxor → Ny läxa | Undervisning → Läxor → Ny läxa | `laxor?vy=ny` | `laxor?vy=ny` | 2 → 2 | E |
+| Bilaga PDF eller bild: välj eller släpp en fil, Byt fil, Öppna | alla | Läxor → Ny läxa | Undervisning → Läxor → Ny läxa | `laxor?vy=ny` | `laxor?vy=ny` | 2 → 2 | E |
 | Bilaga Länk (adress, rubrik) | alla | Läxor → Ny läxa | Undervisning → Läxor → Ny läxa | `laxor?vy=ny` | `laxor?vy=ny` | 2 → 2 | E |
 | Bilaga Text (Fetstil, Lista) | alla | Läxor → Ny läxa | Undervisning → Läxor → Ny läxa | `laxor?vy=ny` | `laxor?vy=ny` | 2 → 2 | E |
 | Bilaga Glosor: rad för rad, Lägg till ord, språk | alla | Läxor → Ny läxa | Undervisning → Läxor → Ny läxa | `laxor?vy=ny` | `laxor?vy=ny` | 2 → 2 | E |
 | Glosor: Klistra in en lista → Använd, Lägg till sist eller Ersätt | alla | Läxor → Ny läxa | Undervisning → Läxor → Ny läxa | `laxor?vy=ny` | `laxor?vy=ny` | 4 → 4 | E |
+| Glosor: flera rader inklistrade i en ordruta öppnar samma förhandsvisning | alla | Läxor → Ny läxa | Undervisning → Läxor → Ny läxa | `laxor?vy=ny` | `laxor?vy=ny` | 2 → 2 | E |
 | Glosor: Hämta från en tidigare läxa | alla | Läxor → Ny läxa | Undervisning → Läxor → Ny läxa | `laxor?vy=ny` | `laxor?vy=ny` | 4 → 4 | E |
 | Bilaga Gångertabell: tabeller, Även division, Mål | alla | Läxor → Ny läxa | Undervisning → Läxor → Ny läxa | `laxor?vy=ny` | `laxor?vy=ny` | 2 → 2 | E |
 | Bilaga Öva i Plugga: Ämne, Område, Spelläge | alla | Läxor → Ny läxa | Undervisning → Läxor → Ny läxa | `laxor?vy=ny` | `laxor?vy=ny` | 2 → 2 | E |
@@ -416,6 +459,7 @@ står i det här dokumentet.
 | Ge Pluggmynt för träningen | alla | Läxor → Ny läxa | Undervisning → Läxor → Ny läxa | `laxor?vy=ny` | `laxor?vy=ny` | 2 → 2 | E |
 | Spara läxan – minst en bilaga krävs | alla | Läxor → Ny läxa | Undervisning → Läxor → Ny läxa | `laxor?vy=ny` | `laxor?vy=ny` | 3 → 3 | E |
 | Tillbaka, ← Läxor, Avbryt | alla | Läxor → Ny läxa | Undervisning → Läxor → Ny läxa | `laxor?vy=ny` | `laxor?vy=ny` | 2 → 2 | E |
+| Frågan om osparade ändringar när man lämnar sidan | alla | Läxor → Ny läxa | Undervisning → Läxor → Ny läxa | `laxor?vy=ny` | `laxor?vy=ny` | 1 → 1 | E |
 | Visa på tavlan (sparad läxa) | alla | Läxor → Ny läxa | Undervisning → Läxor → Ny läxa | `laxor?vy=ny` | `laxor?vy=ny` | 2 → 2 | E |
 | Radera (sparad läxa) → bekräfta | alla | Läxor → Ny läxa | Undervisning → Läxor → Ny läxa | `laxor?vy=ny` | `laxor?vy=ny` | 3 → 3 | E |
 | ← Läxor | alla | Läxor → Visa på tavlan | oförändrad projektorvy | `laxor/visa?id=` | `laxor/visa?id=` | 3 → 3 | – |
@@ -459,22 +503,29 @@ står i det här dokumentet.
 | Pluggmynt: Inga, Fast summa, Mynt per poäng | alla | Prov → Mina prov → Redigera eller Nytt prov | Undervisning → Prov → provet | `prov?vy=ny&id=` | `prov?vy=ny&id=` | 2 → 2 | E |
 | Lägg till fråga → frågetyp | alla | Prov → Mina prov → Redigera eller Nytt prov | Undervisning → Prov → provet | `prov?vy=ny&id=` | `prov?vy=ny&id=` | 3 → 3 | E |
 | Frågans fält, facit, poäng, kriterier → Lägg till / Klar | alla | Prov → Mina prov → Redigera eller Nytt prov | Undervisning → Prov → provet | `prov?vy=ny&id=` | `prov?vy=ny&id=` | 4 → 4 | E |
+| Frågan: Lägg till alternativ, par eller sak; Ta bort raden | alla | Prov → Mina prov → Redigera eller Nytt prov | Undervisning → Prov → provet | `prov?vy=ny&id=` | `prov?vy=ny&id=` | 4 → 4 | E |
+| Frågan: klistra in flera alternativ, par eller saker på en gång | alla | Prov → Mina prov → Redigera eller Nytt prov | Undervisning → Prov → provet | `prov?vy=ny&id=` | `prov?vy=ny&id=` | 3 → 3 | E |
+| Frågan: Hur visas svaren?, Rättning av stora bokstäver och stavning | alla | Prov → Mina prov → Redigera eller Nytt prov | Undervisning → Prov → provet | `prov?vy=ny&id=` | `prov?vy=ny&id=` | 4 → 4 | E |
 | Fråga: Redigera | alla | Prov → Mina prov → Redigera eller Nytt prov | Undervisning → Prov → provet | `prov?vy=ny&id=` | `prov?vy=ny&id=` | 2 → 2 | E |
 | Fråga: kopiera | alla | Prov → Mina prov → Redigera eller Nytt prov | Undervisning → Prov → provet | `prov?vy=ny&id=` | `prov?vy=ny&id=` | 2 → 2 | E |
 | Fråga: ta bort → Ångra | alla | Prov → Mina prov → Redigera eller Nytt prov | Undervisning → Prov → provet | `prov?vy=ny&id=` | `prov?vy=ny&id=` | 2 → 2 | E |
-| Fråga: dra ⋮⋮, Flytta till… → Till plats → Flytta | alla | Prov → Mina prov → Redigera eller Nytt prov | Undervisning → Prov → provet | `prov?vy=ny&id=` | `prov?vy=ny&id=` | 3 → 3 | E |
+| Fråga: dra ⋮⋮, Alt + ↑ ↓, Flytta till… → Till plats → Flytta | alla | Prov → Mina prov → Redigera eller Nytt prov | Undervisning → Prov → provet | `prov?vy=ny&id=` | `prov?vy=ny&id=` | 3 → 3 | E |
 | Avsnitt och textblock | alla | Prov → Mina prov → Redigera eller Nytt prov | Undervisning → Prov → provet | `prov?vy=ny&id=` | `prov?vy=ny&id=` | 3 → 3 | E |
 | Spara provet | alla | Prov → Mina prov → Redigera eller Nytt prov | Undervisning → Prov → provet | `prov?vy=ny&id=` | `prov?vy=ny&id=` | 2 → 2 | E |
+| Frågan om osparade ändringar när man lämnar sidan | alla | Prov → Mina prov → Redigera eller Nytt prov | Undervisning → Prov → provet | `prov?vy=ny&id=` | `prov?vy=ny&id=` | 1 → 1 | E |
 | Kör i klass, Kopiera, Radera | alla | Prov → Mina prov → Redigera eller Nytt prov | Undervisning → Prov → provet | `prov?vy=ny&id=` | `prov?vy=ny&id=` | 2 → 2 | E |
 | Kör ett prov i klass → Prov → Vidare | alla | Prov → Provtillfällen | Undervisning → Prov → fliken Provtillfällen | `prov/tillfallen` | `prov/tillfallen` | 4 → 4 | E |
-| Kör i klass: Klass | alla | Prov → Provtillfällen | Undervisning → Prov → fliken Provtillfällen | `prov/tillfallen` | `prov/tillfallen` | 4 → 4 | E |
-| Kör i klass: Tidsgräns, Ingen | alla | Prov → Provtillfällen | Undervisning → Prov → fliken Provtillfällen | `prov/tillfallen` | `prov/tillfallen` | 4 → 4 | E |
-| Kör i klass: inställningar för tillfället (visa facit, mynt, efter inlämning) | alla | Prov → Provtillfällen | Undervisning → Prov → fliken Provtillfällen | `prov/tillfallen` | `prov/tillfallen` | 4 → 4 | E |
-| Kör i klass: Lås klassen till provet, till klockan, Dölj allt annat | alla | Prov → Provtillfällen | Undervisning → Prov → fliken Provtillfällen | `prov/tillfallen` | `prov/tillfallen` | 4 → 4 | E |
-| Kör i klass: Öppna nu | alla | Prov → Provtillfällen | Undervisning → Prov → fliken Provtillfällen | `prov/tillfallen` | `prov/tillfallen` | 5 → 5 | E |
-| Kör i klass: Spara och öppna senare | alla | Prov → Provtillfällen | Undervisning → Prov → fliken Provtillfällen | `prov/tillfallen` | `prov/tillfallen` | 5 → 5 | E |
-| Kör i klass: Avbryt | alla | Prov → Provtillfällen | Undervisning → Prov → fliken Provtillfällen | `prov/tillfallen` | `prov/tillfallen` | 5 → 5 | E |
-| Tillfälle: Öppna (förberett) | alla | Prov → Provtillfällen | Undervisning → Prov → fliken Provtillfällen | `prov/tillfallen` | `prov/tillfallen` | 3 → 3 | E |
+| Kör i klass: Klass – räknat från knappen *Kör i klass* i Mina prov, som är kortast | alla | Prov → Provtillfällen | Undervisning → Prov → fliken Provtillfällen | `prov/tillfallen` | `prov/tillfallen` | 3 → 3 | E |
+| Kör i klass: Tidsgräns, Ingen | alla | Prov → Provtillfällen | Undervisning → Prov → fliken Provtillfällen | `prov/tillfallen` | `prov/tillfallen` | 3 → 3 | E |
+| Kör i klass: Extra tid för enskilda elever (hopfällt) | alla | Prov → Provtillfällen | Undervisning → Prov → fliken Provtillfällen | `prov/tillfallen` | `prov/tillfallen` | 4 → 4 | E |
+| Kör i klass: Helskärmsläge av eller på | alla | Prov → Provtillfällen | Undervisning → Prov → fliken Provtillfällen | `prov/tillfallen` | `prov/tillfallen` | 3 → 3 | E |
+| Kör i klass: Helskärmsläge → Undantag för enskilda elever (hopfällt) | alla | Prov → Provtillfällen | Undervisning → Prov → fliken Provtillfällen | `prov/tillfallen` | `prov/tillfallen` | 4 → 4 | E |
+| Kör i klass: "Efter inlämning får eleven:" | alla | Prov → Provtillfällen | Undervisning → Prov → fliken Provtillfällen | `prov/tillfallen` | `prov/tillfallen` | 3 → 3 | E |
+| Kör i klass: Fokusläge: Lås klassen till provet, till klockan, Dölj allt annat | alla | Prov → Provtillfällen | Undervisning → Prov → fliken Provtillfällen | `prov/tillfallen` | `prov/tillfallen` | 3 → 3 | E |
+| Kör i klass: Öppna nu – klassen väljs i rutan | alla | Prov → Provtillfällen | Undervisning → Prov → fliken Provtillfällen | `prov/tillfallen` | `prov/tillfallen` | 4 → 4 | E |
+| Kör i klass: Spara och öppna senare | alla | Prov → Provtillfällen | Undervisning → Prov → fliken Provtillfällen | `prov/tillfallen` | `prov/tillfallen` | 4 → 4 | E |
+| Kör i klass: Avbryt | alla | Prov → Provtillfällen | Undervisning → Prov → fliken Provtillfällen | `prov/tillfallen` | `prov/tillfallen` | 3 → 3 | E |
+| Tillfälle: Öppna (förberett), med samma val som i Kör i klass → Öppna | alla | Prov → Provtillfällen | Undervisning → Prov → fliken Provtillfällen | `prov/tillfallen` | `prov/tillfallen` | 4 → 4 | E |
 | Tillfälle: Stäng → Stäng provet | alla | Prov → Provtillfällen | Undervisning → Prov → fliken Provtillfällen | `prov/tillfallen` | `prov/tillfallen` | 4 → 4 | E |
 | Tillfälle: Översikt, Rätta (pågår eller väntar på rättning) | alla | Prov → Provtillfällen | Undervisning → Prov → fliken Provtillfällen | `prov/tillfallen` | `prov/tillfallen` | 3 → 3 | E |
 | Tillfälle: Omprov → välj elever (Markera alla, Ingen) → Öppna nu / Spara och öppna senare | alla | Prov → Provtillfällen | Undervisning → Prov → fliken Provtillfällen | `prov/tillfallen` | `prov/tillfallen` | 5 → 5 | E |
@@ -488,7 +539,15 @@ står i det här dokumentet.
 | Vilka som skriver, har lämnat in, inte har börjat | alla | Hem → "Provet är öppet" → Öppna | Undervisning → Prov → tillfället | `prov/tillfalle?t=` | `prov/tillfalle?t=` | 1 → 1 | E |
 | Rätta alla automatiska frågor | alla | Hem → "Provet är öppet" → Öppna | Undervisning → Prov → tillfället | `prov/tillfalle?t=` | `prov/tillfalle?t=` | 2 → 2 | E |
 | Extra tid och anpassningar per elev → Spara | alla | Hem → "Provet är öppet" → Öppna | Undervisning → Prov → tillfället | `prov/tillfalle?t=` | `prov/tillfalle?t=` | 4 → 4 | E |
-| Helskärm: på/av per elev → Spara | alla | Hem → "Provet är öppet" → Öppna | Undervisning → Prov → tillfället | `prov/tillfalle?t=` | `prov/tillfalle?t=` | 4 → 4 | E |
+| Helskärm: Helskärmsläge av eller på → Spara | alla | Hem → "Provet är öppet" → Öppna | Undervisning → Prov → tillfället | `prov/tillfalle?t=` | `prov/tillfalle?t=` | 4 → 4 | E |
+| Helskärm: Undantag för enskilda elever → Spara | alla | Hem → "Provet är öppet" → Öppna | Undervisning → Prov → tillfället | `prov/tillfalle?t=` | `prov/tillfalle?t=` | 5 → 5 | E |
+| Pausade elever: panelen med namn och hur länge – syns bara när någon har lämnat helskärmen; måste synas direkt | alla | Hem → "Provet är öppet" → Öppna | Undervisning → Prov → tillfället | `prov/tillfalle?t=` | `prov/tillfalle?t=` | 1 → 1 | E |
+| Pausade elever: Släpp in | alla | Hem → "Provet är öppet" → Öppna | Undervisning → Prov → tillfället | `prov/tillfalle?t=` | `prov/tillfalle?t=` | 2 → 2 | E |
+| Pausade elever: Släpp in +5 min – bara när provet har tidsgräns | alla | Hem → "Provet är öppet" → Öppna | Undervisning → Prov → tillfället | `prov/tillfalle?t=` | `prov/tillfalle?t=` | 2 → 2 | E |
+| Pausade elever: Släpp in alla – från två pausade | alla | Hem → "Provet är öppet" → Öppna | Undervisning → Prov → tillfället | `prov/tillfalle?t=` | `prov/tillfalle?t=` | 2 → 2 | E |
+| Pausade elever: +5 min till alla → Släpp in alla – bara när provet har tidsgräns | alla | Hem → "Provet är öppet" → Öppna | Undervisning → Prov → tillfället | `prov/tillfalle?t=` | `prov/tillfalle?t=` | 3 → 3 | E |
+| Pausade elever: Ljud – valet sparas i webbläsaren | alla | Hem → "Provet är öppet" → Öppna | Undervisning → Prov → tillfället | `prov/tillfalle?t=` | `prov/tillfalle?t=` | 2 → 2 | E |
+| Pausade elever: Blinkande flikrubrik – valet sparas i webbläsaren | alla | Hem → "Provet är öppet" → Öppna | Undervisning → Prov → tillfället | `prov/tillfalle?t=` | `prov/tillfalle?t=` | 2 → 2 | E |
 | Uppdatera nu | alla | Hem → "Provet är öppet" → Öppna | Undervisning → Prov → tillfället | `prov/tillfalle?t=` | `prov/tillfalle?t=` | 2 → 2 | E |
 | Stäng, Öppna igen, Omprov, Resultat, Radera | alla | Hem → "Provet är öppet" → Öppna | Undervisning → Prov → tillfället | `prov/tillfalle?t=` | `prov/tillfalle?t=` | 2 → 2 | E |
 | ← Provtillfällen | alla | Hem → Att göra → Rätta | Undervisning → Prov → tillfället → Rätta | `prov/ratta?t=` | `prov/ratta?t=` | 2 → 2 | E |
@@ -499,7 +558,9 @@ står i det här dokumentet.
 | Färggränser i efterhand → Spara | alla | Hem → Att göra → Rätta | Undervisning → Prov → tillfället → Rätta | `prov/ratta?t=` | `prov/ratta?t=` | 2 → 2 | E |
 | Per fråga: välj fråga, ‹ Föregående, Nästa fråga › | alla | Hem → Att göra → Rätta | Undervisning → Prov → tillfället → Rätta | `prov/ratta?t=` | `prov/ratta?t=` | 2 → 2 | E |
 | Bedömning: Rätt, Delvis, Fel | alla | Hem → Att göra → Rätta | Undervisning → Prov → tillfället → Rätta | `prov/ratta?t=` | `prov/ratta?t=` | 2 → 2 | E |
-| Poäng, Kommentar | alla | Hem → Att göra → Rätta | Undervisning → Prov → tillfället → Rätta | `prov/ratta?t=` | `prov/ratta?t=` | 1 → 1 | E |
+| Poäng: sifferfält, snabbknappar (0, ½, 1 …) eller − och + | alla | Hem → Att göra → Rätta | Undervisning → Prov → tillfället → Rätta | `prov/ratta?t=` | `prov/ratta?t=` | 2 → 2 | E |
+| Kommentar | alla | Hem → Att göra → Rätta | Undervisning → Prov → tillfället → Rätta | `prov/ratta?t=` | `prov/ratta?t=` | 1 → 1 | E |
+| Tangenter: 1 Rätt, 2 Delvis, 3 Fel, + och − halva poäng, Tab nästa kort, Enter till fältet, N nästa fråga – måste fungera likadant | alla | Hem → Att göra → Rätta | Undervisning → Prov → tillfället → Rätta | `prov/ratta?t=` | `prov/ratta?t=` | 1 → 1 | E |
 | Godkänn det automatiska förslaget | alla | Hem → Att göra → Rätta | Undervisning → Prov → tillfället → Rätta | `prov/ratta?t=` | `prov/ratta?t=` | 2 → 2 | E |
 | Lägg till svaret i facit | alla | Hem → Att göra → Rätta | Undervisning → Prov → tillfället → Rätta | `prov/ratta?t=` | `prov/ratta?t=` | 2 → 2 | E |
 | Bedömningsstöd (hopfällt), Poängkriterier | alla | Hem → Att göra → Rätta | Undervisning → Prov → tillfället → Rätta | `prov/ratta?t=` | `prov/ratta?t=` | 2 → 2 | E |
@@ -507,7 +568,11 @@ står i det här dokumentet.
 | Per elev: Nivå (frivillig), Helhetskommentar | alla | Hem → Att göra → Rätta | Undervisning → Prov → tillfället → Rätta | `prov/ratta?t=` | `prov/ratta?t=` | 3 → 3 | E |
 | Per elev: Lämna tillbaka → Lämna tillbaka | alla | Hem → Att göra → Rätta | Undervisning → Prov → tillfället → Rätta | `prov/ratta?t=` | `prov/ratta?t=` | 4 → 4 | E |
 | Per elev: Ångra tillbakalämning | alla | Hem → Att göra → Rätta | Undervisning → Prov → tillfället → Rätta | `prov/ratta?t=` | `prov/ratta?t=` | 3 → 3 | E |
-| Översikt: sortera på namn eller resultat, svåraste frågorna | alla | Hem → Att göra → Rätta | Undervisning → Prov → tillfället → Rätta | `prov/ratta?t=` | `prov/ratta?t=` | 3 → 3 | E |
+| Översikt: tabellen elever × frågor, sortera på namn eller resultat | alla | Hem → Att göra → Rätta | Undervisning → Prov → tillfället → Rätta | `prov/ratta?t=` | `prov/ratta?t=` | 3 → 3 | E |
+| Översikt: Per fråga – svårast först | alla | Hem → Att göra → Rätta | Undervisning → Prov → tillfället → Rätta | `prov/ratta?t=` | `prov/ratta?t=` | 2 → 2 | E |
+| Översikt: Per avsnitt | alla | Hem → Att göra → Rätta | Undervisning → Prov → tillfället → Rätta | `prov/ratta?t=` | `prov/ratta?t=` | 2 → 2 | E |
+| Översikt: Fördelning av poängen och Nivåerna du satt | alla | Hem → Att göra → Rätta | Undervisning → Prov → tillfället → Rätta | `prov/ratta?t=` | `prov/ratta?t=` | 2 → 2 | E |
+| Översikt: Jämför med mina andra klasser, Försök igen – läser de andra klasserna först vid klicket, som i dag | alla | Hem → Att göra → Rätta | Undervisning → Prov → tillfället → Rätta | `prov/ratta?t=` | `prov/ratta?t=` | 3 → 3 | E |
 | Översikt: klick på fråga eller elev | alla | Hem → Att göra → Rätta | Undervisning → Prov → tillfället → Rätta | `prov/ratta?t=` | `prov/ratta?t=` | 3 → 3 | E |
 | Översikt: ⬇ Exportera CSV | alla | Hem → Att göra → Rätta | Undervisning → Prov → tillfället → Rätta | `prov/ratta?t=` | `prov/ratta?t=` | 3 → 3 | E |
 | Översikt: 🖨 Skriv ut provet | alla | Hem → Att göra → Rätta | Undervisning → Prov → tillfället → Rätta | `prov/ratta?t=` | `prov/ratta?t=` | 3 → 3 | E |
@@ -522,7 +587,11 @@ står i det här dokumentet.
 | Aktiva matcher → Öppna projektorvy | alla | Live | Undervisning → Live | `live` | `live` | 2 → 2 | E |
 | Aktiv match → Ändra nämnare → Spara | alla | Live | Undervisning → Live | `live` | `live` | 3 → 3 | E |
 | Match i lobbyn → Radera → bekräfta | alla | Live | Undervisning → Live | `live` | `live` | 3 → 3 | E |
-| Avslutad match → resultat per klass och elev | alla | Live → Historik | Undervisning → Live → Historik (hopfällt) | `live?historik=` | `live?historik=` | **2 → 3** | E |
+| Avslutad match → vinnare och resultat per klass | alla | Live → Historik | Undervisning → Live → Historik (hopfällt) | `live?historik=` | `live?historik=` | **2 → 3** | E |
+| Avslutad match: Elevresultat eller Topplista | alla | Live → Historik | Undervisning → Live → Historik (hopfällt) | `live?historik=` | `live?historik=` | **2 → 3** | E |
+| Avslutad match: Andel rätt per fråga, uppgift eller kategori | alla | Live → Historik | Undervisning → Live → Historik (hopfällt) | `live?historik=` | `live?historik=` | **2 → 3** | E |
+| Avslutad match: Handlingar (Meteorstormen) | alla | Live → Historik | Undervisning → Live → Historik (hopfällt) | `live?historik=` | `live?historik=` | **2 → 3** | E |
+| När matchen öppnas sparas resultatet, och mynt som inte hann betalas ut betalas – måste finnas kvar, även från Hur går det? → Live | alla | Live → Historik | Undervisning → Live → Historik (hopfällt) | `live?historik=` | `live?historik=` | **2 → 3** | E |
 | Alla frågor eller uppgifter, Varje elev och fråga (hopfällt) | alla | Live → Historik | Undervisning → Live → Historik (hopfällt) | `live?historik=` | `live?historik=` | **3 → 4** | E |
 | ← Till Live | alla | Live → Historik | Undervisning → Live → Historik (hopfällt) | `live?historik=` | `live?historik=` | **3 → 4** | E |
 | Format: Klassmatchen | alla | Hem → Starta Live (formuläret Skapa Live-match) | Undervisning → Live → Ny match, direkt från Hem | `live` | `live?vy=ny` | 2 → 2 | E |
@@ -553,14 +622,14 @@ står i det här dokumentet.
 | ← Live, ← Till Live | alla | Live → projektorvyn | oförändrad projektorvy | `live?id=` | `live?id=` | 3 → 3 | – |
 | ▶ STARTA MATCH (STARTA, STARTA STORMEN) | alla | Live → projektorvyn | oförändrad projektorvy | `live?id=` | `live?id=` | 3 → 3 | – |
 | Nämnare, ⇄ Byt trollkarlar, trollkarl per klass i lobbyn | alla | Live → projektorvyn | oförändrad projektorvy | `live?id=` | `live?id=` | 3 → 3 | – |
-| Avbryt matchen, Radera matchen | alla | Live → projektorvyn | oförändrad projektorvy | `live?id=` | `live?id=` | 3 → 3 | – |
-| Vyerna Raketrace, Statistik, Dragkamp, Trollkarlsduellen | alla | Live → projektorvyn | oförändrad projektorvy | `live?id=` | `live?id=` | 3 → 3 | – |
+| Avbryt matchen, Radera matchen → bekräfta – `confirm()` i dag | alla | Live → projektorvyn | oförändrad projektorvy | `live?id=` | `live?id=` | 4 → 4 | – |
+| Vyerna Raketrace, Statistik, Dragkamp, Trollkarlsduellen, även med tangenterna 1–4 | alla | Live → projektorvyn | oförändrad projektorvy | `live?id=` | `live?id=` | 3 → 3 | – |
 | Ljud på/av, Musik på/av | alla | Live → projektorvyn | oförändrad projektorvy | `live?id=` | `live?id=` | 3 → 3 | – |
 | ⛶ Fullskärm | alla | Live → projektorvyn | oförändrad projektorvy | `live?id=` | `live?id=` | 3 → 3 | – |
 | ÷ Nämnare under matchen | alla | Live → projektorvyn | oförändrad projektorvy | `live?id=` | `live?id=` | 3 → 3 | – |
-| Avsluta | alla | Live → projektorvyn | oförändrad projektorvy | `live?id=` | `live?id=` | 3 → 3 | – |
+| Avsluta → bekräfta – `confirm()` i dag | alla | Live → projektorvyn | oförändrad projektorvy | `live?id=` | `live?id=` | 4 → 4 | – |
 | Snilleblixten: Avsluta frågan nu, Hoppa över, Avsluta spelet | alla | Live → projektorvyn | oförändrad projektorvy | `live?id=` | `live?id=` | 3 → 3 | – |
-| Kurragömma: 🔔 Vissla | admin | Live → projektorvyn | oförändrad projektorvy | `live?id=` | `live?id=` | 3 → 3 | – |
+| Kurragömma: 🔔 Vissla → eleven, Läs listan igen ↻, Stäng | admin | Live → projektorvyn | oförändrad projektorvy | `live?id=` | `live?id=` | 4 → 4 | – |
 | 📺 Öppna elevskärm, Stäng elevskärm | alla | Live → projektorvyn | oförändrad projektorvy | `live?id=` | `live?id=` | 3 → 3 | – |
 
 ### 3.11 Undervisning → Fråga klassen
@@ -604,15 +673,20 @@ står i det här dokumentet.
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Lista: pågående, kommande och tidigare | admin | Live → Mattematchen (och kort på Admin) | Undervisning → Mattematchen | `mattematchen` | `mattematchen` | 2 → 1 | E |
 | Skapa Mattematch | admin | Live → Mattematchen (och kort på Admin) | Undervisning → Mattematchen | `mattematchen` | `mattematchen` | 3 → 2 | E |
-| Formuläret: Tävlingsnamn, Klasser, Välj alla, Inga | admin | Live → Mattematchen (och kort på Admin) | Undervisning → Mattematchen | `mattematchen` | `mattematchen` | 4 → 3 | E |
+| Formuläret: Tävlingsnamn, Deltagande klasser, Välj alla, Inga | admin | Live → Mattematchen (och kort på Admin) | Undervisning → Mattematchen | `mattematchen` | `mattematchen` | 4 → 3 | E |
 | Formuläret: Startdatum, Starttid, Slutdatum, Sluttid | admin | Live → Mattematchen (och kort på Admin) | Undervisning → Mattematchen | `mattematchen` | `mattematchen` | 3 → 2 | E |
 | Skapa tävlingen, Avbryt | admin | Live → Mattematchen (och kort på Admin) | Undervisning → Mattematchen | `mattematchen` | `mattematchen` | 4 → 3 | E |
 | ← Alla Mattematcher | admin | Live → Mattematchen → tävlingen | Undervisning → Mattematchen → tävlingen | `mattematchen?id=` | `mattematchen?id=` | 4 → 3 | E |
 | Starta nu, Stoppa, Fortsätt, Avsluta | admin | Live → Mattematchen → tävlingen | Undervisning → Mattematchen → tävlingen | `mattematchen?id=` | `mattematchen?id=` | 4 → 3 | E |
 | Ändra → Spara ändringar | admin | Live → Mattematchen → tävlingen | Undervisning → Mattematchen → tävlingen | `mattematchen?id=` | `mattematchen?id=` | 5 → 4 | E |
-| Resultat: Uppdatera | admin | Live → Mattematchen → tävlingen | Undervisning → Mattematchen → tävlingen | `mattematchen?id=` | `mattematchen?id=` | 4 → 3 | E |
-| Resultat: Klass, sortering, årskurs | admin | Live → Mattematchen → tävlingen | Undervisning → Mattematchen → tävlingen | `mattematchen?id=` | `mattematchen?id=` | 4 → 3 | E |
-| Resultat: klick på elev | admin | Live → Mattematchen → tävlingen | Undervisning → Mattematchen → tävlingen | `mattematchen?id=` | `mattematchen?id=` | 4 → 3 | E |
+| Följ tävlingen: topplistan och klasskampen, Uppdatera | admin | Live → Mattematchen → tävlingen | Undervisning → Mattematchen → tävlingen | `mattematchen?id=` | `mattematchen?id=` | 4 → 3 | E |
+| Resultat: Vinnare individuellt, Vinnande klass, Statistik, Topp 25 | admin | Live → Mattematchen → tävlingen | Undervisning → Mattematchen → tävlingen | `mattematchen?id=` | `mattematchen?id=` | 3 → 2 | E |
+| Totalt per klass: rätt, fel och felprocent, summa per årskurs och Hela skolan | admin | Live → Mattematchen → tävlingen | Undervisning → Mattematchen → tävlingen | `mattematchen?id=` | `mattematchen?id=` | 3 → 2 | E |
+| Totalt per klass: Uppdatera (när resultatet inte är sparat) | admin | Live → Mattematchen → tävlingen | Undervisning → Mattematchen → tävlingen | `mattematchen?id=` | `mattematchen?id=` | 4 → 3 | E |
+| Resultatet sparas första gången en avslutad tävling öppnas – måste finnas kvar | admin | Live → Mattematchen → tävlingen | Undervisning → Mattematchen → tävlingen | `mattematchen?id=` | `mattematchen?id=` | 3 → 2 | E |
+| Klasskampen: Årskurs | admin | Live → Mattematchen → tävlingen | Undervisning → Mattematchen → tävlingen | `mattematchen?id=` | `mattematchen?id=` | 4 → 3 | E |
+| Elevresultat: Klass, sortera tabellen | admin | Live → Mattematchen → tävlingen | Undervisning → Mattematchen → tävlingen | `mattematchen?id=` | `mattematchen?id=` | 4 → 3 | E |
+| Elevresultat: klick på elev → Per multiplikationstabell och Totalt i multiplikation | admin | Live → Mattematchen → tävlingen | Undervisning → Mattematchen → tävlingen | `mattematchen?id=` | `mattematchen?id=` | 4 → 3 | E |
 | Hela tävlingen per tabell 0–10 (hopfällt) | admin | Live → Mattematchen → tävlingen | Undervisning → Mattematchen → tävlingen | `mattematchen?id=` | `mattematchen?id=` | 4 → 3 | E |
 | Nollställ tävlingen (skriv namnet för att bekräfta) | admin | Live → Mattematchen → tävlingen | Undervisning → Mattematchen → tävlingen | `mattematchen?id=` | `mattematchen?id=` | 4 → 3 | E |
 
@@ -636,6 +710,7 @@ står i det här dokumentet.
 | Område: Ta bort → bekräfta – årskurs bara eget material | alla | Material → Plugga-områden | Material → Plugga-områden | `material?flik=plugga` | `material/plugga` | **3 → 4** | F |
 | Granska: redigera en fråga, par, händelse, text → Spara | alla | Material → Plugga-områden | Material → Plugga-områden | `material?flik=plugga` | `material/plugga` | **4 → 5** | F |
 | Granska: Lägg till fråga, par, händelse, text | alla | Material → Plugga-områden | Material → Plugga-områden | `material?flik=plugga` | `material/plugga` | **3 → 4** | F |
+| Granska: Lästext till en fråga | alla | Material → Plugga-områden | Material → Plugga-områden | `material?flik=plugga` | `material/plugga` | **4 → 5** | F |
 | Granska: Ta bort → Ångra | alla | Material → Plugga-områden | Material → Plugga-områden | `material?flik=plugga` | `material/plugga` | **3 → 4** | F |
 | Granska: tidslinjens spann Från, Till → Spara spann / Automatiskt | alla | Material → Plugga-områden | Material → Plugga-områden | `material?flik=plugga` | `material/plugga` | **3 → 4** | F |
 | Lägg till innehåll: Eget önskemål, Nya händelser | alla | Material → Plugga-områden | Material → Plugga-områden | `material?flik=plugga` | `material/plugga` | **3 → 4** | F |
@@ -647,17 +722,20 @@ står i det här dokumentet.
 | Ämnestexter: Kopiera AI-prompt | alla | Material → Plugga-områden | Material → Plugga-områden | `material?flik=plugga` | `material/plugga` | **3 → 4** | F |
 | Ämnestexter: Kontrollera → Spara | alla | Material → Plugga-områden | Material → Plugga-områden | `material?flik=plugga` | `material/plugga` | **4 → 5** | F |
 | Ämnestexter: Förhandsgranska, Läs igen, ta bort, Ångra | alla | Material → Plugga-områden | Material → Plugga-områden | `material?flik=plugga` | `material/plugga` | **3 → 4** | F |
-| Ämnestexter: redigera rubrik, nivå, typ, text, frågor → Spara | alla | Material → Plugga-områden | Material → Plugga-områden | `material?flik=plugga` | `material/plugga` | **4 → 5** | F |
-| Steg 1: Namn på området, Årskurs, Symbol | alla | Material → Plugga-områden → Skapa nytt område (guiden) | Material → Plugga-områden → Skapa nytt område (guiden) | `material?flik=plugga` | `material/plugga` | **2 → 3** | F |
-| Steg 2: Innehållstyper, Antal händelser, Eget önskemål | alla | Material → Plugga-områden → Skapa nytt område (guiden) | Material → Plugga-områden → Skapa nytt område (guiden) | `material?flik=plugga` | `material/plugga` | **3 → 4** | F |
-| Steg 3: Kopiera AI-prompt för valda typer | alla | Material → Plugga-områden → Skapa nytt område (guiden) | Material → Plugga-områden → Skapa nytt område (guiden) | `material?flik=plugga` | `material/plugga` | **5 → 6** | F |
-| Steg 3: Räknegenerator (varianter, Bildstöd, Talstorlek, Räknesätt) | alla | Material → Plugga-områden → Skapa nytt område (guiden) | Material → Plugga-områden → Skapa nytt område (guiden) | `material?flik=plugga` | `material/plugga` | **5 → 6** | F |
-| Steg 3: klistra in, Ladda upp fil, Infoga exempel, Rensa | alla | Material → Plugga-områden → Skapa nytt område (guiden) | Material → Plugga-områden → Skapa nytt område (guiden) | `material?flik=plugga` | `material/plugga` | **5 → 6** | F |
-| Steg 3: Kontrollera | alla | Material → Plugga-områden → Skapa nytt område (guiden) | Material → Plugga-områden → Skapa nytt område (guiden) | `material?flik=plugga` | `material/plugga` | **5 → 6** | F |
-| Steg 4: Synliga lägen för eleverna, även Havshoppet och äventyren (gäller alla klasser) | alla | Material → Plugga-områden → Skapa nytt område (guiden) | Material → Plugga-områden → Skapa nytt område (guiden) | `material?flik=plugga` | `material/plugga` | **6 → 7** | F |
-| Steg 4: ← Till AI-verkstaden (steg 3) | alla | Material → Plugga-områden → Skapa nytt område (guiden) | Material → Plugga-områden → Skapa nytt område (guiden) | `material?flik=plugga` | `material/plugga` | **6 → 7** | F |
+| Ämnestexter: redigera rubrik, nivå, Typ av text, text → Spara | alla | Material → Plugga-områden | Material → Plugga-områden | `material?flik=plugga` | `material/plugga` | **4 → 5** | F |
+| Ämnestexter: Lägg till fråga, Ta bort frågan i en text | alla | Material → Plugga-områden | Material → Plugga-områden | `material?flik=plugga` | `material/plugga` | **4 → 5** | F |
+| Stegknapparna 1–4 överst (hoppar direkt till ett steg) – måste finnas kvar, annars blir vägen längre | alla | Material → Plugga-områden → Skapa nytt område (guiden) | Material → Plugga-områden → Skapa nytt område (guiden) | `material?flik=plugga` | `material/plugga` | **3 → 4** | F |
+| Steg 1: Namn på området | alla | Material → Plugga-områden → Skapa nytt område (guiden) | Material → Plugga-områden → Skapa nytt område (guiden) | `material?flik=plugga` | `material/plugga` | **2 → 3** | F |
+| Steg 1: Årskurs, Symbol | alla | Material → Plugga-områden → Skapa nytt område (guiden) | Material → Plugga-områden → Skapa nytt område (guiden) | `material?flik=plugga` | `material/plugga` | **3 → 4** | F |
+| Steg 2: Innehållstyper, Antal händelser, Eget önskemål | alla | Material → Plugga-områden → Skapa nytt område (guiden) | Material → Plugga-områden → Skapa nytt område (guiden) | `material?flik=plugga` | `material/plugga` | **4 → 5** | F |
+| Steg 3: Kopiera AI-prompt för valda typer | alla | Material → Plugga-områden → Skapa nytt område (guiden) | Material → Plugga-områden → Skapa nytt område (guiden) | `material?flik=plugga` | `material/plugga` | **4 → 5** | F |
+| Steg 3: Räknegenerator (varianter, Bildstöd, Talstorlek, Räknesätt) | alla | Material → Plugga-områden → Skapa nytt område (guiden) | Material → Plugga-områden → Skapa nytt område (guiden) | `material?flik=plugga` | `material/plugga` | **4 → 5** | F |
+| Steg 3: klistra in, Ladda upp fil, Infoga exempel, Rensa | alla | Material → Plugga-områden → Skapa nytt område (guiden) | Material → Plugga-områden → Skapa nytt område (guiden) | `material?flik=plugga` | `material/plugga` | **4 → 5** | F |
+| Steg 3: Kontrollera | alla | Material → Plugga-områden → Skapa nytt område (guiden) | Material → Plugga-områden → Skapa nytt område (guiden) | `material?flik=plugga` | `material/plugga` | **4 → 5** | F |
+| Steg 4: Synliga lägen för eleverna, även Havshoppet och äventyren (gäller alla klasser) | alla | Material → Plugga-områden → Skapa nytt område (guiden) | Material → Plugga-områden → Skapa nytt område (guiden) | `material?flik=plugga` | `material/plugga` | **4 → 5** | F |
+| Steg 4: ← Till AI-verkstaden (steg 3) | alla | Material → Plugga-områden → Skapa nytt område (guiden) | Material → Plugga-områden → Skapa nytt område (guiden) | `material?flik=plugga` | `material/plugga` | **4 → 5** | F |
 | ← Föregående, Nästa → | alla | Material → Plugga-områden → Skapa nytt område (guiden) | Material → Plugga-områden → Skapa nytt område (guiden) | `material?flik=plugga` | `material/plugga` | **3 → 4** | F |
-| Spara | alla | Material → Plugga-områden → Skapa nytt område (guiden) | Material → Plugga-områden → Skapa nytt område (guiden) | `material?flik=plugga` | `material/plugga` | **6 → 7** | F |
+| Spara (steg 3 → klistra in → steg 4 → Spara) | alla | Material → Plugga-områden → Skapa nytt område (guiden) | Material → Plugga-områden → Skapa nytt område (guiden) | `material?flik=plugga` | `material/plugga` | **5 → 6** | F |
 | Stäng: Fortsätt redigera / Stäng utan att spara | alla | Material → Plugga-områden → Skapa nytt område (guiden) | Material → Plugga-områden → Skapa nytt område (guiden) | `material?flik=plugga` | `material/plugga` | **4 → 5** | F |
 
 ### 3.14 Material → Spel och resor
@@ -665,35 +743,46 @@ står i det här dokumentet.
 | Vad | Vem | Plats i dag | Ny plats | Adress i dag | Ny adress | Klick i dag → efter | Del |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Förklaringen med nivåtabellen | alla | Material → Läsresan | Material → Spel och resor → Läsresan | `material?flik=lasresan` | `material/spel?flik=lasresan` | **2 → 3** | F |
-| Länken till nivåerna – leder till Vad eleverna ser → Läsresan | alla | Material → Läsresan | Material → Spel och resor → Läsresan | `material?flik=lasresan` | `material/spel?flik=lasresan` | **3 → 4** | F |
+| Hjälprutans länk till nivåerna – leder till Elever (en elev) och Vad eleverna ser → Läsresan (klassen); länken ligger kvar synlig, inte inne i **?** | alla | Material → Läsresan | Material → Spel och resor → Läsresan | `material?flik=lasresan` | `material/spel?flik=lasresan` | **3 → 4** | F |
+| Hjälprutans länk till nivåerna – leder till Elever (en elev) och Vad eleverna ser → Ekvationsresan (klassen) | alla | Material → Ekvationsresan | Material → Spel och resor → Ekvationsresan | `material?flik=ekvationsresan` | `material/spel?flik=ekvationsresan` | **3 → 4** | F |
 | Nivå | alla | Material → Ekvationsresan | Material → Spel och resor → Ekvationsresan | `material?flik=ekvationsresan` | `material/spel?flik=ekvationsresan` | **3 → 4** | F |
 | Börja om | alla | Material → Ekvationsresan | Material → Spel och resor → Ekvationsresan | `material?flik=ekvationsresan` | `material/spel?flik=ekvationsresan` | **3 → 4** | F |
 | Nivåer, svara, Hjälp mig, Visa lösningen (som eleven) – elevens spelvy ändras inte | alla | Material → Ekvationsresan | Material → Spel och resor → Ekvationsresan | `material?flik=ekvationsresan` | `material/spel?flik=ekvationsresan` | **3 → 4** | F |
+| Hjälprutans länk till framsteg och rekommendationer – leder till Hur går det? → Bråkresan och Vad eleverna ser → Bråkresan | alla | Material → Bråkresan | Material → Spel och resor → Bråkresan | `material?flik=brakresan` | `material/spel?flik=brakresan` | **3 → 4** | F |
 | Utmaning → Granska med facit | alla | Material → Bråkresan | Material → Spel och resor → Bråkresan | `material?flik=brakresan` | `material/spel?flik=brakresan` | **3 → 4** | F |
 | Utmaning → Spela som elev | alla | Material → Bråkresan | Material → Spel och resor → Bråkresan | `material?flik=brakresan` | `material/spel?flik=brakresan` | **3 → 4** | F |
 | Kontrollera, Visa hjälp | alla | Material → Bråkresan | Material → Spel och resor → Bråkresan | `material?flik=brakresan` | `material/spel?flik=brakresan` | **4 → 5** | F |
 | Variant → Visa, Ny variant | alla | Material → Bråkresan | Material → Spel och resor → Bråkresan | `material?flik=brakresan` | `material/spel?flik=brakresan` | **4 → 5** | F |
 | ← Alla utmaningar | alla | Material → Bråkresan | Material → Spel och resor → Bråkresan | `material?flik=brakresan` | `material/spel?flik=brakresan` | **4 → 5** | F |
+| Hjälprutans länk till att slå på schack för en klass – leder till Vad eleverna ser → Spel och delar → Schack | alla | Material → Schack | Material → Spel och resor → Schack | `material?flik=schack` | `material/spel?flik=schack` | **3 → 4** | F |
+| Hjälprutans länk till partier och topplista – leder till samma rad; statistiken finns i Hur går det? → Schack | alla | Material → Schack | Material → Spel och resor → Schack | `material?flik=schack` | `material/spel?flik=schack` | **3 → 4** | F |
 | Nivå: Bonden, Springaren, Tornet, Damen | alla | Material → Schack | Material → Spel och resor → Schack | `material?flik=schack` | `material/spel?flik=schack` | **3 → 4** | F |
 | Färg: Vit, Svart, Slumpa | alla | Material → Schack | Material → Spel och resor → Schack | `material?flik=schack` | `material/spel?flik=schack` | **3 → 4** | F |
 | Starta partiet | alla | Material → Schack | Material → Spel och resor → Schack | `material?flik=schack` | `material/spel?flik=schack` | **3 → 4** | F |
 | Partiet: Ångra, Tips, Ge upp, Varna mig, Flytta ändå, Försök igen – elevens spelvy ändras inte | alla | Material → Schack | Material → Spel och resor → Schack | `material?flik=schack` | `material/spel?flik=schack` | **4 → 5** | F |
+| Hjälprutans länk till vilka klasser som har Hitta rätt! – leder till Vad eleverna ser → Spel och delar → Hitta rätt! | admin | Material → Hitta rätt! (och kort på Admin) | Material → Spel och resor → Hitta rätt! | `material?flik=hitta-ratt` | `material/spel?flik=hitta-ratt` | **3 → 4** | F |
 | Färdiga områden: Visa innehåll | admin | Material → Hitta rätt! (och kort på Admin) | Material → Spel och resor → Hitta rätt! | `material?flik=hitta-ratt` | `material/spel?flik=hitta-ratt` | **3 → 4** | F |
 | Färdiga områden: Provspela | admin | Material → Hitta rätt! (och kort på Admin) | Material → Spel och resor → Hitta rätt! | `material?flik=hitta-ratt` | `material/spel?flik=hitta-ratt` | **3 → 4** | F |
 | Färdiga områden: Duplicera till Mina områden | admin | Material → Hitta rätt! (och kort på Admin) | Material → Spel och resor → Hitta rätt! | `material?flik=hitta-ratt` | `material/spel?flik=hitta-ratt` | **3 → 4** | F |
 | Mina områden | admin | Material → Hitta rätt! (och kort på Admin) | Material → Spel och resor → Hitta rätt! | `material?flik=hitta-ratt` | `material/spel?flik=hitta-ratt` | **3 → 4** | F |
 | Mina områden: Redigera, Visa innehåll, Provspela, Duplicera | admin | Material → Hitta rätt! (och kort på Admin) | Material → Spel och resor → Hitta rätt! | `material?flik=hitta-ratt` | `material/spel?flik=hitta-ratt` | **4 → 5** | F |
-| Mina områden: ta bort → bekräfta | admin | Material → Hitta rätt! (och kort på Admin) | Material → Spel och resor → Hitta rätt! | `material?flik=hitta-ratt` | `material/spel?flik=hitta-ratt` | **5 → 6** | F |
-| Kollegors områden (hopfällt): provspela, duplicera | admin | Material → Hitta rätt! (och kort på Admin) | Material → Spel och resor → Hitta rätt! | `material?flik=hitta-ratt` | `material/spel?flik=hitta-ratt` | **4 → 5** | F |
+| Mina områden: Radera → bekräfta – `confirm()` i dag, ruta i sidan sedan | admin | Material → Hitta rätt! (och kort på Admin) | Material → Spel och resor → Hitta rätt! | `material?flik=hitta-ratt` | `material/spel?flik=hitta-ratt` | **5 → 6** | F |
+| Kollegors områden (hopfällt): Visa innehåll, Provspela, Duplicera | admin | Material → Hitta rätt! (och kort på Admin) | Material → Spel och resor → Hitta rätt! | `material?flik=hitta-ratt` | `material/spel?flik=hitta-ratt` | **4 → 5** | F |
 | Skapa nytt område | admin | Material → Hitta rätt! (och kort på Admin) | Material → Spel och resor → Hitta rätt! | `material?flik=hitta-ratt` | `material/spel?flik=hitta-ratt` | **3 → 4** | F |
 | Redigeraren: Namn, Kort beskrivning, ikon, karta | admin | Material → Hitta rätt! (och kort på Admin) | Material → Spel och resor → Hitta rätt! | `material?flik=hitta-ratt` | `material/spel?flik=hitta-ratt` | **3 → 4** | F |
 | Redigeraren: vad som visas, Anpassad eller Hela kartan, klasser, Skoltopplista | admin | Material → Hitta rätt! (och kort på Admin) | Material → Spel och resor → Hitta rätt! | `material?flik=hitta-ratt` | `material/spel?flik=hitta-ratt` | **4 → 5** | F |
-| Redigeraren: Lägg till fråga | admin | Material → Hitta rätt! (och kort på Admin) | Material → Spel och resor → Hitta rätt! | `material?flik=hitta-ratt` | `material/spel?flik=hitta-ratt` | **4 → 5** | F |
+| Redigeraren: Lägg till fråga (platser) | admin | Material → Hitta rätt! (och kort på Admin) | Material → Spel och resor → Hitta rätt! | `material?flik=hitta-ratt` | `material/spel?flik=hitta-ratt` | **4 → 5** | F |
+| Redigeraren: Lägg till område: sök i listan eller klicka på kartan, klicka igen tar bort | admin | Material → Hitta rätt! (och kort på Admin) | Material → Spel och resor → Hitta rätt! | `material?flik=hitta-ratt` | `material/spel?flik=hitta-ratt` | **4 → 5** | F |
+| Redigeraren: Ta bort frågan ✕ | admin | Material → Hitta rätt! (och kort på Admin) | Material → Spel och resor → Hitta rätt! | `material?flik=hitta-ratt` | `material/spel?flik=hitta-ratt` | **4 → 5** | F |
 | Fråga: Namn, Frågetext, Avancerat (latitud, longitud) | admin | Material → Hitta rätt! (och kort på Admin) | Material → Spel och resor → Hitta rätt! | `material?flik=hitta-ratt` | `material/spel?flik=hitta-ratt` | **4 → 5** | F |
-| Fråga: Välj på kartan → Sök plats → Använd denna plats | admin | Material → Hitta rätt! (och kort på Admin) | Material → Spel och resor → Hitta rätt! | `material?flik=hitta-ratt` | `material/spel?flik=hitta-ratt` | **5 → 6** | F |
-| Fråga: 🔍 Sök bild online, ⬆️ Ladda upp egen, Ingen bild | admin | Material → Hitta rätt! (och kort på Admin) | Material → Spel och resor → Hitta rätt! | `material?flik=hitta-ratt` | `material/spel?flik=hitta-ratt` | **4 → 5** | F |
+| Fråga: Välj på kartan eller Flytta på kartan → Sök plats → Använd denna plats, Avbryt | admin | Material → Hitta rätt! (och kort på Admin) | Material → Spel och resor → Hitta rätt! | `material?flik=hitta-ratt` | `material/spel?flik=hitta-ratt` | **5 → 6** | F |
+| Fråga: Sök i OpenStreetMap (när Wikidata inte hittar platsen) | admin | Material → Hitta rätt! (och kort på Admin) | Material → Spel och resor → Hitta rätt! | `material?flik=hitta-ratt` | `material/spel?flik=hitta-ratt` | **5 → 6** | F |
+| Fråga: 🔍 Sök bild online → Sök → välj en bild | admin | Material → Hitta rätt! (och kort på Admin) | Material → Spel och resor → Hitta rätt! | `material?flik=hitta-ratt` | `material/spel?flik=hitta-ratt` | **6 → 7** | F |
+| Fråga: ⬆️ Ladda upp egen → fil → "Jag har rätt att använda bilden" → Ladda upp – rutan om rätten måste finnas kvar | admin | Material → Hitta rätt! (och kort på Admin) | Material → Spel och resor → Hitta rätt! | `material?flik=hitta-ratt` | `material/spel?flik=hitta-ratt` | **7 → 8** | F |
+| Fråga: Ingen bild; Avbryt i bildrutan | admin | Material → Hitta rätt! (och kort på Admin) | Material → Spel och resor → Hitta rätt! | `material?flik=hitta-ratt` | `material/spel?flik=hitta-ratt` | **4 → 5** | F |
 | Redigeraren: Spara | admin | Material → Hitta rätt! (och kort på Admin) | Material → Spel och resor → Hitta rätt! | `material?flik=hitta-ratt` | `material/spel?flik=hitta-ratt` | **4 → 5** | F |
-| Redigeraren: Tillbaka, Provspela, Duplicera, Radera | admin | Material → Hitta rätt! (och kort på Admin) | Material → Spel och resor → Hitta rätt! | `material?flik=hitta-ratt` | `material/spel?flik=hitta-ratt` | **4 → 5** | F |
+| Redigeraren: Tillbaka, Provspela, Duplicera, Radera → bekräfta | admin | Material → Hitta rätt! (och kort på Admin) | Material → Spel och resor → Hitta rätt! | `material?flik=hitta-ratt` | `material/spel?flik=hitta-ratt` | **4 → 5** | F |
+| Redigeraren: frågan om osparade ändringar, och varningen när facit eller kartan ändras – `confirm()` i dag | admin | Material → Hitta rätt! (och kort på Admin) | Material → Spel och resor → Hitta rätt! | `material?flik=hitta-ratt` | `material/spel?flik=hitta-ratt` | **4 → 5** | F |
 | Provspel: ← Tillbaka | admin | Material → Hitta rätt! (och kort på Admin) | Material → Spel och resor → Hitta rätt! | `material?flik=hitta-ratt` | `material/spel?flik=hitta-ratt` | **4 → 5** | F |
 
 ### 3.15 Admin → Klasser
@@ -718,10 +807,12 @@ står i det här dokumentet.
 | Nytt konto – sidans huvudknapp | admin | Admin → Lärarkonton | Admin → Lärarkonton | `konton` | `konton` | 3 → 3 | F |
 | Nytt konto: Visningsnamn, Användarnamn, Lösenord, Skapa ett lösenord åt mig | admin | Admin → Lärarkonton | Admin → Lärarkonton | `konton` | `konton` | 4 → 4 | F |
 | Nytt konto: Årskurskonto eller Admin | admin | Admin → Lärarkonton | Admin → Lärarkonton | `konton` | `konton` | 4 → 4 | F |
-| Nytt konto: klasser, Avmarkera alla | admin | Admin → Lärarkonton | Admin → Lärarkonton | `konton` | `konton` | 4 → 4 | F |
+| Nytt konto: Klasser kontot får arbeta med, Avmarkera alla | admin | Admin → Lärarkonton | Admin → Lärarkonton | `konton` | `konton` | 4 → 4 | F |
+| Nytt konto: Välj klasser som börjar på 4 (siffran följer visningsnamnet) | admin | Admin → Lärarkonton | Admin → Lärarkonton | `konton` | `konton` | 4 → 4 | F |
 | Nytt konto: Spara, Avbryt | admin | Admin → Lärarkonton | Admin → Lärarkonton | `konton` | `konton` | 4 → 4 | F |
 | Hantera | admin | Admin → Lärarkonton | Admin → Lärarkonton | `konton` | `konton` | 3 → 3 | F |
-| Hantera: Visningsnamn, klasser → Spara | admin | Admin → Lärarkonton | Admin → Lärarkonton | `konton` | `konton` | 4 → 4 | F |
+| Hantera: Visningsnamn, klasser, Avmarkera alla → Spara | admin | Admin → Lärarkonton | Admin → Lärarkonton | `konton` | `konton` | 5 → 5 | F |
+| Hantera: Välj klasser som börjar på 4 (siffran följer visningsnamnet) | admin | Admin → Lärarkonton | Admin → Lärarkonton | `konton` | `konton` | 4 → 4 | F |
 | Hantera: Nytt lösenord, Skapa ett lösenord åt mig → Byt lösenord | admin | Admin → Lärarkonton | Admin → Lärarkonton | `konton` | `konton` | 5 → 5 | F |
 | Hantera: Gör till admin / Gör till årskurskonto → bekräfta – `confirm()` i dag, ruta i sidan sedan | admin | Admin → Lärarkonton | Admin → Lärarkonton | `konton` | `konton` | 5 → 5 | F |
 | Hantera: Stäng av kontot / Aktivera kontot | admin | Admin → Lärarkonton | Admin → Lärarkonton | `konton` | `konton` | 4 → 4 | F |
@@ -819,19 +910,15 @@ Uträknat ur tabellerna i §3. Kolumnen "när gruppen är öppen" gäller från 
 | Vad eleverna ser → Spel och delar → Matchdagen: Klassens inställningar för Matchdagen (samma fält som för en elev) | alla | 2 → 3 | 3 | Inställningen ligger under spelets rad i stället för i resultatet |
 | Vad eleverna ser → Spel och delar → Byar (hopfällt): alla 4 rader | admin | 2–3 → 4–5 | 4–5 | Ligger hopfällt under Spel och delar |
 | Undervisning → Prov → fliken Provtillfällen → Avslutade (hopfällt): alla 5 rader | alla | 3–4 → 4–5 | 4–5 | Det gamla är hopfällt |
-| Undervisning → Live → Historik (hopfällt): Avslutad match → resultat per klass och elev | alla | 2 → 3 | 3 | Det gamla är hopfällt |
-| Undervisning → Live → Historik (hopfällt): Alla frågor eller uppgifter, Varje elev och fråga (hopfällt) | alla | 3 → 4 | 4 | Det gamla är hopfällt |
-| Undervisning → Live → Historik (hopfällt): ← Till Live | alla | 3 → 4 | 4 | Det gamla är hopfällt |
-| Material → Plugga-områden: alla 28 rader | alla | 2–4 → 3–5 | 2–4 | Menygruppen är stängd första gången |
-| Material → Plugga-områden → Skapa nytt område (guiden): alla 11 rader | alla | 2–6 → 3–7 | 2–6 | Menygruppen är stängd första gången |
+| Undervisning → Live → Historik (hopfällt): alla 7 rader | alla | 2–3 → 3–4 | 3–4 | Det gamla är hopfällt |
+| Material → Plugga-områden: alla 30 rader | alla | 2–4 → 3–5 | 2–4 | Menygruppen är stängd första gången |
+| Material → Plugga-områden → Skapa nytt område (guiden): alla 13 rader | alla | 2–5 → 3–6 | 2–5 | Menygruppen är stängd första gången |
 | Material → Spel och resor → Läsresan: Förklaringen med nivåtabellen | alla | 2 → 3 | 2 | Menygruppen är stängd första gången |
-| Material → Spel och resor → Läsresan: Länken till nivåerna | alla | 3 → 4 | 3 | Menygruppen är stängd första gången |
-| Material → Spel och resor → Ekvationsresan: Nivå | alla | 3 → 4 | 3 | Menygruppen är stängd första gången |
-| Material → Spel och resor → Ekvationsresan: Börja om | alla | 3 → 4 | 3 | Menygruppen är stängd första gången |
-| Material → Spel och resor → Ekvationsresan: Nivåer, svara, Hjälp mig, Visa lösningen (som eleven) | alla | 3 → 4 | 3 | Menygruppen är stängd första gången |
-| Material → Spel och resor → Bråkresan: alla 5 rader | alla | 3–4 → 4–5 | 3–4 | Menygruppen är stängd första gången |
-| Material → Spel och resor → Schack: alla 4 rader | alla | 3–4 → 4–5 | 3–4 | Menygruppen är stängd första gången |
-| Material → Spel och resor → Hitta rätt!: alla 17 rader | admin | 3–5 → 4–6 | 3–5 | Menygruppen är stängd första gången |
+| Material → Spel och resor → Läsresan: Hjälprutans länk till nivåerna | alla | 3 → 4 | 3 | Menygruppen är stängd första gången |
+| Material → Spel och resor → Ekvationsresan: alla 4 rader | alla | 3 → 4 | 3 | Menygruppen är stängd första gången |
+| Material → Spel och resor → Bråkresan: alla 6 rader | alla | 3–4 → 4–5 | 3–4 | Menygruppen är stängd första gången |
+| Material → Spel och resor → Schack: alla 6 rader | alla | 3–4 → 4–5 | 3–4 | Menygruppen är stängd första gången |
+| Material → Spel och resor → Hitta rätt!: alla 24 rader | admin | 3–7 → 4–8 | 3–7 | Menygruppen är stängd första gången |
 | Admin → Klasser → Skapa klass: Klassnamn, Antal elever (0–40) → Skapa klass | admin | 3 → 4 | 3 | Menygruppen är stängd första gången |
 | Admin → Klasser → ⋯ på klassen → Döp om: Nytt namn → Spara namn | admin | 3 → 5 | 4 | Menygruppen är stängd första gången, och valet ligger i ⋯ |
 | Admin → Klasser → ⋯ på klassen → Ta bort: Ta bort… → Ta bort klassen | admin | 4 → 5 | 4 | Menygruppen är stängd första gången |
