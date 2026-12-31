@@ -22,7 +22,7 @@
   --t-shadow: none;
   color: var(--lu-text);
 }
-.uv-form :where(button, input, select, textarea, summary, label):not(.provv-rot *) { font-family: var(--lu-typsnitt); }
+.uv-form :where(button, .btn, input, select, textarea, summary, label):not(.provv-rot *) { font-family: var(--lu-typsnitt); }
 :is(.uv-sida, .uv-ruta) .uv-form.uv-smal { max-width: 860px; }
 
 /* --- Text ------------------------------------------------------------------ */
@@ -40,7 +40,7 @@
 /* --- Knappar ------------------------------------------------------------------ */
 :is(.uv-sida, .uv-ruta) .uv-form.teacher-dark .btn:not(.uv-huvud, .provv-rot *) {
   display: inline-flex; align-items: center; justify-content: flex-start; gap: var(--lu-avst-8); width: auto; min-width: 0; min-height: 40px; margin: 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none;
-  color: var(--lu-text); font-size: var(--lu-text-2); font-weight: 550; text-align: left; text-decoration: underline 1px var(--lu-kant); text-underline-offset: 6px; filter: none; transform: none;
+  color: var(--lu-text); font-size: var(--lu-text-2); font-weight: 550; line-height: 1.45; text-align: left; text-decoration: underline 1px var(--lu-kant); text-underline-offset: 6px; filter: none; transform: none;
 }
 :is(.uv-sida, .uv-ruta) .uv-form.teacher-dark .btn[hidden] { display: none; }
 :is(.uv-sida, .uv-ruta) .uv-form.teacher-dark .btn:not(.uv-huvud, .provv-rot *):hover { text-decoration-color: currentColor; }
