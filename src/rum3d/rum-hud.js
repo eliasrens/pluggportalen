@@ -7,7 +7,8 @@
 //     namn(nyckel) → text
 //     vid        { bytRum(i), angra(), vrid(), iLadan(), stallNer(), avbryt(), snurra(rad), zooma(gånger), hem() }
 //   hud.delar                 elementen som ska läggas i rummet
-//   hud.visa({ m, tips })     läser läget ur möbleringen. tips = raden som står kvar så länge den gäller
+//   hud.visa({ m, tips, drar })   läser läget ur möbleringen. tips = raden som står kvar så länge den gäller,
+//                             drar = pekaren håller i saken, så knapparna för tangentbordet behövs inte
 //   hud.sag(text)             ett besked som försvinner efter en stund
 //   hud.osparat(text | "")    raden om att rummet inte är sparat, tills det är det
 //   hud.stada()
@@ -105,7 +106,7 @@ export function skapaHud({ titel, helskarm, namn, vid }) {
 
   return {
     delar: [vy, rad, besked, osparat],
-    visa({ m, tips }) {
+    visa({ m, tips, drar }) {
       visaRum(m);
       const { hall } = m, nyckel = hall?.id ?? m.vald;
       angra.disabled = !m.kanAngra;
@@ -113,7 +114,7 @@ export function skapaHud({ titel, helskarm, namn, vid }) {
       vald.hidden = iLadan.hidden = !nyckel;
       vrid.hidden = !(hall ? m.kanVridaHall : m.kanVrida);
       angra.hidden = !!hall;
-      stallNer.hidden = avbryt.hidden = !hall;
+      stallNer.hidden = avbryt.hidden = !hall || drar;
       stallNer.disabled = !hall?.ok;
       tipset = tips;
       skriv();

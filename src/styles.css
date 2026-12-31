@@ -13977,19 +13977,26 @@ html.sz-paus .julv-vinkarm { animation-play-state: paused; }
 .rum3d-vald { padding: 4px 10px; border-radius: 999px; background: rgba(255, 255, 255, 0.85); font-weight: 800; font-size: 14px; }
 
 .rum3d-besked, .rum3d-osparat {
-  position: absolute; left: 50%; top: 66px; transform: translateX(-50%); box-sizing: border-box; width: max-content; max-width: min(560px, calc(100% - 140px));
+  position: absolute; left: 50%; top: 66px; transform: translateX(-50%); box-sizing: border-box; width: max-content; max-width: calc(100% - 150px);
   padding: 8px 16px; border: 2px solid #3b3350; border-radius: 14px; background: rgba(255, 255, 255, 0.95); font-weight: 700; font-size: 15px; text-align: center; pointer-events: none;
 }
 .rum3d-osparat { top: auto; bottom: calc(var(--rum3d-lada, 160px) + 64px); background: #fff1c9; }
 
 .rum3d-reserv { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 80px 24px 24px; text-align: center; font-weight: 700; }
 
+@container (min-width: 1000px) {
+  .rum3d-osparat { left: auto; right: 14px; bottom: calc(var(--rum3d-lada, 160px) + 10px); transform: none; max-width: calc(100% - 500px); }
+}
 @container (min-height: 1000px) {
   .rum3d-hylla { grid-template-rows: auto auto; }
 }
 @container (max-width: 700px) {
   .rum3d-verktyg .varld-knapp span { display: inline; }
-  .rum3d-besked, .rum3d-osparat { left: 8px; transform: none; max-width: calc(100% - 74px); font-size: 14px; padding: 6px 12px; }
+  /* I en rad, så att de inte täcker rummet. */
+  .rum3d-vy { left: 8px; right: 8px; top: 58px; flex-direction: row; justify-content: center; }
+  .rum3d-verktyg { max-width: calc(100% - 24px); }
+  .rum3d-besked { top: 110px; }
+  .rum3d-besked, .rum3d-osparat { max-width: calc(100% - 16px); font-size: 14px; padding: 6px 12px; }
 }
 @media (max-width: 700px) {
   /* 2D-rummets höjd följde bredden (20-varld-ui.css). 3D-rummet och lådan behöver hela. */

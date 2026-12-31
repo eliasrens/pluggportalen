@@ -111,19 +111,27 @@ export function skapaLadaVy({ m, spar, bilder, vid }) {
   }
 
   let nere = null, drogs = false; // pekaren nere på en sak
-  hylla.addEventListener("pointerdown", (e) => {
-    const sak = e.button > 0 ? null : e.target.closest("[data-sak]");
-    drogs = false;
-    nere = sak && { id: sak.dataset.sak, x: e.clientX, y: e.clientY, pekare: e.pointerId };
-  });
-  hylla.addEventListener("pointermove", (e) => {
-    if (nere?.pekare !== e.pointerId || Math.hypot(e.clientX - nere.x, e.clientY - nere.y) < DRAG_PX) return;
-    const { id } = nere;
+  // På dokumentet: en snabb rörelse kan lämna lådan innan den märkts här.
+  const lyssnar = { pointermove: ror, pointerup: slappt, pointercancel: slappt };
+  function slappt() {
     nere = null;
+    for (const [typ, fn] of Object.entries(lyssnar)) document.removeEventListener(typ, fn);
+  }
+  function ror(e) {
+    if (nere.pekare !== e.pointerId || Math.hypot(e.clientX - nere.x, e.clientY - nere.y) < DRAG_PX) return;
+    const { id } = nere;
+    slappt();
     drogs = true;
     vid.draUr(id, e);
+  }
+  hylla.addEventListener("pointerdown", (e) => {
+    const sak = e.button > 0 ? null : e.target.closest("[data-sak]");
+    slappt();
+    drogs = false;
+    if (!sak) return;
+    nere = { id: sak.dataset.sak, x: e.clientX, y: e.clientY, pekare: e.pointerId };
+    for (const [typ, fn] of Object.entries(lyssnar)) document.addEventListener(typ, fn);
   });
-  for (const typ of ["pointerup", "pointercancel"]) hylla.addEventListener(typ, () => { nere = null; });
   hylla.addEventListener("dragstart", (e) => e.preventDefault());
 
   hylla.addEventListener("click", (e) => {
@@ -131,9 +139,8 @@ export function skapaLadaVy({ m, spar, bilder, vid }) {
     if (!knapp) return;
     const { sak, farg, golv, fonster } = knapp.dataset;
     if (sak !== undefined) {
-      if (drogs) drogs = false;
-      else if (e.detail === 0) vid.tagUr(sak);
-      else vid.laggUt(sak);
+      if (e.detail === 0) vid.tagUr(sak); // tangentbordet
+      else if (!drogs) vid.laggUt(sak);
     } else if (farg !== undefined) vid.farg(farg);
     else if (golv !== undefined) vid.golv(golv);
     else vid.fonster(!!fonster);

@@ -72,7 +72,10 @@ export function oppnaRumSida({ lager, titel, vidFarg = () => {}, laddaScen = lad
       else markor.dolj();
     }
     if (!hall) lada.rita();
-    hud.visa({ m, tips: hall && !styr?.drar ? TEXT.hall : forstaGangen(m.rumLista) ? TEXT.valkommen : "" });
+    const drar = !!styr?.drar;
+    hud.visa({ m, drar, tips: hall && !drar ? TEXT.hall : forstaGangen(m.rumLista) ? TEXT.valkommen : "" });
+    const knapp = document.activeElement; // en knapp som försvann får inte ta tangentbordet med sig
+    if (rot.contains(knapp) && (knapp.disabled || knapp.hidden)) yta.focus();
   }
 
   /** Efter något eleven gjort: ett nej förklaras, och en stängd dörr nämns en gång. */
@@ -146,6 +149,8 @@ export function oppnaRumSida({ lager, titel, vidFarg = () => {}, laddaScen = lad
 
   function vidLage(lage) {
     if (lage === "fel" || lage === "drojer") {
+      // Har eleven redan lämnat rummet och servern inte svarar får hen veta det där hen är.
+      if (stangd && lage === "drojer" && !osparat && currentStudentId() === meId) flash(TEXT.kvar, true);
       osparat = true;
       hud?.osparat(TEXT[lage]);
     } else if (lage === "sparat" && osparat) {
@@ -160,7 +165,7 @@ export function oppnaRumSida({ lager, titel, vidFarg = () => {}, laddaScen = lad
     const knapp = e.target.closest("button, a");
     if (knapp && ["Enter", " "].includes(e.key)) return; // knappens egna
     if (e.ctrlKey && e.key.toLowerCase() === "z" && !m.hall) angra();
-    else if ((knapp && !m.hall && lada.el.contains(knapp)) || !styr.tangent(e)) return;
+    else if ((knapp && !m.hall && lada.el.contains(knapp) && !/^(r|delete|backspace)$/i.test(e.key)) || !styr.tangent(e)) return;
     e.preventDefault();
     e.stopPropagation();
   }

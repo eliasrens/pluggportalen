@@ -14,8 +14,8 @@ import { FONSTER, receptAv } from "./rum-ledigt.js";
 import { platsIRum, vaggLage } from "./rum-plats.js";
 
 const FARG = { ja: "#34b36a", nej: "#e0453c", vald: "#f7c948" };
-const KANT = 0.28; // plattan sticker ut runt saken
-const UPP = 0.035;
+const KANT = 0.5; // plattan sticker ut runt saken
+const UPP = 0.05;
 const TECKEN = { ja: "M30 66 L54 90 L98 40", nej: "M38 38 L90 90 M90 38 L38 90" };
 
 function ritaTecken(lage) {
@@ -40,7 +40,7 @@ function ritaTecken(lage) {
 export function skapaMarkor({ varld, tre: { T } }) {
   const grupp = new T.Group();
   const ruta = new T.PlaneGeometry(1, 1);
-  const platta = new T.Mesh(ruta, new T.MeshBasicMaterial({ transparent: true, opacity: 0.6, depthWrite: false, side: T.DoubleSide }));
+  const platta = new T.Mesh(ruta, new T.MeshBasicMaterial({ transparent: true, opacity: 0.8, depthWrite: false, side: T.DoubleSide }));
   const bilder = Object.fromEntries(["ja", "nej"].map((l) => [l, new T.CanvasTexture(ritaTecken(l))]));
   for (const b of Object.values(bilder)) b.colorSpace = T.SRGBColorSpace;
   const tecken = new T.Sprite(new T.SpriteMaterial({ map: bilder.ja, depthTest: false, depthWrite: false }));
@@ -58,7 +58,7 @@ export function skapaMarkor({ varld, tre: { T } }) {
       grupp.rotation.y = l.ry;
       platta.rotation.x = 0;
       platta.position.set(0, 0, 0.02);
-      platta.scale.set(b + KANT, hojd + KANT, 1);
+      platta.scale.set(b + KANT / 2, hojd + KANT / 2, 1);
       tecken.position.set(0, 0, 0.45);
       return;
     }

@@ -29,6 +29,13 @@ export function skapaStyr({ yta, scen, m, vid }) {
   let drag = null; // { typ: null | "sak" | "snurra", nyckel, x, y, dx, dz }
   let nyp = 0;
 
+  /** Pekaren följer med också utanför rummet. Den kan ha hunnit släppas. */
+  function fanga(id) {
+    try {
+      yta.setPointerCapture(id);
+    } catch { /* släppt */ }
+  }
+
   function sikta(x, y) {
     const r = yta.getBoundingClientRect();
     strale.setFromCamera({ x: ((x - r.left) / r.width) * 2 - 1, y: 1 - ((y - r.top) / r.height) * 2 }, kamera);
@@ -130,7 +137,7 @@ export function skapaStyr({ yta, scen, m, vid }) {
   function ner(e) {
     if (e.button > 0) return;
     pekare.set(e.pointerId, { x: e.clientX, y: e.clientY });
-    yta.setPointerCapture?.(e.pointerId);
+    fanga(e.pointerId);
     if (pekare.size === 2) {
       if (drag?.typ === "sak") m.avbryt();
       nyp = nypAvstand();
@@ -265,7 +272,7 @@ export function skapaStyr({ yta, scen, m, vid }) {
       if (!svar.ok) return false;
       pekare.clear();
       pekare.set(e.pointerId, { x: e.clientX, y: e.clientY });
-      yta.setPointerCapture?.(e.pointerId);
+      fanga(e.pointerId);
       drag = { typ: "sak", nyckel: null, x: e.clientX, y: e.clientY, dx: 0, dz: 0 };
       flytta(e.clientX, e.clientY);
       return true;
