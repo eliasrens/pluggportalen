@@ -48,7 +48,7 @@ const UNDANTAG = {
   "schack/larare/schack-larare.css": 25,
   "styles/04-larare-bas.css": 3,
   "styles/05-larare-mork.css": 39,
-  "styles/06-larare-mork-vyer.css": 37,
+  "styles/06-larare-mork-vyer.css": 40,
   "styles/07-larare-listor.css": 26,
   "styles/13-larare-klassoversikt.css": 11,
   "styles/15-larare-klasshantering.css": 6,

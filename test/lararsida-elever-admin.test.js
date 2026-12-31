@@ -114,7 +114,7 @@ describe("bekräftelse på sidan, aldrig confirm()/prompt()/alert()", () => {
   });
   it("Ta bort konto: misslyckas raderingen efter att eleven tagits ur klassen ritas tabellen om med ett fel (#805 F4)", () => {
     const a = src("teacher-elever-atgarder.js");
-    assert.match(a, /await data\.setClassStudents\(cls\.id, nextIds\);\s*cls\.studentIds = nextIds;\s*try \{\s*await data\.deleteStudent\(s\.id\);\s*\} catch \(err\) \{[\s\S]*?borta\(\);\s*fel\(/);
+    assert.match(a, /await andraKlassensElever\(cls, \(ids\) => ids\.filter\(\(id\) => id !== s\.id\)\);\s*try \{\s*await data\.deleteStudent\(s\.id\);\s*\} catch \(err\) \{[\s\S]*?borta\(\);\s*fel\(/);
   });
   it("Ge mynt per elev har samma gräns som hela klassen (fordelaMynt)", () => {
     assert.match(src("teacher-class-accounts.js"), /const \{ antal: amount, fel \} = fordelaMynt\(amountEl\.value\);/);
