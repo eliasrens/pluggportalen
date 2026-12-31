@@ -40,7 +40,6 @@ import {
   adjustInventoryIn,
   setPlacementIn,
   renameFarmAnimalIn,
-  withFarmAnimalPositions,
   feedFarmAnimalIn,
   claimGiftIn,
   FODER_FOR,
@@ -215,19 +214,6 @@ function cleanFarmAnimalName(name) {
 
 // Köpet av ett bondgårdsdjur och av gårds-uppgraderingarna (#333) går via
 // butikKop på servern (#854, butik-core.js) – nivåerna skrivs aldrig härifrån.
-
-/**
- * Spara bondgårdsdjurens positioner: { [uid]: { x, y } } (procent av scenen).
- * Okända uid/ogiltiga positioner ignoreras; ingen ändring → ingen skrivning.
- * @returns {Promise<{ok: boolean, farm: object}>}
- */
-export function saveFarmAnimalPositions(positions, studentId = currentStudentId()) {
-  return updateFarm(studentId, ["animals"], (farm) => {
-    const res = withFarmAnimalPositions(farm, positions);
-    // Oförändrat → rapportera ok utan skrivning (updateFarm skriver bara vid ok).
-    return res.changed ? res : { ok: false, farm, error: "inget att spara" };
-  });
-}
 
 /**
  * Döp (eller döp om) ett bondgårdsdjur. Namnet saneras som husdjurens

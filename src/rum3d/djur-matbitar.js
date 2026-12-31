@@ -13,7 +13,7 @@ import { rumRam } from "../rum-promenad-golv.js";
 import { cyl, kula } from "./recept/delar.js";
 import { byggSak, glodMaterial } from "./rum-bygg.js";
 
-const FRAM = 96, BAK = FLOOR_TOP + 2, SIDA = 4; // så nära kanterna får maten ligga i 2D (varld-rum-mat.js)
+const FRAM = 96, BAK = FLOOR_TOP + 2, SIDA = 4; // så nära kanterna får maten ligga i 2D-rummet
 const KANT = 0.35; // och här, i meter
 const RADIE = 0.11;
 const DELAR = [

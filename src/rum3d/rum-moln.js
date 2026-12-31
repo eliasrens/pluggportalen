@@ -1,5 +1,5 @@
 // ============================================================================
-// Rummet i 3D (#1019): de två molnen i fönstret. De driver åt höger lika fort som i 2D (src/art-room.js).
+// Rummet i 3D (#1019): de två molnen i fönstret. De driver åt höger lika fort som i 2D-rummet.
 //
 //   const moln = skapaMoln(T, { lugnt });   moln.mesh läggs i fönstrets grupp. Ett ritanrop
 //   moln.satKvall(pa)                       mörkare, och nedanför månen

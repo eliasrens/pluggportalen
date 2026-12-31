@@ -50,7 +50,7 @@ test("höst: palett med varma kronor, löv på, bara på världen/inloggningen",
   assert.equal(t.leaves, true);
   assert.equal(t.world["tree-a"], SEASONS.host.palette["tree-a"]);
   const css = paletteCss(t);
-  assert.match(css, /^\.varld-stage,\.room-window\{--sz-sky1:/);
+  assert.match(css, /^\.varld-stage\{--sz-sky1:/);
   // Port-övergångens overlay (SVG:n flyttas ut ur .port-scen) får samma
   // inloggningspalett – annars blir zoomen sommargrön (#727).
   assert.ok(css.includes(".port-scen,.port-overgang,body:has(.sz-gate){"));

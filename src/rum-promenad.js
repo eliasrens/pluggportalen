@@ -1,15 +1,14 @@
 // ============================================================================
-// Pluggporten – promenad-AI för husdjuren i Mitt rum
+// Pluggporten – promenad-AI för djuren på gården
 // ----------------------------------------------------------------------------
-// Låter husdjuren (kläckta mystery-djur OCH de vanliga djuren från shoppen –
-// se varld-rum-djur.js) promenera lugnt omkring på golvet i rumsscenen
+// Låter djuren på gården (gard-djur.js) promenera lugnt omkring i en platt scen
 // utan att gå genom eller ställa sig ovanpå utplacerade möbler
 // och dekor. Ingen väg-sökning: djuret väljer bara mål dit den raka vägen är
 // fri (kolliderar rummet ändå, t.ex. när en möbel dras ovanpå djuret, stannar
 // det och väljer ett nytt mål). Tempo enligt designfacit: lugnt, mjukt,
 // barnvänligt – accelererar/bromsar mjukt och pausar ofta.
 //
-// SEEK-LÄGE (matning): ligger det Mysterymat på golvet styr varje hungrigt
+// SEEK-LÄGE (matning, används inte av gården): ligger det Mysterymat på golvet styr varje hungrigt
 // mystery-djur (art med mystery-flagga, icke-fullvuxet – se isHungry i data-pet.js) mot
 // NÄRMASTE lediga mat och äter upp den när det når fram. Vanliga (icke-mystery)
 // djur ignorerar maten helt. Varje mat "bokas" (claims) av som mest ett djur så

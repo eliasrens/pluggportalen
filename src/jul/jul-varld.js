@@ -23,7 +23,7 @@
 
 import {
   ljusslinga, slingaDelar, blinkGrupp, langsLinje, adventsstjarna, julgran, julklappar, julbock, tomte,
-  portJul, gateJul, fonsterJul,
+  portJul, gateJul,
 } from "./jul-art-varld.js";
 
 const SVGNS = "http://www.w3.org/2000/svg";
@@ -274,7 +274,6 @@ export function julFyll(root) {
     enGang(svg, "julv-port-fram", fram);
   }
   for (const svg of root.querySelectorAll(".sz-gate-svg")) enGang(svg, "julv-gate", gateJul());
-  for (const svg of root.querySelectorAll("svg.room-window")) enGang(svg, "julv-fonster", fonsterJul());
   for (const svg of root.querySelectorAll('svg[aria-label="Gården på baksidan av huset"]')) {
     enGang(svg, "julv-gard", `<g class="julv-dekor julv-gard">${tomte(50, 576, 1.1)}</g>`);
   }

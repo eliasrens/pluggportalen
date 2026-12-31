@@ -16,7 +16,7 @@ import { readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
-  LAMP_FARGER, ljusslinga, langsLinje, portJul, gateJul, fonsterJul, julgran, julbock, tomte,
+  LAMP_FARGER, ljusslinga, langsLinje, portJul, gateJul, julgran, julbock, tomte,
 } from "../src/jul/jul-art-varld.js";
 import { takLinje, husJul } from "../src/jul/jul-varld.js";
 import { JUL_LOGIN_PALETTE } from "../src/season-config.js";
@@ -88,9 +88,8 @@ test("porten, spärren och fönstret: allt bär .julv-dekor; tomten vinkar, stj�
   assert.equal(antal(fram, /class="julv-vinkarm"/g), 1);
   assert.match(gateJul(), /^<g class="julv-dekor julv-gate">/);
   assert.ok(gateJul().includes("julv-tomte") && gateJul().includes("julv-snolykta"));
-  assert.match(fonsterJul(), /^<g class="julv-dekor julv-fonster">/);
   // Inga emojier eller rena vita ytor större än en glimt.
-  for (const s of [bak, fram, gateJul(), fonsterJul(), julgran(0, 0), julbock(0, 0), tomte(0, 0)]) {
+  for (const s of [bak, fram, gateJul(), julgran(0, 0), julbock(0, 0), tomte(0, 0)]) {
     assert.doesNotMatch(s, /\p{Extended_Pictographic}/u);
   }
 });

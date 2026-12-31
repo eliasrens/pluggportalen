@@ -1,5 +1,5 @@
-// Recept i 3D: utsikten genom fönstret när en säsong är på, och julens ljusslinga. Förlagan är fönstret i
-// src/art-room.js och fonsterJul i src/jul/jul-art-varld.js. Utan säsong gäller fönstret i rummet.js.
+// Recept i 3D: utsikten genom fönstret när en säsong är på, och julens ljusslinga. Förlagan är 2D-rummets
+// fönster (rum-2d-sista: src/art-room.js, fonsterJul i src/jul/jul-art-varld.js). Utan säsong gäller fönstret i rummet.js.
 //
 //   fonsterDelar({ sasong, kvall, jul })   hela fönstret. sasong = nyckeln i SEASONS
 //   BLINKAR                                varannan lampa i slingan, för sig: de ändrar ljusstyrka (rum-fonster.js)
