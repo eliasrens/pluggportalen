@@ -178,6 +178,8 @@ function skapaAdress(fonster) {
 }
 
 export async function skapaVarld() {
+  // Resorna till skolan och grannbyarna provas också när de är gömda i appen. varld-resor-egen-klass.test.js provar läget utan dem.
+  globalThis.__PP_MELLAN_KLASSER ??= { grannbyar: true, besok: true };
   const klocka = skapaKlocka();
   const grindar = new Map(); // namn → { lofte, los }
   const elev = (id, namn, mer = {}) => ({ id, namn, avatarId: "fox", avatarItems: [], paletteId: "persika", ...mer });
@@ -236,16 +238,20 @@ export async function load(url, ctx, next) {
 
   // Routern: adresserna ur app.js, och som där hoppas en adress över om eleven redan har bytt igen.
   const { pageElevVarld } = await import("../../src/pages-varld.js");
+  const { visar } = await import("../../src/gamemode-visibility.js");
+  // "/elev/skolan": () => (visar("grannbyar") ? pageElevVarld("skola") : go("#/elev/by"))   eller bara pageElevVarld("hus")
   const rutter = new Map([...readFileSync(new URL("../../src/app.js", import.meta.url), "utf8")
-    .matchAll(/"(\/elev\/\w+)": \(\) => pageElevVarld\("(\w+)"\)/g)].map((m) => [`#${m[1]}`, m[2]]));
+    .matchAll(/"(\/elev\/\w+)": \(\) => (?:\(visar\("(\w+)"\) \? )?pageElevVarld\("(\w+)"\)(?: : go\("([^"]+)"\)\))?/g)]
+    .map(([, vag, del, niva, annars]) => [`#${vag}`, { del, niva, annars }]));
   const app = doc.getElementById("app");
   let seq = 0;
   async function router() {
     const min = ++seq;
     await Promise.resolve();
     if (min !== seq) return;
-    const niva = rutter.get(adress.location.hash.split("?")[0]);
-    if (niva) return pageElevVarld(niva);
+    const rutt = rutter.get(adress.location.hash.split("?")[0]);
+    if (rutt?.del && !visar(rutt.del)) return void (adress.location.hash = rutt.annars);
+    if (rutt) return pageElevVarld(rutt.niva);
     app.innerHTML = `<div class="annan-sida"></div>`;
   }
   fonster.addEventListener("hashchange", router);
