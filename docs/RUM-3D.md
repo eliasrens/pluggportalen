@@ -1,5 +1,11 @@
 # Mitt rum i 3D
 
+> **Före merge till main:** lägg ut reglerna. Annars nekas läraren när hen slår på Rumstid (#1023).
+>
+> ```
+> firebase deploy --only firestore:rules --project pluggportalen-so-2026
+> ```
+
 Rumsnivån i husvärlden (`#/elev/rum`) är ett rum i 3D som eleven möblerar själv. Uppdraget står i
 [UTVECKLINGSUPPDRAG_RUM_3D.md](UTVECKLINGSUPPDRAG_RUM_3D.md), valen vi gjort i [rum-3d/VAL.md](rum-3d/VAL.md), datan i
 [DATAMODELL.md](DATAMODELL.md) (sök på "Rummet i 3D") och vad 2D-rummet kunde i [rum-3d/INVENTERING.md](rum-3d/INVENTERING.md).
@@ -95,9 +101,37 @@ Valen: [rum-3d/val/besok.md](rum-3d/val/besok.md).
 
 ## Rumstid
 
-Läraren slår på läget med `classes/{id}.rumstid: true` (reglaget byggs i #1023). Minuter och sekunder står i `RUMSTID` i `rum-tal.js`.
+Läraren slår på läget med reglaget under Mina klasser → Vad eleverna ser → Mitt rum. Det skriver `classes/{id}.rumstid`, en bool.
+Minuter och sekunder står i `RUMSTID` i `rum-tal.js`. Ändras de, ändra också `MINUTER` i `src/rumstid-reglage.js` (ett test jämför).
 Tid per mynt kommer ur dagskvittot `myntDag`, källorna står i `TID_KALLOR` i `rumstid-rakna.js`. En ny källa i kvittot måste få ett val
 där, annars blir ett test rött. Valen: [rum-3d/val/rumstid.md](rum-3d/val/rumstid.md).
+
+| Fil | Gör |
+| --- | --- |
+| `src/rumstid-reglage.js` | Ritar reglaget: `rumstidReglage(klass)` ger ett element |
+| `src/data-class-rumstid.js` | Sparar: `sparaRumstid(classId, pa)` |
+| `src/styles/66-rumstid-reglage.css` | Utseendet. Lärarsidans färger (`--t-…`) används om de finns |
+| `validRumstid` i `firestore.rules` | Bara en bool. Admin och årskurskontot med klassen får skriva |
+
+**Flytta reglaget till den nya lärarsidan (#985).** Reglaget vet inget om sidan det ligger på. Importera det och lägg in det med en rad:
+
+```js
+import { rumstidReglage } from "./rumstid-reglage.js";
+
+box.append(rumstidReglage(klass)); // klass = { id, rumstid? }, klassdokumentet
+```
+
+Ta sedan bort importen och raden i `src/teacher-mina-ser.js`, och raden `.mk-ser > .rumstid-reglage` i CSS-filen. Sidan ska laddas med
+`import()`, som lärarsidan gör i dag. Reglaget ändrar `klass.rumstid` när det är sparat.
+
+**Prova lärare och elev i emulatorn** (Java 25 eller nyare, och `npm install` i roten):
+
+```
+JAVA_BIN=<jre25>/bin APP_PORT=4823 FS_PORT=8723 AUTH_PORT=9723 bash admin/qa-mina-klasser-preview.sh
+```
+
+Logga in som `qaarskurs4` på `/#/larare` i ett fönster, och som `4a01` på `/#/elev` i ett annat (egen profil eller privat fönster).
+Lösenordet är `lilla123`. Eleven står på `#/elev/rum` när läraren ändrar reglaget för 4A.
 
 ## Lägg till något som går att använda
 

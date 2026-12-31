@@ -13630,3 +13630,57 @@ html:has(.rum3d), html:has(.rum3d) body { overscroll-behavior-x: none; }
   .rum3d-fler { font-size: 0.78rem; }
   .rum3d-titel { flex: 1 1 0; flex-wrap: nowrap; }
 }
+
+/* ── src/styles/66-rumstid-reglage.css ── */
+/* ==========================================================================
+   Lärarens reglage för Rumstid (#1023, src/rumstid-reglage.js). Fristående: textfärgen
+   ärvs, och lärarsidans färger används om de finns. Bara .mk-ser-raden hör till dagens sida.
+   ========================================================================== */
+.rumstid-reglage { min-width: 0; }
+.rumstid-rubrik { margin: 0; font-size: 1.12rem; color: inherit; }
+.rumstid-rad {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  margin-top: 6px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.rumstid-val {
+  appearance: none;
+  flex: none;
+  position: relative;
+  width: 46px;
+  height: 26px;
+  margin: 0;
+  border: 2px solid var(--t-muted, #6b7785);
+  border-radius: 999px;
+  background: transparent;
+  cursor: pointer;
+}
+.rumstid-val::before {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--t-muted, #6b7785);
+  transition: transform 0.15s;
+}
+.rumstid-val:checked { border-color: var(--t-accent, #1f8a4c); background: var(--t-accent, #1f8a4c); }
+.rumstid-val:checked::before { background: #fff; transform: translateX(20px); }
+.rumstid-val:focus-visible { outline: 2px solid var(--t-accent, #1f8a4c); outline-offset: 3px; }
+.rumstid-lage { font-weight: 500; opacity: 0.8; }
+.rumstid-besked { margin: 2px 0 0; font-size: 0.9rem; font-weight: 600; }
+.rumstid-besked:empty { display: none; }
+.rumstid-besked.ok { color: var(--t-accent, #1f8a4c); }
+.rumstid-besked.fel { color: var(--t-fel, #ff8a80); }
+.rumstid-hjalp { max-width: 70ch; font-size: 0.92rem; opacity: 0.8; }
+.rumstid-hjalp p { margin: 6px 0 0; }
+.mk-ser > .rumstid-reglage { padding-top: 20px; border-top: 1px solid var(--t-border); }
+@media (prefers-reduced-motion: reduce) {
+  .rumstid-val::before { transition: none; }
+}

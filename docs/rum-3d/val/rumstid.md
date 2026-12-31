@@ -1,4 +1,4 @@
-# Rumstid, elevens del (#1022): val på vägen
+# Rumstid (#1022 och #1023): val på vägen
 
 **Läget slås på per klass** med `rumstid: true` i klassdokumentet. Allt annat än exakt `true` är av. Då finns ingen klocka och ingen ruta, inget kvitto läses och ingen `rumstid` skrivs. Går elevens klasser inte att läsa är läget också av.
 
@@ -39,3 +39,19 @@ Klockan följer serverns tid och svensk dag, också när klockan ställs om.
 ## Så hittas läget
 
 Fokuslägets lyssnare (`class-lock-watch.js`) följer redan elevens klassdokument. `foljKlasser` ger samma svar till Rumstid. Därför märks lärarens ändring direkt, utan nya läsningar. Fokusläge, veckoschema och prov går före: routern stänger rummet, och då sparas tiden.
+
+## Lärarens reglage (#1023)
+
+![Reglaget under Vad eleverna ser](../rumstid-larare.webp)
+
+| Val | Varför |
+| --- | --- |
+| Reglaget ligger sist under Vad eleverna ser, med rubriken Mitt rum | De tre numrerade stegen har egna Spara-knappar. Det här sparas direkt |
+| Det sparas när läraren trycker, utan Spara-knapp | Det är ett enda val, och eleverna märker det direkt |
+| En ändring i taget. Byter läraren flik medan det sparas visar reglaget det när hen kommer tillbaka | Läget på skärmen ska vara det som gäller |
+| Utan nät ger sparandet upp efter ungefär åtta sekunder | Ett läge som sparas långt senare, när nätet kommer tillbaka, skulle överraska både lärare och elever |
+| Går det inte att spara läses klassen om från servern, i högst fem sekunder, och reglaget visar det servern har | Servern kan ha sparat fast svaret kom bort |
+| Går klassen inte att läsa hoppar reglaget tillbaka. Texten ber läraren ladda om sidan och säger inte vilket läge som gäller | Ingen vet det just då |
+| Texten säger att en elev i flera klasser får klockan bara om alla klasserna har den på | Annars undrar läraren varför klockan saknas för någon |
+| Av sparas som `false`, fältet tas inte bort | Reglerna kan då kräva en bool. Saknat fält visas också som av |
+| Texten har egna tal för 5 och 20 minuter | Filer utanför `src/rum3d/` får inte importera därifrån. Ett test jämför talen med `rum-tal.js` |
