@@ -16,6 +16,7 @@
 
 import { el, esc } from "./teacher-shared.js";
 import { CLASS_SECTIONS, withLoading } from "./teacher-classes-sections.js";
+import { rumstidReglage } from "./rumstid-reglage.js";
 
 const STEG = [
   { key: "omraden", titel: "Vilka områden jobbar ni med nu?", hjalp: "Kryssar du inte i några områden ser eleverna alla." },
@@ -40,6 +41,7 @@ export function renderVadElevernaSer(ctx, cls, host, store) {
     <p class="mk-ser-intro">Här bestämmer du <b>vad eleverna i ${esc(cls.name || cls.id)} ser</b>. Varje steg sparas för sig, och eleverna ser ändringen direkt.</p>
     ${steg}
   </div>`);
+  box.append(rumstidReglage(cls)); // Mitt rum: Rumstid (#1023), sparas direkt
   host.replaceChildren(box);
 
   for (const s of STEG) {
