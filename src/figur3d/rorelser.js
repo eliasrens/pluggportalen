@@ -4,12 +4,12 @@
 //   stallning(rorelse, t, matt, val) → hur alla leder står t sekunder in i rörelsen
 //     matt  figurens mått (fasten.js)
 //     val   { hojd, tid, langd }   hojd = sitsens, liggytans eller hoppets höjd i bildens mått, tid = hela hoppet i
-//           sekunder, langd = tempot som stegen är så långa som i
+//           sekunder, langd = tempot som stegen är så långa som i, bar = figuren har något i höger hand
 //
 // Vinklar i radianer. lyft och bak = hela figurens läge i bildens mått. lut = hela figuren bakåt (−π/2 = på rygg).
 // fotV och fotH = benet uppåt i förhållande till kroppen.
 // Armen: ut = från rakt ner och utåt sidan, fram = svängd framåt. benFram = höfterna framåt, så att fötterna når ut
-// över kanten när figuren sitter.
+// över kanten när figuren sitter. ligg = 0–1, så mycket det som bärs ligger ner (liggvinkel i handsaker.js).
 //
 // Vid t = 0 är varje rörelse en stilla ställning. Den används när inget får röra sig (lugnt, andas: false).
 // ============================================================================
@@ -27,7 +27,7 @@ export const VILA = new Set(["sta", "sitta", "sova"]);
 /** Höjderna i bildens mått när anroparen inte säger något, och hoppets tid i sekunder. */
 export const HOJDER = { sitta: 36, sova: 44, hoppa: 22 };
 export const HOPP_TID = 1.3;
-const SJUNK = 2.5; // så djupt sjunker figuren ner i dynan eller madrassen
+export const SJUNK = 2.5; // så djupt sjunker figuren ner i dynan eller madrassen
 export const LUGN_DEL = 3; // hoppet är en tredjedel så högt med lugnt, som i tre/figur.js
 
 // Gången. I tempo 1 går figuren: en fot är alltid på golvet. I högre tempo blir stegen längre och övergår i små skutt,
@@ -50,13 +50,15 @@ export const GANGFART = (HOFT / PER_METER) * TAKT * rullar(steg(1));
  */
 export const gangKlocka = (tempo, langd, { golv }) => (tempo * rullar(steg(1)) * HOFT) / rullar(steg(langd)) / (golv - LEDER.benV.vid[1]);
 
+const BARUPP = 75; // grader: så högt lyfts armen i hoppet när den bär något
+
 const mjuk = (a, b, v) => { const t = min(1, max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
 /** Blinkar snabbt var fjärde sekund. */
 const blink = (t) => { const s = t % 4.1; return s > 3.92 ? sin(((s - 3.92) / 0.18) * PI) : 0; };
 
 const RAK = () => ({
   lyft: 0, bak: 0, lut: 0, rull: 0, bred: 1, hog: 1,
-  bal: [0, 0, 0], huvud: [0, 0, 0], armV: { ut: 0, fram: 0 }, armH: { ut: 0, fram: 0 }, benV: 0, benH: 0, fotV: 0, fotH: 0, benFram: 0, svans: [0, 0, 0], blund: 0,
+  bal: [0, 0, 0], huvud: [0, 0, 0], armV: { ut: 0, fram: 0 }, armH: { ut: 0, fram: 0 }, benV: 0, benH: 0, fotV: 0, fotH: 0, benFram: 0, svans: [0, 0, 0], blund: 0, ligg: 0,
 });
 
 /** Så mycket längre ner foten når när benet är svängt vinkeln v än när det hänger rakt ner. */
@@ -94,7 +96,7 @@ const POSER = {
     p.armH = { ut: matt.vila.ga * G, fram: sving * matt.vila.sving * s };
     p.svans = [0, -0.3 * sin(f), 0];
   },
-  hoppa(p, t, { vila }, { hojd, tid }) {
+  hoppa(p, t, { vila }, { hojd, tid, bar }) {
     const s = min(1, t / tid); // sats 0–0,25, luft 0,25–0,75, landning
     const ner = mjuk(0, 0.2, s) * (1 - mjuk(0.2, 0.3, s)) + mjuk(0.72, 0.8, s) * (1 - mjuk(0.8, 1, s));
     const l = min(1, max(0, (s - 0.25) / 0.5)), luft = 4 * l * (1 - l);
@@ -104,7 +106,7 @@ const POSER = {
     p.benV = p.benH = 0.35 * luft;
     const upp = min(125, vila.upp) * G;
     p.armV.ut += (upp - p.armV.ut) * luft;
-    p.armH.ut += (upp - p.armH.ut) * luft;
+    p.armH.ut += ((bar ? min(upp, BARUPP * G) : upp) - p.armH.ut) * luft;
     p.huvud = [0.08 * ner - 0.1 * luft, 0, 0];
     p.svans = [-0.35 * luft, 0, 0];
   },
@@ -141,11 +143,26 @@ const POSER = {
   },
 };
 
-export function stallning(rorelse, t, matt, { hojd = HOJDER[rorelse], tid = HOPP_TID, langd = 1 } = {}) {
+export const LIGGARM = 58; // grader: så långt ut är armen med det som bärs i sängen
+/** Med något i handen hålls höger arm ut, så att saken går fri från kroppen och huvudet, och figuren vinkar med den vänstra. */
+function medSak(rorelse, p, bar) {
+  if (rorelse === "ga") p.armH = { ut: bar, fram: 0.35 * p.armH.fram };
+  if (rorelse === "sitta") p.armH.ut = max(p.armH.ut, bar);
+  if (rorelse === "sova") { p.armH.ut = min(bar, LIGGARM * G); p.ligg = 1; }
+  if (rorelse === "vinka") {
+    p.armV = p.armH;
+    p.armH = { ut: bar, fram: 0 };
+    p.huvud[2] *= -1;
+    p.rull *= -1;
+  }
+}
+
+export function stallning(rorelse, t, matt, { hojd = HOJDER[rorelse], tid = HOPP_TID, langd = 1, bar = false } = {}) {
   const p = RAK();
   p.armV.ut = matt.vila.armV * G;
-  p.armH.ut = matt.vila.armH * G;
-  POSER[rorelse](p, t, matt, { hojd, tid, langd });
+  p.armH.ut = (bar ? matt.vila.bar : matt.vila.armH) * G;
+  POSER[rorelse](p, t, matt, { hojd, tid, langd, bar });
+  if (bar) medSak(rorelse, p, matt.vila.bar * G);
   p.blund = max(p.blund, blink(t));
   return p;
 }

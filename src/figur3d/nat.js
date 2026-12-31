@@ -284,3 +284,23 @@ export function kudde(d, mitt, { z = 0, fram = 4, bak = fram, inn = 1.5, steg = 
   };
   return { ...nat, yta };
 }
+
+/**
+ * En kudde mellan två linjer, för former som inte går att se hela från en punkt: mustasch, skägg, månskära. Tjockast mitt
+ * emellan dem. inn = så långt innanför linjerna. Svarar med yta(x, y) för former där linjerna går från vänster till höger.
+ */
+export function strimma(over, under, { z = 0, fram = 2, bak = fram, inn = 0, nu: langs = 24, nv: runt = 10 } = {}) {
+  const hojd = typeof z === "function" ? z : () => z, vid = (p, t) => { const s = t * (p.length - 1), i = Math.min(p.length - 2, Math.floor(s)); return bland(p[i], p[i + 1], s - i); };
+  const nu = antal(langs, 8), nv = 2 * antal(Math.round(runt / 2), 3);
+  const smalt = (u) => { const a = vid(over, u), b = vid(under, u), l = Math.hypot(b[0] - a[0], b[1] - a[1]); return { a, b, k: Math.max(0.12, 1 - (2 * inn) / (l || 1)), tjock: klam(l / 2) }; };
+  const nat = utat(rutnat(nu, nv, (u, v) => {
+    const { a, b, k, tjock } = smalt(u), w = v * 2 * Math.PI, [x, y] = bland(a, b, 0.5 - (k / 2) * Math.cos(w)), h = Math.sin(w);
+    return [x, y, hojd(x, y) + tjock * (h > 0 ? fram : bak) * Math.sign(h) * Math.abs(h) ** 0.8];
+  }));
+  const yta = (x, y) => {
+    const vidX = (p) => { const i = Math.max(1, p.findIndex(([q]) => q >= x)), [[x0, y0], [x1, y1]] = [p[i - 1], p[i]]; return y0 + (y1 - y0) * klam((x - x0) / (x1 - x0 || 1)); };
+    const a = vidX(over), b = vidX(under), t = klam((y - a) / (b - a || 1));
+    return hojd(x, y) + fram * (2 * Math.sqrt(t * (1 - t))) ** 0.8;
+  };
+  return { ...nat, yta };
+}

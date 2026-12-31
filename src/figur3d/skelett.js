@@ -1,8 +1,9 @@
 // ============================================================================
 // Figurerna i 3D (#1032): lederna i three, och hur en ställning (rorelser.js) sätts på dem. T = three-modulen.
 //
-//   byggSkelett(T, matt) → { rot, skelett, nummer, stall(p), punkt(led, [x, y, z]), slapp() }
+//   byggSkelett(T, matt) → { rot, skelett, nummer, stall(p), satLigger(v), punkt(led, [x, y, z]), slapp() }
 //     rot     leden som allt hänger i. Läggs i figurens grupp
+//     satLigger  så mycket det som bärs lutar bakåt i sängen, i radianer
 //     nummer  ledens nummer i skelettet, till byggGeo
 //     punkt   en punkt på en led i vila, räknad i gruppens meter så som lederna står nu
 // ============================================================================
@@ -12,6 +13,7 @@ import { PER_METER } from "./delar.js";
 import { mjuk } from "./nat.js";
 
 const G = Math.PI / 180;
+const UTAT = 8 * G;
 const DOLT = 0.001; // skalan på det som inte syns. Noll ger trasiga normaler
 
 export function byggSkelett(T, matt) {
@@ -28,8 +30,11 @@ export function byggSkelett(T, matt) {
   const skelett = new T.Skeleton(namn.map((n) => leder[n]));
   const hemma = { rot: leder.rot.position.y, benY: leder.benV.position.y, benZ: leder.benV.position.z };
 
+  let ligger = 0;
+  const vrid = new T.Quaternion(), euler = new T.Euler();
   return {
     rot: leder.rot, skelett, nummer,
+    satLigger(v) { ligger = v; },
     stall(p) {
       const { rot, bal, huvud, ogon, blund, armV, armH, handV, handH, benV, benH, lagV, lagH, svans } = leder;
       rot.position.set(0, hemma.rot + p.lyft / PER_METER, p.bak / PER_METER);
@@ -43,6 +48,8 @@ export function byggSkelett(T, matt) {
       // Det som bärs i handen hålls upprätt när armen svänger.
       handV.quaternion.copy(armV.quaternion).invert();
       handH.quaternion.copy(armH.quaternion).invert();
+      // I sängen lutar det bakåt runt handen, ner mot madrassen, och lite ut från huvudet.
+      if (p.ligg) handH.quaternion.multiply(vrid.setFromEuler(euler.set(-ligger * p.ligg, 0, -UTAT * p.ligg)));
       for (const [ben, upp] of [[benV, p.fotV], [benH, p.fotH]]) {
         ben.position.y = hemma.benY + upp / PER_METER;
         ben.position.z = hemma.benZ + p.benFram / PER_METER;

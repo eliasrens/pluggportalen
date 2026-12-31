@@ -1,7 +1,7 @@
 // Julpingvinen i 3D. Måtten kommer ur pingvinArt (src/jul/jul-avatarer.js), kroppen är pingvinens (pingvin.js).
 
 import { BLACK, ritat } from "../delar.js";
-import { antal, radieVid, rutnat, utat } from "../nat.js";
+import { antal, mjuk, radieVid, rutnat, utat } from "../nat.js";
 import { AGG, DJUP, pingvinAnsikte, pingvinKropp, pingvinMatt, vinge } from "../pingvin.js";
 import { over } from "../standard.js";
 import { farglinje, remsa, tyg } from "../runtom.js";
@@ -31,10 +31,12 @@ function runt(a, y) {
   return [(agget.bredd(y) + ut) * Math.sin(a), (agget.djup(y) + ut) * Math.cos(a)];
 }
 const ytan = (x, y) => DJUP * Math.sqrt(Math.max(0, radieVid(AGG, y) ** 2 - (x - 50) ** 2));
+/** Tomteskägget hänger utanpå halsduken, också med en köpt halsduk på. */
+const haka = (x, y) => DJUP * Math.sqrt(Math.max(0, (radieVid(AGG, y) + 11 * mjuk(47, 54, y)) ** 2 - (x - 50) ** 2));
 const flikyta = (x, y) => ytan(x, y) + 0.8;
 
 export const recept = {
-  matt: pingvinMatt({ kropp: { runt }, vila: { armH: 9 + LYFT }, hand: { H: vrid([76, 82, 0]) } }),
+  matt: pingvinMatt({ kropp: { runt }, hals: { nacke: 47, axel: null, haka }, vila: { armH: 9 + LYFT }, hand: { H: vrid([76, 82, 0]) } }),
   delar: ({ fot }) => {
     return [
       ...pingvinKropp(fot, FJADER), ...vinge("armV", -1, FJADER), ...vinge("armH", 1, FJADER).map(lyft),
