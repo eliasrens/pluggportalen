@@ -187,10 +187,60 @@ test("inloggningen går inte att ta bort igen: tydligt fel som ber om ett annat 
   assert.equal((await elevDok("sc-kvar")).size, 0);
 });
 
-test("okänt fel från Auth: svenskt fel utan detaljer", async () => {
-  const auth = { createUser: async () => { throw Object.assign(new Error(`intern ${PW}`), { code: "auth/internal-error" }); } };
+// --- Fel från auth.createUser: kontot kan ändå ha skapats ----------------------------
+
+/** Auth där createUser skapar kontot (om `skapas`) och sedan kastar `felkod`. */
+function felandeAuth(felkod, { skapas, deleteUser = (uid) => aAuth.deleteUser(uid) }) {
+  const borttagna = [];
+  return {
+    borttagna,
+    createUser: async (u) => {
+      if (skapas) await aAuth.createUser(u);
+      throw Object.assign(new Error(`intern ${PW}`), { code: felkod });
+    },
+    deleteUser: (uid) => { borttagna.push(uid); return deleteUser(uid); },
+  };
+}
+const forsok = async (username, auth) => {
   const { rader, deps: d } = deps((riktig) => riktig(), { auth });
-  const err = await createStudent(d, ny("sc-autfel")).then(() => null, (e) => e);
-  assert.equal(err.message, "Kunde inte skapa elevkontot. Försök igen.");
+  return { rader, err: await createStudent(d, ny(username)).then(() => null, (e) => e) };
+};
+
+test("kontot skapades men svaret uteblev: inget konto kvar och samma namn går att använda", async () => {
+  // Det andra felet: SDK:t försökte igen själv och möttes av sitt eget konto.
+  for (const [username, felkod] of [["sc-timeout", "app/network-timeout"], ["sc-omforsok", "auth/email-already-exists"]]) {
+    const { rader, err } = await forsok(username, felandeAuth(felkod, { skapas: true }));
+    assert.equal(err?.message, "Kunde inte skapa elevkontot. Försök igen.", felkod);
+    utanLosenord(rader, err);
+    await ingetSkapat(username);
+    await inloggadSom("sc-admin");
+    assert.ok((await skapa(ny(username))).uid);
+  }
+});
+
+test("kontot skapades aldrig: svenskt fel utan detaljer, och inget annat att städa", async () => {
+  const { rader, err } = await forsok("sc-autfel", felandeAuth("auth/internal-error", { skapas: false }));
+  assert.equal(err?.message, "Kunde inte skapa elevkontot. Försök igen.");
   utanLosenord(rader, err);
+  await ingetSkapat("sc-autfel");
+});
+
+test("städningen rör aldrig ett befintligt konto med samma användarnamn", async () => {
+  const { uid } = await aAuth.createUser({ email: usernameToEmail("sc-annan"), password: PW });
+  for (const felkod of ["app/network-timeout", "auth/email-already-exists"]) {
+    const auth = felandeAuth(felkod, { skapas: false });
+    const { err } = await forsok("sc-annan", auth);
+    assert.equal(err?.code, felkod === "app/network-timeout" ? "internal" : "already-exists");
+    assert.ok(auth.borttagna.length === 1 && auth.borttagna[0] !== uid, "bara det egna uid:t");
+    assert.equal(await kontoFinns("sc-annan"), uid, "kontot är kvar");
+  }
+});
+
+test("städningen misslyckas: läraren får veta att namnet kan vara upptaget", async () => {
+  const nere = async () => { throw new Error("nere"); };
+  const { rader, err } = await forsok("sc-oklar", felandeAuth("app/network-timeout", { skapas: true, deleteUser: nere }));
+  assert.equal(err?.code, "internal");
+  assert.match(err.message, /"sc-oklar" kan nu vara upptaget/);
+  utanLosenord(rader, err);
+  assert.equal((await elevDok("sc-oklar")).size, 0);
 });

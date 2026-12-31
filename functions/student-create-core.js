@@ -6,10 +6,11 @@
 // importens (butik/klass-membership.js, kopia av src/klass-membership.js).
 // Admin SDK:t injiceras, samma mönster som login-core.js.
 //
-// Ordning: Auth-kontot först (uid:t blir dokumentens id), sedan alla dokument i
-// EN batch. Misslyckas batchen tas Auth-kontot bort igen, så att samma
-// användarnamn går att använda vid nästa försök. Klasskopplingen görs av
-// klienten efteråt (data-classes.setClassStudents), som förut.
+// Ordning: Auth-kontot först, sedan alla dokument i EN batch. Uid:t (dokumentens
+// id) väljs HÄR innan kontot skapas: går ett steg fel tas just det uid:t bort
+// igen, så att användarnamnet går att använda vid nästa försök. Städa aldrig via
+// användarnamn eller e-post, det kan vara någon annans konto. Klasskopplingen
+// görs av klienten efteråt (data-classes.setClassStudents), som förut.
 //
 // Lösenordet loggas aldrig: `logg` får bara uid och felkod.
 // ============================================================================
@@ -37,6 +38,17 @@ export function validateNewStudent(raw) {
   return { namn, username: checkUsername(d.username), password: checkPassword(d.password), avatarId };
 }
 
+/** Ta bort kontot som det här anropet kan ha skapat. false = det fanns inte. */
+async function taBortEget(auth, uid) {
+  try {
+    await auth.deleteUser(uid);
+    return true;
+  } catch (err) {
+    if (felkod(err) === "auth/user-not-found") return false;
+    throw err;
+  }
+}
+
 /**
  * Skapa eleven. `deps` = { auth, db, serverTimestamp, logg?(text, info) }.
  * @returns {Promise<{uid:string}>}
@@ -46,15 +58,26 @@ export async function createStudent({ auth, db, serverTimestamp, logg = () => {}
   const dubblett = await db.collection("students").where("username", "==", username).limit(1).get();
   if (!dubblett.empty) throw upptaget(username);
 
-  let uid;
+  const uid = db.collection("students").doc().id;
   try {
-    ({ uid } = await auth.createUser({ email: usernameToEmail(username), password }));
+    await auth.createUser({ uid, email: usernameToEmail(username), password });
   } catch (err) {
     const kod = felkod(err);
-    if (kod === "auth/email-already-exists") throw upptaget(username);
     if (kod === "auth/invalid-password") {
       throw new LoginError("invalid-argument", "Lösenordet godtogs inte (minst 6 tecken).");
     }
+    // Felet kan komma EFTER att kontot skapats (svaret uteblev). SDK:t försöker
+    // själv igen vid nätfel, och då kan "upptaget" gälla vårt eget konto.
+    const upptagen = kod === "auth/email-already-exists";
+    let vartEget;
+    try {
+      vartEget = await taBortEget(auth, uid);
+    } catch (e) {
+      logg("adminCreateStudent: oklart om inloggningen skapades", { uid, kod, stadning: felkod(e) });
+      if (upptagen) throw upptaget(username);
+      throw new LoginError("internal", `Kunde inte skapa elevkontot, och användarnamnet "${username}" kan nu vara upptaget. Går det inte att försöka igen, välj ett annat användarnamn.`);
+    }
+    if (upptagen && !vartEget) throw upptaget(username);
     logg("adminCreateStudent: kontot skapades inte", { kod });
     throw new LoginError("internal", "Kunde inte skapa elevkontot. Försök igen.");
   }
