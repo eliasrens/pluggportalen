@@ -187,9 +187,22 @@ Räknat ur koden, och kontrollerat mot mätningen: räkningen ger samma 74 och 9
 Tester som blir röda: `test/rum3d-matning.test.js` (mätrummet med 40 saker över 120 med skuggan, eller 60 över 150) och `test/rum3d-scen.test.js` (en sak
 över tre ritanrop, eller 40 saker över 120).
 
-**Mätrummet behöver ändras när saker får recept.** Testet kräver minst tio platta bilder bland de 40, och i dag är det tolv: garderob, cafébord, teleskop, spegel,
-barstol, ballonger, tvättkorg, kaktus, tårta, girlang, regnbåge och discokula. När tre av dem har fått recept blir testet rött, fast inget är för dyrt. Byt då
-ut dem i `admin/qa-rum3d/matrum.mjs` mot andra saker utan recept, och mät om.
+**Mätrummet och testerna behöver inte ändras när saker får recept.** Tolv av de 40 är platta bilder i dag. Får en av dem ett recept står den kvar i rummet,
+och en påhittad sak tar en annan möbels plats (`admin/qa-rum3d/matrum.mjs`). Appen visar den som ett paket, som varje sak den inte känner till, så det går
+att mäta med den i webbläsaren också. I dag finns inga påhittade saker i rummet: det är exakt det som mättes i `f491dbd7`. När fler saker har fått recept
+är rummet ett annat, och siffrorna här går inte att jämföra rakt av med en ny mätning.
+
+Testet provar också en låtsad framtid där alla riktiga saker har recept. Räknat i node, inte mätt i webbläsaren, utan dörr och utan att en sak dras (det
+lägger till högst 3). Det vanliga och det lilla rummet ger samma antal.
+
+| Alla riktiga saker har recept, 5 djur | Varje bild | Med skuggan | Gräns |
+| --- | --- | --- | --- |
+| 40 saker, 12 av dem paket | 71 | 92 | 120 |
+| 40 saker, inga paket | 59 | 92 | 120 |
+| 60 saker, 12 av dem paket | 91 | 127 | 150 |
+| 60 saker, inga paket | 79 | 127 | 150 |
+
+Om alla 60 dessutom kastade skugga skulle det bli 139, eller 142 med dörr och en sak som dras.
 
 **Tiden per bild har ingen gräns per möbel.** Från 40 till 60 saker ökade den på dagen med 0,6 till 1,1 ms, alltså högst ungefär 0,06 ms per sak. Kvällen i
 det lilla rummet har ungefär 7 ms kvar till 25. Där är det troligen antalet bildpunkter med ljus som kostar mest: på Låg, med en sjättedel av

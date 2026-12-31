@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { installeraFirebaseStubbe } from "./helpers/firebase-stub-loader.js";
 import { ritanrop } from "./helpers/rum3d-scen.js";
 import { skapaInneRigg } from "./helpers/rum3d-inne.js";
-import { husetsRum, lager } from "../admin/qa-rum3d/matrum.mjs";
+import { husetsRum, lager, matRum, paketId } from "../admin/qa-rum3d/matrum.mjs";
 import { ALLA, GANG, rapport } from "../admin/qa-rum3d/rapport.mjs";
 import { rutt } from "../admin/qa-rum3d/rutt.mjs";
 import "../admin/qa-rum3d/guide.js";
@@ -117,15 +117,21 @@ test("gången i mätningen klarar sina egna gränser: sträckan, och hur mycket 
   }
 });
 
-test("varje rum som mäts går att möblera och ge en rutt. Bara det fulla lilla rummet saknar golv att gå på", () => {
+test("varje rum som mäts går att möblera och ge en rutt. Bara det fulla lilla rummet får sakna golv att gå på", () => {
   for (const litet of [false, true]) for (const antal of [40, 60]) for (const rum of litet ? [1] : [1, 2]) {
     const o = { antal, litet, rum }, vad = JSON.stringify(o), rummet = husetsRum(o).rummen[litet ? 1 : 0];
     assert.equal(Object.keys(rummet.saker).length, antal, vad);
     assert.ok(lager(o)["studentData/elev1"].room.tre, vad);
     const vag = rutt(rummet);
-    if (litet && antal === 60) assert.deepEqual(vag, [], vad); // det fallet mäts utan att gå in
-    else assert.ok(vag.length >= 2 && vag.every(({ x, z }) => Number.isFinite(x) && Number.isFinite(z)), vad);
+    // Det fulla lilla rummet mäts utan att gå in. Om där finns golv kvar beror på sakernas mått.
+    assert.ok((vag.length >= 2 || (litet && antal === 60 && !vag.length)) && vag.every(({ x, z }) => Number.isFinite(x) && Number.isFinite(z)), vad);
   }
+});
+
+test("ett rum utan golv kvar ger en tom rutt", () => {
+  const rum = matRum({ antal: 0, litet: true, djur: 0 }), { b, d } = rum.matt;
+  for (let x = 0.25; x < b; x += 0.5) for (let z = 0.25; z < d; z += 0.5) rum.saker[`${paketId(0)}#${x}-${z}`] = { x: x - b / 2, z: z - d / 2, r: 0 };
+  assert.deepEqual(rutt(rum), []);
 });
 
 test("20 rumsbyten i rad utan att figuren står stilla", () => {

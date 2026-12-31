@@ -47,10 +47,10 @@ test("varje sak ritas, också okända och de utan recept, med högst tre ritanro
 
 test("likadana saker delar form och bild", () => {
   const { scen } = rigg.starta({ antal: 0 });
-  scen.visaSaker({ stol: { x: 0, z: 0, r: 0 }, "stol#2": { x: 1, z: 0, r: 1 }, barstol: { x: 2, z: 0, r: 0 }, "barstol#2": { x: 3, z: 0, r: 0 } });
+  scen.visaSaker({ stol: { x: 0, z: 0, r: 0 }, "stol#2": { x: 1, z: 0, r: 1 }, pahittad: { x: 2, z: 0, r: 0 }, "pahittad#2": { x: 3, z: 0, r: 0 } }); // utan recept
   const o = (nyckel) => scen.tre.saker.objekt(nyckel);
   assert.ok(o("stol").kropp.geometry === o("stol#2").kropp.geometry);
-  assert.ok(o("barstol").kropp.material === o("barstol#2").kropp.material);
+  assert.ok(o("pahittad").kropp.material === o("pahittad#2").kropp.material);
   assert.equal(JSON.stringify(scen.tre.saker.antal()), '{"former":1,"bilder":1}');
 });
 

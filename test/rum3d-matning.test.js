@@ -6,7 +6,9 @@
 import { after, afterEach, before, test } from "node:test";
 import assert from "node:assert/strict";
 import { ritanrop, skapaRumRigg } from "./helpers/rum3d-scen.js";
-import { matRum, utanRecept } from "../admin/qa-rum3d/matrum.mjs";
+import { lager, matRum, paketId, utanRecept } from "../admin/qa-rum3d/matrum.mjs";
+import { GRUPPER, arKand, harRecept, receptFor } from "../src/rum3d/recept.js";
+import { lada } from "../src/rum3d/recept/delar.js";
 import { LANGSAM_NYCKEL } from "../src/rum3d/rum-ladda.js";
 
 let rigg, T;
@@ -36,6 +38,17 @@ function flest(rum, o = {}) {
   return { mest, medSkugga: mest + skugga };
 }
 
+/** Kör `prova` som om alla riktiga saker hade fått recept: de som saknar får en låda i sakens egna mått. */
+function medAllaRecept(prova) {
+  const utan = Object.values(GRUPPER).flatMap((g) => Object.keys(g)).filter((id) => !harRecept(id)).map(receptFor);
+  for (const r of utan) r.delar = [lada([r.yta[0], r.hojd, r.yta[1] || 0.05], "#c98a55", [0, r.hojd / 2, 0])];
+  try {
+    prova();
+  } finally {
+    for (const r of utan) delete r.delar;
+  }
+}
+
 test("40 saker och 5 djur: högst 120 ritanrop också i bilden där skuggan räknas om", () => {
   for (const o of [{}, { litet: true }]) for (const kvall of [false, true]) {
     const rum = matRum({ antal: 40, ...o });
@@ -53,15 +66,40 @@ test("60 saker och 5 djur: högst 120 ritanrop, och högst 150 när skuggan räk
   }
 });
 
+test("när alla riktiga saker har recept håller samma gränser, med och utan platta bilder", () => {
+  const fore = utanRecept(matRum({ paket: false }));
+  medAllaRecept(() => {
+    for (const antal of [40, 60]) for (const litet of [false, true]) for (const paket of [true, false]) {
+      const rum = matRum({ antal, litet, paket }), vad = JSON.stringify({ antal, litet, paket });
+      assert.equal(Object.keys(rum.saker).length, antal, vad);
+      assert.ok(paket ? utanRecept(rum) >= 10 : utanRecept(rum) === 0, `${utanRecept(rum)} platta bilder ${vad}`);
+      const { mest, medSkugga } = flest(rum);
+      assert.ok(mest > antal && mest <= 120 && medSkugga <= (antal > 40 ? 150 : 120), `${mest} ritanrop, ${medSkugga} med skuggan ${vad}`);
+    }
+  });
+  assert.equal(utanRecept(matRum({ paket: false })), fore, "recepten är som förut igen");
+});
+
+test("en påhittad sak går samma väg som en okänd sak i appen: den räknas som ägd, står kvar och ritas som ett paket", async () => {
+  const { lasRum3d } = await import("../src/rum3d/rum-data.js"), { sakSvg } = await import("../src/rum3d/rum-bild.js");
+  assert.ok(!arKand(paketId(0)) && !harRecept(paketId(0)));
+  assert.equal(sakSvg(paketId(0)), sakSvg("sak-fran-framtiden"));
+  medAllaRecept(() => {
+    const { rum: [rum], bort } = lasRum3d(lager()["studentData/elev1"]);
+    assert.equal(bort.length, 0);
+    assert.ok(utanRecept(rum) >= 10 && rum.saker[paketId(0)]);
+  });
+});
+
 test("en möbel är ett ritanrop, en platt bild två och alla skuggfläckar tillsammans ett", () => {
   const { scen } = rigg.starta({ antal: 0, lugnt: true });
   const antal = () => { scen.ruta(0, 0); return ritanrop(T, scen.tre.scen, scen.tre.kamera); };
   const tomt = antal();
   scen.visaSaker({ stol: { x: 0, z: 0, r: 0 } });
   assert.equal(antal() - tomt, 1);
-  scen.visaSaker({ barstol: { x: 0, z: 0, r: 0 } });
+  scen.visaSaker({ [paketId(0)]: { x: 0, z: 0, r: 0 } });
   assert.equal(antal() - tomt, 2 + 1);
-  scen.visaSaker({ barstol: { x: 0, z: 0, r: 0 }, garderob: { x: 1, z: 0, r: 1 }, cafebord: { x: 2, z: 0, r: 0 } });
+  scen.visaSaker({ [paketId(0)]: { x: 0, z: 0, r: 0 }, [paketId(1)]: { x: 1, z: 0, r: 1 }, [paketId(2)]: { x: 2, z: 0, r: 0 } });
   assert.equal(antal() - tomt, 3 * 2 + 1);
   scen.visaSaker({});
   assert.equal(antal(), tomt);
