@@ -47,7 +47,7 @@ export const AGG = {
     yta: [0.5, 0.5], hojd: 0.5, sort: "smasak",
     delar: [
       ...skal("#d94f4f"),
-      ...[0, Math.PI / 2].flatMap((v) => varv([...band(PROFIL, GULM, { bredd: 0.064, ut: 0.001 }), ...band(PROFIL, GUL, { bredd: 0.05 })], v)),
+      ...[0, Math.PI / 2].flatMap((v, i) => varv([...band(PROFIL, GULM, { bredd: 0.064, ut: 0.001 + i * 0.001 }), ...band(PROFIL, GUL, { bredd: 0.05, ut: 0.004 + i * 0.001 })], v)),
       cyl([0.146, 0.146, 0.058], GULM, [0, 0.165, 0], { sidor: 24, kant: 0 }),
       cyl([0.15, 0.15, 0.046], GUL, [0, 0.165, 0], { sidor: 24, kant: 0 }),
       ...runt(4, (v) => [...flack(v + 0.7, 0.28, 0.014, KRAM), ...flack(v + 0.95, 0.09, 0.013, KRAM), ...flack(v + 0.5, 0.36, 0.01, KRAM)]),

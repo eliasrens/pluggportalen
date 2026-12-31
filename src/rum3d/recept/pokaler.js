@@ -34,7 +34,7 @@ const MARKOR = { point: { sverige: [53, 42], europa: [48, 40] }, area: { sverige
 
 const land = (motiv, varv) => MOTIV[motiv].flatMap(([x, y, r, mork]) => {
   const [a, h] = riktning(x, y);
-  return prick(JORD, a + varv, h, r * ENHET, mork ? LANDM : LAND, { kant: 0.008, sidor: 12, tjock: 0.012 });
+  return prick(JORD, a + varv, h, r * ENHET, mork ? LANDM : LAND, { kant: 0.008, sidor: 10, tjock: 0.012 });
 });
 
 /** En kartnål med spetsen på platsen, eller en ljus ring runt ett område. */
@@ -105,7 +105,7 @@ const SCHACK = {
     // Rutorna på bägaren, fram och bak.
     ...[1, -1].flatMap((s) => [
       ...[[0.054, INK, 0.1], [0.044, GULL, 0.104]].map(([b, farg, z]) => lada([b, b, 0.03], farg, [0, 0.322, s * z], { runda: 0, kant: 0 })),
-      ...[-1, 1].map((d) => lada([0.022, 0.022, 0.03], INK, [d * 0.011, 0.322 - d * 0.011, s * 0.107], { runda: 0, kant: 0 })),
+      ...[-1, 1].map((d) => lada([0.021, 0.021, 0.03], INK, [d * 0.0105, 0.322 - d * 0.0105, s * 0.107], { runda: 0, kant: 0 })),
     ]),
     // Damen.
     cyl([0.03, 0.055, 0.075], "#46557a", [0, 0.432, 0], { sidor: 14, kant: 0.013 }),
@@ -131,7 +131,7 @@ const gissaTyp = (id) => (/^(sverige|europa|varlden)-(lander|landskap|lan)(-|$)/
 
 export function pokalRecept(nyckel) {
   const packId = packIdFranNyckel(nyckel);
-  if (packId.startsWith("schack-")) return SCHACK;
+  if (/^schack(-|$)/.test(packId)) return SCHACK;
   const { typ = gissaTyp(packId), scope } = kanda.get(packId) ?? {};
   const motiv = motivFor(packId, scope), farg = bandFarg(packId).toLowerCase(), utseende = [motiv, typ, farg].join();
   if (!byggda.has(utseende)) byggda.set(utseende, kartpokal(motiv, typ, farg));

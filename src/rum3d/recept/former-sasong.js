@@ -41,7 +41,7 @@ export const luta = (delar, v, [px, py, pz]) => delar.map((d) => {
 });
 
 export function band(profil, farg, { ut = 0.004, bredd = 0.05, ...val } = {}) {
-  const sida = profil.map(([r, y]) => [r + ut, y]);
+  const sida = profil.map(([r, y]) => [r + ut, y + ut]);
   return remsa([...sida, ...[...sida].reverse().map(([r, y]) => [-r, y])], 0.012, bredd, farg, { kant: 0, ...val });
 }
 

@@ -64,7 +64,7 @@
       }
 
       /** Kartornas pokaler ser olika ut: visa alla. */
-      const { packs } = await (await fetch("../src/hitta-ratt/content/packs/index.json")).json();
+      const packs = await (await fetch("../src/hitta-ratt/content/packs/index.json")).json();
       const visas = (id) => (id === "hrpokal" ? packs.map((p) => `hrpokal-${p.id}`) : id === "hrpokal-schack" ? ["hrpokal-schack-damen"] : [id]);
 
       let alla = 0, med = 0;
@@ -87,7 +87,7 @@
             !r.delar && "saknar recept"].filter(Boolean).join(" · ");
           fig.querySelector(".par").append(img);
           rutnat.append(fig);
-          const sak = exempel(id);
+          const sak = id;
           if (!r.delar) vantar.set(sak, () => rita(sak, img));
           rita(sak, img);
         }

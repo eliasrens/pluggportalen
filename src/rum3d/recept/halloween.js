@@ -38,7 +38,7 @@ const nat = () => {
   const p = (r, i) => [-0.45 + r * Math.cos((i * Math.PI) / 8), 0.45 - r * Math.sin((i * Math.PI) / 8), 0];
   const linjer = [0, 1, 2, 3, 4].map((i) => [p(0, i), p(0.86, i)]);
   for (const r of [0.23, 0.43, 0.63, 0.8]) for (let i = 0; i < 4; i++) linjer.push([p(r, i), p(r * 0.93, i + 0.22), p(r * 0.9, i + 0.5), p(r * 0.93, i + 0.78), p(r, i + 1)]);
-  const lager = (radie, farg, z) => linjer.flatMap((l) => bojtRor(l.map(([x, y]) => [x, y, z]), radie, farg, { sidor: 6, kant: 0 }));
+  const lager = (radie, farg, z) => linjer.flatMap((l) => bojtRor(l.map(([x, y]) => [x * (1 + z / 10), y * (1 + z / 10), z]), radie, farg, { sidor: 6, kant: 0 }));
   return [...lager(0.019, TYG, 0.022), ...lager(0.01, "#a893d2", 0.036)];
 };
 
