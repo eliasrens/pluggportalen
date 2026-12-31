@@ -49,7 +49,7 @@ const val = {
   klader: {}, // plats → id
   form: fraga.has("enkel") ? "enkel" : "hel",
   vrid: Number(fraga.get("vrid") ?? 30) || 0,
-  upp: 0,
+  upp: Number(fraga.get("upp") ?? 0) || 0,
 };
 for (const id of (fraga.get("klader") || "").split(",")) if (id in plats) val.klader[plats[id]] = id;
 const frusen = fraga.has("tid") ? Number(fraga.get("tid")) : null;
@@ -202,9 +202,10 @@ async function starta() {
     renderer.setSize(b, h, false);
     stativ.rotation.y = (vrid + s.vrid) * G;
     const vinkel = (upp + s.upp) * G;
+    const mal = s.mal ? new T.Vector3(...s.mal).applyAxisAngle(new T.Vector3(0, 1, 0), stativ.rotation.y) : new T.Vector3(0, s.mitt, 0);
     kamera.zoom = s.zoom;
-    kamera.position.set(0, s.mitt + AVSTAND * Math.sin(vinkel), AVSTAND * Math.cos(vinkel));
-    kamera.lookAt(0, s.mitt, 0);
+    kamera.position.set(mal.x, mal.y + AVSTAND * Math.sin(vinkel), mal.z + AVSTAND * Math.cos(vinkel));
+    kamera.lookAt(mal);
     kamera.updateProjectionMatrix();
     renderer.render(scen, kamera);
     if (duk.width !== b || duk.height !== h) Object.assign(duk, { width: b, height: h });
@@ -251,13 +252,14 @@ async function starta() {
     return ut;
   };
   /** En bild på en figur till kartan: dagens bild, eller 3D-figuren i en rörelse vid tiden t. */
-  async function kartbild(id, { grader, dag, rorelse = "sta", t = 0, klader = [], enkel = false }, b, h) {
+  async function kartbild(id, { grader, dag, rorelse = "sta", t = 0, klader = [], enkel = false, upp = 0, huvudet = false, ...kamera }, b, h) {
     const duk = document.createElement("canvas");
     if (dag) {
       $("matplan").innerHTML = markup(id, klader, bakifran(grader));
-      Object.assign(duk, { width: 280, height: 352 });
+      const skala = Math.max(1, Math.ceil(b / 280));
+      Object.assign(duk, { width: 280 * skala, height: 352 * skala });
       const bild = $("matplan").firstElementChild;
-      if (bild) duk.getContext("2d").putImageData(new ImageData(await lasDagens(bild), 280, 352), 0, 0);
+      if (bild) duk.getContext("2d").putImageData(new ImageData(await lasDagens(bild, skala), duk.width, duk.height), 0, 0);
       $("matplan").replaceChildren();
       return duk;
     }
@@ -266,10 +268,11 @@ async function starta() {
     if (!visas) return duk;
     ny.stega(t);
     ny.grupp.position.y = await fothojd(id);
+    if (huvudet) { const m = ny.huvud(); kamera.mal = [m.x, m.y + ny.grupp.position.y, m.z]; }
     const fore = stativ.children.map((o) => [o, o.visible]);
     for (const [o] of fore) o.visible = o === mobler[rorelse];
     stativ.add(ny.grupp);
-    ritaVy(duk, b, h, grader, 0, SCEN[rorelse] ?? SCEN.annars);
+    ritaVy(duk, b, h, grader, upp, { ...(SCEN[rorelse] ?? SCEN.annars), ...kamera });
     ny.slapp();
     for (const [o, syns] of fore) o.visible = syns;
     return duk;

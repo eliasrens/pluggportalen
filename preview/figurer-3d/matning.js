@@ -5,26 +5,27 @@
 const B = 280, H = 352, TAT = 200;
 const LAGE = { x: 40, y: 88, b: 200, h: 240 }; // dagens bild i rutan: 100 × 120 börjar 20 in och 44 ner, i dubbel storlek
 
-function punkter(rita) {
-  const duk = Object.assign(document.createElement("canvas"), { width: B, height: H }), g = duk.getContext("2d", { willReadFrequently: true });
+function punkter(rita, skala = 1) {
+  const duk = Object.assign(document.createElement("canvas"), { width: B * skala, height: H * skala }), g = duk.getContext("2d", { willReadFrequently: true });
+  g.scale(skala, skala);
   rita(g);
-  return g.getImageData(0, 0, B, H).data;
+  return g.getImageData(0, 0, duk.width, duk.height).data;
 }
 
-/** Dagens bild med kläderna på sina platser. figur = elementet .avatar-figure, som måste ligga i dokumentet. */
-export async function lasDagens(figur) {
+/** Dagens bild med kläderna på sina platser. figur = elementet .avatar-figure, som måste ligga i dokumentet. skala = gånger 280 × 352 bildpunkter. */
+export async function lasDagens(figur, skala = 1) {
   const ram = figur.getBoundingClientRect(), bilder = [];
   for (const svg of figur.querySelectorAll("svg")) {
     const r = svg.getBoundingClientRect(), k = LAGE.b / ram.width, kopia = svg.cloneNode(true);
     const [x, y, b, h] = [LAGE.x + (r.left - ram.left) * k, LAGE.y + (r.top - ram.top) * k, r.width * k, r.height * k];
-    kopia.setAttribute("width", b);
-    kopia.setAttribute("height", h);
+    kopia.setAttribute("width", b * skala);
+    kopia.setAttribute("height", h * skala);
     const bild = new Image();
     bild.src = `data:image/svg+xml,${encodeURIComponent(kopia.outerHTML)}`;
     await bild.decode();
     bilder.push([bild, x, y, b, h]);
   }
-  return punkter((g) => { for (const bild of bilder) g.drawImage(...bild); });
+  return punkter((g) => { for (const bild of bilder) g.drawImage(...bild); }, skala);
 }
 
 export const lasDuk = (duk) => punkter((g) => g.drawImage(duk, 0, 0, B, H));
