@@ -92,8 +92,9 @@ export function svingVinkel(t) {
  * @param {{fram:HTMLCanvasElement, bak:HTMLCanvasElement, verktyg:HTMLCanvasElement|null,
  *   handsak?:{fram:HTMLCanvasElement, bak:HTMLCanvasElement}|null}} o.bilder  se laddaFigurBilder
  * @param {boolean} o.lugnt  prefers-reduced-motion: ingen studs, ingen sving, lågt hopp
+ * @param {number} [o.lutning]  radianer bakåt. Mindre när kameran sitter lågt
  */
-export function byggFigur(T, { bilder, lugnt }) {
+export function byggFigur(T, { bilder, lugnt, lutning = LUTNING }) {
   const grupp = new T.Group();
   const kropp = new T.Group(); // vänds mot kameran
   kropp.rotation.order = "YXZ";
@@ -178,7 +179,7 @@ export function byggFigur(T, { bilder, lugnt }) {
       const lyft = bage * hopp.hojd;
       // Det högsta av de två, inte summan: då går studsen mjukt över i hoppet och tillbaka.
       kropp.position.set(p.x, FOT_HOJD + Math.max(studs, lyft), p.z);
-      kropp.rotation.set(-LUTNING, Math.atan2(kam.x - p.x, kam.z - p.z), 0);
+      kropp.rotation.set(-lutning, Math.atan2(kam.x - p.x, kam.z - p.z), 0);
       skugga.position.set(p.x, 0.135, p.z); // kvar på marken, mindre och ljusare under hoppet
       skugga.scale.setScalar(1 - 0.35 * bage);
       skugga.material.opacity = SKUGGA * (1 - 0.45 * bage);
