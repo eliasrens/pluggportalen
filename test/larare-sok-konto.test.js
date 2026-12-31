@@ -90,7 +90,7 @@ describe("två årskurskonton i samma flik", () => {
   it("menyn och det sökta försvinner redan när lärare ett loggar ut", async () => {
     await forsta();
     await signOutCurrent();
-    assert.equal(falt(), null);
+    assert.equal(!!falt(), false); // aldrig själva elementet: faller testet skrivs hela mini-DOM:en ut
   });
   it("lärare två ser bara sin egen klass, och inget av det som söktes", async () => {
     await forsta();
