@@ -23,7 +23,7 @@
 //            haka = yta(x, y) för annat som sticker fram vid hakan. Tomteskägget ligger utanpå båda
 //            utanpa och mellan = { runt(a, y), lyft } vägen förbi axelplattor, för breda och smala plagg (krage i halsar.js)
 //   hand     { V, H, r }            händernas mitt [x, y, z]. H är till höger i bilden, där saker bärs (led handH)
-//   rygg     { yta(x, y), axlar, djup, sjunk, vingar }   yta = z baktill (negativt), axlar = y där en mantel börjar,
+//   rygg     { yta(x, y), djup, sjunk, vingar }   yta = z baktill (negativt),
 //            djup = hur långt bak ryggen når, sjunk = så mycket djupare än andra den trycks ner i madrassen (skal, taggar),
 //            vingar = { x, y, z } mitten av figurens egen högra vinge, eller null
 //   svans    { fast, r } eller null       där svansen lämnar ryggen: en mantel måste ge plats
@@ -84,7 +84,7 @@ export function skapaMatt({ kropp, huvud, ansikte = huvud.yta, vila, leder = {},
     hatt: { ...HATT, ...hatt },
     hals: { nacke: 61, fram: 68.4, axel: [62, 114], ...hals },
     hand: hander,
-    rygg: { yta: (x, y) => -bal(x, y), axlar: 61, djup, sjunk: 0, vingar: null, ...rygg },
+    rygg: { yta: (x, y) => -bal(x, y), djup, sjunk: 0, vingar: null, ...rygg },
     fot: fotter,
     golv: under,
     buk: buk ?? kropp.profil.at(-1)[1] + LINJE,
