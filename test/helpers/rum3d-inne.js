@@ -28,6 +28,7 @@ export async function skapaInneRigg() {
   const { fonster } = rigg.rig;
   const { skapaInne, harPlats } = await import("../../src/rum3d/rum-inne.js");
   const { skapaMoblering } = await import("../../src/rum3d/rum-mobler.js");
+  const { matSteg } = await import("../../src/data-room.js");
   let oppna = [];
   // scen.vakna() läser performance.now. I appen är det samma klocka som ruta() får, så den måste följa testets också här:
   // annars är scenen vaken hela testet när processen har varit igång länge.
@@ -56,13 +57,17 @@ export async function skapaInneRigg() {
       if (start) m.bytRum(start);
       const ritas = () => ({ ...m.rum, ...m.syns() }); // som visa() i rum-sida.js
       const slackta = new Set(), logg = { tips: null, sagt: [], ut: 0, byten: [] };
-      const { scen, ritat } = rigg.starta({ rum: ritas(), lugnt, slackta });
+      const { scen, ritat } = rigg.starta({ rum: ritas(), lugnt, slackta, stegFor: (id) => matSteg(spar.sd, id) });
       const yta = globalThis.document.createElement("div");
       globalThis.document.body.append(yta);
       const inne = skapaInne({
         scen, bilder: { ...bilder(), verktyg: null, handsak: null }, lugnt, yta, rum: m.rum, plats,
         vid: {
-          tips: (t) => { logg.tips = t; }, sag: (t) => logg.sagt.push(t), ut: () => { logg.ut++; }, visa() {}, spar,
+          tips: (t) => { logg.tips = t; }, sag: (t) => logg.sagt.push(t), ut: () => { logg.ut++; }, spar,
+          visa() { // som visa() i rum-sida.js
+            inne.satRum(m.rum);
+            scen.visaSaker(m.syns().saker);
+          },
           arTand: (n) => !slackta.has(n), tand: (n, pa) => scen.tand(n, pa),
           gaTill(i) { // som bytRum i rum-sida.js
             const fran = m.rum.index;

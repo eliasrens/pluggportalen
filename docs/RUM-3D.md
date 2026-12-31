@@ -15,7 +15,7 @@ PORT=8000 node server.mjs
 | I adressen | Vad som händer |
 | --- | --- |
 | `?reset` | Börjar om med tomma 3D-rum. Ta bort det ur adressen innan du laddar om, annars börjar allt om igen |
-| `?som=elev1` | Alva: tre rum, möbler av alla slag och åtta djur |
+| `?som=elev1` | Alva: tre rum, möbler av alla slag, åtta djur, två maträtter, kläder och två pokaler |
 | `?som=elev2` | Bilal: ett rum och få saker |
 | `?som=elev3` | Cleo: sju rum och tre av nästan varje sak, för en full låda |
 
@@ -46,8 +46,15 @@ Allt ligger i `src/rum3d/` och laddas med `import()` från `pages-varld.js`, ald
 | `rum-ga-styr.js`, `rum-ga-hud.js` | Tangenter och finger, och knapparna på skärmen |
 | `rum-golv.js`, `rum-dorrar.js`, `rum-skymt.js` | Var man får gå, var dörrarna sitter, vad som är i vägen för kameran. Ingen DOM |
 | `rum-anvand.js` | Registret över vad som händer med E, se nedan |
+| `rum-mat.js` | Äta maten med E, "Nom!" och ljudet (#1019) |
+| `rum-pokaler.js` | Hämtar elevens pokaler, och beskedet om en ny (#1019) |
+| `rum-fonster.js`, `rum-moln.js` | Utsikten i fönstret, julens lampor (#1016) och molnen som driver (#1019) |
+| `rum-tips.js` | Raderna när rummet eller lådan är tom (#1019) |
 | `rum-ljusval.js` | Dag eller kväll och släckta lampor, i den här fliken |
 | `rum-scen.js` med `rum-kamera.js`, `rum-saker.js`, `recept/` med flera | Scenen (#1010) |
+
+**Maten:** tuggsteget (0 till 3) kommer från `matSteg(sd, id)`. Scenen frågar `stegFor(id)` varje gång sakerna ritas och byter form
+när steget är ett annat. En form hör till id och steg (`formNyckel` i `rum-bygg.js`), och den gamla släpps direkt.
 
 Rutnätet är 0,5 meter. Saker utan recept visas som platta bilder.
 
@@ -86,8 +93,13 @@ Ska något sparas går det genom `v.spar` (`rum-spara.js`), och sedan `v.visa()`
   öppnar rummet där. Det tas bort först när servern har svarat: läser man rummet innan dess visar Firestore redan den egna
   ändringen, så det räcker inte att värdet ser rätt ut. En ändring görs bara om när servern har kvar värdet från före ändringen,
   så nyare möblering från en annan dator skrivs aldrig över.
+- **Undantag, tuggor:** en tugga görs aldrig om. Nekar servern den går rätten tillbaka och eleven får veta det. Laddas sidan om
+  innan servern har svarat kan tuggan vara borta, och rätten har kvar sitt förra steg. Eleven förlorar ingen mat, och äter en gång
+  till. Det är med flit: reglerna släpper bara igenom ett steg i taget, så en gammal tugga kan vara fel när den skickas igen.
 
 ## Tester
+
+Vad 2D-rummet kunde och hur det provas i 3D, rad för rad: [rum-3d/AVPRICKNING.md](rum-3d/AVPRICKNING.md).
 
 ```
 systemd-run --user --scope -q -p MemoryMax=3G -p MemorySwapMax=0 timeout 600 node --test --test-concurrency=2 test/rum3d-*.test.js

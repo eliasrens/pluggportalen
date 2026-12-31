@@ -33,7 +33,7 @@ export function kopMeddelande(item, state) {
     return `Du köpte ${item.name}! ${item.emoji} Laggården är uppgraderad – fler djur får plats i ladan.`;
   }
   if (item.roomUpgrade) {
-    return `Du köpte ${item.name}! 🚪 Ett nytt ${item.litet ? "litet " : ""}rum finns nu i ditt hus – gå in och byt rum via dörren eller rumslistan.`;
+    return `Du köpte ${item.name}! 🚪 Ett nytt ${item.litet ? "litet " : ""}rum finns nu i ditt hus – byt rum med knapparna högst upp i Mitt rum, eller gå genom dörren.`;
   }
   // Lada-skins (#353): väljs på gården (🛖 Ny lada), inte i 🏠 Nytt hus.
   if (item.barnSkin) return `Du köpte ${item.name}! ${item.emoji} Byt till den via 🛖 Ny lada på gården bakom ditt hus.`;
@@ -44,6 +44,6 @@ export function kopMeddelande(item, state) {
     return `Du köpte ${item.name}! ${item.emoji} Ställ ut den via 🌳 Trädgård i din husvärld.`;
   }
   return item.category === "klader"
-    ? `Du köpte ${item.name}! Sätt på den i Mitt rum.`
-    : `Du köpte ${item.name}! Placera den i Mitt rum.`;
+    ? `Du köpte ${item.name}! Sätt på den i Mitt rum, under 🧰 Verktyg och 👗 Kläder.`
+    : `Du köpte ${item.name}! Den ligger i lådan i Mitt rum.`;
 }

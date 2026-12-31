@@ -34,10 +34,10 @@ function itemArt(item) {
 
 /** Var saken används (liten hjälptext under namnet). */
 function usageHint(item) {
-  if (item.category === "klader") return "Sätt på den i Mitt rum (klädlådan). 👕";
+  if (item.category === "klader") return "Sätt på den i Mitt rum, under 🧰 Verktyg och 👗 Kläder. 👕";
   if (item.category === "hus") return "Välj den via 🏠 Nytt hus i din husvärld. 🏠";
   if (item.category === "tradgard") return "Ställ ut den i din trädgård, ute runt huset. 🌳";
-  return "Ställ ut den i Mitt rum. 🪴";
+  return "Den ligger i lådan i Mitt rum. 🪴";
 }
 
 /**
