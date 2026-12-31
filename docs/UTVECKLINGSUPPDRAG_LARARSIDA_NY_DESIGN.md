@@ -40,7 +40,7 @@ Tyckte jag en sak Jag funderar på det om man ska kunna flera drop Downs upp en 
 - **Bråkresans rekommendationer** flyttar till spelets rad i Vad eleverna ser. Formuläret i elevens detaljer flyttar till elevens
   panel på Elever. Matrisen blir en hopfälld del i resultatet.
 - **Läsresans milstolpar** (pokaler till klassen) delas ut som i dag: när admin öppnar en sida under Klassen, högst var femte
-  minut, och alltid när Klasscentret öppnas, oavsett flik.
+  minut, alltid när sidan Klasscentret öppnas, oavsett flik, och som i dag när en lärare öppnar rummet i elevernas värld.
 - **Rumstid** får sin plats i Vad eleverna ser → Spel och delar, efter spelen och före Byar. Ingen rad visas innan det finns.
 - **Avslutade provtillfällen, stängda frågor och Lives historik** fälls ihop, men är öppna när inget pågår.
 - **Visa** för lösenord och mynt blir kvar i elevtabellen.

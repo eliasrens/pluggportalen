@@ -9,7 +9,7 @@ Gjord mot `main` f3676527, som är inmergad i epicgrenen (8fa91e5f), genom att l
 
 **Det viktigaste**
 
-- 626 rader: 129 tar färre klick, 372 lika många, 120 fler första gången och 5 är nya val.
+- 644 rader: 130 tar färre klick, 382 lika många, 127 fler första gången och 5 är nya val.
 - **Hitta-provet:** sammanlagt 32 klick i dag och 26 efter för admin, 29 och 24 för årskurslärare. Ingen uppgift tar fler
   klick än i dag, och bara Klassen och Undervisning behöver vara öppna från början (§4).
 - Det gäller bara om valen som är märkta **villkor** i §1 byggs (1, 3 och 5). Annars tar tre av uppgifterna fler klick än i dag.
@@ -58,9 +58,10 @@ Elias har inte fått frågorna. Det som gör det lättast att hitta har valts, e
 13. **Matchdagens inställningar för hela klassen nås på två ställen:** knappen *Hela klassen* på Elever och spelets rad i Vad
     eleverna ser. Så är det också i dag.
 14. **Adresserna under Undervisning ändras inte.** Bara Klassen, Material och Admin → Klasser får nya.
-15. **Läsresans milstolpar delas ut vid samma tillfällen som i dag.** I dag delas pokaler som saknas ut när admin öppnar en klass
-    (högst en gång per klass och fem minuter) och alltid när blocket Pokaler ritas. Efter: när admin öppnar någon sida
-    under Klassen, med samma spärr, och alltid en gång när Klasscentret öppnas, oavsett flik. Att byta flik läser inget nytt. Raden med
+15. **Läsresans milstolpar delas ut vid samma tillfällen som i dag.** I dag delas pokaler som saknas ut vid tre tillfällen: när admin
+    öppnar en klass (högst en gång per klass och fem minuter), alltid när blocket Pokaler ritas, och när en inloggad lärare öppnar
+    Klasscentrets rum i elevernas värld (samma spärr). Efter: när admin öppnar någon sida under Klassen, med samma spärr, och
+    alltid en gång när sidan Klasscentret öppnas, oavsett flik. Rummet i elevernas värld ändras inte. Att byta flik läser inget nytt. Raden med
     antalet texter visas i Pokaler. Annars skulle pokalerna utebli för den som går rakt till Rummet.
 
 ## 2. Sidorna
@@ -126,11 +127,11 @@ Så många rader flyttar varje del:
 | --- | --- | --- | --- | --- | --- |
 | C | 14 | 7 | 5 | 0 | 2 |
 | D | 214 | 89 | 108 | 15 | 2 |
-| E | 248 | 27 | 205 | 15 | 1 |
-| F | 118 | 2 | 26 | 90 | 0 |
+| E | 257 | 28 | 212 | 16 | 1 |
+| F | 125 | 2 | 27 | 96 | 0 |
 | H | 10 | 0 | 10 | 0 | 0 |
-| – (ligger kvar) | 22 | 4 | 18 | 0 | 0 |
-| **Summa** | **626** | **129** | **372** | **120** | **5** |
+| – (ligger kvar) | 24 | 4 | 20 | 0 | 0 |
+| **Summa** | **644** | **130** | **382** | **127** | **5** |
 
 ### 3.1 Ramen: menyn, klassväljaren och profilmenyn
 
@@ -513,7 +514,9 @@ Så många rader flyttar varje del:
 | Avsnitt och textblock | alla | Prov → Mina prov → Redigera eller Nytt prov | Undervisning → Prov → provet | `prov?vy=ny&id=` | `prov?vy=ny&id=` | 3 → 3 | E |
 | Spara provet | alla | Prov → Mina prov → Redigera eller Nytt prov | Undervisning → Prov → provet | `prov?vy=ny&id=` | `prov?vy=ny&id=` | 2 → 2 | E |
 | Frågan om osparade ändringar när man lämnar sidan | alla | Prov → Mina prov → Redigera eller Nytt prov | Undervisning → Prov → provet | `prov?vy=ny&id=` | `prov?vy=ny&id=` | 1 → 1 | E |
-| Kör i klass, Kopiera, Radera | alla | Prov → Mina prov → Redigera eller Nytt prov | Undervisning → Prov → provet | `prov?vy=ny&id=` | `prov?vy=ny&id=` | 2 → 2 | E |
+| Kör i klass, Kopiera | alla | Prov → Mina prov → Redigera eller Nytt prov | Undervisning → Prov → provet | `prov?vy=ny&id=` | `prov?vy=ny&id=` | 2 → 2 | E |
+| Radera → bekräfta | alla | Prov → Mina prov → Redigera eller Nytt prov | Undervisning → Prov → provet | `prov?vy=ny&id=` | `prov?vy=ny&id=` | 3 → 3 | E |
+| När listan öppnas märks äldre tillfällen som väntar på rättning, så att de syns i märket och Att rätta – måste finnas kvar | alla | Prov → Provtillfällen | Undervisning → Prov → fliken Provtillfällen | `prov/tillfallen` | `prov/tillfallen` | 2 → 2 | E |
 | Kör ett prov i klass → Prov → Vidare | alla | Prov → Provtillfällen | Undervisning → Prov → fliken Provtillfällen | `prov/tillfallen` | `prov/tillfallen` | 4 → 4 | E |
 | Kör i klass: Klass – räknat från knappen *Kör i klass* i Mina prov, som är kortast | alla | Prov → Provtillfällen | Undervisning → Prov → fliken Provtillfällen | `prov/tillfallen` | `prov/tillfallen` | 3 → 3 | E |
 | Kör i klass: Tidsgräns, Ingen | alla | Prov → Provtillfällen | Undervisning → Prov → fliken Provtillfällen | `prov/tillfallen` | `prov/tillfallen` | 3 → 3 | E |
@@ -534,7 +537,8 @@ Så många rader flyttar varje del:
 | Avslutat tillfälle: Översikt | alla | Prov → Provtillfällen, avslutade tillfällen | Undervisning → Prov → fliken Provtillfällen → Avslutade (hopfällt) | `prov/tillfallen` | `prov/tillfallen?oppen=avslutade` | **3 → 4** | E |
 | Avslutat tillfälle: Rätta (redan rättat) | alla | Prov → Provtillfällen, avslutade tillfällen | Undervisning → Prov → fliken Provtillfällen → Avslutade (hopfällt) | `prov/tillfallen` | `prov/tillfallen?oppen=avslutade` | **3 → 4** | E |
 | Avslutat tillfälle: Resultat | alla | Prov → Provtillfällen, avslutade tillfällen | Undervisning → Prov → fliken Provtillfällen → Avslutade (hopfällt) | `prov/tillfallen` | `prov/tillfallen?oppen=avslutade` | **3 → 4** | E |
-| Avslutat tillfälle: Omprov, Radera | alla | Prov → Provtillfällen, avslutade tillfällen | Undervisning → Prov → fliken Provtillfällen → Avslutade (hopfällt) | `prov/tillfallen` | `prov/tillfallen?oppen=avslutade` | **3 → 4** | E |
+| Avslutat tillfälle: Omprov → välj elever → Öppna nu / Spara och öppna senare | alla | Prov → Provtillfällen, avslutade tillfällen | Undervisning → Prov → fliken Provtillfällen → Avslutade (hopfällt) | `prov/tillfallen` | `prov/tillfallen?oppen=avslutade` | **5 → 6** | E |
+| Avslutat tillfälle: Radera → bekräfta | alla | Prov → Provtillfällen, avslutade tillfällen | Undervisning → Prov → fliken Provtillfällen → Avslutade (hopfällt) | `prov/tillfallen` | `prov/tillfallen?oppen=avslutade` | **4 → 5** | E |
 | ← Provtillfällen | alla | Hem → "Provet är öppet" → Öppna | Undervisning → Prov → tillfället | `prov/tillfalle?t=` | `prov/tillfalle?t=` | 2 → 2 | E |
 | Vilka som skriver, har lämnat in, inte har börjat | alla | Hem → "Provet är öppet" → Öppna | Undervisning → Prov → tillfället | `prov/tillfalle?t=` | `prov/tillfalle?t=` | 1 → 1 | E |
 | Rätta alla automatiska frågor | alla | Hem → "Provet är öppet" → Öppna | Undervisning → Prov → tillfället | `prov/tillfalle?t=` | `prov/tillfalle?t=` | 2 → 2 | E |
@@ -549,10 +553,14 @@ Så många rader flyttar varje del:
 | Pausade elever: Ljud – valet sparas i webbläsaren | alla | Hem → "Provet är öppet" → Öppna | Undervisning → Prov → tillfället | `prov/tillfalle?t=` | `prov/tillfalle?t=` | 2 → 2 | E |
 | Pausade elever: Blinkande flikrubrik – valet sparas i webbläsaren | alla | Hem → "Provet är öppet" → Öppna | Undervisning → Prov → tillfället | `prov/tillfalle?t=` | `prov/tillfalle?t=` | 2 → 2 | E |
 | Uppdatera nu | alla | Hem → "Provet är öppet" → Öppna | Undervisning → Prov → tillfället | `prov/tillfalle?t=` | `prov/tillfalle?t=` | 2 → 2 | E |
-| Stäng, Öppna igen, Omprov, Resultat, Radera | alla | Hem → "Provet är öppet" → Öppna | Undervisning → Prov → tillfället | `prov/tillfalle?t=` | `prov/tillfalle?t=` | 2 → 2 | E |
+| Resultat | alla | Hem → "Provet är öppet" → Öppna | Undervisning → Prov → tillfället | `prov/tillfalle?t=` | `prov/tillfalle?t=` | 2 → 2 | E |
+| Stäng → Stäng provet, Öppna igen → bekräfta | alla | Hem → "Provet är öppet" → Öppna | Undervisning → Prov → tillfället | `prov/tillfalle?t=` | `prov/tillfalle?t=` | 3 → 3 | E |
+| Omprov → välj elever → Öppna nu / Spara och öppna senare | alla | Hem → "Provet är öppet" → Öppna | Undervisning → Prov → tillfället | `prov/tillfalle?t=` | `prov/tillfalle?t=` | 4 → 4 | E |
+| Radera → bekräfta | alla | Hem → "Provet är öppet" → Öppna | Undervisning → Prov → tillfället | `prov/tillfalle?t=` | `prov/tillfalle?t=` | 3 → 3 | E |
 | ← Provtillfällen | alla | Hem → Att göra → Rätta | Undervisning → Prov → tillfället → Rätta | `prov/ratta?t=` | `prov/ratta?t=` | 2 → 2 | E |
 | Vyerna Per fråga, Per elev, Översikt – sidans enda lager flikar | alla | Hem → Att göra → Rätta | Undervisning → Prov → tillfället → Rätta | `prov/ratta?t=` | `prov/ratta?t=` | 2 → 2 | E |
 | Dölj namn | alla | Hem → Att göra → Rätta | Undervisning → Prov → tillfället → Rätta | `prov/ratta?t=` | `prov/ratta?t=` | 2 → 2 | E |
+| När sidan öppnas betalas pluggmynt som inte hann betalas ut förra gången – måste finnas kvar | alla | Hem → Att göra → Rätta | Undervisning → Prov → tillfället → Rätta | `prov/ratta?t=` | `prov/ratta?t=` | 1 → 1 | E |
 | Lämna tillbaka till alla rättade → Visa facit → Lämna tillbaka | alla | Hem → Att göra → Rätta | Undervisning → Prov → tillfället → Rätta | `prov/ratta?t=` | `prov/ratta?t=` | 3 → 3 | E |
 | Rätta alla automatiska frågor, med sammanfattning och Stäng | alla | Hem → Att göra → Rätta | Undervisning → Prov → tillfället → Rätta | `prov/ratta?t=` | `prov/ratta?t=` | 2 → 2 | E |
 | Färggränser i efterhand → Spara | alla | Hem → Att göra → Rätta | Undervisning → Prov → tillfället → Rätta | `prov/ratta?t=` | `prov/ratta?t=` | 2 → 2 | E |
@@ -584,6 +592,7 @@ Så många rader flyttar varje del:
 
 | Vad | Vem | Plats i dag | Ny plats | Adress i dag | Ny adress | Klick i dag → efter | Del |
 | --- | --- | --- | --- | --- | --- | --- | --- |
+| När sidan är öppen avslutas matcher vars tid har gått ut – måste finnas kvar | alla | Live | Undervisning → Live | `live` | `live` | 1 → 1 | E |
 | Aktiva matcher → Öppna projektorvy | alla | Live | Undervisning → Live | `live` | `live` | 2 → 2 | E |
 | Aktiv match → Ändra nämnare → Spara | alla | Live | Undervisning → Live | `live` | `live` | 3 → 3 | E |
 | Match i lobbyn → Radera → bekräfta | alla | Live | Undervisning → Live | `live` | `live` | 3 → 3 | E |
@@ -628,7 +637,9 @@ Så många rader flyttar varje del:
 | ⛶ Fullskärm | alla | Live → projektorvyn | oförändrad projektorvy | `live?id=` | `live?id=` | 3 → 3 | – |
 | ÷ Nämnare under matchen | alla | Live → projektorvyn | oförändrad projektorvy | `live?id=` | `live?id=` | 3 → 3 | – |
 | Avsluta → bekräfta – `confirm()` i dag | alla | Live → projektorvyn | oförändrad projektorvy | `live?id=` | `live?id=` | 4 → 4 | – |
-| Snilleblixten: Avsluta frågan nu, Hoppa över, Avsluta spelet | alla | Live → projektorvyn | oförändrad projektorvy | `live?id=` | `live?id=` | 3 → 3 | – |
+| Snilleblixten: huvudknappen NÄSTA FRÅGA ▶, efter sista frågan 🏆 Till pallen! | alla | Live → projektorvyn | oförändrad projektorvy | `live?id=` | `live?id=` | 3 → 3 | – |
+| Snilleblixten: Avsluta frågan nu, Hoppa över | alla | Live → projektorvyn | oförändrad projektorvy | `live?id=` | `live?id=` | 3 → 3 | – |
+| Snilleblixten: Avsluta spelet → bekräfta – `confirm()` i dag | alla | Live → projektorvyn | oförändrad projektorvy | `live?id=` | `live?id=` | 4 → 4 | – |
 | Kurragömma: 🔔 Vissla → eleven, Läs listan igen ↻, Stäng | admin | Live → projektorvyn | oförändrad projektorvy | `live?id=` | `live?id=` | 4 → 4 | – |
 | 📺 Öppna elevskärm, Stäng elevskärm | alla | Live → projektorvyn | oförändrad projektorvy | `live?id=` | `live?id=` | 3 → 3 | – |
 
@@ -677,7 +688,8 @@ Så många rader flyttar varje del:
 | Formuläret: Startdatum, Starttid, Slutdatum, Sluttid | admin | Live → Mattematchen (och kort på Admin) | Undervisning → Mattematchen | `mattematchen` | `mattematchen` | 3 → 2 | E |
 | Skapa tävlingen, Avbryt | admin | Live → Mattematchen (och kort på Admin) | Undervisning → Mattematchen | `mattematchen` | `mattematchen` | 4 → 3 | E |
 | ← Alla Mattematcher | admin | Live → Mattematchen → tävlingen | Undervisning → Mattematchen → tävlingen | `mattematchen?id=` | `mattematchen?id=` | 4 → 3 | E |
-| Starta nu, Stoppa, Fortsätt, Avsluta | admin | Live → Mattematchen → tävlingen | Undervisning → Mattematchen → tävlingen | `mattematchen?id=` | `mattematchen?id=` | 4 → 3 | E |
+| Starta nu, Stoppa, Fortsätt | admin | Live → Mattematchen → tävlingen | Undervisning → Mattematchen → tävlingen | `mattematchen?id=` | `mattematchen?id=` | 4 → 3 | E |
+| Avsluta → bekräfta – `confirm()` i dag, ruta i sidan sedan | admin | Live → Mattematchen → tävlingen | Undervisning → Mattematchen → tävlingen | `mattematchen?id=` | `mattematchen?id=` | 5 → 4 | E |
 | Ändra → Spara ändringar | admin | Live → Mattematchen → tävlingen | Undervisning → Mattematchen → tävlingen | `mattematchen?id=` | `mattematchen?id=` | 5 → 4 | E |
 | Följ tävlingen: topplistan och klasskampen, Uppdatera | admin | Live → Mattematchen → tävlingen | Undervisning → Mattematchen → tävlingen | `mattematchen?id=` | `mattematchen?id=` | 4 → 3 | E |
 | Resultat: Vinnare individuellt, Vinnande klass, Statistik, Topp 25 | admin | Live → Mattematchen → tävlingen | Undervisning → Mattematchen → tävlingen | `mattematchen?id=` | `mattematchen?id=` | 3 → 2 | E |
@@ -761,28 +773,34 @@ Så många rader flyttar varje del:
 | Starta partiet | alla | Material → Schack | Material → Spel och resor → Schack | `material?flik=schack` | `material/spel?flik=schack` | **3 → 4** | F |
 | Partiet: Ångra, Tips, Ge upp, Varna mig, Flytta ändå, Försök igen – elevens spelvy ändras inte | alla | Material → Schack | Material → Spel och resor → Schack | `material?flik=schack` | `material/spel?flik=schack` | **4 → 5** | F |
 | Hjälprutans länk till vilka klasser som har Hitta rätt! – leder till Vad eleverna ser → Spel och delar → Hitta rätt! | admin | Material → Hitta rätt! (och kort på Admin) | Material → Spel och resor → Hitta rätt! | `material?flik=hitta-ratt` | `material/spel?flik=hitta-ratt` | **3 → 4** | F |
-| Färdiga områden: Visa innehåll | admin | Material → Hitta rätt! (och kort på Admin) | Material → Spel och resor → Hitta rätt! | `material?flik=hitta-ratt` | `material/spel?flik=hitta-ratt` | **3 → 4** | F |
-| Färdiga områden: Provspela | admin | Material → Hitta rätt! (och kort på Admin) | Material → Spel och resor → Hitta rätt! | `material?flik=hitta-ratt` | `material/spel?flik=hitta-ratt` | **3 → 4** | F |
-| Färdiga områden: Duplicera till Mina områden | admin | Material → Hitta rätt! (och kort på Admin) | Material → Spel och resor → Hitta rätt! | `material?flik=hitta-ratt` | `material/spel?flik=hitta-ratt` | **3 → 4** | F |
-| Mina områden | admin | Material → Hitta rätt! (och kort på Admin) | Material → Spel och resor → Hitta rätt! | `material?flik=hitta-ratt` | `material/spel?flik=hitta-ratt` | **3 → 4** | F |
-| Mina områden: Redigera, Visa innehåll, Provspela, Duplicera | admin | Material → Hitta rätt! (och kort på Admin) | Material → Spel och resor → Hitta rätt! | `material?flik=hitta-ratt` | `material/spel?flik=hitta-ratt` | **4 → 5** | F |
-| Mina områden: Radera → bekräfta – `confirm()` i dag, ruta i sidan sedan | admin | Material → Hitta rätt! (och kort på Admin) | Material → Spel och resor → Hitta rätt! | `material?flik=hitta-ratt` | `material/spel?flik=hitta-ratt` | **5 → 6** | F |
+| Fliken Färdiga områden: Visa innehåll | admin | Material → Hitta rätt! (och kort på Admin) | Material → Spel och resor → Hitta rätt! | `material?flik=hitta-ratt` | `material/spel?flik=hitta-ratt` | **4 → 5** | F |
+| Fliken Färdiga områden: Provspela | admin | Material → Hitta rätt! (och kort på Admin) | Material → Spel och resor → Hitta rätt! | `material?flik=hitta-ratt` | `material/spel?flik=hitta-ratt` | **4 → 5** | F |
+| Fliken Färdiga områden: Duplicera till Mina områden | admin | Material → Hitta rätt! (och kort på Admin) | Material → Spel och resor → Hitta rätt! | `material?flik=hitta-ratt` | `material/spel?flik=hitta-ratt` | **4 → 5** | F |
+| Fliken Mina områden (visas först) | admin | Material → Hitta rätt! (och kort på Admin) | Material → Spel och resor → Hitta rätt! | `material?flik=hitta-ratt` | `material/spel?flik=hitta-ratt` | **2 → 3** | F |
+| Mina områden: Redigera, Provspela, Duplicera | admin | Material → Hitta rätt! (och kort på Admin) | Material → Spel och resor → Hitta rätt! | `material?flik=hitta-ratt` | `material/spel?flik=hitta-ratt` | **3 → 4** | F |
+| Mina områden: Radera → bekräfta – `confirm()` i dag, ruta i sidan sedan | admin | Material → Hitta rätt! (och kort på Admin) | Material → Spel och resor → Hitta rätt! | `material?flik=hitta-ratt` | `material/spel?flik=hitta-ratt` | **4 → 5** | F |
 | Kollegors områden (hopfällt): Visa innehåll, Provspela, Duplicera | admin | Material → Hitta rätt! (och kort på Admin) | Material → Spel och resor → Hitta rätt! | `material?flik=hitta-ratt` | `material/spel?flik=hitta-ratt` | **4 → 5** | F |
 | Skapa nytt område | admin | Material → Hitta rätt! (och kort på Admin) | Material → Spel och resor → Hitta rätt! | `material?flik=hitta-ratt` | `material/spel?flik=hitta-ratt` | **3 → 4** | F |
-| Redigeraren: Namn, Kort beskrivning, ikon, karta | admin | Material → Hitta rätt! (och kort på Admin) | Material → Spel och resor → Hitta rätt! | `material?flik=hitta-ratt` | `material/spel?flik=hitta-ratt` | **3 → 4** | F |
-| Redigeraren: vad som visas, Anpassad eller Hela kartan, klasser, Skoltopplista | admin | Material → Hitta rätt! (och kort på Admin) | Material → Spel och resor → Hitta rätt! | `material?flik=hitta-ratt` | `material/spel?flik=hitta-ratt` | **4 → 5** | F |
+| Redigeraren: Namn, Kort beskrivning | admin | Material → Hitta rätt! (och kort på Admin) | Material → Spel och resor → Hitta rätt! | `material?flik=hitta-ratt` | `material/spel?flik=hitta-ratt` | **3 → 4** | F |
+| Redigeraren: Ikon, Karta, Frågetyp | admin | Material → Hitta rätt! (och kort på Admin) | Material → Spel och resor → Hitta rätt! | `material?flik=hitta-ratt` | `material/spel?flik=hitta-ratt` | **4 → 5** | F |
+| Redigeraren: Startvy (Anpassad eller Hela kartan), Klasser som ser området, Skoltopplista | admin | Material → Hitta rätt! (och kort på Admin) | Material → Spel och resor → Hitta rätt! | `material?flik=hitta-ratt` | `material/spel?flik=hitta-ratt` | **4 → 5** | F |
 | Redigeraren: Lägg till fråga (platser) | admin | Material → Hitta rätt! (och kort på Admin) | Material → Spel och resor → Hitta rätt! | `material?flik=hitta-ratt` | `material/spel?flik=hitta-ratt` | **4 → 5** | F |
 | Redigeraren: Lägg till område: sök i listan eller klicka på kartan, klicka igen tar bort | admin | Material → Hitta rätt! (och kort på Admin) | Material → Spel och resor → Hitta rätt! | `material?flik=hitta-ratt` | `material/spel?flik=hitta-ratt` | **4 → 5** | F |
 | Redigeraren: Ta bort frågan ✕ | admin | Material → Hitta rätt! (och kort på Admin) | Material → Spel och resor → Hitta rätt! | `material?flik=hitta-ratt` | `material/spel?flik=hitta-ratt` | **4 → 5** | F |
-| Fråga: Namn, Frågetext, Avancerat (latitud, longitud) | admin | Material → Hitta rätt! (och kort på Admin) | Material → Spel och resor → Hitta rätt! | `material?flik=hitta-ratt` | `material/spel?flik=hitta-ratt` | **4 → 5** | F |
-| Fråga: Välj på kartan eller Flytta på kartan → Sök plats → Använd denna plats, Avbryt | admin | Material → Hitta rätt! (och kort på Admin) | Material → Spel och resor → Hitta rätt! | `material?flik=hitta-ratt` | `material/spel?flik=hitta-ratt` | **5 → 6** | F |
-| Fråga: Sök i OpenStreetMap (när Wikidata inte hittar platsen) | admin | Material → Hitta rätt! (och kort på Admin) | Material → Spel och resor → Hitta rätt! | `material?flik=hitta-ratt` | `material/spel?flik=hitta-ratt` | **5 → 6** | F |
-| Fråga: 🔍 Sök bild online → Sök → välj en bild | admin | Material → Hitta rätt! (och kort på Admin) | Material → Spel och resor → Hitta rätt! | `material?flik=hitta-ratt` | `material/spel?flik=hitta-ratt` | **6 → 7** | F |
+| Fråga: Namn, Frågetext | admin | Material → Hitta rätt! (och kort på Admin) | Material → Spel och resor → Hitta rätt! | `material?flik=hitta-ratt` | `material/spel?flik=hitta-ratt` | **3 → 4** | F |
+| Fråga: Avancerat (latitud, longitud) | admin | Material → Hitta rätt! (och kort på Admin) | Material → Spel och resor → Hitta rätt! | `material?flik=hitta-ratt` | `material/spel?flik=hitta-ratt` | **4 → 5** | F |
+| Ny fråga från kartan: klicka på kartan, eller sök en plats och välj träffen → Använd denna plats | admin | Material → Hitta rätt! (och kort på Admin) | Material → Spel och resor → Hitta rätt! | `material?flik=hitta-ratt` | `material/spel?flik=hitta-ratt` | **5 → 6** | F |
+| Fråga: Välj på kartan eller Flytta på kartan → välj platsen → Använd, Avbryt | admin | Material → Hitta rätt! (och kort på Admin) | Material → Spel och resor → Hitta rätt! | `material?flik=hitta-ratt` | `material/spel?flik=hitta-ratt` | **6 → 7** | F |
+| Sök i OpenStreetMap (när Wikidata inte hittar platsen) → välj träffen → Använd denna plats | admin | Material → Hitta rätt! (och kort på Admin) | Material → Spel och resor → Hitta rätt! | `material?flik=hitta-ratt` | `material/spel?flik=hitta-ratt` | **6 → 7** | F |
+| Fråga: 🔍 Sök bild online → Sök → välj en bild eller förslaget från Wikidata | admin | Material → Hitta rätt! (och kort på Admin) | Material → Spel och resor → Hitta rätt! | `material?flik=hitta-ratt` | `material/spel?flik=hitta-ratt` | **6 → 7** | F |
 | Fråga: ⬆️ Ladda upp egen → fil → "Jag har rätt att använda bilden" → Ladda upp – rutan om rätten måste finnas kvar | admin | Material → Hitta rätt! (och kort på Admin) | Material → Spel och resor → Hitta rätt! | `material?flik=hitta-ratt` | `material/spel?flik=hitta-ratt` | **7 → 8** | F |
-| Fråga: Ingen bild; Avbryt i bildrutan | admin | Material → Hitta rätt! (och kort på Admin) | Material → Spel och resor → Hitta rätt! | `material?flik=hitta-ratt` | `material/spel?flik=hitta-ratt` | **4 → 5** | F |
+| Fråga: Ingen bild | admin | Material → Hitta rätt! (och kort på Admin) | Material → Spel och resor → Hitta rätt! | `material?flik=hitta-ratt` | `material/spel?flik=hitta-ratt` | **4 → 5** | F |
+| Fråga: Avbryt i bildrutan | admin | Material → Hitta rätt! (och kort på Admin) | Material → Spel och resor → Hitta rätt! | `material?flik=hitta-ratt` | `material/spel?flik=hitta-ratt` | **5 → 6** | F |
 | Redigeraren: Spara | admin | Material → Hitta rätt! (och kort på Admin) | Material → Spel och resor → Hitta rätt! | `material?flik=hitta-ratt` | `material/spel?flik=hitta-ratt` | **4 → 5** | F |
-| Redigeraren: Tillbaka, Provspela, Duplicera, Radera → bekräfta | admin | Material → Hitta rätt! (och kort på Admin) | Material → Spel och resor → Hitta rätt! | `material?flik=hitta-ratt` | `material/spel?flik=hitta-ratt` | **4 → 5** | F |
-| Redigeraren: frågan om osparade ändringar, och varningen när facit eller kartan ändras – `confirm()` i dag | admin | Material → Hitta rätt! (och kort på Admin) | Material → Spel och resor → Hitta rätt! | `material?flik=hitta-ratt` | `material/spel?flik=hitta-ratt` | **4 → 5** | F |
+| Redigeraren: Tillbaka, Provspela, Duplicera | admin | Material → Hitta rätt! (och kort på Admin) | Material → Spel och resor → Hitta rätt! | `material?flik=hitta-ratt` | `material/spel?flik=hitta-ratt` | **4 → 5** | F |
+| Redigeraren: Radera → bekräfta – `confirm()` i dag, ruta i sidan sedan | admin | Material → Hitta rätt! (och kort på Admin) | Material → Spel och resor → Hitta rätt! | `material?flik=hitta-ratt` | `material/spel?flik=hitta-ratt` | **5 → 6** | F |
+| Redigeraren: varningen när facit eller kartan ändras → Spara → bekräfta – `confirm()` i dag, ruta i sidan sedan | admin | Material → Hitta rätt! (och kort på Admin) | Material → Spel och resor → Hitta rätt! | `material?flik=hitta-ratt` | `material/spel?flik=hitta-ratt` | **5 → 6** | F |
+| Redigeraren: frågan om osparade ändringar när man lämnar sidan | admin | Material → Hitta rätt! (och kort på Admin) | Material → Spel och resor → Hitta rätt! | `material?flik=hitta-ratt` | `material/spel?flik=hitta-ratt` | **4 → 5** | F |
 | Provspel: ← Tillbaka | admin | Material → Hitta rätt! (och kort på Admin) | Material → Spel och resor → Hitta rätt! | `material?flik=hitta-ratt` | `material/spel?flik=hitta-ratt` | **4 → 5** | F |
 
 ### 3.15 Admin → Klasser
@@ -815,7 +833,8 @@ Så många rader flyttar varje del:
 | Hantera: Välj klasser som börjar på 4 (siffran följer visningsnamnet) | admin | Admin → Lärarkonton | Admin → Lärarkonton | `konton` | `konton` | 4 → 4 | F |
 | Hantera: Nytt lösenord, Skapa ett lösenord åt mig → Byt lösenord | admin | Admin → Lärarkonton | Admin → Lärarkonton | `konton` | `konton` | 5 → 5 | F |
 | Hantera: Gör till admin / Gör till årskurskonto → bekräfta – `confirm()` i dag, ruta i sidan sedan | admin | Admin → Lärarkonton | Admin → Lärarkonton | `konton` | `konton` | 5 → 5 | F |
-| Hantera: Stäng av kontot / Aktivera kontot | admin | Admin → Lärarkonton | Admin → Lärarkonton | `konton` | `konton` | 4 → 4 | F |
+| Hantera: Stäng av kontot → bekräfta – `confirm()` i dag, ruta i sidan sedan | admin | Admin → Lärarkonton | Admin → Lärarkonton | `konton` | `konton` | 5 → 5 | F |
+| Hantera: Aktivera kontot | admin | Admin → Lärarkonton | Admin → Lärarkonton | `konton` | `konton` | 4 → 4 | F |
 | Hantera: Radera kontot → skriv för att bekräfta – `prompt()` i dag, ruta i sidan sedan | admin | Admin → Lärarkonton | Admin → Lärarkonton | `konton` | `konton` | 5 → 5 | F |
 | Hantera: Stäng | admin | Admin → Lärarkonton | Admin → Lärarkonton | `konton` | `konton` | 4 → 4 | F |
 
@@ -909,7 +928,7 @@ Uträknat ur tabellerna i §3. Kolumnen "när gruppen är öppen" gäller från 
 | Vad eleverna ser → Spel och delar: Prov och Mattematchen: går inte att stänga av här, förklaras i raden | alla | 1 → 2 | 2 | Ligger i sidans andra flik |
 | Vad eleverna ser → Spel och delar → Matchdagen: Klassens inställningar för Matchdagen (samma fält som för en elev) | alla | 2 → 3 | 3 | Inställningen ligger under spelets rad i stället för i resultatet |
 | Vad eleverna ser → Spel och delar → Byar (hopfällt): alla 4 rader | admin | 2–3 → 4–5 | 4–5 | Ligger hopfällt under Spel och delar |
-| Undervisning → Prov → fliken Provtillfällen → Avslutade (hopfällt): alla 5 rader | alla | 3–4 → 4–5 | 4–5 | Det gamla är hopfällt |
+| Undervisning → Prov → fliken Provtillfällen → Avslutade (hopfällt): alla 6 rader | alla | 3–5 → 4–6 | 4–6 | Det gamla är hopfällt |
 | Undervisning → Live → Historik (hopfällt): alla 7 rader | alla | 2–3 → 3–4 | 3–4 | Det gamla är hopfällt |
 | Material → Plugga-områden: alla 30 rader | alla | 2–4 → 3–5 | 2–4 | Menygruppen är stängd första gången |
 | Material → Plugga-områden → Skapa nytt område (guiden): alla 13 rader | alla | 2–5 → 3–6 | 2–5 | Menygruppen är stängd första gången |
@@ -918,7 +937,7 @@ Uträknat ur tabellerna i §3. Kolumnen "när gruppen är öppen" gäller från 
 | Material → Spel och resor → Ekvationsresan: alla 4 rader | alla | 3 → 4 | 3 | Menygruppen är stängd första gången |
 | Material → Spel och resor → Bråkresan: alla 6 rader | alla | 3–4 → 4–5 | 3–4 | Menygruppen är stängd första gången |
 | Material → Spel och resor → Schack: alla 6 rader | alla | 3–4 → 4–5 | 3–4 | Menygruppen är stängd första gången |
-| Material → Spel och resor → Hitta rätt!: alla 24 rader | admin | 3–7 → 4–8 | 3–7 | Menygruppen är stängd första gången |
+| Material → Spel och resor → Hitta rätt!: alla 30 rader | admin | 2–7 → 3–8 | 2–7 | Menygruppen är stängd första gången |
 | Admin → Klasser → Skapa klass: Klassnamn, Antal elever (0–40) → Skapa klass | admin | 3 → 4 | 3 | Menygruppen är stängd första gången |
 | Admin → Klasser → ⋯ på klassen → Döp om: Nytt namn → Spara namn | admin | 3 → 5 | 4 | Menygruppen är stängd första gången, och valet ligger i ⋯ |
 | Admin → Klasser → ⋯ på klassen → Ta bort: Ta bort… → Ta bort klassen | admin | 4 → 5 | 4 | Menygruppen är stängd första gången |
