@@ -68,6 +68,9 @@
 /* Lägg till innehåll och Skapa ämnestexter */
 .om-sida .om-merge { padding: var(--lu-avst-8) 0 var(--lu-avst-24); }
 .om-sida .uv-form .om-json { box-sizing: border-box; width: 100%; min-height: 200px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: var(--lu-text-2); }
+/* Filrutan är osynlig men går att nå med Tab; markeringen syns på knappen */
+.om-sida .om-fil { position: relative; }
+.om-sida .uv-form .om-fil input { position: absolute; width: 1px; min-height: 0; height: 1px; margin: 0; padding: 0; border: 0; overflow: hidden; clip-path: inset(50%); }
 .om-sida .om-fil:focus-within { outline: 2px solid var(--lu-markering); outline-offset: 3px; }
 .om-sida .amn-save-row[hidden] { display: none; }
 .om-sida .amn-list { margin: 0; padding: 0; list-style: none; }

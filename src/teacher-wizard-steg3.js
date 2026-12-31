@@ -37,7 +37,7 @@ export function renderSummary(box, value, tail, warnings = []) {
   const { generator, bits } = summaryParts(value);
   const parts = [
     ...(generator
-      ? [`räknegenerator: <b>${esc(generator.topics)}</b> (${generator.variants} varianter${generator.count > 1 ? " · blandas" : ""} · oändligt antal uppgifter)`]
+      ? [`räknegenerator: <b>${esc(generator.topics)}</b> (${generator.variants} ${generator.variants === 1 ? "variant" : "varianter"}${generator.count > 1 ? " · blandas" : ""} · oändligt antal uppgifter)`]
       : []),
     ...bits,
   ];
@@ -77,7 +77,7 @@ export function createStep3(wz) {
         <label class="wz-sub" for="json">Klistra in / ladda upp material från AI här</label>
         <div class="lu-knappar">
           <label class="btn ghost om-fil">${icon("upload", 16)}<span>Ladda upp fil</span>
-            <input type="file" id="file" accept=".json,application/json" hidden />
+            <input type="file" id="file" accept=".json,application/json" />
           </label>
           <button type="button" class="btn ghost" id="example">Infoga exempel</button>
           <button type="button" class="btn ghost" id="clear">Rensa</button>

@@ -108,7 +108,7 @@ export function buildMergeForm(area, slot, { subjectId, onSaved }) {
       inte skriva om hela JSON:en.</p>
     <div class="lu-knappar">
       <label class="btn ghost om-fil">${icon("upload", 16)}<span>Ladda upp .json</span>
-        <input type="file" accept=".json,application/json" hidden /></label>
+        <input type="file" accept=".json,application/json" /></label>
       <button type="button" class="btn ghost" data-act="m-example">Visa exempel</button>
     </div>
     <textarea class="om-json" spellcheck="false" aria-label="Det nya innehållet"
