@@ -3,6 +3,9 @@
 **3D-rummet fungerar, och inget som eleverna har i dag ändras.** @@SLUTSATS@@ Det är inte infört i `main` och inte utlagt.
 **Ingen elevdator är provad.**
 
+**Rapporten gäller commit `66a7bf02`.** Figurernas alla kläder i 3D (#1031) kommer in efteråt och släpps tillsammans med rummen. Då görs en egen, kort omkontroll
+med ny mätning. Det som ändras då står samlat i [tabellen här](#ändras-när-kläderna-kommer-in).
+
 ## Innan det läggs ut
 
 Den som sköter utläggningen gör det här, i den här ordningen, **efter ditt ja**:
@@ -10,7 +13,7 @@ Den som sköter utläggningen gör det här, i den här ordningen, **efter ditt 
 1. **Reglerna läggs ut före mergen.** Annars kan läraren inte slå på Rumstid. Kommandot står överst i [RUM-3D.md](RUM-3D.md).
 2. **Taggen `rum-2d-sista`** sätts på den sista committen på `main` före mergen, och pushas. Utan den fungerar inte
    [vägen tillbaka till 2D](RUM-3D.md#vägen-tillbaka).
-3. Sedan mergas epicen. Inga functions behöver läggas ut.
+3. Sedan mergas epicen, när kläderna är inne och omkontrollen är klar. Inga functions behöver läggas ut.
 
 ## Sammanfattning till Elias
 
@@ -21,8 +24,8 @@ Den som sköter utläggningen gör det här, i den här ordningen, **efter ditt 
 - **Inne i rummet:** eleven går, sitter, sover, tänder lampor, äter, sköter djuren, byter kläder och går genom dörren till nästa rum.
 - **Rumstid** är av från början. Läraren slår på den för en klass, och då börjar klockan utan att eleven laddar om.
 - **Besök** hos klasskamrater fungerar, och inget sparas under besöket.
-- **Farten:** som sämst 58 bilder i sekunden i medel på en bärbar dator med inbyggd Intel-grafik ([§3](#3-farten)).
-- **Gården** är gömd, men allt på den ligger kvar. Den går att slå på igen ([§6](#6-gården)).
+- **Farten** klarar målen med god marginal på en bärbar dator med inbyggd Intel-grafik ([talen](#ändras-när-kläderna-kommer-in)).
+- **Gården** är gömd. Inget som eleverna har där är raderat ([§6](#6-gården)).
 
 ### Kvar
 
@@ -70,12 +73,14 @@ Säg till om du vill ändra något. De här märks mest:
   - Ett djur byter rum genom lådan, inte genom dörren.
   - De tre första lamporna lyser upp rummet på kvällen. Resten har bara en ljus skärm. Fler ljus gör en svag dator långsam.
   - Kväll och släckta lampor gäller bara i fliken och sparas inte.
+- **Gården**
+  - Det blir ingen gård i 3D. Den förblir gömd, och elevernas uppgifter raderas inte. Det har du bestämt.
 - **Djuren och maten**
   - Bråkdraken står helt stilla, och den växer långsammare än i 2D så att den alltid får plats.
-  - Hästen, kon och grisen får hö, som är gratis. Skörden ligger kvar tills gården visas igen.
+  - Hästen, kon och grisen får hö, som är gratis. Skörden från gården ligger kvar orörd.
   - En rätt som äts upp ligger hel i lådan igen, som förut.
 - **Figuren**
-  - Saknas figuren eller ett plagg i 3D visas hela figuren som platt bild, så att inget plagg försvinner.
+  - Saknas figuren eller ett plagg i 3D visas hela figuren som platt bild, så att inget plagg försvinner ([vilka plagg](#ändras-när-kläderna-kommer-in)).
 - **Besök**
   - En kamrat som inte har möblerat i 3D har ett tomt rum, med en rad som säger det. De gamla möblerna visas inte.
   - Besökaren får sitta, sova och tända lampor. Maten går inte att äta.
@@ -97,6 +102,27 @@ Alla val, med skäl: [VAL.md](rum-3d/VAL.md) (data, möblering, gåendet, mätni
 ---
 
 # Detaljer
+
+## Ändras när kläderna kommer in
+
+De här talen gäller `66a7bf02`. De ska bytas efter omkontrollen, och de står bara här.
+
+| Vad | Nu |
+| --- | --- |
+| Bilder i sekunden, medel, 40 saker (mål: minst 40) | 58,3 som sämst |
+| Bilder i sekunden, sämsta sekunden, 40 saker (mål: aldrig under 25) | 53 |
+| Ritanrop, 40 saker (mål: högst 120) | 95 som mest |
+| Samma tre tal med 60 saker, som är mer än målet gäller | 58,8, 56 och 129 |
+| Testfiler | 725, varav 79 nya i epicen |
+| Figurer i 3D | Alla 42 |
+| Plagg i 3D | 33 av 70 |
+| Plagg som gör att figuren visas platt | 37: allt som sitter i ansiktet, i handen eller på ryggen |
+
+De 37 plaggen:
+
+- **Ansiktet:** Coola solglasögon, glad mask, runda glasögon, ögonlapp, mustasch, monokel, hjärtglasögon, snorkelmask, stjärnglasögon, mumiebandage, spökmask, rosiga kinder med snöflinga och tomteskägg.
+- **Handen:** Ballong, trollstav, träsvärd, blomma, glasstrut, bok, paraply, gitarr, fiskespö, godisklubba, kristalltrollspö, godispåse, häxstav, julklapp och polkagrisstav.
+- **Ryggen:** Hjältemantel, févingar, fjärilsvingar, drakvingar, änglavingar, fladdermusvingar, vampyrmantel, tomtesäck och snöängelvingar.
 
 ## 1. Så testades det
 
@@ -176,13 +202,8 @@ Provappen, 1366 × 768, om inget annat står. Allt i tabellen är godkänt.
 Mätt för sig på `909ab43f`, 31 december 2026, på datorn i §1 med den inbyggda Intel-grafiken. I slutkontrollen räknades tabellen igenom, men mätningen gjordes inte om.
 Rummet hade 40 saker, fem djur och figuren i 3D. Alla tal och hur man mäter: [MATNING.md](rum-3d/MATNING.md).
 
-| Mål, 40 saker | Sämsta värdet |
-| --- | --- |
-| Medel minst 40 bilder i sekunden | 58,3 |
-| Aldrig under 25 | 53 i den sämsta sekunden |
-| Högst 120 ritanrop | 95 |
+Alla tre målen klarades. Talen står i [tabellen](#ändras-när-kläderna-kommer-in).
 
-- **60 saker**, som är mer än målet gäller: medel 58,8, sämsta sekund 56 och 129 ritanrop.
 - **Kvällen är tyngst.** En bild tar då upp till 19 av de 25 millisekunder som målet tillåter. Ett svagare grafikkort får problem där först, och då sänker rummet sig till en enklare nivå.
 - Ett av tio mätfall mättes om för sig, för något annat tog för mycket av datorn i den hela omgången.
 
@@ -197,7 +218,7 @@ Rummet hade 40 saker, fem djur och figuren i 3D. Alla tal och hur man mäter: [M
 | Rumstid av från början, läraren slår på | Ja | Sett. `rumstid-reglage.test.js`, `rum3d-rumstid-lage.test.js` |
 | Allt från 2D-rummet finns i 3D, även besök | Ja, utom det som är valt bort | Sett. Listan med varje sak: [AVPRICKNING.md](rum-3d/AVPRICKNING.md). Bortvalt: spegelvända, flytta dörrar och gå till gården |
 | 2D-uppgifterna ändras aldrig | Ja | 572 av 572 uppgifter lika efter en hel runda. `rum3d-andra.test.js`: 250 elever med 40 ändringar var. `firestore-rules-rum3d.test.js` mot de riktiga reglerna |
-| Minst 40 bilder/s, aldrig under 25, högst 120 ritanrop | Ja, på den här datorn | 58,3, 53 och 95 som sämst ([§3](#3-farten)). Inte mätt på elevernas datorer |
+| Minst 40 bilder/s, aldrig under 25, högst 120 ritanrop | Ja, på den här datorn | [Talen](#ändras-när-kläderna-kommer-in) och [hur de mättes](#3-farten). Inte mätt på elevernas datorer |
 | En sak utan 3D-recept visas platt och försvinner aldrig | Ja | Alla 114 saker i shoppen har recept i dag, så den platta bilden syns inte i appen. Den provas i `rum3d-recept.test.js`. En sak som koden inte alls känner igen blir ett paket med frågetecken: tolv sådana sedda, ingen försvann |
 | `RUM-3D.md` visar vägen tillbaka till 2D | Ja | [Vägen tillbaka](RUM-3D.md#vägen-tillbaka). Provad i en kopia i #1021 och #1042, inte om här |
 
@@ -205,7 +226,7 @@ Rummet hade 40 saker, fem djur och figuren i 3D. Alla tal och hur man mäter: [M
 
 @@TESTTABELL@@
 
-78 testfiler är nya i epicen, och ingen fil från `main` är borttagen. Reglerna för 3D-rummet (`firestore-rules-rum3d.test.js`) och för Rumstid
+Ingen testfil från `main` är borttagen. Reglerna för 3D-rummet (`firestore-rules-rum3d.test.js`) och för Rumstid
 (`firestore-rules-rumstid.test.js`) är gröna mot emulatorn.
 
 **Så kördes de:**
@@ -230,7 +251,9 @@ Rummet hade 40 saker, fem djur och figuren i 3D. Alla tal och hur man mäter: [M
 **Djuren matas utan odling:** hästen, kon och grisen får hö i 3D-rummet. Det är gratis och tar aldrig slut. Hö en gång om dagen ger +25 trivsel. Ställ ut djuret i rummet och
 tryck på **Sköt om**.
 
-**Slå på den igen:** sätt `GARDEN_SYNS` till `true` i `src/gard-syns.js` och merga. Inga regler eller functions behövs. Stegen: [RUM-3D.md](RUM-3D.md#visa-gården-igen).
+**Det blir ingen gård i 3D.** Det har du bestämt. Gården förblir gömd.
+
+**Vill du ändå visa den gamla gården igen:** sätt `GARDEN_SYNS` till `true` i `src/gard-syns.js` och merga. Inga regler eller functions behövs. Stegen: [RUM-3D.md](RUM-3D.md#visa-gården-igen).
 
 Provat med gården påslagen: skylten vid huset, laggården, skörda, så, och mata Rosa med klöver i 3D-rummet i stället för hö. Knappen "Till gården" finns i rutan utan 3D, också på besök.
 De 25 testfilerna som guiden räknar upp är gröna också med gården på.

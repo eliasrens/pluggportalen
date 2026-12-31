@@ -339,6 +339,8 @@ räcker inte, för git räknar den som redan mergad. Elevernas 3D-rum står som 
 
 ## Visa gården igen
 
+Elias har bestämt att det inte blir någon gård i 3D. Gården förblir gömd, och elevernas uppgifter raderas inte. Så här visas den gamla gården om det ändras:
+
 1. Sätt `GARDEN_SYNS` till `true` i `src/gard-syns.js`. Inget annat behöver ändras i koden.
 2. Kör `test/gard-*.test.js`, `test/jul-djur.test.js`, `test/varld-*.test.js` och `test/rum3d-djur-*.test.js`. Filerna som slutar på `-pa` provar gården påslagen vad konstanten än säger.
 3. Merga till main. Inga regler och inga functions behöver deployas.
