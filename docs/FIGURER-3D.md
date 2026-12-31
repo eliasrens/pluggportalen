@@ -210,7 +210,7 @@ Alla siffror är mätta efter att armarna flyttades (#1034). Flytten kostade ung
 
 ### De 21 på standardkroppen (#1033)
 
-Bilder: [fram och bak bredvid dagens bild](figurer-3d/fram-och-bak.webp), [från sidan och i rörelse](figurer-3d/rorelser-21.webp) (rutan klipper toppen när figuren sitter eller hoppar). Armarna i alla sex rörelser, snett framifrån med halsband: [hund till koala](figurer-3d/rorelser-21-armar-1.webp), [björn till hamster](figurer-3d/rorelser-21-armar-2.webp), [mus till get](figurer-3d/rorelser-21-armar-3.webp). När de vinkar skymmer huvudet handen från det hållet, så den rörelsen visas också från andra sidan.
+Bilder: [fram och bak bredvid dagens bild](figurer-3d/fram-och-bak.webp), [från sidan och i rörelse](figurer-3d/rorelser-21.webp) (rutan klipper toppen när figuren sitter eller hoppar), [horn, öron och antenner genom hatten, bredvid dagens bild](figurer-3d/hattar-horn-oron.webp). Armarna i alla sex rörelser, snett framifrån med halsband: [hund till koala](figurer-3d/rorelser-21-armar-1.webp), [björn till hamster](figurer-3d/rorelser-21-armar-2.webp), [mus till get](figurer-3d/rorelser-21-armar-3.webp). När de vinkar skymmer huvudet handen från det hållet, så den rörelsen visas också från andra sidan.
 
 | Figur | Fram | Bak | Enklare form, fram / bak | Trianglar | Enklare |
 |---|---|---|---|---|---|

@@ -101,7 +101,7 @@ const megarobot = robot({
   huvud: [24, 13, 52, 45, 14, 19], kropp: [29, 58, 42, 48, 11, 14], fot: [54, 102, 20, 11, 5.5, 9.5], ora: [74, 28, 6, 14],
   ogon: { y: 34, dx: 10, r: 6.5 }, mun: 47, kind: [45, 16], vila: { armV: 26, armH: 50 },
   armar: { V: "M32 64 Q23 72 23 82", H: "M68 64 Q78 68 80 77" }, hander: { V: [23, 83], H: [81, 79], r: 6 }, armbredd: 8.5,
-  sticker: stickerPar("antenn", [60, 13], [62, 0.7], 3), hals: { nacke: 65.5 }, platar: { ute: [25.5, 14.5], under: 63.5, lyft: -4 },
+  sticker: stickerPar("antenn", [60, 13], [62, 0.7], 3), hals: { nacke: 65.5, axel: [62, 119] }, platar: { ute: [25.5, 14.5], under: 63.5, lyft: -4 },
   leder: { armV: { vid: [29, 69, 0] }, armH: { vid: [71, 69, 0] } }, // en lyft arm går utanför boan
   ansikte: (yta) => [drag("M41 47 Q50 53 59 47", yta)],
   extra: (r) => [
