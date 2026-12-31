@@ -139,7 +139,7 @@ const tacos = (kvar) => [...fat(0.23), ...smulor(kvar), ...bitar(TACOS, kvar, ta
 const FJARDEDEL = [5, 3, 7, 1].map((v) => (v * Math.PI) / 4);
 
 const pizza = (kvar) => [
-  ror([0.2, 0.024, -0.04], [0.29, 0.024, -0.065], 0.018, "#b0805a", { andar: true, kant: TUNN }),
+  ror([0.2, 0.031, -0.04], [0.272, 0.031, -0.06], 0.018, "#b0805a", { andar: true, kant: TUNN }),
   cyl([0.23, 0.225, 0.02], "#b0805a", [0, 0.01, 0], { sidor: 28, kant: 0.01 }),
   cyl([0.222, 0.226, 0.01], "#e0b98c", [0, 0.025, 0], { sidor: 28, kant: 0 }),
   ...smulor(kvar),
@@ -176,11 +176,11 @@ const tarta = (kvar) => [
 const ratt = (hojd, rita) => ({ yta: [0.5, 0.5], hojd, sort: "smasak", delar: rita(4), steg: [rita(3), rita(2), rita(1)] });
 
 export const MAT = {
-  "mat-kakor": ratt(0.15, kakor),
+  "mat-kakor": ratt(0.1, kakor),
   "mat-bullar": ratt(0.15, bullar),
   "mat-glass": ratt(0.4, glass),
   "mat-frukt": ratt(0.25, frukt),
-  "mat-mackor": ratt(0.15, mackor),
+  "mat-mackor": ratt(0.1, mackor),
   "mat-pannkakor": ratt(0.2, pannkakor),
   "mat-soppa": ratt(0.4, soppa),
   "mat-tacos": ratt(0.15, tacos),

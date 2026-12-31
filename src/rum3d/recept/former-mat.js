@@ -12,7 +12,7 @@
 // ============================================================================
 
 import { INK, cyl, lada } from "./delar.js";
-import { bojtRor, lutad, medKant, ror } from "./former-hem.js";
+import { bojtRor, lutad, ror } from "./former-hem.js";
 
 export const VIT = "#ffffff";
 export const KANT = "#dce7f2";
@@ -55,17 +55,18 @@ export const sektor = (r, h, farg, pos, kvar, val = {}) =>
 
 export function snitt(r, lager, kvar, topp) {
   if (kvar === 4) return [];
+  const langd = (i) => r * (i ? 0.975 : 1); // lagren slutar strax innanför kanten
   const botten = lager[0][0] - lager[0][1] / 2;
   return [
     ...[START[kvar], START[kvar] + kvar].map((q) => q * KVART).flatMap((v) => {
       const [x, z] = [Math.sin(v), Math.cos(v)];
       return [
-        ...lager.map(([y, h, farg], i) => lada([r * (i ? 0.95 : 1), h, 0.006 + i * 0.004], farg, [(x * r) / 2, y, (z * r) / 2],
+        ...lager.map(([y, h, farg], i) => lada([langd(i), h, 0.006 + i * 0.004], farg, [(x * langd(i)) / 2, y, (z * langd(i)) / 2],
           { runda: 0, kant: 0, vrid: [0, v - KVART, 0] })),
         ror([0, topp, 0], [x * r, topp, z * r], 0.005, INK, { sidor: 6, kant: 0 }),
       ];
     }),
-    ror([0, botten, 0], [0, topp, 0], 0.006, INK, { sidor: 6, kant: 0 }),
+    ...(kvar === 2 ? [] : [ror([0, botten, 0], [0, topp, 0], 0.006, INK, { sidor: 6, kant: 0 })]), // halva: snittet är rakt, utan hörn i mitten
   ];
 }
 
@@ -84,5 +85,5 @@ export const solfjader = (r, tjock, farg, [x, y, z], val = {}) => Array.from({ l
 });
 
 const SMULOR = [[0.15, 0.1], [0.07, 0.17], [-0.04, 0.175], [0.12, 0.145], [-0.1, 0.15], [0.015, 0.155]];
-export const smulor = (kvar, y = FAT) => SMULOR.slice(0, (4 - kvar) * 2).flatMap(([x, z]) =>
-  medKant(cyl([0.009, 0.011, 0.012], "#c98a4b", [x, y + 0.004, z], { sidor: 7 }), 0.004));
+export const smulor = (kvar, y = FAT) => SMULOR.slice(0, (4 - kvar) * 2).map(([x, z]) =>
+  cyl([0.009, 0.012, 0.012], "#c98a4b", [x, y + 0.004, z], { sidor: 7, kant: 0 }));
