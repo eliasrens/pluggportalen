@@ -1,5 +1,6 @@
 // Djuren i 3D-rummet när servern har något annat än det som visas (#1018), till exempel från en annan flik.
 // Kör: node --test test/rum3d-djur-server.test.js
+import "./helpers/gard-pa.js"; // gården påslagen: skörden matar djuren. Gömd gård: gard-djur.test.js (#1027)
 import { after, afterEach, before, test } from "node:test";
 import assert from "node:assert/strict";
 import { skapaSidRigg } from "./helpers/rum3d-sida.js";

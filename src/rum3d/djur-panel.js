@@ -58,7 +58,7 @@ export function skapaDjurpanel({ vid }) {
     skotsel.replaceChildren(...[
       k.gava && knapp("gava", k.gava, () => vid.gava(), "rum3d-djur-ja"),
       k.mat.length && h("div", { klass: "rum3d-djur-mat", role: "group", "aria-label": "Mata" }, ...k.mat.map((m) =>
-        knapp(m.nyckel, `${m.bild} ${m.namn} (${m.antal})${m.favorit ? " ⭐" : ""}`, () => vid.ge(m.nyckel), "", { title: m.favorit ? "Favoritmaten!" : null }))),
+        knapp(m.nyckel, `${m.bild} ${m.namn}${m.antal == null ? "" : ` (${m.antal})`}${m.favorit ? " ⭐" : ""}`, () => vid.ge(m.nyckel), "", { title: m.favorit ? "Favoritmaten!" : null }))),
       ...k.matRader.map(rad),
       h("div", { klass: "rum3d-djur-rad" },
         k.kan.klappa && knapp("klappa", "💚 Klappa", () => vid.klappa()),

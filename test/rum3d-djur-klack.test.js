@@ -1,5 +1,6 @@
 // Äggen, gårdsdjuren och draken i 3D-rummet (#1018), på den riktiga sidan. Det som sparas jämförs med appens egna funktioner.
 // Kör: node --test test/rum3d-djur-klack.test.js
+import "./helpers/gard-pa.js"; // gården påslagen: skörden matar djuren. Gömd gård: gard-djur.test.js (#1027)
 import { after, afterEach, before, test } from "node:test";
 import assert from "node:assert/strict";
 import { utan3d } from "./helpers/rum3d-elev.js";

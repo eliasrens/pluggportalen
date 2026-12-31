@@ -63,7 +63,7 @@ const GARD_SPREAD = [
  * @param {HTMLElement} o.tray      lådan i panelen (owned saker att placera)
  * @param {HTMLElement} o.trayHint  hint-texten ovanför lådan
  * @param {object}      o.sd        studentData (läses för ägande + start-placeringar)
- * @param {{stage: HTMLElement, lager: HTMLElement}} [o.gard]  gårds-scenen (#356):
+ * @param {{stage: HTMLElement, lager: HTMLElement}|null} [o.gard]  gårds-scenen (#356), null = gömd (#1027):
  *        stage = .varld-stage (för .varld-ui – knapp/panel monteras där),
  *        lager = #gard-lager (placerings-lagret återskapas i det vid behov).
  * @returns {{ render: () => void, gardVisa: (nivaId: string) => void,
@@ -84,7 +84,7 @@ export function mountTradgard({ uteLager, tray, trayHint, sd, gard }) {
   for (const [key, pos] of Object.entries(saved)) {
     const id = itemIdFromKey(key);
     if (pos && data.ownedCount(sd, id) > 0 && isGardenItem(id)) {
-      placements[key] = {
+      placements[key] = !gard && pos.scen === "gard" ? { ...pos } : { // på den gömda gården (#1027): orört
         x: clamp(pos.x, 3, 97), y: clamp(pos.y, 8, 96),
         ...(pos.scen === "gard" ? { scen: "gard" } : {}),
         ...riktningsFalt(pos), // rot/flip (#699); saknas = ovänd
@@ -115,16 +115,22 @@ export function mountTradgard({ uteLager, tray, trayHint, sd, gard }) {
   }
 
   // --- Hur många exemplar är kvar att placera av en sak? --------------------
-  // Räknas över BÅDA scenerna – ägandet är gemensamt.
+  // Räknas över BÅDA scenerna – ägandet är gemensamt. Är gården gömd (#1027) räknas sakerna som står
+  // där som lediga. De ligger kvar i placements tills eleven själv ställer ut dem på framsidan.
+  const nycklar = (id) => Object.keys(placements).filter((k) => itemIdFromKey(k) === id);
+  const paGomdGard = (key) => !gard && scenFor(key) === "gard";
   function placedCount(id) {
-    return Object.keys(placements).filter((k) => itemIdFromKey(k) === id).length;
+    return nycklar(id).filter((k) => !paGomdGard(k)).length;
   }
   function remainingToPlace(id) {
     return data.ownedCount(sd, id) - placedCount(id);
   }
 
-  // Unik placerings-nyckel: rent id först, sedan "<id>#2", "<id>#3" …
+  // Unik placerings-nyckel: rent id först, sedan "<id>#2", "<id>#3" … Står alla exemplar redan
+  // någonstans flyttas ett från den gömda gården: samma nyckel, ny plats.
   function makeKey(id) {
+    const flytta = nycklar(id).length >= data.ownedCount(sd, id) && nycklar(id).find(paGomdGard);
+    if (flytta) return flytta;
     if (!(id in placements)) return id;
     let n = 2;
     while (`${id}#${n}` in placements) n++;

@@ -6,7 +6,7 @@
 //     rätt pjäs, varje mattdrag är rätt, försvaret i matt i två
 //   * framstegen: EN skrivning per nytt pussel, kvar efter "omladdning"
 //   * källkoden: allt i src/schack/, lat (import()/fetch), ingen statisk JSON,
-//     bootgrafen 101, inga mynt
+//     bootgrafen 102, inga mynt
 // ============================================================================
 
 import { describe, it } from "node:test";
@@ -281,9 +281,9 @@ describe("källkoden (#271, §13)", () => {
     assert.match(p, /fetch\(u\)/);
   });
 
-  it("bootgrafen är kvar på 101 och ingen schackfil ligger i den", () => {
+  it("bootgrafen är kvar på 102 och ingen schackfil ligger i den", () => {
     const g = staticBootGraph();
-    assert.equal(g.size, 101);
+    assert.equal(g.size, 102);
     assert.ok(![...g].some((f) => f.startsWith(join(SRCDIR, "schack") + "/")));
   });
 

@@ -49,7 +49,7 @@ describe("bootgrafen (#271)", () => {
     const seen = statiskGraf(join(SRC, "app.js"));
     const fraga = [...seen].filter((f) => f.startsWith(FRAGA + "/"));
     assert.deepEqual(fraga, [], "src/fraga/ i den statiska bootgrafen");
-    assert.equal(seen.size, 101, "bootgrafen ska vara kvar på 101 filer");
+    assert.equal(seen.size, 102, "bootgrafen ska vara kvar på 102 filer");
   });
   it("ingen fil utanför src/fraga/ importerar statiskt från den", () => {
     const filer = (dir) => readdirSync(dir, { withFileTypes: true }).flatMap((d) => {

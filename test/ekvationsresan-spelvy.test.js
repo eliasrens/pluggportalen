@@ -3,7 +3,7 @@
 // ----------------------------------------------------------------------------
 // Ren logik utan webbläsare: progressdokument/försök (framsteg.js), MIN
 // LÖSNING-renderingen (min-losning.js), talfältets text (talfalt.js), mynt per
-// nivå (test 22), klassynlighet (test 23) och bootgrafen (101, #271).
+// nivå (test 22), klassynlighet (test 23) och bootgrafen (102, #271).
 // Flödet i webbläsaren (test 26, 27, nivå 1 → 2) verifieras mot emulatorn.
 // ============================================================================
 
@@ -229,10 +229,10 @@ function staticBootGraph() {
   return seen;
 }
 
-test("bootgrafen: Ekvationsresan laddas bara dynamiskt, grafen är kvar på 101", () => {
+test("bootgrafen: Ekvationsresan laddas bara dynamiskt, grafen är kvar på 102", () => {
   const g = staticBootGraph();
   assert.ok(![...g].some((f) => f.includes(`${join(SRC, "ekvationsresan")}`)), "ingen ekvationsresan-fil i bootgrafen");
-  assert.equal(g.size, 101);
+  assert.equal(g.size, 102);
 });
 
 test("Visa lösningen: moves = hela visade räknegången, moveCount = elevens egna drag", () => {

@@ -706,6 +706,9 @@ djurets `feedCount`. Äpplet är en `mat`-kategori-vara i `src/shop-items.js`
 
 ### `studentData.farm` – gården
 
+**Gården är gömd (#1027)** medan `GARDEN_SYNS` i `src/gard-syns.js` är `false`. Fälten ligger kvar. Då skriver appen bara
+`trivsel`, `lastFedAt`, `lastGiftAt` och `name` på djuren, och `inventoryHarvest.crop_berries` när eleven ger ett magiskt bär.
+
 Gård-expansionens tillstånd (epic trädgård/gård, grundlagd i #327). All ren
 tillståndslogik (validering, tillväxt, skörd, placeringar) ligger browser-fritt
 i [`src/farm-core.js`](../src/farm-core.js) (enhetstestad, `test/farm-core.test.js`);
