@@ -300,3 +300,12 @@ nya rum gratis och ändrar inte priset. Den som har ett rum ser ingen dörr till
 - Rum köpta som `litet: true` i katalogen har halva golvet. Övriga är normalstora. Halva golvet gäller även i 3D: samma djup, halva bredden.
 - Varje rum har sin egen väggfärg och sitt eget fönster. Grundrummets färg är också husets färg.
 - Antal, namn, pris och ordning i shoppen ändras inte. Test: varje kombination av köpta rum ger samma antal och storlek i 3D som i 2D.
+
+**Gården ("Baksida & Gården") göms när 3D-rummen släpps** (Elias 2026-12-31: "Ja gör det"). Egen del i epicen, samma släpp som 3D-rummen, inte före.
+- Göm alla vägar dit: skylten "Till gården", valet under Gå ut, `#/elev/gard` och laggården. Gamla länkar leder till huset. En enda konstant slår på allt igen.
+- **Inget raderas eller ändras i `farm`:** odling, skörd, lador och `placedAnimals` ligger kvar.
+- Häst, ko och gris som står i hagen eller ladan ska gå att ställa fram i 3D-rummet från lådan, utan att deras plats i `farm` skrivs om. Högst 5 djur framme per rum gäller.
+- Matning, trivsel och dagens gåva måste gå att göra helt i 3D-rummet. Kräver någon mat skörd från odlingen: hitta det säkraste sättet att mata utan odling, utan nya priser eller nya sätt att tjäna mynt, och skriv valet i VAL.md.
+- Göm frön, lador och annat som bara används på gården i shoppen. Det eleven redan äger ligger kvar.
+- Trädgården på framsidan (ute-vyn, `garden`) påverkas inte. Kolla särskilt att "tradgard"-saker som inte är frön fortfarande säljs.
+- Test: `farm` är identisk före och efter, och allt fungerar igen när konstanten slås på.
