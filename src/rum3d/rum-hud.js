@@ -34,8 +34,8 @@ const IKON = {
 const VY = [
   ["vanster", "Snurra rummet åt vänster", (v) => v.snurra(-VARV)],
   ["hoger", "Snurra rummet åt höger", (v) => v.snurra(VARV)],
-  ["narmare", "Närmare", (v) => v.zooma(0.8)],
-  ["langre", "Längre bort", (v) => v.zooma(1.25)],
+  ["narmare", "Närmare", (v) => v.zooma(0.85)],
+  ["langre", "Längre bort", (v) => v.zooma(1.18)],
   ["hem", "Visa hela rummet", (v) => v.hem()],
 ];
 

@@ -197,10 +197,10 @@ export function skapaRumScen({ T, lugnt = false, bildFor, slackta, tillReserv = 
       satYta();
     },
     visaRum(nytt) {
-      const nyttMatt = nytt.matt !== rum?.matt;
+      const annat = nytt.index !== rum?.index || nytt.matt !== rum?.matt; // inte ny färg eller nytt golv
       rum = nytt;
       skal.sat(rum);
-      if (nyttMatt) rumKamera.satRum(rum.matt);
+      if (annat) rumKamera.satRum(rum.matt);
       visaDorrar(rumDorrar(rum));
       satFast("fonster", fonsterPlats(rum));
       visaSaker(rum.saker);

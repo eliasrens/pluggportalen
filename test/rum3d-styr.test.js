@@ -51,7 +51,8 @@ function starta(saker, tre = {}, over = (y) => y > hojd - lada) {
     pekare("pointerup", till.at(-1));
   };
   const tryck = (...keys) => keys.map((key) => styr.tangent({ key }));
-  return { m, spar, scen, styr, svar, pekare, px, dra, tryck, visa };
+  const hjul = (deltaY) => lyssnar.wheel({ deltaY, preventDefault() {} });
+  return { m, spar, scen, styr, svar, pekare, px, dra, tryck, visa, hjul };
 }
 
 test("musen flyttar en möbel, och det som står på den följer med", () => {
@@ -98,6 +99,32 @@ test("ett andra finger avbryter draget och saken står kvar", () => {
   pekare("pointerdown", [200, 200], 2);
   assert.equal(m.hall, null);
   assert.deepEqual({ ...m.rum.saker.soffa }, { x: 0, z: 0, r: 0 });
+});
+
+test("en möbel följer pekaren i alla lutningar och zoomlägen, och drag bredvid zoomar inte", () => {
+  for (const luta of [-9, 0, 9]) for (const zooma of [0.01, 1, 100]) {
+    const o = starta({ soffa: 1 }, { soffa: { x: 0, z: 0, r: 0 } }), { mal } = o.scen.tre.rumKamera, lage = `luta ${luta} zoom ${zooma}`;
+    o.scen.luta(luta);
+    o.scen.zooma(zooma);
+    o.visa();
+    const { avstand, zoom } = mal;
+    o.dra(o.px(0, 0.4, 0), o.px(0.5, 0.4, 0.5), o.px(1, 0.4, 1));
+    const { x, z } = o.m.rum.saker.soffa;
+    assert.ok(Math.abs(x - 1) <= 0.5 && Math.abs(z - 1) <= 0.5, `${lage}: ${x}, ${z}`);
+    o.dra([20, 80], [60, 300], [200, 90]);
+    assert.equal([mal.avstand, mal.zoom].join(), [avstand, zoom].join(), lage);
+    rigg.stang(o.scen);
+  }
+});
+
+test("hjulet: skissens fart, fram och tillbaka är noll, och ett enda steg hoppar aldrig", () => {
+  const { hjul, scen: { tre: { rumKamera: { mal } } } } = starta({});
+  hjul(100);
+  assert.ok(Math.abs(mal.zoom - 1.1) < 0.01, `${mal.zoom}`);
+  hjul(-100);
+  assert.ok(Math.abs(mal.zoom - 1) < 1e-9);
+  hjul(-5000);
+  assert.ok(mal.zoom > 0.88, `${mal.zoom}`);
 });
 
 /**
