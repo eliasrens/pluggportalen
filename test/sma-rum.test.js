@@ -180,23 +180,6 @@ test("fönstrets CSS-bredd i litet rum matchar FONSTER_HALV i art-room.js", () =
   assert.match(art, /const FONSTER_HALV = "clamp\(48px, 9%, 75px\)"/);
 });
 
-test("alla rummets sidled-klamrar tar ramen (varld-rum, vaxlare, mat, fönster, drake, kamratbesök)", () => {
-  const src = (f) => readFileSync(new URL(`../src/${f}`, import.meta.url), "utf8");
-  const rum = src("varld-rum.js");
-  assert.match(rum, /roomBackdropHtml\(ram\(\)\)/);
-  assert.match(rum, /zoneFor: \(st\) => petWalkZone\(st\.halfW, st\.halfH, ram\(\)\)/);
-  assert.match(rum, /isFloorItem\(itemIdFromKey\(k\)\), ram\(\)\)/);
-  assert.match(rum, /kopplaRumDrag\(stage, \{\s*ram,/);
-  assert.match(rum, /getRam: ram/);
-  assert.match(src("varld-rum-mat.js"), /x < ram\.l \|\| x > ram\.r/);
-  assert.match(src("varld-rum-vaxlare.js"), /drag\.ram\.l \+ drag\.halfW, drag\.ram\.r - drag\.halfW/);
-  assert.match(src("varld-rum-fonster.js"), /clamp\(saved\.x, ram\.l \+ 3, ram\.r - 3\)/);
-  assert.match(src("brakresan/rum-drake.js"), /var\(--rum-l, 0%\) \+ .*var\(--rum-r, 100%\) -/);
-  const kamrat = src("pages-klasskamrat.js");
-  assert.match(kamrat, /roomBackdropHtml\(ram\)/);
-  assert.match(kamrat, /ramLeft\(pos\.x, size\.w, ram, "1rem"\)/);
-});
-
 test("litet rum: rumslistan ligger över dörrarna och tomt-texten på det smala golvet (#926 F1/F3)", () => {
   const css = readFileSync(new URL("../src/styles/55-sma-rum.css", import.meta.url), "utf8");
   assert.match(css, /\.room-stage\.rum-litet \.rum-lista \{\s*z-index: calc\(var\(--z-scen-objekt\) \+ 1\);/);

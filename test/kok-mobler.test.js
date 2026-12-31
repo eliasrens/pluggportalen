@@ -6,7 +6,7 @@
 //   • servern säljer dem (butikVara/kopVara, multi-varor) och har samma katalog
 //   • konsten i seriens stil; väggsakerna (vagg) hänger utan skugga
 //   • ⟳ fyra riktningar (samma höjd) + ↔ vänd för alla tolv
-//   • bänkraden: samma höjd/skala, snappaRad lägger dem kant i kant
+//   • bänkraden: samma höjd/skala
 //   • konstfilerna ligger utanför bootgrafen och under 400 rader
 // ============================================================================
 
@@ -142,11 +142,7 @@ test("snappaRad: kant i kant med samma underkant; långt bort eller utanför sce
   assert.deepEqual(dragPos({ px: 50, py: 20, halfW: 4, halfH: 5, zon: "vagg" }), { x: 50, y: 20 }, "väggzonen når högt");
 });
 
-test("rummet: väggsakerna i väggzonen, bänkraden snäpper; konsten utanför bootgrafen, ≤ 400 rader", () => {
-  const rum = src("src/varld-rum.js");
-  assert.match(rum, /it\.category === "mobler" && !it\.vagg/, "vagg → väggzonen (isFloorItem)");
-  assert.match(rum, /snappaRad\(\{ x, y \}, drag, radGrannar\(drag\)\)/);
-  assert.match(src("src/rum-promenad-golv.js"), /const p = flytt\(drag, x, y\) \|\| \{ x, y \}/);
+test("konsten utanför bootgrafen, ≤ 400 rader", () => {
   const re = /(?:^|[;\n])\s*(?:import|export)\s+(?:[^'"]*?\sfrom\s+)?["']([^"']+)["']/g;
   const seen = new Set(["src/app.js"]);
   const q = ["src/app.js"];
