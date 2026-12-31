@@ -299,7 +299,8 @@ Eleverna får 2D-rummet när de laddar om sidan, inom ungefär tio minuter.
 
 | Vad | Hur det blir |
 | --- | --- |
-| Rummet | Möbler, fönster och djur står som eleven lämnade dem i 2D |
+| Rummet | Möbler och fönster står som eleven lämnade dem i 2D |
+| Djuren | Är i samma rum som i 2D och börjar på sin sparade plats. Sedan promenerar de, som de alltid gjort i 2D-rummet |
 | Saker köpta under tiden | Ligger i 2D-rummets låda |
 | Djur och ägg köpta under tiden | Står på golvet i rum 1 |
 | Rum köpta under tiden | Finns, och är tomma |

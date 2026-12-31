@@ -58,7 +58,8 @@ Bråkdraken matas aldrig, dess nivå följer stjärnorna i Bråkresan.
 Samma elever kördes med 3D-koden och sedan med koden som "Vägen tillbaka" ger.
 
 - **En elev som använt 3D:** möblerade, åt upp en pizza, tog en tugga av en tårta, matade ett djur, kläckte ett ägg, bytte rum och köpte saker.
-  2D-rummet såg ut som före. Kaktusen och krukväxten låg i lådan, papegojan och ägget stod på golvet. Inget 2D-fält var ändrat av 3D. Bilder:
+  2D-rummet såg ut som före. Kaktusen och krukväxten låg i lådan, papegojan och ägget stod på golvet. Inget 2D-fält var ändrat av 3D. Djuren står olika i
+  bilderna för att de promenerar: före står kaninen framför de två katterna, som har samma sparade plats. Bilder:
   [tillbaka-alva.webp](../tillbaka-alva.webp).
 - **En elev som aldrig öppnat 3D:** samma data och samma rum. Bilder: [tillbaka-aldrig-3d.webp](../tillbaka-aldrig-3d.webp).
 - **Rutan när WebGL saknas:** [ruta-utan-webgl.webp](../ruta-utan-webgl.webp).
