@@ -2,6 +2,7 @@
 //   const t = await skapaTidsrigg();
 //   const s = await t.oppna(sd, { klass4a, slojd, uid, nar });    rummet, som routern öppnar det: fokuslägets bevakning är igång
 //   await t.ga(s, 60);  await t.vakna(s);                        60 sekunder går, och klockan hinner laddas och få svar
+//   t.hoppa(3600);                                               en timme går medan fliken är dold
 //   await t.efterVarje();   t.stada();
 import assert from "node:assert/strict";
 import { skapaSidRigg } from "./rum3d-sida.js";
@@ -48,6 +49,8 @@ export async function skapaTidsrigg() {
       await new Promise((r) => setTimeout(r, 12));
       await rigg.vanta();
     },
+    /** Tiden går utan att rummet ritas: fliken är dold. */
+    hoppa(sek) { bas += sek * 1000; },
     async vakna(s) { for (let i = 0; i < 3; i++) await t.ga(s, 1); },
     /** Svarar på talet som visas. */
     async svara(s, ratt = true) {

@@ -74,7 +74,8 @@ test("tiden tar slut: rummet pausas, allt annat går inte att nå, och tiden spa
   assert.equal(klocka(s).hidden, true);
   assert.equal([...s.rot.children].filter((e) => e !== ruta(s) && e !== klocka(s)).every((e) => e.inert === true), true);
   assert.equal(s.titel.inert, true);
-  assert.deepEqual(s.sd().rumstid, { dag: DAG, anvant: 300, snabb: 0 });
+  await ga(s, 61);
+  assert.deepEqual(s.sd().rumstid, { dag: DAG, anvant: 300, snabb: 0 }, "inom en minut, också när rutan är öppen");
   assert.ok(await s.knapp("Plugga"));
   assert.equal(globalThis.window.location.hash, "#/elev/plugga");
   await assert.rejects(s.knapp("Tillbaka in"), /ingen knapp/);
@@ -124,7 +125,28 @@ test("räkna: varje rätt svar ger 10 sekunder och inga mynt, ett fel ger inget,
   nara(kvar(s), 15);
   await ga(s, 20);
   assert.ok(ruta(s), "och tar slut igen");
+  await s.stang();
   assert.deepEqual([s.sd().rumstid, s.sd().coins], [{ dag: DAG, anvant: 320, snabb: 20 }, 5]);
+});
+
+test("rutan öppnas och stängs om och om igen: ändå högst en skrivning i minuten, och det sista skrivs när eleven lämnar", async () => {
+  let skrivna = 0;
+  t.rigg.data.sparrTx = async () => { skrivna++; };
+  const s = await oppna(elev(anvand(295)));
+  for (let i = 0; i < 4; i++) {
+    await ga(s, 11);
+    assert.ok(ruta(s), `varv ${i}`);
+    await s.knapp("Räkna");
+    await svara(s);
+    if (i < 3) await s.knapp("Tillbaka in");
+  }
+  assert.ok(skrivna <= 1, `${skrivna} skrivningar på 45 sekunder`);
+  await ga(s, 61);
+  assert.equal(s.sd().rumstid.snabb, 40, "skrivs inom en minut medan rutan är öppen");
+  const fore = skrivna;
+  await svara(s);
+  await s.stang();
+  assert.deepEqual([s.sd().rumstid.snabb, skrivna], [50, fore + 1]);
 });
 
 test("påfyllningen stannar vid 5 minuter, och går inte att börja om samma dag", async () => {

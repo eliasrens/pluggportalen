@@ -134,6 +134,45 @@ test("byte av elev på samma dator: kamraten har sin egen tid, och inget skrivs 
   assert.deepEqual([rigg.las("alva").rumstid, rigg.las("bilal").rumstid], [undefined, undefined]);
 });
 
+test("en sen skrivning från i går rör inte den nya dagen, varken på servern eller i webbläsaren", async () => {
+  const riktig = Date.now, NY = "2026-10-06";
+  Date.now = () => Date.parse("2026-10-06T08:00:00Z");
+  try {
+    const s = S.tidSparning("alva");
+    let slapp;
+    rigg.sparrTx = () => new Promise((r) => { slapp = r; });
+    s.satt(DAG, { anvant: 100 });
+    const klart = s.spara(DAG);
+    for (let i = 0; i < 50 && !slapp; i++) await new Promise((r) => setTimeout(r, 1));
+    await rigg.satt("alva", { rumstid: { dag: NY, anvant: 280, snabb: 0 } }); // en annan dator
+    s.satt(NY, { anvant: 30, mynt: 4 });
+    slapp();
+    await klart;
+    assert.deepEqual(rigg.las("alva").rumstid, { dag: NY, anvant: 280, snabb: 0 });
+    assert.deepEqual([s.las(NY).anvant, s.las(NY).mynt], [30, 4]);
+    s.satt(DAG, { mynt: 9 });
+    assert.deepEqual([s.las(NY).anvant, s.las(NY).mynt], [30, 4], "en äldre dag skrivs aldrig över en nyare");
+  } finally {
+    Date.now = riktig;
+  }
+});
+
+test("datorns klocka gick före: en dag som inte har kommit än låser inte dagens räkning", async () => {
+  const riktig = Date.now;
+  Date.now = () => Date.parse("2026-10-05T08:00:00Z");
+  try {
+    const s = S.tidSparning("alva");
+    s.satt("2027-10-05", { anvant: 5 });
+    await rigg.satt("alva", { rumstid: { dag: "2027-10-05", anvant: 5, snabb: 0 } });
+    s.satt(DAG, { anvant: 20 });
+    assert.equal(s.las(DAG).anvant, 20);
+    await s.spara(DAG);
+    assert.deepEqual(rigg.las("alva").rumstid, { dag: DAG, anvant: 20, snabb: 0 });
+  } finally {
+    Date.now = riktig;
+  }
+});
+
 test("två flikar delar räkningen, och utan localStorage räknar fliken själv", () => {
   const a = S.tidSparning("alva"), b = S.tidSparning("alva");
   a.satt(DAG, { anvant: 10 });

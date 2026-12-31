@@ -4,9 +4,10 @@ import { after, afterEach, before, test } from "node:test";
 import assert from "node:assert/strict";
 import { anvand, elev, klass, klocka, kvar, nara, ruta, skapaTidsrigg } from "./helpers/rum3d-rumstid.js";
 
-let t, rigg, ga, kvitto, logg, oppna, vakna, watch;
+let tidSparning, t, rigg, ga, kvitto, logg, oppna, vakna, watch;
 before(async () => {
   t = await skapaTidsrigg();
+  ({ tidSparning } = await import("../src/rum3d/rumstid-spara.js"));
   ({ rigg, ga, kvitto, logg, oppna, vakna, watch } = t);
 });
 afterEach(() => t.efterVarje());
@@ -54,6 +55,20 @@ test("två flikar samtidigt: tiden räknas en gång", async () => {
   await b.stang();
   await a.stang();
   nara(a.sd().rumstid.anvant, 62);
+});
+
+test("en flik som var dold över midnatt: dagens räkning från en annan flik finns kvar", async () => {
+  const a = await oppna(elev(), { nar: Date.parse("2026-10-05T21:50:00Z") }); // 23.50 i Sverige
+  document.visibilityState = "hidden";
+  document.dispatchEvent(new t.rigg.Handelse("visibilitychange"));
+  await ga(a, 1);
+  t.hoppa(10 * 3600);
+  tidSparning("elev1").satt("2026-10-06", { anvant: 280, mynt: 0, skrivet: Date.now(), senast: Date.now() }); // flik B
+  document.visibilityState = "visible";
+  document.dispatchEvent(new t.rigg.Handelse("visibilitychange"));
+  await new Promise((r) => setTimeout(r, 20)); // kvittot svarar före nästa bild
+  await vakna(a);
+  nara(kvar(a), 17);
 });
 
 test("byte av elev på samma dator: var och en har sin egen tid", async () => {

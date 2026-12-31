@@ -13,17 +13,23 @@
 // omladdning tappar inget. Elevens uid är med i nyckeln, så en kamrat på samma dator har sin egen tid.
 // Till servern skrivs det högsta av det som står där och det som räknats här. Därför gör det inget om samma tid skrivs
 // två gånger, och en gammal flik sänker aldrig det en annan dator har räknat.
+//
+// En flik eller en skrivning som är kvar i går rör aldrig en nyare dag, varken i webbläsaren eller på servern.
 // ============================================================================
 
 import { db } from "../firebase-config.js";
 import { doc, getDoc, runTransaction } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import { currentStudentId, invalidateStudentData } from "../data.js";
-import { MYNT_DAG_KVITTON } from "../mynt-dag.js";
+import { serverNow } from "../data-class-lock.js";
+import { MYNT_DAG_KVITTON, myntDag } from "../mynt-dag.js";
 import { dagens, myntSomGerTid, tal } from "./rumstid-rakna.js";
 
 const NYCKEL = "pp:rum3d:tid:";
 const TOM = { anvant: 0, snabb: 0, mynt: null, senast: 0, skrivet: 0 };
 const hela = (t) => ({ anvant: Math.round(t.anvant), snabb: Math.round(t.snabb) });
+
+/** Har t en senare dag än dag? En dag som inte har kommit än räknas inte: då gick datorns klocka fel när den skrevs. */
+const arNyare = (t, dag) => typeof t?.dag === "string" && t.dag > dag && t.dag <= myntDag(serverNow());
 
 export async function lasKvitto(meId, dag) {
   const snap = await getDoc(doc(db, "studentData", meId, MYNT_DAG_KVITTON, dag));
@@ -51,13 +57,16 @@ export function tidSparning(meId) {
     }
     return ut;
   }
+  const passerad = (dag) => [minne, lagrat()].some((t) => arNyare(t, dag));
   function satt(dag, nytt) {
+    if (passerad(dag)) return;
     minne = { ...las(dag), ...nytt, dag };
     try {
       localStorage.setItem(NYCKEL + meId, JSON.stringify(minne));
     } catch { /* avstängt eller fullt */ }
   }
   function franServern(dag, falt) {
+    if (passerad(dag)) return;
     const t = las(dag), pa = dagens(falt, dag);
     if (server.dag !== dag) server = { dag, anvant: 0, snabb: 0 };
     server = { dag, anvant: Math.max(server.anvant, pa.anvant), snabb: Math.max(server.snabb, pa.snabb) };
@@ -75,6 +84,7 @@ export function tidSparning(meId) {
       const nytt = await runTransaction(db, async (tx) => {
         const snap = await tx.get(ref);
         if (!snap.exists()) return null;
+        if (arNyare(snap.data().rumstid, dag)) return null;
         const pa = dagens(snap.data().rumstid, dag);
         const ut = { dag, anvant: Math.max(har.anvant, pa.anvant), snabb: Math.max(har.snabb, pa.snabb) };
         if (ut.anvant > pa.anvant || ut.snabb > pa.snabb) tx.update(ref, { rumstid: ut });

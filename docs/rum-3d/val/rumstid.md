@@ -29,6 +29,7 @@
 | Går kvittot inte att läsa gäller det senaste som lästes i dag. Har inget lästs får eleven starttiden, även om den redan är använd. Vi försöker igen var 30:e sekund | Ett fel får inte stänga ute någon. Extratiden sparas inte som använd, så ingen blir av med tid när kvittot kommer |
 | Kvittot läses när rummet öppnas, när tiden tar slut och när eleven kommer tillbaka till fliken | Tiden finns då direkt efter att eleven har pluggat i en annan flik, utan många läsningar |
 | Tiden sparas i webbläsaren hela tiden och på servern högst en gång i minuten, och när eleven lämnar | En omladdning ger inte tillbaka tid |
+| En flik som har varit öppen sedan i går byter dag innan den räknar eller skriver. Den rör aldrig dagens tid | Annars kunde tid som är använd i dag komma tillbaka |
 | Två flikar i samma webbläsare räknar tiden en gång | De delar räkningen |
 | Två datorer samtidigt kan ge lite extra tid. Servern behåller det högsta talet | Att räkna ihop dem kräver fler skrivningar, och tiden är inte skyddad mot fusk ändå |
 | Slår läraren av läget stängs rutan, och inget mer skrivs. Slås det på igen gäller dagens använda tid | Eleven ska inte få en ny dag av misstag |

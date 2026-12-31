@@ -39,22 +39,26 @@ export function skapaRumstid({ meId, rot, titel, rummet, pausa }) {
   async function hamta() {
     if (laser || stangd) return;
     const denna = dag;
+    let gick = true;
     laser = true;
     igen = Infinity;
     try {
       const mynt = await lasKvitto(meId, denna);
-      s.satt(denna, { mynt: Math.max(mynt, s.las(denna).mynt ?? 0) });
+      if (denna === dag) s.satt(denna, { mynt: Math.max(mynt, s.las(denna).mynt ?? 0) });
     } catch (err) {
       console.warn("Rumstid: dagens kvitto gick inte att läsa, vi försöker igen", err);
-      igen = IGEN;
-    } finally {
-      laser = false;
-      svarat = true;
+      gick = false;
     }
-    if (denna !== dag) hamta(); // det blev midnatt under tiden
+    laser = false;
+    if (denna !== dag) return hamta(); // det blev midnatt under tiden: svaret gäller i går
+    svarat = true;
+    if (!gick) igen = IGEN;
   }
 
-  function nyDag(ny) {
+  /** Byter dag om det har blivit midnatt, och läser då den nya dagens kvitto. → byttes den? */
+  function bytDag() {
+    const ny = myntDag(serverNow());
+    if (ny === dag) return false;
     dag = ny;
     svarat = sagt = false;
     vantat = 0;
@@ -63,6 +67,7 @@ export function skapaRumstid({ meId, rot, titel, rummet, pausa }) {
     const { anvant } = s.las(dag);
     reserv = anvant < MAX ? Math.min(START, anvant) : 0;
     hamta();
+    return true;
   }
 
   /** Tiden som är kvar. reserv gäller bara tills kvittot har gått att läsa en gång. */
@@ -101,7 +106,7 @@ export function skapaRumstid({ meId, rot, titel, rummet, pausa }) {
     rot.append(ruta.el);
     gom(true);
     ruta.el.focus();
-    spara();
+    sparaIbland(); // resten skrivs av steg() inom en minut, eller när eleven lämnar
     hamta();
   }
   function stang() {
@@ -114,7 +119,7 @@ export function skapaRumstid({ meId, rot, titel, rummet, pausa }) {
   function tillbaka() {
     if (!(kvar() > 0) || !stang()) return;
     sagt = false;
-    spara();
+    sparaIbland();
     pausa(false);
     rita();
   }
@@ -146,7 +151,7 @@ export function skapaRumstid({ meId, rot, titel, rummet, pausa }) {
   }
 
   return {
-    hamta() { if (dag !== null) hamta(); },
+    hamta() { if (dag !== null && rummet().spar && !bytDag()) hamta(); },
     spara,
     steg(sek, star) {
       const { scen, spar, hud } = rummet();
@@ -156,8 +161,7 @@ export function skapaRumstid({ meId, rot, titel, rummet, pausa }) {
         rot.classList.remove("rum3d-med-tid");
         return;
       }
-      const idag = myntDag(serverNow());
-      if (idag !== dag) nyDag(idag);
+      bytDag();
       igen -= sek;
       if (igen <= 0) hamta();
       vantat += sek;
