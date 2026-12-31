@@ -21,10 +21,14 @@ export function adressForKlass(adress, id) {
   return `#${path}?${q}`;
 }
 
-/** Samma adress med den nya klassen, när adressen redan har en ?klass= (annars null). Skrivs utan att sidan ritas om. */
+/**
+ * Samma adress med den nya klassen, för en sida under Klassen som redan har en ?klass= (annars null).
+ * Skrivs utan att sidan ritas om. Andra sidors adress rörs inte: de jämför den med adressen de
+ * öppnades med för att veta om man är kvar.
+ */
 export function adressPaPlats(adress, id) {
   const [path, q] = dela(adress);
-  if (!q.has("klass") || q.get("klass") === id) return null;
+  if (!path.startsWith("/larare/klassen/") || !q.has("klass") || q.get("klass") === id) return null;
   q.set("klass", id);
   return `#${path}?${q}`;
 }

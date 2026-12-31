@@ -20,7 +20,7 @@ import { countLabel, createClassStore, klasserAndrade, loadLibraryFrom, onKlass,
 import { CLASS_SECTIONS, withLoading } from "./teacher-classes-sections.js";
 import { filterClasses, myRole, studentsInClasses } from "./teacher-role.js";
 import { lastStatsTab } from "./teacher-stats-av.js";
-import { KLASSEN_BASE, klassHash, klassSida, sidHjalp, sidSektioner, startVal } from "./teacher-mina-val.js";
+import { KLASSEN_BASE, klassHash, klassSida, laddningar, sidHjalp, sidSektioner, startVal } from "./teacher-mina-val.js";
 import { hjalpRuta } from "./teacher-hjalptext.js";
 
 const sektion = (key) => CLASS_SECTIONS.find((s) => s.key === key);
@@ -29,6 +29,7 @@ const lasAdress = () => {
   return { sida: path.slice(KLASSEN_BASE.length + 1), query: new URLSearchParams(query || "") };
 };
 
+const nyLaddning = laddningar();
 let monterad = null; // { page, visa } så länge man är kvar under Klassen
 
 /** Är en sida under Klassen redan öppen? Då byts innehållet på plats, utan nya läsningar. */
@@ -40,16 +41,17 @@ export function visaKlassen() {
 
 /** Montera sidan i ctx.app (efter lärarspärren). */
 export async function mountKlassen(ctx) {
+  const galler = nyLaddning();
+  if (!galler()) return;
   ctx.app.replaceChildren(el(`<div class="spinner">Laddar klasser…</div>`));
-  const startHash = window.location.hash;
   let classes, students, role;
   try {
     [classes, students, role] = await Promise.all([data.getClasses(), data.getStudents(), myRole()]);
   } catch (err) {
-    ctx.app.replaceChildren(el(`<div class="panel"><div class="msg error">Kunde inte ladda klasser: ${esc(err.message)}</div></div>`));
+    if (galler()) ctx.app.replaceChildren(el(`<div class="panel"><div class="msg error">Kunde inte ladda klasser: ${esc(err.message)}</div></div>`));
     return;
   }
-  if (window.location.hash !== startHash) return; // läraren hann vidare
+  if (!galler()) return; // läraren hann vidare
   // Årskurskonto: bara kontots klasser och elever (§5.2). Admin: alla.
   if (!role.admin) {
     classes = filterClasses(classes, role);
@@ -147,8 +149,13 @@ export async function mountKlassen(ctx) {
     update();
     if (nySida || !sammaKlass) return;
     // Samma sida och klass, en annan del: bakåtknappen eller en länk.
-    if (sida === "hur") panel.querySelector(`.stats-tab[data-tab="${CSS.escape(nu.del || "")}"]:not(.active)`)?.click();
-    else visaDel(panel, nu);
+    if (sida !== "hur") return visaDel(panel, nu);
+    // En del som klassen inte har ger den första underfliken, som när adressen öppnas direkt.
+    const flik = panel.querySelector(`.stats-tab[data-tab="${CSS.escape(nu.del || "")}"]`) || panel.querySelector(".stats-tab");
+    if (!flik) return; // statistiken laddas än, och läser delen när den ritas
+    nu.del = flik.dataset.tab;
+    if (!flik.classList.contains("active")) flik.click();
+    persist();
   }
 
   const sluta = onKlass((id) => {

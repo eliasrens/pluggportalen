@@ -308,12 +308,12 @@ export function navGroups(admin) {
 /** Vyer som fyller hela skärmen, utan menyn: projektorn och provspelet i Hitta rätt!. */
 const UTAN_MENY = {
   __proto__: null, "/larare/laxor/visa": () => true, "/larare/fraga/projektor": () => true,
-  "/larare/live": (q) => !!q.get("id"), "/larare/material/spel": (q) => !!q.get("prov"),
+  "/larare/live": (q) => !!q.get("id"), "/larare/material/spel": (q, admin) => admin && !!q.get("prov"), // Hitta rätt! är bara för admin
 };
-/** Har adressen (utan #) menyn runt sig? */
-export function harMeny(adress) {
+/** Har adressen (utan #) menyn runt sig, för rollen? */
+export function harMeny(adress, admin = isAdmin()) {
   const [path, query] = String(adress).split("?");
-  return path.startsWith("/larare/") && !UTAN_MENY[path]?.(new URLSearchParams(query || ""));
+  return path.startsWith("/larare/") && !UTAN_MENY[path]?.(new URLSearchParams(query || ""), admin);
 }
 /** Gör plats för menyn, eller tar bort den. Routern anropar den före sidan, så att inget hoppar. */
 export function visaMeny(adress = window.location.hash.slice(1)) {

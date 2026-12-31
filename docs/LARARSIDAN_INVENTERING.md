@@ -76,7 +76,9 @@ Elias har inte fått frågorna. Det som gör det lättast att hitta har valts, e
     Går man till en ny sida, eller kommer via en länk, öppnas gruppen.
 20. **Mina prov och Provtillfällen är två flikar på sidan Prov,** med samma adresser som förut. Menyn har en rad för Prov.
 21. **`admin?verktyg=dopom` och `tabort` öppnar verktyget på sidan Klasser** tills det flyttar in i ⋯ i del F.
-22. **På 800–1 099 px står sidornas namn under ikonerna,** så att inget är gömt bakom hovring. Klassen väljs där i en rullgardin.
+22. **På 800–1 099 px står sidornas namn under ikonerna,** så att inget är gömt bakom hovring. Klassen väljs där i en
+    rullgardin, och har man fler än åtta klasser finns sökfältet kvar ovanför.
+23. **Logga ut väntar tills det sista i rättningen har sparats,** men högst tre sekunder, så att det går att logga ut även utan nät.
 
 ## 2. Sidorna
 

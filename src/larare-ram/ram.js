@@ -9,6 +9,7 @@
 //   * klassval.js    – klassväljaren; valet sparas i teacher-classes-store.js
 //   * klassadress.js – vad ett klassbyte gör med adressen
 //   * profil.js      – Hjälp och guide och Logga ut
+//   * utloggning.js  – det sista sparas innan läraren loggas ut
 //   * ram.css        – utseendet; platsen bredvid sidan ligger i styles/42-larare-meny.css
 // Vilka adresser som har menyn bestämmer visaMeny() i teacher-shared.js.
 //
@@ -23,10 +24,13 @@ import { gallandeKlass, hittaKlass, onKlass, readSavedClass, saveClass, sortClas
 import { filterClasses, myRole } from "../teacher-role.js";
 import { getClasses } from "../data-classes.js";
 import { signOutCurrent } from "../auth.js";
+import { db } from "../firebase-config.js";
+import * as firestore from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import { skapaGrupper } from "./grupper.js";
 import { klassRullgardin, klassval } from "./klassval.js";
 import { adressForKlass, adressPaPlats } from "./klassadress.js";
 import { profil } from "./profil.js";
+import { sparaKlart } from "./utloggning.js";
 
 /** 🔒 och 📅 följer klockan. */
 const TICK_MS = 15_000;
@@ -96,8 +100,11 @@ function byggRam(admin) {
     }
     return true;
   }
-  /** ?klass= i adressen (id eller namn) väljer klassen, på alla sidor. */
+  /** ?klass= i adressen (id eller namn) väljer klassen, på alla sidor. En gång: sedan gäller valet i menyn. */
+  let foljd = null;
   function foljAdressen() {
+    if (location.hash === foljd) return;
+    foljd = location.hash;
     const c = hittaKlass(klasser, new URLSearchParams(location.hash.split("?")[1] || "").get("klass"));
     if (c && c.id !== readSavedClass()) saveClass(c.id);
   }
@@ -139,10 +146,17 @@ function byggRam(admin) {
     stang();
   }
 
+  let loggarUt = false;
   // --- Profilen, och menyn som låda på en liten skärm ----------------------------------
-  const prof = profil({ hjalp: TEACHER_TABS.find((t) => t.key === "hjalp"), loggaUt() {
+  const prof = profil({ hjalp: TEACHER_TABS.find((t) => t.key === "hjalp"), async loggaUt() {
     // Osparade ändringar frågar före utloggningen, inte efter.
     if (window.__ppLamnaVakt?.({ oldURL: location.href, newURL: `${location.href.split("#")[0]}#/` })) return;
+    if (loggarUt) return;
+    loggarUt = true;
+    prof.namn("Loggar ut…");
+    // Rättningen sparar direkt när klassen väljs, även när det är samma klass igen.
+    await sparaKlart({ spara: () => saveClass(readSavedClass()), vantaPaSkrivningar: async () => firestore.waitForPendingWrites?.(db) });
+    loggarUt = false;
     signOutCurrent(); // lås lärarläget
     ctx.go("#/");
   } });

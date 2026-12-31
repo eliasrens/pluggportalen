@@ -2,7 +2,7 @@
 import { before, describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { installeraFirebaseStubbe, installeraWebbStubbe } from "./helpers/firebase-stub-loader.js";
-import { KLASSEN_BASE, klassHash, startVal } from "../src/teacher-mina-val.js";
+import { KLASSEN_BASE, klassHash, laddningar, startVal } from "../src/teacher-mina-val.js";
 import { filtreraKlasser, hittaKlass, saveClass } from "../src/teacher-classes-store.js";
 
 const KL = [{ id: "a1", name: "4A", order: 1 }, { id: "b2", name: "4B", order: 2 }, { id: "c3", order: 3 }, { id: "d4", name: null, order: 4 }];
@@ -60,6 +60,25 @@ describe("klassHash", () => {
   it("en underflik hör bara till Hur går det?; utan klass ingen ?klass=", () => {
     assert.ok(!klassHash("a1", "ser", { del: "live" }).includes("del="));
     assert.equal(klassHash(null, "hur", { del: "live" }), `${KLASSEN_BASE}/hur?del=live`);
+  });
+});
+
+describe("laddningen av en sida under Klassen", () => {
+  it("klassen byts i menyn medan sidan laddar: adressen ändras, och laddningen gäller ändå", () => {
+    let adress = "#/larare/klassen/hur?klass=4b";
+    const galler = laddningar(() => adress)();
+    adress = "#/larare/klassen/hur?klass=5d";
+    assert.equal(galler(), true);
+  });
+  it("två laddningar: bara den senaste monteras, även när man gått ut och in på samma sida", () => {
+    let adress = "#/larare/klassen/hur";
+    const ny = laddningar(() => adress);
+    const forsta = ny();
+    adress = "#/larare/hem";
+    assert.equal(forsta(), false, "man har lämnat Klassen");
+    adress = "#/larare/klassen/hur";
+    const andra = ny();
+    assert.deepEqual([forsta(), andra()], [false, true]);
   });
 });
 

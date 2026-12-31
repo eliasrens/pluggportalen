@@ -74,6 +74,19 @@ export function startVal(klasser, { sida, query = new URLSearchParams(), statsSa
   };
 }
 
+/**
+ * Laddningarna av sidorna under Klassen. nyLaddning() svarar med en funktion som säger om just den
+ * laddningen fortfarande gäller: ingen senare har börjat, och man är kvar under Klassen. Adressen får
+ * ändras under tiden, för den följer klassen man väljer i menyn.
+ */
+export function laddningar(adress = () => window.location.hash) {
+  let senaste = 0;
+  return () => {
+    const jag = ++senaste;
+    return () => jag === senaste && adress().startsWith(`${KLASSEN_BASE}/`);
+  };
+}
+
 /** Adressen till en sida under Klassen, med klassen (id eller null) och delen. */
 export function klassHash(id, sida, { del = null, oppen = null } = {}) {
   const q = new URLSearchParams(id ? { klass: id } : {});

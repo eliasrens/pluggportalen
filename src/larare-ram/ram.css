@@ -85,7 +85,7 @@ body.larare-meny #larare-ram { display: block; }
   .lm-rad[aria-current]::before, .lm-har:not(.lm-oppen) .lm-gruppknapp::before { left: calc(-1 * var(--lu-avst-8)); }
   .lm-hem { justify-content: center; padding: 0; }
   .lm-hem .lu-ikon { display: none; }
-  .lm-klassknappar, .lm-klassfilter { display: none; }
+  .lm-klassknappar { display: none; }
   .lm-klass:not(.lm-manga) .lm-klassrulle { display: block; }
   .lm-profilknapp { justify-content: center; padding: 0; }
   .lm-profilknapp .lu-ikon { display: none; }

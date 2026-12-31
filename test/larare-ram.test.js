@@ -16,6 +16,7 @@ import { Handelse } from "./helpers/prov-mini-dom.js";
 const { doc } = await installera();
 const { NYCKEL, FORSTA, skapaGrupper } = await import("../src/larare-ram/grupper.js");
 const { adressForKlass, adressPaPlats } = await import("../src/larare-ram/klassadress.js");
+const { sparaKlart, TAK_MS } = await import("../src/larare-ram/utloggning.js");
 const { klassval, MANGA_KLASSER } = await import("../src/larare-ram/klassval.js");
 const { SELECTED_KEY, gallandeKlass, klasserAndrade, onKlass, readSavedClass, saveClass } = await import("../src/teacher-classes-store.js");
 const { harMeny } = await import("../src/teacher-shared.js");
@@ -183,13 +184,17 @@ describe("adressen vid ett klassbyte", () => {
   it("en ?klass= i adressen följer med, med de andra parametrarna kvar", () => {
     assert.equal(adressPaPlats("#/larare/klassen/hur?klass=4a&del=live", "4b"), "#/larare/klassen/hur?klass=4b&del=live");
     assert.equal(adressPaPlats("#/larare/klassen/hur?klass=4b", "4b"), null);
-    assert.equal(adressPaPlats("#/larare/live", "4b"), null);
+    assert.equal(adressPaPlats("#/larare/klassen/hur", "4b"), null);
+  });
+  it("bara sidorna under Klassen får adressen omskriven: de andra jämför den för att veta om man är kvar", () => {
+    for (const a of ["live?klass=4a", "hem?klass=4a", "prov/ratta?t=t1&klass=4a", "fraga?klass=4a"]) assert.equal(adressPaPlats(`#/larare/${a}`, "4b"), null, a);
   });
 });
 
 describe("ramen", () => {
   it("projektorn och provspelet i Hitta rätt! visas utan meny, resten av lärarsidan med", () => {
-    for (const a of ["laxor/visa?id=1", "fraga/projektor?id=1", "live?id=1", "live?id=1&skarm=elev", "material/spel?flik=hitta-ratt&prov=x"]) assert.equal(harMeny(`/larare/${a}`), false, a);
+    for (const a of ["laxor/visa?id=1", "fraga/projektor?id=1", "live?id=1", "live?id=1&skarm=elev", "material/spel?flik=hitta-ratt&prov=x"]) assert.equal(harMeny(`/larare/${a}`, true), false, a);
+    assert.equal(harMeny("/larare/material/spel?flik=hitta-ratt&prov=x", false), true, "årskurslärare får beskedet om admin, med menyn kvar");
     for (const a of ["hem", "laxor", "live", "live?vy=ny", "fraga/resultat?id=1", "prov/ratta?t=1", "material/spel?flik=hitta-ratt"]) assert.equal(harMeny(`/larare/${a}`), true, a);
     for (const a of ["/", "/hem", "/live/1", "/larare"]) assert.equal(harMeny(a), false, a);
   });
@@ -197,8 +202,55 @@ describe("ramen", () => {
     for (const f of ["app.js", "teacher-shared.js"]) assert.doesNotMatch(src(f), /^import .*larare-ram/m, f);
     for (const f of readdirSync(new URL("../src/larare-ram/", import.meta.url))) assert.ok(src(`larare-ram/${f}`).split("\n").length <= 400, f);
   });
+  it("sökfältet göms aldrig på en smalare skärm: mer än åtta klasser går alltid att söka bland", () => {
+    assert.doesNotMatch(src("larare-ram/ram.css"), /\.lm-klassfilter[^{}]*\{[^}]*display: none/);
+  });
   it("menyn skrivs aldrig ut", () => {
     assert.match(src("larare-ram/ram.css"), /@media print \{[^}]*#larare-ram[^}]*display: none/);
+  });
+});
+
+describe("utloggningen väntar på det sista som sparas", () => {
+  const vila = (ms) => new Promise((r) => setTimeout(r, ms));
+  /** Rättningens riktiga sparare mot en databas som svarar efter 20 ms. */
+  async function rigg() {
+    const { skapaSparare, LARARENS_SPARNING } = await import("../src/prov/prov-sparning.js");
+    const paVag = new Set(), sparat = [];
+    let varde = 0;
+    const sparare = skapaSparare({ instl: LARARENS_SPARNING, spara: () => {
+      const v = varde, p = vila(20).then(() => { sparat.push(v); paVag.delete(p); });
+      paVag.add(p);
+      return p;
+    } });
+    return { sparat, andra: (v) => { varde = v; sparare.andrat(); }, spara: () => void sparare.spolaNu(), vantaPaSkrivningar: () => Promise.all([...paVag]) };
+  }
+  it("den osparade ändringen är framme innan utloggningen går vidare", async () => {
+    const r = await rigg();
+    r.andra(3);
+    await sparaKlart(r);
+    assert.deepEqual(r.sparat, [3]);
+  });
+  it("också när en sparning redan pågår", async () => {
+    const r = await rigg();
+    r.andra(1);
+    r.spara();
+    await vila(5);
+    r.andra(2);
+    await sparaKlart(r);
+    assert.deepEqual(r.sparat, [1, 2]);
+  });
+  it("utan svar väntar den högst till taket, och ett fel stoppar den inte", async () => {
+    const start = Date.now();
+    await sparaKlart({ spara() {}, vantaPaSkrivningar: () => new Promise(() => {}), tak: 40 });
+    assert.ok(Date.now() - start < 1000);
+    await sparaKlart({ spara() { throw new Error("nej"); }, vantaPaSkrivningar: async () => {}, tak: 40 });
+    assert.equal(TAK_MS, 3000);
+  });
+  it("menyn frågar sidans varning först, sparar sedan och loggar ut sist", () => {
+    const kod = src("larare-ram/ram.js"), ut = kod.slice(kod.indexOf("async loggaUt()"));
+    const ordning = ["__ppLamnaVakt", "await sparaKlart(", "signOutCurrent()", 'ctx.go("#/")'].map((x) => ut.indexOf(x));
+    assert.deepEqual(ordning, [...ordning].sort((a, b) => a - b));
+    assert.ok(ordning[0] > 0);
   });
 });
 

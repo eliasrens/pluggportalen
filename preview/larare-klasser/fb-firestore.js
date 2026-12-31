@@ -119,7 +119,11 @@ function snap(ref) {
   return { id: ref.id, ref, exists: () => data !== undefined, data: () => (data === undefined ? undefined : klona(data)),
     get: (f) => f.split(".").reduce((o, s) => (o == null ? undefined : o[s]), data) };
 }
-const vila = () => new Promise((r) => setTimeout(r, 2));
+// __ppStub.fordrojning = 400 → varje svar tar 400 ms, som på ett långsamt nät.
+const vila = () => new Promise((r) => setTimeout(r, globalThis.__ppStub?.fordrojning ?? 2));
+const skrivs = new Set();
+/** Klar när skrivningarna som är på väg har kommit fram (batcherna, som rättningen använder). */
+export const waitForPendingWrites = async () => void (await Promise.allSettled([...skrivs]));
 
 export async function getDoc(ref) { await vila(); notera("las", ref.path); return snap(ref); }
 
@@ -194,7 +198,12 @@ export function writeBatch() {
     set(ref, data, opt) { ops.push(() => skrivSet(ref, data, opt)); return b; },
     update(ref, data) { ops.push(() => skrivUpdate(ref, data)); return b; },
     delete(ref) { ops.push(() => skrivDelete(ref)); return b; },
-    async commit() { await vila(); ops.forEach((o) => o()); },
+    commit() {
+      const p = vila().then(() => ops.forEach((o) => o()));
+      skrivs.add(p);
+      p.finally(() => skrivs.delete(p)).catch(() => {});
+      return p;
+    },
   };
   return b;
 }

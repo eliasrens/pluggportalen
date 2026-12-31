@@ -222,6 +222,24 @@ const klick = (b, sel) => b.js(`(() => { const e = document.querySelector(${JSON
     await ladda(b);
     kolla("gammal länk Statistik → Hur går det? för 4A", await b.js(`${SIDA} === "hur" && document.querySelector(".mk-namn").textContent === "4A"`));
   }
+  if (!BARA_BILDER && STUB) {
+    // #994: klassen byts i menyn medan sidan laddar (långsamt nät, tom cache) → sidan visas, en gång, med den nya klassen.
+    await b.cdp("Page.navigate", { url: "about:blank" });
+    await loggaIn(b, "qaadmin");
+    await b.tills(`document.querySelectorAll(".lm-meny .lm-klassrulle option").length === 10`);
+    await b.js(`import("/src/data-classes.js").then((m) => { m.clearClassCache(); window.__ppStub.fordrojning = 600; location.hash = "#/larare/klassen/hur?klass=4b"; })`);
+    await vanta(250);
+    kolla("långsam laddning: sidan laddar än", await b.js(`!!document.querySelector("#app .spinner") && !document.querySelector(".mk-page")`));
+    await b.js(`(() => { const r = document.querySelector(".lm-meny .lm-klassrulle"); r.value = "5d"; r.dispatchEvent(new Event("change", { bubbles: true })); })()`);
+    kolla("byt klass under laddningen → sidan visas med 5D", await b.tills(`document.querySelectorAll(".mk-page").length === 1 && document.querySelector(".mk-namn")?.textContent === "5D" && /klass=5d/.test(location.hash)`), await b.js(`location.hash + " " + document.querySelector("#app").innerText.slice(0, 80)`));
+    await b.js(`window.__ppStub.fordrojning = 2`);
+    // En länk till en del som klassen inte har, när Hur går det? redan är öppen: samma som direkt.
+    await b.ga("#/larare/klassen/hur?klass=4b&del=schack");
+    await ladda(b);
+    await b.tills(`document.querySelector(".stats-tab.active")?.dataset.tab === "schack"`);
+    await b.ga("#/larare/klassen/hur?klass=4b&del=matchdagen");
+    kolla("del=matchdagen utan Matchdagen → Ämnen, och adressen säger samma sak", await b.tills(`document.querySelector(".stats-tab.active")?.dataset.tab === "amnen" && /del=amnen/.test(location.hash)`, 3000), await b.js("location.hash"));
+  }
   await b.ga("#/larare/klassen/hur?klass=4a&del=amnen");
   await ladda(b);
   await b.tills(`!!document.querySelector(".class-tbl, .empty-state")`);
