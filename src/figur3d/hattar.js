@@ -16,7 +16,7 @@ import { antal, kroppYta, ror, rutnat, slinga, svarvad, utat } from "./nat.js";
 export const STRECK = 2.4;
 
 /** Alla hattar utom kepsen, som är så vid att den går utanpå också en egen luva. hatt.luva = så mycket högre de andra står på en sådan. */
-export const hattrecept = (bygg, vila) => ({ plats: "hatt", delar: ({ hatt }) => passaHatt(bygg(), { ...hatt, kant: hatt.kant - (hatt.luva ?? 0) }, vila) });
+export const hattrecept = (bygg, vila) => ({ plats: "hatt", delar: ({ hatt }) => passaHatt(bygg(hatt), { ...hatt, kant: hatt.kant - (hatt.luva ?? 0) }, vila) });
 
 /** Hattens undersida: en skiva på höjden y, vänd neråt. Utan den syns hattens insida som svarta fläckar. */
 export const insida = (r, y, farg) => ritat("huvud", rutnat(antal(24, 12), 2, (u, v) => {
@@ -69,9 +69,9 @@ export function krona(r, nere, uppe, farg, { uddar = 6, tjock = 1.1, ut = 1 } = 
 
 /**
  * En bygel över hjässan, från öra till öra, tätt mot huvudet. r = radien i bilden, vinkel = grader ner åt varje sida.
- * bredd = strecket i bilden.
+ * bredd = strecket i bilden. hatt = figurens mått: på ett platt huvud slutar bygeln inne i det, annars sticker ändarna ut i sidan.
  */
-export const bygel = (farg, { r = 21.6, vinkel = 70, bredd = 2.4, kant = 1.6, platt = [1, 1.3] } = {}) =>
+export const bygel = (farg, hatt, { r = 21.6, vinkel = hatt.platt ? 45 : 70, bredd = 2.4, kant = 1.6, platt = [1, 1.3] } = {}) =>
   del("huvud", ror(Array.from({ length: 13 }, (_, i) => { const a = ((i / 6 - 1) * vinkel * Math.PI) / 180; return [50 + r * Math.sin(a), 36 - r * Math.cos(a), 0]; }), bredd, { nu: 8, nv: 18, platt }), farg, { kant });
 
 /** Samma sak på framsidan och baksidan av en hatt. f(sida) = lista av delar. */

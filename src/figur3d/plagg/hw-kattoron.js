@@ -9,8 +9,8 @@ const B = urBild("hatt", 60, 30), NATT = "#4C4661";
 const spegel = (d) => d.replace(/(-?[\d.]+) (-?[\d.]+)/g, (_, x, y) => `${60 - x} ${y}`);
 const ORA = "M8 26 Q7 11 13 3 Q20 9 26 21 L8 26", INRE = "M12 22 Q12 13 14 8.5 Q18 12.5 21 19 L12 22";
 
-const kattoron = () => [
-  bygel("#2F2B3A", { kant: 1 }),
+const kattoron = (hatt) => [
+  bygel("#2F2B3A", hatt, { kant: 1 }),
   ...[ORA, spegel(ORA)].flatMap((d, i) => {
     const x = i ? 45.5 : 14.5, ora = kudde(B.d(d), [B.x(x), B.y(16)], { inn: 0.4, fram: 4.4, varv: 4 }), inre = B.d(i ? spegel(INRE) : INRE);
     return [del("huvud", ora, NATT, { kant: STRECK }), ...malad("huvud", bana(inre, 6), [B.x(x), B.y(16)], ora.yta, "#F890B7", { lyft: 0.6, ringar: 4 })];

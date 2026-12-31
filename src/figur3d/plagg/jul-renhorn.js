@@ -9,8 +9,8 @@ const B = urBild("hatt", 60, 30), ROD = "#D94F4F";
 const HORN = [["M15 26 Q10 17 12 5", 2], ["M12.4 15 Q6 13 4 7", 1.7], ["M12 9 Q16 5 20 6", 1.7]];
 const spegel = (d) => d.replace(/(-?[\d.]+) (-?[\d.]+)/g, (_, x, y) => `${60 - x} ${y}`);
 
-const renhorn = () => [
-  bygel("#B23A3F", { kant: 1 }),
+const renhorn = (hatt) => [
+  bygel("#B23A3F", hatt, { kant: 1 }),
   ...[0, 1].flatMap((i) => HORN.map(([d, r]) => del("huvud", ror(bana(B.d(i ? spegel(d) : d), 6).map(([x, y]) => [x, y, 0]), r, { nu: 8, nv: 8 }), "#B0805A", { kant: STRECK * 0.85 }))),
   ...framOchBak((s) => [
     ritat("huvud", ror(bana(B.d("M20 24 Q26 25.4 30 22.5 Q34 25.4 40 24"), 6).map(([x, y]) => [x, y, s * (5.4 - 0.05 * (x - 50) ** 2 * 0.4)]), 1.6, { nu: 7, nv: 14 }), "#3F8C6B", { kant: 0.9 }),

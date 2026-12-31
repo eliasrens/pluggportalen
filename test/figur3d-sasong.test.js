@@ -66,7 +66,9 @@ for (const [id, { matt, delar }] of recept) {
   });
 
   test(`${id}: hatten har samma storlek och plats som på dagens bild`, () => {
-    assert.deepEqual(matt.hatt, HATT);
+    const { luva, ...hatt } = matt.hatt; // de smala hattarna står högre på en egen luva
+    assert.deepEqual(hatt, HATT);
+    assert.equal(luva, id === "jul-av-tomtenisse" ? 9.5 : undefined);
   });
 
   test(`${id}: högst 13 000 trianglar, och den enklare formen högst 4 000 och 35 %`, () => {
