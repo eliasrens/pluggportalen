@@ -211,7 +211,8 @@ Rummet hade 40 saker, fem djur och figuren i 3D. Alla tal och hur man mäter: [M
 
 **Bra att veta:**
 
-- **Functions-testerna klarar inte att köras i ett svep med 3 GB.** Emulatorn startar en process per funktion och behåller dem. Efter 28 filer tog minnet slut. Resten kördes i omgångar om tio filer, med en ny emulator varje gång.
+- **Functions-testerna klarar inte att köras i ett svep med 3 GB.** Emulatorn startar en process per funktion och behåller dem. Minnet tog slut två gånger, efter 28 filer och sedan efter sex. Inget test blev rött av det, och filen som var igång kördes om. @@FUNKTIONSOMGANGAR@@
+- `admin/qa-matchdagen-marginal.test.js` mäter marginalen i Matchdagens regler och ställer inga krav. Grön betyder bara att mätningen kom till slutet. @@MARGINAL@@
 - `laxor-lank-982.test.js` har varit röd ibland på en upptagen dator, också utan våra ändringar. Den här gången var den grön på båda sidor.
 @@TESTNOTER@@
 
