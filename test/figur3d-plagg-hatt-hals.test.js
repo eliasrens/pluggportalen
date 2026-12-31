@@ -56,8 +56,7 @@ test("armarna skär inte av halssakerna i någon rörelse", () => {
             if (djup > varst) { varst = djup; nar = `${rorelse} ${t} vid ${minus(p0, [50, 0, 0]).map(Math.round)}`; }
           }
         }
-        // Spöket har ingen hals, och armen ligger tätt mot tofsarna.
-        if (varst > (namn === "hw-av-spoke" ? 2 : 1.2)) fel.push(`${namn} ${id} ${arm}: ${varst.toFixed(1)} ${nar}`);
+        if (varst > 1.2) fel.push(`${namn} ${id} ${arm}: ${varst.toFixed(1)} ${nar}`);
       }
     }
   }
@@ -77,4 +76,41 @@ test("hattarna står på tomtenissens luva, och kepsen går utanpå den", () => 
   const nisse = figurer.find((f) => f.namn === "jul-av-tomtenisse").matt, topp = (id, matt) => Math.min(...plagg.find((p) => p.id === id).delar(matt).flatMap((d) => d.nat.pos.map((v) => v[1])));
   assert.ok(Math.abs(topp("partyhatt", fox) - topp("partyhatt", nisse) - nisse.hatt.luva) < 1e-6);
   assert.ok(Math.abs(topp("keps", fox) - topp("keps", nisse)) < 1e-6);
+});
+
+const figur = (namn) => figurer.find((f) => f.namn === namn), bar = (namn, id) => plagg.find((p) => p.id === id).delar(figur(namn).matt);
+/** Hur djupt inne i kroppens delar plaggets punkter ligger som mest. */
+const inne = (punkter, delar) => Math.max(...punkter.map((p) => -Math.min(...delar.map((d) => avstand(p, d.nat)))));
+
+test("det som sitter runt halsen ligger utanpå igelkottens taggar, robotens axelplattor och tomtenissens skägg", () => {
+  const taggar = figur("hedgehog").delar(figur("hedgehog").matt).filter((d) => d.led === "bal" && d.kant && Math.max(...d.nat.pos.map((p) => p[1])) < 72);
+  for (const [id, farg] of [["medalj", "#7FC7E8"], ["amulett", null]]) {
+    const band = bar("hedgehog", id).find((d) => d.farg !== BLACK && (!farg || d.farg === farg)).nat.pos.filter(([, , z]) => z > 6);
+    assert.ok(taggar.length && band.length > 20 && inne(band, taggar) < 1, `${id}: ${inne(band, taggar).toFixed(1)} in i taggarna`);
+  }
+  const kraft = figur("robot kraft"), plattor = kraft.delar(kraft.matt).filter((d) => d.farg === "#6E87A8" && d.led === "bal" && d.kant && Math.max(...d.nat.pos.map((p) => p[1])) < 63.5);
+  assert.equal(plattor.length, 2);
+  for (const id of ["fjaderboa", "jul-stickad-halsduk"]) {
+    const mitt = bar("robot kraft", id).filter((d) => d.farg !== BLACK && d.kant !== 0).flatMap((d) => d.nat.pos).filter(([x, y, z]) => Math.hypot(x - 50, z) > 30 && y < 63);
+    assert.ok(mitt.length > 20, `${id} syns utanför plattorna`);
+  }
+  const nisse = figur("jul-av-tomtenisse"), { skagg } = nisse.matt.hals;
+  const lila = bar("jul-av-tomtenisse", "hw-vampyrkrage").filter((d) => d.farg === "#7E62B8").flatMap((d) => d.nat.pos).filter(([x, y, z]) => z > 8 && y < 60 && Math.abs(x - 50) < 16);
+  assert.ok(lila.length > 20);
+  for (const [x, y, z] of lila) assert.ok(z > skagg(x, y) + 1, `kragen in i skägget vid ${[x, y, z].map(Math.round)}`);
+});
+
+test("vampyrkragen når ner till plattan med broschen, också på elefanten", () => {
+  for (const { namn, matt } of figurer) {
+    const delar = bar(namn, "hw-vampyrkrage"), krage = delar.filter((d) => d.farg === "#7E62B8").flatMap((d) => d.nat.pos).filter(([x]) => Math.abs(x - 50) < 5);
+    const platta = Math.min(...delar.find((d) => d.farg === "#4C4661").nat.pos.map((p) => p[1]));
+    assert.ok(Math.max(...krage.map((p) => p[1])) > platta - 2.5, `${namn}: ${(platta - Math.max(...krage.map((p) => p[1]))).toFixed(1)} mellan (${matt.hals.fram})`);
+  }
+});
+
+test("en tät hatt döljer horn och antenner, och spetsarna som ritas i stället har egen kontur", () => {
+  const med = figurer.filter((f) => f.delar(f.matt).some((d) => d.doljs)).map((f) => f.namn);
+  assert.deepEqual(med.sort(), ["bee", "deer", "dragon", "rabbit", "robot 2"]);
+  assert.deepEqual(plagg.filter((p) => p.tacker).map((p) => p.id).sort(), ["keps", "kockmossa", "strahatt", "tomtemossa", "vikinghjalm", "vintermossa"]);
+  for (const { namn, spetsar } of figurer) for (const d of spetsar?.() ?? []) assert.ok(d.led === "huvud" && (d.kant > 0 || d.farg === BLACK), namn);
 });

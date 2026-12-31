@@ -120,7 +120,7 @@ function utanpaPlatar(kropp, platar) {
   if (!platar) return kropp;
   const [bredd, djup, under] = platar;
   return { ...kropp, runt(a, y) {
-    const s = Math.sin(a), c = Math.cos(a), R = (Math.abs(s / bredd) ** 4 + Math.abs(c / djup) ** 4) ** -0.25, inre = kropp.runt(a, y);
+    const s = Math.sin(a), c = Math.cos(a), R = (Math.abs(s / bredd) ** 8 + Math.abs(c / djup) ** 8) ** -0.125, inre = kropp.runt(a, y);
     return y > under || R < Math.hypot(...inre) ? inre : [R * s, R * c];
   } };
 }
@@ -145,7 +145,7 @@ const kraftrobot = robot({
   ...STOR, ...K, fot: storFot(K.mork), ogon: { y: 33, dx: 11, r: 7 }, mun: 46, kind: [45, 18],
   armar: { V: "M28.5 64 Q18 72 17 84", H: "M71.5 64 Q82 72 83 84" }, hander: { V: [17, 86], H: [83, 86], r: 8 }, handkant: LINJE, armbredd: 10,
   sticker: [{ namn: "antenn", fot: [50, 10, 0], spets: [50, -1.4, 0], r: 3.2 }],
-  rygg: { djup: 16.2 }, hals: { nacke: 64.5, lyft: -6 }, platar: [28.6, 17.8, 63], // tunna band bakom och under axelplattorna, tjocka utanpå
+  rygg: { djup: 16.2 }, hals: { nacke: 65, lyft: -6 }, platar: [29, 18.2, 63], // tunna band bakom och under axelplattorna, tjocka utanpå
   leder: { armV: { vid: [26, 70, 0] }, armH: { vid: [74, 70, 0] } }, // en lyft arm går utanför det som ligger på plattorna
   ansikte: (yta) => [drag("M39 46 Q50 54 61 46", yta)],
   extra: (r) => [
