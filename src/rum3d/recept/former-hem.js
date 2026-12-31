@@ -6,7 +6,7 @@
 //   bojtRor(punkter, radie, farg)     rör genom flera punkter
 //   remsa(punkter, tjock, djup, farg) band genom punkter [x, y], `djup` brett längs z
 //   skiva(radie, tjock, farg, pos)    rund platta med framsidan mot +z
-//   stjarna(radie, farg, pos, val)    femuddig stjärna mot +z. val: tjock, kant, glod
+//   stjarna(radie, farg, pos, val)    femuddig stjärna mot +z. val: tjock, kant, glod, ligger (platt, sedd uppifrån)
 //   plus(storlek, farg, pos)          litet kors som lyser
 // ============================================================================
 
@@ -43,16 +43,17 @@ export function remsa(punkter, tjock, djup, farg, { z = 0, ...val } = {}) {
 export const skiva = (radie, tjock, farg, pos, val = {}) => cyl([radie, radie, tjock], farg, pos, { vrid: [Math.PI / 2, 0, 0], ...val });
 
 /** Fem romber som möts i mitten. Dalarna ligger på 0,44 av radien, som i bilderna i shoppen. */
-const uddar = (r, tjock, farg, pos, val) => Array.from({ length: 5 }, (_, i) => {
+const uddar = (r, tjock, farg, pos, { ligger, ...val }) => Array.from({ length: 5 }, (_, i) => {
   const v = Math.PI / 2 + (i * 2 * Math.PI) / 5, ut = 0.356 * r;
-  return cyl([1, 1, tjock], farg, [pos[0] + Math.cos(v) * ut, pos[1] + Math.sin(v) * ut, pos[2]],
-    { sidor: 4, vrid: [Math.PI / 2, v + Math.PI / 2, 0], skala: [0.259 * r, 1, 0.644 * r], kant: 0, ...val });
+  const [x, y, z] = pos, dx = Math.cos(v) * ut, dy = Math.sin(v) * ut;
+  return cyl([1, 1, tjock], farg, ligger ? [x + dx, y, z - dy] : [x + dx, y + dy, z],
+    { sidor: 4, vrid: [ligger ? 0 : Math.PI / 2, v + Math.PI / 2, 0], skala: [0.259 * r, 1, 0.644 * r], kant: 0, ...val });
 });
 
 /** Konturen är en större mörk stjärna bakom. Annars hade varje udde fått sin egen kontur. */
-export function stjarna(r, farg, [x, y, z], { tjock = 0.03, kant = 0.02, glod } = {}) {
-  const bak = kant ? uddar(r + kant / 0.373, tjock, INK, [x, y, z - Math.min(tjock, kant) / 2]) : [];
-  return [...bak, ...uddar(r, tjock, farg, [x, y, z], glod ? { glod } : {})];
+export function stjarna(r, farg, [x, y, z], { tjock = 0.03, kant = 0.02, ...val } = {}) {
+  const bak = kant ? uddar(r + kant / 0.373, tjock, INK, [x, y, z - Math.min(tjock, kant) / 2], {}) : [];
+  return [...bak, ...uddar(r, tjock, farg, [x, y, z], val)];
 }
 
 export const plus = (storlek, farg, pos) => [[storlek, storlek / 4, 0.01], [storlek / 4, storlek, 0.01]]

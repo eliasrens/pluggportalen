@@ -1,7 +1,7 @@
 // Recept i 3D: sovrummet och förvaringen (sängar, byrå, skrivbord, dator, garderob). Så skrivs ett recept: delar.js.
 
-import { lada, cyl, kula, ben, TRA, TRAM, TRAL, GUL, ROSA, BLA, KRAM, ROD, LILA, GRA, INK } from "./delar.js";
-import { remsa, ror, stjarna } from "./former-hem.js";
+import { lada, cyl, kula, ben, TRA, TRAM, GUL, ROSA, BLA, KRAM, ROD, LILA, INK } from "./delar.js";
+import { remsa, ror, skiva, stjarna } from "./former-hem.js";
 
 const GRONT = "#6fc66f";
 /** Hängmattans duk från sidan. */
@@ -34,6 +34,10 @@ export const SOVRUM = {
       lada([1.36, 0.18, 1.4], BLA, [0, 0.58, 0.38], { runda: 0.08 }),
       lada([1.38, 0.12, 0.3], "#ddf0fb", [0, 0.64, -0.28], { runda: 0.05 }),
       lada([0.85, 0.2, 0.42], ROSA, [0, 0.69, -0.8], { runda: 0.09 }),
+      ...[[-0.35, 0.2], [0.3, 0.45], [-0.1, 0.8]].map(([x, z]) => cyl([0.05, 0.05, 0.01], GUL, [x, 0.672, z], { kant: 0 })),
+      // Hjärtat på gaveln.
+      ...[-0.04, 0.04].map((x) => skiva(0.0566, 0.02, ROSA, [x, 0.98, -1.075], { kant: 0 })),
+      skiva(0.08, 0.02, ROSA, [0, 0.94, -1.075], { sidor: 4, kant: 0 }),
     ],
   },
   enkelsang: {
@@ -96,42 +100,48 @@ export const SOVRUM = {
     yta: [0.5, 0.5], hojd: 0.58, bord: 0.58,
     delar: [
       ...ben(0.16, 0.16, 0.18, TRAM, 0.035),
-      lada([0.48, 0.4, 0.45], TRAL, [0, 0.38, 0]),
-      lada([0.36, 0.17, 0.04], "#e6c49c", [0, 0.38, 0.23], { runda: 0.02, kant: 0.015 }),
-      kula(0.03, GUL, [0, 0.38, 0.27], { kant: 0.012 }),
+      lada([0.48, 0.4, 0.45], TRA, [0, 0.38, 0]),
+      ...[0.29, 0.46].flatMap((y) => [
+        lada([0.38, 0.12, 0.04], "#e0b98c", [0, y, 0.23], { runda: 0.02, kant: 0.015 }),
+        kula(0.024, TRAM, [0, y, 0.262], { kant: 0.01 }),
+      ]),
     ],
   },
   dator: {
     yta: [1, 0.5], hojd: 0.6, sort: "smasak",
     delar: [
-      cyl([0.16, 0.18, 0.03], GRA, [0, 0.02, -0.06]),
-      lada([0.06, 0.16, 0.05], GRA, [0, 0.1, -0.08], { runda: 0.02 }),
-      lada([0.72, 0.46, 0.06], INK, [0, 0.38, -0.06], { runda: 0.03 }),
-      lada([0.63, 0.37, 0.01], "#a9e4ff", [0, 0.38, -0.024], { runda: 0.004, kant: 0, glod: true }),
-      lada([0.5, 0.035, 0.15], "#e8e4f0", [0, 0.02, 0.16], { runda: 0.012, kant: 0.012 }),
+      cyl([0.16, 0.18, 0.03], "#7e97b8", [0, 0.02, -0.06]),
+      lada([0.06, 0.16, 0.05], "#7e97b8", [0, 0.1, -0.08], { runda: 0.02 }),
+      lada([0.72, 0.46, 0.06], "#46557a", [0, 0.38, -0.06], { runda: 0.03 }),
+      lada([0.63, 0.37, 0.01], "#9bd3ef", [0, 0.38, -0.024], { runda: 0.004, kant: 0, glod: true }),
+      skiva(0.05, 0.008, GUL, [-0.18, 0.45, -0.018], { kant: 0, glod: true }),
+      ...remsa([[-0.24, 0.27], [-0.1, 0.4], [0.01, 0.31], [0.12, 0.44], [0.24, 0.33]], 0.024, 0.008, "#ffffff", { z: -0.016, kant: 0, glod: true }),
+      lada([0.5, 0.035, 0.15], "#a9c2de", [0, 0.02, 0.16], { runda: 0.012, kant: 0.012 }),
+      lada([0.4, 0.006, 0.02], INK, [0, 0.039, 0.16], { runda: 0, kant: 0 }),
+      kula(0.05, KRAM, [0.34, 0.02, 0.16], { skala: [0.8, 0.5, 1.1], kant: 0.012 }),
     ],
   },
   byra: {
     yta: [1, 0.5], hojd: 0.89, bord: 0.89,
     delar: [
       ...ben(0.36, 0.15, 0.12, TRAM),
-      lada([0.95, 0.78, 0.45], TRAL, [0, 0.5, 0]),
-      lada([0.8, 0.18, 0.04], "#e6c49c", [0, 0.28, 0.23], { runda: 0.02, kant: 0.015 }),
-      kula(0.035, GUL, [0, 0.28, 0.27], { kant: 0.012 }),
-      lada([0.8, 0.18, 0.04], "#e6c49c", [0, 0.51, 0.23], { runda: 0.02, kant: 0.015 }),
-      kula(0.035, GUL, [0, 0.51, 0.27], { kant: 0.012 }),
-      lada([0.8, 0.18, 0.04], "#e6c49c", [0, 0.74, 0.23], { runda: 0.02, kant: 0.015 }),
-      kula(0.035, GUL, [0, 0.74, 0.27], { kant: 0.012 }),
+      lada([0.95, 0.78, 0.45], TRA, [0, 0.5, 0]),
+      ...[0.28, 0.51, 0.74].flatMap((y) => [
+        lada([0.8, 0.18, 0.04], "#e0b98c", [0, y, 0.23], { runda: 0.02, kant: 0.015 }),
+        ...[-0.16, 0.16].map((x) => cyl([0.03, 0.03, 0.03], TRAM, [x, y, 0.262], { vrid: [Math.PI / 2, 0, 0], sidor: 12, kant: 0.01 })),
+      ]),
     ],
   },
   skrivbord: {
     yta: [1.5, 1], hojd: 0.79, bord: 0.79,
     delar: [
       ...ben(0.64, 0.38, 0.72, TRAM),
-      lada([1.48, 0.1, 0.96], TRAL, [0, 0.74, 0], { runda: 0.04 }),
+      lada([1.48, 0.1, 0.96], "#c9996b", [0, 0.74, 0], { runda: 0.04 }),
       lada([0.42, 0.4, 0.76], TRA, [0.46, 0.5, 0]),
-      lada([0.32, 0.13, 0.04], "#e6c49c", [0.46, 0.58, 0.39], { runda: 0.02, kant: 0.014 }),
-      lada([0.32, 0.13, 0.04], "#e6c49c", [0.46, 0.41, 0.39], { runda: 0.02, kant: 0.014 }),
+      lada([0.36, 0.15, 0.04], TRA, [0.46, 0.58, 0.37], { runda: 0.02, kant: 0.014 }),
+      lada([0.13, 0.03, 0.02], TRAM, [0.46, 0.58, 0.395], { runda: 0.008, kant: 0 }),
+      lada([0.36, 0.15, 0.04], TRA, [0.46, 0.41, 0.37], { runda: 0.02, kant: 0.014 }),
+      lada([0.13, 0.03, 0.02], TRAM, [0.46, 0.41, 0.395], { runda: 0.008, kant: 0 }),
     ],
   },
   garderob: {
