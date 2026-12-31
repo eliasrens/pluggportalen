@@ -1,7 +1,7 @@
 // ============================================================================
 // Rummet i 3D (#1010): registret över recepten i recept/. Ren data.
 //
-//   receptFor(id) → { yta: [b, d], hojd, sort, bord?, lyser?, sitt?, delar? }   aldrig null
+//   receptFor(id) → { yta: [b, d], hojd, sort, bord?, rundSkiva?, lyser?, sitt?, delar? }   aldrig null
 //   harRecept(id) → false när saken visas som en platt bild
 //   GRUPPER       → { gruppens namn: { id: recept } }
 //
