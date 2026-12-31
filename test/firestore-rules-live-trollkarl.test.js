@@ -10,7 +10,7 @@
 import { after, before, beforeEach, describe, it } from "node:test";
 import { assertFails, assertSucceeds } from "@firebase/rules-unit-testing";
 import { doc, setDoc, updateDoc, serverTimestamp, Timestamp, deleteField } from "firebase/firestore";
-import { createRulesEnv } from "./helpers/rules-env.js";
+import { createRulesEnv, seedElever } from "./helpers/rules-env.js";
 import { buildSessionDoc } from "../src/live/live-core.js";
 
 let testEnv, elev, teacher;
@@ -30,6 +30,7 @@ after(async () => { if (testEnv) await testEnv.cleanup(); });
 
 beforeEach(async () => {
   await testEnv.clearFirestore();
+  await seedElever({ testEnv }, { alma: ["4b"] });
   await testEnv.withSecurityRulesDisabled(async (ctx) => {
     const db = ctx.firestore();
     await setDoc(doc(db, "liveSessions", "lobby"), sessionDoc());

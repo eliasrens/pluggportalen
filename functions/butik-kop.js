@@ -12,7 +12,7 @@
 // EN transaktion per köp: läser studentData/{uid} (+ config/season för en
 // samlingsvara) och skriver patchen. Två samtidiga köp av samma single-vara drar
 // alltså bara en gång (den andra transaktionen ser varan som ägd).
-// Bara inloggade elever – lärarkonton (claim teacher) nekas. Ingen klass- eller
+// Bara elevkonton (elev-konto.js) – lärarkonton (claim teacher) nekas. Ingen klass- eller
 // låskontroll: butiken är inte låsgrindad. Reglerna rörs inte (additivt, B2).
 // ============================================================================
 
@@ -20,6 +20,7 @@ import { onCall, HttpsError } from "firebase-functions/v2/https";
 import { logger } from "firebase-functions";
 import { getFirestore } from "firebase-admin/firestore";
 import { randomInt } from "node:crypto";
+import { kravElev } from "./elev-konto.js";
 import { butikVara, kopVara } from "./butik/butik-core.js";
 
 const rng = () => randomInt(0, 2 ** 32) / 2 ** 32;
@@ -46,15 +47,12 @@ export async function kopa(deps, uid, data = {}) {
 }
 
 export const butikKop = onCall({ region: "europe-west1", maxInstances: 3, memory: "256MiB" }, async (request) => {
-  const uid = request.auth?.uid;
-  if (!uid) throw new HttpsError("unauthenticated", "Logga in först.");
-  if (request.auth.token?.teacher === true) {
-    throw new HttpsError("permission-denied", "Lärarkonton handlar inte i butiken.");
-  }
-  if (typeof request.data?.itemId !== "string") throw new HttpsError("invalid-argument", "Ange en vara.");
   try {
-    return await kopa({ db: getFirestore() }, uid, request.data);
+    await kravElev(getFirestore(), request.auth, HttpsError, { larare: "Lärarkonton handlar inte i butiken." });
+    if (typeof request.data?.itemId !== "string") throw new HttpsError("invalid-argument", "Ange en vara.");
+    return await kopa({ db: getFirestore() }, request.auth.uid, request.data);
   } catch (err) {
+    if (err instanceof HttpsError) throw err;
     logger.error("butikKop oväntat fel", err);
     throw new HttpsError("internal", "Något gick fel vid köpet – inget drogs.");
   }

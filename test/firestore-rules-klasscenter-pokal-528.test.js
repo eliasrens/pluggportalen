@@ -20,7 +20,7 @@ import { assertFails, assertSucceeds } from "@firebase/rules-unit-testing";
 import {
   doc, getDoc, setDoc, deleteDoc, writeBatch, runTransaction, increment, serverTimestamp, Timestamp,
 } from "firebase/firestore";
-import { createRulesEnv } from "./helpers/rules-env.js";
+import { createRulesEnv, seedElever } from "./helpers/rules-env.js";
 import {
   korPokalUtdelning, planPokal, planLararPokal, pokalerUrKalla,
 } from "../src/klasscenter/kc-pokal-typer.js";
@@ -74,6 +74,7 @@ after(async () => {
 });
 beforeEach(async () => {
   await testEnv.clearFirestore();
+  await seedElever({ testEnv }, { elev1: ["6a"], elev2: ["6b"] });
   await seed(async (db) => {
     for (const [id, elever] of [["6a", ["elev1"]], ["6b", ["elev2"]], ["6c", ["elev3"]], ["6d", ["elev4"]]]) {
       await setDoc(doc(db, "classes", id), { name: id.toUpperCase(), studentIds: elever });

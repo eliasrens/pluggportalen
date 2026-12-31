@@ -47,6 +47,9 @@ export { getSession, currentStudentId, isLoggedIn };
 // Inloggning / utloggning
 // ---------------------------------------------------------------------------
 
+/** Inloggningen finns men inte elevens dokument. */
+export const KONTO_INTE_KLART = "Kontot är inte klart. Säg till din lärare.";
+
 /**
  * Logga in en elev med användarnamn + lösenord (via Firebase Auth).
  * "Kom-ihåg-mig" mappas till Auth-persistens (local vs session) i auth.js.
@@ -62,11 +65,15 @@ export async function login(username, password, remember = false) {
 
   const uid = res.uid;
   // Läs elevdokumentet för namn/avatar (reglerna tillåter eleven att läsa sitt eget).
+  // Saknas dokumentet är kontot inte klart: logga ut med ett tydligt besked. Ett
+  // läsfel (nätet nere) är något annat och loggar inte ut.
   let student = { id: uid };
-  try {
-    const snap = await getDoc(doc(db, "students", uid));
-    if (snap.exists()) student = { id: uid, ...snap.data() };
-  } catch {}
+  const snap = await getDoc(doc(db, "students", uid)).catch(() => null);
+  if (snap && !snap.exists()) {
+    await signOutCurrent();
+    return { ok: false, error: KONTO_INTE_KLART };
+  }
+  if (snap) student = { id: uid, ...snap.data() };
   // Säkerställ att elevdata-dokumentet finns.
   await ensureStudentData(uid, student.avatarId);
   return { ok: true, student };
@@ -123,7 +130,10 @@ export async function ensureStudentData(studentId, avatarId) {
   const snap = await getDoc(ref);
   if (!snap.exists()) {
     const data = defaultStudentData(avatarId);
-    await setDoc(ref, data);
+    await setDoc(ref, data).catch((err) => {
+      if (err?.code === "permission-denied" && studentId === currentStudentId()) throw new Error(KONTO_INTE_KLART);
+      throw err;
+    });
     invalidateStudentData(studentId); // nyskapat dok → ev. cachad "saknad" är död
     return data;
   }

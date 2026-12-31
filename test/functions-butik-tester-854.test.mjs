@@ -74,7 +74,10 @@ after(async () => {
 
 test("seed: två elever (en utan studentData)", async () => {
   const a = admin.auth(adminApp);
-  for (const uid of [ELEV, UTAN]) await a.createUser({ uid, email: email(uid), password: PW }).catch(() => {});
+  for (const uid of [ELEV, UTAN]) {
+    await a.createUser({ uid, email: email(uid), password: PW }).catch(() => {});
+    await adb.doc(`students/${uid}`).set({ namn: uid, username: uid });
+  }
   await adb.doc("config/season").set({ season: "host", halloween: false });
 });
 

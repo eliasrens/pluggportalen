@@ -45,6 +45,7 @@ after(async () => {
 
 test("seed + inloggning (ingen säsong på)", async () => {
   await admin.auth(adminApp).createUser({ uid: ELEV, email: `${ELEV}@elev.pluggportalen.local`, password: PW }).catch(() => {});
+  await adb.doc(`students/${ELEV}`).set({ namn: "Elev", username: ELEV });
   await adb.doc(`studentData/${ELEV}`).set({ coins: 2000, ownedItems: [], xp: 0 });
   await adb.doc("config/season").delete().catch(() => {});
   await signInWithEmailAndPassword(auth, `${ELEV}@elev.pluggportalen.local`, PW);

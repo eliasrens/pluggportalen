@@ -19,7 +19,7 @@ import { assertFails, assertSucceeds } from "@firebase/rules-unit-testing";
 import {
   doc, getDoc, getDocs, setDoc, updateDoc, collection, writeBatch, runTransaction, serverTimestamp,
 } from "firebase/firestore";
-import { createRulesEnv } from "./helpers/rules-env.js";
+import { createRulesEnv, seedElever } from "./helpers/rules-env.js";
 import { korSparning, korAterstallning, planSave, planSaveWrites } from "../src/klasscenter/kc-layout-plan.js";
 
 let testEnv, unauth, elev, teacher;
@@ -56,6 +56,7 @@ after(async () => {
 });
 beforeEach(async () => {
   await testEnv.clearFirestore();
+  await seedElever({ testEnv }, { elev1: ["6a"], elev3: ["6a"], elev4: ["6a"], elev2: ["6b"], elev5: ["6c"] });
   await seed(async (db) => {
     await setDoc(doc(db, "classes", "6a"), { name: "6A", studentIds: ["elev1", "elev3", "elev4"] });
     await setDoc(doc(db, "classes", "6b"), { name: "6B", studentIds: ["elev2"] });

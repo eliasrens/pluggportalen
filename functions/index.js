@@ -5,6 +5,8 @@
 // byter en elevs användarnamn och/eller lösenord. Admin: allt; årskurskonto
 // (#678): bara lösenord för elever i sina klasser. Rollen avgörs som i
 // firestore.rules (teacher-role.js). Logiken bor i login-core.js.
+// adminCreateStudent: admin skapar ett elevkonto (student-create-core.js).
+// Båda callables: student-login-anrop.js.
 //
 // Guldrushen (#563, epic #562) – servern avgör allt guld (funktionsspec §6.6):
 //   guldrushAnswer       eleven svarar → rättas här, answers/{attemptId}
@@ -80,7 +82,6 @@ import { getAuth } from "firebase-admin/auth";
 import { getFirestore, FieldPath, FieldValue, Timestamp } from "firebase-admin/firestore";
 import { getDatabaseWithUrl } from "firebase-admin/database";
 import { randomInt } from "node:crypto";
-import { LoginError, updateStudentLogin as updateLogin } from "./login-core.js";
 import { GrError, answerQuestion, openChest, chooseVictim } from "./guldrush-core.js";
 import {
   answerQuestion as dkAnswer, openFile as dkOpenFile, chooseTarget as dkChooseTarget,
@@ -89,6 +90,7 @@ import {
 import { HrFel, submit as hittaRattSubmitCore } from "./hitta-ratt-core.js";
 import { sparaPack, raderaPack, sattTopplista } from "./hitta-ratt-egna.js";
 import { callerRole } from "./teacher-role.js";
+import { kravElev } from "./elev-konto.js";
 import {
   TeacherError, createTeacher, updateTeacher, setTeacherPassword, setTeacherActive, deleteTeacher,
 } from "./teacher-accounts-core.js";
@@ -110,45 +112,13 @@ import {
   tick as kgTickCore, avsluta as kgAvslutaCore, larareVissla as kgLarareVisslaCore,
 } from "./kurragomma-core.js";
 import { kgDatabaseUrl } from "./kurragomma-rtdb.js";
+export { updateStudentLogin } from "./student-login-anrop.js";
+export { adminCreateStudent } from "./student-login-anrop.js";
 export { butikKop } from "./butik-kop.js";
 export { mdVanskap, mdUtmana, mdSvara, mdFraga, mdSvar, mdTick, mdGeUpp } from "./md-vanskap-anrop.js";
 export { mdTopplista } from "./md-topplista-bygg.js";
 
 initializeApp();
-
-export const updateStudentLogin = onCall(
-  { region: "europe-west1", maxInstances: 3, memory: "256MiB" },
-  async (request) => {
-    const caller = request.auth ? await callerRole(getFirestore(), request.auth) : null;
-    if (!caller) {
-      throw new HttpsError("permission-denied", "Bara lärare får ändra elevers inloggning.");
-    }
-    try {
-      const res = await updateLogin(
-        {
-          auth: getAuth(),
-          db: getFirestore(),
-          FieldPath,
-          serverTimestamp: () => FieldValue.serverTimestamp(),
-        },
-        request.data,
-        caller
-      );
-      logger.info("updateStudentLogin", {
-        teacher: request.auth.uid,
-        role: caller.role,
-        uid: res.uid,
-        usernameChanged: res.usernameChanged,
-        passwordChanged: res.passwordChanged,
-      });
-      return res;
-    } catch (err) {
-      if (err instanceof LoginError) throw new HttpsError(err.code, err.message);
-      logger.error("updateStudentLogin oväntat fel", err);
-      throw new HttpsError("internal", "Något gick fel på servern – inget ändrades.");
-    }
-  }
-);
 
 // --- Guldrushen (#563) ---------------------------------------------------------
 // Slumpen ur node:crypto (inte Math.random) – kistornas innehåll ska inte gå
@@ -191,10 +161,9 @@ export const datakuppPickCode = guldrushCall("datakuppPickCode", dkPickCode);
 export const hittaRattSubmit = onCall(
   { region: "europe-west1", memory: "256MiB", concurrency: 40, cpu: 1, maxInstances: 3 },
   async (request) => {
-    const uid = request.auth?.uid;
-    if (!uid) throw new HttpsError("unauthenticated", "Logga in först.");
     try {
-      return await hittaRattSubmitCore({ db: getFirestore(), FieldValue, Timestamp, now: Date.now }, uid, request.data || {});
+      await kravElev(getFirestore(), request.auth, HrFel);
+      return await hittaRattSubmitCore({ db: getFirestore(), FieldValue, Timestamp, now: Date.now }, request.auth.uid, request.data || {});
     } catch (err) {
       if (err instanceof HrFel) throw new HttpsError(err.code, err.message);
       logger.error("hittaRattSubmit oväntat fel", err);
@@ -254,18 +223,14 @@ export const adminDeleteTeacher = adminCall("adminDeleteTeacher", deleteTeacher)
 // --- Bråkresan (#708) ----------------------------------------------------------
 // Ett anrop per svar/avslut. Allt är idempotent (låst första svar, belöning
 // per händelse-id), så klienten anropar igen med samma id efter ett nätfel.
-// Lärare (claims teacher) nekas: inget lärarflöde får mutera elevdata (§12).
+// Bara elevkonton (kravElev): inget lärarflöde får mutera elevdata (§12).
 const BR_OPTS = { region: "europe-west1", memory: "512MiB", cpu: 1, concurrency: 40, maxInstances: 4 };
 
 function brakresaCall(name, core) {
   return onCall(BR_OPTS, async (request) => {
-    const uid = request.auth?.uid;
-    if (!uid) throw new HttpsError("unauthenticated", "Logga in först.");
-    if (request.auth.token?.teacher === true) {
-      throw new HttpsError("permission-denied", "Lärare provar Bråkresan i testläget – inget sparas på elever.");
-    }
     try {
-      return await core({ db: getFirestore(), FieldValue, Timestamp, now: Date.now }, uid, request.data || {});
+      await kravElev(getFirestore(), request.auth, BrFel, { larare: "Lärare provar Bråkresan i testläget – inget sparas på elever." });
+      return await core({ db: getFirestore(), FieldValue, Timestamp, now: Date.now }, request.auth.uid, request.data || {});
     } catch (err) {
       if (err instanceof BrFel) throw new HttpsError(err.code, err.message);
       logger.error(`${name} oväntat fel`, err);
@@ -284,18 +249,17 @@ export const brakresaRenameDragon = brakresaCall("brakresaRenameDragon", brRenam
 // Servertid avgör dagen (Europe/Stockholm) – klienten skickar inga fält (#715).
 export const brakresaHunt = brakresaCall("brakresaHunt", (deps, uid) => brHunt(deps, uid));
 // --- Schack (#779) ---------------------------------------------------------------
-// Ett anrop per drag/lobbyhandling. Lärarkonton nekas i elevanropen redan av
-// klassgrinden (en lärare står inte i studentIds); lärarens egna anrop går
-// genom assertLarare (hasClass). Slumpen (färgen) ur node:crypto.
+// Ett anrop per drag/lobbyhandling. Elevanropen kräver ett elevkonto (kravElev)
+// och klassgrinden; lärarens egna anrop går genom assertLarare (hasClass).
+// Slumpen (färgen) ur node:crypto.
 const SC_OPTS = { region: "europe-west1", memory: "256MiB", cpu: 1, concurrency: 40, maxInstances: 3 };
 const scDeps = () => ({ db: getFirestore(), FieldValue, now: Date.now });
 
 function schackCall(name, core, opts = SC_OPTS) {
   return onCall(opts, async (request) => {
-    const uid = request.auth?.uid;
-    if (!uid) throw new HttpsError("unauthenticated", "Logga in först.");
     try {
-      return await core(scDeps(), uid, request.data || {});
+      await kravElev(getFirestore(), request.auth, SchackFel, { larare: "Bara elever spelar schack här." });
+      return await core(scDeps(), request.auth.uid, request.data || {});
     } catch (err) {
       if (err instanceof SchackFel) throw new HttpsError(err.code, err.message);
       logger.error(`${name} oväntat fel`, err);
