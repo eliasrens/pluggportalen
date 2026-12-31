@@ -27,6 +27,7 @@
 // ============================================================================
 
 import { KsError } from "./kistspel-rattning.js";
+import { assertVisas } from "./kistspel-core.js";
 import { poangGomdVidSlut, placering, rewardRader, deltog } from "./kurragomma/kg-regler.js";
 import { fragestatistikUrSpelare } from "./kurragomma-fragor.js";
 import { sessionRewards, placementPrize, perCorrectCoins } from "./meteorstorm-mynt.js";
@@ -131,7 +132,10 @@ export async function avsluta(deps, auth, raw) {
   const { t0, slut } = tider(s);
   if (t0 == null) throw new KsError("failed-precondition", "Matchen har inte startat.");
   const larare = larareFor(deps.roll ? await deps.roll(auth) : null, s);
-  if (!larare) await playerFor(deps, sid, auth?.uid, s);
+  if (!larare) {
+    await playerFor(deps, sid, auth?.uid, s);
+    assertVisas(s, deps.now());
+  }
   if (s.result) return { result: s.result, redan: true, avslutade: false };
   const nu = deps.now();
   if (!larare) {

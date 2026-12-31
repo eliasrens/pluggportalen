@@ -1370,8 +1370,9 @@ klassens shards; **Klasskamp = rätt / `classes/{classId}.studentIds.length`**
   läser alla. En avslutad match mellan klasser läses av eleven i en timme: `result` bär
   namn ur alla klasser i matchen. Samma gräns gäller formatens gemensamma dokument
   (`sbScores`, `gr*`, `dk*`, `msPublic`; `liveDeltagare` i reglerna) och Meteorstormens
-  funktioner (`matchUtgangen`). Utan `finishedAt` räknas matchen som utgången. En match
-  med en klass har ingen gräns. `grPublic` och `dkPublic` (bara frågetexter) följer klassen.
+  funktioner för läget och resultatet (`assertVisas`). Utan `finishedAt` räknas matchen
+  som utgången. En match med en klass har ingen gräns. `grPublic` och `dkPublic` (bara
+  frågetexter) följer klassen.
 - **En klass per ny match (#1011):** reglerna kräver exakt en klass vid skapandet, och
   formuläret följer `MELLAN_KLASSER.live` (`src/gamemode-visibility.js`). En match med
   flera klasser som redan finns kan startas, styras och avslutas.

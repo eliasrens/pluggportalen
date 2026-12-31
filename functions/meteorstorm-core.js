@@ -53,7 +53,7 @@
 // ============================================================================
 
 import { KsError, yearOut } from "./kistspel-rattning.js";
-import { matchWindow } from "./kistspel-core.js";
+import { assertVisas, matchWindow } from "./kistspel-core.js";
 import { kanAgera, energiEffekt, effektPerTryck } from "./meteorstorm/ms-agera.js";
 import { ENERGI_TAK, HANDLINGAR, RENDER_FORDROJNING_MS } from "./meteorstorm/ms-balans.js";
 import {
@@ -298,6 +298,7 @@ export async function lage(deps, uid, raw) {
   const sid = parseSid(raw);
   const s = await sessionFor(deps, sid);
   await playerFor(deps, sid, uid, s);
+  assertVisas(s, deps.now());
   const h = await senaste(deps, sid, uid);
   if (h) minnsLank(deps, sid, uid, h);
   let status = statusUrMinnet(deps, sid, cfgFor(s), deps.now());
@@ -315,7 +316,7 @@ function larareFor(roll, s) {
 
 /**
  * msAvsluta. deps.roll(auth) = callerRole (index.js) – null för elever. → { result, redan }
- * Eleven får resultatet inom matchens tidsgräns (playerFor → matchUtgangen), läraren alltid.
+ * Eleven får resultatet inom matchens tidsgräns (assertVisas), läraren alltid.
  */
 export async function avsluta(deps, auth, raw) {
   const { db, FieldValue, Timestamp } = deps;
@@ -325,7 +326,10 @@ export async function avsluta(deps, auth, raw) {
   const w = matchWindow(s);
   if (!w) throw new KsError("failed-precondition", "Matchen har inte startat.");
   const larare = larareFor(deps.roll ? await deps.roll(auth) : null, s);
-  if (!larare) await playerFor(deps, sid, auth?.uid, s);
+  if (!larare) {
+    await playerFor(deps, sid, auth?.uid, s);
+    assertVisas(s, deps.now());
+  }
   if (s.result) return { result: s.result, redan: true };
   if (!larare && s.status !== "finished" && deps.now() < w.end) throw new KsError("failed-precondition", "Stormen pågår fortfarande.");
   if (s.status !== "finished") {

@@ -27,7 +27,7 @@
 // ============================================================================
 
 import { KsError } from "./kistspel-rattning.js";
-import { matchUtgangen, matchWindow } from "./kistspel-core.js";
+import { matchWindow } from "./kistspel-core.js";
 import { toMs } from "./kistspel/ks-regler.js";
 
 export const FORMAT = "meteorstorm";
@@ -135,7 +135,6 @@ export async function playerFor(deps, sid, uid, s) {
     satt(m.spelare, key, p, 5000);
   }
   if (!(s.participatingClassIds || []).includes(p.classId)) throw new KsError("permission-denied", "Gå med i matchen först.");
-  if (matchUtgangen(s, deps.now())) throw new KsError("permission-denied", "Matchen visas inte längre.");
   return p;
 }
 

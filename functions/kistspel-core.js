@@ -90,6 +90,11 @@ export function matchUtgangen(s, now) {
   return now >= (toMs(s.finishedAt) ?? 0) + UTGANGEN_MS;
 }
 
+/** Nekar eleven matchens läge och resultat när tidsgränsen har gått ut. */
+export function assertVisas(s, now) {
+  if (matchUtgangen(s, now)) throw new KsError("permission-denied", "Matchen visas inte längre.");
+}
+
 function parseSid(raw) {
   const sid = raw?.sid;
   if (typeof sid !== "string" || !SID_RE.test(sid)) throw bad("Matchens id saknas.");

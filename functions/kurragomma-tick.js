@@ -23,6 +23,7 @@
 // ============================================================================
 
 import { KsError } from "./kistspel-rattning.js";
+import { assertVisas } from "./kistspel-core.js";
 import { tystnadVisslar, arFrankopplad, behoverNySokare, valjSlumpade, arSlut } from "./kurragomma/kg-regler.js";
 import { TYSTNAD_MS, FRANKOPPLAD_MS } from "./kurragomma/kg-config.js";
 import { toMs } from "./kistspel/ks-regler.js";
@@ -95,7 +96,10 @@ async function alltidEnSokare(deps, sid, s, nu, gomdaKvar) {
 export async function tick(deps, auth, raw) {
   const sid = parseSid(raw);
   let s = await redo(deps, sid);
-  if (!larareFor(deps.roll ? await deps.roll(auth) : null, s)) await playerFor(deps, sid, auth?.uid, s);
+  if (!larareFor(deps.roll ? await deps.roll(auth) : null, s)) {
+    await playerFor(deps, sid, auth?.uid, s);
+    assertVisas(s, deps.now());
+  }
   const nu = deps.now();
   if (s.status !== "live") return { fas: s.kgFas, klart: true, result: s.result || null, avslutade: false };
   const { slut } = tider(s);
