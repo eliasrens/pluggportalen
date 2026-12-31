@@ -56,8 +56,6 @@ const UNDANTAG = {
   "styles/45-larare-elever-admin.css": 7,
   "styles/48-matchdagen.css": 3,
   "styles/59-laxor-larare.css": 1,
-  "teacher-accounts.css": 6,
-  "teacher-season.css": 2,
 };
 
 const NAMN = "aqua|beige|black|blue|brown|coral|crimson|cyan|fuchsia|gold|gr[ae]y|green|indigo|ivory|khaki|lavender|lime|magenta|maroon|navy|olive|orange|orchid|pink|plum|purple|red|salmon|silver|teal|tomato|turquoise|violet|white|yellow";

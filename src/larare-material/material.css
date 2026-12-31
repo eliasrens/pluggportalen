@@ -24,7 +24,7 @@
 .ma-sida .uv-form .field > :is(input:not([type="checkbox"], [type="radio"]), select, textarea) { width: 100%; max-width: 480px; }
 .ma-sida .uv-form fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
 .ma-sida .uv-form legend { padding: 0; color: var(--lu-text); font-size: var(--lu-text-3); font-weight: 600; }
-.ma-sida .uv-form code { padding: 0; background: none; color: inherit; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+.ma-sida code { padding: 0; background: none; color: inherit; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
 
 /* Ett val i en grupp: kryss eller knapp med text */
 .ma-sida .ma-val { display: inline-flex; align-items: center; gap: var(--lu-avst-8); min-height: 40px; color: var(--lu-text); font-size: var(--lu-text-2); font-weight: 400; cursor: pointer; }
@@ -36,3 +36,8 @@
 .ma-sida .uv-form.teacher-dark .acct-tbl .ae-invalid .cell { border-color: var(--lu-uppmarksamhet); }
 .ma-sida .uv-form .gc-err, .ma-sida .uv-form .ae-err { color: var(--lu-uppmarksamhet); font-size: var(--lu-text-2); }
 .ma-sida .uv-form .field > input.ma-antal[type="number"] { max-width: 96px; }
+
+/* Beskedet efter en ändring kan stå överst i detaljerna */
+.ma-sida .uv-form > .lu-brod:first-child, .ma-sida .uv-besked { margin-top: var(--lu-avst-12); }
+.ma-sida .lu-detalj .uv-besked { margin: 0; }
+.ma-sida .lu-detalj .uv-form legend { font-size: var(--lu-text-2); }

@@ -1,133 +1,128 @@
 // ============================================================================
-// Pluggporten – lärarsidan: Lärarkonton (teacher-accounts.js, #677)
+// Pluggporten – lärarsidan: Lärarkonton (teacher-accounts.js, #677, ny design #997)
 // ----------------------------------------------------------------------------
 // #/larare/konton – BARA för admin (spec docs/UTVECKLINGSUPPDRAG_LARARKONTON.md §3):
-//   * tabell över alla lärarkonton (namn, användarnamn, roll, klasser, status)
-//   * "Nytt konto": visningsnamn + användarnamn (förslag ur namnet), roll,
-//     lösenord eller "Skapa ett lösenord åt mig", klasser med "Välj klasser som
-//     börjar på 4" → Cloud Functionen adminCreateTeacher
-//   * "Hantera" på en rad → teacher-accounts-manage.js (namn, klasser, lösenord,
-//     stäng av/aktivera, roll, radera)
-// Registreras i TEACHER_TABS med admin: true (fliken syns bara för admin) och
+//   * listan med alla lärarkonton (namn, användarnamn, roll, klasser, avstängt).
+//     En rad öppnar detaljytan (?konto=<uid>) → teacher-accounts-manage.js: namn,
+//     klasser, lösenord, stäng av/aktivera, roll, radera
+//   * "Nytt konto" är en egen sida, ?vy=ny: visningsnamn + användarnamn (förslag ur
+//     namnet), roll, lösenord eller "Skapa ett lösenord åt mig", klasser med "Välj
+//     klasser som börjar på 4" → Cloud Functionen adminCreateTeacher
+// Registreras i TEACHER_TABS med admin: true (raden syns bara för admin) och
 // laddas DYNAMISKT (#271). Servern spärrar oavsett (functions + firestore.rules).
 // ============================================================================
 
-import { el, esc, icon, isTeacher, renderGate, teacherHead, teacherNav } from "./teacher-shared.js";
+import { el, errText, esc, isTeacher, renderGate, teacherNav } from "./teacher-shared.js";
 import { getClasses } from "./data-classes.js";
-import {
-  ROLE_LABEL, activeChip, classNames, classPicker, ensureAccountsCss, passwordField, roleChip, suggestUsername,
-} from "./teacher-accounts-parts.js";
+import { detaljyta, h, knapp, rader, tomtLage } from "./larare-ui/index.js";
+import { besked, enkelYta, felText, tillbaka } from "./larare-undervisning/vy.js";
+import { listrad } from "./larare-undervisning/rad.js";
+import { huvud, oppnaSida } from "./larare-material/sida.js";
+import { egetFormular, farLamna } from "./larare-material/vakt.js";
+import { ROLE_LABEL, classNames, classPicker, passwordField, suggestUsername } from "./teacher-accounts-parts.js";
+import { kontoDetalj } from "./teacher-accounts-manage.js";
 
 const HASH = "#/larare/konton";
+const HJALP = `Admin kan allt. Ett <b>årskurskonto</b> delas av lärarna i en årskurs och arbetar bara med klasserna du ger det:
+  statistik, material, vad klassen ser, fokusläge, elevlösenord och Live.`;
+let nyss = null; // inloggningen till kontot som just skapats, till listan
 
 /** Route-handler (TEACHER_TABS). */
 export async function pageLarareKonton(ctx) {
   ctx.renderTopbar();
   if (!isTeacher()) return renderGate(ctx);
-  ensureAccountsCss();
-  const page = el(`<div class="teacher-page teacher-dark ta-page"></div>`);
-  page.append(teacherNav(ctx, "konton"), teacherHead(ctx, "konton"));
-  const body = el(`<div class="spinner">Laddar lärarkonton…</div>`);
-  page.appendChild(body);
-  ctx.app.replaceChildren(page);
+  const q = new URLSearchParams(location.hash.split("?")[1] || "");
+  const ny = q.get("vy") === "ny";
+  teacherNav(ctx, "konton");
+  const rot = await oppnaSida(ctx, { cls: "ta-page", laddar: "Laddar lärarkonton…" });
+  if (!rot) return;
+  const fel = (text) => rot.replaceChildren(enkelYta(huvud(ctx, { rubrik: "Lärarkonton" }), felText(text)));
   try {
     const api = await import("./data-teacher-accounts.js");
     // Färska claims: en nyss migrerad admin ska inte behöva logga ut och in.
     const claims = await api.refreshClaims().catch(() => ({}));
-    if (window.location.hash.split("?")[0] !== HASH) return;
-    body.remove();
-    if (claims.admin !== true) {
-      page.appendChild(el(`<div class="panel"><div class="msg error">Det här kan bara admin göra.</div></div>`));
-      return;
-    }
+    if (!rot.isConnected) return;
+    if (claims.admin !== true) return fel("Det här kan bara admin göra.");
+    if (ny) return await visaNytt(ctx, rot, api);
     const me = (await import("./firebase-config.js")).auth.currentUser?.uid || "";
-    await renderAccounts(ctx, page, api, me);
+    await visaLista(ctx, rot, api, { me, oppen: q.get("konto") });
   } catch (err) {
-    body.remove();
-    page.appendChild(el(`<div class="panel"><div class="msg error">Kunde inte ladda lärarkontona: ${esc(err.message)}</div></div>`));
+    if (rot.isConnected) fel(`Kunde inte ladda lärarkontona: ${errText(err)}`);
   }
 }
 
-async function renderAccounts(ctx, page, api, me, flash = "") {
-  const [accounts, classes] = await Promise.all([api.listTeacherAccounts(), getClasses().catch(() => [])]);
-  const view = el(`<div class="ta-oversikt">
-    <div class="row-inline ta-topp">
-      <p class="hint">Admin kan allt. Ett <b>årskurskonto</b> delas av lärarna i en årskurs och arbetar bara
-        med klasserna du ger det: statistik, material, vad klassen ser, fokusläge, elevlösenord och Live.</p>
-      <button type="button" class="btn gron small" data-ny="1">${icon("plus", 16)}<span>Nytt konto</span></button>
-    </div>
-    <div class="ta-flash" role="status">${flash}</div>
-    <div class="ta-form-host"></div>
-    <div class="table-scroll"><table class="tbl ta-tbl">
-      <thead><tr><th>Visningsnamn</th><th>Användarnamn</th><th>Roll</th><th>Klasser</th><th>Status</th><th><span class="sr-only">Hantera</span></th></tr></thead>
-      <tbody>${accounts.length ? accounts.map((a) => rowHtml(a, classes, me)).join("")
-        : `<tr><td colspan="6" class="hint">Inga lärarkonton ännu – kör migreringsskriptet (docs/ADMIN.md).</td></tr>`}</tbody>
-    </table></div>
-  </div>`);
-  const host = view.querySelector(".ta-form-host");
-  const nyBtn = view.querySelector("[data-ny]");
-  const reload = (msg) => {
-    view.remove();
-    return renderAccounts(ctx, page, api, me, msg).catch((err) =>
-      page.appendChild(el(`<div class="panel"><div class="msg error">${esc(err.message)}</div></div>`)));
-  };
-  const closeHost = () => {
-    host.replaceChildren();
-    nyBtn.hidden = false;
-    view.querySelectorAll(".ta-rad.vald").forEach((r) => r.classList.remove("vald"));
-  };
-  nyBtn.addEventListener("click", () => {
-    closeHost();
-    nyBtn.hidden = true;
-    host.appendChild(createForm(api, classes, { onDone: reload, onCancel: closeHost }));
-    host.querySelector("input")?.focus();
-  });
-  view.querySelectorAll("[data-hantera]").forEach((b) =>
-    b.addEventListener("click", async () => {
-      closeHost();
-      const acc = accounts.find((a) => a.uid === b.dataset.hantera);
-      b.closest("tr").classList.add("vald");
-      const { renderManage } = await import("./teacher-accounts-manage.js");
-      host.appendChild(renderManage(api, acc, classes, { me, onDone: reload, onCancel: closeHost }));
-      host.scrollIntoView({ block: "nearest", behavior: "smooth" });
-    })
-  );
-  page.appendChild(view);
-}
+async function visaLista(ctx, rot, api, { me, oppen }) {
+  const las = () => Promise.all([api.listTeacherAccounts(), getClasses().catch(() => [])]);
+  let [konton, klasser] = await las();
+  if (!rot.isConnected) return;
+  const kvitto = besked(), lista = h("div", { class: "uv-del" }), kvittoplats = h("div", {}, kvitto.el);
+  let kvittoFor = null; // kontot som beskedet gäller: då står det i detaljerna
+  const hitta = (uid) => konton.find((a) => a.uid === uid);
+  const klasstext = (a) => (a.role === "admin" ? "alla klasser" : classNames(a.classIds, klasser).join(", ") || "inga klasser");
 
-function rowHtml(a, classes, me) {
-  const klasser = a.role === "admin" ? `<span class="hint">Alla klasser</span>`
-    : esc(classNames(a.classIds, classes).join(", ")) || `<span class="hint">Inga klasser</span>`;
-  return `<tr class="ta-rad${a.active === false ? " ta-av" : ""}">
-    <td><b>${esc(a.displayName || a.username)}</b>${a.uid === me ? ` <small class="hint">(du)</small>` : ""}</td>
-    <td><code>${esc(a.username || "")}</code></td>
-    <td>${roleChip(a.role)}</td>
-    <td class="ta-klass-cell">${klasser}</td>
-    <td>${activeChip(a.active)}</td>
-    <td class="ta-handling"><button type="button" class="btn ghost small" data-hantera="${esc(a.uid)}">${icon("pencil", 15)}<span>Hantera</span></button></td>
-  </tr>`;
+  const rad = (a) => listrad({
+    id: a.uid, namn: `${a.displayName || a.username}${a.uid === me ? " (du)" : ""}`, under: a.username,
+    lage: [a.active === false && "Avstängt", ROLE_LABEL[a.role] || a.role, klasstext(a)].filter(Boolean).join(" · "),
+  });
+
+  /** Efter en ändring: läs om kontona och visa beskedet där läraren står. */
+  async function klar(text, uid) {
+    [konton, klasser] = await las();
+    if (!rot.isConnected) return;
+    kvittoFor = hitta(uid) ? uid : null;
+    kvittoplats.append(kvitto.el);
+    kvitto.visa(text);
+    rita();
+    kvitto.el.scrollIntoView({ block: "nearest" });
+  }
+
+  const vy = h("div", {}, huvud(ctx, { rubrik: "Lärarkonton", hjalp: HJALP,
+    knappar: [knapp({ text: "Nytt konto", ikon: "plus", typ: "huvud", onClick: () => ctx.go(`${HASH}?vy=ny`) })] }), kvittoplats, lista);
+  const yta = detaljyta({
+    lista: vy, sidnamn: "Lärarkonton",
+    farLamna: () => farLamna(yta.el.querySelector(".lu-detalj")),
+    visa: (uid) => {
+      const a = hitta(uid);
+      if (!a) return null;
+      if (kvittoFor !== uid) kvittoplats.append(kvitto.el);
+      return kontoDetalj(api, a, klasser, { me, klasstext: klasstext(a), klar, kvitto: kvittoFor === uid && kvitto.el });
+    },
+    onByt: (uid) => {
+      if (!uid) kvittoplats.append(kvitto.el);
+      history.replaceState(history.state, "", uid ? `${HASH}?konto=${encodeURIComponent(uid)}` : HASH);
+    },
+  });
+  function rita() {
+    lista.replaceChildren(konton.length ? rader(...konton.map(rad))
+      : tomtLage({ ikon: "key", rubrik: "Inga lärarkonton än", text: "Kör migreringsskriptet (docs/ADMIN.md)." }));
+    yta.uppdatera();
+  }
+  rita();
+  rot.replaceChildren(yta.el);
+  if (nyss) kvitto.visa(nyss);
+  nyss = null;
+  if (oppen) yta.oppna(oppen);
 }
 
 /** "Nytt konto" (§3.2). Skapar inloggning, claims och dokument via adminCreateTeacher. */
-function createForm(api, classes, { onDone, onCancel }) {
-  const form = el(`<form class="panel ta-form" novalidate>
-    <h2 class="subhead">${icon("plus", 18)}<span>Nytt lärarkonto</span></h2>
-    <div class="ta-rad2">
-      <div class="field"><label for="ta-namn">Visningsnamn</label>
-        <input id="ta-namn" type="text" maxlength="60" placeholder="Årskurs 4" autocomplete="off" /></div>
-      <div class="field"><label for="ta-user">Användarnamn <small>(för inloggningen)</small></label>
-        <input id="ta-user" type="text" maxlength="40" placeholder="arskurs4" autocomplete="off" spellcheck="false" /></div>
-    </div>
-    <div class="field ta-roll"><span class="ta-label">Roll</span>
-      <label><input type="radio" name="ta-roll" value="arskurs" checked /> ${ROLE_LABEL.arskurs} – bara valda klasser</label>
-      <label><input type="radio" name="ta-roll" value="admin" /> ${ROLE_LABEL.admin} – full behörighet</label>
-    </div>
+async function visaNytt(ctx, rot, api) {
+  const klasser = await getClasses().catch(() => []);
+  if (!rot.isConnected) return;
+  const form = el(`<form class="ma-falt" novalidate>
+    <div class="field"><label for="ta-namn">Visningsnamn</label>
+      <input id="ta-namn" type="text" maxlength="60" placeholder="Årskurs 4" autocomplete="off" /></div>
+    <div class="field"><label for="ta-user">Användarnamn <small>(för inloggningen)</small></label>
+      <input id="ta-user" type="text" maxlength="40" placeholder="arskurs4" autocomplete="off" spellcheck="false" /></div>
+    <fieldset><legend>Roll</legend><div class="ma-valrad">
+      <label class="ma-val"><input type="radio" name="ta-roll" value="arskurs" checked /> <span>${ROLE_LABEL.arskurs} – bara valda klasser</span></label>
+      <label class="ma-val"><input type="radio" name="ta-roll" value="admin" /> <span>${ROLE_LABEL.admin} – full behörighet</span></label>
+    </div></fieldset>
     <div class="ta-losen-host"></div>
     <div class="ta-klass-host"></div>
     <div class="ta-fel" role="alert"></div>
-    <div class="row-inline">
-      <button type="submit" class="btn gron small">${icon("check", 16)}<span>Spara</span></button>
-      <button type="button" class="btn ghost small" data-avbryt="1">Avbryt</button>
+    <div class="lu-knappar">
+      <button type="submit" class="btn uv-huvud">Skapa konto</button>
+      <button type="button" class="btn ghost" data-avbryt="1">Avbryt</button>
     </div>
   </form>`);
   const $ = (s) => form.querySelector(s);
@@ -135,7 +130,7 @@ function createForm(api, classes, { onDone, onCancel }) {
   const user = $("#ta-user");
   const pw = passwordField("ta-pw");
   $(".ta-losen-host").appendChild(pw.node);
-  const picker = classPicker(classes, [], { digitFrom: () => namn.value || user.value });
+  const picker = classPicker(klasser, [], { digitFrom: () => namn.value || user.value });
   $(".ta-klass-host").appendChild(picker.node);
   const role = () => form.querySelector('input[name="ta-roll"]:checked').value;
   const syncRole = () => ($(".ta-klass-host").hidden = role() === "admin");
@@ -148,7 +143,18 @@ function createForm(api, classes, { onDone, onCancel }) {
     if (!egetNamn) user.value = suggestUsername(namn.value);
     picker.refresh();
   });
-  $("[data-avbryt]").addEventListener("click", onCancel);
+
+  let slapp = false; // skapat eller avbrutet: inget att varna för
+  const koll = egetFormular(form, {
+    osparat: () => !slapp && !!(namn.value.trim() || user.value.trim() || pw.value() || picker.selected().length),
+    text: "Skapa kontot eller avbryt innan du går vidare.", knapp: $('[type="submit"]'),
+  });
+  const tillListan = () => {
+    slapp = true;
+    koll();
+    ctx.go(HASH);
+  };
+  $("[data-avbryt]").addEventListener("click", tillListan);
 
   let saving = false;
   form.addEventListener("submit", async (ev) => {
@@ -174,12 +180,14 @@ function createForm(api, classes, { onDone, onCancel }) {
     fel.innerHTML = `<div class="msg">Skapar kontot…</div>`;
     try {
       await api.createTeacher(data);
-      onDone(`<div class="msg ok">✓ ${esc(data.displayName)} är skapat. Inloggning: <b>${esc(data.username)}</b>
-        · lösenord <b>${esc(data.password)}</b> – skriv upp det nu, det sparas inte.</div>`);
+      nyss = h("span", {}, `${data.displayName} är skapat. Inloggning: `, h("b", {}, data.username), " · lösenord ", h("b", {}, data.password), " – skriv upp det nu, det sparas inte.");
+      if (rot.isConnected) tillListan();
     } catch (err) {
       saving = false;
       fel.innerHTML = `<div class="msg error">${esc(err.message)}</div>`;
     }
   });
-  return form;
+  rot.replaceChildren(enkelYta(tillbaka("Lärarkonton", HASH), huvud(ctx, { rubrik: "Nytt konto" }),
+    h("div", { class: "teacher-dark uv-form uv-smal" }, form)));
+  namn.focus();
 }

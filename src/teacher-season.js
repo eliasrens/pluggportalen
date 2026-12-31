@@ -13,12 +13,15 @@
 // Registreras i TEACHER_TABS med admin: true och laddas DYNAMISKT (#271).
 // ============================================================================
 
-import { el, esc, errText, icon, isTeacher, renderGate, teacherHead, teacherNav } from "./teacher-shared.js";
+import { el, esc, errText, isTeacher, renderGate, teacherNav } from "./teacher-shared.js";
+import { bekrafta, h } from "./larare-ui/index.js";
+import { besked, enkelYta, felText } from "./larare-undervisning/vy.js";
+import { huvud, oppnaSida } from "./larare-material/sida.js";
+import { egetFormular } from "./larare-material/vakt.js";
 import {
   SEASONS, TILLAGG, defaultTillaggUntil, describeSeason, formatUntil, fromLocalInput, toLocalInput,
 } from "./season-config.js";
 
-const HASH = "#/larare/admin/sasong";
 export const CONFIRM_TEXT = "Detta ändras för alla elever direkt.";
 export const JUL_TIPS = "Tips: Vinter passar ihop med Jul.";
 
@@ -35,121 +38,105 @@ const tid = (t) =>
     ? { radio: "ts-hw", until: "ts-until", inget: "ts-inget" }
     : { radio: `ts-${t.id}`, until: `ts-until-${t.id}`, inget: `ts-inget-${t.id}` };
 
-/** Ett tilläggs rad i formuläret (samma utseende för alla tillägg). */
+/** Ett tilläggs del i formuläret (samma utseende för alla tillägg). */
 function tillaggRad(t) {
   const i = tid(t);
   return `<fieldset class="ts-grupp" data-tillagg="${esc(t.id)}"><legend>${esc(t.label)}</legend>
-            <div class="ts-knappar">
-              <label class="ts-opt"><input type="radio" name="${i.radio}" value="av" /> <span>Av</span></label>
-              <label class="ts-opt"><input type="radio" name="${i.radio}" value="pa" /> <span>På</span></label>
+            <div class="ma-valrad">
+              <label class="ma-val"><input type="radio" name="${i.radio}" value="av" /> <span>Av</span></label>
+              <label class="ma-val"><input type="radio" name="${i.radio}" value="pa" /> <span>På</span></label>
             </div>
             <div class="ts-slut">
               <div class="field"><label for="${i.until}">Slutdatum <small>(stängs automatiskt för alla efter det)</small></label>
                 <input id="${i.until}" type="datetime-local" /></div>
-              <label class="ts-inget"><input type="checkbox" id="${i.inget}" /> Inget slutdatum</label>
+              <label class="ma-val"><input type="checkbox" id="${i.inget}" /> <span>Inget slutdatum</span></label>
               <button type="button" class="btn ghost small" data-forval="1">Förval: ${esc(t.standardText)}</button>
             </div>
             ${TILLAGG_HINT[t.id] ? `<p class="hint">${TILLAGG_HINT[t.id]}</p>` : ""}
           </fieldset>`;
 }
 
-function ensureCss() {
-  if (document.querySelector('link[data-ts-css="1"]')) return;
-  const link = document.createElement("link");
-  link.rel = "stylesheet";
-  link.href = new URL("./teacher-season.css", import.meta.url).href;
-  link.dataset.tsCss = "1";
-  document.head.appendChild(link);
-}
-
 /** Route-handler (TEACHER_TABS). */
 export async function pageLarareSasong(ctx) {
   ctx.renderTopbar();
   if (!isTeacher()) return renderGate(ctx);
-  ensureCss();
-  const page = el(`<div class="teacher-page teacher-dark ts-page"></div>`);
-  page.append(teacherNav(ctx, "sasong"), teacherHead(ctx, "sasong"));
-  const body = el(`<div class="spinner">Laddar säsongen…</div>`);
-  page.appendChild(body);
-  ctx.app.replaceChildren(page);
+  teacherNav(ctx, "sasong");
+  let slutaLyssna = null; // säsongen följs live tills sidan lämnas
+  const rot = await oppnaSida(ctx, { cls: "ts-page", laddar: "Laddar säsongen…", stilar: ["sasong.css"], stada: () => slutaLyssna?.() });
+  if (!rot) return;
+  const topp = huvud(ctx, { rubrik: "Säsong" });
   try {
     const [season, clock] = await Promise.all([import("./season.js"), import("./data-class-lock.js")]);
     await Promise.race([season.seasonLoaded(), new Promise((r) => setTimeout(r, 4000))]);
     await clock.syncServerClock();
-    if (window.location.hash.split("?")[0] !== HASH) return;
-    body.remove();
-    page.appendChild(renderForm(season, clock.serverNow));
+    if (!rot.isConnected) return;
+    const form = sasongsform(season, clock.serverNow);
+    slutaLyssna = season.onSeasonChange(form.visaNu);
+    rot.replaceChildren(enkelYta(topp, form.el));
   } catch (err) {
-    body.remove();
-    page.appendChild(el(`<div class="panel"><div class="msg error">Kunde inte ladda säsongen: ${esc(err.message)}</div></div>`));
+    if (rot.isConnected) rot.replaceChildren(enkelYta(topp, felText(`Kunde inte ladda säsongen: ${err.message}`)));
   }
 }
 
-function renderForm(season, now) {
+function sasongsform(season, now) {
   const cur = season.getSeason();
   // Formulärets läge (sparas först efter bekräftelsen): säsongen + per tillägg
   // { pa, until }. Saknat datum: förvalet om tillägget är av, annars "inget slutdatum".
-  const val = { season: cur.season, tl: {} };
+  let val = { season: cur.season, tl: {} };
   for (const t of TILLAGG) {
     const pa = !!cur[t.falt];
     val.tl[t.id] = { pa, until: cur[t.tillFalt] ?? (pa ? null : defaultTillaggUntil(t.id, now())) };
   }
-  const node = el(`<div class="ts-wrap">
-    <div class="panel ts-nu" role="status" aria-live="polite"></div>
-    <form class="panel ts-form" novalidate>
-      <div class="ts-grid">
-        <div class="ts-val">
-          <fieldset class="ts-grupp"><legend>Säsong i världen</legend>
-            <div class="ts-knappar">${Object.entries(SEASONS).map(([k, s]) =>
-              `<label class="ts-opt"><input type="radio" name="ts-season" value="${esc(k)}" /> <span>${esc(s.label)}</span></label>`).join("")}</div>
-            <p class="hint">Gäller huset utifrån, trädgården, byn och grannbyn – inte spelen, Plugga, Live eller lärarsidan.</p>
-          </fieldset>
-          ${TILLAGG.map(tillaggRad).join("")}
+  const nu = h("p", { class: "lu-brod", role: "status", "aria-live": "polite" });
+  const form = el(`<form class="ts-form" novalidate>
+      <div class="ts-val">
+        <fieldset class="ts-grupp"><legend>Säsong i världen</legend>
+          <div class="ma-valrad">${Object.entries(SEASONS).map(([k, s]) =>
+            `<label class="ma-val"><input type="radio" name="ts-season" value="${esc(k)}" /> <span>${esc(s.label)}</span></label>`).join("")}</div>
+          <p class="hint">Gäller huset utifrån, trädgården, byn och grannbyn – inte spelen, Plugga, Live eller lärarsidan.</p>
+        </fieldset>
+        ${TILLAGG.map(tillaggRad).join("")}
+        <p class="lu-fel ts-fel" role="alert"></p>
+        <div class="ts-kvitto"></div>
+        <div class="lu-knappar ts-spara-rad">
+          <button type="submit" class="btn uv-huvud">Spara</button>
+          <button type="button" class="btn ghost" data-angra="1">Ångra</button>
+          <span class="hint">${esc(CONFIRM_TEXT)}</span>
         </div>
-        <figure class="ts-forhand"><div class="ts-svg"></div>
-          <figcaption class="hint">Förhandsvisning (förenklad)</figcaption>
-          <p class="msg ts-tips" hidden>${esc(JUL_TIPS)}</p></figure>
+        <div class="ts-bekrafta"></div>
       </div>
-      <div class="ts-fel" role="alert"></div>
-      <div class="ts-bekrafta" hidden>
-        <div class="msg warn"><b>${esc(CONFIRM_TEXT)}</b> <span class="ts-sammanfatt"></span></div>
-        <div class="row-inline">
-          <button type="button" class="btn gron small" data-ja="1">${icon("check", 16)}<span>Ja, ändra för alla</span></button>
-          <button type="button" class="btn ghost small" data-nej="1">Avbryt</button>
-        </div>
-      </div>
-      <div class="row-inline ts-spara-rad">
-        <button type="submit" class="btn gron small" data-spara="1">${icon("save", 16)}<span>Spara</span></button>
-        <span class="hint">${esc(CONFIRM_TEXT)}</span>
-      </div>
-    </form>
-  </div>`);
-  const $ = (s) => node.querySelector(s);
-  const form = $(".ts-form");
-  // Per tillägg: radens element.
+      <figure class="ts-forhand"><div class="ts-svg"></div>
+        <figcaption class="hint">Förhandsvisning (förenklad)</figcaption>
+        <p class="ts-tips" hidden>${esc(JUL_TIPS)}</p></figure>
+    </form>`);
+  const $ = (s) => form.querySelector(s);
+  // Per tillägg: delens element.
   const rader = TILLAGG.map((t) => {
     const i = tid(t);
-    const rad = node.querySelector(`[data-tillagg="${t.id}"]`);
+    const rad = $(`[data-tillagg="${t.id}"]`);
     return { t, i, rad, untilEl: rad.querySelector(`#${i.until}`), ingetEl: rad.querySelector(`#${i.inget}`), forval: rad.querySelector("[data-forval]") };
   });
   const fel = $(".ts-fel");
-  const bekrafta = $(".ts-bekrafta");
   const sparaRad = $(".ts-spara-rad");
+  const kvitto = besked();
+  $(".ts-kvitto").append(kvitto.el);
 
-  const visaNu = (s) => {
-    $(".ts-nu").innerHTML = `<span class="ts-nu-etikett">Just nu för eleverna:</span> <b>${esc(describeSeason(s, now()))}</b>`;
-  };
+  // Live: en ändring (härifrån eller från en annan admin) eller ett passerat slutdatum syns direkt.
+  const visaNu = (s) => nu.replaceChildren(h("span", { class: "lu-svag" }, "Just nu för eleverna: "), h("b", {}, describeSeason(s, now())));
   visaNu(cur);
-  // Live: en ändring (härifrån eller från en annan admin) eller ett passerat
-  // slutdatum syns direkt. Avregistreras när admin lämnar sidan.
-  const av = season.onSeasonChange((s) => {
-    if (!node.isConnected) return av();
-    visaNu(s);
-  });
+
+  let sparat = JSON.stringify(val);
+  const osparat = () => JSON.stringify(val) !== sparat;
+  const koll = egetFormular(form, { osparat, text: "Spara eller ångra ändringarna innan du går vidare.", fel,
+    knapp: () => (sparaRad.hidden ? $(".ts-bekrafta .lu-knapp") : $('[type="submit"]')) });
 
   const aktivt = (v) => v.pa && (v.until == null || v.until > now());
+  const stang = () => {
+    $(".ts-bekrafta").replaceChildren();
+    sparaRad.hidden = false;
+  };
   const sync = () => {
-    form.querySelector(`input[name="ts-season"][value="${val.season}"]`).checked = true;
+    $(`input[name="ts-season"][value="${val.season}"]`).checked = true;
     for (const { t, i, rad, untilEl, ingetEl, forval } of rader) {
       const v = val.tl[t.id];
       rad.querySelector(`input[name="${i.radio}"][value="${v.pa ? "pa" : "av"}"]`).checked = true;
@@ -158,60 +145,45 @@ function renderForm(season, now) {
       untilEl.disabled = !v.pa || v.until == null;
       ingetEl.disabled = !v.pa;
       forval.disabled = !v.pa;
-      rad.querySelector(".ts-slut").classList.toggle("ts-av", !v.pa);
+      rad.querySelector(".ts-slut").hidden = !v.pa; // ett avstängt tillägg har inget slutdatum
     }
     $(".ts-svg").innerHTML = previewSvg(val.season, aktivt(val.tl.halloween), { jul: aktivt(val.tl.jul) });
     // A.2: Jul kräver inte vinter, men tipset visas under Sommar/Höst.
     $(".ts-tips").hidden = !(val.tl.jul.pa && val.season !== "vinter");
+    $("[data-angra]").hidden = !osparat();
+    fel.textContent = "";
+    koll();
     stang();
-  };
-  const stang = () => {
-    bekrafta.hidden = true;
-    sparaRad.hidden = false;
   };
 
   form.querySelectorAll('input[name="ts-season"]').forEach((r) =>
     r.addEventListener("change", () => ((val.season = r.value), sync())));
   for (const { t, i, rad, untilEl, ingetEl, forval } of rader) {
-    const v = val.tl[t.id];
     const forvalt = () => defaultTillaggUntil(t.id, now());
     rad.querySelectorAll(`input[name="${i.radio}"]`).forEach((r) =>
       r.addEventListener("change", () => {
+        const v = val.tl[t.id];
         v.pa = r.value === "pa";
         if (v.pa && v.until != null && v.until <= now()) v.until = forvalt();
         sync();
       }));
     ingetEl.addEventListener("change", () => {
-      v.until = ingetEl.checked ? null : forvalt();
+      val.tl[t.id].until = ingetEl.checked ? null : forvalt();
       sync();
     });
     untilEl.addEventListener("change", () => {
-      v.until = fromLocalInput(untilEl.value);
+      val.tl[t.id].until = fromLocalInput(untilEl.value);
       sync();
     });
-    forval.addEventListener("click", () => ((v.until = forvalt()), sync()));
+    forval.addEventListener("click", () => ((val.tl[t.id].until = forvalt()), sync()));
   }
-
-  form.addEventListener("submit", (ev) => {
-    ev.preventDefault();
-    fel.innerHTML = "";
-    for (const { t, ingetEl } of rader) {
-      const v = val.tl[t.id];
-      if (v.pa && !ingetEl.checked && v.until == null) {
-        fel.innerHTML = `<div class="msg error">${esc(t.label)}: skriv ett slutdatum – eller kryssa i Inget slutdatum.</div>`;
-        return;
-      }
-      if (v.pa && v.until != null && v.until <= now()) {
-        fel.innerHTML = `<div class="msg error">${esc(t.label)}: slutdatumet har redan passerat – välj ett datum framåt.</div>`;
-        return;
-      }
-    }
-    $(".ts-sammanfatt").textContent = `Nytt läge: ${describeSeason(spara(), now())}.`;
-    bekrafta.hidden = false;
-    sparaRad.hidden = true;
-    $("[data-ja]").focus();
+  $("[data-angra]").addEventListener("click", () => {
+    val = JSON.parse(sparat);
+    sync();
+    $('[type="submit"]').focus();
   });
-  const spara = () => {
+
+  const attSpara = () => {
     const s = { season: val.season };
     for (const t of TILLAGG) {
       const v = val.tl[t.id];
@@ -220,28 +192,40 @@ function renderForm(season, now) {
     }
     return s;
   };
-  $("[data-nej]").addEventListener("click", stang);
-  let saving = false;
-  $("[data-ja]").addEventListener("click", async () => {
-    if (saving) return;
-    saving = true;
-    fel.innerHTML = `<div class="msg">Sparar…</div>`;
-    try {
-      await season.saveSeason(spara());
-      const s = spara();
-      const stangs = TILLAGG.filter((t) => s[t.falt] && s[t.tillFalt])
-        .map((t) => ` – ${t.label} stängs automatiskt ${formatUntil(s[t.tillFalt], now())}`).join("");
-      fel.innerHTML = `<div class="msg ok">✓ Sparat. Eleverna ser nu: ${esc(describeSeason(s, now()))}${esc(stangs)}.</div>`;
-      stang();
-    } catch (err) {
-      fel.innerHTML = `<div class="msg error">${esc(errText(err))}</div>`;
-    } finally {
-      saving = false;
+  form.addEventListener("submit", (ev) => {
+    ev.preventDefault();
+    fel.textContent = "";
+    for (const { t, ingetEl } of rader) {
+      const v = val.tl[t.id];
+      if (v.pa && !ingetEl.checked && v.until == null) return void (fel.textContent = `${t.label}: skriv ett slutdatum – eller kryssa i Inget slutdatum.`);
+      if (v.pa && v.until != null && v.until <= now()) return void (fel.textContent = `${t.label}: slutdatumet har redan passerat – välj ett datum framåt.`);
     }
+    sparaRad.hidden = true;
+    bekrafta($(".ts-bekrafta"), {
+      text: `${CONFIRM_TEXT} Nytt läge: ${describeSeason(attSpara(), now())}.`, knapp: "Ja, ändra för alla", tabort: false,
+      onAvbryt: () => {
+        stang();
+        $('[type="submit"]').focus();
+      },
+      onJa: async () => {
+        const s = attSpara();
+        try {
+          await season.saveSeason(s);
+        } catch (err) {
+          throw new Error(errText(err));
+        }
+        const stangs = TILLAGG.filter((t) => s[t.falt] && s[t.tillFalt])
+          .map((t) => ` – ${t.label} stängs automatiskt ${formatUntil(s[t.tillFalt], now())}`).join("");
+        sparat = JSON.stringify(val);
+        sync();
+        kvitto.visa(`Sparat. Eleverna ser nu: ${describeSeason(s, now())}${stangs}.`);
+        $('[type="submit"]').focus();
+      },
+    });
   });
 
   sync();
-  return node;
+  return { el: h("div", { class: "teacher-dark uv-form" }, nu, form), visaNu };
 }
 
 /**

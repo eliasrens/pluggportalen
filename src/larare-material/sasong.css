@@ -1,0 +1,9 @@
+/* Admin → Säsong (teacher-season.js): valen till vänster, förhandsvisningen bredvid */
+.ts-form { display: grid; grid-template-columns: minmax(0, 1fr) minmax(240px, 380px); gap: var(--lu-avst-32) var(--lu-avst-48); align-items: start; margin-top: var(--lu-avst-24); }
+@media (max-width: 1000px) { .ts-form { grid-template-columns: minmax(0, 1fr); } }
+.ma-sida .uv-form .ts-grupp { min-width: 0; margin: 0; padding: var(--lu-avst-16) 0; border: 0; border-top: 1px solid var(--lu-linje); }
+.ma-sida .uv-form .ts-grupp:first-child { padding-top: 0; border-top: 0; }
+.ts-slut:not([hidden]) { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--lu-avst-12) var(--lu-avst-24); margin-top: var(--lu-avst-12); }
+.ts-forhand { margin: 0; }
+.ts-svg svg { display: block; width: 100%; height: auto; border-radius: var(--lu-horn-2); }
+.ts-tips { margin: var(--lu-avst-8) 0 0; color: var(--lu-text-svag); }
