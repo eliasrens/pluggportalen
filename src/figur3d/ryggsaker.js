@@ -150,7 +150,7 @@ export function vingar(bak, d, mitt, farg, { tjock = 1.5, streck = LINJE, steg =
   const vanster = [del("ryggV", { pos: nat.pos, tri: nat.tri }, farg, { kant, glod }), ...ytor.flatMap(([yta, sida]) => mal("ryggV", yta, sida))];
   const hoger = vanster.map((v) => ({ ...v, led: "ryggH", nat: spegla(v.nat) }));
   // Fästet mellan ryggen och vingarna syns bara från sidan.
-  return [...vanster, ...hoger, ...(faste === null ? [] : [del("rygg", ror([[50, 67, -9], [50, (67 + faste) / 2, -(9 + z(50)) / 2 - 1], [50, faste, 1 - z(50)]], 2.2, { nu: 8, nv: 3 }), farg, { kant, glod, faste: true })])];
+  return [...vanster, ...hoger, ...(faste === null ? [] : [del("rygg", ror([[50, faste + 6, -8], [50, faste + 3, -(8 + z(50)) / 2 - 1], [50, faste, 1 - z(50)]], 2.2, { nu: 8, nv: 3 }), farg, { kant, glod, faste: true })])];
 }
 
 /**
