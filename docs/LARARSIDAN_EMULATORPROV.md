@@ -22,7 +22,7 @@ Appens egen datakod (`src/data.js`, `src/data-teacher-accounts.js`, `src/season.
 | Paket i roten | `firebase` 11.10.0, `firebase-admin` 12.7.0, `@firebase/rules-unit-testing` 4.0.1 |
 | Paket i `functions/` | `firebase-admin` 13.10.0 med flera |
 
-`npm install` kördes **inte**. Paketen fanns redan i en annan mapp på datorn och länkades in i kopian. Finns inte den mappen måste paketen installeras i kopian, och det är inte provat här.
+**#999 kör en egen `npm install` i sin kopia och länkar inte till någon annan mapp.** I #997 kördes `npm install` inte. Paketen länkades då in från en mapp som används för utläggning, och det ska inte göras igen. Länkarna är borttagna. Installationen nedan är alltså inte provad i #997, och den kan ge andra versioner än de i tabellen.
 
 ## 1. Gör en egen kopia och byt projekt-id
 
@@ -31,8 +31,8 @@ Kopian ligger utanför arbetskopian, så att inget kan checkas in av misstag. `K
 ```bash
 mkdir -p "$KOPIA" && git archive HEAD | tar -x -C "$KOPIA" && cd "$KOPIA"
 
-ln -s ~/pluggporten-utlaggning/del3/node_modules node_modules
-ln -s ~/pluggporten-utlaggning/del3/functions/node_modules functions/node_modules
+npm install                       # inte provat i #997
+(cd functions && npm install)     # inte provat i #997
 
 grep -rlI 'pluggportalen-so-2026' . --exclude-dir=node_modules | xargs sed -i 's/pluggportalen-so-2026/demo-997/g'
 grep -rI 'pluggportalen-so-2026' . --exclude-dir=node_modules | wc -l   # ska bli 0
@@ -86,7 +86,7 @@ export function getFunctions(app, region) {
 }
 ```
 
-Flödena låg i en egen testfil i kopian, `test/f-rader-997.test.mjs`. Den laddar appens moduler efter `installeraFirebaseEmulator()` från `test/helpers/firebase-emulator-loader.js`. Filen är inte incheckad och togs bort med kopian.
+Flödena låg i en egen testfil i kopian, `test/f-rader-997.test.mjs`. Den laddar appens moduler efter `installeraFirebaseEmulator()` från `test/helpers/firebase-emulator-loader.js`. Filen är inte incheckad och togs bort med kopian, så #999 skriver en ny. Stryk den ur kommandot nedan om den inte finns.
 
 ## 4. Kör
 
@@ -139,5 +139,5 @@ De egna flödena:
 
 ```bash
 ss -ltn | grep -E ':(19997|18997|18998|15997|14997|14998)\b'   # ska vara tomt
-rm -rf "$KOPIA"                                              # tar bort länkarna, inte paketen de pekar på
+rm -rf "$KOPIA"                                              # bara den egna kopian
 ```
