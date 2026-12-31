@@ -62,7 +62,7 @@ export function seed(satt) {
   satt("provTillfallen/t-vik-4b", {
     provId: "p-vikingar", provNamn: "Vikingatiden – avstämning", classId: "4b", createdBy: "stub-admin", createdByName: "Elias",
     status: "stangt", fragor: attRatta, installningar: {}, tidsgransMin: 40, skapad: ts(3 * 864e5), oppnad: ts(3 * 864e5), stangd: ts(3 * 864e5 - 40 * 6e4),
-    fokus: { pa: false, doljOvrigt: true }, rattStatus: { antal: 6, rattade: 2, tillbaka: 0 }, attRatta: true,
+    fokus: { pa: false, doljOvrigt: true }, rattStatus: { antal: 6, rattade: 0, tillbaka: 0 }, attRatta: true,
   });
   satt("provTillfallen/t-brak-4a", {
     provId: "p-brak", provNamn: "Bråk – diagnos", classId: "4a", createdBy: "stub-admin", createdByName: "Elias",
