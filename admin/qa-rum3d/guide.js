@@ -6,7 +6,7 @@
 (() => {
   const FRAMME = 0.3; // meter från punkten
   const GER_UPP = 3; // sekunder utan att komma närmare
-  const KAMERA = 5; // SVANG_TAKT i src/adventure/tre/kamera.js: så fort hinner kameran ikapp figuren
+  const KAMERA = 7; // svang i src/rum3d/rum-inne.js: så fort hinner kameran ikapp figuren
   const vinkel = (v) => Math.atan2(Math.sin(v), Math.cos(v));
 
   globalThis.__guide = (punkter) => {

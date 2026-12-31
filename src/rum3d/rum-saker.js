@@ -9,6 +9,7 @@
 //   saker.objekt(nyckel)         { nyckel, id, recept, grupp, kropp, vagg } | undefined
 //   saker.alla()                 alla objekt. grupp.userData.nyckel leder tillbaka från ett klick
 //   saker.tand(nyckel, pa)       tänder eller släcker det som lyser
+//   saker.markera(nyckel | null)      saken får den valda konturen, alla andra den vanliga. → har den en kontur som syns?
 //   saker.lampor()               platserna för de tända lamporna
 //   saker.vand(kamera, vaggar, dold)   platta bilder mot kameran, väggsaker med sin vägg. dold(nyckel) → göm saken
 // ============================================================================
@@ -45,6 +46,7 @@ export function skapaSaker(T, { material, bildFor, slackta = new Set(), paAndrad
   grupp.add(flackar);
 
   let konturer = true; // också på småsaker
+  let markerad = null; // nyckeln på saken med den valda konturen
 
   function byggRecept(o) {
     o.kropp = new T.Mesh(former.for(o.id), material.kropp);
@@ -86,12 +88,16 @@ export function skapaSaker(T, { material, bildFor, slackta = new Set(), paAndrad
     return o;
   }
 
+  const harKontur = ({ recept }) => !!recept.delar && (konturer || recept.sort !== "smasak");
   function satKontur(o) {
-    if (o.recept.delar) visaKontur(o.kropp.geometry, konturer || o.recept.sort !== "smasak");
+    if (o.recept.delar) visaKontur(o.kropp.geometry, harKontur(o));
   }
 
   function satTand(o) {
-    if (o.recept.delar) o.kropp.material = slackta.has(o.nyckel) ? material.slackt : material.kropp;
+    if (!o.recept.delar) return;
+    const slackt = slackta.has(o.nyckel);
+    if (o.nyckel === markerad) o.kropp.material = slackt ? material.valdSlackt : material.vald;
+    else o.kropp.material = slackt ? material.slackt : material.kropp;
   }
 
   /** @returns {boolean} flyttades eller vreds den? */
@@ -159,6 +165,13 @@ export function skapaSaker(T, { material, bildFor, slackta = new Set(), paAndrad
       else slackta.add(nyckel);
       const o = finns.get(nyckel);
       if (o) satTand(o);
+    },
+    markera(nyckel) {
+      const fore = finns.get(markerad), o = finns.get(nyckel);
+      markerad = nyckel;
+      if (fore) satTand(fore);
+      if (o) satTand(o);
+      return !!o && harKontur(o);
     },
     lampor: () => [...finns.values()].filter((o) => o.recept.lyser && !slackta.has(o.nyckel))
       .map(({ grupp: { position: p }, recept }) => ({ x: p.x, y: p.y + recept.lyser, z: p.z })),

@@ -39,7 +39,7 @@ function oppna(o, start) {
   const window = { __guide: globalThis.__guide, __rakna: globalThis.__rakna, requestAnimationFrame(fn) { ko.push(fn); } };
   const knappar = {
     ".rum3d-yta": () => yta, ".rum3d-inne": () => g, ".rum3d-reserv": () => null,
-    ".rum3d-gain": () => ({ click() { timers.push([nu + 300, () => { g = rigg.gaIn({ sd, start }); g.scen.storlek({ bredd: 1366, hojd: 768 }); peka(); }]); } }), // figuren ritas först
+    ".rum3d-gain": () => ({ click() { timers.push([nu + 300, () => { g = rigg.gaIn({ sd, start, klocka: () => nu }); g.scen.storlek({ bredd: 1366, hojd: 768 }); peka(); }]); } }), // figuren ritas först
     ".rum3d-vy [aria-label='Kväll']": () => ({ click() { kvall = true; scen().satKvall(true); } }),
   };
   const document = {
