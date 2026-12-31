@@ -302,6 +302,9 @@ nya rum gratis och ändrar inte priset. Den som har ett rum ser ingen dörr till
 - Antal, namn, pris och ordning i shoppen ändras inte. Test: varje kombination av köpta rum ger samma antal och storlek i 3D som i 2D.
 
 **Gården ("Baksida & Gården") göms när 3D-rummen släpps** (Elias 2026-12-31: "Ja gör det"). Egen del i epicen, samma släpp som 3D-rummen, inte före.
+
+**Tillägg 2027-01-01:** det blir ingen gård i 3D. Gården förblir gömd, och uppgifterna raderas inte. Alla kläder i 3D (#1031) släpps tillsammans med rummen.
+
 - Göm alla vägar dit: skylten "Till gården", valet under Gå ut, `#/elev/gard` och laggården. Gamla länkar leder till huset. En enda konstant slår på allt igen.
 - **Inget raderas eller ändras i `farm`:** odling, skörd, lador och `placedAnimals` ligger kvar.
 - Häst, ko och gris som står i hagen eller ladan ska gå att ställa fram i 3D-rummet från lådan, utan att deras plats i `farm` skrivs om. Högst 5 djur framme per rum gäller.
