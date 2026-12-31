@@ -85,7 +85,7 @@ describe("sidorna under Klassen (#994)", () => {
     assert.equal(shared.TEACHER_TABS.find((t) => t.key === "klasscentret").admin, true);
   });
   it("Döp om / Ta bort klassen / Skapa klass finns inte i Mina klasser (bara Admin)", () => {
-    const s = src("teacher-mina-klasser.js") + src("teacher-mina-ser.js");
+    const s = src("teacher-mina-klasser.js") + src("larare-klassen/ser.js");
     assert.doesNotMatch(s, /data-act="(rename|del)"|showCreate|renderCreateClass|deleteClass|upsertClass/);
   });
 });
@@ -164,21 +164,12 @@ describe("avstängda moduler (§3.2)", () => {
 });
 
 describe("Vad eleverna ser (§3.3)", () => {
-  const s = () => src("teacher-mina-ser.js");
-  it("tre numrerade steg med specens rubriker och hjälptexter; steg 3 ihopfällt", () => {
-    assert.match(s(), /"Vilka områden jobbar ni med nu\?"/);
-    assert.match(s(), /Kryssar du inte i några områden ser eleverna alla\./);
-    assert.match(s(), /"Vilka delar ska finnas i elevernas meny\?"/);
-    assert.match(s(), /Det du slår på här får sin statistik och sina inställningar under <b>Hur går det\?<\/b>/);
-    assert.match(s(), /"Avancerat: dölj vissa övningslägen i ett område", ihop: true/);
-    assert.match(s(), /<details class="mk-steg mk-steg-ihop"/);
-    assert.doesNotMatch(s(), /<details[^>]* open/);
-  });
-  it("Sparat ✓ per steg ur sektionens egen bekräftelse – bara när ingen sparegrupp har osparat (F1)", () => {
-    assert.match(s(), /\["ok", "Sparat ✓"\]/);
-    assert.match(s(), /osparade\.size \? \["andrat", "Inte sparat än"\]/);
-    assert.match(s(), /osparade\.delete\(grupp\(ok\)\)/);
-    assert.match(s(), /osparade\.add\(grupp\(n\)\)/);
+  it("öppnar på Områden (val 1), Spel och delar bredvid; övningslägena hopfällda under områdena (val 6)", () => {
+    const s = src("larare-klassen/ser.js");
+    assert.match(s, /FLIKAR = \[\{ id: "omraden", text: "Områden" \}, \{ id: "spel", text: "Spel och delar" \}\]/);
+    assert.match(s, /: "omraden"\);/);
+    assert.match(s, /fallbar\(\{ rubrik: "Dölj övningslägen i ett område"/);
+    assert.doesNotMatch(s, /oppen: true/);
   });
   it("Hjälp-guiden Fokusläge går direkt till Schema och fokus (F3; guiderna i #808)", () => {
     assert.match(src("teacher-hjalp-guider.js"), /key: "fokuslage"[\s\S]*?\$\{KLASSEN\}\/schema/);
@@ -193,12 +184,10 @@ describe("Vad eleverna ser (§3.3)", () => {
     assert.match(tabell, /et-skriv-ut/);
     assert.match(tabell, /openLoginEditor\(s, \{\s*passwordOnly: !admin/);
   });
-  it("hela områdesnamn: ingen ellips i stegen, bredare rutor", () => {
-    const css = readFileSync(new URL("../src/styles/43-larare-mina-klasser.css", import.meta.url), "utf8");
-    const regel = css.match(/\.teacher-dark \.mk-ser \.member-name \{([^}]*)\}/)[1];
-    assert.match(regel, /white-space: normal/);
-    assert.match(regel, /text-overflow: clip/);
-    assert.match(css, /\.mk-ser \.member-grid \{ grid-template-columns: repeat\(auto-fill, minmax\(min\(240px, 100%\), 1fr\)\)/);
+  it("hela områdesnamn: namnen radbryts, aldrig ellips", () => {
+    const css = src("larare-klassen/ser.css");
+    assert.match(css, /\.kl-kryssnamn \{[^}]*overflow-wrap: anywhere/);
+    assert.doesNotMatch(css, /ellipsis/);
   });
 });
 
@@ -220,15 +209,15 @@ describe("laddning", () => {
       assert.doesNotMatch(src(f), /^import .*teacher-(mina-|stats-av)/m, f);
     }
     assert.match(src("teacher-classes.js"), /import\("\.\/teacher-mina-klasser\.js"\)/);
-    assert.match(src("teacher-mina-klasser.js"), /import\("\.\/teacher-mina-ser\.js"\)/);
+    assert.match(src("teacher-mina-klasser.js"), /import\("\.\/larare-klassen\/ser\.js"\)/);
   });
   it("inga nya läsningar: klasser + elever en gång, inga per-elev-anrop i de nya filerna", () => {
     const s = src("teacher-mina-klasser.js");
     assert.equal((s.match(/data\.\w+\(/g) || []).sort().join(","), "data.getClasses(,data.getStudents(");
-    for (const f of ["teacher-mina-ser.js", "teacher-mina-val.js", "teacher-stats-av.js"]) assert.doesNotMatch(src(f), /data\.|getDoc|onSnapshot/, f);
+    for (const f of ["larare-klassen/ser.js", "teacher-mina-val.js", "teacher-stats-av.js"]) assert.doesNotMatch(src(f), /data\.|getDoc|onSnapshot/, f);
   });
   it("filerna håller 400-radersgränsen", () => {
-    for (const f of ["teacher-mina-klasser.js", "teacher-mina-ser.js", "teacher-mina-val.js", "teacher-stats-av.js", "teacher-class.js", "teacher-shared.js", "teacher-classes-sections.js"]) {
+    for (const f of ["teacher-mina-klasser.js", "larare-klassen/ser.js", "teacher-mina-val.js", "teacher-stats-av.js", "teacher-class.js", "teacher-shared.js", "teacher-classes-sections.js"]) {
       assert.ok(src(f).split("\n").length <= 400, f);
     }
   });

@@ -10,13 +10,18 @@ import assert from "node:assert/strict";
 import { installera, lugn, paSidan } from "./helpers/larare-ui-dom.js";
 import { Handelse } from "./helpers/prov-mini-dom.js";
 
-const { ui } = await installera();
+const { ui, doc } = await installera();
+doc.getElementById = () => null; // skalets element (ui-grund.js) finns inte i mini-DOM:en
 const { klassHash, startVal } = await import("../src/teacher-mina-val.js");
 const { adressPaPlats } = await import("../src/larare-ram/klassadress.js");
 const { farLamna, harOsparat, vaktaSidan } = await import("../src/larare-klassen/vakt.js");
 const { direktval } = await import("../src/larare-klassen/direktval.js");
 const { stickerUt } = await import("../src/larare-klassen/oversikt.js");
-const { iTur, nyaModuler } = await import("../src/larare-klassen/moduler.js");
+const { modulPa, nyaModuler } = await import("../src/larare-klassen/moduler.js");
+const { iTur } = await import("../src/larare-klassen/tur.js");
+const { kryss, kryssform } = await import("../src/larare-klassen/kryss.js");
+const { antalDolda, klassensOmraden, lagen, omradesval } = await import("../src/larare-klassen/ser-omraden.js");
+const { spelOchDelar } = await import("../src/larare-klassen/ser-spel.js");
 
 const val = (sida, q) => startVal([{ id: "4a", name: "4A" }], { sida, query: new URLSearchParams(q) });
 
@@ -159,6 +164,75 @@ describe("slå på och av en del för klassen", () => {
     const steg = (n, fel) => () => new Promise((ja, nej) => setTimeout(() => { ut.push(n); fel ? nej(new Error(n)) : ja(n); }, 5 - n));
     const svar = await Promise.allSettled([iTur(cls, steg(1)), iTur(cls, steg(2, true)), iTur(cls, steg(3))]);
     assert.deepEqual([ut, svar.map((s) => s.status)], [[1, 2, 3], ["fulfilled", "rejected", "fulfilled"]]);
+  });
+});
+
+describe("listor med kryss och Spara (Vad eleverna ser)", () => {
+  const klicka = (ruta) => {
+    ruta.checked = !ruta.checked;
+    ruta.dispatchEvent(new Handelse("change", { bubbles: true }));
+  };
+  const gor = (spara) => {
+    const rutor = ["a", "b"].map((namn) => kryss({ namn, vald: namn === "a" }));
+    const rot = ui.h("div", {}, rutor), form = kryssform(rot, { spara });
+    paSidan(ui.h("div", {}, rot, form.el));
+    return { form, rutor: rutor.map((r) => r.querySelector("input")) };
+  };
+  it("osparat bara när kryssen skiljer sig från det sparade; Ångra lägger tillbaka", () => {
+    const { form, rutor } = gor(async () => {});
+    klicka(rutor[1]);
+    assert.equal(form.osparat(), true);
+    klicka(rutor[1]);
+    assert.equal(form.osparat(), false, "samma som förut är ingen ändring");
+    form.satt(false);
+    assert.equal(form.osparat(), true);
+    [...form.el.querySelectorAll("button")].find((b) => /Ångra/.test(b.textContent)).click();
+    assert.deepEqual(rutor.map((r) => r.checked), [true, false]);
+    assert.equal(form.osparat(), false);
+  });
+  it("Spara: en skrivning. Går det fel är ändringen kvar", async () => {
+    let fel = true, n = 0;
+    const { form, rutor } = gor(async () => { n++; if (fel) throw new Error("nej"); });
+    const spara = () => [...form.el.querySelectorAll("button")].find((b) => /Spara/.test(b.textContent)).click();
+    klicka(rutor[1]);
+    spara(); await lugn(); await lugn();
+    assert.deepEqual([n, form.osparat(), rutor[1].checked, rutor[1].disabled], [1, true, true, false]);
+    fel = false;
+    spara(); await lugn(); await lugn();
+    assert.deepEqual([n, form.osparat()], [2, false]);
+  });
+});
+
+describe("Vad eleverna ser: områden, lägen och delar", () => {
+  const bib = [{ id: "so", name: "SO", areas: [
+    { id: "viking", name: "Vikingatiden", exerciseTypes: ["quiz"], quiz: [{ q: "?", options: ["a", "b"], answer: 0 }] }, { id: "vasa", name: "Vasatiden", exerciseTypes: [] }] },
+    { id: "ma", name: "Matematik", areas: [] }];
+  it("klassens områden: de kryssade, annars alla; bara deras dolda lägen räknas", () => {
+    const cls = { id: "4a", assignedAreas: [{ subjectId: "so", areaId: "vasa" }], areaModes: { viking: { hiddenModes: ["quiz"] } } };
+    assert.deepEqual(klassensOmraden(cls, bib).map((g) => g.omraden.map((a) => a.id)), [["vasa"]]);
+    assert.equal(antalDolda(cls, bib), 0);
+    assert.deepEqual(klassensOmraden({ id: "4a" }, bib).map((g) => g.omraden.length), [2]);
+    assert.equal(antalDolda({ ...cls, assignedAreas: [] }, bib), 1);
+  });
+  it("områdena visas per ämne med klassens val ikryssat, och lägena ett område i taget", () => {
+    const cls = { id: "4a", name: "4A", assignedAreas: [{ subjectId: "so", areaId: "viking" }], areaModes: { viking: { hiddenModes: ["quiz"] } } };
+    const val = omradesval({ ctx: {}, cls }, bib);
+    assert.deepEqual([...val.querySelectorAll("input")].map((r) => [r.getAttribute("data-area"), !!r.checked]), [["viking", true], ["vasa", false]]);
+    const l = lagen({ ctx: {}, cls }, bib);
+    assert.equal(l.querySelectorAll(".kl-lagen").length, 1);
+    assert.equal(!![...l.querySelectorAll("input")].find((r) => r.getAttribute("data-mode") === "quiz").checked, false);
+  });
+  it("modulPa: av som standard kräver enabledModules, de andra är på tills de döljs", () => {
+    const plugga = { id: "plugga" }, schack = { id: "schack", optIn: true };
+    assert.deepEqual([modulPa({}, plugga), modulPa({ hiddenModules: ["plugga"] }, plugga), modulPa({}, schack), modulPa({ enabledModules: ["schack"] }, schack)], [true, false, false, true]);
+  });
+  it("varje del har ett reglage på raden; byarna finns bara för admin", () => {
+    const vy = (admin) => ({ ctx: {}, cls: { id: "4a", name: "4A", studentIds: [] }, admin, nu: {}, store: { classes: [], state: { students: [] } }, oppnad() {} });
+    const s = spelOchDelar(vy(false));
+    assert.equal(s.byar, null);
+    assert.equal(s.el.querySelectorAll("[role=switch]").length, 8);
+    assert.equal(s.panel("finns-inte"), null);
+    assert.ok(spelOchDelar(vy(true)).byar);
   });
 });
 

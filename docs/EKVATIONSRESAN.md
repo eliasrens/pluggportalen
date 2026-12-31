@@ -14,7 +14,7 @@ till egna avsnitt här.
 | System | Vad Ekvationsresan återanvänder |
 | --- | --- |
 | **Elev/klass/lärare** | Elever = `students/{id}` + `studentData/{id}`; klasser = `classes/{id}` med `studentIds`. Lärarsidan är master-detail per klass (#438) med flikar i klasskortets *Statistik*. Allt nytt laddas med `import()` utanför bootgrafen (#271). |
-| **Modulval** `teacher-class-modules.js` | Registret `TOGGLABLE_MODULES` i `gamemode-visibility.js`. En ny modul med `optIn: true` (som Hitta rätt!, #605) är **av som standard** och slås på via `classes/{id}.enabledModules` – exakt spec E1.11. Sidomenyn och routern respekterar registret; ingen egen lösning behövs. `firestore.rules` kontrollerar bara att `enabledModules` är en lista (≤ 20), så ett nytt modul-id kräver ingen regeländring. |
+| **Modulval** `larare-klassen/ser-spel.js` | Registret `TOGGLABLE_MODULES` i `gamemode-visibility.js`. En ny modul med `optIn: true` (som Hitta rätt!, #605) är **av som standard** och slås på via `classes/{id}.enabledModules` – exakt spec E1.11. Sidomenyn och routern respekterar registret; ingen egen lösning behövs. `firestore.rules` kontrollerar bara att `enabledModules` är en lista (≤ 20), så ett nytt modul-id kräver ingen regeländring. |
 | **Mynt** `lasresan/rewards.js` | `award()` importerar `data.js` **lat** och anropar `data.addCoins(amount)` (transaktion på `studentData.coins`). Testbar med injicerad `addCoins`. Ekvationsresan följer samma mönster – inget eget saldo. |
 | **Försök/progression** `lasresaAttempts`, `docs/LASRESAN.md` | Tillstånd i `studentData/{id}.lasresa` (map), ett dokument per försök i `studentData/{id}/lasresaAttempts`, skrivna i **en** transaktion; mynt läggs på efteråt. Fallback i `studentData` om regeln inte är deployad. Ekvationsresan: `studentData.ekvationsresan` + `ekvationsresaAttempts`. |
 | **Nivåstyrning** `teacher-lasresan-niva.js` | Ren logik (`lasresan/level-control.js`, `teacher-niva.js`) + brygga (`data-lasresan-niva.js`, lat) + vy. Enskild elev / hela klassen med bekräftelsedialog. Återanvänds som mönster (E1.12). |
@@ -294,7 +294,7 @@ kan aldrig delas ut två gånger. Transaktionen sparar också nästa uppgift som
 
 `TOGGLABLE_MODULES` har posten `ekvationsresan` med `optIn: true` (som Hitta
 rätt!): av för nya klasser, påslagen via `classes/{id}.enabledModules` i det
-befintliga "Synliga moduler"-valet (`teacher-class-modules.js`). Avstängd →
+befintliga "Synliga moduler"-valet (`larare-klassen/ser-spel.js`). Avstängd →
 ingen menylänk och direktlänken stoppas av routerns grind.
 
 ### Regler

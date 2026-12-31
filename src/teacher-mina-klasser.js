@@ -29,6 +29,7 @@ import { lasTema } from "./larare-ui/tema.js";
 const SIDOR = {
   hur: () => import("./larare-klassen/hur.js"),
   elever: () => import("./larare-klassen/elever.js"),
+  ser: () => import("./larare-klassen/ser.js"),
 };
 const sektion = (key) => CLASS_SECTIONS.find((s) => s.key === key);
 const lasAdress = () => {
@@ -180,39 +181,32 @@ function ingaKlasser(ctx, admin) {
 /** En sida som inte är ombyggd än: de gamla sektionerna under det nya sidhuvudet. */
 function gammalSida(vy, panel) {
   const host = el(`<div class="mk-innehall" id="mk-innehall"></div>`);
-  panel.replaceChildren(enkelSida(huvud(vy, { rubrik: { ser: "Vad eleverna ser", schema: "Schema och fokus", klasscentret: "Klasscentret" }[vy.nu.sida] }), host));
+  panel.replaceChildren(enkelSida(huvud(vy, { rubrik: { schema: "Schema och fokus", klasscentret: "Klasscentret" }[vy.nu.sida] }), host));
   ritaInnehall(vy.ctx, vy.cls, host, vy.store, vy.nu);
 }
 
 /** Delen i adressen → stället på sidan. */
 const DELAR = {
-  "ser:omraden": '[data-steg="omraden"]', "ser:spel": '[data-steg="synlighet"]',
   "klasscentret:pokaler": '[data-kc="pokaler"]', "klasscentret:kassa": '[data-kc="kassa"]', "klasscentret:rummet": '[data-kc="inredning"]',
 };
 function visaDel(host, nu) {
-  if (nu.oppen) host.querySelector(`details[data-steg="${nu.oppen}"]`)?.setAttribute("open", "");
-  const mal = nu.oppen ? `[data-steg="${nu.oppen}"]` : DELAR[`${nu.sida}:${nu.del}`];
+  const mal = DELAR[`${nu.sida}:${nu.del}`];
   if (mal) host.querySelector(mal)?.scrollIntoView({ block: "start" });
 }
 
 /**
  * Sidans innehåll i en NY värd (en långsam sektion för förra klassen/sidan
- * skriver då i ett lösryckt element). Vad eleverna ser = tre numrerade steg.
+ * skriver då i ett lösryckt element).
  */
 async function ritaInnehall(ctx, cls, host, store, nu) {
-  const pekar = nu.oppen || (nu.del && nu.del !== "omraden");
   const klar = ritaSektioner(ctx, cls, host, store, nu);
-  if (!pekar) return;
+  if (!nu.del) return;
   await klar;
   // Har man redan börjat rulla får sidan inte hoppa.
   if (host.isConnected && window.scrollY < 40) visaDel(host, nu);
 }
 
 function ritaSektioner(ctx, cls, host, store, nu) {
-  if (nu.sida === "ser") {
-    return withLoading(host, "Vad eleverna ser", async () =>
-      (await import("./teacher-mina-ser.js")).renderVadElevernaSer(ctx, cls, host, store, nu));
-  }
   const keys = sidSektioner(klassSida(nu.sida), nu.admin);
   if (keys.length === 1) {
     const sec = sektion(keys[0]);

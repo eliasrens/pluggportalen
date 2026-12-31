@@ -20,7 +20,6 @@
 // ============================================================================
 
 import { el, esc, errText, isAdmin } from "./teacher-shared.js";
-import { renderClassAreaModes, renderClassAssignments } from "./teacher-class-modes.js";
 import { renderClassStats } from "./teacher-class.js";
 
 /** Laddningsrad → render; vid fel en snäll felrad i samma värd (K-16). */
@@ -81,48 +80,11 @@ export const CLASS_SECTIONS = [
     render: async (ctx, cls, host, store, mer) =>
       (await import("./matchdagen/larare/md-anpassningar.js")).renderAnpassningar(ctx, cls, host, store, mer),
   },
-  {
-    key: "omraden",
-    label: "Områden",
-    icon: "pin",
-    what: "arbetsområden",
-    // O-01–O-04
-    render: async (ctx, cls, host, store) =>
-      renderClassAssignments(ctx, cls, host, await store.loadLibrary()),
-  },
-  {
-    key: "lagen",
-    label: "Lägen per område",
-    icon: "sliders",
-    what: "områden",
-    // L-01–L-05 (per klass × område, #298/#299)
-    render: async (ctx, cls, host, store) =>
-      renderClassAreaModes(ctx, cls, host, await store.loadLibrary()),
-  },
-  {
-    key: "synlighet",
-    label: "Synlighet",
-    icon: "eye",
-    what: "synlighet",
-    // MO-01–MO-03 (#412) + B-01–B-06 (#391), staplade med var sitt Spara.
-    // Byarna (klassbyar = bara admin, §2.2) ritas bara för admin (#679).
-    render: async (ctx, cls, host, store) => {
-      const modulesEl = el(`<div class="cls-block"></div>`);
-      const villagesEl = el(`<div class="cls-block"></div>`);
-      const byar = isAdmin();
-      host.replaceChildren(...(byar ? [modulesEl, villagesEl] : [modulesEl]));
-      await Promise.all([
-        withLoading(modulesEl, "moduler", async () =>
-          (await import("./teacher-class-modules.js")).renderClassModules(ctx, cls, modulesEl, {
-            loadLibrary: () => store.loadLibrary(), // Matchdagens frågeval för klassen (#878)
-          })
-        ),
-        byar && withLoading(villagesEl, "byar", async () =>
-          (await import("./teacher-class-villages.js")).renderClassVillages(ctx, cls, villagesEl, store.classes)
-        ),
-      ]);
-    },
-  },
+  // Vad eleverna ser (larare-klassen/ser.js): klassens områden, lägena i ett område, och delarna i
+  // elevernas meny med byarna (klassbyar = bara admin, §2.2).
+  { key: "omraden", label: "Områden", icon: "pin", what: "områden" },
+  { key: "lagen", label: "Lägen per område", icon: "sliders", what: "övningslägen" },
+  { key: "synlighet", label: "Spel och delar", icon: "eye", what: "spel och delar" },
   {
     key: "fokus",
     label: "Fokusläge",

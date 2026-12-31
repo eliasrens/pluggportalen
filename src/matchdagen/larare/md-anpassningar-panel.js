@@ -30,6 +30,7 @@ import { el, esc, errText, icon } from "../../teacher-shared.js";
 import { areaContentFlags } from "../../gamemode-visibility.js";
 import { osparat, reglage } from "../../larare-ui/index.js";
 import { direktval } from "../../larare-klassen/direktval.js";
+import { iTur as klassensTur } from "../../larare-klassen/tur.js";
 import {
   KLOCKA_VAL, MAX_OMRADEN, PAUS_VAL, STANDARD_FRAGOR, TABELLER, elevPa, harKallor, klassInst, klassPa, normalizeInst, omradeNyckel,
   sammaInst, sammanfattning,
@@ -192,7 +193,7 @@ export async function renderPanel(ctx, o) {
     const ny = { ...i, ...andring };
     i = elev
       ? await data.sparaAnpassning(cls, elev.id, { pa: elevPa(cls, elev.id), inst: ny })
-      : await data.sparaKlass(cls, { pa: klassPa(cls), inst: ny });
+      : await klassensTur(cls, () => data.sparaKlass(cls, { pa: klassPa(cls), inst: ny }));
     egna = true;
     standard = false;
     ritaKalla();
@@ -200,7 +201,7 @@ export async function renderPanel(ctx, o) {
   });
   const sparaPa = (pa) => iTur(async () => {
     if (elev) await data.sparaAnpassning(cls, elev.id, { pa, inst: null }); // bara på/av – eleven följer klassen vidare
-    else await data.sparaKlassPa(cls, pa);
+    else await klassensTur(cls, () => data.sparaKlassPa(cls, pa));
     onSaved();
     resultat.textContent = pa && !harKallor(anvands(i)) ? `Välj frågor, annars kan ${vem} inte spela.` : "";
   });

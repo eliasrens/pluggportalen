@@ -169,7 +169,7 @@ export async function renderSchackSektion(ctx, cls, host, { students = [], delar
     antalEl.textContent = rader.length ? `(${rader.length})` : "";
     if (ui.askadare) return; // åskådarläget står i blocket
     if (ui.bekrafta) return;
-    satt(partierEl, partiListaHtml(rader, { fel: ui.fel, vantar: Object.keys(klass.vantar).length }), rubrikPartier);
+    satt(partierEl, partiListaHtml(rader, { fel: ui.fel, vantar: Object.keys(klass.vantar).length, av: !schackPa(cls) }), rubrikPartier);
   }
   /** Öppna bekräftelserutan för ett parti (ritas direkt, sedan står den still). */
   function visaBekrafta(id) {
@@ -349,5 +349,7 @@ export async function renderSchackSektion(ctx, cls, host, { students = [], delar
   vakt.lagg(stopp); // åskådarläget lägger själv sin avstängning i samma vakt
   // För tester/preview: vakten (antal öppna avstängningar, stäng).
   host.schackVakt = vakt;
+  // Schack har slagits av eller på någon annanstans på sidan (Vad eleverna ser, #995).
+  vakt.ritaOm = () => { ritaModul(); ritaPartier(); };
   return vakt;
 }

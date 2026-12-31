@@ -10,6 +10,10 @@
     />
     <link rel="stylesheet" href="../src/styles.css" />
     <link rel="stylesheet" href="../src/games.css" />
+    <link rel="stylesheet" href="../src/larare-ui/tokens.css" />
+    <link rel="stylesheet" href="../src/larare-ui/grund.css" />
+    <link rel="stylesheet" href="../src/larare-ui/delar.css" />
+    <link rel="stylesheet" href="../src/larare-klassen/ser.css" />
     <style>
       /* Fristående testyta för issue #367: renderar ALLA reskinnade lärarvyer
          med de RIKTIGA byggstenarna + mock-data – ingen inloggning/Firestore
@@ -40,7 +44,7 @@
       import { buildLibraryView, buildSubjectTab } from "/src/teacher-content-view.js";
       import { buildAreaTable } from "/src/teacher-content-list.js";
       import { filterSortAreas } from "/src/grades.js";
-      import { renderClassAssignments, renderClassAreaModes } from "/src/teacher-class-modes.js";
+      import { lagen, omradesval } from "/src/larare-klassen/ser-omraden.js";
       import { renderClassStats } from "/src/teacher-class.js";
       import { renderAccountEditor, printLoginCards } from "/src/teacher-login-cards.js";
       import { credentialsPanel } from "/src/teacher-class-accounts.js";
@@ -161,10 +165,10 @@
       label("3 · Klass – Områden-val (namnen MÅSTE synas)");
       {
         const wrap = page("klasser", "users", "Klasser & elever");
-        const card = el(`<div class="panel class-card"><div class="class-assign"></div></div>`);
+        const card = el(`<div class="panel class-card"><div class="class-assign larare-ui mk-page"></div></div>`);
         wrap.appendChild(card);
         const cls = { id: "6a", name: "6A", assignedAreas: [{ subjectId: "so", areaId: "vikingar" }] };
-        renderClassAssignments(ctx, cls, card.querySelector(".class-assign"), library);
+        card.querySelector(".class-assign").replaceChildren(omradesval({ ctx, cls }, library));
       }
 
       // ======================================================================
@@ -173,10 +177,10 @@
       label("4 · Klass – Lägen per område");
       {
         const wrap = page("klasser", "users", "Klasser & elever");
-        const card = el(`<div class="panel class-card"><div class="class-modes"></div></div>`);
+        const card = el(`<div class="panel class-card"><div class="class-modes larare-ui mk-page"></div></div>`);
         wrap.appendChild(card);
         const cls = { id: "6a", name: "6A", hiddenModes: [], areaModes: {} };
-        renderClassAreaModes(ctx, cls, card.querySelector(".class-modes"), library);
+        card.querySelector(".class-modes").replaceChildren(lagen({ ctx, cls }, library));
       }
 
       // ======================================================================

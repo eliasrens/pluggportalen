@@ -42,63 +42,9 @@
 .teacher-dark .mk-innehall input:not([type="checkbox"]):not([type="radio"]) { max-width: 100%; min-width: 0; box-sizing: border-box; }
 .teacher-dark .mk-innehall label,
 .teacher-dark .mk-innehall .field { max-width: 100%; min-width: 0; }
-/* Nivåkorten i Läsresan/Ekvationsresan (minmax 300 px) får plats vid 320 px. */
-.teacher-dark .mk-innehall .lrn-panel { grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); }
 .teacher-dark .stats-av { font-weight: 500; }
 .teacher-dark .stats-av-notis { margin: 0 0 14px; }
 .teacher-dark .stats-av-lank { color: var(--t-accent); font-weight: 700; }
-
-/* --- Vad eleverna ser: tre numrerade steg ------------------------------- */
-.teacher-dark .mk-ser { display: flex; flex-direction: column; gap: 22px; }
-.teacher-dark .mk-ser-intro { margin: 0; color: var(--t-muted); }
-.teacher-dark .mk-steg + .mk-steg { padding-top: 20px; border-top: 1px solid var(--t-border); }
-.teacher-dark .mk-steg-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 12px;
-}
-.teacher-dark summary.mk-steg-head { cursor: pointer; list-style: none; }
-.teacher-dark summary.mk-steg-head::-webkit-details-marker { display: none; }
-.teacher-dark summary.mk-steg-head::after { content: "▸"; color: var(--t-muted); }
-.teacher-dark details[open] > summary.mk-steg-head::after { content: "▾"; }
-.teacher-dark .mk-steg-nr {
-  flex: none;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  border: 1px solid var(--t-accent);
-  background: var(--t-accent-soft);
-  color: var(--t-accent);
-  font-weight: 800;
-}
-.teacher-dark .mk-steg-titel { margin: 0; font-size: 1.12rem; color: var(--t-text); flex: 1 1 200px; min-width: 0; }
-.teacher-dark .mk-steg-hjalp { margin: 8px 0 10px; }
-.teacher-dark .mk-sparat:empty { display: none; }
-.teacher-dark .mk-sparat {
-  padding: 2px 10px;
-  border-radius: 999px;
-  font-size: 0.82rem;
-  font-weight: 700;
-  white-space: nowrap;
-}
-.teacher-dark .mk-sparat.ok { color: var(--t-accent); background: var(--t-accent-soft); }
-.teacher-dark .mk-sparat.andrat { color: #f5c26b; background: rgba(245, 194, 107, 0.12); }
-.teacher-dark .mk-sparat.fel { color: #ff8a80; background: rgba(255, 138, 128, 0.12); }
-
-/* Hela områdesnamnen (inga "Svensk His…"): bredare rutor och radbrytning. */
-.teacher-dark .mk-ser .member-grid { grid-template-columns: repeat(auto-fill, minmax(min(240px, 100%), 1fr)); }
-.teacher-dark .mk-ser .member-row { align-items: flex-start; min-width: 0; }
-.teacher-dark .mk-ser .member-name {
-  white-space: normal;
-  overflow: visible;
-  text-overflow: clip;
-  overflow-wrap: anywhere;
-  min-width: 0;
-}
 
 /* --- Smal skärm (mobil 320–760 px) ---------------------------------------- */
 @media (max-width: 760px) {

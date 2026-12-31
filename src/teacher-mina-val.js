@@ -12,6 +12,7 @@
 // omdirigeras av TEACHER_REDIRECTS. Laddas bara med import() (#271).
 // ============================================================================
 
+import { TOGGLABLE_MODULES } from "./gamemode-moduler.js";
 import { gallandeKlass } from "./teacher-classes-store.js";
 
 export const KLASSEN_BASE = "#/larare/klassen";
@@ -36,7 +37,8 @@ export const KLASS_SIDOR = [
     hjalpAdmin: "Klicka på en elev för inloggning, nivåer och anpassningar, eller kryssa för flera för att slå på eller av Matchdagen för dem. I menyn ⋯ byter du lösenord, ger mynt och tar bort konton.",
   },
   {
-    key: "ser", sections: ["omraden", "synlighet", "lagen"], del: ["omraden", "spel"], oppen: ["lagen"],
+    key: "ser", sections: ["omraden", "synlighet", "lagen"], del: ["omraden", "spel"],
+    oppen: ["lagen", "byar", ...TOGGLABLE_MODULES.map((m) => m.id)], // en del i elevernas meny öppnar sina inställningar
     hjalp: `Det du slår på här dyker upp i elevernas meny och får sin statistik under ${lank(`${KLASSEN_BASE}/hur`, "Hur går det?")}. Nya områden skapar du under ${lank("#/larare/material/plugga", "Material → Plugga-områden")}.`,
   },
   {

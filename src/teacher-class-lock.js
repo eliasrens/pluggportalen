@@ -8,7 +8,7 @@
 // passerar – eller läraren trycker "Lås upp nu" – återgår eleverna automatiskt
 // (class-lock-watch.js lyssnar live på klass-dokumentet).
 //
-// Speglar teacher-class-modules.js (#412). Målen: klassens TILLDELADE områden
+// Målen: klassens TILLDELADE områden
 // (hela biblioteket om klassen saknar tilldelning, som elevens Plugga-lista)
 // med spelbart innehåll + registrets låsbara moduler (STUDENT_MODULES, #734).
 // En modul som klassen inte kan nå (opt-in ej påslagen, Mattematchen utan aktiv

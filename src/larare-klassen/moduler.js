@@ -9,8 +9,15 @@
 
 import * as data from "../data.js";
 import { TOGGLABLE_MODULES, normalizeEnabledModules, normalizeHiddenModules } from "../gamemode-visibility.js";
+import { iTur } from "./tur.js";
 
 const utan = (lista, id) => lista.filter((x) => x !== id);
+
+/** Är delen på för klassen? */
+export function modulPa(cls, m) {
+  const dold = normalizeHiddenModules(cls.hiddenModules).includes(m.id);
+  return !dold && (!m.optIn || normalizeEnabledModules(cls.enabledModules).includes(m.id));
+}
 
 /** Klassens nya { hidden, enabled } när delarna i andringar ({ id: true | false }) slås på eller av. Resten är orörd. */
 export function nyaModuler(cls, andringar) {
@@ -23,14 +30,6 @@ export function nyaModuler(cls, andringar) {
     else if (!m.optIn) hidden = [...utan(hidden, m.id), m.id];
   }
   return { hidden, enabled };
-}
-
-const senaste = new Map(); // klassens id → den sparning som ligger sist i kön
-/** Kör spara när klassens tidigare sparningar är klara. */
-export function iTur(cls, spara) {
-  const nasta = (senaste.get(cls.id) || Promise.resolve()).then(spara, spara);
-  senaste.set(cls.id, nasta);
-  return nasta;
 }
 
 /** Spara ändringarna för klassen (en skrivning) och uppdatera cls. */
