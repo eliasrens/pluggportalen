@@ -40,7 +40,8 @@ import { farLamna } from "./larare-klassen/vakt.js";
  *   laggTill = sidans egen knapp Lägg till elev, verktyg = en rad till ovanför listan.
  *   ritad() när raderna har ritats om, sokt() när sökningen ändrat vilka som syns och
  *   andrad(elev) när en elevs namn, avatar, inloggning eller mynt har ändrats.
- * @returns {{lista:HTMLElement, elev:(id:string)=>object|undefined, gorVal:Function, val:Array}}
+ * @returns {{lista:HTMLElement, elev:(id:string)=>object|undefined, gorVal:Function, val:Array, synka:Function}}
+ *   synka() = klassens elever kan ha ändrats av en sparning från en sida som läraren har lämnat
  */
 export function renderElevTabell(ctx, { cls, state, host, admin = false, onChange, creds, laggTill, verktyg, ritad, sokt, andrad }) {
   const students = state.students;
@@ -150,6 +151,7 @@ export function renderElevTabell(ctx, { cls, state, host, admin = false, onChang
   }
 
   // --- Tabellen -------------------------------------------------------------
+  /** Rita listan. Rader som finns står kvar, med det som är skrivet, ikryssat och visat i dem. */
   function draw() {
     stangMeny();
     ritaKnappar();
@@ -157,6 +159,12 @@ export function renderElevTabell(ctx, { cls, state, host, admin = false, onChang
     if (!rader.length) {
       lista.replaceChildren(tomtLage({ ikon: "grad", rubrik: "Inga elever i klassen än", text: admin ? "Lägg till dem med Lägg till elev." : "Elevkonton skapas av admin." }));
       return void ritad?.();
+    }
+    const finns = lista.querySelector(".et-tabell");
+    if (finns) {
+      uppdateraRader(finns, rader);
+      ritad?.();
+      return filtrera();
     }
     const tabell = el(`<div class="et-tabell${admin ? " et-admin" : ""}" role="table" aria-label="Elever i ${esc(klassnamn)}">
       <div class="et-rad et-huvud" role="row">
@@ -171,6 +179,32 @@ export function renderElevTabell(ctx, { cls, state, host, admin = false, onChang
     filtrera();
   }
 
+  function uppdateraRader(tabell, elever) {
+    const fokus = document.activeElement;
+    const ids = new Set(elever.map((s) => s.id));
+    tabell.querySelectorAll(".et-elev").forEach((r) => ids.has(r.dataset.id) || r.remove());
+    let fore = tabell.firstElementChild; // rubrikraden
+    for (const s of elever) {
+      const rad = radFor(s.id) || elevRad(s);
+      if (fore.nextElementSibling !== rad) fore.after(rad);
+      fore = rad;
+    }
+    if (fokus !== document.activeElement && tabell.contains(fokus)) fokus.focus({ preventScroll: true }); // raden bytte plats
+  }
+  const visadeRader = () => [...lista.querySelectorAll(".et-elev")].map((r) => r.dataset.id).join();
+  const synka = () => { if (visadeRader() !== medlemmar().map((s) => s.id).join()) draw(); };
+
+  /** Elevens namn, avatar och användarnamn på raden. */
+  function namnge(rad, s) {
+    const namn = s.namn || s.username || s.id;
+    rad.querySelector(".et-namn-txt").textContent = namn;
+    rad.querySelector(".et-ava").textContent = avatarEmoji(s.avatarId);
+    rad.querySelector(".et-anv-txt").textContent = s.username || "–";
+    rad.querySelector(".et-panel").setAttribute("aria-label", namn);
+    rad.querySelector("[data-valj]").setAttribute("aria-label", `Välj ${namn}`);
+    rad.querySelectorAll(".et-meny-knapp, .et-meny").forEach((e) => e.setAttribute("aria-label", `Fler val för ${namn}`));
+    for (const [cell, vad] of [[".et-los", "lösenord"], [".et-mynt", "mynt"]]) rad.querySelector(`${cell} .et-visa`)?.setAttribute("aria-label", `Visa ${vad} för ${namn}`);
+  }
   function elevRad(s) {
     const namn = s.namn || s.username || s.id;
     const val = menyFor(admin);
@@ -191,8 +225,7 @@ export function renderElevTabell(ctx, { cls, state, host, admin = false, onChang
       </div>
       <div class="et-panel" role="region" aria-label="${esc(namn)}" hidden></div>
     </div>`);
-    rad.querySelector(".et-namn-txt").textContent = namn;
-    rad.querySelector(".et-anv-txt").textContent = s.username || "–";
+    namnge(rad, s);
     visaKnapp(rad.querySelector(".et-los .et-varde"), "lösenord", namn, () => hamtaLosen(s));
     if (admin) visaKnapp(rad.querySelector(".et-mynt .et-varde"), "mynt", namn, () => hamtaMynt(s));
 
@@ -230,9 +263,7 @@ export function renderElevTabell(ctx, { cls, state, host, admin = false, onChang
     oppnaRadpanel(plats, val, {
       cls, s, students, klasser: state.classes, stang,
       namnAndrat: () => {
-        const rad = radFor(s.id);
-        rad.querySelector(".et-namn-txt").textContent = s.namn || s.username || s.id;
-        rad.querySelector(".et-ava").textContent = avatarEmoji(s.avatarId);
+        if (radFor(s.id)) namnge(radFor(s.id), s);
         andrad?.(s);
       },
       saldo: (nytt) => nyttSaldo(s.id, nytt),
@@ -252,8 +283,10 @@ export function renderElevTabell(ctx, { cls, state, host, admin = false, onChang
         passwordOnly: !admin,
         onSaved: () => {
           const rad = radFor(s.id);
-          rad.querySelector(".et-anv-txt").textContent = s.username || "–";
-          visaKnapp(rad.querySelector(".et-los .et-varde"), "lösenord", s.namn || s.username || s.id, () => hamtaLosen(s));
+          if (rad) {
+            namnge(rad, s);
+            visaKnapp(rad.querySelector(".et-los .et-varde"), "lösenord", s.namn || s.username || s.id, () => hamtaLosen(s));
+          }
           andrad?.(s);
         },
       })
@@ -303,7 +336,7 @@ export function renderElevTabell(ctx, { cls, state, host, admin = false, onChang
 
   host.replaceChildren(credsHost, besked, wrap);
   draw();
-  return { lista, gorVal, val: menyFor(admin), elev: (id) => medlemmar().find((s) => s.id === id) };
+  return { lista, gorVal, synka, val: menyFor(admin), elev: (id) => medlemmar().find((s) => s.id === id) };
 }
 
 // --- Visa lösenord / mynt: en läsning för EN elev, först vid klick ----------
