@@ -700,7 +700,7 @@ export async function pageElevVarld(startNiva) {
     palettRad = fresh;
     renderPalettePicker(palettRad, husPaletteId, (ny) => {
       satHusfarg(ny);
-      data.saveRoomAt(0, { paletteId: ny }, meId).catch((err) => flash("Kunde inte spara färgen: " + err.message, true));
+      import("./rum3d/rum-spara.js").then((mod) => mod.sparaHusfarg(ny, meId)).catch((err) => flash("Kunde inte spara färgen: " + err.message, true));
     });
   }
   satHusfarg(husPaletteId);
