@@ -12,7 +12,7 @@
 .mk-page :is(.kl-pokalfraga, .kl-kcfraga) { flex-basis: 100%; }
 
 /* --- Pokaler: formen, texterna och listan ------------------------------------------------ */
-.mk-page .kclp-form { display: grid; gap: var(--lu-avst-16); max-width: 560px; }
+.mk-page .kclp-form { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--lu-avst-16); max-width: 560px; }
 .mk-page .kclp-motiv-rad { display: flex; flex-wrap: wrap; gap: var(--lu-avst-8); }
 .mk-page .kclp-motiv { position: relative; display: grid; justify-items: center; gap: var(--lu-avst-4); min-width: 96px; padding: var(--lu-avst-8); border: 1px solid var(--lu-linje); border-radius: var(--lu-horn-2); color: var(--lu-text); font-size: var(--lu-text-1); cursor: pointer; }
 .mk-page .kclp-motiv:hover { border-color: var(--lu-kant); }

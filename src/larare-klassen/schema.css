@@ -10,7 +10,7 @@
 .mk-page .kl-nu .kl-nu-text { color: var(--lu-text); font-size: var(--lu-text-4); font-weight: 600; }
 .mk-page .kl-nu-last :is(.kl-nu-text, .lu-ikon) { color: var(--lu-uppmarksamhet); }
 .mk-page .kl-nu .lu-vaxer { min-width: min(240px, 100%); }
-.mk-page .kl-lasform, .mk-page .kl-lektionsform { display: grid; gap: var(--lu-avst-8); padding-top: var(--lu-avst-12); }
+.mk-page .kl-lasform, .mk-page .kl-lektionsform { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--lu-avst-8); padding-top: var(--lu-avst-12); }
 .mk-page .kl-falt { display: flex; flex-wrap: wrap; align-items: center; gap: var(--lu-avst-4) var(--lu-avst-32); }
 .mk-page .kl-falt .lu-falt { min-width: 0; }
 .mk-page .kl-mal { max-width: min(320px, 100%); }

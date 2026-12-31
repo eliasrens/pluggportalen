@@ -88,7 +88,11 @@ async function loggaIn(b, anvandare) {
   return b.tills(`!!document.querySelector("#larare-ram .lm-rad")`, 20000);
 }
 
-const ladda = (b) => b.tills(`!!document.querySelector(".mk-innehall") && !document.querySelector(".mk-innehall .spinner") && !document.querySelector(".stats-pane:not([hidden]) .spinner")`, 15000);
+const ladda = (b) => b.tills(`!!document.querySelector(".mk-page .lu-sidrubrik") && !document.querySelector(".mk-page .spinner")`, 15000);
+/** Hur går det? (#995): Ämnen, Per område och Prov är flikar, spelen står i rullgardinen. */
+const VALT = `(document.querySelector('.stats-val [role=tab][aria-selected="true"]')?.textContent || document.querySelector(".stats-val select")?.value)`;
+const valj = (b, del) => b.js(`(() => { const s = document.querySelector(".stats-val select"); s.value = ${JSON.stringify(del)}; s.dispatchEvent(new Event("change", { bubbles: true })); return s.value; })()`);
+const KLASS = `document.querySelector(".lu-sidklass")?.textContent.replace("klass ", "")`;
 const ingenSidscroll = `document.documentElement.scrollWidth <= document.documentElement.clientWidth`;
 /** Sidan man står på, ur menyn. */
 const SIDA = `document.querySelector("#larare-ram .lm-rad[aria-current]")?.getAttribute("href").split("/").pop()`;
@@ -108,26 +112,26 @@ const klick = (b, sel) => b.js(`(() => { const e = document.querySelector(${JSON
   }
   await klick(b, '.lm-klassknapp[data-klass="4b"]');
   await ladda(b);
-  await b.tills(`!!document.querySelector(".stats-tab")`);
+  await b.tills(`!!document.querySelector(".stats-val")`);
   if (!BARA_BILDER) {
     kolla("4B vald → adressen har klassen/hur?klass=4b", await b.js(`/klassen\\/hur\\?klass=4b/.test(location.hash)`));
-    const av = await b.js(`Object.fromEntries([...document.querySelectorAll(".stats-tab")].map((t) => [t.dataset.tab, t.classList.contains("av") && /· av/.test(t.textContent)]))`);
-    kolla("avstängda moduler nedtonade '· av' (4B: Bråkresan dold, Ekvationsresan av; Schack på)",
-      av.brakresan && av.ekvationsresan && !av.schack && !av.lasresan && !av.amnen, JSON.stringify(av));
-    await klick(b, '.stats-tab[data-tab="ekvationsresan"]');
-    await b.tills(`!!document.querySelector('[data-pane="ekvationsresan"] .stats-av-notis')`);
-    const text = await b.js(`document.querySelector('[data-pane="ekvationsresan"] .stats-av-notis')?.textContent.replace(/\\s+/g, " ").trim()`);
-    kolla("klick på avstängd: texten med länk", text === "Ekvationsresan är avstängd för 4B. Eleverna ser den inte. Slå på den under Vad eleverna ser.", text);
-    await b.tills(`!document.querySelector('[data-pane="ekvationsresan"] .spinner')`);
+    const av = await b.js(`Object.fromEntries([...document.querySelectorAll(".stats-val select option")].map((t) => [t.value, !!t.closest("optgroup")]))`);
+    kolla("avstängda spel sist, i gruppen Av för klassen (4B: Bråkresan dold, Ekvationsresan av; Schack på)",
+      av.brakresan && av.ekvationsresan && !av.schack && !av.lasresan, JSON.stringify(av));
+    await valj(b, "ekvationsresan");
+    await b.tills(`!!document.querySelector('.stats-av-notis')`);
+    const text = await b.js(`document.querySelector('.stats-av-notis')?.textContent.replace(/\\s+/g, " ").trim()`);
+    kolla("klick på avstängd: texten med länk", text === "Ekvationsresan är avstängd för 4B. Eleverna ser den inte. Slå på den under Vad eleverna ser. Slå på", text);
+    await b.tills(`!document.querySelector('.spinner')`);
     await b.bild("efter-arskurs-desktop-hur-gar-det-av");
-    await klick(b, '[data-pane="ekvationsresan"] .stats-av-lank');
+    await klick(b, '.stats-av-lank');
     await ladda(b);
     kolla("länken öppnar Vad eleverna ser", await b.js(`${SIDA} === "ser" && /klassen\\/ser/.test(location.hash)`));
 
     // Kommer ihåg: underfliken Läsresan → sidbyte → Hur går det? i menyn → omladdning.
     await tillSida(b, "hur");
     await ladda(b);
-    await klick(b, '.stats-tab[data-tab="lasresan"]');
+    await valj(b, "lasresan");
     await vanta(800);
     await b.ga("#/larare/innehall");
     await b.tills(`!document.querySelector(".mk-page")`);
@@ -135,31 +139,31 @@ const klick = (b, sel) => b.js(`(() => { const e = document.querySelector(${JSON
     await tillSida(b, "hur");
     await ladda(b);
     const minns = () => b.js(`({ klass: document.querySelector('.lm-klassknapp[aria-pressed="true"]')?.dataset.klass,
-      flik: ${SIDA}, del: document.querySelector(".stats-tab.active")?.dataset.tab, hash: location.hash })`);
+      flik: ${SIDA}, del: ${VALT}, hash: location.hash })`);
     let m = await minns();
     kolla("sidbyte: samma klass och underflik", m.klass === "4b" && m.flik === "hur" && m.del === "lasresan", JSON.stringify(m));
     await b.cdp("Page.reload");
     await ladda(b);
-    await b.tills(`!!document.querySelector(".stats-tab.active")`);
+    await b.tills(`!!${VALT}`);
     m = await minns();
     kolla("omladdning: samma klass och underflik", m.klass === "4b" && m.del === "lasresan" && /del=lasresan/.test(m.hash), JSON.stringify(m));
   }
 
-  // Vad eleverna ser – hela namn, tre steg, Sparat ✓.
+  // Vad eleverna ser (#995) – Områden först, hela namn, raden om osparat, spelen med reglage.
   await tillSida(b, "ser");
   await ladda(b);
-  await b.tills(`!!document.querySelector('[data-steg="omraden"] .member-name')`);
+  await b.tills(`!!document.querySelector(".mk-page .lu-kryss")`);
   if (!BARA_BILDER) {
-    kolla("tre numrerade steg, steg 3 ihopfällt", await b.js(`[...document.querySelectorAll(".mk-steg-nr")].map((n) => n.textContent).join("") === "123" && !document.querySelector('[data-steg="lagen"]').open`));
-    const kapade = await b.js(`[...document.querySelectorAll('[data-steg="omraden"] .member-name')].filter((n) => n.scrollWidth > n.clientWidth + 1 || getComputedStyle(n).textOverflow === "ellipsis").map((n) => n.textContent)`);
-    kolla("hela områdesnamn (inga kapade)", kapade.length === 0, JSON.stringify(kapade));
-    kolla("långt namn syns helt", await b.js(`[...document.querySelectorAll('[data-steg="omraden"] .member-name')].some((n) => n.textContent === "Svensk historia under stormaktstiden")`));
-    await b.js(`document.querySelector('[data-steg="omraden"] input[type=checkbox]').click()`);
-    kolla("ändring → 'Inte sparat än'", await b.tills(`document.querySelector('[data-steg="omraden"] .mk-sparat')?.textContent === "Inte sparat än"`, 3000));
-    await klick(b, '[data-steg="omraden"] [data-act="save-areas"]');
-    kolla("Spara → 'Sparat ✓' i steg 1", await b.tills(`document.querySelector('[data-steg="omraden"] .mk-sparat')?.textContent === "Sparat ✓"`));
-    await b.js(`document.querySelector('[data-steg="lagen"] summary').click()`);
-    kolla("steg 3 ritas när det fälls ut", await b.tills(`!!document.querySelector('[data-steg="lagen"] .mk-steg-body').children.length`));
+    kolla("öppnas på Områden, övningslägena ihopfällda", await b.js(`document.querySelector('[role=tab][aria-selected="true"]').textContent === "Områden" && document.querySelector(".mk-page .lu-fallknapp")?.getAttribute("aria-expanded") === "false"`));
+    kolla("långt namn syns helt", await b.js(`[...document.querySelectorAll(".mk-page label")].some((n) => n.textContent.includes("Svensk historia under stormaktstiden") && n.scrollWidth <= n.clientWidth + 1)`));
+    await b.js(`document.querySelector(".mk-page input[type=checkbox]").click()`);
+    kolla("ändring → raden om osparat", await b.tills(`!!document.querySelector(".mk-page .lu-osparat:not([hidden])")`, 3000));
+    await b.js(`[...document.querySelectorAll("[role=tab]")].find((t) => t.textContent === "Spel och delar").click()`);
+    kolla("osparat stoppar flikbytet", await b.js(`document.querySelector('[role=tab][aria-selected="true"]').textContent === "Områden"`));
+    await b.js(`[...document.querySelectorAll(".mk-page .lu-osparat button")].find((k) => /^Spara/.test(k.textContent.trim())).click()`);
+    kolla("Spara → raden försvinner", await b.tills(`!document.querySelector(".mk-page .lu-osparat:not([hidden])")`));
+    await klick(b, ".mk-page .lu-fallknapp");
+    kolla("övningslägena ritas när de fälls ut, med egen adress", await b.tills(`/oppen=lagen/.test(location.hash) && document.querySelector(".mk-page .lu-fallknapp").getAttribute("aria-expanded") === "true"`));
   }
   await b.bild("efter-arskurs-desktop-vad-eleverna-ser");
 
@@ -190,8 +194,8 @@ const klick = (b, sel) => b.js(`(() => { const e = document.querySelector(${JSON
     // Varje underflik i Hur går det? (tabellerna scrollar i sin egen ruta, aldrig sidan).
     await tillSida(b, "hur");
     await ladda(b);
-    for (const del of await b.js(`[...document.querySelectorAll(".stats-tab")].map((t) => t.dataset.tab)`)) {
-      await klick(b, `.stats-tab[data-tab="${del}"]`);
+    for (const del of await b.js(`[...document.querySelectorAll(".stats-val select option")].map((t) => t.value).filter(Boolean)`)) {
+      await valj(b, del);
       await ladda(b);
       await vanta(500);
       kolla(`mobil ${w} px, Hur går det? → ${del}: ingen horisontell scroll`, await b.js(ingenSidscroll), String(await b.js("document.documentElement.scrollWidth")));
@@ -226,13 +230,13 @@ const klick = (b, sel) => b.js(`(() => { const e = document.querySelector(${JSON
     kolla("sökningen filtrerar rullgardinen", await b.js(`[...document.querySelectorAll(".lm-meny .lm-klassrulle option:not([disabled])")].map((o) => o.value).join() === "studion"`));
     await b.js(`document.querySelector(".lm-klassfilter").dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }))`);
     await ladda(b);
-    kolla("Enter väljer träffen", await b.js(`/klass=studion/.test(location.hash) && document.querySelector(".mk-namn").textContent === "Studion"`));
+    kolla("Enter väljer träffen", await b.js(`/klass=studion/.test(location.hash) && ${KLASS} === "Studion"`));
     await b.ga("#/larare/klasser?klass=4b&sektion=fokus");
     await ladda(b);
-    kolla("gammal länk ?sektion=fokus → Schema och fokus för 4B", await b.js(`location.hash.startsWith("#/larare/klassen/schema") && ${SIDA} === "schema" && document.querySelector(".mk-namn").textContent === "4B"`));
+    kolla("gammal länk ?sektion=fokus → Schema och fokus för 4B", await b.js(`location.hash.startsWith("#/larare/klassen/schema") && ${SIDA} === "schema" && ${KLASS} === "4B"`));
     await b.ga("#/larare/statistik?klass=4a");
     await ladda(b);
-    kolla("gammal länk Statistik → Hur går det? för 4A", await b.js(`${SIDA} === "hur" && document.querySelector(".mk-namn").textContent === "4A"`));
+    kolla("gammal länk Statistik → Hur går det? för 4A", await b.js(`${SIDA} === "hur" && ${KLASS} === "4A"`));
   }
   if (!BARA_BILDER && STUB) {
     // #994: klassen byts i menyn medan sidan laddar (långsamt nät, tom cache) → sidan visas, en gång, med den nya klassen.
@@ -243,14 +247,14 @@ const klick = (b, sel) => b.js(`(() => { const e = document.querySelector(${JSON
     await vanta(250);
     kolla("långsam laddning: sidan laddar än", await b.js(`!!document.querySelector("#app .spinner") && !document.querySelector(".mk-page")`));
     await b.js(`(() => { const r = document.querySelector(".lm-meny .lm-klassrulle"); r.value = "5d"; r.dispatchEvent(new Event("change", { bubbles: true })); })()`);
-    kolla("byt klass under laddningen → sidan visas med 5D", await b.tills(`document.querySelectorAll(".mk-page").length === 1 && document.querySelector(".mk-namn")?.textContent === "5D" && /klass=5d/.test(location.hash)`), await b.js(`location.hash + " " + document.querySelector("#app").innerText.slice(0, 80)`));
+    kolla("byt klass under laddningen → sidan visas med 5D", await b.tills(`document.querySelectorAll(".mk-page").length === 1 && ${KLASS} === "5D" && /klass=5d/.test(location.hash)`), await b.js(`location.hash + " " + document.querySelector("#app").innerText.slice(0, 80)`));
     await b.js(`window.__ppStub.fordrojning = 2`);
     // En länk till en del som klassen inte har, när Hur går det? redan är öppen: samma som direkt.
     await b.ga("#/larare/klassen/hur?klass=4b&del=schack");
     await ladda(b);
-    await b.tills(`document.querySelector(".stats-tab.active")?.dataset.tab === "schack"`);
+    await b.tills(`${VALT} === "schack"`);
     await b.ga("#/larare/klassen/hur?klass=4b&del=matchdagen");
-    kolla("del=matchdagen utan Matchdagen → Ämnen, och adressen säger samma sak", await b.tills(`document.querySelector(".stats-tab.active")?.dataset.tab === "amnen" && /del=amnen/.test(location.hash)`, 3000), await b.js("location.hash"));
+    kolla("del=matchdagen utan Matchdagen → Ämnen, och adressen säger samma sak", await b.tills(`${VALT} === "Ämnen" && /del=amnen/.test(location.hash)`, 3000), await b.js("location.hash"));
   }
   await b.ga("#/larare/klassen/hur?klass=4a&del=amnen");
   await ladda(b);
@@ -283,17 +287,16 @@ const klick = (b, sel) => b.js(`(() => { const e = document.querySelector(${JSON
   if (!BARA_BILDER) kolla("admin mobil 375 px (ser): ingen horisontell scroll", await b.js(ingenSidscroll));
   await b.bild("efter-admin-mobil-vad-eleverna-ser");
   if (!BARA_BILDER) {
-    // F1: steg 2 har två sparegrupper (moduler + byar) – att spara byarna gör inte modulerna sparade.
-    await b.tills(`!!document.querySelector('[data-steg="synlighet"] [data-act="save-villages"]') && !!document.querySelector('[data-steg="synlighet"] input[data-module]')`);
-    await b.js(`document.querySelector('[data-steg="synlighet"] input[data-module="lasresan"]').click()`);
-    await klick(b, '[data-steg="synlighet"] [data-act="save-villages"]');
-    await b.tills(`!!document.querySelector('[data-steg="synlighet"] .villages-result .ok-inline')`);
-    await vanta(400);
-    const st = () => b.js(`document.querySelector('[data-steg="synlighet"] .mk-sparat').textContent`);
-    const efterByar = await st();
-    kolla("steg 2: spara byar med osparad modul → 'Inte sparat än'", efterByar === "Inte sparat än", efterByar);
-    await klick(b, '[data-steg="synlighet"] [data-act="save-modules"]');
-    kolla("steg 2: spara moduler också → 'Sparat ✓'", await b.tills(`document.querySelector('[data-steg="synlighet"] .mk-sparat').textContent === "Sparat ✓"`), await st());
+    // Spelen sparas var för sig, och byarna (admin) är en egen lista med Spara.
+    await b.ga("#/larare/klassen/ser?klass=4b&del=spel&oppen=byar");
+    await ladda(b);
+    const reglage = `[...document.querySelectorAll('.mk-page [role=switch]')].find((r) => /Läsresan/.test(r.closest("li")?.textContent || ""))`;
+    await b.tills(`!!${reglage}`);
+    const fore = await b.js(`${reglage}.getAttribute("aria-checked") ?? String(${reglage}.checked)`);
+    await b.js(`${reglage}.click()`);
+    kolla("spel: reglaget sparar direkt", await b.tills(`(window.__ppStub.las("classes/4b").hiddenModules || []).includes("lasresan") === ${fore === "true"}`));
+    kolla("byar: adressen fäller ut dem", await b.js(`/Byar/.test(document.querySelector('.mk-page .lu-fallknapp[aria-expanded="true"]')?.textContent || "")`));
+    kolla("admin mobil 375 px (Spel och delar): ingen horisontell scroll", await b.js(ingenSidscroll));
   }
   await b.ga("#/larare/klassen/hur?klass=4b&del=schack");
   await ladda(b);
