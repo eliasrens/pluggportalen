@@ -7,6 +7,7 @@
 // ============================================================================
 
 import { signInTeacher, takeSessionLostNotice } from "./auth.js";
+import { laddaOm, masteLaddaOm, varTappad } from "./larare-ram/omstart.js";
 import { glomMal } from "./ui-grund.js";
 import { laddaLarareUi } from "./larare-ui/grund.js";
 import { lasTema } from "./larare-ui/tema.js";
@@ -23,6 +24,7 @@ export async function renderAdminOnly(ctx, text) {
 export async function renderGate(ctx) {
   const har = location.hash;
   await laddaLarareUi();
+  if (masteLaddaOm() && await laddaOm()) return; // en annan lärare har varit inloggad i fliken (#999)
   if (location.hash !== har) return; // läraren hann vidare
   // Alltid mörk, även när läraren har valt ljust: säsongens bakgrund runt rutan är ritad för det.
   const view = el(`<div class="teacher-page teacher-dark larare-ui gate-sida">
@@ -47,7 +49,7 @@ export async function renderGate(ctx) {
   </div>`);
 
   const msg = view.querySelector("#msg");
-  if (takeSessionLostNotice()) msg.innerHTML = `<div class="msg error">Du har loggats ut. Logga in igen.</div>`;
+  if ([takeSessionLostNotice(), varTappad()].includes(true)) msg.innerHTML = `<div class="msg error">Du har loggats ut. Logga in igen.</div>`;
   view.querySelector("#back").addEventListener("click", () => ctx.go("#/"));
   view.querySelector("#form").addEventListener("submit", async (e) => {
     e.preventDefault();
@@ -57,6 +59,11 @@ export async function renderGate(ctx) {
     const old = btn.textContent;
     btn.textContent = "Loggar in…";
     try {
+      if (masteLaddaOm()) {
+        const om = await laddaOm();
+        msg.innerHTML = `<div class="msg ${om ? "warn" : "error"}">${om ? "Sidan laddas om. Logga in igen." : "Nätverksfel. Kontrollera din uppkoppling och försök igen."}</div>`;
+        return;
+      }
       const res = await signInTeacher(
         view.querySelector("#username").value,
         view.querySelector("#p").value

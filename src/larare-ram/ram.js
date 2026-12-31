@@ -35,7 +35,8 @@ import { klassRullgardin, klassval } from "./klassval.js";
 import { adressForKlass, adressPaPlats } from "./klassadress.js";
 import { profil } from "./profil.js";
 import { sokfalt } from "./sok.js";
-import { allaSparade } from "../larare-klassen/tur.js";
+import { allaSparade, sparar } from "../larare-klassen/tur.js";
+import { harMissat, minnsOsparat, sagOsparat } from "../larare-klassen/missat.js";
 import { sparaKlart, TAK_MS } from "./utloggning.js";
 import "./kontobyte.js";
 
@@ -198,11 +199,12 @@ function byggRam(admin, uid) {
     loggarUt = true;
     prof.sager("Loggar ut…");
     // Rättningen sparar direkt när klassen väljs, även när det är samma klass igen.
-    await sparaKlart({ spara: () => saveClass(readSavedClass()), vantaPaSkrivningar: async () => {
+    const allt = await sparaKlart({ spara: () => saveClass(readSavedClass()), vantaPaSkrivningar: async () => {
       await allaSparade(TAK_MS); // klassens val sparas ett i taget, och bara det första är på väg
       await firestore.waitForPendingWrites?.(db);
     } });
     loggarUt = false;
+    if (!allt || sparar() || harMissat()) minnsOsparat(uid); // läraren får veta det vid nästa inloggning
     signOutCurrent(); // lås lärarläget
     ctx.go("#/");
   } });
@@ -256,6 +258,7 @@ function byggRam(admin, uid) {
   const slutaKonto = onAuthChange((nu) => { if (!nu.teacher || nu.uid !== uid) taBort(); });
   document.body.prepend(rot);
   fargaBotten();
+  sagOsparat(uid);
 
   return {
     admin, uid,

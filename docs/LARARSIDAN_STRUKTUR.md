@@ -92,6 +92,10 @@ En vänstermeny där alla sidor syns. Grupperna är `TEACHER_GROUPS` och sidorna
 - **Klassens sparningar går i kö** (`src/larare-klassen/tur.js`). Utloggningen väntar på dem i högst tre sekunder, och webbläsaren varnar om fliken
   stängs för tidigt. Skriv till klassen genom `iTur()`, och linda annat som sparas i `folj()`.
 - Gick det inte att spara och läraren har gått vidare säger `missat.js` vad som inte sparades. Den visas aldrig för någon annan än den som gjorde valet.
+- **Efter en lärares utloggning laddas sidan om** (`src/larare-ram/omstart.js`). Firestore-klienten behåller annars det som inte hann skickas
+  i minnet, och skickar det när samma konto loggar in igen, då kanske över någon annans nyare ändring. Utan nät laddas sidan om när nätet är
+  tillbaka, och lärarinloggningen släpper ingen förbi före det. Ta inte bort omladdningen. Elevernas utloggning laddar inte om.
+- Hann allt inte sparas får läraren veta det vid nästa inloggning i samma webbläsare (`pp:larare:<uid>:osparat`, bara en tid).
 - **Två lärare i samma flik:** menyn byggs om när kontot byts, och varje modul som minns något nollställer det i `onAuthChange` (`src/auth.js`).
   Skriv `onAuthChange(() => (flash = null));` bredvid variabeln. Det som sparas i webbläsaren och hör till läraren har kontots uid i nyckeln.
 

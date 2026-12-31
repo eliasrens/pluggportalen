@@ -189,6 +189,10 @@ Elias har inte fått frågorna. Det som gör det lättast att hitta har valts, e
 79. **Saknas nätet står det "Servern gick inte att nå. Kontrollera nätet och försök igen."** där `errText` visar felet. Förut stod
     Firebases engelska text.
 80. **Bråkresans gruppfärger och bakgrundsnyanser i lärarens statistik är borttagna.** De syntes inte sedan #995.
+81. **Sidan laddas om efter en lärares utloggning.** Det som inte hann sparas inom tre sekunder skickas då aldrig senare. Förut låg det
+    kvar i minnet och kunde skriva över en annan lärares nyare rättning när den första loggade in igen.
+82. **Hann allt inte sparas står det längst ned när samma lärare loggar in nästa gång,** med tiden men utan namn, tills rutan stängs.
+    Det visas inte på inloggningssidan, för där kan en annan lärare eller en elev se det.
 
 ## 2. Sidorna
 

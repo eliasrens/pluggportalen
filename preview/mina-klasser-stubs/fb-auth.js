@@ -18,13 +18,16 @@ const anv = (uid, larare) => ({
   getIdTokenResult: async () => ({ claims: larare ? claimsFor(uid) : {} }),
 });
 const auths = new Map();
+// Sidan laddas om efter en lärares utloggning (#999). Då ska ingen vara inloggad: UTE minns det i fliken.
+const UTE = "stub:utloggad";
+const startKonto = () => (sessionStorage.getItem(UTE) ? null : anv(STUB_UID, true));
 
 export const browserLocalPersistence = { type: "LOCAL" };
 export const indexedDBLocalPersistence = { type: "LOCAL" };
 export const browserSessionPersistence = { type: "SESSION" };
 export function getAuth(app) {
   const namn = app?.name || "[DEFAULT]";
-  if (!auths.has(namn)) auths.set(namn, { currentUser: namn === "[DEFAULT]" ? anv(STUB_UID, true) : null, lyssnare: new Set() });
+  if (!auths.has(namn)) auths.set(namn, { currentUser: namn === "[DEFAULT]" ? startKonto() : null, lyssnare: new Set() });
   return auths.get(namn);
 }
 const meddela = (a) => a.lyssnare.forEach((cb) => setTimeout(() => cb(a.currentUser), 0));
@@ -36,6 +39,7 @@ export function onAuthStateChanged(a, cb) {
 }
 export async function signInWithEmailAndPassword(a, epost) {
   a.currentUser = anv(KONTON[String(epost).split("@")[0]] || STUB_UID, true);
+  sessionStorage.removeItem(UTE);
   meddela(a);
   return { user: a.currentUser };
 }
@@ -45,5 +49,6 @@ export async function createUserWithEmailAndPassword(a, email) {
 }
 export async function signOut(a) {
   a.currentUser = null;
+  if (a === auths.get("[DEFAULT]")) sessionStorage.setItem(UTE, "1");
   meddela(a);
 }

@@ -12,9 +12,10 @@ export const TAK_MS = 3_000;
 /**
  * @param {{ spara: () => void, vantaPaSkrivningar: () => Promise<void>, tak?: number }} o
  *   spara = be sidan spara direkt; vantaPaSkrivningar = klar när allt som är på väg har kommit fram
+ * @returns {Promise<boolean>} hann allt fram?
  */
 export async function sparaKlart({ spara, vantaPaSkrivningar, tak = TAK_MS }) {
-  let ur;
+  let ur, allt = false;
   const klart = (async () => {
     spara();
     // Två varv: pågår redan en sparning startar sidan nästa först när den är klar.
@@ -22,7 +23,9 @@ export async function sparaKlart({ spara, vantaPaSkrivningar, tak = TAK_MS }) {
       await new Promise((r) => setTimeout(r, 0));
       await vantaPaSkrivningar();
     }
+    allt = true;
   })().catch((err) => console.warn("Utloggningen: det sista kunde inte sparas", err));
   await Promise.race([klart, new Promise((r) => { ur = setTimeout(r, tak); })]);
   clearTimeout(ur);
+  return allt;
 }

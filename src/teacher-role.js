@@ -17,6 +17,7 @@ import { auth, db } from "./firebase-config.js";
 import { doc, getDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import { isAdmin, onAuthChange } from "./auth.js";
 import { valjKonto } from "./teacher-classes-store.js";
+import "./larare-ram/omstart.js"; // sidan laddas om efter utloggningen (#999)
 
 const TTL_MS = 20_000;
 let cache = null; // { uid, at, promise }

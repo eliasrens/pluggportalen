@@ -28,7 +28,7 @@ Appens egen datakod (`src/data.js`, `src/data-teacher-accounts.js`, `src/season.
 
 Kopian ligger utanför arbetskopian, så att inget kan checkas in av misstag. `KOPIA` är hela sökvägen till en mapp som **inte finns än**.
 
-Kör hela blocket på en gång, inte rad för rad. Det stannar vid första felet: om `KOPIA` är tom, om mappen redan finns, om den ligger i ett repo eller om kopieringen misslyckas. Bytet av projekt-id görs bara i den nya mappen. Filen `.emulatorkopia` läggs dit allra sist, när allt annat har gått bra. Blocken längre ned kräver den, så en halvfärdig kopia går inte att använda. Spärrarna är tillagda efter körningen i #997. De är provade med bytet, men utan `npm install`.
+Kör hela blocket på en gång, inte rad för rad. Det stannar vid första felet: om `KOPIA` är tom, om mappen redan finns, om den ligger i ett repo eller om kopieringen misslyckas. Bytet av projekt-id och webbnyckel görs bara i den nya mappen. Filen `.emulatorkopia` läggs dit allra sist, när allt annat har gått bra. Blocken längre ned kräver den, så en halvfärdig kopia går inte att använda. Spärrarna är tillagda efter körningen i #997. De är provade med bytet, men utan `npm install`.
 
 ```bash
 export KOPIA=            # till exempel /hela/sökvägen/till/emulator-999
@@ -47,6 +47,13 @@ npm install                       # inte provat i #997
 test "$PWD" -ef "$KOPIA" && test ! -e .git || { echo "Fel mapp: $PWD" >&2; exit 1; }
 grep -rlIZ "pluggportalen-so-2026" . --exclude-dir=node_modules | xargs -0 sed -i "s/pluggportalen-so-2026/demo-997/g"
 if grep -rlI "pluggportalen-so-2026" . --exclude-dir=node_modules; then echo "Det riktiga id:t finns kvar i filerna ovan" >&2; exit 1; fi
+
+# Den riktiga webbnyckeln byts mot en påhittad. Emulatorn godtar vilken som helst.
+NYCKEL="AIzaSy[A-Za-z0-9_-]{33}"
+grep -rlIZE "$NYCKEL" . --exclude-dir=node_modules | xargs -0 -r sed -Ei "s/$NYCKEL/pahittad-nyckel/g"
+grep -q "apiKey: \"pahittad-nyckel\"" src/firebase-config.js || { echo "apiKey i src/firebase-config.js är inte bytt" >&2; exit 1; }
+if grep -rlIE "$NYCKEL" . --exclude-dir=node_modules; then echo "Den riktiga nyckeln finns kvar i filerna ovan" >&2; exit 1; fi
+
 touch .emulatorkopia              # sist: en halvfärdig kopia får inget märke
 echo "Kopian är klar"
 '
@@ -54,7 +61,7 @@ echo "Kopian är klar"
 
 Gå inte vidare om det inte står "Kopian är klar". Blocken nedan börjar med samma kontroll och gör inget utanför kopian.
 
-Bytet gäller alla filer i kopian, bland annat `.firebaserc`, `src/firebase-config.js`, testerna och `test/helpers/fb-emu/functions.js`. Kör det aldrig i arbetskopian.
+Bytet av id gäller alla filer i kopian, bland annat `.firebaserc`, `src/firebase-config.js` och testerna. Webbnyckeln (`apiKey`) byts för att ett anrop som ändå hamnar fel inte ska godtas av det riktiga projektet. Kör bytena aldrig i arbetskopian.
 
 ## 2. Egna portar
 
@@ -76,34 +83,13 @@ f.functions.forEach((x) => delete x.predeploy);
 fs.writeFileSync("firebase.demo.json", JSON.stringify(f));'
 ```
 
-Functions-testerna har port 5001 som förval, så den byttes i de tre filer som kördes:
-
-```bash
-cd "${KOPIA:?}" && test -f .emulatorkopia && \
-  sed -i 's/127.0.0.1:5001/127.0.0.1:15997/' test/functions-teacher-accounts.test.mjs \
-  test/functions-student-create.test.mjs test/functions-hitta-ratt-egna.test.mjs
-```
+Inga testfiler behöver ändras. `functions-teacher-accounts` och `functions-student-create` har port 5001 som förval, men använder `FUNCTIONS_EMULATOR_HOST` när den är satt (steg 4). `functions-hitta-ratt-egna` anropar inte Functions-emulatorn.
 
 ## 3. Klientkoden mot riktiga functions
 
-`test/helpers/fb-emu/functions.js` kör annars bara `adminCreateStudent`, utan Functions-emulatorn. I kopian byttes filen mot den här, så att även lärarkontona gick genom de riktiga funktionerna:
+De sex flödena ligger i `test/larare-emulator-999.test.mjs`. Den kopplar själv appens kod till Functions-emulatorn genom `test/helpers/riktiga-functions-999.mjs`, så inget behöver bytas i kopian. Utan emulator hoppas flödena över, och med ett annat projekt än `demo-…` stannar filen direkt.
 
-```js
-import { getFunctions as g, connectFunctionsEmulator } from "firebase/functions";
-export * from "firebase/functions";
-const k = new WeakSet();
-export function getFunctions(app, region) {
-  const f = g(app, region);
-  if (!k.has(f)) {
-    k.add(f);
-    const [host, port] = process.env.FUNCTIONS_EMULATOR_HOST.split(":");
-    connectFunctionsEmulator(f, host, Number(port));
-  }
-  return f;
-}
-```
-
-Flödena låg i en egen testfil i kopian, `test/f-rader-997.test.mjs`. Den laddar appens moduler efter `installeraFirebaseEmulator()` från `test/helpers/firebase-emulator-loader.js`. Filen är inte incheckad och togs bort med kopian, så #999 skriver en ny. Stryk den ur kommandot nedan om den inte finns.
+I #997 fanns inte filen. Då byttes `test/helpers/fb-emu/functions.js` i kopian, och flödena låg i en egen testfil som togs bort med kopian.
 
 ## 4. Kör
 
@@ -118,7 +104,7 @@ unset GOOGLE_APPLICATION_CREDENTIALS
 cd "${KOPIA:?}" && test -f .emulatorkopia && \
 systemd-run --user --scope -q -p MemoryMax=3G -p MemorySwapMax=0 timeout 560 \
   firebase emulators:exec --config firebase.demo.json --project demo-997 --only functions,auth,firestore \
-  "node --test --test-concurrency=1 test/f-rader-997.test.mjs test/functions-teacher-accounts.test.mjs test/functions-student-create.test.mjs test/functions-hitta-ratt-egna.test.mjs test/firestore-rules-teacher-accounts.test.js test/firestore-rules-season.test.js test/firestore-rules-roller-statistik-material.test.js test/firestore-rules-roller-klasser-elever.test.js test/firestore-rules-hitta-ratt-egna.test.js"
+  "node --test --test-concurrency=1 test/larare-emulator-999.test.mjs test/functions-teacher-accounts.test.mjs test/functions-student-create.test.mjs test/functions-hitta-ratt-egna.test.mjs test/firestore-rules-teacher-accounts.test.js test/firestore-rules-season.test.js test/firestore-rules-roller-statistik-material.test.js test/firestore-rules-roller-klasser-elever.test.js test/firestore-rules-hitta-ratt-egna.test.js"
 ```
 
 `functions-teacher-accounts` kördes sedan ensam, med `timeout 400` och samma flaggor:
