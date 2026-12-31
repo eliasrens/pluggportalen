@@ -20,7 +20,7 @@
   </head>
   <body>
     <!-- Alla saker som kan stå i ett rum: 2D-bilden till vänster, 3D till höger (#1010). Streckad ram = saknar
-         recept och visas som platt bild. ?grupp=kok visar en grupp, ?saknas=1 bara de som saknar recept,
+         recept och visas som platt bild. ?grupp=kok,mat visar bara de grupperna, ?saknas=1 bara de som saknar recept,
          ?vy=fram ritar 3D rakt framifrån. Maten har en ruta för varje tuggsteg (#1015).
          window.klar blir true när allt är ritat. -->
     <h1>Möblerna i 3D</h1>
@@ -74,7 +74,7 @@
       for (const [grupp, recept] of Object.entries(GRUPPER)) {
         const ids = Object.keys(recept);
         if (grupp !== "rummet") for (const id of ids) { alla++; harRecept(id) ? med++ : saknas.push(id); }
-        if (fraga.get("grupp") && fraga.get("grupp") !== grupp) continue;
+        if (fraga.get("grupp") && !fraga.get("grupp").split(",").includes(grupp)) continue;
         const visa = ids.filter((id) => fraga.get("saknas") !== "1" || !harRecept(id));
         if (!visa.length) continue;
         const rubrik = document.createElement("h2"), rutnat = document.createElement("div");
