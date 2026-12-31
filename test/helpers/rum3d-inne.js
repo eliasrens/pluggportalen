@@ -1,6 +1,7 @@
 // Rigg för att gå i 3D-rummet i node (#1012): den riktiga scenen, möbleringen och styrningen, med tangenter på fönstret.
 //   const rigg = await skapaInneRigg();
 //   const g = await rigg.gaIn({ rum: [{ soffa: { x: 0, z: 0, r: 0 } }, {}], litet: [1] });
+//   klocka: () => ms när testet stegar scenen själv. Annars följer performance.now den tid som g.steg har gått.
 //   g.ner("w"); g.steg(20); g.upp("w");   …   rigg.efterVarje();   rigg.stada();
 import { bilder } from "./tre-rig.js";
 import { Handelse } from "./prov-mini-dom.js";
@@ -28,6 +29,17 @@ export async function skapaInneRigg() {
   const { skapaInne, harPlats } = await import("../../src/rum3d/rum-inne.js");
   const { skapaMoblering } = await import("../../src/rum3d/rum-mobler.js");
   let oppna = [];
+  // scen.vakna() läser performance.now. I appen är det samma klocka som ruta() får, så den måste följa testets också här:
+  // annars är scenen vaken hela testet när processen har varit igång länge.
+  let riktig = null;
+  function satKlocka(klocka) {
+    riktig ??= performance.now;
+    performance.now = klocka;
+  }
+  function slappKlocka() {
+    if (riktig) performance.now = riktig;
+    riktig = null;
+  }
   const tangent = (typ, key, o = {}) => {
     const e = Object.assign(new Handelse(typ, { key }), o);
     fonster.dispatchEvent(e);
@@ -36,7 +48,9 @@ export async function skapaInneRigg() {
 
   return {
     ...rigg, harPlats, fonster,
-    gaIn({ sd, lugnt = false, start = 0, plats = null, spar: extra = {}, ...o }) {
+    gaIn({ sd, lugnt = false, start = 0, plats = null, spar: extra = {}, klocka = null, ...o }) {
+      let nu = 100;
+      satKlocka(klocka ?? (() => nu));
       const spar = { sd: sd ?? elevMed(o), pokaler: null, ...extra };
       const m = skapaMoblering({ spar });
       if (start) m.bytRum(start);
@@ -60,7 +74,6 @@ export async function skapaInneRigg() {
         },
       });
       oppna.push(inne);
-      let nu = 100;
       const g = {
         m, scen, ritat, ritas, inne, logg, yta, spar, slackta,
         ner: (key, x) => tangent("keydown", key, x), upp: (key, x) => tangent("keyup", key, x),
@@ -83,6 +96,7 @@ export async function skapaInneRigg() {
           inne.stada();
           yta.remove();
           rigg.stang(scen);
+          if (!oppna.length) slappKlocka();
         },
       };
       g.steg();
@@ -91,6 +105,7 @@ export async function skapaInneRigg() {
     efterVarje() {
       for (const i of oppna) i.stada();
       oppna = [];
+      slappKlocka();
       rigg.stangAlla();
     },
     YTOR,
