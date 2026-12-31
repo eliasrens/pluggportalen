@@ -7,8 +7,9 @@ import { SVANS, form, huvud, kropp, nosmatt, nosparti, par, prick, skratt, stdHu
 const PALS = "#58C6A9", LJUS = "#C9F0DC", VINGE = "#9ADBC8", HORN = "#FFF3DC";
 const NOS = nosmatt(45, 10, 6.2, 24.5), ansikte = hogst(huvud, kulYta(...NOS));
 
+// Hatten är lite större än på andra, så att hornen ryms under den som i bilden.
 export const recept = {
-  matt: stdMatt({ ansikte, mun: 48, svans: SVANS, sticker: stickerPar("horn", [61, 16], [66, 5], 4), rygg: { vingar: { x: 79, y: 67, z: -9 } } }),
+  matt: stdMatt({ ansikte, mun: 48, svans: SVANS, hatt: { kant: 20.5, bredd: 21, djup: 21 }, sticker: stickerPar("horn", [61, 16], [66, 5], 4), rygg: { vingar: { x: 79, y: 67, z: -9 } } }),
   delar: (matt) => [
     // vingarna bakom kroppen
     ...par((d) => {

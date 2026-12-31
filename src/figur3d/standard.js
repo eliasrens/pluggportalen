@@ -24,7 +24,7 @@ export const stdMatt = (val = {}) => skapaMatt({
   huvud: kulHuvud(...HUVUD),
   vila: { armV: 31, armH: 55 },
   ...val,
-  hals: { nacke: 61, axlar: 4.5, ...val.hals },
+  hals: { nacke: 61, axlar: 7.4, ...val.hals },
 });
 /** Något som sticker upp genom hatten på båda sidor. fot och spets som till höger i bilden. */
 export const stickerPar = (namn, [fx, fy, fz = 0], [sx, sy, sz = 0], r) =>

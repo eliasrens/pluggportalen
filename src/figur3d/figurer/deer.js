@@ -14,8 +14,9 @@ const horn = (d) => {
     .map((p, i) => ritat("huvud", ror(bana(p, 6).map(([a, b]) => [a, b, 0]), 1.3, { nu: 8, nv: i ? 5 : 8 }), HORN));
 };
 
+// Hatten är lite större än på andra, så att hornen ryms under den som i bilden.
 export const recept = {
-  matt: stdMatt({ ansikte, mun: 50, sticker: stickerPar("horn", [59, 17], [60, 3], 6.5) }),
+  matt: stdMatt({ ansikte, mun: 50, hatt: { kant: 20, bredd: 20.9, djup: 20.9 }, sticker: stickerPar("horn", [59, 17], [60, 3], 6.5) }),
   delar: (matt) => [
     ...stdKropp(matt, PALS, MAGE),
     ...par(horn),

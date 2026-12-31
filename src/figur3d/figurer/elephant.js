@@ -7,7 +7,7 @@ import { huvud, ovaltOra, par, stdHuvud, stdKropp, stdMatt } from "../standard.j
 
 const PALS = "#A9AEC0", LJUS = "#D7DAE6", INNE = "#C9B3C0", OGON = { y: 32, dx: 9, r: 5 };
 const SNABEL = [[50, 39, 17], [48.3, 45, 22], [47.4, 52, 25], [47.7, 58.5, 26], [50.5, 63.8, 27], [56, 65, 28.5]];
-const ansikte = hogst(huvud, kulYta([48, 48, 18], [4.5, 13, 10.5])); // snabelns övre del
+const ansikte = hogst(huvud, kulYta([50, 52, 16], [4.5, 11, 12])); // snabelns övre del
 
 export const recept = {
   matt: stdMatt({ ansikte, ogon: OGON, hals: { fram: 73 } }),
