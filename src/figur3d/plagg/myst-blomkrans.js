@@ -20,8 +20,8 @@ function blomma(grader, r, y, farg) {
   };
   return [
     ...[[1, 0], [0, 1], [-1, 0], [0, -1]].map(([k, m]) => ritat("huvud", kula(4.1 * k, 4.1 * m, 0, 3.5, 1.7), farg, { glod: 0.6 })),
-    ritat("huvud", kula(0, 0, 0.9, 4.1, 1.5, 14), BLACK, { glod: 2 }),
-    ritat("huvud", kula(0, 0, 1.6, 2.2, 1.5), MITT, { glod: 0.6 }),
+    ritat("huvud", kula(0, 0, 1.5, 4.2, 1.4, 14), BLACK, { glod: 2 }),
+    ritat("huvud", kula(0, 0, 2.3, 2.2, 1.4), MITT, { glod: 0.6 }),
   ];
 }
 
