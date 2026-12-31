@@ -208,3 +208,18 @@ test("Live: frågorna (grPublic, dkPublic) läses av matchens klasser", async ()
     await prova(sub, (db) => getDoc(doc(db, "liveSessions/m", sub, "questions")), ["annan", "bada", ...LARARE]);
   }
 });
+
+test("en elev i 15 klasser (klientens tak) får sina listor", async () => {
+  const ids = Array.from({ length: 15 }, (_, i) => `k${i}`);
+  await env.seed(async (db) => {
+    await setDoc(doc(db, "students/elev"), { namn: "elev", classIds: ids });
+    for (const id of ids) await setDoc(doc(db, "classes", id), { name: id, studentIds: ["elev"] });
+    await setDoc(doc(db, "mattematchKlass/t1_k14"), kopia("k14"));
+    await setDoc(doc(db, "liveSessions/m14"), match({ participatingClassIds: ["k14"] }));
+  });
+  const db = env.som("elev");
+  await assertSucceeds(getDocs(query(collection(db, "mattematchKlass"),
+    where("classId", "in", ids), where("status", "in", ["active", "stopped"]))));
+  await assertSucceeds(getDocs(query(collection(db, "liveSessions"),
+    where("status", "in", ["lobby", "live"]), where("participatingClassIds", "array-contains-any", ids))));
+});
