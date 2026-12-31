@@ -97,14 +97,16 @@ export function vaktaSidan(rot, win = window, inloggad = () => true) {
   let fri = false;
   const minns = (e) => (forra = e.from);
   const dialog = () => document.body.querySelector(".le-modal"); // Byt lösenord ligger utanför sidan
+  const farAlla = () => farLamna(dialog()) && farLamna(rot);
   const vakt = (e) => {
     if (!rot.isConnected) return false;
     if (ater && e.newURL === ater.url) { // tillbaka på sidan, som aldrig har bytts
       ater = null;
+      farAlla(); // webbläsaren har rullat dit sidan stod: visa varningen igen
       e.stopImmediatePropagation?.();
       return true;
     }
-    if (fri || e.oldURL === e.newURL || !inloggad() || (farLamna(dialog()) && farLamna(rot))) {
+    if (fri || e.oldURL === e.newURL || !inloggad() || farAlla()) {
       fri = false;
       ater = null;
       return false;

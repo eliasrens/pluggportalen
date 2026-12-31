@@ -75,9 +75,11 @@ describe("varningen för osparade ändringar", () => {
     lyssnar.currententrychange({ from: { key: "hem", index: 1, url: "http://x/#/b" } });
     assert.equal(win.__ppLamnaVakt(e("http://x/#/b", "http://x/#/c")), true);
     assert.deepEqual(gatt, ["sidan", "sidan"]);
-    // Tillbaka på sidan: den ritas inte om. Sedan är inget osparat, och bakåt fungerar.
-    rad.andrat(false);
+    // Tillbaka på sidan: den ritas inte om, och varningen visas igen (rullningen har återställts). Sedan är inget osparat, och bakåt fungerar.
+    document.activeElement = null;
     assert.equal(win.__ppLamnaVakt(e("http://x/#/c", "http://x/#/a")), true);
+    assert.match(document.activeElement.textContent, /Spara/);
+    rad.andrat(false);
     assert.equal(win.__ppLamnaVakt(e("http://x/#/a", "http://x/#/b")), false);
     v.stada();
     assert.deepEqual([win.__ppLamnaVakt, Object.keys(lyssnar), Object.keys(win.ls)], [null, [], []]);

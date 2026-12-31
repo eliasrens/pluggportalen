@@ -95,6 +95,7 @@ Elias har inte fått frågorna. Det som gör det lättast att hitta har valts, e
 30. **En lektion öppnas direkt i panelen till höger.** Det är ett klick mindre än Ändra i dag. Ta bort lektion frågar inte, som i dag.
 31. **Klasscentrets flikar läses när de öppnas** och ligger sedan kvar. Att byta fram och tillbaka läser inget nytt.
 32. **Byar, övningslägen och ämneskopplingen har egna adresser,** så bakåtknappen fäller ihop dem.
+33. **Allt som är ifyllt men inte sparat stoppar sidbytet** under Klassen, även belopp, rekommendationer, namn, lösenord, nya elevkonton och klassens nivå. Ett orört formulär stoppar inte. Krysset på en liten ruta (mynt, namn) och Stäng i lösenordsrutan kastar det ifyllda, för där väljer läraren det själv.
 
 ## 2. Sidorna
 
