@@ -15,10 +15,10 @@ const FIGURER = { rav: RAV, katt: KATT, pingvin: PINGVIN };
 const PLAGG = { keps: "Keps", parlhalsband: "Pärlhalsband" };
 const VYER = [["Framifrån", 0], ["Från sidan", 90], ["Bakifrån", 180]];
 const G = Math.PI / 180;
-// Rutan är 160 av bildens mått hög, och golvet ligger 16 ovanför dess nederkant.
-const HOJD = 160, MITT = 64, AVSTAND = 620;
+// Rutan är 176 av bildens mått hög, och golvet ligger 16 ovanför dess nederkant.
+const HOJD = 176, MITT = 72, AVSTAND = 620;
 /** Sängen är längre än rutan: visa den snett uppifrån och lite mindre. */
-const SCEN = { sova: { vrid: 58, upp: 32, zoom: 0.66, mitt: 52 }, annars: { vrid: 0, upp: 0, zoom: 1, mitt: MITT } };
+const SCEN = { sova: { vrid: 50, upp: 42, zoom: 0.74, mitt: 46 }, annars: { vrid: 0, upp: 0, zoom: 1, mitt: MITT } };
 
 const $ = (id) => document.getElementById(id);
 const fraga = new URLSearchParams(location.search);
@@ -101,7 +101,7 @@ async function starta() {
   const T = await laddaThree();
   const renderer = new T.WebGLRenderer({ antialias: true, alpha: true });
   const scen = new T.Scene(), stativ = new T.Group();
-  const kamera = new T.PerspectiveCamera((2 * Math.atan(HOJD / 2 / AVSTAND)) / G, 140 / 160, 200, 1200);
+  const kamera = new T.PerspectiveCamera((2 * Math.atan(HOJD / 2 / AVSTAND)) / G, 140 / HOJD, 200, 1200);
   // Dagsljuset i 3D-rummet (rum-ljus.js), lite svagare så att pälsen får bildens färg.
   const himmel = new T.HemisphereLight(0xffffff, 0xe4dcd6, 2.2), sol = new T.DirectionalLight(0xfff6e6, 2);
   sol.position.set(3.5, 8, 9);

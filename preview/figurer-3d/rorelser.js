@@ -51,7 +51,7 @@ const POSER = {
     const s = (t % 1.3) / 1.3; // sats 0–0,25, luft 0,25–0,75, landning
     const ner = mjuk(0, 0.2, s) * (1 - mjuk(0.2, 0.3, s)) + mjuk(0.72, 0.8, s) * (1 - mjuk(0.8, 1, s));
     const l = min(1, max(0, (s - 0.25) / 0.5)), luft = 4 * l * (1 - l);
-    p.lyft = 26 * luft;
+    p.lyft = 22 * luft;
     p.hog = 1 - 0.13 * ner + 0.05 * luft;
     p.bred = 1 + 0.08 * ner - 0.03 * luft;
     p.benV = p.benH = 0.35 * luft;

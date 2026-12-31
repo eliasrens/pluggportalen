@@ -16,9 +16,9 @@ function ora(dir) {
   ];
 }
 
-/** Morrhår: från kinden och rakt ut i luften. */
+/** Morrhår: från kinden ut i luften och bakåt, så att de syns också från sidan. */
 const morrhar = (dir, y0, y1) =>
-  black("huvud", ror([[50 + dir * 16, y0, huvud(50 + dir * 16, y0) - 0.3], [50 + dir * 21, (y0 + y1) / 2, 11], [50 + dir * 26, y1, 8.5]], TUNN / 2, { nu: 6, nv: 4 }));
+  black("huvud", ror([[50 + dir * 16, y0, huvud(50 + dir * 16, y0) - 0.3], [50 + dir * 21, (y0 + y1) / 2, 8], [50 + dir * 26, y1, 0]], TUNN / 2, { nu: 6, nv: 4 }));
 
 export const KATT = {
   matt: {

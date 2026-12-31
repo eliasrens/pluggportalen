@@ -17,7 +17,7 @@ function vinge(led, dir) {
     const a = u * 2 * Math.PI, [x0, y0] = ut[j], [x1, y1] = inn[j], t = j / NV;
     const halv = Math.max(0, (x1 - x0) / 2 - 1.3), mitt = (x0 + x1) / 2, djup = 7.5 * Math.sin(Math.PI * (0.18 + 0.82 * t)) ** 0.7;
     const slut = j === 0 || j === NV ? 0 : 1;
-    return [50 - dir * (50 - (mitt + halv * slut * Math.cos(a))), (y0 + y1) / 2 + ((y1 - y0) / 2) * slut * Math.cos(a), 6 + djup * slut * Math.sin(a)];
+    return [50 + dir * (50 - (mitt + halv * slut * Math.cos(a))), (y0 + y1) / 2 + ((y1 - y0) / 2) * slut * Math.cos(a), 4.5 + djup * slut * Math.sin(a)];
   });
   return del(led, utat(nat), FJADER, { fram: 2.5 });
 }
@@ -35,7 +35,7 @@ function nabb() {
 export const PINGVIN = {
   matt: {
     namn: "Pingvinen", id: "penguin", vila: { armV: 9, armH: 9 },
-    leder: { ...LEDER, armV: { i: "bal", vid: [30, 61, 6] }, armH: { i: "bal", vid: [70, 61, 6] } },
+    leder: { ...LEDER, armV: { i: "bal", vid: [30, 61, 4.5] }, armH: { i: "bal", vid: [70, 61, 4.5] } },
     kropp: { profil: AGG, djup: DJUP }, hals: { nacke: 54.5, axlar: 0 },
   },
   delar: [

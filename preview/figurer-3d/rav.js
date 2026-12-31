@@ -37,7 +37,7 @@ export const RAV = {
     ...ora(-1), ...ora(1),
     del("huvud", agg(...HUVUD, 28, 18), PALS),
     // vitt kindfjun, nosparti, nos och mun
-    ritat("huvud", pa(mellan(bana("M31.5 44 Q40 54 50 52 Q60 54 68.5 44", 10), bana("M31.5 44 Q38 57 50 57 Q62 57 68.5 44", 10), 24, 4), huvud, 0.5), MAGE, { glod: 0.7 }),
+    ritat("huvud", pa(mellan(bana("M31.5 44 Q40 54 50 52 Q60 54 68.5 44", 10), bana("M31.5 44 Q38 57 50 57 Q62 57 68.5 44", 10), 40, 4), huvud, 0.5), MAGE, { glod: 0.7 }),
     del("huvud", agg(...NOS, 20, 12), VIT, { kant: 1.7, glod: 0.6 }),
     del("huvud", agg([50, 42.3, 23.4], [3.2, 2.5, 2.6], 12, 8), BLACK, { kant: 0, glod: 2 }),
     black("huvud", pa(streck(bana("M44.5 47 Q50 52.5 55.5 47"), LINJE), ansikte, 0.45)),

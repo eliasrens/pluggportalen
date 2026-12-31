@@ -32,7 +32,7 @@ export const PALL = [
 
 /** Täcket: högt över magen och benen, lågt mot kanterna. */
 function tacke() {
-  const B = 78, FRAM = -4, BAK = 78, bas = MADRASS - 6;
+  const B = 78, FRAM = 5, BAK = 78, bas = MADRASS - 6;
   const hojd = (x, z) => {
     const kring = Math.exp(-((Math.abs(x) / 25) ** 4)), langs = z < 40 ? 1 : 1 - 0.35 * Math.min(1, (z - 40) / 25);
     return bas + 11 + 33 * kring * langs;

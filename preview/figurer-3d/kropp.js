@@ -66,7 +66,7 @@ export function arm(led, d, hand, farg, z = 11) {
 export function ben(led, x, farg, { benfarg = farg, y = 109, ry = 3.7 } = {}) {
   const ut = x < 50 ? 1 : -1;
   return [
-    del(led.replace("ben", "lag"), ror([[x + 3 * ut, 98, -1], [x + 1.5 * ut, 102, 0], [x, 107, 1]], 4.5, { nu: 10, nv: 3 }), benfarg, { kant: 2.5 }),
+    del(led.replace("ben", "lag"), ror([[x + 3 * ut, 98, -1], [x + 1.5 * ut, 102, 0], [x, 105.5, 1]], 4, { nu: 10, nv: 3 }), benfarg, { kant: 2.5 }),
     del(led, agg([x, y, 3], [6.5, ry, 9], 14, 8), farg),
   ];
 }
