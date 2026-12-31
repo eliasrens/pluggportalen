@@ -1,11 +1,12 @@
 // ============================================================================
-// Rummet i 3D (#1010): sakerna i rummet, var och en högst två ritanrop.
+// Rummet i 3D (#1010): sakerna i rummet. Ett ritanrop var, två för en platt bild (three ritar båda
+// sidorna för sig), och ett för alla skuggfläckar tillsammans (#1013).
 //
 //   const saker = skapaSaker(T, { material, bildFor, slackta, paAndrad });
 //   slackta                      Set med nycklarna på det som är släckt. Den som startar scenen äger den, så det som är
 //                                släckt förblir släckt när eleven går till ett annat rum och tillbaka
-//   saker.visa(karta, matt)      `saker` ur lasRum3d. Bara det som är ändrat byggs om eller flyttas
-//   saker.objekt(nyckel)         { nyckel, id, recept, grupp, kropp, kant, vagg } | undefined
+//   saker.visa(karta, matt)      `saker` ur lasRum3d. Bara det som är ändrat byggs om eller flyttas. → ändrades något?
+//   saker.objekt(nyckel)         { nyckel, id, recept, grupp, kropp, vagg } | undefined
 //   saker.alla()                 alla objekt. grupp.userData.nyckel leder tillbaka från ett klick
 //   saker.tand(nyckel, pa)       tänder eller släcker det som lyser
 //   saker.lampor()               platserna för de tända lamporna
@@ -16,8 +17,9 @@ import { itemIdFromKey } from "../shop-items.js";
 import { ritaSken } from "../tre/sken.js";
 import { receptFor } from "./recept.js";
 import { bildMatt, skapaBilder } from "./rum-bild.js";
-import { skapaFormer } from "./rum-bygg.js";
+import { skapaFormer, skuggaUtanKontur, visaKontur } from "./rum-bygg.js";
 import { platsIRum, vaggLage } from "./rum-plats.js";
+import { MAX_DJUR, MAX_SAKER } from "./rum-tal.js";
 
 const LUTNING = 0.26; // en platt bild lutar bakåt, så att den inte ser hoptryckt ut snett uppifrån …
 const FRAN_VAGG = 0.03;
@@ -35,16 +37,21 @@ export function skapaSaker(T, { material, bildFor, slackta = new Set(), paAndrad
   const flackDuk = document.createElement("canvas");
   ritaSken(flackDuk);
   const flackMat = new T.MeshBasicMaterial({ map: new T.CanvasTexture(flackDuk), color: 0x000000, transparent: true, opacity: 0.4, depthWrite: false });
+  const flackar = new T.InstancedMesh(liggande, flackMat, MAX_SAKER + MAX_DJUR + 1); // en till på väg ur lådan
+  flackar.renderOrder = -1;
+  flackar.frustumCulled = flackar.visible = false;
+  const flackMatris = new T.Matrix4();
+  let flackLage = "";
+  grupp.add(flackar);
 
   let konturer = true; // också på småsaker
 
   function byggRecept(o) {
-    const { kropp, kant } = former.for(o.id);
-    o.kropp = new T.Mesh(kropp, material.kropp);
-    o.kant = new T.Mesh(kant, material.kant);
+    o.kropp = new T.Mesh(former.for(o.id), material.kropp);
     o.kropp.receiveShadow = true;
     o.kropp.castShadow = o.recept.sort === "golv" || o.recept.sort === "smasak";
-    o.grupp.add(o.kropp, o.kant);
+    skuggaUtanKontur(o.kropp);
+    o.grupp.add(o.kropp);
   }
 
   function byggBild(o) {
@@ -62,16 +69,13 @@ export function skapaSaker(T, { material, bildFor, slackta = new Set(), paAndrad
     o.vands.rotation.order = "YXZ";
     o.vands.rotation.x = -Math.min(LUTNING, Math.asin(Math.min(1, Math.min(...recept.yta) / 2 / h)));
     o.vands.add(o.kropp);
-    const flack = new T.Mesh(liggande, flackMat);
-    flack.scale.set(b * 1.1, 1, Math.min(b, recept.yta[1]));
-    flack.position.y = FRAN_GOLV + 0.005;
-    flack.renderOrder = -1;
-    o.grupp.add(o.vands, flack);
+    o.flack = new T.Vector3(b * 1.1, 1, Math.min(b, recept.yta[1]));
+    o.grupp.add(o.vands);
   }
 
   function ny(nyckel) {
     const id = itemIdFromKey(nyckel), recept = receptFor(id);
-    const o = { nyckel, id, recept, grupp: new T.Group(), kropp: null, kant: null, vands: null, vagg: null };
+    const o = { nyckel, id, recept, grupp: new T.Group(), kropp: null, vands: null, flack: null, vagg: null };
     o.grupp.userData.nyckel = nyckel;
     if (recept.delar) byggRecept(o);
     else byggBild(o);
@@ -83,27 +87,43 @@ export function skapaSaker(T, { material, bildFor, slackta = new Set(), paAndrad
   }
 
   function satKontur(o) {
-    if (o.kant) o.kant.visible = konturer || o.recept.sort !== "smasak";
+    if (o.recept.delar) visaKontur(o.kropp.geometry, konturer || o.recept.sort !== "smasak");
   }
 
   function satTand(o) {
-    if (o.kant) o.kropp.material = slackta.has(o.nyckel) ? material.slackt : material.kropp;
+    if (o.recept.delar) o.kropp.material = slackta.has(o.nyckel) ? material.slackt : material.kropp;
   }
 
+  /** @returns {boolean} flyttades eller vreds den? */
   function stall(o, plats, karta, matt) {
-    const { position: p, rotation } = o.grupp;
+    const { position: p, rotation } = o.grupp, fore = [p.x, p.y, p.z, rotation.y];
     if ("vagg" in plats) {
       const l = vaggLage(matt, plats);
       o.vagg = plats.vagg;
       p.set(l.x, l.y, l.z);
       rotation.y = l.ry;
-      return;
+    } else {
+      const { x, z, r } = platsIRum(karta, o.nyckel);
+      const under = plats.pa ? receptFor(itemIdFromKey(plats.pa)) : null;
+      o.vagg = null;
+      p.set(x, under ? under.bord ?? under.hojd : 0, z);
+      rotation.y = (r * Math.PI) / 2;
     }
-    const { x, z, r } = platsIRum(karta, o.nyckel);
-    const under = plats.pa ? receptFor(itemIdFromKey(plats.pa)) : null;
-    o.vagg = null;
-    p.set(x, under ? under.bord ?? under.hojd : 0, z);
-    rotation.y = (r * Math.PI) / 2;
+    return [p.x, p.y, p.z, rotation.y].some((v, i) => v !== fore[i]);
+  }
+
+  /** Skuggfläckarna under de platta bilderna som syns, alla i ett ritanrop. */
+  function stallFlackar() {
+    const med = [...finns.values()].filter((o) => o.flack && o.grupp.visible);
+    const lage = med.map(({ nyckel, grupp: { position: p, rotation } }) => [nyckel, p.x, p.y, p.z, rotation.y]).join();
+    if (lage === flackLage) return;
+    flackLage = lage;
+    med.forEach(({ grupp: { position: p, quaternion }, flack }, i) => {
+      flackar.setMatrixAt(i, flackMatris.compose({ x: p.x, y: p.y + FRAN_GOLV + 0.005, z: p.z }, quaternion, flack));
+    });
+    flackar.count = med.length;
+    flackar.visible = med.length > 0;
+    flackar.instanceMatrix.needsUpdate = true;
   }
 
   function taBort(o) {
@@ -117,8 +137,16 @@ export function skapaSaker(T, { material, bildFor, slackta = new Set(), paAndrad
     alla: () => [...finns.values()],
     antal: () => ({ former: former.antal(), bilder: bilder.antal() }),
     visa(karta, matt) {
-      for (const o of [...finns.values()]) if (!Object.hasOwn(karta, o.nyckel)) taBort(o);
-      for (const nyckel in karta) stall(finns.get(nyckel) ?? ny(nyckel), karta[nyckel], karta, matt);
+      let andrad = false;
+      for (const o of [...finns.values()]) if (!Object.hasOwn(karta, o.nyckel)) {
+        taBort(o);
+        andrad = true;
+      }
+      for (const nyckel in karta) {
+        const fanns = finns.has(nyckel);
+        if (stall(finns.get(nyckel) ?? ny(nyckel), karta[nyckel], karta, matt) || !fanns) andrad = true;
+      }
+      return andrad;
     },
     /** Släpper former och bilder som inget i rummet använder. */
     stada() {
@@ -144,12 +172,14 @@ export function skapaSaker(T, { material, bildFor, slackta = new Set(), paAndrad
         o.grupp.visible = o.vagg !== null ? vaggar[o.vagg].visible : !dold(o.nyckel);
         if (o.vands) o.vands.rotation.y = Math.atan2(x - o.grupp.position.x, z - o.grupp.position.z) - o.grupp.rotation.y;
       }
+      stallFlackar();
     },
     slapp() {
       for (const o of [...finns.values()]) taBort(o);
       former.stada();
       bilder.stada();
       for (const geo of [ruta, staende, liggande]) geo.dispose();
+      flackar.dispose();
       flackMat.map.dispose();
       flackMat.dispose();
     },

@@ -25,7 +25,7 @@
 //   kant    konturens tjocklek (0,028; 0 = ingen, för tunna detaljer ovanpå en annan del)
 //   glod    delen lyser själv: skärm, lampskärm
 //
-// Alla delar slås ihop till två ritanrop: formen och konturen (rum-bygg.js).
+// Alla delar slås ihop till ett enda ritanrop, med konturen (rum-bygg.js).
 // ============================================================================
 
 export const INK = "#3b3350"; // konturen, samma som art-style.js
