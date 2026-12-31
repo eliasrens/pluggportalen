@@ -30,7 +30,7 @@ import { el, esc, errText, icon } from "../../teacher-shared.js";
 import { areaContentFlags } from "../../gamemode-visibility.js";
 import { osparat, reglage } from "../../larare-ui/index.js";
 import { direktval } from "../../larare-klassen/direktval.js";
-import { iTur as klassensTur, vantar } from "../../larare-klassen/tur.js";
+import { iTur, vantar } from "../../larare-klassen/tur.js";
 import {
   KLOCKA_VAL, MAX_OMRADEN, PAUS_VAL, STANDARD_FRAGOR, TABELLER, elevPa, harKallor, klassInst, klassPa, normalizeInst, omradeNyckel,
   sammaInst, sammanfattning,
@@ -183,20 +183,14 @@ export async function renderPanel(ctx, o) {
   </form>`);
   box.addEventListener("submit", (e) => e.preventDefault());
 
-  // --- Sparningen: en i taget, och alltid utifrån det som senast sparades ------
+  // --- Sparningen: en i taget i klassens kö, och alltid utifrån det som senast sparades ------
   const vem = elev ? "eleven" : "eleverna";
   const resultat = box.querySelector(".mda-resultat");
-  let kedja = Promise.resolve();
-  const iTur = (gor) => {
-    const p = kedja.then(gor);
-    kedja = p.catch(() => {});
-    return p;
-  };
-  /** Spara en ändring av inställningarna. En elev utan egna får egna nu. */
   const senast = () => (elev ? nyssSparat.get(elev.id) : klassInst(cls)) || i;
   const val = (vad) => ({ vad: `${vad} för ${elev ? elev.namn || elev.username || elev.id : "hela klassen"}`, vid: box });
-  const spara = (andring) => iTur(async () => {
-    i = await klassensTur(cls, async () => {
+  /** Spara en ändring av inställningarna. En elev utan egna får egna nu. */
+  const spara = async (andring) => {
+    i = await iTur(cls, async () => {
       const inst = { ...senast(), ...andring };
       if (!elev) return data.sparaKlass(cls, { pa: klassPa(cls), inst });
       const sparad = await data.sparaAnpassning(cls, elev.id, { pa: elevPa(cls, elev.id), inst });
@@ -207,13 +201,14 @@ export async function renderPanel(ctx, o) {
     standard = false;
     ritaKalla();
     onSaved();
-  });
-  const sparaPa = (pa) => iTur(async () => {
-    if (elev) await klassensTur(cls, () => data.sparaAnpassning(cls, elev.id, { pa, inst: null }), val("Matchdagen")); // bara på/av – eleven följer klassen vidare
-    else await klassensTur(cls, () => data.sparaKlassPa(cls, pa), val("Matchdagen"));
+  };
+  const sparaPa = async (pa) => {
+    const vad = `Matchdagen ${pa ? "på" : "av"}`;
+    if (elev) await iTur(cls, () => data.sparaAnpassning(cls, elev.id, { pa, inst: null }), val(vad)); // bara på/av – eleven följer klassen vidare
+    else await iTur(cls, () => data.sparaKlassPa(cls, pa), val(vad));
     onSaved();
     resultat.textContent = pa && !harKallor(anvands(i)) ? `Välj frågor, annars kan ${vem} inte spela.` : "";
-  });
+  };
 
   const satta = (namnet, r) => box.querySelector(`[data-reglage="${namnet}"]`).append(r.sparat, r.knapp, r.fel);
   const pa = reglage({ namn: elev ? `Matchdagen för ${elev.namn || elev.username || elev.id}` : "Matchdagen för hela klassen", pa: elev ? elevPa(cls, elev.id) : klassPa(cls), spara: sparaPa });
@@ -342,10 +337,10 @@ export async function renderPanel(ctx, o) {
     if (!knapp || !osparad.farLamna()) return;
     knapp.disabled = true;
     try {
-      await iTur(() => klassensTur(cls, async () => {
+      await iTur(cls, async () => {
         await data.foljKlassen(elev.id);
         nyssSparat.delete(elev.id);
-      }, val("Följ klassens inställningar")));
+      }, val("Följ klassens inställningar"));
       if (avbryt.aborted) return;
       await renderPanel(ctx, o);
       host.querySelector('[data-reglage="pa"] button')?.focus();

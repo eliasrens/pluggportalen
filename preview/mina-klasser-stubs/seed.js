@@ -30,7 +30,8 @@ export function seed(satt) {
   for (const [subj, list] of Object.entries(omraden)) {
     list.forEach(([id, name, coverEmoji], i) => satt(`subjects/${subj}/areas/${id}`, {
       name, coverEmoji, order: i + 1, grade: "4", exerciseTypes: ["quiz", "pairs"], hiddenModes: [],
-      quiz: [0, 1, 2, 3].map((n) => ({ id: `q${n + 1}`, question: `Fråga ${n + 1} om ${name}?`, options: ["Alfa", "Beta", "Gamma", "Delta"], answerIndex: n })),
+      quiz: [0, 1, 2, 3].map((n) => ({ id: `q${n + 1}`, question: `Fråga ${n + 1} om ${name}?`, options: ["Alfa", "Beta", "Gamma", "Delta"], answerIndex: n,
+        ...(id === "vikingar" && !n ? { passage: "Vikingarna seglade i långskepp över haven och handlade med andra länder." } : {}) })),
       pairs: [["ord", "förklaring"], ["sak", "beskrivning"], ["namn", "betydelse"]].map(([term, definition], n) => ({ id: `p${n + 1}`, term, definition })),
     }));
   }

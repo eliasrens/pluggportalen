@@ -83,14 +83,14 @@ export function renderAnpassningar(ctx, cls, host, store, { lista, andrat = () =
     raknar = false;
     resultat.textContent = "Sparar…";
     try {
-      const { sparaElevModuler } = await import("../md-inst-data.js");
-      await iTur(cls, () => sparaElevModuler(cls, uids, pa), { vad: `Matchdagen ${pa ? "på" : "av"} för ${vilka}`, vid: wrap });
+      await iTur(cls, async () => (await import("../md-inst-data.js")).sparaElevModuler(cls, uids, pa), { vad: `Matchdagen ${pa ? "på" : "av"} för ${vilka}`, vid: wrap });
       resultat.innerHTML = `<span class="lu-sparat">Sparat ✓ Matchdagen ${pa ? "på" : "av"} för ${uids.length} ${uids.length === 1 ? "elev" : "elever"}</span>`;
       andrat();
       store.notify?.();
     } catch (err) {
       resultat.innerHTML = `<span class="lu-fel">Kunde inte spara: ${esc(errText(err))}</span>`;
     }
+    raknar = false; // också om något kryssades medan det sparades
     uppdatera();
     if (!wrap.contains(document.activeElement)) knapp.focus();
   });
