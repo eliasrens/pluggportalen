@@ -27,6 +27,7 @@
 | Scenen frågar `stegFor(id)`, som den redan frågar `bildFor(id)`. Steget läggs inte på sakens plats | Platsen sparas i `tre`. Steget hör till `matTugg` och får inte hamna där |
 | `bytForm()` från #1016 byter form också när steget är ett annat | Saken behåller plats, vridning och kontur, och den gamla formen släpps |
 | `tugga` hittar rätten också om den står under en nyckel med löpnummer (`mat-pizza#2`) | Det kan hända om något trasigt ligger kvar i det sparade. Annars hade rätten inte gått att äta |
+| En tugga görs aldrig om, till skillnad från allt annat osparat. Laddas sidan om innan servern har svarat kan den gå förlorad (`rum-ko.js`) | Reglerna tar ett steg i taget, så en gammal tugga kan vara fel när den skickas igen. Rätten har då kvar sitt förra steg: eleven förlorar ingen mat |
 | 2D:s `sparaMatTugga` används inte | Den skriver `placements` |
 | Molnen är ett eget ritanrop (`rum-moln.js`). Hörnen kläms vid rutans kant | Klippning på grafikkortet hade krävt ett eget material och att scenen slår på det |
 | Himlen på hösten och vintern är sju remsor i stället för fem | Kullen täcker inte längre lika högt upp |
