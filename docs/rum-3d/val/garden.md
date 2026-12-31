@@ -11,7 +11,7 @@ Inget på gården raderas. Inga nya priser, inga nya sätt att tjäna mynt, och 
 | Val | Varför |
 | --- | --- |
 | Hästen, kon och grisen äter hö 🌾. Det är gratis och tar aldrig slut | Utan odling får nya elever ingen skörd. Höet följer samma regler som moroten: +25 trivsel en gång om dagen, sedan bara hjärtan. Gåvan och dagstaket är som förut |
-| De tre djuren får bara hö, också när eleven har morötter eller klöver | Höet ger samma sak. Skörden ligger kvar orörd. Det blir ingen gård i 3D: den förblir gömd, och uppgifterna raderas inte |
+| De tre djuren får bara hö, också när eleven har morötter eller klöver | Höet ger samma sak. Skörden ligger kvar orörd |
 | Magiska bär går att använda som förut: ett klick tar ett bär | De är det enda som kan minska skörden, och bara när eleven klickar. Gratis bär vore ett nytt sätt att få djuren att växa |
 | Den som saknar bär ger Mysterymat | Bären kan bara växa i odlingsbädden på gården, inte på framsidan |
 | Hunden, katten och de andra vanliga djuren bjuds på skörden som förut, och inget dras. Utan skörd finns ingen rad om mat | De behöver ingen mat. Klappa finns alltid |
