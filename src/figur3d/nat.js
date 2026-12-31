@@ -39,9 +39,9 @@ export function rutnat(nu, nv, f) {
 }
 
 const vand = ({ pos, tri }) => ({ pos, tri: tri.map(([a, b, c]) => [c, b, a]) });
-const kryss = ([ax, ay, az], [bx, by, bz]) => [ay * bz - az * by, az * bx - ax * bz, ax * by - ay * bx];
-const minus = (a, b) => a.map((v, i) => v - b[i]);
-const langd = (a) => Math.hypot(...a) || 1;
+export const kryss = ([ax, ay, az], [bx, by, bz]) => [ay * bz - az * by, az * bx - ax * bz, ax * by - ay * bx];
+export const minus = (a, b) => a.map((v, i) => v - b[i]);
+export const langd = (a) => Math.hypot(...a) || 1;
 
 /** Vänder en sluten form så att utsidan är utåt. */
 export function utat(n) {

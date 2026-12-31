@@ -12,7 +12,7 @@
 // ============================================================================
 
 import { O } from "../art-style.js";
-import { agg, bana, buckla, fyll, langsYtan, oval, pa, ror, streck } from "./nat.js";
+import { agg, bana, buckla, fyll, langsYtan, oval, pa, ror, rutnat, streck, utat } from "./nat.js";
 
 /** 1 meter = 80 av bildens mått: bilden är 120 hög och figuren i rummen 1,5 meter (HOJD i tre/figur.js). */
 export const PER_METER = 80;
@@ -61,26 +61,47 @@ export function profilUr(d, steg = 14, inn = LINJE / 2) {
 /** Standardkroppen, stdBody i art-style.js. */
 export const STDKROPP = profilUr("M50 58.5 Q42 58.5 35 62 C29 82 29 104 50 104", 9);
 
-/** Arm med rund hand. d = armens path i bilden, hand = [x, y]. */
-export function arm(led, d, hand, farg, z = 11) {
+/**
+ * Arm med rund hand. d = armens path i bilden, hand = [x, y]. z = hur långt fram armen sitter: samma tal i matt.leder
+ * och matt.hand. Resten är för den som inte har standardarmar: tjock och nave = radier, nave 0 = ingen hand.
+ */
+export function arm(led, d, hand, farg, z = 11, { tjock = 4, nave = 4.4, handfarg = farg, handkant = 2 } = {}) {
   // Axeln sitter lite längre fram, så att den runda änden inte sjunker in i magen.
   const p = bana(d, 4).map(([x, y], i, alla) => [x, y, z - (2 * i) / alla.length + 2 * Math.max(0, 1 - i / 2)]);
   // Konturen ligger lite framåt: annars syns den inte där armen ligger mot magen, som den gör i bilden.
-  return [del(led, ror(p, 4, { nu: 10, nv: 6 }), farg, { kant: 2.25, fram: 2 }), del(led, agg([...hand, z - 1.4], [4.4, 4.4, 4.4], 12, 8), farg, { kant: 2 })];
+  return [
+    del(led, ror(p, tjock, { nu: 10, nv: 6 }), farg, { kant: 2.25, fram: 2 }),
+    ...(nave ? [del(led, agg([...hand, z - 1.4], [nave, nave, nave], 12, 8), handfarg, { kant: handkant })] : []),
+  ];
 }
 
 /**
  * Båda benen med fötter. I bilden syns bara foten, så benet har en egen led (lagV, lagH) och växer fram först när
- * foten lämnar kroppen (skelett.js). fot = matt.fot i fasten.js.
+ * foten lämnar kroppen (skelett.js). fot = matt.fot i fasten.js. form(led, fx) = fotens delar när den inte är oval.
  */
-export function benen({ x, y, z, r }, farg, benfarg = farg) {
+export function benen({ x, y, z, r }, farg, benfarg = farg, { tjock = 4, kant = 2.5, form = (led, fx) => [del(led, agg([fx, y, z], r, 14, 8), farg)] } = {}) {
   return [["V", 1], ["H", -1]].flatMap(([sida, inat]) => {
     const fx = 50 - inat * x;
     return [
-      del(`lag${sida}`, ror([[fx + 3 * inat, 98, -1], [fx + 1.5 * inat, 102, 0], [fx, 105.5, 1]], 4, { nu: 10, nv: 3 }), benfarg, { kant: 2.5 }),
-      del(`ben${sida}`, agg([fx, y, z], r, 14, 8), farg),
+      del(`lag${sida}`, ror([[fx + 3 * inat, 98, -1], [fx + 1.5 * inat, 102, 0], [fx, 105.5, 1]], tjock, { nu: 10, nv: 3 }), benfarg, { kant }),
+      ...form(`ben${sida}`, fx),
     ];
   });
+}
+
+/**
+ * Vinge som en arm, ur bildens löv: smal framifrån och bred från sidan. ut och inn = lövets två kanter till vänster i
+ * bilden, från axeln till spetsen. dir = −1 vänster, 1 höger.
+ */
+export function vingarm(led, dir, ut, inn, farg, z = 4.5) {
+  const a0 = bana(ut, 10), b0 = bana(inn, 10), NV = a0.length - 1;
+  const nat = rutnat(12, NV, (u, _v, _i, j) => {
+    const a = u * 2 * Math.PI, [x0, y0] = a0[j], [x1, y1] = b0[j], t = j / NV;
+    const halv = Math.max(0, (x1 - x0) / 2 - 1.3), mitt = (x0 + x1) / 2, djup = 7.5 * Math.sin(Math.PI * (0.18 + 0.82 * t)) ** 0.7;
+    const slut = j === 0 || j === NV ? 0 : 1;
+    return [50 + dir * (50 - (mitt + halv * slut * Math.cos(a))), (y0 + y1) / 2 + ((y1 - y0) / 2) * slut * Math.cos(a), z + djup * slut * Math.sin(a)];
+  });
+  return del(led, utat(nat), farg, { fram: 2.5 });
 }
 
 /** Ögonen när receptet inte säger något annat: eyes() i art-style.js. */

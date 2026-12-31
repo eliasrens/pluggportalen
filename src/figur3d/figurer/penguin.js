@@ -3,7 +3,7 @@
 
 import { aggHuvud, skapaMatt } from "../fasten.js";
 import { bana, fyll, kroppYta, mjuk, pa, rutnat, svarvad, utat } from "../nat.js";
-import { TUNN, benen, black, del, kinder, ogon, profilUr, ritat } from "../delar.js";
+import { TUNN, benen, black, del, kinder, ogon, profilUr, ritat, vingarm } from "../delar.js";
 
 const FJADER = "#46557A", NABB = "#F2A93B", DJUP = 0.86;
 const AGG = profilUr("M50 14 C26 14 24 44 26 70 C28 96 36 106 50 106", 16);
@@ -11,17 +11,7 @@ const AGG = profilUr("M50 14 C26 14 24 44 26 70 C28 96 36 106 50 106", 16);
 const kropp = kroppYta(AGG, DJUP);
 const hals = (y) => { const v = mjuk(68, 50, y); return [["huvud", v], ["bal", 1 - v]]; };
 
-/** Vingen ur bildens löv: smal framifrån och bred från sidan. dir = −1 vänster, 1 höger. */
-function vinge(led, dir) {
-  const ut = bana("M27 58 Q15 70 25 84", 10), inn = bana("M32 62 Q31 76 25 84", 10), NV = ut.length - 1;
-  const nat = rutnat(12, NV, (u, _v, _i, j) => {
-    const a = u * 2 * Math.PI, [x0, y0] = ut[j], [x1, y1] = inn[j], t = j / NV;
-    const halv = Math.max(0, (x1 - x0) / 2 - 1.3), mitt = (x0 + x1) / 2, djup = 7.5 * Math.sin(Math.PI * (0.18 + 0.82 * t)) ** 0.7;
-    const slut = j === 0 || j === NV ? 0 : 1;
-    return [50 + dir * (50 - (mitt + halv * slut * Math.cos(a))), (y0 + y1) / 2 + ((y1 - y0) / 2) * slut * Math.cos(a), 4.5 + djup * slut * Math.sin(a)];
-  });
-  return del(led, utat(nat), FJADER, { fram: 2.5 });
-}
+const vinge = (led, dir) => vingarm(led, dir, "M27 58 Q15 70 25 84", "M32 62 Q31 76 25 84", FJADER);
 
 /** Näbben: bildens form vid ansiktet, som smalnar av framåt. */
 function nabb() {

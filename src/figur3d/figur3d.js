@@ -19,7 +19,7 @@
 import { antalTrianglar, byggGeo, byggMaterial, byggSkugga, dela } from "./bygg.js";
 import { PER_METER } from "./delar.js";
 import { medDetalj } from "./nat.js";
-import { REGISTER, STANDARD, saknasI3d } from "./register.js";
+import { REGISTER, STANDARD, figurLaddare, saknasI3d } from "./register.js";
 import { GANGFART, HOPP_TID, LUGN_DEL, RORELSER, VILA, blanda, gangKlocka, stallning } from "./rorelser.js";
 import { byggSkelett } from "./skelett.js";
 
@@ -35,6 +35,7 @@ const SITTER_LIGGER = new Set(["sitta", "sova"]);
  * @param {object} T  three-modulen
  * @param {object} o
  * @param {string|null} o.avatarId       som i avatars.js. Tomt = standardfiguren
+ * @param {{stage?: number, branch?: string|null}} [o.evo]   senare utseende, som till characterSvg. Utelämnas = steg 1
  * @param {string[]} [o.avatarItems]     burna klädsaker, som till avatarMarkup
  * @param {string} [o.rorelse]           rörelsen från början
  * @param {boolean} [o.lugnt]            prefers-reduced-motion: stilla ställningar, direkt på plats
@@ -42,7 +43,7 @@ const SITTER_LIGGER = new Set(["sitta", "sova"]);
  * @param {boolean} [o.enkel]            den enklare formen, till figurer på håll
  * @param {object} [o.register]          bara till tester och provsidan
  */
-export function skapaFigur(T, { avatarId, avatarItems = [], rorelse = "sta", lugnt = false, andas = true, enkel = false, register = REGISTER }) {
+export function skapaFigur(T, { avatarId, evo, avatarItems = [], rorelse = "sta", lugnt = false, andas = true, enkel = false, register = REGISTER }) {
   const id = avatarId || STANDARD;
   const grupp = new T.Group(), inre = new T.Group(); // inre göms när något saknas, grupp är anroparens
   grupp.name = `figur:${id}`;
@@ -67,7 +68,7 @@ export function skapaFigur(T, { avatarId, avatarItems = [], rorelse = "sta", lug
     const saknas = saknasI3d(id, items, register);
     if (saknas.length) return { saknas };
     const plagg = [...new Set(items)];
-    const svar = await Promise.allSettled([register.figurer[id](), ...plagg.map((p) => register.plagg[p]())]);
+    const svar = await Promise.allSettled([figurLaddare(id, evo, register)(), ...plagg.map((p) => register.plagg[p]())]);
     const fel = [id, ...plagg].filter((_, i) => svar[i].status === "rejected");
     if (fel.length) return { saknas: fel };
     const [figur, ...klader] = svar.map((s) => s.value.recept);
