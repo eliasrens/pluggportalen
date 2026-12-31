@@ -77,7 +77,7 @@ via direktlänk (`class-lock.js lockAllowsRoute`). `lockable: false` – klassen
 
 ## 2. Lärarens inställningar per elev (Etapp 1a)
 
-**Mina klasser → Elever → Anpassningar per elev** (`src/matchdagen/larare/md-anpassningar.js` + `-panel.js`,
+**Klassen → Elever → elevens panel** (`src/matchdagen/larare/md-anpassningar.js` + `-panel.js`,
 sektionen `anpassningar` i `CLASS_SECTIONS`, laddas med `import()`). Beskrivning av gränssnittet:
 `docs/LARARSIDAN_STRUKTUR.md`.
 
@@ -507,8 +507,8 @@ Vänskapsmatcher: Etapp 4.
 - **Läraren** (`md-larare-stat.js`): underfliken **Matchdagen** i klassens Hur går det? (`STATS_TABS` i
   `teacher-class.js`) visas bara när någon elev i klassen har Matchdagen. En rad per elev med åtkomst: speltid
   7 dagar och totalt, matcher, andel rätt totalt och per källa, division och säsong, senast spelat. Klick på en
-  elev: de senaste matcherna (läses då), andel rätt per vecka som en liten linje (8 veckor ur `dagar`) och
-  lagnamnet med **Återställ lagnamn** (`md-lagnamn.js`, samma knapp i panelen Anpassningar per elev).
+  elev: de senaste matcherna (läses då) och andel rätt per vecka som en liten linje (8 veckor ur `dagar`).
+  **Återställ lagnamn** (`md-lagnamn.js`) ligger i elevens panel under Elever (#995).
 
 ## 14. Divisionerna, kvalet och straffarna (Etapp 2a, #870, spec §7)
 
@@ -1171,9 +1171,8 @@ dig"), sist webben. Inga index, ingen datamigrering.
   `page-matchdagen.js` startar nu ändå (de egna inställningarna; utan egna "Pluggporten uppdaterades nyss…").
   `dynSida` i `app.js` känner igen versionsglapp (`versionsGlapp`: SyntaxError vid länkningen, "is not a function",
   en modul som inte gick att hämta) och visar "Pluggporten uppdaterades nyss" med **Ladda om** för alla lata elevsidor.
-- **Klassens frågor syns där Matchdagen slås på:** Vad eleverna ser → modullistan har knappen
-  **Matchdagen: välj frågor för hela klassen** – samma panel som Hela klassen i Anpassningar per elev
-  (`renderPanel` med `elev = null`, lat). Panelens på/av och kryssrutan i listan speglar varandra.
+- **Klassens frågor syns där Matchdagen slås på:** Vad eleverna ser → Spel och delar → raden Matchdagen öppnar
+  samma panel som *Hela klassen* under Elever (`renderPanel` med `elev = null`, lat). På/av i panelen och på raden speglar varandra.
 - **Helskärm i elevens vy:** knappen **Helskärm** före flikarna (`md-helskarm.js`, monteras i `md-app.js`). Med
   Fullscreen-API:t (dator, Chromebook, iPad; `src/helskarm.js`) visas hela appen i helskärm. Utan API:t (Safari på
   iPhone) blir det en reserv: sidomenyn, hamburgaren och överlägget döljs (`html.md-helskarm-sida`) och appen fyller

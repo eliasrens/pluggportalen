@@ -2,7 +2,9 @@
 
 Allt lärarsidan kan i dag, med ny plats och antal klick före och efter. **Listan är facit för delarna C–H:** det som inte
 står här riskerar att försvinna. Uppdraget: [`UTVECKLINGSUPPDRAG_LARARSIDA_NY_DESIGN.md`](UTVECKLINGSUPPDRAG_LARARSIDA_NY_DESIGN.md).
-**Del C är byggd** (#994): vänstermenyn, klassväljaren och adresserna i §2, §3.1 och §8. Kolumnerna "i dag" visar läget före del C.
+**Del C är byggd** (#994): vänstermenyn, klassväljaren och adresserna i §2, §3.1 och §8.
+**Del D är byggd** (#995): de fem sidorna under Klassen, alltså raderna märkta D i §2, §3.3–3.7 och §7.
+Kolumnerna "i dag" visar läget före del C.
 Inventeringen inför #802 finns i git (`git show f3676527:docs/LARARSIDAN_INVENTERING.md`).
 
 Gjord mot `main` f3676527, som är inmergad i epicgrenen (8fa91e5f), genom att läsa koden och klicka i förhandsvisningen
@@ -79,6 +81,20 @@ Elias har inte fått frågorna. Det som gör det lättast att hitta har valts, e
 22. **På 800–1 099 px står sidornas namn under ikonerna,** så att inget är gömt bakom hovring. Klassen väljs där i en
     rullgardin, och har man fler än åtta klasser finns sökfältet kvar ovanför.
 23. **Logga ut väntar tills det sista i rättningen har sparats,** men högst tre sekunder, så att det går att logga ut även utan nät.
+
+**Val från del D (#995)**
+
+24. **Knapp, reglage eller Spara.** Reglage, val med ett enda svar och nivåer sparas direkt. Kryssrutor i listor, scheman och
+    formulär har Spara. Varje reglage skriver för sig; i övrigt blir det inte fler skrivningar än förut.
+25. **Rader som inte är sparade stoppar sidbytet.** Sidan frågar inte i en ruta. Den stannar, och raden vid formuläret säger att det
+    finns ändringar som inte är sparade, med Spara och Ångra bredvid.
+26. **Spelen under Hur går det? väljs i en vanlig rullgardin.** De avstängda står sist i gruppen *Av för klassen*.
+27. **Översikten läser inget extra.** Den byggs av det som redan är hämtat för Ämnen, så den syns när det är läst.
+28. **Välj alla gäller raderna som syns.** Har man sökt fram några elever väljs bara de.
+29. **Prov och Mattematchen står för sig** under *Syns av sig själva*, eftersom de inte går att stänga av för en klass.
+30. **En lektion öppnas direkt i panelen till höger.** Det är ett klick mindre än Ändra i dag. Ta bort lektion frågar inte, som i dag.
+31. **Klasscentrets flikar läses när de öppnas** och ligger sedan kvar. Att byta fram och tillbaka läser inget nytt.
+32. **Byar, övningslägen och ämneskopplingen har egna adresser,** så bakåtknappen fäller ihop dem.
 
 ## 2. Sidorna
 
@@ -902,7 +918,7 @@ Så många rader flyttar varje del:
 | Guide: Skapa ett område med AI | alla | Profilmenyn → Hjälp och guide | Profilmenyn → Hjälp och guide | `hjalp` | `hjalp` | 3 → 3 | H |
 | Guide: Gör ett prov och rätta det | alla | Profilmenyn → Hjälp och guide | Profilmenyn → Hjälp och guide | `hjalp` | `hjalp` | 3 → 3 | H |
 | Guide: Starta Live – steget om Mattematchen bara för admin | alla | Profilmenyn → Hjälp och guide | Profilmenyn → Hjälp och guide | `hjalp` | `hjalp` | 3 → 3 | H |
-| Guide: Ändra elevernas nivåer – texten ska peka på Elever och Vad eleverna ser | alla | Profilmenyn → Hjälp och guide | Profilmenyn → Hjälp och guide | `hjalp` | `hjalp` | 3 → 3 | H |
+| Guide: Ändra elevernas nivåer – pekar på Elever och Vad eleverna ser sedan #995 | alla | Profilmenyn → Hjälp och guide | Profilmenyn → Hjälp och guide | `hjalp` | `hjalp` | 3 → 3 | H |
 | Knappen i varje steg som leder dit – ska peka på den nya adressen | alla | Profilmenyn → Hjälp och guide | Profilmenyn → Hjälp och guide | `hjalp` | `hjalp` | 3 → 3 | H |
 
 ## 4. Hitta-provet

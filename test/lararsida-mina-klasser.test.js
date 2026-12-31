@@ -199,7 +199,7 @@ describe("mobil (320–375 px)", () => {
   });
   it("styles.css är byggd av delarna", () => {
     const alla = readFileSync(new URL("../src/styles.css", import.meta.url), "utf8");
-    assert.ok(alla.includes(".teacher-dark .mk-namn"));
+    assert.ok(alla.includes(".teacher-dark.mk-page"));
   });
 });
 

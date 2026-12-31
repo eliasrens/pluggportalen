@@ -624,8 +624,8 @@ opt-in:
     "Hitta rätt!", modul: "hittaratt" }`.
   - Routern stoppar dolda moduler som idag, även för direktlänkar (test 7).
   - Klass-låset (#436) spärrar `/elev/*` automatiskt.
-- **Lärar-UI:** en kryssruta "Hitta rätt! (av som standard)" i den befintliga
-  sektionen Spel och delar under Vad eleverna ser, tidigare "Synliga moduler" (`larare-klassen/ser-spel.js`).
+- **Lärar-UI:** raden Hitta rätt! med reglage (av som standard) under Vad eleverna ser → Spel och delar
+  (`larare-klassen/ser-spel.js`).
 - **Bootgrafen:** boot-filerna (`gamemode-visibility.js`, `ui.js`, `app.js`)
   får bara registerrader. Routen gör `import("./hitta-ratt/page-hitta-ratt.js")`.
   Bootgrafen förblir 107 (`admin/qa-bootgraf-bfs.mjs`).

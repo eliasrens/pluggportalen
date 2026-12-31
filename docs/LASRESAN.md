@@ -402,8 +402,10 @@ onDone({ answers: [{ qid, chosen }] })
   `categoryBreakdown(lasresa.catStats)` och `aggregateAttempts(await listAttempts(id))`.
 
 ### Lärarvyn (#402, beslut)
-- **Plats:** klasskortets *Statistik*-panel har två flikar, **Ämnen** (den
-  gamla stjärnmatrisen) och **Läsresan** (`teacher-class.js`). Läsresan-fliken
+- **Plats (#995):** resultatet är valet **Läsresan** under Klassen → Hur går det?
+  (`teacher-class.js`). Nivån per elev ändras i elevens panel under Elever, och
+  startnivån och hela klassens nivå under Vad eleverna ser → Spel och delar →
+  Läsresan (`larare-klassen/klass-niva.js`). Hur går det?
   laddar `src/teacher-lasresan.js` med dynamisk `import()` vid första klick, så
   inget av Läsresan hamnar i bootgrafen. Ingen egen sida.
 - **Tabell** (`teacher-lasresan.js`): Elev | Texter | Frågor | Rätt | Fel |
@@ -440,13 +442,12 @@ onDone({ answers: [{ qid, chosen }] })
     `setClassStartLevel`. Visar nuvarande nivå ("Nivå 4 (standard)" om den inte är satt), väljare 1–10
     och en förklaring att 1–3 är de nya, enklare nivåerna (`NEW_LEVELS_HINT`). Elever utan
     `lasresa` visar startnivån i nivå-kolumnen.
-  - *Ändra nivå för hela klassen*: klassväljare (förvald = aktuell, alla lärarens
-    klasser), nivå → bekräftelsedialog (`role=alertdialog`) med klass, antal elever
-    och nivå → `setClassLevel(studentIds, nivå)`, där listan är exakt de elever som
+  - *Ändra nivå för hela klassen*: gäller klassen som är vald i menyn. Nivå →
+    bekräftelse i sidan med klass, antal elever och nivå → `setClassLevel(studentIds, nivå)`, där listan är exakt de elever som
     räknades i dialogen. Resultatet visar antal satta, antal väntande och vilka som misslyckades.
   - *Elev*: nuvarande nivå + badge "Väntande nivå X" vid `pendingLevel`. Nivå-kolumnen
     visar `4 → 1` medan en ändring väntar. Efter sparning läses bara den eleven om.
-  - CSS-prefix `lrn-` i `styles.css`. Emulator-preview:
+  - Emulator-preview:
     `admin/qa-lasresan-niva-preview.sh` (klickguide i `docs/preview-lasresan-niva.md`).
     Skalan 1–10 med elever i gammal och ny lagring: `admin/qa-lasresan-10-preview.sh`
     (proxy :8541, seed `qa-lasresan-10-seed.mjs`, klickguide `docs/preview-lasresan-10.md`).

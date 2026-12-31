@@ -8,8 +8,7 @@
 // rad + en plats i KLASS_SIDOR (teacher-mina-val.js) och teacher-struktur.js.
 //
 // Raderna är TUNNA adaptrar runt de befintliga renderarna, som anropas
-// OFÖRÄNDRADE (samma data-anrop, samma sparning). `what` används i laddnings-
-// och felraden ("Laddar byar…", "Kunde inte ladda byar: …", K-16).
+// OFÖRÄNDRADE (samma data-anrop, samma sparning). `what` är delens namn i löpande text.
 // Byar/Moduler/Fokusläge/Läsresan/Klasscentret laddas med import() (#271).
 // Lead-beslut D-1: 6 sektioner – Moduler + Byar staplade i "Synlighet",
 // Läsresan stannar som underflik i Statistik (X-07).
@@ -19,18 +18,8 @@
 // KLASS_SIDOR (teacher-mina-val.js). Schack är statistikens underflik (STATS_TABS).
 // ============================================================================
 
-import { el, esc, errText, isAdmin } from "./teacher-shared.js";
+import { isAdmin } from "./teacher-shared.js";
 import { renderClassStats } from "./teacher-class.js";
-
-/** Laddningsrad → render; vid fel en snäll felrad i samma värd (K-16). */
-export async function withLoading(host, what, render) {
-  host.replaceChildren(el(`<div class="spinner">Laddar ${esc(what)}…</div>`));
-  try {
-    await render();
-  } catch (err) {
-    host.replaceChildren(el(`<p class="err-inline">Kunde inte ladda ${esc(what)}: ${esc(errText(err))}</p>`));
-  }
-}
 
 // #805 (§3.4): båda elevsektionerna är den kompakta elevtabellen (lat, #271).
 // Inloggning = lösenord + inloggningskort (alla); Elever = samma tabell med

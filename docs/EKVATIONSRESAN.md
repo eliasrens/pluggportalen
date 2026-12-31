@@ -319,9 +319,10 @@ slår på den.
 
 ## 6. Lärarvyn (`#619`, E1.12)
 
-Underfliken **Ekvationsresan** i klasskortets Statistik (`teacher-class.js`
-`STATS_TABS`, dynamisk `import()` – bootgrafen orörd). Samma upplägg och mörka
-stil som Läsresan (lrt-/lrn-/cx-klasserna) + egna `ekt-`-stilar i
+Valet **Ekvationsresan** under Klassen → Hur går det? (`teacher-class.js`
+`STATS_TABS`, dynamisk `import()` – bootgrafen orörd). Nivåerna ändras sedan #995 i
+elevens panel under Elever och, för hela klassen, under Vad eleverna ser → Spel och
+delar (`larare-klassen/klass-niva.js`). Samma upplägg som Läsresan + egna `ekt-`-stilar i
 `ekvationsresan/larare.css` (laddas dynamiskt). Test:
 `test/ekvationsresan-larare.test.js`, regler i
 `test/firestore-rules-ekvationsresan.test.js`.
@@ -329,8 +330,8 @@ stil som Läsresan (lrt-/lrn-/cx-klasserna) + egna `ekt-`-stilar i
 | Fil | Ansvar |
 | --- | --- |
 | `ekvationsresan/larare.js` | Ren logik: `klassRader` (ur `teacherSummary`), sortering (namn/nivå/uppgifter), `forsokRader`, `nivaKurva`, `rakneGang` (replayRows; vid "Visa lösningen" skiljs elevens rader från de visade), texter för nivåstyrningen. |
-| `teacher-ekvationsresan.js` | Klassöversikten (Elev, I korthet, Nivå, Trend ↗→↘, Uppgifter, ⭐⭐⭐/⭐⭐/⭐, Lösta %, 💡 %, Drag jämfört med optimalt) + kortet "Ändra nivå för hela klassen" (bekräftelsedialogen från Läsresan). Varnar om modulen är avstängd för klassen. |
-| `teacher-ekvationsresan-elev.js` | Elevdetaljen: nyckeltal, "Ändra nivå", nivåkurva, de senaste 20 uppgifterna; klick på en uppgift visar elevens räknegång som MIN LÖSNING (`min-losning.rowsHtml`). |
+| `teacher-ekvationsresan.js` | Klassöversikten (Elev, I korthet, Nivå, Trend ↗→↘, Uppgifter, ⭐⭐⭐/⭐⭐/⭐, Lösta %, 💡 %, Drag jämfört med optimalt). Varnar om modulen är avstängd för klassen. |
+| `teacher-ekvationsresan-elev.js` | Elevdetaljen: nyckeltal, nivåkurva, de senaste 20 uppgifterna; klick på en uppgift visar elevens räknegång som MIN LÖSNING (`min-losning.rowsHtml`). |
 | `ekv-data.js` | `getClassEkvationsresa(ids)` (ett progressdokument per elev), `setClassLevel(ids, nivå)`, `setStudentLevel` (befintligt dokument: `update` av bara nivåfälten). |
 
 - **Kvot (#231):** översikten läser ett progressdokument per elev, en gång
