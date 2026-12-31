@@ -22,7 +22,8 @@ PORT=8000 node server.mjs
 Rutan **Servern** stänger av databasen: "nekar" (varje skrivning misslyckas) eller "svarar inte" (som utan nät). Utloggning och
 inloggning fungerar med användarnamnet `elev1`, `elev2` eller `elev3` och vilket lösenord som helst.
 
-En runda att prova: dra ut fem saker, vrid en, ångra, byt rum, ladda om. Allt ska stå kvar.
+En runda att prova: dra ut fem saker, vrid en, ångra, byt rum, ladda om. Allt ska stå kvar. Tryck sedan på **Gå in i rummet**:
+sätt dig i soffan, släck en lampa, gå genom dörren till höger och tillbaka.
 
 Bara scenen, utan app: `preview/preview-rum-3d.html`. Varje möbel för sig: `preview/rum-3d-mobler.html`.
 
@@ -40,9 +41,34 @@ Allt ligger i `src/rum3d/` och laddas med `import()` från `pages-varld.js`, ald
 | `rum-djurbild.js` | Bilder och namn på elevens egna djur |
 | `rum-spara.js`, `rum-ko.js`, `rum-kvar.js` | Sparningen, se nedan |
 | `rum-andra.js`, `rum-data.js`, `rum-lada.js`, `rum-agda.js` | Reglerna för datan (#1009) |
+| `rum-ga.js` | Går in i rummet och ut igen, hämtar figurens bilder |
+| `rum-inne.js` | Figuren, kameran, dörrarna och tipset "Tryck E" medan eleven går |
+| `rum-ga-styr.js`, `rum-ga-hud.js` | Tangenter och finger, och knapparna på skärmen |
+| `rum-golv.js`, `rum-dorrar.js`, `rum-skymt.js` | Var man får gå, var dörrarna sitter, vad som är i vägen för kameran. Ingen DOM |
+| `rum-anvand.js` | Registret över vad som händer med E, se nedan |
+| `rum-ljusval.js` | Dag eller kväll och släckta lampor, i den här fliken |
 | `rum-scen.js` med `rum-kamera.js`, `rum-saker.js`, `recept/` med flera | Scenen (#1010) |
 
 Rutnätet är 0,5 meter. Saker utan recept visas som platta bilder.
+
+## Lägg till något som går att använda
+
+Djur, mat och nya saker lägger till en rad i registret. Inget annat behöver ändras:
+
+```js
+import { registrera } from "./rum-anvand.js";
+
+registrera({
+  id: "klappa",
+  passar: (sak) => sak.nyckel.startsWith("djur:"),
+  text: () => "klappa",                       // visas som "Tryck E: klappa". null = går inte just nu
+  gor: (sak, v) => { v.sag("Mjau!"); },
+});
+```
+
+Den som registreras sist frågas först, och samma `id` ersätter. Vad `sak` och `v` innehåller står överst i `rum-anvand.js`.
+Ska något sparas går det genom `v.spar` (`rum-spara.js`), och sedan `v.visa()`. En möbel man kan sitta på eller tända behöver bara
+`sitt` eller `lyser` i sitt recept.
 
 ## Sparningen
 
@@ -70,3 +96,7 @@ systemd-run --user --scope -q -p MemoryMax=3G -p MemorySwapMax=0 timeout 600 nod
 `rum3d-mobler.test.js` gör 500 slumpade drag, vridningar och ångra och kontrollerar efter varje steg att inget krockar och att
 varje sak finns precis en gång. `rum3d-spara-fel.test.js` prövar nekade svar och delad dator,
 `rum3d-spara-ko.test.js` att rummet stängs och öppnas igen medan servern inte svarar.
+
+`rum3d-inne.test.js` går runt i 200 slumpat möblerade bostäder och kontrollerar vid varje steg att figuren inte är i en möbel eller
+utanför väggen, och att Möblera alltid fungerar. Den prövar också dörrarna, 20 rumsbyten utan minnesläcka och att ingen tangent
+fastnar. `rum3d-anvand.test.js` prövar E, lampor och registret, `rum3d-ga.test.js` att gå in och ut.

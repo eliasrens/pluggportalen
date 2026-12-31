@@ -2,10 +2,13 @@
 // Rummet i 3D (#1011): rumsnivån i appen. Sätter ihop scenen, möbleringen, lådan och
 // sparningen. Laddas bara med import() från pages-varld.js.
 //
-//   const sida = oppnaRumSida({ lager, titel, vidFarg });
+//   const sida = oppnaRumSida({ lager, titel, vidFarg, avatar, stangOverst });
 //     lager    elementet rummet visas i (#rum-lager)
 //     titel    där rumsknapparna läggs
 //     vidFarg(rum, paletteId)   väggfärgen ändrades (rum 1:s är också husets)
+//     avatar() → { avatarId, avatarItems }   figuren som går i rummet
+//     stangOverst() → bool      Escape: stäng verktygsmenyn eller panelen ovanpå rummet, om någon är öppen
+//   sida.nyaKlader()            eleven bytte kläder
 //   sida.stang() → Promise      sparar och städar. Går att anropa flera gånger
 //
 // Rummet stänger sig självt när det försvinner ur sidan, så att inget blir osparat när eleven
@@ -17,10 +20,14 @@ import { flash } from "../ui.js";
 import { createFullscreenButton } from "../helskarm.js";
 import { laddaHusPokaler } from "../hitta-ratt/hr-pokal-rum.js";
 import { skapaEgnaBilder } from "./rum-djurbild.js";
+import { rumDorrar } from "./rum-dorrar.js";
+import { skapaGang } from "./rum-ga.js";
 import { skapaHud } from "./rum-hud.js";
+import { harPlats } from "./rum-inne.js";
 import { skapaLadaVy } from "./rum-lada-vy.js";
 import { laddaRumScen, provaIgen, varLangsam } from "./rum-ladda.js";
 import { vagFri } from "./rum-ledigt.js";
+import { lasLjusval } from "./rum-ljusval.js";
 import { skapaMarkor } from "./rum-markor.js";
 import { skapaMoblering } from "./rum-mobler.js";
 import { oppnaSparning } from "./rum-spara.js";
@@ -30,7 +37,7 @@ const TOPP = 62; // px: knapparna högst upp
 const TEXT = {
   valkommen: "Välkommen till ditt rum i 3D! Alla dina saker ligger i lådan. Dra ut dem och möblera som du vill.",
   hall: "Flytta med pilarna och vrid med R. Enter ställer ner. Escape avbryter.",
-  dorr: "Det går inte att komma in från dörren nu. Flytta en möbel om du vill kunna gå in.",
+  dorr: "Det går inte att gå in genom dörren nu. Flytta en möbel om du vill kunna göra det.",
   fel: "Rummet gick inte att spara just nu. Inget försvinner. Vi försöker igen.",
   drojer: "Rummet är inte sparat än. Är du ansluten till nätet?",
   sparat: "Nu är rummet sparat.",
@@ -43,17 +50,37 @@ const TEXT = {
 /** Tomt i alla rum: eleven har inte möblerat än. */
 const forstaGangen = (rumLista) => rumLista.every((r) => !Object.keys(r.saker).length && !Object.keys(r.djur).length);
 
-export function oppnaRumSida({ lager, titel, vidFarg = () => {}, laddaScen = laddaRumScen }) {
+export function oppnaRumSida({ lager, titel, vidFarg = () => {}, avatar = () => ({}), stangOverst = () => false, laddaScen = laddaRumScen }) {
   const meId = currentStudentId();
   const lugnt = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const rot = document.createElement("div");
   rot.className = "rum3d";
-  rot.innerHTML = `<div class="rum3d-yta" tabindex="0" role="application" aria-label="Rummet. Välj en sak med pilarna, lyft den med Enter."></div>`;
+  rot.innerHTML = `<div class="rum3d-yta" tabindex="0" role="application"></div>`;
   const yta = rot.firstElementChild;
   lager.append(rot);
 
   let spar = null, m = null, scen = null, styr = null, markor = null, lada = null, hud = null;
   let stangd = false, funnits = false, bild = 0, forra = 0, varFri = true, osparat = false, visatRum = null;
+  const ljus = lasLjusval(meId);
+  const gang = skapaGang({
+    rot, yta, titel, lugnt, ljus, avatar, stangOverst,
+    rummet: () => ({ scen, m, spar, hud }),
+    vid: {
+      in() {
+        styr.stada();
+        styr = null;
+        lada.el.hidden = true;
+        matt();
+      },
+      ut() {
+        lada.el.hidden = false;
+        styr = skapaStyr({ yta, scen, m, vid });
+        visa();
+        matt();
+      },
+      bytRum, visa,
+    },
+  });
   let tangenter = null; // saken som tangentbordet tog ur lådan, så att fokus hittar tillbaka
   const matare = new ResizeObserver(matt);
 
@@ -68,13 +95,15 @@ export function oppnaRumSida({ lager, titel, vidFarg = () => {}, laddaScen = lad
       else scen.visaSaker(saker);
       visatRum = nytt;
       scen.visaFonster(fonster);
+      scen.visaDorrar(rumDorrar(rum));
+      gang.inne?.satRum(rum);
       const nyckel = hall?.nyckel ?? vald;
       if (nyckel && (nyckel !== "fonster" || fonster)) markor.visa({ karta: saker, fonster, matt: rum.matt, nyckel, lage: hall ? (hall.ok ? "ja" : "nej") : "vald" });
       else markor.dolj();
     }
-    if (!hall) lada.rita();
+    if (!hall && !gang.inne) lada.rita();
     const drar = !!styr?.drar;
-    hud.visa({ m, drar, tips: hall && !drar ? TEXT.hall : forstaGangen(m.rumLista) ? TEXT.valkommen : "" });
+    hud.visa({ m, drar, tips: gang.inne ? "" : hall && !drar ? TEXT.hall : forstaGangen(m.rumLista) ? TEXT.valkommen : "" });
     // En knapp som försvann får inte ta tangentbordet med sig.
     if (rot.contains(fokus) && (fokus.disabled || fokus.hidden)) yta.focus();
   }
@@ -109,11 +138,21 @@ export function oppnaRumSida({ lager, titel, vidFarg = () => {}, laddaScen = lad
   }
 
   function bytRum(i) {
+    const fran = m.rum.index;
+    if (gang.inne && m.rumLista[i] && !harPlats(m.rumLista[i])) return hud.sag(`Rum ${i + 1} är fullt, så det finns ingenstans att stå. Möblera om där först.`);
     if (!m.bytRum(i)) return;
     spar.nu();
     varFri = vagFri(m.rum);
-    visa();
     hud.sag(`Nu är du i rum ${i + 1}.`);
+    if (gang.inne) gang.nyttRum(m.rum, fran);
+    visa();
+  }
+
+  function kvall() {
+    ljus.kvall = !ljus.kvall;
+    ljus.spara();
+    scen?.satKvall(ljus.kvall);
+    hud.kvall(ljus.kvall);
   }
 
   const vid = {
@@ -190,6 +229,7 @@ export function oppnaRumSida({ lager, titel, vidFarg = () => {}, laddaScen = lad
   }
 
   function slappScen() {
+    gang.avsluta();
     styr?.stada();
     markor?.slapp();
     scen?.stada();
@@ -244,17 +284,19 @@ export function oppnaRumSida({ lager, titel, vidFarg = () => {}, laddaScen = lad
       namn: bilder.namnPa,
       vid: {
         bytRum, angra, vrid: () => gor(m.vrid), iLadan: () => avsluta(m.iLadan), stallNer: () => avsluta(m.slapp), avbryt: () => avsluta(m.avbryt),
-        snurra: (v) => scen?.snurra(v), zooma: (g) => scen?.zooma(g), hem: () => scen?.hem(),
+        snurra: (v) => scen?.snurra(v), zooma: (g) => scen?.zooma(g), hem: () => scen?.hem(), gaIn: gang.gaIn, kvall,
       },
     });
     rot.append(...hud.delar, lada.el);
+    hud.kvall(ljus.kvall);
     if (osparat) hud.osparat(TEXT.fel);
     try {
-      scen = skapa({ lugnt, bildFor: bilder.iScenen, fastNiva, tillReserv: () => reserv(TEXT.langsam) });
+      scen = skapa({ lugnt, bildFor: bilder.iScenen, slackta: ljus.slackta, fastNiva, tillReserv: () => reserv(TEXT.langsam) });
     } catch (err) {
       console.warn("Rummet i 3D: scenen gick inte att starta", err);
       return reserv(TEXT.ingen3d);
     }
+    scen.satKvall(ljus.kvall);
     yta.append(scen.el);
     markor = skapaMarkor(scen);
     styr = skapaStyr({ yta, scen, m, vid });
@@ -283,6 +325,7 @@ export function oppnaRumSida({ lager, titel, vidFarg = () => {}, laddaScen = lad
     rot.removeEventListener("keydown", vidTangent);
     m?.avbryt();
     slappScen();
+    gang.stada();
     hud?.stada();
     rot.remove();
     if (!spar) return Promise.resolve();
@@ -296,5 +339,5 @@ export function oppnaRumSida({ lager, titel, vidFarg = () => {}, laddaScen = lad
   bild = requestAnimationFrame(slinga);
   starta();
 
-  return { stang, get meId() { return meId; } };
+  return { stang, nyaKlader: gang.nyaKlader, get meId() { return meId; } };
 }

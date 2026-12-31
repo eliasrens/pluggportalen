@@ -1,7 +1,7 @@
 // ============================================================================
 // Rummet i 3D (#1009): läsningen av det sparade 3D-rummet. Ren logik, skriver aldrig.
 //
-//   lasRum3d(sd, { pokaler }) → { rum: [{ index, storlek, matt, paletteId, golv, fonster,
+//   lasRum3d(sd, { pokaler }) → { rum: [{ index, antalRum, storlek, matt, paletteId, golv, fonster,
 //                                 fonster2d, saker, djur }], bort: [{ rum, slag, nyckel, skal }], nyare }
 //   fonsterLage, platsIRum, platsPaMobel: se rum-plats.js
 //
@@ -79,11 +79,11 @@ export function lasRum3d(sd, { pokaler = null } = {}) {
     return kvar > 0;
   };
 
-  const rum = getRooms(sd).map(({ tre, storlek, paletteId, window }, index) => {
+  const rum = getRooms(sd).map(({ tre, storlek, paletteId, window }, index, { length: antalRum }) => {
     const ra = raTre(tre);
     const matt = RUM_MATT[storlek];
     const ut = {
-      index, storlek, matt, paletteId, golv: rentGolv(ra.golv),
+      index, antalRum, storlek, matt, paletteId, golv: rentGolv(ra.golv),
       fonster: rentFonster(ra.fonster, matt), fonster2d: window, saker: {}, djur: {},
     };
     const nej = (slag, nyckel, skal) => bort.push({ rum: index, slag, nyckel, skal });

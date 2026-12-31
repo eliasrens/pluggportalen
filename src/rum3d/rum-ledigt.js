@@ -8,7 +8,8 @@
 //   ledigPlats(rum, id, { nara, utan, r }) → plats | null   närmast `nara`, annars där saken brukar stå
 //   vriden(rum, nyckel)           → plats | null   ett kvartsvarv. Finns det inte plats flyttas saken lite
 //   punktFor(rum, nyckel)         → punkt för en sak som redan står framme
-//   vagFri(rum)                   → går det att gå från dörren till mitten?
+//   vagFri(rum)                   → går det att gå från dörren till mitten, och till dörren till nästa rum?
+//   golvHinder(rum)               → [{ nyckel, yta: [x0, z0, x1, z1] }]  det figuren inte kan gå igenom
 //   krockar(rum)                  → [[nyckel, nyckel]]  allt som står i vägen för något annat
 //
 // Reglerna: mattor krockar bara med mattor. Möbler, småsaker på golvet och djur krockar med varandra.
@@ -18,12 +19,12 @@
 
 import { itemIdFromKey } from "../shop-items.js";
 import { receptFor } from "./recept.js";
-import { fonsterPlats, platsIRum, platsPaMobel, vaggLage, vaggLangd } from "./rum-plats.js";
-import { DORR, RUTA, VAGG_STEG } from "./rum-tal.js";
+import { dorrGolv, rumDorrar } from "./rum-dorrar.js";
+import { fonsterPlats, platsIRum, platsPaMobel, vaggLangd } from "./rum-plats.js";
+import { GANG, RUTA, VAGG_STEG } from "./rum-tal.js";
 
 const EPS = 1e-6;
 const VAGG_HOJD = 1.6; // hit hängs en väggsak när eleven inte pekat
-const KROPP = 0.1; // luft åt varje håll. En ruta bred räcker för att komma igenom
 const CELL = 0.25;
 const NARA_MITTEN = 1.25;
 
@@ -58,7 +59,7 @@ function lager(nyckel, plats) {
   return receptAv(nyckel).sort === "matta" ? "matta" : "golv";
 }
 
-/** Allt i rummet som tar plats: [{ nyckel, lager, yta }]. Dörren är med på sin vägg. */
+/** Allt i rummet som tar plats: [{ nyckel, lager, yta }]. Dörrarna är med på sina väggar. */
 function allt(rum, utan) {
   const ut = [];
   const lagg = (nyckel, plats, ytan) => { if (nyckel !== utan) ut.push({ nyckel, lager: lager(nyckel, plats), yta: ytan }); };
@@ -66,7 +67,7 @@ function allt(rum, utan) {
   for (const [id, p] of Object.entries(rum.djur)) lagg(djurNyckel(id), p, yta(djurNyckel(id), p));
   const fonster = fonsterPlats(rum);
   if (fonster) lagg(FONSTER, fonster, vaggYta(FONSTER, fonster));
-  lagg("dorr", DORR, vaggYta("dorr", DORR));
+  for (const { nyckel, plats } of rumDorrar(rum)) lagg(nyckel, plats, vaggYta("dorr", plats));
   return ut;
 }
 
@@ -201,10 +202,12 @@ export function vriden(rum, nyckel) {
   return ledig?.plats ?? null;
 }
 
+/** Djuren räknas inte: de stänger aldrig in eleven. */
+export const golvHinder = (rum) => allt(rum).filter((s) => s.lager === "golv" && !arDjur(s.nyckel));
+
 export function vagFri(rum) {
-  const { b, d } = rum.matt;
-  const hinder = allt(rum).filter((s) => s.lager === "golv" && !arDjur(s.nyckel))
-    .map(({ yta: [x0, z0, x1, z1] }) => [x0 - KROPP, z0 - KROPP, x1 + KROPP, z1 + KROPP]);
+  const { b, d } = rum.matt, { luft } = GANG;
+  const hinder = golvHinder(rum).map(({ yta: [x0, z0, x1, z1] }) => [x0 - luft, z0 - luft, x1 + luft, z1 + luft]);
   const nx = Math.round(b / CELL), nz = Math.round(d / CELL);
   const mitt = (i, j) => [(i + 0.5) * CELL - b / 2, (j + 0.5) * CELL - d / 2];
   const fri = (i, j) => {
@@ -212,7 +215,7 @@ export function vagFri(rum) {
     const [x, z] = mitt(i, j);
     return !hinder.some((h) => x > h[0] + EPS && x < h[2] - EPS && z > h[1] + EPS && z < h[3] - EPS);
   };
-  const dorr = vaggLage(rum.matt, DORR);
+  const [dorr, ...andra] = rumDorrar(rum).map(({ plats }) => dorrGolv(rum.matt, plats));
   const ko = [], sedda = new Set();
   const lagg = (i, j) => {
     const n = i * nz + j;
@@ -220,9 +223,12 @@ export function vagFri(rum) {
     sedda.add(n);
     ko.push([i, j]);
   };
-  for (let j = 0; j < nz; j++) if (Math.abs(mitt(0, j)[1] - dorr.z) < receptFor("dorr").yta[0] / 2) lagg(0, j);
+  const vidDorr = (i, j, p) => i === (p.x < 0 ? 0 : nx - 1) && Math.abs(mitt(i, j)[1] - p.z) < receptFor("dorr").yta[0] / 2;
+  for (let j = 0; j < nz; j++) if (vidDorr(0, j, dorr)) lagg(0, j);
+  const mal = [(i, j) => Math.hypot(...mitt(i, j)) <= NARA_MITTEN, ...andra.map((p) => (i, j) => vidDorr(i, j, p))];
   for (const [i, j] of ko) {
-    if (Math.hypot(...mitt(i, j)) <= NARA_MITTEN) return true;
+    for (let k = mal.length; k--;) if (mal[k](i, j)) mal.splice(k, 1);
+    if (!mal.length) return true;
     for (const [di, dj] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) lagg(i + di, j + dj);
   }
   return false;

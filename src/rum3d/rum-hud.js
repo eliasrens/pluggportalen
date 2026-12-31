@@ -5,10 +5,11 @@
 //     titel      elementet i toppraden där rumsknapparna läggs
 //     helskarm   createFullscreenButton(…) | null
 //     namn(nyckel) → text
-//     vid        { bytRum(i), angra(), vrid(), iLadan(), stallNer(), avbryt(), snurra(rad), zooma(gånger), hem() }
+//     vid        { bytRum(i), angra(), vrid(), iLadan(), stallNer(), avbryt(), snurra(rad), zooma(gånger), hem(), gaIn(), kvall() }
 //   hud.delar                 elementen som ska läggas i rummet
 //   hud.visa({ m, tips, drar })   läser läget ur möbleringen. tips = raden som står kvar så länge den gäller,
 //                             drar = pekaren håller i saken, så knapparna för tangentbordet behövs inte
+//   hud.kvall(pa)             är det kväll?
 //   hud.sag(text)             ett besked som försvinner efter en stund
 //   hud.osparat(text | "")    raden om att rummet inte är sparat, tills det är det
 //   hud.stada()
@@ -28,6 +29,7 @@ const IKON = {
   lada: ikon('<path d="M12 3v10M8 9l4 4 4-4"/><path d="M4 14v6h16v-6"/>'),
   ja: ikon('<path d="M5 13l5 5L20 7"/>'),
   nej: ikon('<path d="M6 6l12 12M18 6L6 18"/>'),
+  kvall: ikon('<path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/>'),
 };
 const VY = [
   ["vanster", "Snurra rummet åt vänster", (v) => v.snurra(-VARV)],
@@ -59,7 +61,12 @@ function ruta(cls, attribut = {}) {
 export function skapaHud({ titel, helskarm, namn, vid }) {
   const vy = ruta("rum3d-vy", { role: "group", "aria-label": "Titta runt" });
   vy.append(...VY.map(([id, text, gor]) => knapp({ cls: "rum3d-vy-knapp", html: IKON[id], namn: text, gor: () => gor(vid) })));
-  if (helskarm) vy.append(helskarm.el);
+  const kvall = knapp({ cls: "rum3d-vy-knapp rum3d-alltid", html: IKON.kvall, namn: "Kväll", gor: () => vid.kvall() });
+  vy.append(kvall);
+  if (helskarm) {
+    helskarm.el.classList.add("rum3d-alltid"); // också när eleven går i rummet
+    vy.append(helskarm.el);
+  }
 
   const rad = ruta("rum3d-verktyg", { role: "group", "aria-label": "Möblera" });
   const text = (ik, t) => `${IKON[ik]}<span>${t}</span>`;
@@ -69,7 +76,8 @@ export function skapaHud({ titel, helskarm, namn, vid }) {
   const stallNer = knapp({ html: text("ja", "Ställ ner"), namn: "Ställ ner (Enter)", gor: vid.stallNer });
   const avbryt = knapp({ html: text("nej", "Avbryt"), namn: "Avbryt (Escape)", gor: vid.avbryt });
   const vald = ruta("rum3d-vald", { "aria-live": "polite" });
-  rad.append(angra, vald, vrid, iLadan, stallNer, avbryt);
+  const gaIn = knapp({ cls: "rum3d-gain", html: "<span>Gå in i rummet</span>", gor: vid.gaIn });
+  rad.append(angra, vald, vrid, iLadan, stallNer, avbryt, gaIn);
 
   const besked = ruta("rum3d-besked", { role: "status" });
   const osparat = ruta("rum3d-osparat", { role: "alert", hidden: "" });
@@ -113,12 +121,13 @@ export function skapaHud({ titel, helskarm, namn, vid }) {
       vald.textContent = nyckel ? namn(nyckel) : "";
       vald.hidden = iLadan.hidden = !nyckel;
       vrid.hidden = !(hall ? m.kanVridaHall : m.kanVrida);
-      angra.hidden = !!hall;
+      angra.hidden = gaIn.hidden = !!hall;
       stallNer.hidden = avbryt.hidden = !hall || drar;
       stallNer.disabled = !hall?.ok;
       tipset = tips;
       skriv();
     },
+    kvall(pa) { kvall.setAttribute("aria-pressed", String(pa)); },
     sag(t) {
       clearTimeout(timer);
       sagt = t;

@@ -584,11 +584,12 @@ export async function pageElevVarld(startNiva) {
   // --- Mitt rum i 3D (#1011): laddas med import() när eleven går in, och stängs
   // (= sparas och städas) när hen går ut. Bara ett rum i taget är öppet.
   let rumSida = null, rumOnskad = false;
+  let buret = sd.avatarItems || []; // kläderna just nu
   function oppnaRum() {
     rumOnskad = true;
     if (rumSida) return;
     rumSida = import("./rum3d/rum-sida.js").then((mod) => (rumOnskad
-      ? mod.oppnaRumSida({ lager: rumLager, titel: rumTitel, vidFarg: (rum, id) => { if (rum === 0) satHusfarg(id); } })
+      ? mod.oppnaRumSida({ lager: rumLager, titel: rumTitel, avatar: () => ({ avatarId, avatarItems: buret }), stangOverst, vidFarg: (rum, id) => { if (rum === 0) satHusfarg(id); } })
       : null))
       .catch((err) => {
         flash("Kunde inte öppna rummet: " + err.message, true);
@@ -899,12 +900,21 @@ export async function pageElevVarld(startNiva) {
   verktygMeny.addEventListener("click", (e) => {
     if (e.target.closest(".varld-knapp")) stangMeny();
   });
-  // Esc stänger och lämnar fokus på triggern; klick utanför stänger.
-  view.addEventListener("keydown", (e) => {
-    if (e.key === "Escape" && !verktygMeny.hidden) {
+  // Esc stänger menyn och lämnar fokus på triggern; klick utanför stänger. I 3D-rummet stänger Esc
+  // också en öppen panel, innan eleven går ut till möbleringen (#1012). Svarar om något stängdes.
+  function stangOverst() {
+    if (!verktygMeny.hidden) {
       stangMeny(true);
       verktygTrigger.focus();
+      return true;
     }
+    if (stage.dataset.niva !== "rum" || ![...view.querySelectorAll(".varld-panel")].some((p) => !p.hidden)) return false;
+    stangPaneler();
+    rumLager.querySelector(".rum3d-yta")?.focus();
+    return true;
+  }
+  view.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && !e.defaultPrevented && stangOverst()) e.preventDefault();
   });
   // Scenen fyller vyn; scopa klick-utanför hit så listenern städas bort med
   // vyn (inget kvarlämnat document-lyssnare vid route-byten).
@@ -982,6 +992,8 @@ export async function pageElevVarld(startNiva) {
     onEquippedChange(equipped) {
       const holder = uteLager.querySelector("#ute-avatar");
       if (holder) holder.innerHTML = avatarMarkup(avatarId, equipped);
+      buret = [...equipped];
+      rumSida?.then((sida) => sida?.nyaKlader());
     },
   });
 

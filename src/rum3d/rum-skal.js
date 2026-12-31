@@ -1,5 +1,5 @@
 // ============================================================================
-// Rummet i 3D (#1010): golvet, bottenplattan och väggarna, och var dörren sitter.
+// Rummet i 3D (#1010): golvet, bottenplattan och väggarna.
 //
 // Väggarna ritas efter golvet men före allt annat, och skriver inget djup: de är alltid bakom det som står i rummet.
 // En platt bild som vänds mot kameran skärs därför aldrig av väggen den står intill.
@@ -9,7 +9,7 @@ import { getPalette } from "../room-palettes.js";
 import { byggForm, glodMaterial } from "./rum-bygg.js";
 import { INK, TRAM, lada } from "./recept/delar.js";
 import { vaggLage, vaggLangd, vaggSyns } from "./rum-plats.js";
-import { DORR, RUM_MATT, RUTA } from "./rum-tal.js";
+import { RUM_MATT, RUTA } from "./rum-tal.js";
 
 const LISTFARG = "#fff8ea";
 const PX = 64; // per ruta på golvet
@@ -114,7 +114,6 @@ export function byggSkal(T, { material }) {
     grupp,
     vaggar,
     golv,
-    dorr: DORR,
     /** Bygger bara om det som är ändrat. */
     sat({ matt: nyMatt, paletteId, golv: nyttGolv }) {
       const palett = getPalette(paletteId), nyStorlek = nyMatt !== matt;

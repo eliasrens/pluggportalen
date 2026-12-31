@@ -48,7 +48,10 @@ class Nod {
   removeEventListener(t, fn) { this._ls[t] = (this._ls[t] || []).filter((x) => x !== fn); }
   dispatchEvent(e) {
     e.target ||= this;
-    for (let x = this; x && !e._stopp; x = x.parentNode) {
+    const vag = []; // bestäms innan någon lyssnar, som i webbläsaren: en knapp som byts ut av klicket bubblar ändå
+    for (let x = this; x; x = x.parentNode) vag.push(x);
+    for (const x of vag) {
+      if (e._stopp) break;
       e.currentTarget = x;
       for (const fn of [...(x._ls[e.type] || [])]) { if (e._stoppNu) break; fn.call(x, e); }
     }
