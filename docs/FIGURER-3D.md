@@ -173,11 +173,11 @@ Metoden är provets: 3D-figuren och dagens bild ritas i 280 × 352 bildpunkter, 
 
 | | Fram | Bak | Provet, samma mätning | Enklare form |
 |---|---|---|---|---|
-| Räven | 94,9 % | 85,3 % | 94,6 / 84,6 % | 94,2 / 84,3 % |
-| Katten | 94,0 % | 96,6 % | 93,5 / 96,1 % | 92,7 / 94,5 % |
-| Pingvinen | 98,5 % | 99,1 % | 98,3 / 98,4 % | 98,0 / 98,2 % |
+| Räven | 94,9 % | 85,3 % | 94,9 / 85,3 % | 94,2 / 84,3 % |
+| Katten | 94,0 % | 96,6 % | 94,0 / 96,6 % | 92,7 / 94,5 % |
+| Pingvinen | 98,5 % | 99,1 % | 98,6 / 98,9 % | 98,0 / 98,2 % |
 
-Formerna är desamma som i provet. Skillnaden kommer av att provets duk var mindre än mätrutan.
+Provet är mätt om med lika stor duk. Formerna är desamma, så skillnaden på någon tiondel är brus.
 
 ## Tester
 
