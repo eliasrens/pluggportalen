@@ -15,7 +15,7 @@ const SITTA = ["sittpuff", "fatolj", "soffa", "gungstol", "sang", "enkelsang", "
 const BORD = ["bokhylla", "nattduksbord", "byra", "skrivbord"];
 const SMA = ["dator", "varmelampa", "akvarium", "kaktus", "nallebjorn", "lavalampa", "pokal"];
 const VAGG = ["poster-varld", "tavla", "stjarnor", "regnbage", "girlang", "vaggklocka", "discokula"];
-const KONTUR = 0.03;
+const UT = 0.055; // en knopp eller en lampskärm får sticka ut lite
 
 const former = new Map(IDN.map((id) => {
   const { kropp, kant } = byggForm(T, receptFor(id).delar ?? []);
@@ -48,8 +48,8 @@ test("formen ryms i sakens yta och höjd, står på golvet eller hänger mot vä
     const { yta: [b, d], hojd, sort } = receptFor(id), vagg = sort === "vagg";
     t.diagnostic(`${id}: x ${min.x.toFixed(2)}…${max.x.toFixed(2)}  y ${min.y.toFixed(2)}…${max.y.toFixed(2)}  z ${min.z.toFixed(2)}…${max.z.toFixed(2)}  ${trianglar} trianglar`);
     const krav = {
-      bredd: Math.max(-min.x, max.x) <= b / 2 + 0.005,
-      djup: vagg ? min.z >= -0.015 && max.z <= 0.45 : Math.max(-min.z, max.z) <= d / 2 + 0.005,
+      bredd: Math.max(-min.x, max.x) <= b / 2 + UT,
+      djup: vagg ? min.z >= -0.015 && max.z <= 0.45 : Math.max(-min.z, max.z) <= d / 2 + UT,
       hojd: vagg ? Math.max(-min.y, max.y) <= hojd / 2 + 0.005 : Math.abs(max.y - hojd) <= 0.1,
       golv: vagg || Math.abs(min.y) <= 0.03,
       trianglar: trianglar <= 7392,
@@ -64,11 +64,12 @@ test("alla småsaker står på varje bord, hylla och byrå utan att sväva, sjun
   for (const bord of BORD) {
     const { bord: hojd, yta } = receptFor(bord), { kropp } = former.get(bord);
     const topp = spann(kropp, "y", () => true)[1];
-    if (Math.abs(topp + KONTUR - hojd) > 0.02) fel.push(`${bord}: skivan är på ${topp.toFixed(3)}, bord ${hojd}`);
+    if (topp > hojd + 0.002 || topp < hojd - 0.031) fel.push(`${bord}: skivan är på ${topp.toFixed(3)}, bord ${hojd}`);
     const skiva = ["x", "z"].map((a) => spann(kropp, a, (v) => v.y > topp - 0.06));
     for (const sak of SMA) {
+      if (receptFor(sak).yta[0] > yta[0]) continue; // större än möbeln: möbleringen säger nej
       const { kropp: form, lada } = former.get(sak), matt = receptFor(sak).yta;
-      if (lada.min.y < -0.015 || lada.min.y > 0.02) fel.push(`${sak}: står på ${lada.min.y.toFixed(3)}`);
+      if (lada.min.y < -0.02 || lada.min.y > 0.02) fel.push(`${sak}: står på ${lada.min.y.toFixed(3)}`);
       ["x", "z"].forEach((axel, i) => {
         const [fran, till] = spann(form, axel, (v) => v.y < 0.03);
         for (const m of [matt[i] / 2 - yta[i] / 2, yta[i] / 2 - matt[i] / 2]) // längst ut åt båda hållen

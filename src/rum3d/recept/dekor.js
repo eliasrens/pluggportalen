@@ -8,7 +8,7 @@ const GULD = "#f2a93b";
 
 /** Halvcirkeln i regnbågen, och snöret som vimplarna hänger i. */
 const bage = (r) => Array.from({ length: 15 }, (_, i) => [-Math.cos((i * Math.PI) / 14) * r, -0.28 + Math.sin((i * Math.PI) / 14) * r]);
-const snore = (x) => 0.05 + 0.18 * x * x;
+const snore = (x) => 0.03 + 0.18 * x * x;
 
 /** Discokulans speglar: rader av små plattor runt klotet. */
 const speglar = (r, [x, y, z]) => [-0.96, -0.48, 0, 0.48, 0.96].flatMap((hojd, rad) => {
@@ -181,11 +181,11 @@ export const DEKOR = {
   discokula: {
     yta: [0.5, 0], hojd: 0.5, sort: "vagg", lyser: 0.05,
     delar: [
-      skiva(0.05, 0.03, TRAM, [0, 0.21, 0.015], { kant: 0.015 }),
-      ror([0, 0.21, 0.02], [0, 0.21, 0.22], 0.014, TRAM, { kant: 0.012 }),
-      cyl([0.035, 0.04, 0.06], TRAM, [0, 0.165, 0.22], { kant: 0.015 }),
-      kula(0.175, "#8fd0ea", [0, -0.03, 0.22], { kant: 0.022 }),
-      ...speglar(0.175, [0, -0.03, 0.22]),
+      skiva(0.05, 0.03, TRAM, [0, 0.18, 0.015], { kant: 0.015 }),
+      ror([0, 0.18, 0.02], [0, 0.18, 0.22], 0.014, TRAM, { kant: 0.012 }),
+      cyl([0.035, 0.04, 0.06], TRAM, [0, 0.14, 0.22], { kant: 0.015 }),
+      kula(0.175, "#8fd0ea", [0, -0.05, 0.22], { kant: 0.022 }),
+      ...speglar(0.175, [0, -0.05, 0.22]),
       ...plus(0.08, GUL, [-0.2, 0.12, 0.02]),
       ...plus(0.08, ROSA, [0.2, -0.17, 0.02]),
     ],
@@ -218,13 +218,13 @@ export const DEKOR = {
   teleskop: {
     yta: [1, 1], hojd: 1.5,
     delar: [
-      ...[[-0.4, 0.22, TRAM], [0.4, 0.22, TRAM], [0, -0.42, TRA]].map(([x, z, farg]) => ror([x, 0, z], [x * 0.1, 0.84, z * 0.1], 0.03, farg)),
-      cyl([0.07, 0.08, 0.12], TRAM, [0, 0.84, 0]),
-      ror([-0.28, 0.7, 0], [0.3, 1.24, 0], [0.13, 0.1], BLA, { andar: true, sidor: 18 }),
-      ror([-0.38, 0.607, 0], [-0.28, 0.7, 0], 0.055, TRAM, { andar: true, sidor: 14 }),
-      ror([0.17, 1.119, 0], [0.23, 1.175, 0], 0.142, GUL, { andar: true, sidor: 18, kant: 0.016 }),
-      ror([0.3, 1.24, 0], [0.306, 1.2456, 0], 0.105, "#c9eefb", { sidor: 18, kant: 0 }),
-      ...stjarna(0.08, GUL, [-0.03, 0.935, 0.118], { tjock: 0.02, kant: 0.012 }),
+      ...[[-0.4, 0.22, TRAM], [0.4, 0.22, TRAM], [0, -0.42, TRA]].map(([x, z, farg]) => ror([x, 0, z], [x * 0.1, 1, z * 0.1], 0.03, farg)),
+      cyl([0.07, 0.08, 0.12], TRAM, [0, 1, 0]),
+      ror([-0.28, 0.86, 0], [0.3, 1.4, 0], [0.13, 0.1], BLA, { andar: true, sidor: 18 }),
+      ror([-0.38, 0.767, 0], [-0.28, 0.86, 0], 0.055, TRAM, { andar: true, sidor: 14 }),
+      ror([0.17, 1.279, 0], [0.23, 1.335, 0], 0.142, GUL, { andar: true, sidor: 18, kant: 0.016 }),
+      ror([0.3, 1.4, 0], [0.306, 1.4056, 0], 0.105, "#c9eefb", { sidor: 18, kant: 0 }),
+      ...stjarna(0.08, GUL, [-0.03, 1.093, 0.118], { tjock: 0.02, kant: 0.012 }),
     ],
   },
 };
