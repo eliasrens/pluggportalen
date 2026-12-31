@@ -316,3 +316,9 @@ nya rum gratis och ändrar inte priset. Den som har ett rum ser ingen dörr till
 - Ska fungera **automatiskt för alla figurer**, med kläder och hattar. Inga handritade bilder per figur. Prova enklaste sättet först på tre olika figurer och ta en bild innan det görs för alla.
 - `prefers-reduced-motion`: ingen andning och inga rörelser, figuren hamnar direkt på plats.
 - Ritanropen håller sig under 120. Blir det inte bra med enkla medel: gör sova, låt sitta vara som nu och skriv varför.
+
+**Ändrad plan för figuren** (Elias 2026-12-31, via assistenten): Elias har sett provet med räven, katten och pingvinen i 3D (#1030) och är nöjd. Alla figurer och kläder byggs i 3D i ett eget epic (#1031, `src/figur3d/`), med leder så att de kan gå, hoppa, sitta och sova.
+- "Sitta och sova" görs **inte** med platta figurer. Det görs med 3D-figurerna när #1031 är klar. Kraven ovan gäller annars.
+- Figurerna kopplas in i rummet som en egen del (#1029) före bytet (#1021). Resten av arbetet går före.
+- En figur eller ett plagg som saknar 3D visas som platt bild, som i dag. Den vägen behålls.
+- Djuren är platta. Djur i 3D ingår inte.
