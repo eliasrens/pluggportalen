@@ -125,7 +125,8 @@ Bilder: [1366×768 på kvällen](ga-in-1366x768.webp), [390×844 med pekskärm](
 | Eleven går genom en dörr genom att gå rakt in i den, eller med E. Baklänges räknas inte | Annars kan figuren studsa fram och tillbaka mellan rummen |
 | Knapparna Rum 1, Rum 2 … fungerar också när eleven går | En genväg för den som har många rum |
 | Är rummet helt fullt går det inte att gå in. Eleven får veta varför | Figuren har ingenstans att stå |
-| Börjar eleven på en mycket liten fläck kommer ett tips om att trycka på Möblera | Ingen ska tro att spelet har hängt sig |
+| Når eleven inte en dörr till ett annat rum, eller det mesta av golvet, kommer ett tips om att trycka på Möblera | Ingen ska tro att spelet har hängt sig |
+| Escape stänger först menyn eller panelen som är öppen ovanpå rummet. Nästa Escape går ut till möbleringen | Annars åker eleven ut när hen bara ville stänga klädlådan |
 | Går eleven ut och in igen står figuren kvar på samma ställe | Man kan flytta en möbel och se den direkt |
 | Djuren är inte i vägen | De är platta bilder nu, och ska gå själva sedan (Djur) |
 | Dag eller kväll, och vilka lampor och TV-apparater som är släckta, gäller i den här fliken. Det överlever en omladdning men sparas inte på servern | Det är ett läge, inget eleven äger |
