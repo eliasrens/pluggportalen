@@ -346,7 +346,7 @@ Para ihop-bräden). Elev `4a01` / `lilla123`.
 | --- | --- |
 | `src/laxor/larare/laxl-klara.js` | `klaraRaknare(klass)` → `{ fyll(rot, laxor) }`: fyller listans `.lxl-klara` med knappen "18 av 24 klara"; klick fäller ut översikten under kortet (elev, ✓ + när, en kolumn per glos-/tabellbilaga, Uppdatera). Laddas lat från `laxl-lista.js` (en rad där). |
 | `src/laxor/larare/laxl-klara-logik.js` | Ren logik (`test/laxor-klara.test.js`): `klaraText`, `kapaAntal`, `raknaKlara`, `skaRaknas`, `resultatBilagor`, `lasGlos`/`lasTabell` (defensivt), `resultatText`, `klarNarText`, `oversikt`. |
-| `src/styles/61-laxor-oversikt.css` | `.lxl-klara-knapp`, `.lxl-oversikt`, `.lxl-ov-*`. |
+| `src/larare-undervisning/laxor.css` | Listan och detaljytan (`.lxl-rad`, `.lxl-klara`, `.lxl-oversikt`). Ersätter `61-laxor-oversikt.css` (#996). |
 
 ### Beslut och antaganden (F)
 

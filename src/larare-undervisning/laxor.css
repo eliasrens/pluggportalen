@@ -1,0 +1,38 @@
+/* ==========================================================================
+   Läxor (#996): listan och detaljerna, enligt skissen M2. Kolumnerna är dagen, läxan,
+   hur många som är klara och knapparna. Formulärets delar: styles/59-laxor-larare.css.
+   ========================================================================== */
+.lxl-sida .lxl-radknapp { display: grid; grid-template-columns: 76px minmax(0, 1fr) 18px; align-content: center; padding: var(--lu-avst-8) 0; row-gap: 0; }
+.lxl-sida .lxl-dag { align-self: start; padding-top: 2px; }
+.lxl-sida .lxl-vad { display: grid; min-width: 0; overflow-wrap: anywhere; }
+.lxl-sida .lxl-lage, .lxl-sida .lxl-klara { display: flex; align-items: center; gap: var(--lu-avst-16); }
+.lxl-sida .lxl-klara:empty { display: none; }
+.lxl-sida .lxl-lage { grid-column: 2; }
+.lxl-sida .lxl-radknapp > .lu-pil { grid-column: 3; grid-row: 1 / span 2; align-self: center; }
+.lxl-sida .lxl-arkiv .lu-radnamn { color: var(--lu-text-svag); }
+.lxl-sida .lxl-atgard { display: flex; align-items: center; gap: var(--lu-avst-24); }
+.lxl-sida .lxl-plats { flex-basis: 100%; }
+.lxl-sida .lxl-plats:empty { display: none; }
+.lxl-sida .lu-delad .lxl-direkt { display: none; }
+
+@container uv-lista (min-width: 860px) {
+  .lxl-sida .lxl-radknapp { grid-template-columns: 76px minmax(0, 1fr) 264px 18px; padding: var(--lu-avst-4) 0; }
+  .lxl-sida .lxl-dag { align-self: center; padding: 0; }
+  .lxl-sida .lxl-lage { grid-column: 3; justify-content: flex-start; }
+  .lxl-sida .lxl-radknapp > .lu-pil { grid-column: 4; grid-row: 1; }
+}
+/* Smalt: knapparna får en egen rad under läxan */
+@container uv-lista (max-width: 700px) {
+  .lxl-sida .lu-yta:not(.lu-delad) .lxl-radknapp { flex-basis: 100%; }
+  .lxl-sida .lu-yta:not(.lu-delad) .lxl-atgard { width: 100%; padding-left: calc(76px + var(--lu-avst-12)); }
+  .lxl-sida .lu-yta:not(.lu-delad) .lxl-atgard > .lu-meny { margin-left: auto; }
+}
+
+.lxl-sida .lxl-detaljknappar { display: flex; align-items: center; justify-content: space-between; gap: var(--lu-avst-16); }
+.lxl-sida .lxl-beskrivning { white-space: pre-line; overflow-wrap: anywhere; }
+.lxl-sida .lxl-oversikt { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--lu-avst-12); justify-items: start; }
+.lxl-sida .lxl-summa { display: flex; flex-wrap: wrap; align-items: center; gap: var(--lu-avst-8) var(--lu-avst-12); width: 100%; }
+.lxl-sida .lxl-rulla { width: 100%; overflow-x: auto; }
+.lxl-sida .lxl-rulla .lu-cell { white-space: nowrap; }
+.lxl-sida .lxl-ja { display: inline-flex; align-items: center; gap: var(--lu-avst-8); color: var(--lu-markering); }
+.lxl-sida .lxl-natt { color: var(--lu-markering); font-weight: 600; }

@@ -40,3 +40,9 @@ export const enkelYta = (...barn) => h("div", { class: "lu-yta" }, h("div", { cl
 
 /** Felet när sidan inte kan läsas in. */
 export const felText = (text) => h("p", { class: "lu-fel", role: "alert" }, text);
+
+/** Kvittot överst på sidan efter att något har sparats eller tagits bort. visa(text, varningar?) */
+export function besked() {
+  const el = h("div", { class: "uv-besked", role: "status" });
+  return { el, visa: (text, varningar = []) => el.replaceChildren(...[text, varningar.length > 0 && h("ul", {}, varningar.map((v) => h("li", {}, v)))].filter(Boolean)) };
+}

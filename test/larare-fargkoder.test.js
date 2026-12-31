@@ -18,7 +18,7 @@ const SRC = fileURLToPath(new URL("../src/", import.meta.url));
 const TOKENS = "larare-ui/tokens.css";
 /** Lärarens filer med ett annat namn. */
 const HELA = new Set([
-  "styles/24-innehallsstudion.css", "styles/61-laxor-oversikt.css",
+  "styles/24-innehallsstudion.css",
   "prov/prov-ratta.css", "prov/prov-statistik.css", "prov/prov-tillfalle.css", "prov/prov-utskrift.css",
   "live/formats/snilleblixt/snilleblixt-studio.css",
   ...["datakuppen", "guldrush", "kurragomma", "meteorstorm", "snilleblixt"].map((x) => `live/formats/${x}/${x}-historik.css`),
@@ -66,7 +66,7 @@ const UNDANTAG = {
   "styles/46-larare-hem.css": 3,
   "styles/48-matchdagen.css": 3,
   "styles/56-larare-fraga.css": 46,
-  "styles/59-laxor-larare.css": 4,
+  "styles/59-laxor-larare.css": 1,
   "tavling/mm-larare.css": 20,
   "teacher-accounts.css": 6,
   "teacher-season.css": 2,
