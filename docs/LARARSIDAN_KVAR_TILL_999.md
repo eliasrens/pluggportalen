@@ -1,0 +1,32 @@
+# Lärarsidan: det som måste rättas eller provas i #999
+
+Samlat av projektledaren medan #995–#998 landar. Punkterna under "Måste rättas" ska vara klara innan epicen går till `main`.
+Bocka av med commit eller prov. Filerna och raderna gäller den gren där felet hittades.
+
+## Måste rättas
+
+- [ ] **Utloggning medan sparningar väntar (#995, ddec255d).** Kön skickar en sparning i taget, men utloggningen väntar bara
+  på två omgångar. Med långsamt nät och snabb utloggning kom 3 av 4 reglage fram; före ombyggnaden kom alla fram.
+  `src/larare-klassen/tur.js:27`, `src/larare-ram/utloggning.js:28`. Förslag: vänta även på `allaSparade()`, inom samma 3 s.
+- [ ] **Fliken stängs eller laddas om medan sparningar väntar (#995).** Ingen varning, och allt som står i kön går förlorat.
+  `src/larare-klassen/vakt.js:150`. Förslag: varna när `vantar()` är sant.
+- [ ] **"Sparades inte" på inloggningssidan (#995).** Misslyckas en sparning efter utloggningen visas rutan för den som sitter
+  vid datorn, och för Matchdagen och "Ta ur klassen" står elevens namn i den. `src/larare-klassen/missat.js:21` och `:36`.
+  Förslag: visa ingen ruta när ingen lärare är inloggad.
+- [ ] **Inget meddelande** när "Lås klassen" eller en elevs nivå inte går att spara sedan läraren har lämnat sidan (#995).
+
+## Måste provas
+
+- [ ] Elevens vy under pågående Meteorstorm och Kurragömma är oförändrad (#996 jämförde bara lobbyn).
+- [ ] "Förhandsvisa som elev" på 1280 px låg 7,5 px i sidled, troligen för rullningslisten (#996).
+- [ ] Rättning som årskurslärare, med nekad utbetalning, mot reglerna i emulatorn (#996).
+- [ ] Live-projektorn i förhandsvisningen fastnar på "Ansluter till matchen", eftersom stubben saknar metadata i lyssnarna (#996).
+
+## Kända begränsningar att ta med i QA-rapporten
+
+- I webbläsare utan Navigation API, till exempel äldre Safari, kan bakåtknappen hoppa över en sida efter att läraren valt att
+  stanna kvar (#995).
+- Klassens sparade kopia kan i sällsynta fall visa en äldre version en kort stund. Att rätta det ändrar hur data hämtas (#995).
+- Tar det mer än 5 s att spara "Följ klassens inställningar" visar elevens ruta det gamla valet tills den öppnas igen (#995).
+- Utan nät kommer meddelandet om en utebliven sparning först när nätet är tillbaka (#995).
+- Live-raden på Hem visar klassens id för en match utan sparade klassnamn som har en klass läraren saknar (#996).
