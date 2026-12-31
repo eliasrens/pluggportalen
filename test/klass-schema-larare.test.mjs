@@ -14,6 +14,7 @@ import {
   visaTid, lektionText, tidEfter, laggTillLektioner, taBortLektion, veckan, lageRad,
 } from "../src/klass-schema-larare.js";
 import { SCHEMA_MAX_LEKTIONER, normalizeSchema } from "../src/klass-schema.js";
+import { installera } from "./helpers/larare-ui-dom.js";
 
 const utc = (iso) => Date.parse(iso + "Z");
 const MAN_0930 = utc("2026-11-23T08:30:00"); // måndag 23 nov 09:30 svensk tid (CET)
@@ -141,11 +142,17 @@ describe("sektionen på lärarsidan", () => {
     assert.doesNotMatch(synligt, /\b(filter|grind|koppling)/i, synligt);
     assert.doesNotMatch(src("klass-schema-larare.js").match(/(fel|text): `[^`]*`|"[^"]*"/g).join(" "), /\b(filter|grind|koppling)/i);
   });
-  it("klassväljaren visar 📅 efter 🔒 utan att ladda schemats moduler", () => {
-    const mk = src("larare-ram/klassval.js");
-    assert.match(mk, /"🔒 " : ""\}\$\{schemaPa\(c\) \? "📅 " : ""\}/);
-    assert.match(mk, /activeLock\(c, nu\) && marke\([^\n]*\n\s*schemaPa\(c\) && marke\(/);
-    assert.doesNotMatch(mk, /import[^\n]*klass-schema/);
+  it("klassväljaren visar fokusläget före veckoschemat, i text och ikoner, utan att ladda schemats moduler", async () => {
+    await installera();
+    const { klassval } = await import("../src/larare-ram/klassval.js");
+    const v = klassval({ valj: () => {} });
+    v.rita({ klasser: [{ id: "k1", name: "K1", schema: { pa: true }, lock: { mal: { typ: "lasresan" }, till: Date.now() + 60_000 } }], vald: "k1" });
+    assert.equal(v.el.querySelector("option").textContent, "K1 (0 elever) · Fokusläge på · Veckoschema");
+    for (const plats of [".lm-klassknapp", ".lm-rullmarken"]) {
+      assert.deepEqual([...v.el.querySelector(plats).querySelectorAll(".lm-marke")].map((m) => m.getAttribute("title")),
+        ["Fokusläge på", "Veckoschemat är aktiverat"], plats);
+    }
+    assert.doesNotMatch(src("larare-ram/klassval.js"), /import[^\n]*klass-schema/);
   });
   it("ingen ny fil i den statiska bootgrafen (#271)", () => {
     const graf = execFileSync(process.execPath, ["admin/qa-bootgraf-bfs.mjs"], { encoding: "utf8" }).split("\n").filter(Boolean);
