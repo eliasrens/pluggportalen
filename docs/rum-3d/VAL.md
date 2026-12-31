@@ -64,8 +64,7 @@ Bilder bredvid skissen: [1366×768](jamfor-1366x768.webp), [820×1180](jamfor-82
 
 **Inte byggt här:** julljus och väder i fönstret. Det har flyttats till G (#1016). Själva fönstret, med dag och kväll, är byggt här.
 
-**Mätt** med 40 saker på 1366×768: 89 ritanrop när alla har recept, 95 när de är blandade. Webbläsaren i testet saknade grafikkort
-och ritade med processorn (i5-12450H): 22 till 26 bilder i sekunden i 946×532 på nivå Hög. En riktig Chromebook är inte mätt.
+**Mätt:** se [MATNING.md](MATNING.md) (#1013).
 
 ### Möbleringen, lådan och sparningen (#1011)
 
@@ -147,3 +146,30 @@ Bilder: [1366×768 på kvällen](ga-in-1366x768.webp), [390×844 med pekskärm](
 | Tappar fönstret fokus, eller döljs fliken, släpps alla tangenter | Webbläsaren berättar inte att tangenten släpptes |
 | Meddelandet om att dörren är stängd gäller nu också dörren till nästa rum | Båda ska gå att nå |
 | `test/boot-graph*.test.js` finns inte i repot. `test/hopp-bootgraf.test.js` och `admin/qa-bootgraf-bfs.mjs` är körda i stället | Det är de som mäter samma sak |
+
+### Mätningen på Intel-kortet (#1013)
+
+Siffrorna står i [MATNING.md](MATNING.md).
+
+**Sådant eleven märker**
+
+| Val | Varför |
+| --- | --- |
+| Rummet tas bort först när datorn varit för långsam fyra omgångar i rad på Låg | Ett kort hack ska inte ta bort rummet |
+| Pauser när inget rör sig räknas inte som långsamt | Annars försvann rummet för den som drog en möbel lite i taget |
+| Tappar webbläsaren grafiken byggs rummet upp igen efter en sekund, och eleven är kvar i det. Händer det igen inom en minut kommer rutan med "Försök igen" | Det säger inget om hur snabb datorn är. Men det ska inte börja om för evigt |
+| Ett klick på en skuggfläck väljer inte längre saken. Eleven klickar på saken | Alla fläckar ritas nu tillsammans |
+
+**Sådant som rör koden**
+
+| Val | Varför |
+| --- | --- |
+| Möbeln och dess kontur är en enda form | Ett ritanrop per möbel i stället för två. En bild på dagen tar 0,7 ms längre, men i fem jämförda bilder skilde sig bara två bildpunkter |
+| Alla skuggfläckar är ett ritanrop | Förut var det ett per sak |
+| Skuggan räknas om bara när en sak har fått en ny plats | Förut också när inget hade flyttats |
+| Med 60 saker får det bli 150 ritanrop i den bild där skuggan räknas om. Annars högst 120 | Målet i uppdraget gäller 40 saker |
+| `src/tre/` är inte ändrad | Den delas med Gruvan, Havshoppet, Kurragömma och Matchdagen |
+| Testet i `rum3d-scen.test.js` kräver nu minst 30 ritanrop, förut 40 | Det blir färre ritanrop av samma rum |
+
+**Inte rättat:** går eleven till gården och direkt tillbaka kan rummet försvinna när datorn är upptagen. Det ligger i husvärldens kamera, utanför
+`src/rum3d/`.
