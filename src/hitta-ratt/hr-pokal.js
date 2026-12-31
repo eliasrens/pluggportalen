@@ -8,7 +8,7 @@
 // ledarna omräknade ur alla entries (rank.js: alla på plats 1, delad etta →
 // flera). Eleven sparar bara PLACERINGEN i room.placements["hrpokal-<packId>"].
 // Tappar eleven ledningen finns packen inte längre i elevens lista → pokalen
-// ritas inte, ligger inte i lådan och placeringen städas bort. Den kan inte
+// syns inte och ligger inte i lådan (rum3d/rum-agda.js). Den kan inte
 // säljas, köpas eller behållas (finns aldrig i ownedItems).
 // Toggle av (hittaRattSattTopplista, #635): functionen tar bort packs.{packId}
 // → samma väg. Egna pack har scope (sverige/europa/varlden) → pokalens motiv.
@@ -18,7 +18,6 @@
 //   pokalNamn(titel)              → "Kartmästare – Skolrekord {titel}"
 //   minaPokaler(meta, uid)        → [{ nyckel, packId, titel, typ, scope?, namn }] (sorterad på titel)
 //   schackPokaler(schack, katalog) → schackets pokaler (#798) i samma form, typ "schack"
-//   rensaPokaler(placements, giltiga) → antal borttagna (muterar placements)
 // ============================================================================
 
 export const POKAL_PREFIX = "hrpokal-";
@@ -55,7 +54,7 @@ export function minaPokaler(meta, uid) {
 /**
  * Schackets pokaler (#798) i husets pokal-nycklar: studentData.schack.pokaler =
  * { damen: ms } (bara servern skriver) → [{ nyckel: "hrpokal-schack-damen", … }].
- * Samma placeringsväg som Kartmästare-pokalerna (prefixet, lådan, städningen).
+ * Samma placeringsväg som Kartmästare-pokalerna (prefixet, lådan).
  * `katalog` = SCHACK_POKALER (src/schack/schack-mynt-delat.js, laddas dynamiskt av
  * anroparen) – okända nycklar ger ingen pokal.
  * @param {object|null} schack studentData.schack
@@ -68,22 +67,4 @@ export function schackPokaler(schack, katalog) {
     nyckel: pokalNyckel(`schack-${id}`), packId: `schack-${id}`, titel: katalog[id].namn, typ: "schack",
     schack: id, namn: katalog[id].namn,
   }));
-}
-
-/**
- * Ta bort pokal-placeringar som eleven inte längre har rätt till (tappad
- * ledning, avstängd topplista). Rör aldrig vanliga möbler.
- * @param {Record<string, object>} placements muteras
- * @param {Set<string>} giltiga pokal-nycklar eleven har nu
- * @returns {number} antal borttagna
- */
-export function rensaPokaler(placements, giltiga) {
-  let n = 0;
-  for (const key of Object.keys(placements || {})) {
-    if (arPokalNyckel(key) && !giltiga.has(key)) {
-      delete placements[key];
-      n += 1;
-    }
-  }
-  return n;
 }

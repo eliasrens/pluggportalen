@@ -13,7 +13,6 @@ import { ladan } from "./rum-lada.js";
 
 const sagda = new Set();
 
-/** Utan `rum`: annars tar laddaHusPokaler bort tappade pokaler ur 2D-rummets placeringar. */
 export async function hamtaPokaler({ sd }, uid) {
   // Samtidigt: båda får svaret från samma läsning (cachen i hr-pokal-rum.js), också när den misslyckas.
   const [res, kartor] = await Promise.all([laddaHusPokaler({ uid, schack: sd.schack }).catch(() => null), hamtaKartor(uid)]);

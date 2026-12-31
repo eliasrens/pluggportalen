@@ -231,7 +231,7 @@ test("en elev i två klasser når kamrater i båda", async () => {
   assert.ok((await rigg.besok("bilal", "?id=alva")).rot);
 });
 
-// Kartpokaler: det egna rummet sparar, och 2D-rummets städning
+// Kartpokaler: det egna rummet sparar
 const KARTA = "hrpokal-sverige-lan", SCHACK = "hrpokal-schack-damen";
 const POKALSD = {
   ownedItems: ["soffa"], schack: { pokaler: { damen: 1 } },
@@ -243,15 +243,6 @@ for (const [vad, gor, kvar] of [
   ["dokumentet saknas", () => fs.deleteDoc(fs.doc(fs.db, "hittaRattPokaler", "bilal")), true],
   ["dokument utan kartan", () => fs.setDoc(fs.doc(fs.db, "hittaRattPokaler", "bilal"), { packs: {} }), false],
 ]) {
-  test(`2D-städningen, ${vad}: kartan ${kvar ? "kvar" : "tas bort"}, schack kvar`, async () => {
-    const { laddaHusPokaler } = await import("../src/hitta-ratt/hr-pokal-rum.js");
-    await gor();
-    const pl = structuredClone(POKALSD.room.placements);
-    const res = await laddaHusPokaler({ uid: "bilal", rum: [pl], schack: POKALSD.schack });
-    assert.deepEqual(Object.keys(pl).sort(), (kvar ? [KARTA, SCHACK] : [SCHACK]).sort());
-    assert.ok(res.pokaler.has(SCHACK));
-  });
-
   test(`eget 3D-rum som sparas, ${vad}: tre ${kvar ? "har kvar båda pokalerna" : "har kvar schackpokalen"}`, async () => {
     await gor();
     const b = await rigg.oppna(structuredClone(POKALSD), { uid: "bilal" });
