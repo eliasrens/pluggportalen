@@ -12,7 +12,7 @@
 import { after, before, beforeEach, describe, it } from "node:test";
 import { assertFails, assertSucceeds } from "@firebase/rules-unit-testing";
 import { deleteDoc, doc, getDoc, serverTimestamp, setDoc, updateDoc } from "firebase/firestore";
-import { createRulesEnv } from "./helpers/rules-env.js";
+import { createRulesEnv, seedElever } from "./helpers/rules-env.js";
 
 let testEnv, unauth, elev, teacher;
 const ID = "e-k3f9q0z1m2xa";
@@ -33,6 +33,7 @@ const PACK = {
 
 beforeEach(async () => {
   await testEnv.clearFirestore();
+  await seedElever({ testEnv }, { omar: ["5e"] });
   await testEnv.withSecurityRulesDisabled(async (ctx) => {
     const db = ctx.firestore();
     await setDoc(doc(db, "hittaRattPacks", ID), PACK);

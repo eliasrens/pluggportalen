@@ -15,15 +15,16 @@ import {
   getDocs,
   setDoc,
   updateDoc,
+  writeBatch,
+  arrayRemove,
   deleteDoc,
   query,
   where,
   orderBy,
-  serverTimestamp,
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import { ensureStudentData } from "./data.js";
-import { newStudentDoc, studentCredentialsDoc } from "./klass-membership.js";
-import { createStudentAuthAccount, getSession } from "./auth.js";
+import { clearClassCache } from "./data-classes.js";
+import { getSession } from "./auth.js";
 import {
   createClassProjectionStore,
   projectionEntryFrom,
@@ -241,11 +242,10 @@ export async function getStudentsWithLooks(ids = null) {
 /**
  * Skapa (eller uppdatera) ett elevkonto.
  *
- *  - NY elev (studentId falsy): skapar ett Firebase Auth-konto via en sekundär
- *    app-instans (så lärarens egen session inte kastas ut). Auth-uid:t blir
- *    dokumentets id → students/{uid} + studentData/{uid}. Returnerar uid:t.
- *    Lösenordet sparas även i studentCredentials/{uid} (bara lärare läser) så
- *    läraren kan se det igen och skriva ut inloggningskort.
+ *  - NY elev (studentId falsy): skapas på servern av Cloud Functionen
+ *    adminCreateStudent (bara admin) – inloggningen, students, studentData och
+ *    studentCredentials, allt eller inget. Returnerar uid:t (= dokumentens id).
+ *    Fel kastas med ett svenskt meddelande, t.ex. upptaget användarnamn.
  *  - BEFINTLIG elev (studentId satt): uppdaterar bara namn/avatar på dokumentet.
  *    Användarnamn och lösenord är knutna till Auth-kontot och kan INTE ändras
  *    från klienten (SDK saknar behörighet) – det går via Cloud Functionen
@@ -268,20 +268,15 @@ export async function upsertStudent(studentId, { namn, username, password, avata
     });
     return studentId;
   }
-  // Ny elev: skapa Auth-kontot först; uid:t blir dokumentets id.
-  // Dokumentens form delas med admin/importera-elever.mjs (klass-membership, #831).
-  const uid = await createStudentAuthAccount(username, password);
-  await setDoc(doc(db, "students", uid), newStudentDoc({ namn, username, avatarId }));
-  await ensureStudentData(uid, avatarId);
-  // Spara lösenordet för läraren. Aldrig kastande: före regel-deployen nekas
-  // skrivningen, och då ska kontoskapandet ändå lyckas (lösenordet blir "okänt").
-  await setDoc(doc(db, "studentCredentials", uid), studentCredentialsDoc({ username, password }, serverTimestamp()))
-    .catch((err) => console.warn("Kunde inte spara elevens lösenord:", err?.message || err));
+  // Dynamisk import: Functions-SDK:t ska inte ligga i bootgrafen (#271).
+  const { createStudent } = await import("./data-student-login.js");
+  const { uid } = await createStudent({ namn, username, password, avatarId });
   return uid;
 }
 
 /**
- * Ta bort ett elevkonto och dess speldata (Firestore).
+ * Ta bort ett elevkonto och dess speldata (Firestore). Eleven tas först ur
+ * ALLA klasser där uid:t står, så att ingen klasslista pekar på ett borttaget konto.
  *
  * OBS: själva Firebase Auth-kontot går INTE att radera från klienten (SDK:t kan
  * bara radera den inloggade användaren). Dokumenten tas bort här; för att även
@@ -289,6 +284,15 @@ export async function upsertStudent(studentId, { namn, username, password, avata
  * utan students-dokument kommer inte åt någon annans data.
  */
 export async function deleteStudent(studentId) {
+  const klasser = await getDocs(
+    query(collection(db, "classes"), where("studentIds", "array-contains", studentId))
+  );
+  if (!klasser.empty) {
+    const batch = writeBatch(db);
+    klasser.docs.forEach((k) => batch.update(k.ref, { studentIds: arrayRemove(studentId) }));
+    await batch.commit();
+    clearClassCache();
+  }
   await deleteDoc(doc(db, "students", studentId));
   await deleteDoc(doc(db, "studentData", studentId)).catch(() => {});
   await deleteDoc(doc(db, "studentCredentials", studentId)).catch(() => {});

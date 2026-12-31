@@ -14,6 +14,7 @@ import {
   arrayUnion, collection, deleteDoc, doc, getDoc, getDocs, query, serverTimestamp, setDoc, updateDoc, where, Timestamp,
 } from "firebase/firestore";
 import { createRollerEnv, seedRoller } from "./helpers/roller-env.js";
+import { seedElever } from "./helpers/rules-env.js";
 import { tolkaGlosor } from "../src/laxor/glosor-inklistring.js";
 import glosor from "../src/laxor/typer/glosor.js";
 
@@ -40,6 +41,7 @@ const bock = (over = {}) => ({ classId: "4a", klar: true, klarNar: serverTimesta
 beforeEach(async () => {
   await env.testEnv.clearFirestore();
   await seedRoller(env);
+  await seedElever(env, { kompis: ["4a"] });
   await env.seed(async (db) => {
     await setDoc(doc(db, "laxor", "L1"), laxaDok({ bilagor: [TEXT, pdf("4a", "L1")] }));
     await setDoc(doc(db, "laxor", "Lfram"), laxaDok({ synligFran: ts(DAG) }));

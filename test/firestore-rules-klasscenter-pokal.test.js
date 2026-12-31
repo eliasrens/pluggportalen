@@ -24,7 +24,7 @@ import {
   doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc, collection, writeBatch, runTransaction,
   serverTimestamp, Timestamp,
 } from "firebase/firestore";
-import { createRulesEnv } from "./helpers/rules-env.js";
+import { createRulesEnv, seedElever } from "./helpers/rules-env.js";
 import { korPokalUtdelning, planPokal, pokalerUrKalla } from "../src/klasscenter/kc-pokal-typer.js";
 
 let testEnv, unauth, elev, teacher;
@@ -68,6 +68,7 @@ after(async () => {
 });
 beforeEach(async () => {
   await testEnv.clearFirestore();
+  await seedElever({ testEnv }, { elev1: ["6a"], elev2: ["6b"] });
   await seed(async (db) => {
     await setDoc(doc(db, "classes", "6a"), { name: "6A", studentIds: ["elev1"] });
     await setDoc(doc(db, "classes", "6b"), { name: "6B", studentIds: ["elev2"] });

@@ -5,8 +5,7 @@
 // Klass-centrerat kontoskapande: läraren anger ett ANTAL elever och får N konton
 // på en gång – auto-genererade användarnamn (klassprefix + löpnummer, unika) och
 // enkla utdelbara lösenord (≥6 tecken). Kontona skapas via data.upsertStudent
-// (som i sin tur kör createStudentAuthAccount mot en sekundär Firebase-app, så
-// lärarens egen session inte kastas ut) och kopplas till klassen.
+// (som anropar Cloud Functionen adminCreateStudent) och kopplas till klassen.
 //
 // Här bor även byggstenarna som förr var "medlemshanteraren" under en klass
 // (namn/avatar, ge mynt, skapa nya konton, lägg till befintliga elever). Sedan

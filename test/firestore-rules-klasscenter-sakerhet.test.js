@@ -19,7 +19,7 @@ import { assertFails, assertSucceeds } from "@firebase/rules-unit-testing";
 import {
   doc, getDoc, setDoc, deleteDoc, writeBatch, runTransaction, increment, serverTimestamp, Timestamp,
 } from "firebase/firestore";
-import { createRulesEnv } from "./helpers/rules-env.js";
+import { createRulesEnv, seedElever } from "./helpers/rules-env.js";
 import { planKlassExpWrites, planRaknareWrite } from "../src/klasscenter/kc-exp-skriv.js";
 import { korAterstallning, korSparning, planSave, planSaveWrites } from "../src/klasscenter/kc-layout-plan.js";
 import { planDonation, planDonationWrites } from "../src/klasscenter/kc-fund-plan.js";
@@ -54,6 +54,7 @@ after(async () => {
 });
 beforeEach(async () => {
   await testEnv.clearFirestore();
+  await seedElever({ testEnv }, { elev1: ["6a", "6c"], elev3: ["6a"], elev2: ["6b"] });
   await seed(async (db) => {
     await setDoc(doc(db, "classes", "6a"), { name: "6A", studentIds: ["elev1", "elev3"] });
     await setDoc(doc(db, "classes", "6b"), { name: "6B", studentIds: ["elev2"] });

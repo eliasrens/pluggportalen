@@ -98,6 +98,14 @@ describe("Rörelsekanalen: läsning", () => {
     const d = larare();
     for (const p of ["pos", "hand", "status", "roll", "med"]) await assertSucceeds(ref(d, p).once("value"));
   });
+  it("ett konto utan elevdokument finns inte i med: läser inget och kan inte lägga till sig", async () => {
+    // Bara servern skriver med, för spelare som gått med i matchen (kgStarta, kgAnslut).
+    const d = elev("utan-dokument");
+    for (const p of ["pos", "hand", "status", "roll", "med"]) await assertFails(ref(d, p).once("value"));
+    await assertFails(ref(d, "med/utan-dokument").set(true));
+    await assertFails(ref(d, "roll/utan-dokument").set("sokare"));
+    await assertFails(ref(d, "pos/utan-dokument").set(posOk()));
+  });
   it("den som inte är med, och utloggad, nekas; roten och hela /kg nekas alla", async () => {
     for (const p of ["pos", "hand", "status", "roll", "med"]) {
       await assertFails(ref(elev("cleo"), p).once("value"));

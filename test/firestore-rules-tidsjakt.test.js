@@ -14,7 +14,7 @@ import { after, before, beforeEach, describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { assertFails, assertSucceeds } from "@firebase/rules-unit-testing";
 import { doc, getDoc, setDoc, updateDoc } from "firebase/firestore";
-import { createRulesEnv } from "./helpers/rules-env.js";
+import { createRulesEnv, seedElever } from "./helpers/rules-env.js";
 import { parseAndValidateArea } from "../src/validate.js";
 import { mergeAreaContent } from "../src/merge-area.js";
 import { VASATIDEN_JSON } from "./fixtures/vasatiden-tidsjakt.js";
@@ -31,6 +31,7 @@ after(async () => {
 
 beforeEach(async () => {
   await testEnv.clearFirestore();
+  await seedElever({ testEnv }, { elev1: ["6a"] });
   await testEnv.withSecurityRulesDisabled(async (ctx) => {
     await setDoc(doc(ctx.firestore(), "subjects", "so"), { name: "SO", order: 1 });
   });

@@ -14,6 +14,7 @@ import { after, before, beforeEach, describe, it } from "node:test";
 import { assertFails, assertSucceeds } from "@firebase/rules-unit-testing";
 import { deleteDoc, doc, getDoc, serverTimestamp, setDoc, updateDoc } from "firebase/firestore";
 import { createRollerEnv, seedRoller } from "./helpers/roller-env.js";
+import { seedElever } from "./helpers/rules-env.js";
 import { nyKarriar, matchKlar, pokalerTillDok } from "../src/matchdagen/delat/md-sasong.js";
 import { marknadTillDok } from "../src/matchdagen/delat/md-trupp.js";
 import { skapaPrng } from "../src/matchdagen/delat/md-prng.js";
@@ -50,6 +51,7 @@ after(async () => {
 beforeEach(async () => {
   await env.testEnv.clearFirestore();
   await seedRoller(env);
+  await seedElever(env, { kompis: ["4a"], ingen: ["4a"] });
   await env.seed(async (db) => {
     await setDoc(doc(db, "classes", "4a"), { studentIds: ["e4a", "kompis", "ingen"], elevModuler: { e4a: ["matchdagen"], kompis: ["matchdagen"] } }, { merge: true });
     await setDoc(SPEL.lobby(db), { utmaningar: { u1: { fran: "e4a", franNamn: "Anna", franLag: "Blixtarna IF", till: "kompis", sedan: 1 } }, matcher: {} });

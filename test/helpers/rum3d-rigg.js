@@ -16,6 +16,9 @@ export const onAuthStateChanged = (_, f) => { a.lyssnare.push(f); };
 export const setPersistence = async () => {}, signOut = async () => {}, signInWithEmailAndPassword = async () => {}, createUserWithEmailAndPassword = async () => {};
 export const indexedDBLocalPersistence = 1, browserSessionPersistence = 2, inMemoryPersistence = 3;`;
 
+// Den gamla koden i rum3d-gammal-kod.test.js använder deleteApp, som src inte importerar längre.
+const APP = "export const initializeApp = () => ({}), deleteApp = async () => {};";
+
 const STUBBE = new URL("../../preview/mina-klasser-stubs/fb-firestore.js", import.meta.url).href;
 // Som SDK:n: getDoc visar också egna skrivningar som servern inte har svarat på (hasPendingWrites).
 const FIRESTORE = `export * from ${JSON.stringify(STUBBE)};
@@ -44,6 +47,7 @@ export async function skapaRumRigg() {
   const rigg = globalThis.__rumRigg = { auth: { currentUser: null }, lyssnare: [], lista: [] };
   const fs = await installeraMinnesFirestore();
   const krok = `export async function resolve(spec, ctx, next) {
+  if (spec.endsWith("/firebase-app.js")) return { shortCircuit: true, url: ${JSON.stringify(`data:text/javascript,${encodeURIComponent(APP)}`)} };
   if (spec.endsWith("/firebase-auth.js")) return { shortCircuit: true, url: ${JSON.stringify(`data:text/javascript,${encodeURIComponent(AUTH)}`)} };
   if (spec.endsWith("/firebase-firestore.js")) return { shortCircuit: true, url: ${JSON.stringify(`data:text/javascript,${encodeURIComponent(FIRESTORE)}`)} };
   return next(spec, ctx);

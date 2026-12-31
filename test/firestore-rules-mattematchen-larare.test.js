@@ -15,7 +15,7 @@ import {
   doc, getDocs, setDoc, updateDoc, deleteDoc, addDoc, collection, collectionGroup, query, where,
   documentId, deleteField, serverTimestamp, getCountFromServer, Timestamp,
 } from "firebase/firestore";
-import { createRulesEnv } from "./helpers/rules-env.js";
+import { createRulesEnv, seedElever } from "./helpers/rules-env.js";
 
 let testEnv, elev, teacher;
 const H = 3600 * 1000;
@@ -36,6 +36,7 @@ after(async () => { if (testEnv) await testEnv.cleanup(); });
 
 beforeEach(async () => {
   await testEnv.clearFirestore();
+  await seedElever({ testEnv }, { alma: ["4a"], bo: ["4a"] });
   await testEnv.withSecurityRulesDisabled(async (ctx) => {
     const db = ctx.firestore();
     await setDoc(doc(db, "classes", "4a"), { name: "4A", studentIds: ["alma", "bo"] });
