@@ -27,6 +27,12 @@ const HJALP = `Admin kan allt. Ett <b>årskurskonto</b> delas av lärarna i en �
   statistik, material, vad klassen ser, fokusläge, elevlösenord och Live.`;
 /** Varför listan inte gick att läsa. Tjänstens "Försök igen – inget ändrades" gäller en ändring och får inte stå här. */
 const lasfel = (err) => (/försök igen|inget ändrades/i.test(errText(err)) ? "Kontotjänsten svarar inte." : errText(err));
+/** Beskedet när listan inte gick att läsa. losen = ett nytt lösenord står på sidan: det finns bara där och försvinner när den laddas om. */
+export const listfel = (err, { gjort = false, losen = false } = {}) => [
+  losen && "Skriv upp lösenordet ovanför först. Det försvinner när du laddar om sidan.",
+  gjort ? `Ändringen är gjord, men listan kunde inte läsas om: ${lasfel(err)} Ladda om sidan om något annat ser gammalt ut.`
+    : `Kunde inte ladda lärarkontona: ${lasfel(err)} Ladda om sidan om en stund.`,
+].filter(Boolean).join(" ");
 let nyss = null; // inloggningen till kontot som just skapats, till listan
 
 /** Route-handler (TEACHER_TABS). */
@@ -50,7 +56,7 @@ export async function pageLarareKonton(ctx) {
     const me = (await import("./firebase-config.js")).auth.currentUser?.uid || "";
     await visaLista(ctx, rot, api, { me, oppen: q.get("konto") });
   } catch (err) {
-    if (rot.isConnected) fel(`Kunde inte ladda lärarkontona: ${lasfel(err)} Ladda om sidan om en stund.`);
+    if (rot.isConnected) fel(listfel(err, { losen: !!nyss }));
   }
 }
 
@@ -72,8 +78,9 @@ export async function visaLista(ctx, rot, api, { me, oppen }) {
   /**
    * Servern har sagt ja: visa beskedet direkt där läraren står, med ändringen i listan. Sedan läses kontona om.
    * Går det inte sägs det för sig, för ändringen är gjord. `nytt` är det som har ändrats, null = kontot är raderat.
+   * losen = beskedet innehåller ett nytt lösenord.
    */
-  async function klar(text, uid, nytt) {
+  async function klar(text, uid, nytt, { losen = false } = {}) {
     konton = nytt ? konton.map((a) => (a.uid === uid ? { ...a, ...nytt } : a)) : konton.filter((a) => a.uid !== uid);
     kvittoFor = nytt ? uid : null;
     kvittoplats.append(kvitto.el);
@@ -84,7 +91,7 @@ export async function visaLista(ctx, rot, api, { me, oppen }) {
     try {
       [konton, klasser] = await las();
     } catch (err) {
-      return kvitto.visa(text, [`Ändringen är gjord, men listan kunde inte läsas om: ${lasfel(err)} Ladda om sidan om något annat ser gammalt ut.`]);
+      return kvitto.visa(text, [listfel(err, { gjort: true, losen })]);
     }
     // Har läraren hunnit skriva något eller fått en fråga ritas detaljerna inte om under händerna.
     if (rot.isConnected && JSON.stringify([konton, klasser]) !== visas && !harOsparat(yta.el) && !yta.el.querySelector(".lu-bekrafta")) rita();

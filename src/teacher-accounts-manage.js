@@ -21,9 +21,9 @@ import { ROLE_LABEL, classPicker, passwordField } from "./teacher-accounts-parts
  * @param {object} api  data-teacher-accounts.js
  * @param {object} acc  { uid, displayName, username, role, classIds, active }
  * @param {object[]} classes
- * @param {{ me:string, klasstext:string, klar:(text, uid, nytt)=>Promise<void>, kvitto?:HTMLElement }} opts
+ * @param {{ me:string, klasstext:string, klar:(text, uid, nytt, { losen }?)=>Promise<void>, kvitto?:HTMLElement }} opts
  *   klar(text, uid, nytt) visar beskedet och läser om kontona; den kastar aldrig, för ändringen är gjord. nytt är det
- *   som ändrades, null när kontot är raderat. kvitto är beskedet, när det gäller det här kontot.
+ *   som ändrades, null när kontot är raderat. losen = beskedet innehåller ett nytt lösenord. kvitto är beskedet, när det gäller det här kontot.
  * @returns detaljen till detaljyta()
  */
 export function kontoDetalj(api, acc, classes, { me, klasstext, klar, kvitto }) {
@@ -90,7 +90,7 @@ function losenDel(api, acc, klar) {
       await api.setTeacherPassword(acc.uid, password);
       sparat = true;
       koll();
-      await klar(h("span", {}, "Nytt lösenord för ", h("b", {}, acc.username), ": ", h("b", {}, password), " – skriv upp det nu, det sparas inte."), acc.uid, {});
+      await klar(h("span", {}, "Nytt lösenord för ", h("b", {}, acc.username), ": ", h("b", {}, password), " – skriv upp det nu, det sparas inte."), acc.uid, {}, { losen: true });
     } catch (err) {
       fel.textContent = errText(err);
       byt.disabled = false;

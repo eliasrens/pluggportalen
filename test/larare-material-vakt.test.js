@@ -18,7 +18,7 @@ const { ui, doc } = await installeraHtml();
 const { egetFormular, farLamna } = await import("../src/larare-material/vakt.js");
 const { bytbarVy } = await import("../src/larare-material/sida.js");
 const { sasongsform } = await import("../src/teacher-season.js");
-const { visaLista } = await import("../src/teacher-accounts.js");
+const { listfel, visaLista } = await import("../src/teacher-accounts.js");
 const { accountErrorMessage } = await import("../src/data-teacher-accounts.js");
 
 const fokus = () => doc.activeElement?.textContent;
@@ -130,6 +130,26 @@ describe("Lärarkonton: ändringen är gjord även när listan inte går att lä
       assert.match(kvitto(rot), /Ändringen är gjord, men listan kunde inte läsas om: Kontotjänsten svarar inte\./, code);
       assert.doesNotMatch(kvitto(rot), /inget ändrades|försök igen/i, code);
     }
+  });
+  it("ett nytt lösenord: läraren ska skriva upp det innan sidan laddas om", async () => {
+    const rot = await oppna({ setTeacherPassword: async () => {}, updateTeacher: async () => {} });
+    const falt = rot.querySelector("#tah-pw");
+    falt.value = "tiger-panda-482";
+    skicka(falt.closest("form"), "submit");
+    await lugn();
+    assert.match(kvitto(rot), /tiger-panda-482.*Skriv upp lösenordet ovanför först\. Det försvinner när du laddar om sidan\. Ändringen är gjord.*Ladda om sidan/);
+    const nytt = listfel(new Error("Nätet är borta."), { losen: true });
+    assert.match(nytt, /^Skriv upp lösenordet ovanför först\..*Kunde inte ladda lärarkontona: Nätet är borta\. Ladda om sidan/);
+  });
+  it("utan nytt lösenord nämns inget lösenord", async () => {
+    const rot = await oppna({ updateTeacher: async () => {} });
+    const falt = rot.querySelector("#tah-namn");
+    falt.value = "Fyrorna";
+    skicka(falt, "input");
+    klick(knappMed(rot, "Spara"));
+    await lugn();
+    assert.match(kvitto(rot), /Ändringen är gjord, men listan kunde inte läsas om/);
+    assert.doesNotMatch(kvitto(rot) + listfel(new Error("x")), /lösenord/i);
   });
   it("lösenordet visas innan listan har lästs om", async () => {
     let gang = 0;
