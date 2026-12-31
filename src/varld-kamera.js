@@ -34,6 +34,21 @@
 /** Total övergångstid i ms – matchar transition-regeln i styles.css. */
 export const KAMERA_MS = 900;
 
+/**
+ * Resorna i husvärlden (#1025): bara den senaste gäller. `ny()` påbörjar en resa och ger
+ * en fråga, `galler()`, som blir falsk så fort en nyare har påbörjats. Fråga efter VARJE
+ * väntan (laddning, kamera, bildruta) innan något ritas, flyttas eller får en ny adress.
+ */
+export function skapaResor() {
+  let senaste = 0;
+  return {
+    ny() {
+      const min = ++senaste;
+      return () => min === senaste;
+    },
+  };
+}
+
 const reduceMotion = () =>
   window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -48,6 +63,8 @@ const reduceMotion = () =>
 export function createKamera({ nivaer, startId, onNiva }) {
   let aktiv = Math.max(0, nivaer.findIndex((n) => n.id === startId));
   let doldTimer = null;
+  let pagar = null; // löftet för den rörelse som pågår. En omkörd rörelse säger inte till (onNiva)
+  let nyskapad = true; // bär varld-utan-anim tills nästa bildruta
 
   const origin = (n, fokus) => {
     n.el.style.transformOrigin = `${fokus.x}% ${fokus.y}%`;
@@ -114,6 +131,7 @@ export function createKamera({ nivaer, startId, onNiva }) {
     const mal = nivaer.findIndex((n) => n.id === id);
     if (mal === -1) return;
     for (const n of nivaer) n.el.classList.add("varld-utan-anim");
+    pagar = null;
     aktiv = mal;
     apply(aktiv);
     // Tvinga fram layout så nollställningen inte animeras, släpp sedan på.
@@ -126,11 +144,11 @@ export function createKamera({ nivaer, startId, onNiva }) {
   /**
    * Gå (mjukt) till en nivå. Angränsande nivåer korszoomas; hopp längre än
    * ett steg (t.ex. djuplänk by → rum) tas direkt utan animation.
-   * @returns {Promise<void>} löser när övergången är klar.
+   * @returns {Promise<void>} löser när övergången är klar, också om en annan har kört om den.
    */
   function gaTill(id) {
     const mal = nivaer.findIndex((n) => n.id === id);
-    if (mal === -1 || mal === aktiv) return Promise.resolve();
+    if (mal === -1 || mal === aktiv) return pagar ?? Promise.resolve();
     if (Math.abs(mal - aktiv) > 1 || reduceMotion()) {
       hoppaTill(id);
       return Promise.resolve();
@@ -138,13 +156,37 @@ export function createKamera({ nivaer, startId, onNiva }) {
     const origoNiva = Math.min(mal, aktiv);
     aktiv = mal;
     apply(aktiv, origoNiva);
-    return new Promise((res) =>
+    const min = new Promise((res) =>
       setTimeout(() => {
-        onNiva?.(id);
-        klar();
+        if (pagar === min) {
+          pagar = null;
+          onNiva?.(id);
+          klar();
+        }
         res();
       }, KAMERA_MS)
     );
+    return (pagar = min);
+  }
+
+  /**
+   * Åk till en nivå om resan fortfarande gäller. Är kameran nyskapad väntar den ett par
+   * bildrutor, så att den ALLRA första zoomen animeras i stället för att hoppa. Står den
+   * redan där har innehållet bytts (en annan kompis eller klass): säg till om nivån igen.
+   */
+  function resTill(id, galler) {
+    if (nyskapad) {
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        nyskapad = false;
+        if (galler()) resTill(id, galler);
+      }));
+    } else if (nivaer[aktiv].id === id && !pagar) onNiva?.(id);
+    else gaTill(id);
+  }
+
+  /** Tillbaka till en nivå utan animation, om kameran inte redan står still där. */
+  function nollstall(id) {
+    if (pagar || nivaer[aktiv].id !== id) hoppaTill(id);
   }
 
   apply(aktiv);
@@ -157,6 +199,8 @@ export function createKamera({ nivaer, startId, onNiva }) {
   return {
     gaTill,
     hoppaTill,
+    resTill,
+    nollstall,
     get aktivId() {
       return nivaer[aktiv].id;
     },

@@ -44,7 +44,7 @@ Bilder bredvid skissen: [1366×768](jamfor-1366x768.webp), [820×1180](jamfor-82
 | Val | Varför |
 | --- | --- |
 | Rummet är lite mindre på skärmen än i skissen | Annars hamnar ett hörn bakom lådan |
-| Rummet är lika stort hur man än snurrar det | Det ser lugnare ut, och inget hörn försvinner på vägen |
+| Rummet är lika stort hur man än snurrar och lutar det (#1028). Tabellen mot skissen: [val/kamera.md](val/kamera.md) | Bara hjulet, två fingrar och knapparna zoomar. Lutar eleven mycket kan ett hörn hamna bakom lådan |
 | En sak utan recept står som en platt bild vänd mot eleven, med en mjuk skugga under. Mattor ligger ner och väggsaker hänger platt på väggen | En matta eller en tavla som reser sig och följer kameran ser fel ut |
 | Discokulan och misteln hänger på väggen | Rummet har inget tak |
 | En sak som koden inte känner igen blir ett paket med ett frågetecken | Eleven ska se att saken finns kvar |
@@ -77,6 +77,7 @@ Prova själv: [RUM-3D.md](../RUM-3D.md).
 | Ett klick i lådan ställer saken längs den bakre väggen, och helst så att vägen från dörren är fri | Rummet ser möblerat ut direkt, och inget hamnar framför dörren |
 | En småsak hamnar på ett ledigt bord om det finns ett, annars på golvet | Det är där den hör hemma |
 | Vrids en möbel intill en vägg flyttar den sig lite, högst 1,5 meter. Går inte det: "Det är för trångt att vrida den här." | Annars går en soffa längs väggen aldrig att vrida |
+| Plattan under en sak som flyttas är exakt lika stor och svag som i skissen, och den valda saken får gul kontur (#1028). Bocken och krysset är kvar, fast skissen inte har dem. Alla skillnader: [val/kamera.md](val/kamera.md) | Färgen får aldrig vara det enda som skiljer |
 | Väggsaker och djur går inte att vrida | De är platta bilder |
 | Fönstret tas ner och sätts upp i fliken Fönster, och dras längs väggarna | Det ligger inte i lådan, men det ska gå att flytta |
 | Släpps saken över lådan läggs den i lådan. Det gäller allt i höjd med lådan och nedanför, också bredvid den | Det är dit eleven drar den. Ett finger som dras i sidled ur lådan hamnar lätt bredvid |

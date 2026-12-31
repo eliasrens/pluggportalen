@@ -69,18 +69,80 @@ function horn({ tre: { kamera, skal } }, matt, yta) {
   });
 }
 
-test("hela rummet syns ovanför lådan på dator, platta och mobil, hur man än snurrar och lutar", () => {
+function synsHelt(scen, litet, yta, plats) {
+  scen.ruta(0, 0);
+  for (const { x, y } of horn(scen, exempelRum({ litet }).matt, yta))
+    assert.ok(x >= 0 && x <= yta.bredd && y >= yta.topp && y <= yta.hojd - yta.lada, `${plats}: ${x | 0}, ${y | 0}`);
+}
+
+test("hela rummet syns ovanför lådan på dator, platta och mobil vid start, hur man än snurrar", () => {
   for (const [namn, yta] of Object.entries(YTOR)) for (const litet of [false, true]) {
     const { scen } = rigg.starta({ yta, litet, antal: 0, lugnt: true });
-    for (const lutning of [0, 0.4, -0.8]) {
-      scen.luta(lutning);
+    for (const v of varv) {
+      synsHelt(scen, litet, yta, `${namn} litet=${litet} varv ${v}`);
+      scen.snurra(Math.PI / 8);
+    }
+    rigg.stang(scen);
+  }
+});
+
+/** Avståndet från kameran till golvets mitt, och var mitten hamnar i höjdled. */
+function avstand(scen) {
+  scen.ruta(0, 0);
+  const { kamera } = scen.tre;
+  kamera.updateMatrixWorld();
+  return { bort: kamera.position.length(), y: new T.Vector3(0, 0, 0).project(kamera).y };
+}
+
+test("att snurra och luta ändrar aldrig avståndet, inte ens i ändlägena", () => {
+  for (const [namn, yta] of Object.entries(YTOR)) for (const litet of [false, true]) for (const zoom of [1, 0.5]) {
+    const { scen } = rigg.starta({ yta, litet, antal: 0, lugnt: true });
+    scen.zooma(zoom);
+    const { mal } = scen.tre.rumKamera, fran = avstand(scen), malFran = mal.avstand;
+    for (const rad of [-9, 9]) {
+      scen.luta(rad);
       for (const v of varv) {
         scen.snurra(Math.PI / 8);
-        scen.ruta(0, 0);
-        for (const { x, y } of horn(scen, exempelRum({ litet }).matt, yta))
-          assert.ok(x >= 0 && x <= yta.bredd && y >= yta.topp && y <= yta.hojd - yta.lada, `${namn} litet=${litet} varv ${v}: ${x | 0}, ${y | 0}`);
+        const nu = avstand(scen), plats = `${namn} litet=${litet} zoom ${zoom} luta ${rad} varv ${v}`;
+        assert.equal(mal.avstand, malFran, plats);
+        assert.ok(Math.abs(nu.bort - fran.bort) < 1e-9 && Math.abs(nu.y - fran.y) < 1e-9, `${plats}: ${nu.bort} mot ${fran.bort}`);
       }
     }
+    rigg.stang(scen);
+  }
+});
+
+const elevens = ({ tre: { rumKamera: { mal } } }) => [mal.vinkel, mal.lutning, mal.zoom].map((t) => +t.toFixed(9)).join();
+
+test("en ändrad yta, färg eller nytt golv behåller elevens zoom, lutning och vridning. Visa hela rummet återställer allt", () => {
+  const { scen } = rigg.starta({ antal: 0, lugnt: true }), start = elevens(scen), { mal, nu } = scen.tre.rumKamera;
+  const rum = exempelRum({ antal: 0 });
+  scen.snurra(1 + 6 * Math.PI);
+  scen.luta(-0.4);
+  scen.zooma(0.6);
+  const egen = elevens(scen);
+  for (const yta of [{ ...YTOR.dator, lada: 0 }, YTOR.mobil, YTOR.dator]) {
+    scen.storlek(yta);
+    assert.equal(elevens(scen), egen, JSON.stringify(yta));
+  }
+  scen.visaRum({ ...rum, golv: "rutigt" });
+  assert.equal(elevens(scen), egen);
+  scen.ruta(0, 0);
+  scen.hem();
+  assert.equal(elevens(scen), start);
+  assert.ok(Math.abs(nu.vinkel - mal.vinkel) <= Math.PI, "kortaste vägen hem");
+  synsHelt(scen, false, YTOR.dator, "efter Visa hela rummet");
+});
+
+test("efter ett rumsbyte syns hela rummet, också när eleven hade zoomat och lutat", () => {
+  for (const [namn, yta] of Object.entries(YTOR)) for (const litet of [false, true]) {
+    const { scen } = rigg.starta({ yta, antal: 0, rum: { ...exempelRum({ antal: 0 }), index: 0 } });
+    scen.snurra(2);
+    scen.luta(-0.5);
+    scen.zooma(0.4);
+    scen.ruta(0.1, 16);
+    scen.visaRum({ ...exempelRum({ litet, antal: 0 }), index: 1 });
+    synsHelt(scen, litet, yta, `${namn} litet=${litet}`);
     rigg.stang(scen);
   }
 });

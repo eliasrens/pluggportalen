@@ -127,7 +127,7 @@ test("en ny del lägger till sitt i registret utan att ändra något här", () =
 test("det som står mellan kameran och figuren göms med det som står på det, och syns igen", () => {
   const g = rigg.gaIn({
     rum: [{ bokhylla: { x: 0.25, z: 1.75, r: 0 }, nallebjorn: { pa: "bokhylla", x: 0, z: 0, r: 0 }, garderob: { x: 3.5, z: 1.75, r: 0 }, matta: { x: 0.25, z: 1, r: 0 } }],
-    plats: { rum: 0, x: 0.25, z: 0, riktning: NORR },
+    plats: { rum: 0, x: 0.25, z: -0.5, riktning: NORR },
   });
   const syns = () => ["bokhylla", "nallebjorn", "garderob", "matta"].map((n) => g.scen.tre.saker.objekt(n).grupp.visible).join();
   assert.equal(syns(), "false,false,true,true");

@@ -2,14 +2,18 @@
 // Rummet i 3D (#1010): kameran snett uppifrån. Bara matematik, ingen DOM och inget three.
 //
 //   ramaIn({ matt, lutning, yta }) → { avstand, lyft } så att hela rummet syns, hur man än snurrar
+//     (vid just den lutningen)
 //   skapaRumKamera({ lugnt })   .nu = där kameran är, .mal = dit den är på väg
-//     .satRum(matt), .satYta({ bredd, hojd, topp, lada })   px. topp och lada = det som täcks upptill och nertill
+//     .satRum(matt)                ett annat rum: allt från början
+//     .satYta({ bredd, hojd, topp, lada })   px. topp och lada = det som täcks upptill och nertill.
+//                                  Elevens zoom, lutning och vridning står kvar
 //     .snurra(rad), .luta(rad), .zooma(gånger), .hem()
 //     .stega(dt) → true medan kameran rör sig
 //     .rikta(kamera)               ställer in en PerspectiveCamera
 //
-// Rummet ramas in i den fria ytan mellan topp och lada. Avståndet är detsamma i alla riktningar, så att rummet
-// inte växer och krymper när man snurrar det.
+// Rummet ramas in i den fria ytan mellan topp och lada, alltid från startlutningen. Avståndet beror alltså bara på
+// rummet och ytan: rummet växer och krymper aldrig när man snurrar och lutar det (#1028). Lutar eleven mycket kan ett
+// hörn hamna bakom lådan, som i skissen.
 // ============================================================================
 
 import { RUM_MATT } from "./rum-tal.js";
@@ -25,9 +29,10 @@ const LIST = 0.1;
 
 const START = { vinkel: 0.7, lutning: 0.78, zoom: 1 };
 const LUTNING = [0.25, 1.35];
-const ZOOM = [0.35, 1.4];
+const ZOOM = [0.27, 1.45]; // lika nära och lika långt bort som i skissen
 const MJUK = 7; // så snabbt glider kameran
 const NARA = 5e-4;
+const VARV = 2 * Math.PI;
 
 const klamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
@@ -81,7 +86,7 @@ export function skapaRumKamera({ lugnt = false } = {}) {
   let hoppa = true; // ett nytt rum eller en ny yta: rakt dit
 
   function rama() {
-    Object.assign(mal, ramaIn({ matt, lutning: mal.lutning, yta }));
+    Object.assign(mal, ramaIn({ matt, lutning: START.lutning, yta }));
   }
 
   return {
@@ -89,6 +94,7 @@ export function skapaRumKamera({ lugnt = false } = {}) {
     mal,
     satRum(m) {
       matt = m;
+      Object.assign(mal, START);
       rama();
       hoppa = true;
     },
@@ -98,15 +104,12 @@ export function skapaRumKamera({ lugnt = false } = {}) {
       hoppa = true;
     },
     snurra(rad) { mal.vinkel += rad; },
-    luta(rad) {
-      mal.lutning = klamp(mal.lutning + rad, ...LUTNING);
-      rama();
-    },
+    luta(rad) { mal.lutning = klamp(mal.lutning + rad, ...LUTNING); },
     /** Över 1 = längre bort. */
     zooma(ganger) { mal.zoom = klamp(mal.zoom * ganger, ...ZOOM); },
     hem() {
+      nu.vinkel -= Math.round((nu.vinkel - START.vinkel) / VARV) * VARV; // kortaste vägen, inte alla varv tillbaka
       Object.assign(mal, START);
-      rama();
     },
     stega(dt) {
       const del = lugnt || hoppa ? 1 : 1 - Math.exp(-dt * MJUK);

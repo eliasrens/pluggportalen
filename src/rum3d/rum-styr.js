@@ -18,7 +18,8 @@ import { arVaggsak, punktFor, receptAv } from "./rum-ledigt.js";
 import { platsIRum, vaggLangd, vaggSyns } from "./rum-plats.js";
 
 const DRAG_PX = 6; // kortare än så är ett klick
-const SNURR = 0.008, LUTA = 0.006;
+const SNURR = 0.008, LUTA = 0.005; // radianer per px, som i skissen
+const HJUL = 0.001, HJUL_MAX = 120; // som i skissen, men ett enda hjulsteg hoppar aldrig
 const PILAR = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
 const GENOMSKINLIG = 20; // av 255
 
@@ -189,7 +190,7 @@ export function skapaStyr({ yta, scen, m, vid }) {
 
   const hjul = (e) => {
     e.preventDefault();
-    scen.zooma(Math.exp(Math.max(-60, Math.min(60, e.deltaY)) * 0.002));
+    scen.zooma(Math.exp(Math.max(-HJUL_MAX, Math.min(HJUL_MAX, e.deltaY)) * HJUL));
   };
 
   /** Vänder rummet så att väggen syns, när saken har gått runt hörnet. */

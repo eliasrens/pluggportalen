@@ -309,7 +309,7 @@ test("minskad rörelse: figuren gungar inte och kameran hoppar. Annars gungar de
     g.upp("w");
     const { kamera } = g.scen.tre, efter = () => Math.hypot(kamera.position.x - g.inne.plats.x, kamera.position.z - g.inne.plats.z);
     assert.equal(hojder.size === 1, lugnt);
-    assert.equal(nara(efter(), 3.4, 0.001), lugnt, `${efter()}`);
+    assert.equal(nara(efter(), 2.9, 0.001), lugnt, `${efter()}`);
     g.stang();
   }
 });
