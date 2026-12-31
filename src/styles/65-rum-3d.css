@@ -2,7 +2,7 @@
    Mitt rum i 3D (#1011, src/rum3d/): rummet, lådan längst ner och knapparna
    ============================================================================
    .rum3d täcker rummets lager i husvärlden (18-varld.css). Knapparna är husvärldens
-   .varld-knapp. Lådan rullar i sidled: ett finger i sidled bläddrar, uppåt tar ut saken. */
+   .varld-knapp. Lådan rullar i sidled: ett finger i sidled bläddrar om det finns mer, annars tar det ut saken. */
 
 .rum3d { position: absolute; inset: 0; background: #cfe9f6; color: #3b3350; container-type: size; }
 .rum3d-yta { position: absolute; inset: 0; outline: none; touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; }
@@ -36,8 +36,14 @@
   position: relative; display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 3px; box-sizing: border-box;
   height: 92px; padding: 6px 4px 5px; border: 2px solid #d9cdb8; border-radius: 14px; background: #fff;
   color: inherit; font: inherit; font-size: 12px; font-weight: 700; line-height: 1.15; text-align: center; text-decoration: none; cursor: grab;
-  touch-action: pan-x; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+  touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
 }
+/* Webbläsaren rullar bara åt det håll där det finns mer (rum-lada-vy.js). Safari kan inte ett håll i taget. */
+.rum3d-framat .rum3d-sak { touch-action: pan-x; touch-action: pan-right; }
+.rum3d-bakat .rum3d-sak { touch-action: pan-x; touch-action: pan-left; }
+.rum3d-framat.rum3d-bakat .rum3d-sak { touch-action: pan-x; }
+/* Ett svep där lådan tar slut är inte webbläsarens "bakåt". Gäller bara medan rummet är öppet. */
+html:has(.rum3d), html:has(.rum3d) body { overscroll-behavior-x: none; }
 .rum3d-val, .rum3d-shop { cursor: pointer; }
 .rum3d-sak:hover { border-color: #3b3350; }
 .rum3d-flik:focus-visible, .rum3d-sak:focus-visible { outline: 3px solid var(--lila, #7c5cd6); outline-offset: 1px; }

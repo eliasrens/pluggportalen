@@ -5,10 +5,11 @@
 //     vid { laggUt(id), tagUr(id), draUr(id, e), farg(id), golv(id), fonster(pa) }
 //   vy.el, vy.rita(), vy.fokus(id)      rita() bygger bara om när innehållet är ett annat
 //   vy.markera("hit" | null)           en sak hålls över lådan
+//   vy.matt()                          lådan har fått en annan bredd
 //
 // Ett klick ställer saken på en ledig plats. Drag tar ut den under pekaren. Med tangentbordet
-// (klick utan pekare) hålls den i, och flyttas med pilarna. Lådan rullar i sidled, så ett
-// finger som drar i sidled bläddrar och ett som drar uppåt tar ut saken.
+// (klick utan pekare) hålls den i, och flyttas med pilarna. Ett finger i
+// sidled bläddrar om det finns mer i lådan åt det hållet. Annars tar det ut saken, som uppåt.
 // ============================================================================
 
 import { arPokalNyckel } from "../hitta-ratt/hr-pokal.js";
@@ -89,10 +90,19 @@ export function skapaLadaVy({ m, spar, bilder, vid }) {
     hylla.innerHTML = (flik.html ?? flik.saker.map((s) => sakHtml({ ...s, bild: s.bild(s.id) })).join(""))
       + `<a class="rum3d-sak rum3d-shop" href="#/elev/shop"><span class="rum3d-bild" aria-hidden="true">🛍️</span><span class="rum3d-namn">Fler saker i shoppen</span></a>`;
     hylla.scrollLeft = rullat.get(aktiv.id) ?? 0;
+    matt();
     if (flikId) flikar.querySelector(`[data-flik="${flikId}"]`)?.focus();
     else if (sakId) vy.fokus(sakId);
     else if (valet >= 0) hylla.children[valet]?.focus();
   }
+
+  /** Åt vilka håll det finns mer. Klasserna säger åt webbläsaren att rulla åt just dem (touch-action). */
+  function matt() {
+    const max = hylla.scrollWidth - hylla.clientWidth, { scrollLeft } = hylla;
+    hylla.classList.toggle("rum3d-framat", scrollLeft < max - 1);
+    hylla.classList.toggle("rum3d-bakat", max > 1 && scrollLeft > 1);
+  }
+  const bladdrar = (dx) => hylla.classList.contains(dx < 0 ? "rum3d-framat" : "rum3d-bakat");
 
   flikar.addEventListener("click", (e) => {
     const flik = e.target.closest("[data-flik]");
@@ -101,7 +111,10 @@ export function skapaLadaVy({ m, spar, bilder, vid }) {
     rita();
     flikar.querySelector('[aria-pressed="true"]')?.scrollIntoView?.({ block: "nearest", inline: "nearest" });
   });
-  hylla.addEventListener("scroll", () => { if (aktiv) rullat.set(aktiv.id, hylla.scrollLeft); }, { passive: true });
+  hylla.addEventListener("scroll", () => {
+    if (aktiv) rullat.set(aktiv.id, hylla.scrollLeft);
+    matt();
+  }, { passive: true });
   for (const rad of [flikar, hylla]) {
     rad.addEventListener("wheel", (e) => {
       if (Math.abs(e.deltaY) <= Math.abs(e.deltaX) || rad.scrollWidth <= rad.clientWidth) return;
@@ -118,9 +131,9 @@ export function skapaLadaVy({ m, spar, bilder, vid }) {
     for (const [typ, fn] of Object.entries(lyssnar)) document.removeEventListener(typ, fn);
   }
   function ror(e) {
-    const dx = Math.abs(e.clientX - nere.x), dy = Math.abs(e.clientY - nere.y);
+    const dx = e.clientX - nere.x, dy = e.clientY - nere.y;
     if (nere.pekare !== e.pointerId || Math.hypot(dx, dy) < DRAG_PX) return;
-    if (e.pointerType === "touch" && dx > dy) return; // fingret bläddrar
+    if (e.pointerType === "touch" && Math.abs(dx) > Math.abs(dy) && bladdrar(dx)) return;
     const { id } = nere;
     slappt();
     drogs = true;
@@ -151,6 +164,7 @@ export function skapaLadaVy({ m, spar, bilder, vid }) {
   const vy = {
     el,
     rita,
+    matt,
     /** Sätter fokus på saken, eller på det som nu ligger först. */
     fokus(id) {
       const sak = [...hylla.querySelectorAll("[data-sak]")].find((k) => k.dataset.sak === id) ?? hylla.querySelector("button, a");

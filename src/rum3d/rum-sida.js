@@ -175,6 +175,7 @@ export function oppnaRumSida({ lager, titel, vidFarg = () => {}, laddaScen = lad
     if (!scen) return;
     const { clientWidth: bredd, clientHeight: hojd } = rot;
     const lad = lada.el.offsetHeight;
+    lada.matt();
     rot.style.setProperty("--rum3d-lada", `${lad}px`);
     if (bredd && hojd) scen.storlek({ bredd, hojd, topp: TOPP, lada: lad });
   }

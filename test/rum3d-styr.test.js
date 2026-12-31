@@ -99,14 +99,22 @@ test("ett andra finger avbryter draget och saken står kvar", () => {
   assert.deepEqual({ ...m.rum.saker.soffa }, { x: 0, z: 0, r: 0 });
 });
 
-/** Lådan med Vardagsrum framme. finger(typ, x, y) på soffan, som ett finger eller med musen. */
-function medLada(o) {
+/**
+ * Lådan med Vardagsrum framme. finger(typ, x, y) på soffan, som ett finger eller med musen.
+ * bredd = så brett innehållet är i en 800 px bred låda, rullad = så långt den är rullad.
+ */
+function medLada(o, { bredd = 2000, rullad = 600 } = {}) {
   const vy = skapaLadaVy({ m: o.m, spar: o.spar, bilder: { iScenen: () => null, namn: () => "", iLadan: () => "" },
     vid: { draUr: (id, e) => o.styr.draUr(id, e) } });
   rigg.rig.doc.body.replaceChildren(vy.el);
+  const hylla = vy.el.querySelector(".rum3d-hylla");
+  Object.assign(hylla, { scrollWidth: bredd, scrollLeft: rullad });
   vy.rita();
+  hylla.scrollLeft = rullad;
+  hylla.dispatchEvent(new Handelse("scroll", { bubbles: false }));
   const knapp = vy.el.querySelector("[data-sak]"), { doc } = rigg.rig;
   return {
+    hylla,
     finger(typ, x, y, pointerType = "touch") {
       for (const mal of [knapp, doc]) mal.dispatchEvent(new Handelse(typ, { pointerId: 9, pointerType, button: 0, clientX: x, clientY: y })); // bubblar
     },
@@ -126,6 +134,27 @@ test("ett finger i sidled bläddrar i lådan, uppåt tar det ut saken, och musen
   finger("pointerdown", 300, 700, "mouse");
   finger("pointermove", 240, 698, "mouse");
   assert.equal(o.m.hall?.id, "soffa");
+});
+
+test("ett finger i sidled bläddrar bara åt ett håll där det finns mer i lådan, annars tar det ut saken", () => {
+  const VANSTER = -60, HOGER = 60; // fingrets väg i px, flackt som från första saken till rummets mitt
+  for (const [vad, lada, vag, bladdrar] of [
+    ["allt syns, åt höger", { bredd: 800, rullad: 0 }, HOGER, false],
+    ["allt syns, åt vänster", { bredd: 800, rullad: 0 }, VANSTER, false],
+    ["längst till vänster, åt höger", { rullad: 0 }, HOGER, false],
+    ["längst till vänster, åt vänster", { rullad: 0 }, VANSTER, true],
+    ["längst till höger, åt vänster", { rullad: 1199.5 }, VANSTER, false],
+    ["längst till höger, åt höger", { rullad: 1199.5 }, HOGER, true],
+    ["mitt i, åt höger", {}, HOGER, true],
+  ]) {
+    const o = starta({ soffa: 1 }), { finger, hylla } = medLada(o, lada);
+    finger("pointerdown", 300, 700);
+    finger("pointermove", 300 + vag, 660);
+    assert.equal(!o.m.hall, bladdrar, vad);
+    // CSS:en (65-rum-3d.css) låter webbläsaren rulla åt samma håll som vi låter bli att dra.
+    assert.equal(hylla.classList.contains(vag < 0 ? "rum3d-framat" : "rum3d-bakat"), bladdrar, vad);
+    finger("pointercancel", 0, 0);
+  }
 });
 
 test("webbläsaren tar över fingret mitt i ett drag ur lådan: saken släpps, och nästa finger väljer som vanligt", () => {
