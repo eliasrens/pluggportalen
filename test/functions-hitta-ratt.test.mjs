@@ -102,10 +102,11 @@ test("test 3: samma poäng → delad plats 1 med namn och klass; coins = godkän
   await as("hreclara");
   const c = await submit({ attemptId: await starta("hreclara"), svar: svar(18, 40) });
   assert.equal(c.result.s, o.result.s);
-  assert.deepEqual(c.top.map((r) => [r.n, r.k, r.plats]), [["Clara", "5A", 1], ["Omar", "5E", 1]]);
+  assert.deepEqual([c.leaderboard, "top" in c, "plats" in c, "antal" in c], [false, false, false, false]);
   assert.equal((await getDoc(doc(cdb, "studentData/hreclara"))).data().coins, 20);
-  const board = (await getDoc(doc(cdb, "hittaRattBoards", PACK.id))).data();
+  const board = (await adb.doc(`hittaRattBoards/${PACK.id}`).get()).data();
   assert.deepEqual(board.leaders, ["hreclara", "hreomar"]);
+  assert.deepEqual(Object.values(board.entries).map((r) => [r.n, r.k]).sort(), [["Clara", "5A"], ["Omar", "5E"]]);
 });
 
 test("test 6 + idempotens: sämre försök ändrar inte rekordet; omförsök ger 0 nya coins", async () => {

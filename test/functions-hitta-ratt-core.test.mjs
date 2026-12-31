@@ -7,7 +7,7 @@
 //   test 3   två elever med samma poäng delar plats 1 (och båda leder)
 //   test 5   44/44 1:39 före 44/44 1:45; 43/44 1:00 efter båda
 //   test 6   ett sämre försök skriver aldrig över personbästat
-//   test 10  Top 15 + egen rad i svaret
+//   test 10  topplistan har alla elever, svaret till eleven bara det egna resultatet
 //   + coins/idempotens, ledarbyte, falsk tid, halv omgång, annans försök,
 //     klass utan Hitta rätt!, namn/klass ur servern, taBortElev
 //
@@ -20,6 +20,7 @@ import { after, beforeEach, describe, it } from "node:test";
 import admin from "firebase-admin";
 import { submit, taBortElev, HrFel } from "../functions/hitta-ratt-core.js";
 import { PACKS } from "../functions/hitta-ratt/packs.js";
+import { topplista } from "../functions/hitta-ratt/rank.js";
 
 const PROJECT_ID = process.env.GCLOUD_PROJECT || "pluggportalen-so-2026";
 process.env.FIRESTORE_EMULATOR_HOST ||= "127.0.0.1:8080";
@@ -92,6 +93,8 @@ function omrSvar(ratt, tiondelar) {
 }
 const spela = async (uid, pack, svar) => submit(deps, uid, { attemptId: await forsok(uid, pack.id), svar });
 const board = async (id) => (await db.doc(`hittaRattBoards/${id}`).get()).data();
+/** Topplistan som läraren ser den (topp 15 + egen rad), ur det sparade dokumentet. */
+const lista = async (pack, uid) => topplista((await board(pack.id)).entries, pack.typ, uid);
 const best = async (uid) => (await db.doc(`hittaRattBest/${uid}`).get()).data()?.packs || {};
 const coins = async (uid) => (await db.doc(`studentData/${uid}`).get()).data().coins;
 const meta = async (id) => (await db.doc("hittaRattMeta/ledare").get()).data()?.packs?.[id];
@@ -103,8 +106,9 @@ describe("Hitta rätt! – topplista, personbästa och ledare på servern", () =
     const a = await spela("hrk-alma", PUNKT, punktSvar(17, 40));
     assert.equal(o.result.s, c.result.s);
     assert.ok(a.result.s < o.result.s);
-    assert.deepEqual(a.top.map((r) => [r.n, r.k, r.plats]), [["Clara", "5A", 1], ["Omar", "5E", 1], ["Alma", "5E", 2]]);
-    assert.ok(a.top.every((r) => !("t" in r)), "ingen tid på punktlistan");
+    const { top } = await lista(PUNKT, "hrk-alma");
+    assert.deepEqual(top.map((r) => [r.n, r.k, r.plats]), [["Clara", "5A", 1], ["Omar", "5E", 1], ["Alma", "5E", 2]]);
+    assert.ok(top.every((r) => !("t" in r)), "ingen tid på punktlistan");
     const b = await board(PUNKT.id);
     assert.deepEqual(b.leaders, ["hrk-clara", "hrk-omar"]);
     assert.deepEqual((await meta(PUNKT.id)).uids, ["hrk-clara", "hrk-omar"]);
@@ -115,7 +119,8 @@ describe("Hitta rätt! – topplista, personbästa och ledare på servern", () =
     const n = OMR.items.length;
     await spela("hrk-alma", OMR, omrSvar(n, 1050)); // A: alla rätt 1:45
     await spela("hrk-omar", OMR, omrSvar(n, 990)); // B: alla rätt 1:39
-    const c = await spela("hrk-clara", OMR, omrSvar(n - 1, 600)); // C: en fel 1:00
+    await spela("hrk-clara", OMR, omrSvar(n - 1, 600)); // C: en fel 1:00
+    const c = await lista(OMR, "hrk-clara");
     assert.deepEqual(c.top.map((r) => [r.n, r.r, r.t, r.plats]), [["Omar", n, 990, 1], ["Alma", n, 1050, 2], ["Clara", n - 1, 600, 3]]);
     assert.equal(c.plats, 3);
     assert.deepEqual((await meta(OMR.id)).uids, ["hrk-omar"]);
@@ -141,18 +146,20 @@ describe("Hitta rätt! – topplista, personbästa och ledare på servern", () =
     assert.deepEqual([pb.r, pb.t, pb.attempts], [n - 1, 850, 4]);
   });
 
-  it("test 10: Top 15 + egen rad (37:e plats) i svaret – och ingen dubbelrad i Top 15", async () => {
+  it("test 10: topplistan räknar alla elever – svaret till eleven bär bara det egna resultatet", async () => {
     const entries = {};
     for (let i = 0; i < 36; i++) entries[`hrk-x${i}`] = { n: `X${i}`, k: "5B", s: 2000 - i, at: 1 };
     await db.doc(`hittaRattBoards/${PUNKT.id}`).set({ packId: PUNKT.id, typ: "point", entries, leaders: ["hrk-x0"] });
-    const r = await spela("hrk-rasmus", PUNKT, punktSvar(10, 60));
+    const svar = await spela("hrk-rasmus", PUNKT, punktSvar(10, 60));
+    assert.deepEqual(Object.keys(svar).sort(), ["coins", "leaderboard", "nyttRekord", "packId", "pb", "result"]);
+    assert.equal(svar.leaderboard, false);
+    const r = await lista(PUNKT, "hrk-rasmus");
     assert.equal(r.top.length, 15);
-    assert.deepEqual([r.egen.plats, r.egen.n, r.egen.k, r.egen.jag], [37, "Rasmus", "5A", true]);
-    assert.equal(r.plats, 37);
-    assert.equal(r.antal, 37);
-    const topp = await spela("hrk-omar", PUNKT, punktSvar(20));
+    assert.deepEqual([r.egen.plats, r.egen.n, r.egen.k, r.plats, r.antal], [37, "Rasmus", "5A", 37, 37]);
+    await spela("hrk-omar", PUNKT, punktSvar(20));
+    const topp = await lista(PUNKT, "hrk-omar");
     assert.equal(topp.egen, null);
-    assert.equal(topp.top.filter((x) => x.jag).length, 1);
+    assert.equal(topp.top.filter((x) => x.uid === "hrk-omar").length, 1);
   });
 
   it("coins = godkända svar; omförsök med samma attemptId → samma svar, 0 nya coins", async () => {
@@ -176,7 +183,7 @@ describe("Hitta rätt! – topplista, personbästa och ledare på servern", () =
 
   it("pack utan topplista: personbästa + coins, men ingen topplista", async () => {
     const r = await spela("hrk-alma", UTAN, punktSvar(20));
-    assert.deepEqual([r.leaderboard, r.top.length, r.coins], [false, 0, 20]);
+    assert.deepEqual([r.leaderboard, "top" in r, r.coins], [false, false, 20]);
     assert.equal((await db.doc(`hittaRattBoards/${UTAN.id}`).get()).exists, false);
     assert.equal((await best("hrk-alma"))[UTAN.id].s, 2000);
   });
