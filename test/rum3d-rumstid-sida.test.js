@@ -4,10 +4,10 @@ import { after, afterEach, before, test } from "node:test";
 import assert from "node:assert/strict";
 import { DAG, START, anvand, elev, klocka, kvar, nara, ruta, skapaTidsrigg } from "./helpers/rum3d-rumstid.js";
 
-let t, rigg, ga, kvitto, oppna, svara;
+let t, rigg, ga, kvitto, oppna, svara, vakna;
 before(async () => {
   t = await skapaTidsrigg();
-  ({ rigg, ga, kvitto, oppna, svara } = t);
+  ({ rigg, ga, kvitto, oppna, svara, vakna } = t);
 });
 afterEach(() => t.efterVarje());
 after(() => t.stada());
@@ -200,7 +200,12 @@ test("midnatt i svensk sommartid: ny starttid, nytt kvitto, och en öppen ruta g
   const s = await oppna(elev(anvand(300)), { nar: Date.parse("2026-10-05T21:59:30Z") });
   await ga(s, 1);
   assert.ok(ruta(s));
+  let slapp;
+  rigg.data.sparrLas = (ref) => (ref.path?.endsWith("myntDag/2026-10-06") ? new Promise((r) => { slapp = r; }) : undefined);
   await ga(s, 35);
+  assert.match(ruta(s).textContent, /Du har 5:00/, "starttiden gäller medan det nya kvittot läses");
+  slapp();
+  await vakna(s);
   assert.match(ruta(s).textContent, /Du har 5:30/);
   await s.knapp("Tillbaka in");
   await ga(s, 10);
