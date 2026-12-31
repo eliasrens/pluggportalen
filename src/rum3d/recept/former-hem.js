@@ -7,6 +7,7 @@
 //   remsa(punkter, tjock, djup, farg) band genom punkter [x, y], `djup` brett längs z
 //   skiva(radie, tjock, farg, pos)    rund platta med framsidan mot +z
 //   stjarna(radie, farg, pos, val)    femuddig stjärna mot +z. val: tjock, kant, glod, ligger (platt, sedd uppifrån)
+//   medKant(del, kant, bak)           en platt del på en annan, med jämn kontur runt om. bak = så långt bakom framsidan
 //   plus(storlek, farg, pos)          litet kors som lyser
 // ============================================================================
 
@@ -54,6 +55,17 @@ const uddar = (r, tjock, farg, pos, { ligger, ...val }) => Array.from({ length: 
 export function stjarna(r, farg, [x, y, z], { tjock = 0.03, kant = 0.02, ...val } = {}) {
   const bak = kant ? uddar(r + kant / 0.373, tjock, INK, [x, y, z - Math.min(tjock, kant) / 2], {}) : [];
   return [...bak, ...uddar(r, tjock, farg, [x, y, z], val)];
+}
+
+/**
+ * Den vanliga konturen hamnar till största delen inne i ytan under, och syns då bara på ena sidan. Här är den i stället en
+ * egen, lite större mörk platta. `bak` ska vara mindre än det som delen sticker ut, annars göms plattan i ytan.
+ */
+export function medKant(del, kant = 0.012, bak = 0.004) {
+  const { form, matt: [b, h, d], pos: [x, y, z], skala = [1, 1, 1], sidor } = del, ligger = form === "cyl" && !del.vrid;
+  const mer = (kant * (sidor === 3 ? 2 : 1)) / b; // en trekants sidor ligger halva radien från mitten
+  const storre = form === "lada" ? { matt: [b + 2 * kant, h + 2 * kant, d] } : { skala: [skala[0] + mer, skala[1], skala[2] + mer] };
+  return [{ ...del, ...storre, farg: INK, glod: false, kant: 0, pos: ligger ? [x, y - bak, z] : [x, y, z - bak] }, { ...del, kant: 0 }];
 }
 
 export const plus = (storlek, farg, pos) => [[storlek, storlek / 4, 0.01], [storlek / 4, storlek, 0.01]]

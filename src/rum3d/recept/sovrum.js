@@ -1,7 +1,7 @@
 // Recept i 3D: sovrummet och förvaringen (sängar, byrå, skrivbord, dator, garderob). Så skrivs ett recept: delar.js.
 
 import { lada, cyl, kula, ben, TRA, TRAM, GUL, ROSA, BLA, KRAM, ROD, LILA, INK } from "./delar.js";
-import { remsa, ror, skiva, stjarna } from "./former-hem.js";
+import { medKant, remsa, ror, skiva, stjarna } from "./former-hem.js";
 
 const GRONT = "#6fc66f";
 /** Hängmattans duk från sidan. */
@@ -102,8 +102,9 @@ export const SOVRUM = {
       ...ben(0.16, 0.16, 0.18, TRAM, 0.035),
       lada([0.48, 0.4, 0.45], TRA, [0, 0.38, 0]),
       ...[0.29, 0.46].flatMap((y) => [
-        lada([0.38, 0.12, 0.04], "#e0b98c", [0, y, 0.23], { runda: 0.02, kant: 0.015 }),
-        kula(0.024, TRAM, [0, y, 0.262], { kant: 0.01 }),
+        ...medKant(lada([0.38, 0.12, 0.04], "#e0b98c", [0, y, 0.23], { runda: 0.02 }), 0.013, 0.02),
+        skiva(0.032, 0.01, INK, [0, y, 0.248], { sidor: 14, kant: 0 }),
+        kula(0.024, TRAM, [0, y, 0.262], { kant: 0 }),
       ]),
     ],
   },
@@ -127,8 +128,8 @@ export const SOVRUM = {
       ...ben(0.36, 0.15, 0.12, TRAM),
       lada([0.95, 0.78, 0.45], TRA, [0, 0.5, 0]),
       ...[0.28, 0.51, 0.74].flatMap((y) => [
-        lada([0.8, 0.18, 0.04], "#e0b98c", [0, y, 0.23], { runda: 0.02, kant: 0.015 }),
-        ...[-0.16, 0.16].map((x) => cyl([0.03, 0.03, 0.03], TRAM, [x, y, 0.262], { vrid: [Math.PI / 2, 0, 0], sidor: 12, kant: 0.01 })),
+        ...medKant(lada([0.8, 0.18, 0.04], "#e0b98c", [0, y, 0.23], { runda: 0.02 }), 0.013, 0.02),
+        ...[-0.16, 0.16].flatMap((x) => medKant(skiva(0.03, 0.03, TRAM, [x, y, 0.262], { sidor: 14 }), 0.009, 0.024)),
       ]),
     ],
   },
@@ -138,10 +139,10 @@ export const SOVRUM = {
       ...ben(0.64, 0.38, 0.72, TRAM),
       lada([1.48, 0.1, 0.96], "#c9996b", [0, 0.74, 0], { runda: 0.04 }),
       lada([0.42, 0.4, 0.76], TRA, [0.46, 0.5, 0]),
-      lada([0.36, 0.15, 0.04], TRA, [0.46, 0.58, 0.37], { runda: 0.02, kant: 0.014 }),
-      lada([0.13, 0.03, 0.02], TRAM, [0.46, 0.58, 0.395], { runda: 0.008, kant: 0 }),
-      lada([0.36, 0.15, 0.04], TRA, [0.46, 0.41, 0.37], { runda: 0.02, kant: 0.014 }),
-      lada([0.13, 0.03, 0.02], TRAM, [0.46, 0.41, 0.395], { runda: 0.008, kant: 0 }),
+      ...[0.38, 0.5, 0.62].flatMap((y) => [
+        ...medKant(lada([0.36, 0.09, 0.04], TRA, [0.46, y, 0.37], { runda: 0.02 }), 0.012, 0.006),
+        lada([0.13, 0.026, 0.02], TRAM, [0.46, y, 0.395], { runda: 0.008, kant: 0 }),
+      ]),
     ],
   },
   garderob: {
@@ -150,8 +151,9 @@ export const SOVRUM = {
       ...ben(0.36, 0.15, 0.14, TRAM),
       lada([0.94, 1.82, 0.42], TRA, [0, 1.04, -0.035]),
       ...[[-1, ROSA], [1, BLA]].flatMap(([s, farg]) => [
-        lada([0.41, 1.68, 0.03], "#e0b98c", [s * 0.215, 1.04, 0.18], { runda: 0.012, kant: 0.014 }),
-        kula(0.035, TRAM, [s * 0.07, 1.02, 0.205], { kant: 0.01 }),
+        ...medKant(lada([0.41, 1.68, 0.03], "#e0b98c", [s * 0.215, 1.04, 0.18], { runda: 0.012 }), 0.012, 0.014),
+        skiva(0.043, 0.01, INK, [s * 0.07, 1.02, 0.194], { sidor: 14, kant: 0 }),
+        kula(0.035, TRAM, [s * 0.07, 1.02, 0.205], { kant: 0 }),
         ...stjarna(0.12, farg, [s * 0.215, 1.45, 0.198], { tjock: 0.012, kant: 0 }),
       ]),
     ],

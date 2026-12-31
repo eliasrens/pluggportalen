@@ -1,8 +1,10 @@
 // Recept i 3D: dekor, och värmelampan. Så skrivs ett recept: delar.js.
 
 import { lada, cyl, kula, TRA, TRAM, GRON, GUL, ROSA, BLA, KRAM, ROD, LILA, INK } from "./delar.js";
-import { bojtRor, plus, remsa, ror, skiva, stjarna } from "./former-hem.js";
+import { bojtRor, medKant, plus, remsa, ror, skiva, stjarna } from "./former-hem.js";
 
+/** Mörk platta mot väggen, bakom en ram. Den vanliga konturen hamnar i väggen på den sida som är närmast. */
+const vid = (b, h) => lada([b, h, 0.03], INK, [0, 0, 0.016], { runda: 0.014, kant: 0 });
 const STAL = "#a8bad1";
 const GULD = "#f2a93b";
 const NALLE = "#c9996b", NALLEL = "#f2ddc2"; // pälsen, och magen, nosen och tassarna
@@ -60,14 +62,14 @@ export const DEKOR = {
   "poster-varld": {
     yta: [1.5, 0], hojd: 1, sort: "vagg",
     delar: [
-      lada([1.36, 0.7, 0.03], "#c9eefb", [0, -0.09, 0.03], { runda: 0.01 }),
+      ...medKant(lada([1.36, 0.7, 0.03], "#c9eefb", [0, -0.09, 0.03], { runda: 0.01 }), 0.02, 0.008),
       ...[0.09, -0.27].map((y) => lada([1.34, 0.012, 0.004], "#8fd0ea", [0, y, 0.047], { runda: 0, kant: 0 })),
       lada([0.012, 0.68, 0.004], "#8fd0ea", [0, -0.09, 0.047], { runda: 0, kant: 0 }),
       ...[["#6fc66f", 0.18, -0.4, 0.06, 0.85], ["#6fc66f", 0.11, -0.31, -0.22, 1.4], ["#6fc66f", 0.12, 0.04, 0.09, 0.8], ["#58c6a9", 0.14, 0.08, -0.16, 1.1],
         ["#6fc66f", 0.24, 0.4, 0.06, 0.65], ["#58c6a9", 0.09, 0.48, -0.27, 0.8]].map(([farg, r, x, y, h]) => kula(r, farg, [x, y, 0.048], { skala: [1, h, 0.06], kant: 0 })),
       ...stjarna(0.07, ROD, [0.5, 0.1, 0.066], { tjock: 0.012, kant: 0 }),
       // Trästängerna, och snöret upp till spiken.
-      ...[0.27, -0.45].map((y) => lada([1.44, 0.08, 0.06], TRA, [0, y, 0.035], { runda: 0.03, kant: 0.02 })),
+      ...[0.27, -0.45].map((y) => lada([1.44, 0.08, 0.06], TRA, [0, y, 0.055], { runda: 0.03, kant: 0.02 })),
       ...[-1, 1].map((s) => ror([s * 0.62, 0.3, 0.03], [0, 0.46, 0.03], 0.012, INK, { sidor: 6, kant: 0 })),
       skiva(0.025, 0.05, TRAM, [0, 0.462, 0.027], { sidor: 10, kant: 0 }),
     ],
@@ -75,10 +77,11 @@ export const DEKOR = {
   tavla: {
     yta: [1, 0], hojd: 1, sort: "vagg",
     delar: [
+      vid(0.956, 0.806),
       lada([0.9, 0.75, 0.07], GUL, [0, 0, 0.04], { runda: 0.03 }),
-      lada([0.7, 0.56, 0.012], KRAM, [0, 0, 0.076], { runda: 0, kant: 0.01 }),
-      lada([0.6, 0.46, 0.012], BLA, [0, 0, 0.083], { runda: 0, kant: 0.01 }),
-      skiva(0.075, 0.008, "#fde9a8", [0.16, 0.1, 0.092], { kant: 0.012 }),
+      lada([0.7, 0.56, 0.012], KRAM, [0, 0, 0.076], { runda: 0, kant: 0 }),
+      ...medKant(lada([0.6, 0.46, 0.012], BLA, [0, 0, 0.083], { runda: 0 })),
+      ...medKant(skiva(0.075, 0.008, "#fde9a8", [0.16, 0.1, 0.092])),
       skiva(0.08, 0.008, "#ffffff", [-0.13, 0.12, 0.092], { skala: [1, 1, 0.45], kant: 0 }),
       lada([0.6, 0.1, 0.008], "#6fc66f", [0, -0.18, 0.092], { runda: 0, kant: 0 }),
       skiva(0.15, 0.008, "#6fc66f", [-0.14, -0.13, 0.093], { skala: [1, 1, 0.65], kant: 0 }),
@@ -113,27 +116,28 @@ export const DEKOR = {
       ...bojtRor([[-0.29, 0.1, 0.185], [-0.31, 0.2, 0.185], [-0.28, 0.31, 0.185]], 0.016, "#6fc66f", { sidor: 6, kant: 0, glod: true }),
       ...bojtRor([[-0.23, 0.1, 0.185], [-0.21, 0.18, 0.185], [-0.23, 0.27, 0.185]], 0.014, GRON, { sidor: 6, kant: 0, glod: true }),
       ...[["#f49e4c", -0.03, 0.31, 0.065], [ROSA, 0.2, 0.19, 0.045]].flatMap(([farg, x, y, r]) => [
-        kula(r, farg, [x, y, 0.19], { skala: [1.3, 0.85, 0.3], kant: 0.008, glod: true }),
-        cyl([r * 0.75, r * 0.75, 0.012], farg, [x + r * 1.6, y, 0.19], { sidor: 3, vrid: [Math.PI / 2, -Math.PI / 2, 0], kant: 0.008, glod: true }),
+        ...medKant(cyl([r * 0.75, r * 0.75, 0.012], farg, [x + r * 1.6, y, 0.186], { sidor: 3, vrid: [Math.PI / 2, -Math.PI / 2, 0], glod: true }), 0.008),
+        skiva(1, 0.01, INK, [x, y, 0.184], { skala: [r * 1.3 + 0.008, 1, r * 0.85 + 0.008], kant: 0 }),
+        kula(r, farg, [x, y, 0.19], { skala: [1.3, 0.85, 0.3], kant: 0, glod: true }),
         skiva(r * 0.18, 0.01, INK, [x - r * 0.6, y + r * 0.15, 0.206], { sidor: 8, kant: 0 }),
       ]),
-      ...[[0.13, 0.39, 0.022], [0.18, 0.44, 0.016]].map(([x, y, r]) => skiva(r, 0.01, "#c9eefb", [x, y, 0.184], { sidor: 12, kant: 0.008, glod: true })),
+      ...[[0.13, 0.39, 0.022], [0.18, 0.44, 0.016]].flatMap(([x, y, r]) => medKant(skiva(r, 0.01, "#c9eefb", [x, y, 0.184], { sidor: 12, glod: true }), 0.007)),
       lada([0.85, 0.05, 0.4], "#c9eefb", [0, 0.5, 0], { runda: 0.02 }),
     ],
   },
   girlang: {
     yta: [2, 0], hojd: 0.5, sort: "vagg",
     delar: [
-      ...bojtRor([-0.9, -0.6, -0.3, 0, 0.3, 0.6, 0.9].map((x) => [x, snore(x), 0.03]), 0.014, INK, { sidor: 6, kant: 0 }),
+      ...bojtRor([-0.9, -0.6, -0.3, 0, 0.3, 0.6, 0.9].map((x) => [x, snore(x), 0.045]), 0.014, INK, { sidor: 6, kant: 0 }),
       ...[[ROD, "#ffb1b8"], [GUL, "#fde9a8"], ["#6fc66f", "#c9f0dc"], [BLA, "#c9eefb"]].flatMap(([farg, ljus], i) => {
         const x = -0.57 + i * 0.38, y = snore(x) - 0.1;
         return [
-          cyl([0.2, 0.2, 0.03], farg, [x, y, 0.03], { sidor: 3, vrid: [Math.PI / 2, 0, 0], kant: 0.018 }),
-          skiva(0.035, 0.01, ljus, [x, y + 0.02, 0.048], { sidor: 12, kant: 0 }),
+          cyl([0.2, 0.2, 0.03], farg, [x, y, 0.045], { sidor: 3, vrid: [Math.PI / 2, 0, 0], kant: 0.018 }),
+          skiva(0.035, 0.01, ljus, [x, y + 0.02, 0.063], { sidor: 12, kant: 0 }),
         ];
       }),
       ...[-0.9, 0.9].flatMap((x) => [-1, 1].map((s) =>
-        cyl([0.07, 0.07, 0.03], LILA, [x + s * 0.045, snore(x), 0.035], { sidor: 3, vrid: [Math.PI / 2, (-s * Math.PI) / 2, 0], kant: 0.014 }))),
+        cyl([0.07, 0.07, 0.03], LILA, [x + s * 0.045, snore(x), 0.05], { sidor: 3, vrid: [Math.PI / 2, (-s * Math.PI) / 2, 0], kant: 0.014 }))),
     ],
   },
   ballonger: {
@@ -169,8 +173,9 @@ export const DEKOR = {
   vaggklocka: {
     yta: [0.5, 0], hojd: 0.5, sort: "vagg",
     delar: [
+      skiva(0.268, 0.03, INK, [0, 0, 0.016], { kant: 0 }), // konturen på den sida där den vanliga hamnar i väggen
       skiva(0.24, 0.07, TRA, [0, 0, 0.04]),
-      skiva(0.19, 0.02, KRAM, [0, 0, 0.075], { kant: 0.01 }),
+      ...medKant(skiva(0.19, 0.02, KRAM, [0, 0, 0.075]), 0.01, 0.005),
       ...[[0, 1], [1, 0], [0, -1], [-1, 0]].map(([x, y]) => lada([x ? 0.035 : 0.015, y ? 0.035 : 0.015, 0.01], INK, [x * 0.155, y * 0.155, 0.088], { runda: 0, kant: 0 })),
       lada([0.025, 0.12, 0.01], INK, [0, 0.055, 0.092], { runda: 0.004, kant: 0 }),
       lada([0.1, 0.025, 0.01], INK, [0.04, -0.018, 0.092], { runda: 0.004, kant: 0, vrid: [0, 0, -0.42] }),
@@ -210,7 +215,7 @@ export const DEKOR = {
   discokula: {
     yta: [0.5, 0], hojd: 0.5, sort: "vagg", lyser: 0.05,
     delar: [
-      skiva(0.05, 0.03, TRAM, [0, 0.18, 0.015], { kant: 0.015 }),
+      ...medKant(skiva(0.05, 0.03, TRAM, [0, 0.18, 0.018]), 0.015, 0.012),
       ror([0, 0.18, 0.02], [0, 0.18, 0.22], 0.014, TRAM, { kant: 0.012 }),
       cyl([0.035, 0.04, 0.06], TRAM, [0, 0.14, 0.22], { kant: 0.015 }),
       kula(0.175, "#8fd0ea", [0, -0.05, 0.22], { kant: 0.022 }),
@@ -224,7 +229,7 @@ export const DEKOR = {
     delar: [
       ...[-0.22, 0.22].flatMap((x) => [ror([x * 1.35, 0, 0.17], [x, 0.36, 0], 0.03, TRAM), ror([x * 1.35, 0, -0.2], [x, 0.5, -0.02], 0.03, TRAM)]),
       skiva(1, 0.09, TRA, [0, 0.95, 0], { sidor: 36, skala: [0.44, 1, 0.77] }),
-      skiva(1, 0.02, "#c9eefb", [0, 0.95, 0.045], { sidor: 36, skala: [0.33, 1, 0.65], kant: 0.014 }),
+      ...medKant(skiva(1, 0.02, "#c9eefb", [0, 0.95, 0.045], { sidor: 36, skala: [0.33, 1, 0.65] }), 0.014, 0.005),
       ...remsa([[-0.17, 1.35], [-0.215, 1.18], [-0.23, 1], [-0.215, 0.8]], 0.045, 0.01, "#ffffff", { z: 0.057, kant: 0 }),
       ...remsa([[-0.06, 1.47], [0.02, 1.49], [0.09, 1.46]], 0.035, 0.01, "#ffffff", { z: 0.057, kant: 0 }),
       kula(0.05, TRAM, [0, 1.74, 0], { kant: 0.018 }),

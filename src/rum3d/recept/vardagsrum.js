@@ -1,7 +1,7 @@
 // Recept i 3D: vardagsrummet (soffa, TV, bokhylla …). Så skrivs ett recept: delar.js.
 
 import { lada, cyl, kula, ben, TRA, TRAM, GRON, GRONM, GRONL, GUL, ROSA, BLA, KRAM, ROD, LILA, INK } from "./delar.js";
-import { bojtRor, ror, skiva, stjarna } from "./former-hem.js";
+import { bojtRor, medKant, ror, skiva, stjarna } from "./former-hem.js";
 
 export const VARDAGSRUM = {
   lampa: {
@@ -33,9 +33,9 @@ export const VARDAGSRUM = {
     yta: [2.5, 2], hojd: 0.03, sort: "matta",
     delar: [
       cyl([1.2, 1.2, 0.03], ROSA, [0, 0.02, 0], { sidor: 40, skala: [1, 1, 0.8], kant: 0.02 }),
-      cyl([1.02, 1.02, 0.03], KRAM, [0, 0.028, 0], { sidor: 40, skala: [1, 1, 0.8], kant: 0.01 }),
-      cyl([0.72, 0.72, 0.03], BLA, [0, 0.036, 0], { sidor: 40, skala: [1, 1, 0.8], kant: 0.01 }),
-      cyl([0.32, 0.32, 0.03], GUL, [0, 0.044, 0], { sidor: 40, skala: [1, 1, 0.8], kant: 0.01 }),
+      ...medKant(cyl([1.02, 1.02, 0.03], KRAM, [0, 0.028, 0], { sidor: 40, skala: [1, 1, 0.8] }), 0.018),
+      ...medKant(cyl([0.72, 0.72, 0.03], BLA, [0, 0.036, 0], { sidor: 40, skala: [1, 1, 0.8] }), 0.018),
+      ...medKant(cyl([0.32, 0.32, 0.03], GUL, [0, 0.044, 0], { sidor: 40, skala: [1, 1, 0.8] }), 0.018),
       ...[[-0.8, -0.2], [0.8, 0.2]].flatMap(([x, z]) => stjarna(0.11, ROSA, [x, 0.044, z], { tjock: 0.01, kant: 0, ligger: true })),
     ],
   },

@@ -50,7 +50,8 @@ test("formen ryms i sakens yta och höjd, står på golvet eller hänger mot vä
     const krav = {
       bredd: Math.max(-min.x, max.x) <= b / 2 + UT,
       djup: vagg ? min.z >= -0.015 && max.z <= 0.45 : Math.max(-min.z, max.z) <= d / 2 + UT,
-      hojd: vagg ? Math.max(-min.y, max.y) <= hojd / 2 + 0.005 : Math.abs(max.y - hojd) <= 0.1,
+      hojd: vagg ? Math.max(-min.y, max.y) <= hojd / 2 + 0.03 // konturen kan vara en egen platta
+        : Math.abs(max.y - hojd) <= 0.1,
       golv: vagg || Math.abs(min.y) <= 0.03,
       trianglar: trianglar <= 7392,
     };
