@@ -127,17 +127,21 @@ const FALL = {
     const fran = await s.arbetstid(), r = await mat("40 saker", "stilla", "vila(10000)", { ror: false });
     r.arbete = ((await s.arbetstid()) - fran) / r.sek;
   },
+  /**
+   * Öppnar rummet elva gånger, och går ut till huset emellan. data-niva byts först när kameran är framme (varld-kamera.js),
+   * så ingen resa är kvar på väg när vi vänder. Inte via gården: där kan resan hinna ifatt och stänga rummet (MATNING.md).
+   */
   async minne() {
+    const niva = (id) => `document.querySelector(".varld-stage").dataset.niva === "${id}"`;
     await s.rum({});
     for (let i = 1; i <= 11; i++) {
       if (i > 1) {
-        // Väntar tills gården är framme. Vänder eleven tidigare hinner kameran inte med, och då mäts något annat.
-        await s.js(`location.hash = "#/elev/gard"`);
-        await s.tills("!document.querySelector('.rum3d') && document.querySelector('.varld-stage').dataset.niva === 'gard'", "rummet stängs");
+        await s.js(`location.hash = "#/elev/hus"`);
+        await s.tills(`${niva("hus")} && !document.querySelector(".rum3d")`, `rummet stängs före öppning ${i}`);
         await s.vanta(1200);
         await s.js(`__m.scen = __m.r = null, location.hash = "#/elev/rum"`);
       }
-      const framme = "(() => { const l = __m.lage(); return l.saker === 40 && l.oppnaKort === 1 && l.former > 0; })()";
+      const framme = `${niva("rum")} && (() => { const l = __m.lage(); return l.saker === 40 && l.oppnaKort === 1 && l.former > 0; })()`;
       await s.tills(framme, `öppning ${i}: 40 saker och en WebGL-yta`);
       await s.vanta(1200);
       const { saker, former, bilder, oppnaKort } = await s.lage();

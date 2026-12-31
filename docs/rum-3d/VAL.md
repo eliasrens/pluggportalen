@@ -171,5 +171,5 @@ Siffrorna står i [MATNING.md](MATNING.md).
 | `src/tre/` är inte ändrad | Den delas med Gruvan, Havshoppet, Kurragömma och Matchdagen |
 | Testet i `rum3d-scen.test.js` kräver nu minst 30 ritanrop, förut 40 | Det blir färre ritanrop av samma rum |
 
-**Inte rättat:** går eleven till gården och direkt tillbaka kan rummet försvinna när datorn är upptagen. Det ligger i husvärldens kamera, utanför
-`src/rum3d/`.
+**Inte rättat:** går eleven till gården och direkt tillbaka kan rummet försvinna när datorn är upptagen. Orsaken ligger troligen i resan till gården, utanför
+`src/rum3d/`. Det får ett eget ärende i epicen. Minnesmätningen går därför via huset, inte gården.

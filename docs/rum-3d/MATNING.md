@@ -104,7 +104,8 @@ annat program. I 15 senare försök hände det inte, men lasten är inte avläst
 inte tillbaka på 3,7 sekunder.
 
 Troligen hinner resan till gården ifatt: `varld-gard.js` väntar på kameran och åker sedan till gården fast eleven har ångrat sig, och då stängs
-rummet. Det är läst ur koden, inte bevisat. Felet ligger utanför `src/rum3d/` och är inte rättat här.
+rummet. Det är läst ur koden, inte bevisat. Felet ligger utanför `src/rum3d/` och är inte rättat här. Det får ett
+eget ärende i epicen, direkt efter #1013.
 
 ## När inget rör sig
 
@@ -114,8 +115,11 @@ ungefär 0,1 ms per bildruta, både före och efter. Det är runt en halv procen
 
 ## Minne
 
-Inte godkänt än. I körning 1 lästes ett värde av när rummet var stängt, av felet med gården ovan. Datorn var dessutom upptagen till 69 %.
-I två tidigare, korta körningar var det 32 former, 20 bilder och en WebGL-yta både vid första och elfte öppningen, och minnet gick från 9,5 till
+Inte godkänt än. Rummet öppnas elva gånger, och minnet läses varje gång. Emellan går eleven ut till huset. Förut gick fallet via gården, men
+då kunde rummet försvinna av felet ovan, och då mättes ett stängt rum. Är rummet inte öppet när minnet läses är fallet underkänt.
+
+I körning 1, som gick via gården, lästes ett värde av när rummet var stängt, troligen av det felet. Datorn var dessutom upptagen till 69 %.
+I två tidigare, korta körningar, också via gården, var det 32 former, 20 bilder och en WebGL-yta både vid första och elfte öppningen, och minnet gick från 9,5 till
 11,4 MB i den ena och från 9,9 till 14,4 MB i den andra. 40 öppningar i rad höll sig mellan 10,5 och 11,4 MB.
 
 ## Datorns last
@@ -149,7 +153,7 @@ den 74 %, så raden visar troligen vad rummet klarar när datorn är upptagen me
 | Figuren gick fram och tillbaka vid dörrar och väggar | Den går en fast rutt runt hela golvet. Sträckan skrivs ut och har en lägsta gräns |
 | "60 saker, går, kväll" visade 42 ritanrop, mot 104 på dagen | Gången måste komma upp i 70 % av ritanropen i möbleringen |
 | Hacket när eleven går in och när det blir kväll spelades inte in | Inspelningen börjar före klicket |
-| Minnet lästes av i ett stängt rum | Den väntar på 40 saker och en WebGL-yta, och alla elva värden skrivs ut |
+| Minnet lästes av i ett stängt rum | Den går via huset i stället för gården, väntar på 40 saker och en WebGL-yta, och skriver ut alla elva värden |
 | En del av fallen kunde ge "KLARAT" | "KLARAT" och kod 0 kräver alla tio fall vid låg last |
 
 - **De 42 ritanropen:** rummet ritade 60 bilder/s och figuren gick 14 m, så inget hade stannat. Troligen gick den vid en vägg där nästan inget
