@@ -58,19 +58,20 @@ describe("Hitta rätt!: Spara", () => {
     return host;
   }
   it("går kartan inte att läsa om står det att den är sparad, och felet för sig", async () => {
-    const host = await sparaKartan(() => { throw new Error("Nätet är borta."); });
+    const host = await sparaKartan(() => { throw Object.assign(new Error("unavailable"), { code: "unavailable" }); });
     assert.equal(sparade.length, 1);
     assert.equal(lasningar, 2);
     assert.match(host.querySelector(".lhr-msg").textContent, /Sparat! Ingen klass ser området ännu\./);
-    assert.match(host.querySelector(".lu-fel").textContent, /^Kartan är sparad, men den gick inte att läsa om: Nätet är borta\./);
+    assert.match(host.querySelector(".lu-fel").textContent, /^Kartan är sparad, men den gick inte att läsa om just nu\. Kontrollera nätet/);
+    assert.doesNotMatch(host.textContent, /unavailable/, "felkoden visas inte");
     assert.equal(doc.activeElement, host.querySelector(".lhr-msg"));
   });
   it("nästa läsfel säger inget om att kartan är sparad", async () => {
-    await sparaKartan(() => { throw new Error("Nätet är borta."); });
+    await sparaKartan(() => { throw Object.assign(new Error("unavailable"), { code: "unavailable" }); });
     const host = paSidan(ui.h("div", {}));
     await renderRedigera({ go() {} }, host, { id: ID });
     assert.equal(host.querySelector(".lhr-msg"), null);
-    assert.match(host.querySelector(".lu-fel").textContent, /^Kartan gick inte att läsa: Nätet är borta\./);
+    assert.match(host.querySelector(".lu-fel").textContent, /^Kartan gick inte att läsa just nu\. Kontrollera nätet/);
   });
   it("går allt bra står fokus på beskedet i det nya formuläret", async () => {
     const host = await sparaKartan(pack);

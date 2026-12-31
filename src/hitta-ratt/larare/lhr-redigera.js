@@ -54,10 +54,10 @@ export async function renderRedigera(ctx, host, { id, kopia } = {}) {
       f = kopia ? dupliceraPack(pack, nyttPackId()) : nyttFormular(nyttPackId());
     }
   } catch (err) {
-    const varfor = err?.message || err;
-    if (!id || flash?.id !== id) return fel(ctx, host, `Kartan gick inte att läsa: ${varfor}`);
+    console.error("Kartan kunde inte läsas:", err); // felets egen text är en kod eller på engelska
+    if (!id || flash?.id !== id) return fel(ctx, host, "Kartan gick inte att läsa just nu. Kontrollera nätet och ladda om sidan om en stund.");
     // Nyss sparad: det sägs först, och för sig att den inte gick att läsa om.
-    fel(ctx, host, `Kartan är sparad, men den gick inte att läsa om: ${varfor} Ladda om sidan om en stund för att fortsätta ändra.`);
+    fel(ctx, host, "Kartan är sparad, men den gick inte att läsa om just nu. Kontrollera nätet och ladda om sidan om en stund för att fortsätta ändra.");
     host.prepend(html("div", { class: "lhr-msg", role: "status" }, flash.html));
     flash = null;
     return;
