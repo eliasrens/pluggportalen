@@ -61,9 +61,10 @@ export function stang(p, r, farg, { kontur, kant = 0, nu = 8, nv = 8, ...val } =
   const nat = ror(p.map(([x, y, z = 0]) => [x, y, z]), r, { nu, nv });
   return [del("handH", nat, farg, { kant, ...val }), ...(kontur ? [konturfarg("handH", nat, ...kontur)] : [])];
 }
-/** Ett litet svävande glitter: streck i kors, lika från alla håll. z = så långt framför saken det svävar. */
+/** Ett litet svävande glitter: streck i kors, lika från alla håll. z = så långt framför saken det svävar. Det tredje strecket
+ * är en aning snett, för ror() klarar inte en linje rakt framåt. */
 export const kors = (x, y, r, bredd, farg, z = 0) =>
-  [[[x, y - r, z], [x, y + r, z]], [[x - r, y, z], [x + r, y, z]], [[x, y, z - r], [x, y, z + r]]].map((p) => ritat("handH", ror(p, bredd / 2, { nu: 6, nv: 3 }), farg, { glod: 0.9 }));
+  [[[x, y - r, z], [x, y + r, z]], [[x - r, y, z], [x + r, y, z]], [[x - 0.1, y, z - r], [x + 0.1, y, z + r]]].map((p) => ritat("handH", ror(p, bredd / 2, { nu: 6, nv: 3 }), farg, { glod: 0.9 }));
 
 /** En platt sak ur bildens path. kant = bildens streck, i figurens mått. Svarar med delen och ytan, fram och bak är lika. */
 export function skiva(d, mitt, tjock, farg, kant, val = {}) {

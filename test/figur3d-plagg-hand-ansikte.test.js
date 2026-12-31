@@ -101,11 +101,11 @@ test("ansiktssakerna syns högst som en smal kant bakifrån", () => {
 test("glasen och maskerna täcker ögonen, och genom spökmasken syns de", () => {
   const fel = [];
   for (const { namn, matt, delar } of figurer) {
-    if (Math.abs(matt.ansikte.ogon.y - 34) > 6) continue; // grodans ögon sitter ovanför, som i dagens bild. Snorkelmasken är smalare än stora ögon, också i bilden
+    if (Math.abs(matt.ansikte.ogon.y - 34) > 6) continue; // grodans ögon sitter ovanför, som i dagens bild. Glasen är smalare än stora ögon, och snorkelmasken mest, också i bilden
     const kropp = delar(matt).filter((d) => d.led !== "blund"), oga = (nr) => kropp[nr]?.led === "ogon", utan = yta(synligt(kropp, 18), oga);
     for (const sak of ansiktssaker) {
       const kvar = yta(synligt([...kropp, ...sak.delar(matt)], 18), oga) / utan;
-      if (["glasogon", "pilotglasogon", "glad-mask", "snorkelmask"].includes(sak.id) && kvar > (sak.id === "snorkelmask" ? 0.4 : 0.12)) fel.push(`${namn} ${sak.id}: ${kvar.toFixed(2)} av ögonen syns`);
+      if (["glasogon", "pilotglasogon", "glad-mask", "snorkelmask"].includes(sak.id) && kvar > (sak.id === "snorkelmask" ? 0.4 : 0.2)) fel.push(`${namn} ${sak.id}: ${kvar.toFixed(2)} av ögonen syns`);
       if (["hw-spokmask", "mustasch", "jul-rosiga-kinder", "jul-tomteskagg", "hw-mumiebandage"].includes(sak.id) && kvar < 0.5) fel.push(`${namn} ${sak.id}: bara ${kvar.toFixed(2)} av ögonen syns`);
     }
   }

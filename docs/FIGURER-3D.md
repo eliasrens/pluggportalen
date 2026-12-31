@@ -97,7 +97,7 @@ figur.satAndas(figur.rorelse === "sova"); // går att anropa varje bild
 
 Figuren glider till den stilla ställningen på 0,3 sekunder, och sedan svarar `stega` `false`. När figuren går, hoppar eller vinkar spelar `satAndas` ingen roll. Med `lugnt` andas den aldrig.
 
-**Med något i handen** hålls höger arm lite längre ut (`vila.bar`), så att saken går fri från kroppen. Det gäller bara vingar och breda robotar. Figuren svänger armen mindre när den går, lyfter den till vågrätt i hoppet och vinkar med den andra handen. I sängen lutar saken bakåt runt handen tills den vilar på madrassen (`liggvinkel` i `handsaker.js`).
+**Med något i handen** hålls höger arm lite längre ut (`vila.bar`), så att saken går fri från kroppen. Det gäller bara vingar och breda robotar. Figuren svänger armen mindre när den går, lyfter den inte riktigt till vågrätt i hoppet och vinkar med den andra handen. I sängen lutar saken bakåt runt handen tills den vilar på madrassen (`liggvinkel` i `handsaker.js`).
 
 ### Skuggan
 
@@ -296,9 +296,15 @@ Mätt med keps och pärlhalsband är vampyren framifrån lägst, 93,3 %.
 
 Bilder: [alla 23 hattar bredvid dagens bild](figurer-3d/hattar.webp), [alla 10 halssaker på räven och pingvinen](figurer-3d/halssaker.webp), [på 21 figurer i rörelse, några med två klädval](figurer-3d/hattar-halssaker-figurer.webp) (rutan klipper toppen när figuren sitter eller hoppar), [öron, horn och antenner i hattarna, från 0 till 90 grader](figurer-3d/hattar-horn-oron.webp).
 
+### Hand- och ansiktssakerna (#1037)
+
+Bilder: [alla 13 ansiktssaker på räven och pingvinen](figurer-3d/ansiktssaker.webp), [alla 15 handsaker fram och bak](figurer-3d/handsaker.webp), [handsakerna i alla sex rörelser](figurer-3d/handsaker-rorelser.webp), [ansiktssakerna på svåra ansikten och med hatt och halssak](figurer-3d/ansiktssaker-figurer.webp).
+
+Tyngst är tomteskägget med 3 668 trianglar, 1 072 i den enklare formen. En räv med något på alla fem platser ritas med 4 ritanrop, också när ett plagg är genomskinligt.
+
 ## Tester
 
-`test/figur3d-rum.test.js` (det rummet räknar med), `test/figur3d-klader.test.js` (ritanrop, klädval, frigöring) och `test/figur3d-register.test.js` (katalogerna, recepten, laddningen). `test/figur3d-figurer.test.js` jämför de 21 med dagens konst: färgerna, att ingen del är lös och att fästena stämmer. `test/figur3d-halsband.test.js` prövar lyfta armar på alla utseenden: varje pärla är hel utanför armen eller helt dold, handen går inte in i huvudet, och armarna går fria från svansen genom hela steget. `test/figur3d-egna.test.js` gör samma sak som testet för de 21 för de sex och robotens steg, och prövar valet av steg, hattens storlek, halsbandet och armarnas plats på alla. `test/figur3d-plagg-hatt-hals.test.js` prövar att armarna går fria från alla halssaker på alla figurer i alla rörelser, att varje hatt når ner i huvudet, och att öron, horn och antenner som syns bredvid hatten i dagens bild syns i 3D med ett helt streck, och att det som inte syns där är borta. `test/figur3d-sasong.test.js` prövar de tolv på samma sätt, att det egna plagget ryms under ett köpt, och att en säsongsfigur inte laddar säsongens konst. `test/figur3d-plagg-hand-ansikte.test.js` prövar att handen håller i saken i alla rörelser, att saken går fri från kroppen, madrassen och golvet, att ansiktssakerna inte syns bakifrån, att glasen täcker ögonen och att tomteskägget ligger framför halssakerna. Listan över det som saknar 3D ska stämma exakt: testet blir rött både när ett id saknas i listan och när ett står kvar för länge.
+`test/figur3d-rum.test.js` (det rummet räknar med), `test/figur3d-klader.test.js` (ritanrop, klädval, frigöring) och `test/figur3d-register.test.js` (katalogerna, recepten, laddningen). `test/figur3d-figurer.test.js` jämför de 21 med dagens konst: färgerna, att ingen del är lös och att fästena stämmer. `test/figur3d-halsband.test.js` prövar lyfta armar på alla utseenden: varje pärla är hel utanför armen eller helt dold, handen går inte in i huvudet, och armarna går fria från svansen genom hela steget. `test/figur3d-egna.test.js` gör samma sak som testet för de 21 för de sex och robotens steg, och prövar valet av steg, hattens storlek, halsbandet och armarnas plats på alla. `test/figur3d-plagg-hatt-hals.test.js` prövar att armarna går fria från alla halssaker på alla figurer i alla rörelser, att varje hatt når ner i huvudet, och att öron, horn och antenner som syns bredvid hatten i dagens bild syns i 3D med ett helt streck, och att det som inte syns där är borta. `test/figur3d-sasong.test.js` prövar de tolv på samma sätt, att det egna plagget ryms under ett köpt, och att en säsongsfigur inte laddar säsongens konst. `test/figur3d-plagg-hand-ansikte.test.js` prövar att handen håller i saken i alla rörelser, att saken går fri från kroppen, madrassen och golvet, att ansiktssakerna högst syns som en smal kant bakifrån, att glasen täcker ögonen och att tomteskägget ligger framför halsdukarna, slipsen och vampyrkragen. Listan över det som saknar 3D ska stämma exakt: testet blir rött både när ett id saknas i listan och när ett står kvar för länge.
 
 ## Valen
 
@@ -490,6 +496,7 @@ Så långt når hatten ovanför hjässan när figuren sover, i meter. Hattarna h
 - **I sängen** ligger saken ner på madrassen med handen kvar runt den. Den försvinner inte. Ballongen pekar rakt upp i stället.
 - **Fiskespöet** är flyttat 5,5 mått utåt, så att spöet går genom handen. I bilden går det bredvid.
 - **Glittret närmast kroppen** på trollstaven och häxstaven sitter lite närmare staven än i bilden och en bit framför, så att det inte hamnar inne i kroppen.
+- **Paraplyet, paketet, blomman och några till** hålls 1–4 mått längre ut än i bilden, så att de går fria från breda kroppar.
 - **Ballongen är täckande**, som i bilden.
 
 **Ansiktssakerna**
@@ -497,6 +504,11 @@ Så långt når hatten ovanför hjässan när figuren sover, i meter. Hattarna h
 - **Höjden är bildens** på alla figurer. Djupet följer figurens eget ansikte: glas och masker välver sig som huvudet och ligger framför ögonen.
 - **Glasen är täckande**, som i dagens bild. Därför syns inte ögonen blinka bakom dem. Genom spökmaskens hål syns ögonen, och de blinkar som vanligt.
 - **Bara de rosiga kinderna är genomskinliga** (0,85, som i bilden). De kostar ett ritanrop till.
-- **Bakifrån syns de inte**, för dagens baksida har dem inte. Skalmar och band slutar bakom öronen och går in i huvudet där.
+- **Bakifrån** har dagens bild inga ansiktssaker. Skalmar och band går därför in i huvudet vid sidan. Bandagets varv och mustaschens spetsar syns som en smal kant bakifrån. Tomteskägget är bredare än huvudet framifrån, som i bilden, och därför syns dess kanter bakifrån också.
+- **Konturen är flyttad 2,6 mått framåt** (`KANTFRAM` i `ansikten.js`), annars går den ner i ansiktet på platta ytor som robotens. Spökmasken har den inte, för där hade den täckt ögonen.
+- **Spökmaskens hål** följer figurens egna ögon. Grodans ögon sitter ovanför masken, så där syns ansiktet genom hålen, som i bilden.
 - **Ögonlappens band** går snett över ansiktet, också över det andra ögat, som i bilden.
-- **Tomteskägget** ligger framför halsdukar och andra halssaker, och framför tomtenissens eget skägg.
+- **De rosiga kinderna** sitter 1–2 mått längre in än i bilden på runda huvuden. Annars hänger de utanför ansiktet snett framifrån.
+- **Tomteskägget** hänger framför halsdukarna, slipsen och vampyrkragen, och framför tomtenissens eget skägg. I dagens bild ligger det som tas på sist överst, så där kan halsduken ligga på skägget. Fjäderboan, flugan och smyckena sticker fram nedanför skägget. Snögubbens halsduk sitter högre upp och täcker skäggets nederkant.
+- **Elefantens snabel och snögubbens morot** sticker fram genom mustaschen och skägget. I den platta bilden täcks de.
+- **Snett framifrån** syns ögats vita bredvid ögonlappen och snorkelmasken, för de är smalare än ögonen.
