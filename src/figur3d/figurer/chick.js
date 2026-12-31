@@ -20,7 +20,7 @@ export const recept = {
   matt: stdMatt({ ansikte, mun: 44.5, sticker: [{ namn: "tofs", fot: [50, 15, 0], spets: [50, 2, 0], r: 7 }] }),
   delar: (matt) => [
     ...stdKropp(matt, PALS, MAGE, { fotter: NABB, ben: NABB }),
-    ...uppstick([form("huvud", "M45 17 L43 4 L48 11 L50 2 L52 11 L57 4 L55 17 L45 17", [50, 13], PALS, { fram: 3.2, kant: TUNN })], { upp: 3, hattar: gommer("keps", "tomtemossa", "vintermossa", "strahatt", "kockmossa", "vikinghjalm", "krona", "myst-stjarnkrona", "riddarhjalm", "myst-manhatt", "jul-tomteluva", "cowboyhatt", "hw-pumpahuvud") }), // fjädertofs
+    ...uppstick([form("huvud", "M45 17 L43 4 L48 11 L50 2 L52 11 L57 4 L55 17 L45 17", [50, 13], PALS, { fram: 3.2, kant: TUNN })], { upp: 3, hattar: { ...gommer("keps", "tomtemossa", "vintermossa", "strahatt", "kockmossa", "vikinghjalm", "krona", "myst-stjarnkrona", "riddarhjalm", "myst-manhatt", "jul-tomteluva", "cowboyhatt", "hw-pumpahuvud"), "myst-blomkrans": { upp: -2 } } }), // fjädertofs
     stdHuvud(PALS),
     black("huvud", pa(fyll(bana("M42.2 44 L50 38.7 L57.8 44 L50 50.4 L42.2 44"), [50, 44.4], 3), huvud, 0.6)),
     del("huvud", nabb(), NABB, { kant: TUNN, fram: -1.5 }),

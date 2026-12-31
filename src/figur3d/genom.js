@@ -4,7 +4,7 @@
 //
 //   medUppstick(figuren, hatt, matt)   hattens delar och det av figuren som går genom den. Ritas med kläderna, i stället för
 //                                      delarna i kroppen. hatt = plaggets recept med sitt id
-//   stickUt(del, hatt, matt)           { ut, upp, bak } så långt delen flyttas, eller null när hatten gömmer den
+//   stickUt(del, hatt, matt)           { ut, upp, bak, over } så långt delen flyttas, eller false när hatten gömmer den
 //   skarningar(a, b)                   linjerna där två nät möts
 //
 // Huvudet och hatten är runda i 3D, så hatten når längre ut än i den platta bilden. Delen flyttas därför lika mycket som hatten
@@ -16,7 +16,7 @@ import { HATT } from "./fasten.js";
 import { antal, klam, normaler, ror } from "./nat.js";
 
 const FOT = 5; // så långt ovanför delens nederkant är hela flytten gjord: foten sitter kvar i huvudet
-const RING = 1.25; // strecket där delen möter hatten, halva bredden
+const RING = 1.25; // konturens tjocklek där delen möter hatten
 
 export function stickUt({ uppstick: { ut = 0, upp = 0, kvar = false, hattar = {} } }, hatt, matt) {
   const egen = hattar[hatt.id];
@@ -84,10 +84,11 @@ export function skarningar(a, b) {
   return linjer;
 }
 
-/** Ett streck längs linjen, med jämna steg och utan nätens hörn. Det ligger mest utanför delen, så att den inte blir smalare. */
-function streck(linje) {
+/** Ett streck längs linjen, med jämna steg och utan nätens hörn. Det når lika långt utanför delen som dess kontur. */
+function streck(linje, kant) {
   const vag = [0];
   for (let i = 1; i < linje.length; i++) vag.push(vag[i - 1] + Math.hypot(...minus(linje[i], linje[i - 1])));
+  const r = kant ? Math.max(1.1, kant / 2 + 0.15) : 0.9, ut = Math.max(0.5, r - 0.15);
   const hel = vag.at(-1), n = Math.max(6, Math.min(antal(28, 12), Math.round(hel / 1.4)));
   if (hel < 1.5) return null;
   let punkter = Array.from({ length: n + 1 }, (_, i) => {
@@ -97,9 +98,9 @@ function streck(linje) {
   if (Math.hypot(...minus(punkter[0], punkter[n])) < 0.01) {
     const varv = (i) => punkter[(i + n) % n], mitt = [0, 1, 2].map((k) => punkter.slice(1).reduce((s, p) => s + p[k], 0) / n);
     const jamn = Array.from({ length: n }, (_, i) => varv(i).map((v, k) => v / 2 + (varv(i - 1)[k] + varv(i + 1)[k]) / 4));
-    punkter = [...jamn, jamn[0]].map((p) => { const u = minus(p, mitt), l = Math.hypot(...u) || 1; return p.map((v, k) => v + (0.6 * u[k]) / l); });
+    punkter = [...jamn, jamn[0]].map((p) => { const u = minus(p, mitt), l = Math.hypot(...u) || 1; return p.map((v, k) => v + (ut * u[k]) / l); });
   }
-  return black("huvud", ror(punkter, RING, { nu: antal(6, 4), nv: n }));
+  return black("huvud", ror(punkter, r, { nu: antal(6, 4), nv: n }));
 }
 
 /** Är punkten inne i nätet? Räknar hur många gånger en linje rakt ut åt sidan går igenom det. */
@@ -142,18 +143,19 @@ function genomHatten(delar, hatten) {
   // Det som är målat på delen har inget eget streck, det svarta behöver inget, och på hatten räcker formerna som har kontur.
   const hinder = hatten.filter((d) => d.kant > 0 && d.led === "huvud"), nat = hinder.map((h) => trianglar(h.nat)), dold = (p) => nat.some((h) => inne(p, h));
   const synliga = delar.map((d) => {
-    const { nat: kvar, snitt } = utanfor(d.nat, dold);
+    // Med `over` skärs också det som är under brättet bort.
+    const { nat: kvar, snitt } = utanfor(d.nat, (p) => p[1] > (d.over ?? Infinity) || dold(p));
     if (!d.kant || !kvar.tri.length) return { ...d, nat: kvar };
     // Konturen är lika bred som strecket där den möter det, och går inte in i hatten bredvid.
     const n = normaler(kvar);
     return { ...d, nat: kvar, kanter: kvar.pos.map((p, i) => (snitt[i] || dold(p.map((v, k) => v + n[i][k] * d.kant)) ? Math.min(d.kant, RING) : d.kant)) };
   });
   const former = delar.filter((d) => d.glod !== 0.5 && d.farg !== BLACK);
-  return [...synliga.filter((d) => d.nat.tri.length), ...former.flatMap((d) => hinder.flatMap((h) => skarningar(d.nat, h.nat))).map(streck).filter(Boolean)];
+  return [...synliga.filter((d) => d.nat.tri.length), ...former.flatMap((d) => hinder.flatMap((h) => skarningar(d.nat, h.nat).map((l) => streck(l, d.kant)))).filter(Boolean)];
 }
 
 export function medUppstick({ delar }, hatt, matt) {
   const hatten = hatt.delar(matt), uppe = delar(matt).filter((d) => d.uppstick), fot = Math.max(...uppe.flatMap((d) => d.nat.pos.map((p) => p[1])));
-  const flyttade = uppe.flatMap((d) => { const s = stickUt(d, hatt, matt); return s ? [{ ...d, nat: { tri: d.nat.tri, pos: flytta(d.nat, s, fot) } }] : []; });
+  const flyttade = uppe.flatMap((d) => { const s = stickUt(d, hatt, matt); return s ? [{ ...d, nat: { tri: d.nat.tri, pos: flytta(d.nat, s, fot) }, over: s.over }] : []; });
   return [...hatten, ...genomHatten(flyttade, hatten)];
 }

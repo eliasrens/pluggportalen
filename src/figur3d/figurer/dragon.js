@@ -19,7 +19,7 @@ export const recept = {
     form("svans", "M83 90 L92 80 L94 92 L83 90", [89.7, 87.5], PALS, { z: -13, fram: 3 }),
     ...stdKropp(matt, PALS, LJUS),
     ...["M42 76 Q50 72 58 76", "M41 85 Q50 81 59 85", "M42 94 Q50 90 58 94"].map((d) => black("bal", pa(streck(bana(d), TUNN), kropp, 0.9))),
-    ...uppstick(par((d) => form("huvud", `M${50 + d * 12} 17 L${50 + d * 15.2} 5.6 L${50 + d * 6} 12 L${50 + d * 12} 17`, [50 + d * 11.3, 11.8], HORN, { fram: 4 })), { ut: 1.5, hattar: gommer("keps", "kockmossa", "krona", "myst-stjarnkrona", "vikinghjalm") }),
+    ...uppstick(par((d) => form("huvud", `M${50 + d * 12} 17 L${50 + d * 15.2} 5.6 L${50 + d * 6} 12 L${50 + d * 12} 17`, [50 + d * 11.3, 11.8], HORN, { fram: 4 })), { ut: 1.5, hattar: { ...gommer("keps", "kockmossa", "krona", "myst-stjarnkrona", "vikinghjalm"), vintermossa: { ut: 4 }, "hw-pumpahuvud": { ut: 6 } } }),
     stdHuvud(PALS),
     nosparti(NOS, LJUS), ...par((d) => prick("huvud", 50 + d * 4, 43.5, 1.5, ansikte, BLACK)), ...skratt(ansikte, 48, 5.5),
     ...ogon(huvud), ...kinder(huvud, 44),

@@ -169,8 +169,8 @@ const taggrobot = robot({
   ansikte: (yta) => [linje(tat([[38, 45], [42, 51], [46, 45], [50, 51], [54, 45], [58, 51], [62, 45]]), over(yta, 0.2), LINJE, 30)],
   extra: (r) => [
     ...[[35.4, 3, 3.5], [50, 0.5, 5], [64.6, 3, 3.5]].flatMap(([x, y, b]) => uppstick([del("huvud", tagg([x, 13.5, 0], [x, y, 0], b, 8), T.mork, { kant: TUNN })], { hattar: {
-      ...gommer("keps", "krona", "myst-stjarnkrona", "vikinghjalm", ...(x === 50 ? ["partyhatt"] : [])),
-      "hw-kattoron": {}, "hw-monsterhorn": {}, "jul-renhorn": {},
+      ...gommer("keps", "krona", "myst-stjarnkrona", "vikinghjalm", ...(x === 50 ? ["partyhatt"] : ["hw-kattoron", "hw-monsterhorn", "jul-renhorn"])),
+      ...(x === 50 ? { "hw-kattoron": {}, "hw-monsterhorn": {}, "jul-renhorn": {} } : {}), kockmossa: { ut: 2, upp: 2 }, "jul-luciakrona": { ut: 3, upp: 2 },
     } })),
     ...par((d) => form(d < 0 ? "armV" : "armH", `M${50 + d * 26} 74 L${50 + d * 45} 90 L${50 + d * 25} 90 L${50 + d * 26} 74`, [50 + d * 31, 85], KLINGA, { z: 1.6, fram: 2.2 })),
     ...par((d) => form("bal", `M${50 + d * 22} 58 L${50 + d * 32} 50 L${50 + d * 20} 51 L${50 + d * 22} 58`, [50 + d * 24.5, 53], T.mork, { z: 14, fram: 3, kant: TUNN })),

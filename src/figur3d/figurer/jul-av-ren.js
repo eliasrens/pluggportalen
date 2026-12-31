@@ -22,7 +22,7 @@ export const recept = {
     // halsband med bjällra
     halsring(63, 1.3, 4.4, ROD), ...knapp(66.5, 4.2, GULD, kropp),
     farglinje("bal", bana("M47.8 67.4 Q50 69 52.2 67.4", 5), () => kropp(50, 66.5) + 1.8, 1.4, GULD_MORK),
-    ...uppstick(par(horn)),
+    ...uppstick(par(horn), { hattar: { vikinghjalm: { ut: 3, upp: -1, bak: 6 }, "jul-oronmuffar": { ut: -4, upp: -3, bak: 5 } } }),
     ...par((d) => ovaltOra([50 + d * 22, 29], [7, 4], PALS, null, { sidan: true, hang: -18 })),
     stdHuvud(PALS),
     flack("huvud", "M44 17 Q50 22 56 17 Q53 24 50 24 Q47 24 44 17", [50, 21.4], huvud, MAGE, { steg: 5 }), // tofs i pannan

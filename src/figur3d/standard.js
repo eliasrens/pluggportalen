@@ -32,7 +32,7 @@ export const stickerPar = (namn, [fx, fy, fz = 0], [sx, sy, sz = 0], r) =>
 /**
  * Det som sticker upp ur huvudet: horn, antenn, tofs, långa öron. Med en hatt på flyttas det ut med hatten och strecket
  * går rent genom den, se genom.js. ut och upp = så mycket längre än på andra, i bildens mått.
- * hattar = { plaggets id: { ut, upp, bak } } för den som ska ligga på en egen plats (hela flytten, bak = in mot nacken), och
+ * hattar = { plaggets id: { ut, upp, bak } } för den som ska ligga på en egen plats (hela flytten, bak = in mot nacken, over = höjden där det som är under brättet skärs bort), och
  * false när delen inte syns i dagens bild: då ritas den inte under hatten. gommer(…) ger flera false.
  */
 export const uppstick = (delar, val = {}) => delar.map((d) => ({ ...d, uppstick: val }));
@@ -135,7 +135,7 @@ export function ovaltOra([x, y], [rx, ry], farg, inne, { djup = 4, inX = x, sida
   ];
 }
 /** Runda öron på huvudet, roundEar i art-style.js. */
-export const rundaOron = (farg, inne, r = 8.5, val = {}) => orubbat(par((d) => ovaltOra([50 + d * 15, 17], [r, r], farg, [inne, r * 0.55, r * 0.55])), val);
+export const rundaOron = (farg, inne, r = 8.5, val = {}) => orubbat(par((d) => ovaltOra([50 + d * 15, 17], [r, r], farg, [inne, r * 0.55, r * 0.55])), { hattar: { strahatt: { ut: -1, upp: -2.5, over: 21.5 } }, ...val });
 export const rundaSticker = (r = 8.5) => stickerPar("öra", [65, 17], [65, 17 - r], r);
 
 // --- Ansiktet -----------------------------------------------------------------

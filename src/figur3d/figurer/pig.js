@@ -12,7 +12,7 @@ export const recept = {
   delar: (matt) => [
     ...stdKropp(matt, PALS, MAGE),
     black("svans", ror(svansBana("M64 96 Q74 96 74 88 Q74 82 68 84"), 1.5, { nu: 6, nv: 18 })), // virvelsvansen är ett streck i bilden
-    ...uppstick(par((d) => form("huvud", `M${50 + d * 16} 22 L${50 + d * 21} 8.4 L${50 + d * 5} 18 L${50 + d * 16} 22`, [50 + d * 14.5, 16.5], PALS, { fram: 4 })), { ut: 1, hattar: gommer("keps", "krona", "myst-stjarnkrona", "strahatt") }),
+    ...uppstick(par((d) => form("huvud", `M${50 + d * 16} 22 L${50 + d * 21} 8.4 L${50 + d * 5} 18 L${50 + d * 16} 22`, [50 + d * 14.5, 16.5], PALS, { fram: 4 })), { ut: 1, hattar: { ...gommer("keps", "krona", "myst-stjarnkrona", "strahatt"), "jul-luciakrona": { ut: 3 }, "hw-pumpahuvud": { ut: 2 } } }),
     stdHuvud(PALS),
     black("huvud", pa(fyll(oval(50, 46, 10.1, 7.6, 24), [50, 46], 3), huvud, 0.5)), // trynets kontur mot huvudet
     nosparti(NOS, TRYNE), ...par((d) => prick("huvud", 50 + d * 3.5, 46, 1.6, ansikte, BLACK, 2.3)),

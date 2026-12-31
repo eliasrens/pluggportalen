@@ -18,7 +18,7 @@ export const recept = {
   matt: stdMatt({ ansikte, mun: 50, sticker: stickerPar("horn", [59, 17], [60, 3], 6.5) }),
   delar: (matt) => [
     ...stdKropp(matt, PALS, MAGE),
-    ...uppstick(par(horn), { hattar: { ...gommer("keps", "kockmossa", "vikinghjalm"), vintermossa: { ut: 3 } } }),
+    ...uppstick(par(horn), { hattar: { ...gommer("keps", "kockmossa", "vikinghjalm"), vintermossa: { ut: 3 }, "hw-pumpahuvud": { ut: 4.5 } } }),
     ...par((d) => ovaltOra([50 + d * 21, 28], [6.5, 4], PALS, null, { sidan: true })),
     stdHuvud(PALS),
     ...par((d) => prick("huvud", 50 + d * 15, 30, 1.6, huvud, VIT)),
