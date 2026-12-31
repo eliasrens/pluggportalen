@@ -171,11 +171,41 @@ test("liveSessions: en avslutad match mellan klasser läses i en timme, en med e
     await setDoc(doc(db, "liveSessions/nyss"), slut(minuter(50)));
     await setDoc(doc(db, "liveSessions/forr"), slut(minuter(61)));
     await setDoc(doc(db, "liveSessions/egen"), slut(minuter(9000), { participatingClassIds: ["4a"] }));
+    const { finishedAt, ...utanTid } = slut(minuter(1));
+    await setDoc(doc(db, "liveSessions/utanTid"), utanTid);
   });
   const las = (sid) => (db) => getDoc(doc(db, "liveSessions", sid));
   await prova("50 minuter", las("nyss"), ["elev", "annan", "bada", ...LARARE]);
   await prova("61 minuter", las("forr"), LARARE);
+  await prova("utan sluttid", las("utanTid"), LARARE);
   await prova("en klass", las("egen"), ["elev", "bada", ...LARARE]);
+});
+
+test("Live: formatens gemensamma dokument följer matchens tidsgräns för deltagarna", async () => {
+  const samlingar = ["sbScores", "grPlayers", "grEvents", "grMeta", "dkPlayers", "dkEvents", "dkMeta", "msPublic", "kgPublic"];
+  const deltagare = ["elev", "annan", "klasslos"];
+  const matcher = {
+    pagar: [match(), deltagare],
+    nyss: [match({ status: "finished", finishedAt: minuter(50) }), deltagare],
+    forr: [match({ status: "finished", finishedAt: minuter(61) }), []],
+    utanTid: [match({ status: "finished" }), []],
+    enKlass: [match({ status: "finished", finishedAt: minuter(9000), participatingClassIds: ["4a"] }), deltagare],
+  };
+  await env.seed(async (db) => {
+    for (const [sid, [data]] of Object.entries(matcher)) {
+      await setDoc(doc(db, "liveSessions", sid), data);
+      for (const uid of deltagare) await setDoc(doc(db, "liveSessions", sid, "players", uid), { uid, classId: "4a", name: uid });
+      for (const sub of samlingar) await setDoc(doc(db, "liveSessions", sid, sub, "d1"), { uid: "annan", name: "annan" });
+    }
+  });
+  for (const [sid, [data, elever]] of Object.entries(matcher)) {
+    // Årskursläraren läser matcherna där en egen klass är med.
+    const larare = data.participatingClassIds.includes("5a") ? LARARE : ["ak4", "admin"];
+    for (const sub of samlingar) {
+      await prova(`${sid} ${sub}`, (db) => getDoc(doc(db, "liveSessions", sid, sub, "d1")), [...elever, ...larare]);
+      await prova(`${sid} ${sub} som lista`, (db) => getDocs(collection(db, "liveSessions", sid, sub)), [...elever, ...larare]);
+    }
+  }
 });
 
 test("Live: en ny match har exakt en klass; en match mellan klasser som finns startas, styrs och avslutas", async () => {

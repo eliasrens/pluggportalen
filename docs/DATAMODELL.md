@@ -1368,7 +1368,10 @@ klassens shards; **Klasskamp = rätt / `classes/{classId}.studentIds.length`**
   `where("status","in",["lobby","live"])` + `where("participatingClassIds",
   "array-contains-any",[egna klasser])` + onSnapshot (`watchMyActiveSessions`). Läraren
   läser alla. En avslutad match mellan klasser läses av eleven i en timme: `result` bär
-  namn ur alla klasser i matchen.
+  namn ur alla klasser i matchen. Samma gräns gäller formatens gemensamma dokument
+  (`sbScores`, `gr*`, `dk*`, `msPublic`; `liveDeltagare` i reglerna) och Meteorstormens
+  funktioner (`matchUtgangen`). Utan `finishedAt` räknas matchen som utgången. En match
+  med en klass har ingen gräns. `grPublic` och `dkPublic` (bara frågetexter) följer klassen.
 - **En klass per ny match (#1011):** reglerna kräver exakt en klass vid skapandet, och
   formuläret följer `MELLAN_KLASSER.live` (`src/gamemode-visibility.js`). En match med
   flera klasser som redan finns kan startas, styras och avslutas.
@@ -1692,7 +1695,7 @@ hela minuter 60–3600, `questionCount?`, `rewards?`; `hasOnly`), men
 | `dkPrivate/snapshot` | quiz: `{ facit[] }` | **bara läraren** (+ servern) | läraren, i sessionens batch |
 | `dkPrivate/stats` | `{ superservrar, virus, avbrutnaHack, kodlackor }` – klassens räknare (#832), aldrig per elev | **bara läraren** (+ servern) | **bara servern** |
 | `answers/{attemptId}` | svaret, rättat; `chest`/`chestIndex`/`chestAt` när filen öppnats | deltagare + lärare (som Live) | **bara servern** |
-| `dkPlayers/{uid}` | `{ uid, classId, name, gold (= MB), correct, incorrect, chests, protectedUntil, lastVictimUid, pending, lastHit, hackAttempts, hackSuccess, nextQ?, joinedAt, lastAnswerAt, lastChestAt }` – **inga koder** | deltagare + lärare (`grReader`) | **bara servern** |
+| `dkPlayers/{uid}` | `{ uid, classId, name, gold (= MB), correct, incorrect, chests, protectedUntil, lastVictimUid, pending, lastHit, hackAttempts, hackSuccess, nextQ?, joinedAt, lastAnswerAt, lastChestAt }` – **inga koder** | deltagare + lärare (`liveDeltagare`) | **bara servern** |
 | `dkEvents/{id}` | händelsen (som `grEvents`; lyckat hack = `type: "steal"`, `chest: "hack"`). Misslyckade hack skriver **ingen** händelse | deltagare + lärare | **bara servern** |
 | `dkMeta/leader` | `{ uid, gold, at }` | deltagare + lärare | **bara servern** |
 | `dkSelf/{uid}` | `{ code, codeVersion, offers[4] \| null (lobbyn, och "Välj ny kod" efter hack/kodläcka – #832), offersExpiresAt, kodbyte { orsak: "hack" \| "lacka", at } \| null, hack { targetUid, targetName, options[3], expiresAt } \| null }` | **bara eleven själv** – inte andra elever, inte läraren | **bara servern** |

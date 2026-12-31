@@ -2024,8 +2024,16 @@ service cloud.firestore {
           s.gameMode == 'plugga_quiz' && d.keys().hasOnly([field]) && d[field] is list &&
           d[field].size() == s.questionCount;
       }
-      function grReader() {
-        return (signedIn() && exists(livePath('players', request.auth.uid))) || liveTeacher();
+      // Eleven läser en avslutad match mellan klasser i en timme (resultatskärmen).
+      // Utan finishedAt räknas den som utgången. Pågående matcher och matcher med
+      // en klass har ingen gräns. Samma gräns i functions/kistspel-core.js (matchUtgangen).
+      function liveInomTiden(s) {
+        return s.status != 'finished' || s.participatingClassIds.size() == 1 ||
+          request.time < s.get('finishedAt', timestamp.value(0)) + duration.value(1, 'h');
+      }
+      // Formatens gemensamma dokument: deltagarna inom tiden, och läraren.
+      function liveDeltagare() {
+        return (signedIn() && exists(livePath('players', request.auth.uid)) && liveInomTiden(session())) || liveTeacher();
       }
 
       // --- Pluggmynt efter matchen (#557) ---
@@ -2095,10 +2103,7 @@ service cloud.firestore {
           gradeLiveClassesOk(request.resource.data));
       }
       function liveLasbar() {
-        let d = resource.data;
-        return minaKlasser(d.participatingClassIds) &&
-          (d.status != 'finished' || d.participatingClassIds.size() == 1 ||
-            request.time < d.get('finishedAt', request.time) + duration.value(1, 'h'));
+        return minaKlasser(resource.data.participatingClassIds) && liveInomTiden(resource.data);
       }
       allow get: if larare() || (resource == null && riktigElev()) || liveLasbar();
       allow list: if larare() || (resource.data.status in ['lobby', 'live'] &&
@@ -2160,9 +2165,9 @@ service cloud.firestore {
         allow update: if false;
         allow delete: if isAdmin();
       }
-      // Frågans poäng – läraren skriver EN gång, deltagarna läser.
+      // Frågans poäng – läraren skriver EN gång, deltagarna läser (liveDeltagare).
       match /sbScores/{qid} {
-        allow read: if liveTeacher() || (signedIn() && exists(livePath('players', request.auth.uid)));
+        allow read: if liveDeltagare();
         allow create: if sbScoreCreate(qid);
         allow update: if false;
         allow delete: if isAdmin();
@@ -2170,17 +2175,17 @@ service cloud.firestore {
       // Guldrushen (#563): guld, skydd, händelser och ledaren skriver BARA
       // servern (Cloud Functions, Admin SDK). Deltagare och lärare läser.
       match /grPlayers/{uid} {
-        allow read: if grReader();
+        allow read: if liveDeltagare();
         allow create, update: if false;
         allow delete: if isAdmin();
       }
       match /grEvents/{eventId} {
-        allow read: if grReader();
+        allow read: if liveDeltagare();
         allow create, update: if false;
         allow delete: if isAdmin();
       }
       match /grMeta/{docId} {
-        allow read: if grReader();
+        allow read: if liveDeltagare();
         allow create, update: if false;
         allow delete: if isAdmin();
       }
@@ -2200,17 +2205,17 @@ service cloud.firestore {
       // Datakuppen (#652): data, skydd, händelser och ledaren skriver BARA
       // servern. Deltagare och lärare läser – inga koder i dessa dokument.
       match /dkPlayers/{uid} {
-        allow read: if grReader();
+        allow read: if liveDeltagare();
         allow create, update: if false;
         allow delete: if isAdmin();
       }
       match /dkEvents/{eventId} {
-        allow read: if grReader();
+        allow read: if liveDeltagare();
         allow create, update: if false;
         allow delete: if isAdmin();
       }
       match /dkMeta/{docId} {
-        allow read: if grReader();
+        allow read: if liveDeltagare();
         allow create, update: if false;
         allow delete: if isAdmin();
       }
@@ -2228,7 +2233,7 @@ service cloud.firestore {
       }
       // status (bara servern) + questions (quizet, läraren i lobbyn).
       match /msPublic/{docId} {
-        allow read: if grReader();
+        allow read: if liveDeltagare();
         allow create: if msQuizDocCreate(docId, 'questions', 'questions');
         allow update: if false;
         allow delete: if liveLobbyCleanup();
@@ -2265,7 +2270,7 @@ service cloud.firestore {
         allow delete: if isAdmin();
       }
       match /kgPublic/{docId} {
-        allow read: if grReader();
+        allow read: if liveDeltagare();
         allow create: if kistQuizDocCreate(docId, 'questions', 'questions', 'kurragomma');
         allow update: if false;
         allow delete: if liveLobbyCleanup();

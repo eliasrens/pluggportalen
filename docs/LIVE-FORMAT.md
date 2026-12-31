@@ -134,7 +134,7 @@ kistformat – byt tema, inte motor:
 | Historiken | `datakuppen-history.js` = tema på `ks-historik.js` (+ `extraHtml` hackrutan, `classStatsExtra`) | ikon, enhet, texter, egna rutor |
 | Demoläget | `dk-demo.js` = tema på `ks-demo.js`; `preview/preview-datakuppen-demolage.html` kopplar projektordemon till elevvyn mot låtsasservern (`preview/datakuppen-elev-sim.js`, samma spelardokument) | specialhändelser, låtsasserverns moment |
 | Servern | `functions/datakuppen-server.js` (`createKistServer` med formatets tabell och samlingar) + egna moduler (`-koder`, `-hack`) + callables i `functions/index.js` (`guldrushCall`) | egna moment |
-| Regler | grenen "Datakuppen" i `firestore.rules` (`kistSessionCreateOk`/`kistSessionUpdateOk`, `grReader`) | samlingar, inställningsfält |
+| Regler | grenen "Datakuppen" i `firestore.rules` (`kistSessionCreateOk`/`kistSessionUpdateOk`, `liveDeltagare`) | samlingar, inställningsfält |
 
 **Hemligheter per elev** (Datakuppens koder) är ett mönster värt att
 återanvända: ett dokument bara eleven själv läser (`dkSelf/{uid}`) och ett
