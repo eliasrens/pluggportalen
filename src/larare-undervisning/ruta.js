@@ -8,7 +8,7 @@
 import { el, esc } from "../teacher-shared.js";
 import { temaAttribut } from "./vy.js";
 
-/** `html` är rutans innehåll. Returnerar { box, stang }. Esc, klick utanför och [data-avbryt] stänger. */
+/** `html` är rutans innehåll. Returnerar { box, stang }. Esc, klick utanför, [data-avbryt] och ett sidbyte stänger. */
 export function ruta(html, { etikett }) {
   const bakgrund = el(`<div class="provl-bakgrund larare-ui uv-ruta" ${temaAttribut()}><div class="provl-ruta uv-rutinnehall uv-form teacher-dark" role="dialog" aria-modal="true" aria-label="${esc(etikett)}">${html}</div></div>`);
   const box = bakgrund.firstElementChild;
@@ -16,6 +16,7 @@ export function ruta(html, { etikett }) {
   const stang = () => {
     bakgrund.remove();
     document.removeEventListener("keydown", tangent, true);
+    window.removeEventListener("hashchange", stang);
     fore?.focus?.();
   };
   // Först av alla: Esc stänger rutan, inte detaljytan under den.
@@ -25,6 +26,7 @@ export function ruta(html, { etikett }) {
     stang();
   };
   document.addEventListener("keydown", tangent, true);
+  window.addEventListener("hashchange", stang); // rutan följer inte med till en annan sida
   bakgrund.addEventListener("click", (e) => { if (e.target === bakgrund) stang(); });
   box.querySelectorAll("[data-avbryt]").forEach((b) => b.addEventListener("click", stang));
   document.body.append(bakgrund);

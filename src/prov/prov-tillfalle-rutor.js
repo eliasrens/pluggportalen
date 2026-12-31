@@ -282,7 +282,7 @@ export function stangRuta(tf, klar) {
     <p class="hint">Fokusläget som provet satte tas bort. Du kan öppna provet igen om det behövs.</p>
     <p class="provl-tf-fel msg error" role="alert" hidden></p>
     <div class="provl-tf-knappar">
-      <button class="btn danger" data-act="stang" autofocus>Stäng provet</button>
+      <button class="btn uv-huvud" data-act="stang" autofocus>Stäng provet</button>
       <button class="btn ghost" data-avbryt>Avbryt</button>
     </div>`, { etikett: `Stäng ${tf.provNamn}` });
   const knapp = box.querySelector('[data-act="stang"]');

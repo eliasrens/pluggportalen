@@ -13,6 +13,7 @@ import { getClasses } from "../data-classes.js";
 import { formatKlockslag } from "../class-lock.js";
 import { syncServerClock } from "../data-class-lock.js";
 import { filterClasses, myRole } from "../teacher-role.js";
+import { countLabel } from "../teacher-classes-store.js";
 import { avsnitt, detaljyta, fakta, fallbar, h, knapp, rader, sidhuvud, tomtLage } from "../larare-ui/index.js";
 import { enkelYta, felText, oppnaYta } from "../larare-undervisning/vy.js";
 import { detaljknappar, direktknapp, listrad } from "../larare-undervisning/rad.js";
@@ -97,7 +98,7 @@ export async function pageProvTillfallen(ctx) {
     const extra = tf.tidsgransMin ? Object.keys(tf.extraTid || {}).length : 0;
     return listrad({
       id: tf.id, namn, data: { "data-tillfalle": tf.id }, val: mer,
-      under: [klassnamn(tf), `${antalElever(tf)} elever`, tf.tidsgransMin && `${tf.tidsgransMin} min${extra ? ` (${extra} med extra tid)` : ""}`, datum(oppnat(tf) ?? skapad(tf))].filter(Boolean).join(" · "),
+      under: [klassnamn(tf), countLabel(antalElever(tf)), tf.tidsgransMin && `${tf.tidsgransMin} min${extra ? ` (${extra} med extra tid)` : ""}`, datum(oppnat(tf) ?? skapad(tf))].filter(Boolean).join(" · "),
       lage: antal && tf.status === STATUS.STANGT ? h("span", { class: "lu-pagar" }, `${antal} att rätta`)
         : tf.rattStatus?.antal ? rattStatusText(tf.rattStatus) : tf.status === STATUS.OPPET && oppnat(tf) ? `Öppet sedan ${formatKlockslag(oppnat(tf))}` : "",
       direkt: direkt.map((k) => direktknapp(k.text, `${namn}, ${klassnamn(tf)}`, k.onClick)),
@@ -113,7 +114,7 @@ export async function pageProvTillfallen(ctx) {
           ["Elever", String(antalElever(tf))],
           tf.status !== STATUS.FORBERETT && ["Frågor", String(antalFragor(tf.fragor))],
           ["Tidsgräns", tf.tidsgransMin ? `${tf.tidsgransMin} minuter` : "Ingen"],
-          tf.tidsgransMin && Object.keys(tf.extraTid || {}).length > 0 && ["Extra tid", `${Object.keys(tf.extraTid).length} elever`],
+          tf.tidsgransMin && Object.keys(tf.extraTid || {}).length > 0 && ["Extra tid", countLabel(Object.keys(tf.extraTid).length)],
           ["Helskärm", helskarmPa(tf) ? "På" : "Av"],
           oppnat(tf) ? ["Öppnat", `${datum(oppnat(tf))} ${formatKlockslag(oppnat(tf))}`] : ["Skapat", datum(skapad(tf))],
           tf.rattStatus?.antal > 0 && ["Rättning", rattStatusText(tf.rattStatus)],

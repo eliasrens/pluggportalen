@@ -135,7 +135,7 @@ export async function renderLista(ctx, rot, { meddelande = "", tidigare = false 
     const alla = {
       oppna: { text: "Öppna", onClick: () => oppna(fs) },
       oppnaIgen: { text: "Öppna igen", onClick: () => oppna(fs) },
-      stang: { text: "Stäng", onClick: () => stang(fs) },
+      stang: { text: "Stäng frågan", onClick: () => stang(fs) },
       redigera: { text: "Redigera", ikon: "pencil", onClick: till(redigeraHash(fs.id)) },
       resultat: { text: "Visa resultat", ikon: "chart", onClick: till(resultatHash(fs.id)) },
       projektor: { text: "Projektor", ikon: "eye", onClick: till(projektorHash(fs.id)) },

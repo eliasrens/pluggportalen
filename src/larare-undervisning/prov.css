@@ -5,7 +5,7 @@
    ========================================================================== */
 
 /* --- Listorna -------------------------------------------------------------------- */
-.provl-tillfallen { --uv-atgard: 280px; }
+.provl-tillfallen { --uv-atgard: 312px; }
 .provl-sida .provl-ratta-rad { column-gap: var(--lu-avst-24); padding: var(--lu-avst-4) 0; }
 .provl-sida .provl-ratta-rad .lu-radtext { display: grid; overflow-wrap: anywhere; }
 .provl-sida .provl-innehall { margin: 0; padding: 0; list-style: none; }

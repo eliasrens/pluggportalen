@@ -25,7 +25,7 @@ export function tillfalleVal(ctx, tf, { klar, raderad = klar }) {
   const till = (hash) => () => ctx.go(hash);
   return {
     oppna: tf.status !== STATUS.OPPET && { text: kord ? "Öppna igen" : "Öppna", ikon: "bolt", onClick: () => oppnaRuta(tf, klar) },
-    stang: tf.status === STATUS.OPPET && { text: "Stäng", ikon: "lock", onClick: () => stangRuta(tf, klar) },
+    stang: tf.status === STATUS.OPPET && { text: "Stäng provet", ikon: "lock", onClick: () => stangRuta(tf, klar) },
     oversikt: kord && { text: "Översikt", ikon: "users", onClick: till(oversiktHash(tf.id)) },
     ratta: kord && { text: "Rätta", ikon: "pencil", onClick: till(rattaHash(tf.id)) },
     rattaAlla: kord && { text: "Rätta alla automatiska frågor", ikon: "check", onClick: till(`${rattaHash(tf.id)}&rattaAlla=1`) },

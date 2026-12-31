@@ -62,7 +62,7 @@ body:has(.uv-sida) .container.container { max-width: none; margin: 0; padding: 0
 .uv-sida .uv-plats-svar { flex-basis: 100%; }
 .uv-sida .uv-plats-svar:empty { display: none; }
 .uv-sida .lu-delad .uv-direkt { display: none; }
-.uv-sida .uv-detaljknappar { display: flex; align-items: center; justify-content: space-between; gap: var(--lu-avst-16); }
+.uv-sida .uv-detaljknappar { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--lu-avst-16); }
 
 @container uv-lista (min-width: 860px) {
   .uv-sida .uv-radknapp { grid-template-columns: minmax(0, 1fr) 264px 18px; padding: var(--lu-avst-4) 0; }
