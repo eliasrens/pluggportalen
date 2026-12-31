@@ -17,10 +17,10 @@ const spretben = (x, z, hojd, ut, farg, radie) => {
 };
 
 /** Ett ljus i mässingsstake med foten på y. */
-const ljus = (x, y, val = {}) => [
+const ljus = (x, y, h = 0.13) => [
   cyl([0.035, 0.042, 0.05], MASSING, [x, y + 0.025, 0], { sidor: 12, kant: 0.012 }),
-  cyl([0.02, 0.02, 0.13], VIT, [x, y + 0.11, 0], { sidor: 10, kant: 0.01 }),
-  kula(0.024, GUL, [x, y + 0.205, 0], { skala: [0.8, 1.5, 0.8], kant: 0.008, glod: true, ...val }),
+  cyl([0.02, 0.02, h], VIT, [x, y + 0.045 + h / 2, 0], { sidor: 10, kant: 0.01 }),
+  kula(0.024, GUL, [x, y + h + 0.075, 0], { skala: [0.8, 1.5, 0.8], kant: 0.008, glod: true }),
 ];
 
 /** Femuddig platt stjärna, vänd framåt. */
@@ -51,13 +51,13 @@ export const MATPLATS = {
     ],
   },
   bordslopare: {
-    yta: [1, 0.5], hojd: 0.3, sort: "smasak", lyser: 0.24,
+    yta: [1, 0.5], hojd: 0.3, sort: "smasak", lyser: 0.26,
     delar: [
       lada([0.84, 0.018, 0.36], ROD, [0, 0.009, 0], { runda: 0, kant: 0.012 }),
       ...[-0.1, 0, 0.1].map((z) => lada([0.842, 0.02, 0.035], RUTA, [0, 0.01, z], { runda: 0, kant: 0 })),
       ...[-0.3, 0.3].map((x) => lada([0.035, 0.021, 0.362], VIT, [x, 0.0105, 0], { runda: 0, kant: 0 })),
       ...[-1, 1].flatMap((s) => [-0.14, -0.07, 0, 0.07, 0.14].map((z) => lada([0.05, 0.012, 0.018], ROD, [s * 0.445, 0.006, z], { runda: 0, kant: 0.006 }))),
-      ...ljus(0, 0.02),
+      ...ljus(0, 0.02, 0.165),
     ],
   },
   barstol: {
