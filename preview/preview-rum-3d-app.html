@@ -136,9 +136,9 @@
       })();
     </script>
     <script type="module" src="../src/app.js"></script>
-    <style>#pv-server{left:20px;bottom:76px}@media(max-width:1000px){#pv-server{left:76px;top:22px;bottom:auto}}</style>
-    <label id="pv-server" style="position:fixed;z-index:20;background:#fff;border:1px solid #999;border-radius:8px;padding:2px 6px;font:12px sans-serif">Servern
+    <style>#pv-server{left:20px;bottom:76px;max-width:215px}@media(max-width:1000px){#pv-server{left:76px;top:22px;bottom:auto}}</style>
+    <label id="pv-server" style="position:fixed;z-index:2000;background:#fff;border:1px solid #999;border-radius:8px;padding:2px 6px;font:12px sans-serif">Servern
       <select onchange="window.__fakeFs.server = this.value"><option value="svarar">svarar</option><option value="nekar">nekar</option><option value="tyst">svarar inte</option><option value="utan-kvitto">visar inte dagens mynt</option></select>
-      <button type="button" onclick="this.textContent = `Rumstid ${window.__fakeFs.bytRumstid() ? "på" : "av"}`">Byt Rumstid i 4B</button></label>
+      <button type="button" onclick="this.textContent = `Rumstid ${window.__fakeFs.bytRumstid() ? 'på' : 'av'}`">Byt Rumstid i 4B</button></label>
   </body>
 </html>

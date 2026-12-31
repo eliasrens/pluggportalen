@@ -11,7 +11,7 @@ import { SEED } from "./seed.js";
 const LS = "pv1011.fs";
 let start = SEED;
 try {
-  if (/[?&]reset\b/.test(location.search)) localStorage.removeItem(LS);
+  if (/[?&]reset\b/.test(location.search)) for (const nyckel of [LS, ...Object.keys(localStorage).filter((n) => n.startsWith("pp:rum3d:tid:"))]) localStorage.removeItem(nyckel);
   const sparat = localStorage.getItem(LS);
   if (sparat) start = JSON.parse(sparat);
 } catch { /* ingen localStorage */ }

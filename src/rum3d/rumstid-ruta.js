@@ -57,7 +57,7 @@ export function skapaTidsruta({ vid }) {
   const tillbaka = knapp("Tillbaka in i rummet", () => vid.tillbaka(), "rum3d-slut-ja");
   const laxor = knapp("🎒 Läxor", () => go("#/elev/laxor")), plugga = knapp("📚 Plugga", () => go("#/elev/plugga"));
   const djur = knapp("🐾 Mata djuren och hämta gåvor", skot), djurRad = h("p", { role: "status" });
-  const rakna = knapp("✖️ Räkna", borja), sluta = knapp("Sluta räkna", slutaRakna);
+  const rakna = knapp("🔢 Räkna", borja), sluta = knapp("Sluta räkna", slutaRakna);
   const mer = h("p"), svar = h("div", { klass: "rum3d-slut-fa" });
   const start = h("div", { klass: "rum3d-slut-del" }, mer, rakna, h("div", { klass: "rum3d-slut-rad" }, laxor, plugga), djur, djurRad);
   const ovning = h("div", { klass: "rum3d-slut-del" }, svar, sluta);
