@@ -89,7 +89,7 @@
 .om-sida .uv-form code { padding: 0; background: none; color: inherit; }
 
 /* --- Guiden -------------------------------------------------------------------- */
-.om-sida .wz { max-width: 960px; }
+.om-sida .wz { container: guide / inline-size; max-width: 960px; }
 .om-sida .wz-amne { margin: 0 0 var(--lu-avst-16); }
 .om-sida .wz-stepper { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--lu-avst-16); margin: 0 0 var(--lu-avst-24); padding: 0; list-style: none; }
 .om-sida .wz-stepbtn { display: flex; align-items: baseline; gap: var(--lu-avst-8); width: 100%; min-height: 44px; padding: var(--lu-avst-8) 0; border: 0; border-top: 2px solid var(--lu-linje); background: none; color: var(--lu-text-svag); font: 550 var(--lu-text-2)/1.45 var(--lu-typsnitt); text-align: left; cursor: pointer; }
@@ -135,7 +135,8 @@
 .om-lagen { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 0 var(--lu-avst-24); margin-top: var(--lu-avst-8); }
 .om-sida .om-lage { align-items: flex-start; padding: var(--lu-avst-8) 0; }
 
-@media (max-width: 720px) {
+/* Namnen får plats bredvid varandra först när guiden själv är så här bred (menyn tar olika mycket av fönstret) */
+@container guide (max-width: 719px) {
   .om-sida .wz-stepper { gap: var(--lu-avst-8); }
   .om-sida .wz-steplabel { display: none; }
   .om-sida .wz-stepbtn.active .wz-steplabel { display: inline; }
