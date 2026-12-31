@@ -1190,11 +1190,6 @@ body:has(.teacher-dark) .container { max-width: min(1280px, 96vw); }
   box-shadow: var(--t-shadow);
   padding: 24px;
 }
-.teacher-dark .subpanel {
-  background: var(--t-surface-2);
-  border: 1px solid var(--t-border);
-  border-radius: 12px;
-}
 .teacher-dark .subhead {
   display: flex;
   align-items: center;
@@ -1643,14 +1638,6 @@ body:has(.teacher-dark) .container { max-width: min(1280px, 96vw); }
   flex-wrap: wrap;
   align-items: center;
   gap: 10px;
-}
-
-.subpanel {
-  background: #f6faff;
-  border: 2px solid #e2ecfb;
-  border-radius: 14px;
-  padding: 18px;
-  margin: 12px 0 4px;
 }
 
 /* --- Knappvarianter -------------------------------------------------------- */

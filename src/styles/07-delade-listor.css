@@ -12,14 +12,6 @@
   gap: 10px;
 }
 
-.subpanel {
-  background: #f6faff;
-  border: 2px solid #e2ecfb;
-  border-radius: 14px;
-  padding: 18px;
-  margin: 12px 0 4px;
-}
-
 /* --- Knappvarianter -------------------------------------------------------- */
 
 .btn.small {
