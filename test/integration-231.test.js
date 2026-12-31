@@ -77,6 +77,8 @@ function makeFakeDb(seed = {}) {
     now: () => clock,
     doc: (_db, coll, id) => ({ kind: "doc", coll, id, path: `${coll}/${id}` }),
     collection: (_db, coll) => ({ kind: "collection", coll }),
+    where: (falt, _op, varde) => ({ falt, varde }), // bara array-contains används
+    query: (ref, villkor) => ({ ...ref, villkor }),
     getDoc: async (ref) => {
       counts.getDoc++;
       getDocByColl[ref.coll] = (getDocByColl[ref.coll] || 0) + 1;
@@ -92,7 +94,7 @@ function makeFakeDb(seed = {}) {
       const prefix = `${ref.coll}/`;
       const docs = [];
       for (const [key, data] of store.entries()) {
-        if (key.startsWith(prefix)) {
+        if (key.startsWith(prefix) && (!ref.villkor || (data[ref.villkor.falt] || []).includes(ref.villkor.varde))) {
           docs.push({ id: key.slice(prefix.length), data: () => JSON.parse(JSON.stringify(data)) });
         }
       }
