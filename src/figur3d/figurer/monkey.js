@@ -12,7 +12,7 @@ export const recept = {
   delar: (matt) => [
     ...stdKropp(matt, PALS, LJUS),
     ...svansUr("M64 98 Q86 98 84 78", PALS, 6),
-    ...par((d) => ovaltOra([50 + d * 23, 35], [7.5, 7.5], PALS, [LJUS, 4, 4], { djup: 3.5 })),
+    ...par((d) => ovaltOra([50 + d * 23, 35], [7.5, 7.5], PALS, [LJUS, 4, 4], { djup: 3.5, sidan: true })),
     stdHuvud(PALS),
     // ljus ansiktsmask
     flack("huvud", "M36 33 Q50 25 64 33 Q66 52 50 54 Q34 52 36 33", [50, 41], huvud, LJUS, { ringar: 6 }),

@@ -68,7 +68,7 @@ export const spetsoron = (farg, inne) => par((dir) => {
 });
 export const SPETSORON = stickerPar("öra", [66.9, 22.5], [67.9, 5.5], 7);
 
-/** Ringen runt ett litet öra, på huvudets yta. */
+/** Ringen runt ett öra på sidan, på huvudets yta. */
 function faste([[cx, cy], [rx, ry, djup]], dir) {
   const ring = Array.from({ length: 17 }, (_, i) => {
     const a = (i / 16) * 2 * Math.PI;
@@ -84,15 +84,15 @@ function faste([[cx, cy], [rx, ry, djup]], dir) {
 }
 
 /**
- * Öra som är en oval i bilden. inne = [färg, rx, ry] eller null. liten = ett litet öra på sidan: strecket går runt hela
+ * Öra som är en oval i bilden. inne = [färg, rx, ry] eller null. sidan = örat sitter på sidan: strecket går runt hela
  * örat där det sitter fast, så att det har en hel kontur också rakt från sidan.
  */
-export function ovaltOra([x, y], [rx, ry], farg, inne, { djup = 4, inX = x, liten = false } = {}) {
+export function ovaltOra([x, y], [rx, ry], farg, inne, { djup = 4, inX = x, sidan = false } = {}) {
   const form = [[x, y, 0], [rx - LINJE / 2, ry - LINJE / 2, djup]], yta = kulYta(...form), dir = Math.sign(x - 50);
   return [
     del("huvud", agg(...form, 18, 10), farg),
     ...(inne ? [ritat("huvud", pa(fyll(oval(inX, y, inne[1], inne[2], 16), [inX, y], 3), yta, 0.4), inne[0])] : []),
-    ...(liten ? [faste(form, dir)] : skarv(yta, dir, [0, 150])),
+    ...(sidan ? [faste(form, dir)] : skarv(yta, dir, [0, 150])),
   ];
 }
 /** Runda öron på huvudet, roundEar i art-style.js. */

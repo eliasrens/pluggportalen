@@ -13,7 +13,7 @@ export const recept = {
     ...stdKropp(matt, PALS, VIT),
     ...svansUr("M64 98 Q82 100 84 88", PALS, 6),
     del("svans", agg([85, 86, -13], [3.3, 3.3, 3.3], 12, 8), FLACK, { kant: TUNN }),
-    ...par((d) => ovaltOra([50 + d * 21, 30], [7, 4.5], PALS, null, { liten: true })),
+    ...par((d) => ovaltOra([50 + d * 21, 30], [7, 4.5], PALS, null, { sidan: true })),
     ...par((d) => form("huvud", `M${50 + d * 9} 18 Q${50 + d * 14} 10 ${50 + d * 9} 8 Q${50 + d * 7} 13 ${50 + d * 6} 19 L${50 + d * 9} 18`, [50 + d * 8.7, 13.5], HORN, { fram: 2.4, kant: TUNN })),
     stdHuvud(PALS),
     flack("huvud", "M31 30 Q40 24 43 33 Q40 42 31 38 Q31 34 31 30", [36, 33.5], huvud, FLACK, { ringar: 5 }),

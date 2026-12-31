@@ -12,7 +12,7 @@ export const recept = {
   delar: (matt) => [
     ...stdKropp(matt, PALS, LJUS),
     ...par((d) => form("huvud", `M${50 + d * 9} 18 Q${50 + d * 15} 8 ${50 + d * 9} 4 Q${50 + d * 6} 10 ${50 + d * 6} 18 L${50 + d * 9} 18`, [50 + d * 8.8, 11.5], HORN, { fram: 2.8, kant: TUNN })),
-    ...par((d) => ovaltOra([50 + d * 23, 37], [7, 4], PALS, null, { liten: true })), // hängöron
+    ...par((d) => ovaltOra([50 + d * 23, 37], [7, 4], PALS, null, { sidan: true })), // hängöron
     stdHuvud(PALS),
     form("huvud", "M46 52 Q50 65 54 52 L46 52", [50, 55], PALS, { z: 14.5, fram: 2.5, kant: TUNN }), // getskägg
     nosparti(NOS, MULE), nos(ansikte, 45, BLACK, 2.6, 2), leende(ansikte, 50, 4),

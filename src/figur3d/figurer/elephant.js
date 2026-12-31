@@ -13,7 +13,7 @@ export const recept = {
   matt: stdMatt({ ansikte, ogon: OGON, hals: { fram: 73 } }),
   delar: (matt) => [
     ...stdKropp(matt, PALS, LJUS),
-    ...par((d) => ovaltOra([50 + d * 23, 36], [11, 13], PALS, [INNE, 6, 8], { djup: 3.5, inX: 50 + d * 22 })),
+    ...par((d) => ovaltOra([50 + d * 23, 36], [11, 13], PALS, [INNE, 6, 8], { djup: 3.5, inX: 50 + d * 22, sidan: true })),
     stdHuvud(PALS),
     del("huvud", ror(SNABEL, 3.1, { nu: 12, nv: 14 }), PALS, { kant: 1.7 }),
     ...ogon(huvud, OGON), ...kinder(huvud, 40, 16),
