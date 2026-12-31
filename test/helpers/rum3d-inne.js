@@ -6,6 +6,7 @@
 import { bilder } from "./tre-rig.js";
 import { Handelse } from "./prov-mini-dom.js";
 import { YTOR, skapaRumRigg } from "./rum3d-scen.js";
+import { matSteg } from "../../src/data-room.js";
 import { ROOM_UPGRADE_IDS, getItem, itemIdFromKey } from "../../src/shop-items.js";
 
 const STORA = ROOM_UPGRADE_IDS.filter((id) => !getItem(id).litet), SMA = ROOM_UPGRADE_IDS.filter((id) => getItem(id).litet);
@@ -56,13 +57,17 @@ export async function skapaInneRigg() {
       if (start) m.bytRum(start);
       const ritas = () => ({ ...m.rum, ...m.syns() }); // som visa() i rum-sida.js
       const slackta = new Set(), logg = { tips: null, sagt: [], ut: 0, byten: [] };
-      const { scen, ritat } = rigg.starta({ rum: ritas(), lugnt, slackta });
+      const { scen, ritat } = rigg.starta({ rum: ritas(), lugnt, slackta, stegFor: (id) => matSteg(spar.sd, id) });
       const yta = globalThis.document.createElement("div");
       globalThis.document.body.append(yta);
       const inne = skapaInne({
         scen, bilder: { ...bilder(), verktyg: null, handsak: null }, lugnt, yta, rum: m.rum, plats,
         vid: {
-          tips: (t) => { logg.tips = t; }, sag: (t) => logg.sagt.push(t), ut: () => { logg.ut++; }, visa() {}, spar,
+          tips: (t) => { logg.tips = t; }, sag: (t) => logg.sagt.push(t), ut: () => { logg.ut++; }, spar,
+          visa() { // som visa() i rum-sida.js
+            inne.satRum(m.rum);
+            scen.visaSaker(m.syns().saker);
+          },
           arTand: (n) => !slackta.has(n), tand: (n, pa) => scen.tand(n, pa),
           gaTill(i) { // som bytRum i rum-sida.js
             const fran = m.rum.index;

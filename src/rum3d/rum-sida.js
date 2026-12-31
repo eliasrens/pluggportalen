@@ -16,9 +16,9 @@
 // ============================================================================
 
 import { currentStudentId } from "../data.js";
+import { matSteg } from "../data-room.js";
 import { flash } from "../ui.js";
 import { createFullscreenButton } from "../helskarm.js";
-import { laddaHusPokaler } from "../hitta-ratt/hr-pokal-rum.js";
 import { skapaEgnaBilder } from "./rum-djurbild.js";
 import { kannPokaler } from "./recept/pokaler.js";
 import { rumDorrar } from "./rum-dorrar.js";
@@ -30,15 +30,17 @@ import { laddaRumScen, provaIgen, varLangsam } from "./rum-ladda.js";
 import { vagFri } from "./rum-ledigt.js";
 import { lasLjusval } from "./rum-ljusval.js";
 import { skapaMarkor } from "./rum-markor.js";
+import { TUGGA_NEKAD, skapaMat } from "./rum-mat.js";
 import { skapaMoblering } from "./rum-mobler.js";
+import { hamtaPokaler, pokalBesked } from "./rum-pokaler.js";
 import { oppnaSparning } from "./rum-spara.js";
 import { skapaStyr } from "./rum-styr.js";
+import { tomtRum } from "./rum-tips.js";
 
 const TOPP = 62; // px: knapparna högst upp
 const OMSTART_MS = 1000; // efter att webbläsaren tappat grafiken
 const IGEN_MS = 60000; // tappas den igen så här snart är det inget att försöka mer med
 const TEXT = {
-  valkommen: "Välkommen till ditt rum i 3D! Alla dina saker ligger i lådan. Dra ut dem och möblera som du vill.",
   hall: "Flytta med pilarna och vrid med R. Enter ställer ner. Escape avbryter.",
   dorr: "Det går inte att gå in genom dörren nu. Flytta en möbel om du vill kunna göra det.",
   fel: "Rummet gick inte att spara just nu. Inget försvinner. Vi försöker igen.",
@@ -49,9 +51,6 @@ const TEXT = {
   ingen3d: "Rummet i 3D går inte att visa på den här datorn. Dina saker är kvar.",
   langsam: "Datorn orkar inte visa rummet i 3D just nu. Dina saker är kvar.",
 };
-
-/** Tomt i alla rum: eleven har inte möblerat än. */
-const forstaGangen = (rumLista) => rumLista.every((r) => !Object.keys(r.saker).length && !Object.keys(r.djur).length);
 
 export function oppnaRumSida({ lager, titel, vidFarg = () => {}, avatar = () => ({}), stangOverst = () => false, laddaScen = laddaRumScen }) {
   const meId = currentStudentId();
@@ -85,6 +84,7 @@ export function oppnaRumSida({ lager, titel, vidFarg = () => {}, avatar = () => 
       bytRum, visa,
     },
   });
+  const slutaAta = skapaMat({ yta, rummet: () => ({ scen }) });
   let tangenter = null; // saken som tangentbordet tog ur lådan, så att fokus hittar tillbaka
   const matare = new ResizeObserver(matt);
 
@@ -107,7 +107,7 @@ export function oppnaRumSida({ lager, titel, vidFarg = () => {}, avatar = () => 
     }
     if (!hall && !gang.inne) lada.rita();
     const drar = !!styr?.drar;
-    hud.visa({ m, drar, tips: gang.inne ? "" : hall && !drar ? TEXT.hall : forstaGangen(m.rumLista) ? TEXT.valkommen : "" });
+    hud.visa({ m, drar, tips: gang.inne ? "" : hall && !drar ? TEXT.hall : tomtRum(m, spar) });
     // En knapp som försvann får inte ta tangentbordet med sig.
     if (rot.contains(fokus) && (fokus.disabled || fokus.hidden)) yta.focus();
   }
@@ -201,7 +201,10 @@ export function oppnaRumSida({ lager, titel, vidFarg = () => {}, avatar = () => 
       osparat = false;
       hud?.osparat("");
       hud?.sag(TEXT.sparat);
-    } else if (lage === "tugga") visa();
+    } else if (lage === "tugga") {
+      visa();
+      if (!stangd) hud?.sag(TUGGA_NEKAD);
+    }
   }
 
   function vidTangent(e) {
@@ -328,21 +331,22 @@ export function oppnaRumSida({ lager, titel, vidFarg = () => {}, avatar = () => 
     rot.append(...hud.delar, lada.el);
     hud.kvall(ljus.kvall);
     if (osparat) hud.osparat(TEXT.fel);
-    nyScen = (o) => skapa({ bildFor: bilder.iScenen, slackta: ljus.slackta, ...o });
+    nyScen = (o) => skapa({ bildFor: bilder.iScenen, stegFor: (id) => matSteg(spar?.sd, id), slackta: ljus.slackta, ...o });
     startaScen(fastNiva);
     if (!scen) return;
     matare.observe(rot);
     matare.observe(lada.el);
-    hamtaPokaler();
+    laddaPokaler();
   }
 
-  async function hamtaPokaler() {
-    const mitt = spar;
-    const res = await laddaHusPokaler({ uid: meId, schack: mitt.sd.schack }).catch(() => null);
-    if (!res || stangd || spar !== mitt) return;
-    mitt.pokaler = [...res.pokaler.values()];
-    kannPokaler(mitt.pokaler);
+  async function laddaPokaler() {
+    const mitt = spar, pokaler = await hamtaPokaler(mitt, meId);
+    if (!pokaler || stangd || spar !== mitt) return;
+    mitt.pokaler = pokaler;
+    kannPokaler(pokaler);
     visa();
+    const besked = pokalBesked(mitt, meId);
+    if (besked) hud.sag(besked);
   }
 
   function stang() {
@@ -355,6 +359,7 @@ export function oppnaRumSida({ lager, titel, vidFarg = () => {}, avatar = () => 
     m?.avbryt();
     slappScen();
     gang.stada();
+    slutaAta();
     hud?.stada();
     rot.remove();
     if (!spar) return Promise.resolve();

@@ -1,8 +1,9 @@
 // ============================================================================
 // Rummet i 3D (#1010): scenen. Laddas bara med import() (rum-ladda.js).
 //
-//   const scen = skapaRumScen({ T, lugnt, bildFor, slackta, tillReserv, fastNiva });
+//   const scen = skapaRumScen({ T, lugnt, bildFor, stegFor, slackta, tillReserv, fastNiva });
 //   bildFor(id) → SVG | { form, ladda } | null, för bilder som bara den som startar scenen vet om (kartans pokal, djuren). fastNiva: vakten sänker aldrig
+//   stegFor(id) → maträttens tuggsteg 0–3. En ny form ritas vid nästa visaSaker
 //
 //   el                                   canvasen. Den som startar scenen lägger den i sidan
 //   storlek({ bredd, hojd, topp, lada }) px. topp och lada = det som täcks upptill och nertill
@@ -52,7 +53,7 @@ const DOMAR = 4;
 const I_RAD_MS = 15000;
 
 /** @param {(canvas:HTMLCanvasElement)=>object} [o.skapaRenderare]  byts ut i testerna */
-export function skapaRumScen({ T, lugnt = false, bildFor, slackta, tillReserv = () => {}, fastNiva = null, skapaRenderare }) {
+export function skapaRumScen({ T, lugnt = false, bildFor, stegFor, slackta, tillReserv = () => {}, fastNiva = null, skapaRenderare }) {
   const canvas = document.createElement("canvas");
   canvas.setAttribute("aria-hidden", "true");
   canvas.style.display = "block";
@@ -69,7 +70,7 @@ export function skapaRumScen({ T, lugnt = false, bildFor, slackta, tillReserv = 
   const ljus = byggLjus(T);
   const skal = byggSkal(T, { material });
   let smutsig = true;
-  const saker = skapaSaker(T, { material, bildFor, slackta, paAndrad: () => { smutsig = true; } });
+  const saker = skapaSaker(T, { material, bildFor, stegFor, slackta, paAndrad: () => { smutsig = true; } });
   const varld = new T.Group();
   scen.add(...ljus.delar, skal.grupp, saker.grupp, varld);
 

@@ -2,7 +2,8 @@
 // Rummet i 3D (#1010): sakerna i rummet. Ett ritanrop var, två för en platt bild (three ritar båda
 // sidorna för sig), och ett för alla skuggfläckar tillsammans (#1013).
 //
-//   const saker = skapaSaker(T, { material, bildFor, slackta, paAndrad });
+//   const saker = skapaSaker(T, { material, bildFor, stegFor, slackta, paAndrad });
+//   stegFor(id)                  maträttens tuggsteg 0–3 just nu. visa() byter form när steget är ett annat (#1019)
 //   slackta                      Set med nycklarna på det som är släckt. Den som startar scenen äger den, så det som är
 //                                släckt förblir släckt när eleven går till ett annat rum och tillbaka
 //   saker.visa(karta, matt)      `saker` ur lasRum3d. Bara det som är ändrat byggs om eller flyttas. → ändrades något?
@@ -18,7 +19,7 @@ import { itemIdFromKey } from "../shop-items.js";
 import { ritaSken } from "../tre/sken.js";
 import { receptFor } from "./recept.js";
 import { bildMatt, skapaBilder } from "./rum-bild.js";
-import { skapaFormer, skuggaUtanKontur, visaKontur } from "./rum-bygg.js";
+import { formNyckel, skapaFormer, skuggaUtanKontur, visaKontur } from "./rum-bygg.js";
 import { platsIRum, vaggLage } from "./rum-plats.js";
 import { MAX_DJUR, MAX_SAKER } from "./rum-tal.js";
 
@@ -26,7 +27,7 @@ const LUTNING = 0.26; // en platt bild lutar bakåt, så att den inte ser hoptry
 const FRAN_VAGG = 0.03;
 const FRAN_GOLV = 0.02;
 
-export function skapaSaker(T, { material, bildFor, slackta = new Set(), paAndrad = () => {} }) {
+export function skapaSaker(T, { material, bildFor, stegFor = () => 0, slackta = new Set(), paAndrad = () => {} }) {
   const grupp = new T.Group();
   const finns = new Map();
   const former = skapaFormer(T);
@@ -49,7 +50,7 @@ export function skapaSaker(T, { material, bildFor, slackta = new Set(), paAndrad
   let markerad = null; // nyckeln på saken med den valda konturen
 
   function byggRecept(o) {
-    o.kropp = new T.Mesh(former.for(o.id), material.kropp);
+    o.kropp = new T.Mesh(former.for(o.id, o.steg), material.kropp);
     o.kropp.receiveShadow = true;
     o.kropp.castShadow = o.recept.sort === "golv" || o.recept.sort === "smasak";
     skuggaUtanKontur(o.kropp);
@@ -77,7 +78,7 @@ export function skapaSaker(T, { material, bildFor, slackta = new Set(), paAndrad
 
   function ny(nyckel) {
     const id = itemIdFromKey(nyckel), recept = receptFor(id);
-    const o = { nyckel, id, recept, grupp: new T.Group(), kropp: null, vands: null, flack: null, vagg: null };
+    const o = { nyckel, id, recept, steg: stegFor(id), grupp: new T.Group(), kropp: null, vands: null, flack: null, vagg: null };
     o.grupp.userData.nyckel = nyckel;
     if (recept.delar) byggRecept(o);
     else byggBild(o);
@@ -100,14 +101,18 @@ export function skapaSaker(T, { material, bildFor, slackta = new Set(), paAndrad
     else o.kropp.material = slackt ? material.slackt : material.kropp;
   }
 
-  /** En pokal får ett nytt recept när listan över kartorna har kommit. Saken är kvar, bara formen byts. */
+  /**
+   * En pokal får ett nytt recept när listan över kartorna har kommit, och en maträtt en ny form efter varje tugga.
+   * Saken är kvar, bara formen byts. Den gamla formen släpps.
+   */
   function bytForm() {
-    const nya = [...finns.values()].filter((o) => o.recept !== receptFor(o.id)), ids = new Set(nya.map((o) => o.id));
+    const nya = [...finns.values()].filter((o) => o.recept !== receptFor(o.id) || (o.recept.delar && o.steg !== stegFor(o.id))), ids = new Set(nya.map((o) => o.id));
     if (!nya.length) return false;
-    former.stada(new Set([...finns.values()].map((o) => o.id).filter((id) => !ids.has(id))));
+    former.stada(new Set([...finns.values()].filter((o) => !ids.has(o.id)).map((o) => formNyckel(o.id, o.steg))));
     for (const o of nya) {
       o.recept = receptFor(o.id);
-      o.kropp.geometry = former.for(o.id);
+      o.steg = stegFor(o.id);
+      o.kropp.geometry = former.for(o.id, o.steg);
       satKontur(o);
     }
     return true;
@@ -169,9 +174,9 @@ export function skapaSaker(T, { material, bildFor, slackta = new Set(), paAndrad
     },
     /** Släpper former och bilder som inget i rummet använder. */
     stada() {
-      const ids = new Set([...finns.values()].map((o) => o.id));
-      former.stada(ids);
-      bilder.stada(ids);
+      const alla = [...finns.values()];
+      former.stada(new Set(alla.map((o) => formNyckel(o.id, o.steg))));
+      bilder.stada(new Set(alla.map((o) => o.id)));
     },
     tand(nyckel, pa) {
       if (pa) slackta.delete(nyckel);

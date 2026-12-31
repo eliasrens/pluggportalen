@@ -21,7 +21,7 @@
 // ============================================================================
 
 import { matSteg } from "../data-room.js";
-import { getItem } from "../shop-items.js";
+import { getItem, itemIdFromKey } from "../shop-items.js";
 import { MAT_TUGGOR } from "../mat-katalog.js";
 import { nyPlaceringsNyckel } from "../rum-promenad-golv.js";
 import { agdaDjur, agerAntal } from "./rum-agda.js";
@@ -208,11 +208,11 @@ export function stallFonster(sd, { rum, fonster }, opt) {
  */
 export function tugga(sd, { id }, opt) {
   return andra(sd, opt, (alla) => {
-    const rum = rumMed(alla, "saker", id);
+    const har = (r) => Object.keys(r.saker).find((n) => itemIdFromKey(n) === id), rum = alla.find(har);
     if (!rum || !getItem(id)?.mat) return { skal: "finns-inte" };
     const steg = matSteg(sd, id) + 1;
     if (steg < MAT_TUGGOR) return { steg, extra: { [`matTugg.${id}`]: steg } };
-    lyft(rum, id);
+    lyft(rum, har(rum));
     return { steg, extra: { [`matTugg.${id}`]: BORT } };
   });
 }
