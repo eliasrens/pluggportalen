@@ -108,7 +108,9 @@ rummet. Det är läst ur koden, inte bevisat. Felet ligger utanför `src/rum3d/`
 
 ## När inget rör sig
 
-Rummet ritar 2 bilder i sekunden. Sidan arbetade 11,6 % av tiden efter åtgärderna och 7,5 % före. Skillnaden är inte undersökt.
+Rummet ritar 2 bilder i sekunden. Sidan arbetade 11,6 % av tiden efter åtgärderna. Den gamla koden mättes två gånger och gav 7,5 % och 12,4 %.
+Talet varierar alltså lika mycket utan att koden ändras, och mätningen visar ingen skillnad. Den kod som körs i varje bildruta tar bara
+ungefär 0,1 ms per bildruta, både före och efter. Det är runt en halv procent av tiden. Resten är inte uppdelat.
 
 ## Minne
 
