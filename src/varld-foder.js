@@ -4,19 +4,18 @@
 // UI:t för foder-bryggan odling → djur: eleven ger skördad gröda ur
 // farm.inventoryHarvest till ett bondgårdsdjur. Ett klick på djuret i hagen/
 // ladan (mountFoder, delegat som laggårdsdörren) öppnar foder-panelen
-// (.varld-panel, samma UI som odlingens frö-panel); i RUMMET återanvänds samma
-// innehåll (foderInnehall) inuti djurets namn-panel via dynamisk import från
-// varld-rum.js. All balanslogik bor i farm-core.js (feedFarmAnimalIn/
+// (.varld-panel, samma UI som odlingens frö-panel). I rummet matas de i
+// 3D-rummets djurpanel (rum3d/djur-gard.js). All balanslogik bor i farm-core.js (feedFarmAnimalIn/
 // trivselNow/claimGiftIn) och skrivs av data-farm.js – här är det bara DOM.
 //
 //   * Rätt gröda (FODER_FOR) → +25 trivsel FÖRSTA matningen per dag, annars
 //     bara hjärtan (snällt: ingen skuld, extra matningar är fortfarande mysiga).
 //   * Fel gröda → förbrukas INTE, bara en vänlig hint om favoritmaten.
 //   * Trivsel ≥ 60 → 🎁-badge på djuret; gåvan (mynt) hämtas här, 1 gång/dygn.
-//   * Hjärtan (hjartFx) poppar på djur-noden – samma anda som pet-klapp-fx.
+//   * Hjärtan (hjartFx) poppar på djur-noden.
 //
 // OBS BOOTGRAFEN (#271): modulen importeras BARA dynamiskt/av dynamiska moduler
-// (varld-gard.js, import() i varld-rum.js) – håll den utanför statiska kedjor.
+// (varld-gard.js) – håll den utanför statiska kedjor.
 // ============================================================================
 
 import { el, flash } from "./ui.js";
@@ -35,14 +34,14 @@ import { farmMoodSvg } from "./art-pets.js";
 import { confetti } from "./fx.js";
 import { MYNT_DAG_TAK_TEXT } from "./mynt-dag.js";
 
-/** Djur-noden i den scen som råkar vara uppe (rummet, hagen eller ladan). */
+/** Djur-noden i den scen som råkar vara uppe (hagen eller ladan). */
 function djurNod(uid) {
   return document.querySelector(`.room-pet[data-pet-id="${uid}"]`);
 }
 
 /**
  * Hjärt-puff på djurets nod: tre små hjärtan som stiger och tonar bort –
- * samma inline-stil/animation som pet-klapp-fx (pet-rygg-fx-keyframes).
+ * stilen är .foder-hjarta i styles/18-varld.css.
  */
 export function hjartFx(uid) {
   const node = djurNod(uid);

@@ -163,11 +163,6 @@
   margin-bottom: 6px;
 }
 
-/* Läs-läge: rummets saker är inte flyttbara/valbara – bara att titta på. */
-.room-stage.readonly .room-item.readonly {
-  cursor: default;
-}
-
 /* Låst hus: kamratens läs-vy visar detta i stället för rummet (#33). */
 .klasskamrat-last {
   padding: 32px 24px;

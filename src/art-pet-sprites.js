@@ -25,9 +25,9 @@
 //   2. Lägg till EN rad i SPRITE_SPECIES: { id, name, kind: "sprite", mystery: true, dir }.
 //   Klart – riggen mäter PNG:erna själv och monterar figuren.
 //
-// Animationerna (andning, gång, rull-på-rygg + sprattel) bor i styles.css
+// Animationerna (andning, gång) bor i styles.css
 // under ".pet-sprite"/".ps-*" och styrs av samma klasser som SVG-djuren
-// (.promenerar, .pet-rygg, .vand-vanster) – riggen är ren DOM.
+// (.promenerar, .vand-vanster) – riggen är ren DOM.
 //
 // Id:na sparas i Firestore (studentData.pets[].speciesId) – håll dem STABILA.
 // ============================================================================
