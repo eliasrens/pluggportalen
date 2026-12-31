@@ -232,3 +232,42 @@ export function streck(p, bredd) {
     return [p[i][0] + dx * ut * h - dy * s, p[i][1] + dy * ut * h + dx * s];
   });
 }
+
+/** En sluten kant, `inn` innanför bildens. Spetsarna flyttas lite mer, så att konturen blir lika lång som bildens. */
+export function innanfor(kant, inn) {
+  const p = kant.filter(([x, y], i) => { const [a, b] = kant[(i + 1) % kant.length]; return Math.hypot(a - x, b - y) > 1e-3; });
+  const yta = p.reduce((s, [x, y], i) => { const [a, b] = p[(i + 1) % p.length]; return s + x * b - a * y; }, 0), hall = Math.sign(yta);
+  return p.map((q, i) => {
+    const ut = [p[(i + p.length - 1) % p.length], p[(i + 1) % p.length]].map((g, k) => {
+      const d = k ? minus(g, q) : minus(q, g), l = langd(d);
+      return [(d[1] / l) * hall, (-d[0] / l) * hall];
+    });
+    const m = [ut[0][0] + ut[1][0], ut[0][1] + ut[1][1]], l = langd(m), lang = Math.min(1.7, 2 / l);
+    return q.map((v, k) => v - (m[k] / l) * inn * lang);
+  });
+}
+
+/**
+ * En kudde ur en sluten form i bilden: kanten är bildens och mitten buktar ut `fram` framåt och `bak` bakåt från
+ * höjden z. Hela kanten måste synas från mitten. Svarar också med yta(x, y), framsidan, till det som ritas på den.
+ */
+export function kudde(d, mitt, { z = 0, fram = 4, bak = fram, inn = 1.5, steg = 6, varv = 3 } = {}) {
+  const kant = innanfor(bana(d, steg), inn), n = antal(varv, 2), hojd = typeof z === "function" ? z : () => z;
+  kant.push(kant[0]);
+  const nat = utat(rutnat(kant.length - 1, 2 * n, (_u, v, i) => {
+    const b = v * Math.PI, [x, y] = kant[i].map((k, j) => mitt[j] + (k - mitt[j]) * Math.sin(b));
+    return [x, y, hojd(x, y) + (v < 0.5 ? fram : bak) * Math.cos(b)];
+  }));
+  const yta = (x, y) => {
+    const dx = x - mitt[0], dy = y - mitt[1];
+    let t = 1; // hur långt ut mot kanten punkten ligger
+    for (let i = 0; i + 1 < kant.length; i++) {
+      const [ax, ay] = minus(kant[i], mitt), [ex, ey] = minus(kant[i + 1], kant[i]), nam = dx * ey - dy * ex;
+      if (Math.abs(nam) < 1e-9) continue;
+      const s = (ax * ey - ay * ex) / nam, w = (ax * dy - ay * dx) / nam;
+      if (s > 0 && w >= -1e-6 && w <= 1 + 1e-6) t = Math.min(1, 1 / s);
+    }
+    return hojd(x, y) + fram * Math.sqrt(1 - (dx || dy ? t : 0) ** 2);
+  };
+  return { ...nat, yta };
+}

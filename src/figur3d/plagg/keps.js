@@ -1,6 +1,6 @@
 // Kepsen i 3D. Måtten kommer ur art-wearables-hatt.js, och baksidan ur bak-plagg.js.
 
-import { TUNN, black, del, ritat } from "../delar.js";
+import { BLACK, TUNN, black, del, ritat } from "../delar.js";
 import { HATT, passaHatt } from "../fasten.js";
 import { agg, antal, bana, fyll, klam, oval, pa, ror, rutnat, streck, utat } from "../nat.js";
 
@@ -11,7 +11,8 @@ const KANT_Y = HATT.kant, TOPP_Y = -0.5, BRED = HATT.bredd; // kepsens nederkant
 const kulle = (h) => BRED * (1 - klam(h) ** 2.3) ** (1 / 2.1);
 const kulYta = (x, y) => Math.sqrt(Math.max(0, kulle((KANT_Y - y) / (KANT_Y - TOPP_Y)) ** 2 - (x - 50) ** 2));
 
-function keps() {
+/** under = färgen på undersidan. Den syns bara på en hatt som lutar, och är då mörk som strecket mot hjässan. */
+function keps(under) {
   const N = antal(9, 5), M = antal(32, 14);
   const kupol = rutnat(antal(24, 12), N + 1, (u, _v, _i, j) => {
     const a = u * 2 * Math.PI, h = Math.sin((Math.min(j, N) / N) * Math.PI / 2), r = j > N ? 0 : kulle(h);
@@ -28,7 +29,7 @@ function keps() {
   });
   return [
     del("huvud", utat(kupol), ROD),
-    ritat("huvud", { pos: botten.pos.map(([x, z]) => [x, KANT_Y, z]), tri: [...botten.tri, ...botten.tri.map((t) => [...t].reverse())] }, ROD_MORK),
+    ritat("huvud", { pos: botten.pos.map(([x, z]) => [x, KANT_Y, z]), tri: [...botten.tri, ...botten.tri.map((t) => [...t].reverse())] }, under, { glod: under === BLACK ? 2 : 0 }),
     del("huvud", utat(skarm), ROD_MORK, { kant: 2.6 }),
     del("huvud", agg([50, -2, 0], [2.4, 1.9, 2.4], 12, 8), GUL, { kant: 1.9 }),
     black("huvud", ror(ring, 0.9, { nu: 6, nv: 32 })), // strecket mellan kullen och skärmen
@@ -41,4 +42,4 @@ function keps() {
   ];
 }
 
-export const recept = { plats: "hatt", delar: ({ hatt }) => passaHatt(keps(), hatt) };
+export const recept = { plats: "hatt", delar: ({ hatt }) => passaHatt(keps(hatt.lut ? BLACK : ROD_MORK), hatt) };

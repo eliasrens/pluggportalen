@@ -29,7 +29,7 @@ export const recept = {
     kropp: { profil: STDKROPP, djup: DJUP },
     huvud: kulHuvud(...HUVUD), ansikte,
     vila: { armV: 31, armH: 55 },
-    hals: { nacke: 61, axlar: 4.5 },
+    hals: { nacke: 61, axlar: 7.4 },
     svans: { fast: [50, 95, -13], r: 5 },
     sticker: ORON,
   }),
