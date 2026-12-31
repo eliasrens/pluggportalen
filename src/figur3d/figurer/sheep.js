@@ -1,7 +1,7 @@
 // Fåret i 3D. Måtten kommer ur sheepArt (src/art-characters-art.js). Ullen är ett eget lager: puffar runt kroppen och
 // en mössa av ull över hjässan och nacken, som i dagens bild och baksida.
 
-import { agg, bana, fyll, kudde, pa, radieVid, svarvad } from "../nat.js";
+import { agg, bana, fyll, klam, kudde, normaler, pa, radieVid, svarvad } from "../nat.js";
 import { STDKROPP, LINJE, armar, benen, black, del, kinder, ogon, ritat } from "../delar.js";
 import { DJUP, HUVUD, fastring, huvud, kalott, leende, linje, nos, over, par, stdMatt } from "../standard.js";
 
@@ -19,15 +19,22 @@ function puffar() {
   return PUFFAR.flatMap(([c, r], i) => {
     const andra = PUFFAR.filter((_, k) => k !== i), ut = [c[0] - 50, 0, c[2]], l = Math.hypot(...ut);
     const ute = (p) => Math.min(kropp(p), ...andra.map(([m, s]) => Math.hypot(...p.map((v, k) => v - m[k])) - s));
-    return [del("bal", agg(c, [r, r, r], 11, 6), ULL, { kant: 1.9 }), fastring("bal", c, r + 0.9, ut.map((v) => v / l), ute, 2.4)];
+    return [del("bal", agg(c, [r, r, r], 11, 6), ULL, { kant: 1.9 }), fastring("bal", c, r + 0.9, ut.map((v) => v / l), ute, 3)];
   });
+}
+
+/** Bålen. Dess kontur smalnar av inne i puffarna: där syns puffens ring, och annars hade konturen blivit ett extra streck bredvid. */
+function bal() {
+  const nat = svarvad(STDKROPP, DJUP, 26), n = normaler(nat);
+  const ute = (p) => Math.min(...PUFFAR.map(([c, r]) => Math.hypot(...p.map((v, k) => v - c[k])) - r));
+  return { ...del("bal", nat, ULL), kanter: nat.pos.map((p, i) => LINJE * klam(ute(p.map((v, k) => v + n[i][k] * LINJE)) / 3, 0.2)) };
 }
 
 export const recept = {
   matt: stdMatt({ mun: 48, vila: { armV: 31, armH: 55, ga: 45 }, buk: 109.1, rygg: { djup: 17.8 } }),
   delar: ({ fot }) => [
     ...benen(fot, MORK),
-    del("bal", svarvad(STDKROPP, DJUP, 26), ULL),
+    bal(),
     ...armar(MORK),
     ...puffar(),
     // hängande öron, med ett streck där de sitter fast
