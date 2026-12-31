@@ -118,6 +118,9 @@ registreraMat({
   öppnar rummet där. Det tas bort först när servern har svarat: läser man rummet innan dess visar Firestore redan den egna
   ändringen, så det räcker inte att värdet ser rätt ut. En ändring görs bara om när servern har kvar värdet från före ändringen,
   så nyare möblering från en annan dator skrivs aldrig över.
+- **Undantag, tuggor:** en tugga görs aldrig om. Nekar servern den går rätten tillbaka och eleven får veta det. Laddas sidan om
+  innan servern har svarat kan tuggan vara borta, och rätten har kvar sitt förra steg. Eleven förlorar ingen mat, och äter en gång
+  till. Det är med flit: reglerna släpper bara igenom ett steg i taget, så en gammal tugga kan vara fel när den skickas igen.
 
 ## Tester
 
