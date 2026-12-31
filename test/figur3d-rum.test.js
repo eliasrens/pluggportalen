@@ -59,7 +59,10 @@ for (const avatarId of ALLA) {
     const plats = f.huvud(); // går att fråga innan figuren har lagt sig
     f.stega(0.01);
     assert.deepEqual(f.huvud(), plats);
-    nara(lada(T, f, { led: "bal" }).min.y, 0.6 - 3 * CM, CM, "ryggen, 3 cm ner i madrassen");
+    const { rygg } = (await REGISTER.figurer[avatarId]()).recept.matt;
+    const { min, max } = lada(T, f, { led: "bal" });
+    nara(min.y, 0.6 - 3 * CM - rygg.sjunk / 80, CM, "ryggen, 3 cm ner i madrassen, och ett skal eller taggar lite till");
+    assert.ok(max.y < 0.6 + 0.55, `ett täcke 55 cm över liggytan täcker magen: ${max.y - 0.6}`);
     assert.ok(plats.z < -0.3 && Math.abs(plats.x) < 0.05, "huvudet är bakåt från gruppens mitt");
     assert.ok(plats.y > 0.6 && plats.y < 0.9, `huvudet över liggytan: ${plats.y}`);
     f.satRorelse("sova", { hojd: 1.6 });

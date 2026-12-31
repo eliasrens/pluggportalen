@@ -47,6 +47,7 @@ const plagg = (plats, delar) => () => Promise.resolve({ recept: { plats, delar }
 /** Registret med de provisoriska plaggen till. Ett riktigt plagg med samma id går före. */
 export const TESTREGISTER = {
   figurer: REGISTER.figurer,
+  utveckling: REGISTER.utveckling,
   plagg: { pilotglasogon: plagg("ansikte", glasogon), ballong: plagg("hand", ballong), cape: plagg("rygg", mantel), ...REGISTER.plagg },
 };
 /** Ett plagg på var och en av de fem platserna. */

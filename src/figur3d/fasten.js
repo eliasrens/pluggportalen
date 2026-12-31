@@ -2,20 +2,27 @@
 // Figurerna i 3D (#1032): figurens mått, `matt`. Kläderna läser bara det här, så att samma plagg passar alla kroppar.
 // Allt är i bildens mått (nat.js): x åt höger, y nedåt, z framåt. Mitten är x = 50.
 //
-//   vila     { armV, armH }        armarnas vinkel i dagens bild, grader ut från kroppen
+//   vila     { armV, armH }        armarnas vinkel i dagens bild, grader ut från kroppen. Och det som skiljer i rörelserna:
+//            ga = när figuren går, mer för den som har ull, skal eller taggar som armen ska svänga förbi
+//            sving = hur långt fram och bak armen svänger, 1 = som de andra. upp = när figuren vinkar, mindre för den
+//            som har ett brett huvud. lut = så mycket framåt, i radianer. sova = i sängen
 //   leder    alla leder            { i, vid } ur LEDER, med receptets egna ändringar
-//   kropp    { profil, djup, yta(x, y) }                 bålen. yta = z framtill
+//   kropp    { profil, djup, yta(x, y), runt(a, y) }     bålen. yta = z framtill. runt = [x från mitten, z] på höjden y åt
+//            hållet a (0 = rakt fram), till det som går runt kroppen också när den inte är rund: skal, låda
 //   huvud    { mitt, r, topp, bredd(y), djup(y), yta(x, y) }   utan öron och nos. topp = hjässans y, halva bredden och djupet
 //   ansikte  { yta(x, y), ogon: { y, dx, r }, mun: { y } }     yta = z längst fram, med nos eller näbb
 //   hatt     { kant, bredd, djup, lut }  hattens nederkant (y) och dess halva bredd och djup där. lut = grader bakåt
 //   sticker  [{ namn, fot, spets, r }]   det som sticker upp genom hatten: öron, horn, antenn
-//   hals     { nacke, fram, axlar }     bandets höjd (y) bak och fram, och hur långt ut det går för att ligga ovanpå armarna
+//   hals     { nacke, fram, axel }      bandets höjd (y) bak och fram. Bandet ligger nära kroppen, innanför armarna.
+//            axel = [från, till] grader från rakt fram där armen sitter, null när en lyft arm går fri från hela bandet
 //   hand     { V, H, r }            händernas mitt [x, y, z]. H är till höger i bilden, där saker bärs (led handH)
-//   rygg     { yta(x, y), axlar, djup, vingar }   yta = z baktill (negativt), axlar = y där en mantel börjar,
+//   rygg     { yta(x, y), axlar, djup, sjunk, vingar }   yta = z baktill (negativt), axlar = y där en mantel börjar,
+//            djup = hur långt bak ryggen når, sjunk = så mycket djupare än andra den trycks ner i madrassen (skal, taggar),
 //            vingar = { x, y, z } mitten av figurens egen högra vinge, eller null
 //   svans    { fast, r } eller null       där svansen lämnar ryggen: en mantel måste ge plats
-//   fot      { x, y, z, r }         mitt och radier. x = avståndet från mitten
-//   golv     y under fötterna, med konturen.   buk = y under magen, med konturen
+//   fot      { x, y, z, r, kant, horn }   mitt, radier och konturens tjocklek. x = avståndet från mitten, horn = de runda
+//            hörnens radie när foten är en låda, annars null
+//   golv     y under fötterna, med konturen.   buk = y under magen, med konturen: där figuren sitter
 // ============================================================================
 
 import { LEDER, LINJE, OGON } from "./delar.js";
@@ -23,8 +30,8 @@ import { kroppYta, kulYta, radieVid } from "./nat.js";
 
 /** Hatten som alla hattar är ritade för. passaHatt flyttar den till figurens huvud. */
 export const HATT = { kant: 21, bredd: 18.3, djup: 18.3, lut: 0 };
-const FOT = { x: 10, y: 109, z: 3, r: [6.5, 3.7, 9] };
-const HAND = { V: [28, 81, 9.6], H: [79, 77, 9.6], r: 4.4 };
+const FOT = { x: 10, y: 109, z: 3, r: [6.5, 3.7, 9], kant: LINJE, horn: null };
+const HAND = { V: LEDER.handV.vid, H: LEDER.handH.vid, r: 4.4 };
 
 const rund = (v) => Math.sqrt(Math.max(0, 1 - v * v));
 
@@ -48,23 +55,23 @@ export function aggHuvud(profil, djup, till) {
 }
 
 /** Fyller i det som är lika för de flesta figurer. Receptet anger bara det som skiljer. */
-export function skapaMatt({ kropp, huvud, ansikte = huvud.yta, vila, leder = {}, ogon = OGON, mun = 46, hals = {}, svans = null, sticker = [], hatt, hand, fot, rygg, golv }) {
-  const fotter = { ...FOT, ...fot }, hander = { ...HAND, ...hand }, bal = kroppYta(kropp.profil, kropp.djup);
-  const under = golv ?? fotter.y + fotter.r[1] + LINJE;
+export function skapaMatt({ kropp, huvud, ansikte = huvud.yta, vila, leder = {}, ogon = OGON, mun = 46, hals = {}, svans = null, sticker = [], hatt, hand, fot, rygg, golv, buk }) {
+  const fotter = { ...FOT, ...fot }, hander = { ...HAND, ...hand }, bal = kropp.yta ?? kroppYta(kropp.profil, kropp.djup);
+  const under = golv ?? fotter.y + fotter.r[1] + fotter.kant;
   const egna = { rot: { vid: [50, under, 0] }, handV: { vid: hander.V }, handH: { vid: hander.H }, ogon: { vid: [50, ogon.y, 12] }, blund: { vid: [50, ogon.y + 1, 12] }, ...leder };
   const djup = Math.max(...kropp.profil.map(([r]) => r)) * kropp.djup;
   return {
-    vila, sticker, svans, huvud,
+    vila: { ga: Math.min(25, vila.armV, vila.armH), sving: 1, upp: 138, lut: 0.25, sova: 22, ...vila }, sticker, svans, huvud,
     leder: Object.fromEntries(Object.entries(LEDER).map(([namn, led]) => [namn, { ...led, ...egna[namn] }])),
-    kropp: { ...kropp, yta: bal },
+    kropp: { runt: (a, y) => { const r = radieVid(kropp.profil, y); return [r * Math.sin(a), r * kropp.djup * Math.cos(a)]; }, ...kropp, yta: bal },
     ansikte: { yta: ansikte, ogon, mun: { y: mun } },
     hatt: { ...HATT, ...hatt },
-    hals: { nacke: 61, fram: 68.4, axlar: 0, ...hals },
+    hals: { nacke: 61, fram: 68.4, axel: [62, 114], ...hals },
     hand: hander,
-    rygg: { yta: (x, y) => -bal(x, y), axlar: 61, djup, vingar: null, ...rygg },
+    rygg: { yta: (x, y) => -bal(x, y), axlar: 61, djup, sjunk: 0, vingar: null, ...rygg },
     fot: fotter,
     golv: under,
-    buk: kropp.profil.at(-1)[1] + LINJE,
+    buk: buk ?? kropp.profil.at(-1)[1] + LINJE,
   };
 }
 

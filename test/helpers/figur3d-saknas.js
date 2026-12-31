@@ -4,12 +4,6 @@
 
 export const SAKNAS = {
   figurer: [
-    "owl",
-    "robot",
-    "sheep",
-    "hedgehog",
-    "turtle",
-    "bee",
     "hw-av-spoke",
     "hw-av-fladdermus",
     "hw-av-pumpgubbe",

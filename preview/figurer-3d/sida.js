@@ -8,11 +8,11 @@
 //   await window.matAlla(val)            samma för alla registrerade figurer
 //   await window.bildkarta(val)          lägger en karta över många figurer sist på sidan, se karta.js
 
-import { avatarKonstKlar, avatarMarkup, avatarName } from "../../src/avatars.js";
+import { avatarKonstKlar, avatarMarkup, avatarName, avatarSvg, characterSvg } from "../../src/avatars.js";
 import { avatarBakMarkup } from "../../src/avatar-bak/avatar-bak.js";
 import { getItem } from "../../src/shop-items.js";
 import { RORELSER, skapaFigur } from "../../src/figur3d/figur3d.js";
-import { REGISTER, STANDARD } from "../../src/figur3d/register.js";
+import { REGISTER, STANDARD, figurLaddare } from "../../src/figur3d/register.js";
 import { harWebGL, laddaThree } from "../../src/tre/tre-ladda.js";
 import { byggKarta } from "./karta.js";
 import { jamfor, lasDagens, lasDuk } from "./matning.js";
@@ -31,7 +31,12 @@ const SCEN = { sova: { vrid: 50, upp: 42, zoom: 0.74, mitt: 0.575 }, annars: { v
 const $ = (id) => document.getElementById(id);
 const fraga = new URLSearchParams(location.search);
 const register = fraga.has("testplagg") ? TESTREGISTER : REGISTER;
-const FIGURER = Object.fromEntries(Object.keys(register.figurer).map((id) => [id, id]));
+/** Allt som går att välja: figurerna, och robotens senare steg som "robot-2" och "robot-kraft". */
+const FIGURER = Object.fromEntries(Object.keys(register.figurer).map((id) => [id, { avatarId: id }]));
+for (const [id, senare] of Object.entries(register.utveckling)) for (const steg of Object.keys(senare)) {
+  FIGURER[`${id}-${steg}`] = { avatarId: id, evo: steg === "2" ? { stage: 2 } : { stage: 3, branch: steg } };
+}
+const figurnamn = (nyckel) => { const { avatarId, evo } = FIGURER[nyckel]; return evo ? characterSvg(avatarId, evo).match(/aria-label="([^"]*)"/)[1] : avatarName(avatarId); };
 const plats = Object.fromEntries(await Promise.all(Object.entries(register.plagg).map(async ([id, ladda]) => [id, (await ladda()).recept.plats])));
 await avatarKonstKlar(); // säsongens figurer och plagg
 
@@ -59,7 +64,7 @@ function knappar(id, alla, vald, klick) {
     vantar.push(() => b.setAttribute("aria-pressed", String(vald(nyckel))));
   }
 }
-knappar("figur", Object.fromEntries(Object.keys(FIGURER).map((id) => [id, avatarName(id)])), (n) => n === val.figur, (n) => { val.figur = n; });
+knappar("figur", Object.fromEntries(Object.keys(FIGURER).map((id) => [id, figurnamn(id)])), (n) => n === val.figur, (n) => { val.figur = n; });
 knappar("rorelse", RORELSER, (n) => n === val.rorelse, (n) => { val.rorelse = n; });
 knappar("form", FORMER, (n) => n === val.form, (n) => { val.form = n; });
 for (const [p, namn] of Object.entries(PLATSER)) {
@@ -84,7 +89,12 @@ const dukar = VYER.map(([namn, grader]) => {
 dukar.unshift({ canvas: $("snurr"), vrid: () => val.vrid, upp: () => val.upp });
 
 const bakifran = (grader) => Math.cos(grader * G) < -0.01;
-const markup = (id, plagg, bak) => (bak ? avatarBakMarkup(id, plagg) : avatarMarkup(id, plagg));
+/** Dagens bild. De senare stegen har ingen baksida: då är den tom. */
+function markup(nyckel, plagg, bak) {
+  const { avatarId, evo } = FIGURER[nyckel];
+  if (evo) return bak ? "" : avatarMarkup(avatarId, plagg).replace(avatarSvg(avatarId), characterSvg(avatarId, evo));
+  return bak ? avatarBakMarkup(avatarId, plagg) : avatarMarkup(avatarId, plagg);
+}
 let snurrBak = null;
 /** Dagens bilder. Den stora byter till baksidan när 3D-figuren har vänt ryggen till, som i spelen. */
 function dagens(baraSnurr = false) {
@@ -145,7 +155,7 @@ async function starta() {
   /** Dagens bild har luft under fötterna: ställ figuren där bildens fötter är, så att de går att lägga på varandra. */
   async function stallIn(ny, id) {
     stativ.add(ny.grupp);
-    const { golv } = (await register.figurer[id]()).recept.matt;
+    const { golv } = (await figurLaddare(FIGURER[id].avatarId, FIGURER[id].evo, register)()).recept.matt;
     ny.grupp.position.y = (BILDENS_GOLV - golv) / 80;
   }
 
@@ -154,7 +164,7 @@ async function starta() {
     if (!figur || visad !== val.figur || frusen !== null) {
       figur?.slapp();
       visad = val.figur;
-      figur = skapaFigur(T, { avatarId: visad, avatarItems: burna(), rorelse: val.rorelse, enkel: val.form === "enkel", register });
+      figur = skapaFigur(T, { ...FIGURER[visad], avatarItems: burna(), rorelse: val.rorelse, enkel: val.form === "enkel", register });
       await stallIn(figur, visad);
     } else figur.kla(burna());
     const { visas, saknas } = await figur.klar;
@@ -197,12 +207,13 @@ async function starta() {
   }
 
   window.matSiluett = async (id, { klader = [], enkel = false } = {}) => {
-    const matt = skapaFigur(T, { avatarId: id, avatarItems: klader, lugnt: true, enkel, register });
+    const matt = skapaFigur(T, { ...FIGURER[id], avatarItems: klader, lugnt: true, enkel, register });
     const { visas, saknas } = await matt.klar;
     if (!visas) return { id, saknas };
     const ut = { id, trianglar: matt.trianglar() }, duk = document.createElement("canvas"), plan = $("matplan");
     for (const [namn, grader] of [["fram", 0], ["bak", 180]]) {
       plan.innerHTML = markup(id, klader, grader === 180);
+      if (!plan.firstElementChild) { ut[namn] = null; continue; } // ingen bild att jämföra med
       const bild = await lasDagens(plan.firstElementChild);
       const andra = stativ.children.filter((o) => o.visible);
       for (const o of andra) o.visible = false;
@@ -227,11 +238,13 @@ async function starta() {
     const duk = document.createElement("canvas");
     if (dag) {
       $("matplan").innerHTML = markup(id, klader, bakifran(grader));
-      Object.assign(duk, { width: 280, height: 352 }).getContext("2d").putImageData(new ImageData(await lasDagens($("matplan").firstElementChild), 280, 352), 0, 0);
+      Object.assign(duk, { width: 280, height: 352 });
+      const bild = $("matplan").firstElementChild;
+      if (bild) duk.getContext("2d").putImageData(new ImageData(await lasDagens(bild), 280, 352), 0, 0);
       $("matplan").replaceChildren();
       return duk;
     }
-    const ny = skapaFigur(T, { avatarId: id, avatarItems: klader, rorelse, enkel, register });
+    const ny = skapaFigur(T, { ...FIGURER[id], avatarItems: klader, rorelse, enkel, register });
     const { visas } = await ny.klar;
     if (!visas) return duk;
     ny.stega(t);
@@ -243,13 +256,13 @@ async function starta() {
     for (const [o, syns] of fore) o.visible = syns;
     return duk;
   }
-  window.bildkarta = (o) => byggKarta(kartbild, { figurer: Object.keys(FIGURER), namnPaFigur: avatarName, ...o });
+  window.bildkarta = (o) => byggKarta(kartbild, { figurer: Object.keys(FIGURER), namnPaFigur: figurnamn, ...o });
   $("mat").addEventListener("click", async () => {
     $("mat").disabled = true;
     const rader = await window.matAlla({ klader: burna(), enkel: val.form === "enkel" });
     $("matsvar").replaceChildren(...rader.map((r) => {
       const rad = document.createElement("tr");
-      for (const v of [avatarName(r.id), `${r.fram} %`, `${r.bak} %`, r.trianglar.toLocaleString("sv-SE")]) rad.insertCell().textContent = v;
+      for (const v of [figurnamn(r.id), `${r.fram} %`, r.bak === null ? "ingen bild" : `${r.bak} %`, r.trianglar.toLocaleString("sv-SE")]) rad.insertCell().textContent = v;
       return rad;
     }));
     $("mattabell").hidden = false;
