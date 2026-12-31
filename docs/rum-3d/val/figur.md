@@ -9,7 +9,7 @@ z:na) och `rum-inne.js` (kameran). Figurerna själva står i [FIGURER-3D.md](../
 | --- | --- |
 | [o-figur-ga-sitta-sova.webp](../o-figur-ga-sitta-sova.webp) | Räv, pingvin och elefant går, sitter (framifrån och från sidan) och sover |
 | [o-figur-sangar.webp](../o-figur-sangar.webp) | Våningssängen, hängmattan, golvmadrassen och enkelsängen, också svansar i närbild |
-| [o-figur-bakifran-och-platser.webp](../o-figur-bakifran-och-platser.webp) | Bakifrån, barnstol, fåtölj, barstol, kväll, och den platta figuren i sängen |
+| [o-figur-bakifran-och-platser.webp](../o-figur-bakifran-och-platser.webp) | Bakifrån, barnstol, fåtölj, barstol, kväll, den platta figuren i sängen, och sovande figurer bakifrån |
 | [o-app-sover.webp](../o-app-sover.webp), [o-app-sitter.webp](../o-app-sitter.webp) | Ur appen, med djurens namnskyltar |
 
 **Ta om dem:** starta `PORT=4129 node server.mjs` och öppna `http://localhost:4129/preview/rum-3d-figur.html`. Skriv en av raderna i
@@ -35,10 +35,15 @@ await karta([...TRE.map((figur) => ({ figur, klader: K, lage: "ga", vrid: 205, t
   { figur: "fox", mobel: "fatolj", lage: "sitta", vrid: 25, text: "fåtölj" },
   { figur: "fox", mobel: "barstol", lage: "sitta", vrid: 25, text: "barstol" },
   { figur: "raccoon", mobel: "soffa", lage: "sitta", kvall: true, text: "kväll, elevens kamera" },
-  { figur: "fox", mobel: "sang", lage: "sova", platt: true, text: "platt figur i sängen" }], M);
+  { figur: "fox", mobel: "sang", lage: "sova", platt: true, text: "platt figur i sängen" },
+  { figur: "fox", klader: K, mobel: "sang", lage: "sova", vrid: 200, text: "fox sover, bakifrån" },
+  { figur: "cat", klader: K, mobel: "sang", lage: "sova", vrid: 45, upp: 1.6, langt: 1.3, text: "kepsen i sängen, närbild" },
+  { figur: "robot", klader: K, mobel: "sang", lage: "sova", vrid: 150, text: "robot sover, bakifrån" },
+  { figur: "turtle", klader: K, lage: "ga", vrid: 205, text: "turtle går, bakifrån" }], M);
 ```
 
-**Saknas:** en bild av en sovande figur bakifrån. Den tas när armarna har flyttats (#1034).
+De tre första bilderna är tagna efter #1034 (armarna vid sidan). De två ur appen är äldre och visar armarna som de satt förut.
+Ugglan, fåret, igelkotten, sköldpaddan, biet och roboten är sedda i sängen, roboten också i våningssängen. Alla ryms.
 
 Utan `vrid` är det elevens egen kamera. Bilderna ur appen är tagna i `preview/preview-rum-3d-app.html?som=elev1`.
 
@@ -84,7 +89,7 @@ Provat i en kopia där armarna var bakåt och utåt sidorna: alla figurer låg u
 
 ## Känt
 
-- Pärlhalsbandet ligger utanför armarna på en del figurer. Det rättas i figurernas kod (#1034).
+- Kepsens insida syns som svarta fläckar när figuren ligger ner. Det rättas i figurernas kod (epic #1031).
 - Ett plagg på ryggen eller i handen, när det kommer i 3D, kan sticka ner i madrassen. Titta på det då.
 - Ett djur som står gömt bakom figuren visar sin namnskylt ovanpå figuren. Så är det sedan #1018.
 
