@@ -47,8 +47,11 @@ Allt ligger i `src/rum3d/` och laddas med `import()` från `pages-varld.js`, ald
 | `djur-mat.js`, `djur-gard.js`, `djur-klack.js` | Registret över mat, gårdsdjuren, och äggen som kläcks |
 | `rum-spara.js`, `rum-ko.js`, `rum-kvar.js` | Sparningen, se nedan |
 | `rum-andra.js`, `rum-data.js`, `rum-lada.js`, `rum-agda.js` | Reglerna för datan (#1009) |
-| `rum-ga.js` | Går in i rummet och ut igen, hämtar figurens bilder |
+| `rum-ga.js` | Går in i rummet och ut igen, hämtar elevens figur och byter den när kläderna byts |
 | `rum-inne.js` | Figuren, kameran, dörrarna och tipset "Tryck E" medan eleven går |
+| `rum-figur.js` | Väljer om figuren visas i 3D eller platt, och laddar den. `rum-figur-3d.js` och `rum-figur-platt.js` är de två sorterna (#1029) |
+| `rum-vila.js`, `rum-tacke.js` | Var figuren hamnar när den sitter och sover, och täcket och z:na (#1029) |
+| `rum-nara.js` | Allt i rummet som eleven kan stå vid |
 | `rum-ga-styr.js`, `rum-ga-hud.js` | Tangenter och finger, och knapparna på skärmen |
 | `rum-golv.js`, `rum-dorrar.js`, `rum-skymt.js` | Var man får gå, var dörrarna sitter, vad som är i vägen för kameran. Ingen DOM |
 | `rum-anvand.js` | Registret över vad som händer med E, se nedan |
@@ -80,8 +83,14 @@ registrera({
 ```
 
 Den som registreras sist frågas först, och samma `id` ersätter. Vad `sak` och `v` innehåller står överst i `rum-anvand.js`.
-Ska något sparas går det genom `v.spar` (`rum-spara.js`), och sedan `v.visa()`. En möbel man kan sitta på eller tända behöver bara
-`sitt` eller `lyser` i sitt recept.
+Ska något sparas går det genom `v.spar` (`rum-spara.js`), och sedan `v.visa()`. En möbel man kan sitta på, sova i eller tända behöver
+bara `sitt`, `sov` eller `lyser` i sitt recept (`recept/delar.js`).
+
+## Elevens figur
+
+Figuren är den i 3D ([FIGURER-3D.md](FIGURER-3D.md)). Saknas figuren eller ett enda plagg i `src/figur3d/register.js`, eller går
+laddningen fel, visas hela figuren som platt bild. En ny figur eller ett nytt plagg i registret syns i rummet utan ändringar här.
+Valen: [rum-3d/val/figur.md](rum-3d/val/figur.md). Titta på en figur i en möbel: `preview/rum-3d-figur.html?figur=fox&mobel=sang&lage=sova`.
 
 ## Lägg till en mat till djuren
 
@@ -137,6 +146,9 @@ varje sak finns precis en gång. `rum3d-spara-fel.test.js` prövar nekade svar o
 `rum3d-inne.test.js` går runt i 200 slumpat möblerade bostäder och kontrollerar vid varje steg att figuren inte är i en möbel eller
 utanför väggen, och att Möblera alltid fungerar. Den prövar också dörrarna, 20 rumsbyten utan minnesläcka och att ingen tangent
 fastnar. `rum3d-anvand.test.js` prövar E, lampor och registret, `rum3d-ga.test.js` att gå in och ut.
+
+`rum3d-figur.test.js` prövar 3D och platt, klädbyten och att allt släpps. `rum3d-vila.test.js` går igenom alla sängar och sittplatser i
+katalogen, och `rum3d-vila-sida.test.js` räknar läsningar, skrivningar och ritanrop i den riktiga sidan.
 
 `rum3d-djur-*.test.js` kör djuren i den riktiga sidan (`test/helpers/rum3d-sida.js`) och jämför det som sparas med samma anrop utan 3D.
 
