@@ -26,8 +26,15 @@ Tyckte jag en sak Jag funderar på det om man ska kunna flera drop Downs upp en 
 - **Undantag:** klicken i hitta-provet (§8) räknas med menyn som den ser ut första gången. Visar mätningen i 2A att en
   uppgift tar fler klick än i dag är den gruppen öppen från början.
 
-**Steg 2 startar** först när Havshoppet (#965) finns i `main`, `main` är inmergad i epicgrenen och Barista-assistenten
-har gett startskottet.
+**Steg 2 är igång** sedan 2026-12-31. `main` (f3676527) är inmergad, med Havshoppet (#965) och de nya elevkontona (#1010).
+
+**Tillägg från Barista-assistenten vid starten:**
+- **Nya elever** skapas genom funktionen `adminCreateStudent`. Flödet, med lösenord, utskrift och felmeddelanden, ska
+  fungera oförändrat i den nya designen.
+- **Hur data hämtas** ändras inte, och inte heller regler eller functions. En annan epic ändrar Live-formuläret och en del
+  klassvyer på lärarsidan, så `main` tas in igen innan 2D och 2E börjar.
+- **Rumstid:** lämna plats för ett reglage med det namnet bland klassens inställningar. Det byggs i 3D-rummens epic och
+  flyttas in senare. Visa ingen tom eller död rad under tiden.
 
 **Vägen hit:** A i steg 1, A1 – Luftig i steg 1b ("däremot tyckte jag inte om att klassen står i en mycket större font än
 de andra"), "menyn från L3 men layout från L2" i steg 1c och M2 i Hav i steg 1d.
