@@ -107,8 +107,9 @@ export function vingarm(led, dir, ut, inn, farg, { profil, djup: platt }, bred =
   const nat = rutnat(12, NV, (u, _v, _i, j) => {
     const a = u * 2 * Math.PI, c = Math.cos(a), [x0, y0] = a0[j], [x1, y1] = b0[j];
     if (!djup(j)) { const y = y0 + (y1 - y0) * 0.3; return [50 + dir * (kroppen(y, 0) - 1), y, 0]; } // spetsarna sitter i kroppen
-    const y = (y0 + y1) / 2 + ((y1 - y0) / 2) * c, z = djup(j) * Math.sin(a), ute = 50 - (x0 + x1) / 2 - Math.max(0, (x1 - x0) / 2 - 1.3) * c;
-    return [50 + dir * (c < 0.3 ? Math.max(ute, kroppen(y, z) + 0.6 + 1.4 * Math.sin((Math.PI * j) / NV)) : ute), y, z];
+    // Kanten ligger tätt mot kroppen och mitten buktar ut till bildens ytterkant. Insidan följer kroppen.
+    const y = (y0 + y1) / 2 + ((y1 - y0) / 2) * c, z = djup(j) * Math.sin(a), bukt = Math.max(1, 48.7 - x0 - kroppen(y, 0));
+    return [50 + dir * (kroppen(y, z) + (c > 0.1 ? 0.3 : 0.6 + bukt * Math.max(0, -c) ** 0.7)), y, z];
   });
   // Strecket ligger på kroppen precis utanför kanten, där vingens egen kontur annars sticker fram ojämnt.
   const kant = [3, 9].flatMap((i) => a0.map((_, k) => nat.pos[(i === 3 ? k : NV - k) * 13 + i]).slice(0, -1));

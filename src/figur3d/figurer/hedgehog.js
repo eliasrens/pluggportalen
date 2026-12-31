@@ -44,8 +44,8 @@ const KRONA = [[30, 34], [33, 20], [37, 30], [41, 15.8], [45, 28], [50, 15.2], [
 const krona = () => {
   const under = bana("M30 34 Q50 30 70 34", antal(20, 10));
   return [
-    ritat("huvud", pa(mellan(KRONA, under, 20, 5), huvud, 0.45), TAGG, { glod: 0.3 }),
-    linje(tat(KRONA), over(huvud, 0.2), LINJE - 0.4, 40),
+    ritat("huvud", pa(mellan(KRONA, under, 20, 5), huvud, 0.9), TAGG, { glod: 0.3 }),
+    linje(tat(KRONA), over(huvud, 0.6), LINJE - 0.4, 40),
     linje(bana("M30 34 Q50 30 70 34", 8), over(huvud, 0.2), LINJE - 0.4, 10),
   ];
 };
