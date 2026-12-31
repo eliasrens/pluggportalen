@@ -1,4 +1,4 @@
-// Mäter 3D-rummet på datorns inbyggda Intel-kort (#1013). Ett kommando gör om hela mätningen, ungefär 10 minuter:
+// Mäter 3D-rummet på datorns inbyggda Intel-kort (#1013). Ett kommando gör om hela mätningen, ungefär 20 minuter:
 //
 //   node admin/qa-rum3d-matning.mjs                    allt, i den här mappens kod
 //   node admin/qa-rum3d-matning.mjs --fall=40,vakt     bara de fallen (namnen står i FALL)
@@ -126,7 +126,7 @@ const FALL = {
   },
 };
 
-const valda = val.fall ? val.fall.split(",") : ["40", "vakt", "stilla", "60", "litet", "litet60", "lag", "hog", "minne"];
+const valda = val.fall ? val.fall.split(",") : ["40", "vakt", "stilla", "60", "litet", "litet60", "lag", "hog", "seg", "minne"];
 const laster = [];
 /** Läses av före varje fall, medan sidan är tom: allt som syns är något annat än mätningen. */
 async function lasLast(fall) {
