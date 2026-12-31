@@ -4,6 +4,8 @@
 //                Leder en karta i Hitta rätt! och har schackpokalen: två pokaler, den ena uppställd i 2D (#1019).
 //   elev2 Bilal  ett rum och få saker: "Fler rum finns i shoppen."
 //   elev3 Cleo   alla rum och alla saker som finns, för en full låda.
+//   elev4 Dana   klasskamrat att besöka: tre rum möblerade i 3D (ett litet, ett tomt), djur, ett ägg och en pizza (#1020).
+//   elev5 Emil   klasskamrat med låst hus.
 import { ROOM_UPGRADE_IDS, SHOP_ITEMS, isAnimalItem, isGardenItem, isHouseItem, isMultiItem } from "../../src/shop-items.js";
 
 const grund = { xp: 120, progress: {}, questionRotation: {}, avatarItems: [], avatarChosen: true, husSkalId: null, husLast: false, appleCount: 3, floorApples: [] };
@@ -11,11 +13,13 @@ const djur = (uid, id, name) => ({ uid, id, name, pos: { x: 50, y: 80 }, stowed:
 const allt = SHOP_ITEMS.filter((v) => ["mobler", "dekor"].includes(v.category) && !isAnimalItem(v.id) && !isHouseItem(v.id) && !isGardenItem(v.id)).map((v) => v.id);
 
 export const SEED = {
-  "students/elev1": { namn: "Alva", username: "elev1", classId: "4a" },
-  "students/elev2": { namn: "Bilal", username: "elev2", classId: "4a" },
-  "students/elev3": { namn: "Cleo", username: "elev3", classId: "4a" },
-  "classes/4a": { name: "4A", by: "Björkby", order: 1, studentIds: ["elev1", "elev2", "elev3"] },
-  "hittaRattMeta/ledare": { packs: { "sverige-lan": { uids: ["elev1"], titel: "Sveriges län", typ: "area" } } },
+  "students/elev1": { namn: "Alva", username: "elev1", classId: "4a", classIds: ["4a"] },
+  "students/elev2": { namn: "Bilal", username: "elev2", classId: "4a", classIds: ["4a"] },
+  "students/elev3": { namn: "Cleo", username: "elev3", classId: "4a", classIds: ["4a"] },
+  "students/elev4": { namn: "Dana", username: "elev4", classId: "4a", classIds: ["4a"] },
+  "students/elev5": { namn: "Emil", username: "elev5", classId: "4a", classIds: ["4a"] },
+  "classes/4a": { name: "4A", by: "Björkby", order: 1, studentIds: ["elev1", "elev2", "elev3", "elev4", "elev5"] },
+  "hittaRattPokaler/elev1": { packs: { "sverige-lan": { titel: "Sveriges län", typ: "area" } } },
   "studentData/elev1": {
     ...grund, coins: 1000, avatarId: "fox",
     ownedItems: [
@@ -50,5 +54,22 @@ export const SEED = {
   "studentData/elev3": {
     ...grund, coins: 5000, avatarId: "cat", ownedItems: [...ROOM_UPGRADE_IDS, ...allt], ownedCounts: Object.fromEntries(allt.filter(isMultiItem).map((id) => [id, 3])),
     room: { placements: {} }, pets: [], roomAnimals: Array.from({ length: 6 }, (_, i) => djur(`hund#${i}`, "hund", `Hund ${i + 1}`)),
+  },  "studentData/elev4": {
+    ...grund, coins: 80, avatarId: "cat", avatarItems: ["keps"], ownedItems: ["keps", "soffa", "lampa", "matta", "bokhylla", "matbord", "mat-pizza", "sang", "nattduksbord", "lavalampa", "rum-litet-1", "rum-2"],
+    ownedCounts: {}, matTugg: { "mat-pizza": 1 },
+    room: { paletteId: "persika", placements: {}, tre: { v: 1, golv: "rutigt", saker: {
+      matta: { x: 0, z: 0, r: 0 }, soffa: { x: -1, z: -2.25, r: 0 }, lampa: { x: 1.25, z: -2.5, r: 0 }, bokhylla: { x: 2.75, z: -2.5, r: 0 },
+      matbord: { x: 1.5, z: 1, r: 0 }, "mat-pizza": { pa: "matbord", x: 0, z: 0, r: 0 },
+    }, djur: { "hund#1": { x: -2, z: 0.5 }, p2: { x: 0, z: 2 } } } },
+    extraRooms: {
+      0: { paletteId: "mint", placements: {}, tre: { v: 1, saker: { sang: { x: -0.5, z: -1.75, r: 0 }, nattduksbord: { x: 1, z: -2.5, r: 0 }, lavalampa: { pa: "nattduksbord", x: 0, z: 0, r: 0 } }, djur: { p1: { x: 0, z: 1 } } } },
+      1: { paletteId: "sol", placements: {} },
+    },
+    roomAnimals: [djur("hund#1", "hund", "Bamse")],
+    pets: [
+      { id: "p1", name: "Gnistan", eggBoughtAt: 1, speciesId: "electrofox", hatchedAt: 2, stage: 2, feedCount: 12, pos: { x: 40, y: 80 } },
+      { id: "p2", name: null, eggBoughtAt: Date.now(), speciesId: null, hatchedAt: null, stage: 0, feedCount: 0, pos: { x: 60, y: 80 } },
+    ],
   },
+  "studentData/elev5": { ...grund, coins: 10, avatarId: "fox", husLast: true, ownedItems: [], ownedCounts: {}, room: { placements: {} }, pets: [], roomAnimals: [] },
 };

@@ -5,6 +5,10 @@
 // redigering – ingen drag/drop, ingen låda, ingen 🗑️. Öppnas genom att klicka
 // på en klasskamrats hus i klassbyn (#/elev/by).
 //
+// Hos en kamrat i den egna klassen går besökaren runt i 3D-rummet (#1020,
+// rum3d/besok-sida.js, visaBesok3d nedan). Besök från en grannby (?klass=…) har
+// kvar 2D-vyn.
+//
 // Vi läser BARA andras data (getStudentData/getRoom för den andra eleven) och
 // skriver aldrig. Rummets scen återanvänder .room-stage/.room-item-stilarna, men
 // utan interaktiva knappar/dragging.
@@ -70,8 +74,56 @@ function showLocked(heading, body, back = { href: "#/elev/by", label: "Till klas
   app.replaceChildren(locked);
 }
 
+/**
+ * Besöket i 3D (#1020): husvärldens scen med kamratens rum. `namn` är ren text här och
+ * sätts med textContent. Besökarens figur tas ur det som redan är läst om hen själv, så att
+ * besöket inte läser den en gång till. Bara efter en omladdning på den här adressen saknas det.
+ * Alla läsningar görs här: besok-sida.js får det den ska visa.
+ */
+async function visaBesok3d({ otherId, sd, namn, back, kvar }) {
+  const jag = data.minSenasteData() ?? await data.getStudentData().catch(() => null) ?? {};
+  let mod, pokaler;
+  try {
+    [mod, pokaler] = await Promise.all([import("./rum3d/besok-sida.js"), import("./rum3d/rum-pokaler.js")]);
+  } catch (err) {
+    return kvar() ? pageError("Kunde inte ladda rummet", err) : undefined;
+  }
+  if (!kvar()) return;
+  const view = el(`<div>
+    <div class="varld-stage rum3d-hemma-hos" data-niva="rum">
+      <div class="varld-lager room-stage varld-rum" id="rum-lager"></div>
+      <div class="varld-ui">
+        <div class="varld-ui-topp">
+          <button class="varld-knapp" id="ut-btn">← <span>${back.label}</span></button>
+          <div class="varld-titel rum3d-titel" id="rum-titel"></div>
+        </div>
+      </div>
+      <div class="rum3d-vard">
+        <div class="klasskamrat-figur">${avatarMarkup(sd.avatarId || DEFAULT_AVATAR, sd.avatarItems || [])}</div>
+        <h1 id="vardens-namn"></h1>
+      </div>
+    </div>
+  </div>`);
+  view.querySelector("#vardens-namn").textContent = namn;
+  view.querySelector("#ut-btn").addEventListener("click", () => go(back.href));
+  document.body.classList.add("varld-lage"); // hela ytan, som eget rum. Routern tar bort den på nästa sida
+  app.replaceChildren(view);
+  mod.oppnaBesok({
+    lager: view.querySelector("#rum-lager"), titel: view.querySelector("#rum-titel"),
+    hem: { sd, namn, hamtaPokaler: () => pokaler.hamtaPokaler({ sd }, otherId) },
+    avatar: { avatarId: jag.avatarId || DEFAULT_AVATAR, avatarItems: jag.avatarItems || [] },
+  });
+}
+
+let senaste = 0; // vilket anrop av sidan som är det senaste
+
 export async function pageElevKlasskamrat() {
   if (!data.isLoggedIn()) return go("#/elev");
+
+  // Läsningarna kan dröja. Har eleven gått till en annan sida under tiden, eller gått ut och in
+  // hos samma kamrat, ritar den här inget.
+  const adress = window.location.hash, nr = ++senaste;
+  const kvar = () => nr === senaste && window.location.hash === adress;
 
   const otherId = getParams().id;
   if (!otherId) return go("#/elev/by");
@@ -94,6 +146,7 @@ export async function pageElevKlasskamrat() {
   // Besök i andra klasser visas inte: gamla länkar dit landar i egna byn.
   if (!visar("besok")) {
     const klasser = await data.getClasses().catch(() => []);
+    if (!kvar()) return;
     if (!classmateIds(meId, klasser).includes(otherId)) return go("#/elev/by");
   }
 
@@ -120,6 +173,7 @@ export async function pageElevKlasskamrat() {
       // Vi kan inte läsa studentData, men elevens namn ligger i students-
       // kollektionen (egen regel) – hämta det för en personlig text om möjligt.
       const s = await data.getStudent(otherId).catch(() => null);
+      if (!kvar()) return;
       const who = esc(s?.namn || s?.username || "");
       showLocked(
         "Dörren verkar vara låst 🔒",
@@ -130,12 +184,12 @@ export async function pageElevKlasskamrat() {
       );
       return;
     }
-    return pageError("Kunde inte ladda rummet", err);
+    return kvar() ? pageError("Kunde inte ladda rummet", err) : undefined;
   }
+  if (!kvar()) return;
 
-  const namn = esc(
-    student?.namn || student?.username || sd.namn || avatarName(sd.avatarId || DEFAULT_AVATAR)
-  );
+  const rentNamn = student?.namn || student?.username || sd.namn || avatarName(sd.avatarId || DEFAULT_AVATAR);
+  const namn = esc(rentNamn);
 
   // Huslås: har kamraten låst sitt hus visar vi ett "🔒 Låst"-tillstånd i
   // stället för rummets innehåll (samma husLast-fält som toggeln i by-vyn skriver;
@@ -149,6 +203,8 @@ export async function pageElevKlasskamrat() {
     );
     return;
   }
+
+  if (!fromKlass) return visaBesok3d({ otherId, sd, namn: String(rentNamn), back, kvar });
 
   const owned = sd.ownedItems || [];
   const equipped = sd.avatarItems || [];
