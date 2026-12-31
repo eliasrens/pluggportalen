@@ -14,7 +14,8 @@ const GRANS = 0.25;
 const hund = (n) => ({ uid: `hund#${n}`, id: "hund", name: `Hund ${n}` });
 const elev = (djur, o) => ({ ownedItems: [], ownedCounts: {}, coins: 1, appleCount: 0, floorApples: [], pets: [], roomAnimals: [], room: { placements: {}, tre: { v: 1, saker: {}, djur } }, ...o });
 const skyltar = (s) => s.rot.querySelectorAll(".rum3d-skylt").filter((e) => !e.hidden);
-const syns = (s) => skyltar(s).filter((e) => !e.children[0].hidden);
+const gomd = ({ children: [namn] }) => namn.hidden || namn.classList.contains("rum3d-gomd");
+const syns = (s) => skyltar(s).filter((e) => !gomd(e));
 const namnen = (s) => syns(s).map((e) => e.children[0].textContent).sort();
 const ruta = (e) => {
   const { offsetWidth: b, offsetHeight: h } = e.children[0];
@@ -37,24 +38,39 @@ async function valj(s, namn) {
   assert.equal(s.rot.querySelector(".rum3d-vald").textContent, namn);
 }
 
-test("fem skyltar på exakt samma plats: en syns, den viktigaste, och den som är kvar när de andra går kommer tillbaka", async (t) => {
+/** Fem skyltar utan rum: `ga(ms)` ritar 60 bilder i sekunden, `framme()` → namnen som syns. */
+async function fem(t, rang) {
   const { skapaSkyltar } = await import("../src/rum3d/djur-skylt.js");
   const { T } = rigg, yta = document.createElement("div"), el = document.createElement("canvas"), varlden = new T.Scene(), kamera = new T.PerspectiveCamera(45, 4 / 3, 0.1, 50);
   yta.append(el);
   kamera.position.set(0, 1, 6);
   kamera.updateMatrixWorld();
-  let nu = 1000, forst = "c";
+  let nu = 1000;
   t.mock.method(performance, "now", () => nu);
-  const skyltar = skapaSkyltar({ el, tre: { T, scen: varlden } }, (n) => (n === forst ? 0 : 1));
-  const grupper = new Map(["a", "b", "c", "d", "e"].map((n) => [n, new T.Group()]));
-  const rad = new Map([...grupper].map(([n, g]) => [n, skyltar.visa(n, g, `Djur ${n}`, 0.7)]));
-  const framme = () => [...rad].filter(([, e]) => !e.hidden && !e.children[0].hidden).map(([n]) => n).join("");
-  const ga = (ms) => {
-    for (const slut = nu + ms; nu < slut;) {
-      nu += 1000 / 60;
-      varlden.onAfterRender(null, varlden, kamera);
-    }
+  const skyltar = skapaSkyltar({ el, tre: { T, scen: varlden } }, rang), grupper = new Map(), rad = new Map();
+  for (const n of ["a", "b", "c", "d", "e"]) {
+    grupper.set(n, new T.Group());
+    rad.set(n, skyltar.visa(n, grupper.get(n), `Djur ${n}`, 0.7));
+  }
+  return {
+    slapp: skyltar.slapp,
+    framme: () => [...rad].filter(([, e]) => !e.hidden && !gomd(e)).map(([n]) => n).join(""),
+    stall(n, x, z) {
+      grupper.get(n).position.set(x, 0, z);
+      grupper.get(n).updateMatrixWorld();
+    },
+    ga(ms) {
+      for (const slut = nu + ms; nu < slut;) {
+        nu += 1000 / 60;
+        varlden.onAfterRender(null, varlden, kamera);
+      }
+    },
   };
+}
+
+test("fem skyltar på exakt samma plats: en syns, den viktigaste, och den som är kvar när de andra går kommer tillbaka", async (t) => {
+  let forst = "c";
+  const { ga, framme, stall, slapp } = await fem(t, (n) => (n === forst ? 0 : 1));
   ga(20);
   assert.equal(framme(), "c", "direkt, utan att vänta");
   forst = "e";
@@ -71,11 +87,60 @@ test("fem skyltar på exakt samma plats: en syns, den viktigaste, och den som ä
     assert.equal(framme(), "e");
   }
   forst = "e";
-  grupper.get("a").position.x = 2;
-  grupper.get("a").updateMatrixWorld();
+  stall("a", 2, 0);
   ga(1000);
   assert.equal(framme(), "ae", "a har plats");
-  skyltar.slapp();
+  slapp();
+});
+
+test("närmast kameran först: den närmaste skylten syns, och när ett annat djur går närmare tar det över", async (t) => {
+  const { ga, framme, stall, slapp } = await fem(t, () => 2);
+  ["a", "b", "c", "d", "e"].forEach((n, i) => stall(n, 0, [0.2, 0.1, 0.4, 1, 0][i])); // d är närmast, varken först eller sist
+  ga(20);
+  assert.equal(framme(), "d");
+  stall("b", 0, 1.1);
+  ga(2000);
+  assert.equal(framme(), "d", "nästan lika nära: den som syns är kvar");
+  stall("b", 0, 1.6);
+  ga(2000);
+  assert.equal(framme(), "b");
+  slapp();
+});
+
+test("fem djur som krockar och står still: inget byts efter den första sekunden, vaket eller i vila", async () => {
+  const djur = Object.fromEntries([1, 2, 3, 4, 5].map((n) => [`hund#${n}`, { x: (n - 3) * 0.6, z: 0 }]));
+  for (const vaket of [true, false]) for (const skala of [1, 0.35, 0.2]) {
+    const s = await rigg.oppna(elev(djur, { roomAnimals: [1, 2, 3, 4, 5].map(hund) }), { stilla: true });
+    Object.assign(s.rot.querySelector(".rum3d-skyltar"), { clientWidth: 800 * skala, clientHeight: 600 * skala });
+    if (!vaket) await s.steg(20);
+    await s.steg(1);
+    if (vaket) s.scen.vakna(20000);
+    const fore = namnen(s).join(), vad = `skala ${skala}, vaket ${vaket}`;
+    assert.ok(skyltar(s).length === 5 && fore, vad);
+    if (skala < 1) assert.ok(syns(s).length < 5, `de krockar: ${vad}`);
+    let bilder = 0;
+    for (let i = 0; i < 12 * 60; i++) {
+      bilder += await s.steg();
+      assert.equal(namnen(s).join(), fore, `${vad}, bild ${i}`);
+      assert.ok(mest(s) <= GRANS + 0.01, `${mest(s)}, ${vad}`);
+    }
+    assert.ok(vaket ? bilder > 700 : bilder <= 25, `${bilder} bilder, ${vad}`);
+    await s.stang();
+  }
+});
+
+test("hungrig först: det hungriga mysterydjuret syns fast det är längst bort, men inte när det är mätt", async () => {
+  for (const [hungrig, post] of [[true, { stage: 1, feedCount: 0 }], [false, { stage: 3, feedCount: 25 }]]) {
+    const s = await rigg.oppna(elev({ p1: { x: -1, z: -1 }, "hund#1": { x: 0, z: 0 }, "hund#2": { x: 1, z: 1 } }, {
+      roomAnimals: [1, 2].map(hund), pets: [{ id: "p1", name: "Gnistan", eggBoughtAt: 1, speciesId: "electrofox", hatchedAt: 2, ...post }],
+    }), { stilla: true });
+    Object.assign(s.rot.querySelector(".rum3d-skyltar"), { clientWidth: 60, clientHeight: 45 });
+    await s.steg(3);
+    const langt = (n) => s.objekt(n).grupp.position.distanceTo(s.scen.tre.kamera.position);
+    assert.ok(langt("djur:p1") > langt("djur:hund~1") + 0.5 && langt("djur:hund~1") > langt("djur:hund~2") + 0.5, "p1 är längst bort");
+    assert.deepEqual(namnen(s), [hungrig ? "Gnistan" : "Hund 2"]);
+    await s.stang();
+  }
 });
 
 test("fem djur i en hög på en liten skärm: gåvan först, sedan det valda, hjärtan syns ändå, och skyltarna kommer tillbaka", async () => {
@@ -100,11 +165,11 @@ test("fem djur i en hög på en liten skärm: gåvan först, sedan det valda, hj
   await valj(s, "Hund 1");
   await s.steg(1);
   const trean = skyltar(s).find((e) => e.children[0].textContent === "Hund 3");
-  assert.equal(trean.children[0].hidden, true);
+  assert.equal(gomd(trean), true);
   assert.equal(trean.children[1].className, "rum3d-hjartan", "hjärtat ligger bredvid namnet, inte i det");
   assert.ok(!trean.hidden && !trean.children[1].hidden);
   assert.ok(skyltar(s).every((e) => e === trean || +e.style.zIndex < +trean.style.zIndex), "hjärtat är överst");
-  assert.match(readFileSync(new URL("../src/styles/65-rum-3d.css", import.meta.url), "utf8"), /\.rum3d-skylt > span\[hidden\] \{ visibility: hidden; \}/);
+  assert.match(readFileSync(new URL("../src/styles/65-rum-3d.css", import.meta.url), "utf8"), /\.rum3d-skylt > \.rum3d-gomd \{ visibility: hidden; \}/);
 
   await s.steg(20);
   const bilder = await s.steg(10);
@@ -123,7 +188,7 @@ test("fem djur går omkring och trängs: ingen skylt är täckt länge, ingen bl
   const djur = Object.fromEntries([1, 2, 3, 4, 5].map((n) => [`hund#${n}`, { x: (n - 3) * 0.3, z: 0 }]));
   const s = await rigg.oppna(elev(djur, { roomAnimals: [1, 2, 3, 4, 5].map(hund) }));
   await s.steg(2);
-  const lage = new Map(); // skylten → { gomd, sedan }
+  const lage = new Map(); // skylten → { dold, sedan }
   let tackt = 0, langst = 0, byten = 0, kortast = Infinity, gomda = 0;
   for (let i = 0; i < 60 * 60; i++) {
     await s.steg();
@@ -131,12 +196,12 @@ test("fem djur går omkring och trängs: ingen skylt är täckt länge, ingen bl
     langst = Math.max(langst, tackt);
     assert.ok(syns(s).length >= 1);
     for (const e of skyltar(s)) {
-      const gomd = e.children[0].hidden, l = lage.get(e);
-      if (gomd) gomda++;
-      if (l && l.gomd === gomd) continue;
+      const dold = gomd(e), l = lage.get(e);
+      if (dold) gomda++;
+      if (l && l.dold === dold) continue;
       if (l?.sedan) kortast = Math.min(kortast, i - l.sedan);
       if (l) byten++;
-      lage.set(e, { gomd, sedan: l ? i : 0 });
+      lage.set(e, { dold, sedan: l ? i : 0 });
     }
   }
   t.diagnostic(`en minut: ${byten} byten, tätast ${(kortast / 60).toFixed(2)} s, täckt i högst ${(langst / 60).toFixed(2)} s`);

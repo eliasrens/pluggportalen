@@ -17,7 +17,10 @@
 const LUFT = 0.04;
 const GRANS = 0.25; // så stor del av den minsta skylten får vara täckt
 const RAKNA_MS = 250, DROJ_MS = 450;
+const GOMD = "rum3d-gomd"; // inte hidden: ett gömt namn måste ha kvar sin storlek, annars ser det ut att få plats
 const KVAR = 0.3; // meter: en skylt som syns räknas som lite närmare, så att två djur bredvid varandra inte turas om
+
+const gomd = ({ namn }) => namn.classList.contains(GOMD);
 
 /** Hamnar skyltarna för mycket på varandra? */
 function krockar(a, b) {
@@ -35,7 +38,7 @@ export function skapaSkyltar(scen, rang = () => 0) {
   scen.el.parentNode.append(lager);
 
   function gom(s) {
-    s.namn.hidden = true;
+    s.namn.classList.add(GOMD);
     s.sedan = -Infinity; // får den plats ska den synas direkt
   }
 
@@ -44,19 +47,19 @@ export function skapaSkyltar(scen, rang = () => 0) {
     for (const [nyckel, s] of alla) {
       if (s.el.hidden) continue;
       const { offsetWidth: b, offsetHeight: h } = s.namn;
-      med.push(Object.assign(s, { b, h, v: s.x * bredd - b / 2, t: s.y * hojd - h, rang: rang(nyckel), nara: s.langt - (s.namn.hidden ? 0 : KVAR) }));
+      med.push(Object.assign(s, { b, h, v: s.x * bredd - b / 2, t: s.y * hojd - h, rang: rang(nyckel), nara: s.langt - (gomd(s) ? 0 : KVAR) }));
     }
     med.sort((a, b) => a.rang - b.rang || a.nara - b.nara);
     for (const s of med) {
       const fri = !fria.some((f) => krockar(f, s));
       if (fri) fria.push(s);
-      if (fri === !s.namn.hidden) s.sedan = nu;
+      if (fri !== gomd(s)) s.sedan = nu;
     }
     const byts = med.filter((s) => nu - s.sedan >= DROJ_MS);
-    const byt = (s, gomd) => Object.assign(s, { sedan: nu }).namn.hidden = gomd;
+    const byt = (s, dold) => Object.assign(s, { sedan: nu }).namn.classList.toggle(GOMD, dold);
     for (const s of byts) if (!fria.includes(s)) byt(s, true);
     // En skylt som ska fram väntar tills den som är i vägen är borta.
-    for (const s of byts) if (fria.includes(s) && !med.some((a) => a !== s && !a.namn.hidden && krockar(a, s))) byt(s, false);
+    for (const s of byts) if (fria.includes(s) && !med.some((a) => a !== s && !gomd(a) && krockar(a, s))) byt(s, false);
   }
 
   varlden.onAfterRender = (ritare, vad, kamera) => {

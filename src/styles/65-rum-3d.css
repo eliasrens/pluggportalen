@@ -107,7 +107,7 @@ html:has(.rum3d), html:has(.rum3d) body { overscroll-behavior-x: none; }
 .rum3d-skylt { position: absolute; transform: translate(-50%, -100%); }
 .rum3d-skylt[hidden] { display: none; }
 .rum3d-skylt > span { display: block; padding: 0 9px; border: 2px solid #3b3350; border-radius: 999px; background: #fffaf2; font-size: 14px; font-weight: 800; line-height: 20px; white-space: nowrap; }
-.rum3d-skylt > span[hidden] { visibility: hidden; } /* har kvar sin storlek, och hjärtan sin plats */
+.rum3d-skylt > .rum3d-gomd { visibility: hidden; } /* har kvar sin storlek, och hjärtan sin plats */
 .rum3d-hjartan { position: absolute; left: 50%; bottom: 100%; display: flex; transform: translateX(-50%); font-size: 22px; line-height: 1.2; }
 .rum3d-hjartan i { font-style: normal; animation: rum3d-hjarta 1.3s ease-out both; }
 .rum3d-hjartan i:nth-child(2) { animation-delay: 0.22s; }
