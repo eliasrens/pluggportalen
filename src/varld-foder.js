@@ -73,8 +73,7 @@ export function giftBadge(node, redo) {
  * Foder-sektionens innehåll för ETT bondgårdsdjur: trivsel-mätare, gåvo-rad och
  * gröd-knappar ur skörde-förrådet. Elementet laddar sitt eget tillstånd
  * (getFarm, färskt – cachen invalideras av varje matning/gåva) och ritar om sig
- * själv efter varje handling. Delas av gårds-panelen (mountFoder) och rummets
- * namn-panel (dynamisk import i varld-rum.js).
+ * själv efter varje handling. Visas i gårds-panelen (mountFoder).
  *
  * @param {string} uid  djurets instans-id (farm.animals[].uid)
  * @param {object} [o]

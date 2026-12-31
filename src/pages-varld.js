@@ -31,12 +31,12 @@
 //
 // Scenens kontroller (Måla om, Trädgård, Kläder, ut-knappen) ligger som overlays
 // I spelvyn; sidomenyn till vänster är orörd. Rummets egna knappar och låda bor
-// i rum3d/. 2D-rummet (varld-rum.js) finns kvar i koden men används inte här.
+// i rum3d/. 2D-rummet finns bara i git, se "Vägen tillbaka" i docs/RUM-3D.md.
 // ============================================================================
 
 import * as data from "./data.js";
 import * as petData from "./data-pet.js";
-import { app, el, go, loading, renderTopbar, pageError, flash, getParams } from "./ui.js";
+import { app, el, go, loading, renderTopbar, pageError, flash, getParams, reservRuta } from "./ui.js";
 import { DEFAULT_PALETTE_ID, getPalette, paletteIdFromStudentData, renderPalettePicker } from "./room-palettes.js";
 import { avatarMarkup, DEFAULT_AVATAR } from "./avatars.js";
 import { husScen, husSkalMedSno, renderHusSkalPicker, navSkyltSvg } from "./art-hus-ute.js";
@@ -608,8 +608,10 @@ export async function pageElevVarld(startNiva) {
     }).catch((err) => {
       if (rumSida !== min) return null;
       if (!stage.isConnected) return (rumSida = null);
-      flash("Kunde inte öppna rummet: " + err.message, true);
-      return null;
+      console.warn("Rummets kod gick inte att ladda", err);
+      const ruta = reservRuta("Rummet gick inte att öppna. Dina saker är kvar.", () => window.location.reload());
+      rumLager.append(ruta);
+      return { stang: () => ruta.remove(), nyaKlader() {} };
     });
     rumSida = min;
   }

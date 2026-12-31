@@ -143,7 +143,7 @@ export async function skapaSidRigg() {
 
   return {
     ...scenen, data, vanta, Handelse,
-    async oppna(sd, { niva = 2, stilla = false, uid = "elev1", yta = YTOR.dator, fro = 1 } = {}) {
+    async oppna(sd, { niva = 2, stilla = false, uid = "elev1", yta = YTOR.dator, fro = 1, laddaScen } = {}) {
       lugnt = stilla;
       Math.random = slump(fro).tal;
       data.satt(uid, sd);
@@ -156,7 +156,7 @@ export async function skapaSidRigg() {
       let scen = null;
       const skapaRenderare = renderareFor(ritat);
       const sida = oppnaRumSida({
-        lager, titel, avatar: () => ({ avatarId: sd.avatarId, avatarItems: sd.avatarItems }), laddaScen: async () => (o) => (scen = skapaRumScen({ T: scenen.T, skapaRenderare, ...o, fastNiva: niva })),
+        lager, titel, avatar: () => ({ avatarId: sd.avatarId, avatarItems: sd.avatarItems }), laddaScen: laddaScen ?? (async () => (o) => (scen = skapaRumScen({ T: scenen.T, skapaRenderare, ...o, fastNiva: niva }))),
       });
       const rot = lager.children[0];
       const s = Object.assign(styr({ rot, ritat, uid, hamtaScen: () => scen }), {
@@ -169,6 +169,7 @@ export async function skapaSidRigg() {
         },
       });
       oppna.push(s);
+      if (laddaScen) return s;
       // Läsningen i minnes-Firestore tar några millisekunder.
       for (let i = 0; i < 400 && (!scen || rot.classList.contains("rum3d-laddar")); i++) await new Promise((r) => setTimeout(r, 2));
       if (!scen) throw new Error(`rummet öppnades aldrig: ${rot.textContent}`);

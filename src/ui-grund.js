@@ -1,9 +1,12 @@
 // ============================================================================
 // Pluggporten – UI-grunden (ui-grund.js)
 // Utbruten ur ui.js (#949, radtaket 400): DOM-referenserna, mobilmenyns
-// hamburgare, navigering, en liten mall-hjälpare och flash-rutan. Importerar
-// inget; ui.js re-exporterar allt härifrån, så sidorna importerar ui.js som förut.
+// hamburgare, navigering, en liten mall-hjälpare, flash-rutan och rutan när rummet
+// inte går att visa. Importerar bara gard-syns.js; ui.js re-exporterar allt härifrån,
+// så sidorna importerar ui.js som förut.
 // ============================================================================
+
+import { GARDEN_SYNS } from "./gard-syns.js";
 
 export const app = document.getElementById("app");
 export const sidebar = document.getElementById("sidebar");
@@ -154,6 +157,30 @@ export function pageError(title, err) {
   app.replaceChildren(
     el(`<div class="panel"><div class="msg error">${title}: ${err?.message || err}</div></div>`)
   );
+}
+
+/**
+ * Rutan som står i stället för rummet när 3D inte går att visa (#1021): vad som hänt, "Försök igen"
+ * och vägarna vidare, så att ingen fastnar på en tom sida. Här och inte i rum3d/, för den behövs också
+ * när rummets kod inte går att ladda. Stilen: .rum3d-reserv i styles/65-rum-3d.css.
+ */
+export function reservRuta(text, igen) {
+  const ruta = el(`<div class="rum3d-reserv" role="status"><p></p>
+    <button type="button" class="varld-knapp" data-igen="1">Försök igen</button>
+    <div class="rum3d-reserv-vagar">
+      <button type="button" class="varld-knapp" data-till="shop">🛍️ Till shoppen</button>
+      <button type="button" class="varld-knapp" data-till="by">🏘️ Till byn</button>
+      ${GARDEN_SYNS ? `<button type="button" class="varld-knapp" data-till="gard">🌾 Till gården</button>` : ""}
+    </div></div>`);
+  ruta.querySelector("p").textContent = text;
+  ruta.addEventListener("click", (e) => {
+    const knapp = e.target.closest("button");
+    if (!knapp) return;
+    if (knapp.dataset.till) return go(`#/elev/${knapp.dataset.till}`);
+    ruta.remove();
+    igen();
+  });
+  return ruta;
 }
 
 /** Begränsa ett tal till [min, max] (ogiltigt tal → min). */

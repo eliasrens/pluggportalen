@@ -85,3 +85,25 @@ test("omladdning i rummet: rummet öppnas också när dess kod är klar före re
   arPa("#/elev/rum");
   assert.equal(v.oppningar - fore, 1);
 });
+
+test("rummets kod går inte att ladda: en ruta i stället för en tom sida, och den är borta när eleven gått vidare", async () => {
+  const { warn } = console;
+  console.warn = () => {};
+  const ruta = () => document.body.querySelector(".rum3d-reserv");
+  await v.starta("#/elev/hus");
+  const slapp = v.haller("rumkod");
+  v.till("#/elev/rum");
+  await v.vanta(100);
+  slapp(Promise.reject(new Error("nätet")));
+  await v.lugn();
+  console.warn = warn;
+  assert.match(ruta().textContent, /Rummet gick inte att öppna. Dina saker är kvar.*Till shoppen.*Till byn/s);
+  assert.deepEqual([v.oppningar, v.fel], [0, []]);
+  ruta().querySelectorAll("button").find((k) => k.textContent.includes("Till byn")).click();
+  await v.lugn();
+  arPa("#/elev/by");
+  assert.equal(ruta(), null);
+  v.till("#/elev/rum");
+  await v.lugn();
+  arPa("#/elev/rum", "när koden går att hämta öppnas rummet som vanligt");
+});

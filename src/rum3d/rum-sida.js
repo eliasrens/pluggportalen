@@ -17,7 +17,7 @@
 
 import { currentStudentId } from "../data.js";
 import { matSteg } from "../data-room.js";
-import { flash } from "../ui.js";
+import { flash, reservRuta } from "../ui.js";
 import { createFullscreenButton } from "../helskarm.js";
 import { skapaDjur } from "./djur-sida.js";
 import { skapaEgnaBilder } from "./rum-djurbild.js";
@@ -297,16 +297,10 @@ export function oppnaRumSida({ lager, titel, vidFarg = () => {}, avatar = () => 
     if (stangd) return;
     spar?.stang();
     spar = null;
-    const ruta = document.createElement("div");
-    ruta.className = "rum3d-reserv";
-    ruta.innerHTML = `<p></p><button type="button" class="varld-knapp">Försök igen</button>`;
-    ruta.firstElementChild.textContent = text;
-    ruta.lastElementChild.addEventListener("click", () => {
-      ruta.remove();
+    rot.append(reservRuta(text, () => {
       provaIgen();
       starta({ fastNiva: text === TEXT.langsam ? 0 : null });
-    });
-    rot.append(ruta);
+    }));
   }
 
   async function starta({ fastNiva = null } = {}) {

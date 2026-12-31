@@ -10,7 +10,7 @@
 
 import * as data from "./data.js";
 import { avatarMarkup, DEFAULT_AVATAR, avatarName } from "./avatars.js";
-import { app, el, go, loading, pageError, getParams } from "./ui.js";
+import { app, el, go, loading, pageError, getParams, reservRuta } from "./ui.js";
 import { loadCollectionArt } from "./art-items.js";
 import { possessiv } from "./text-format.js";
 import { classmateIds } from "./klass-membership.js";
@@ -65,12 +65,10 @@ function showLocked(heading, body, back = { href: "#/elev/by", label: "Till klas
  */
 async function visaBesok3d({ otherId, sd, namn, back, kvar }) {
   const jag = data.minSenasteData() ?? await data.getStudentData().catch(() => null) ?? {};
-  let mod, pokaler;
-  try {
-    [mod, pokaler] = await Promise.all([import("./rum3d/besok-sida.js"), import("./rum3d/rum-pokaler.js")]);
-  } catch (err) {
-    return kvar() ? pageError("Kunde inte ladda rummet", err) : undefined;
-  }
+  const [mod, pokaler] = await Promise.all([import("./rum3d/besok-sida.js"), import("./rum3d/rum-pokaler.js")]).catch((err) => {
+    console.warn("Besökets kod gick inte att ladda", err);
+    return [];
+  });
   if (!kvar()) return;
   const view = el(`<div>
     <div class="varld-stage rum3d-hemma-hos" data-niva="rum">
@@ -91,8 +89,10 @@ async function visaBesok3d({ otherId, sd, namn, back, kvar }) {
   view.querySelector("#ut-btn").addEventListener("click", () => go(back.href));
   document.body.classList.add("varld-lage"); // hela ytan, som eget rum. Routern tar bort den på nästa sida
   app.replaceChildren(view);
+  const lager = view.querySelector("#rum-lager");
+  if (!mod) return void lager.append(reservRuta("Rummet gick inte att öppna.", () => window.location.reload()));
   mod.oppnaBesok({
-    lager: view.querySelector("#rum-lager"), titel: view.querySelector("#rum-titel"),
+    lager, titel: view.querySelector("#rum-titel"),
     hem: { sd, namn, hamtaPokaler: () => pokaler.hamtaPokaler({ sd }, otherId) },
     avatar: { avatarId: jag.avatarId || DEFAULT_AVATAR, avatarItems: jag.avatarItems || [] },
   });
