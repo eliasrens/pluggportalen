@@ -19,7 +19,7 @@ function cape(matt, sallskap) {
   const veck = [[20, 15, 17, 26, 15.4, 36], [26, 16, 26, 26, 26, 37], [32, 15, 35, 26, 36.6, 36]].map((p) => [0, 1, 2].map((i) => [B.x(p[2 * i]), Math.min(ner - 2, B.y(p[2 * i + 1]))]));
   // Kragen är ett enda band: utanpå tyget, runt dess sidor och in till halsen på var sida. Där har den ett eget streck, för konturen
   // ligger inne i kroppen. I sängen är bara delen på ryggen kvar: bandet in till halsen blir ett trassel när det plattas till.
-  const nacke = nacken(matt, 17, 0.6), mitt = Array.from({ length: 9 }, (_, i) => { const u = i / 4 - 1, x = 50 + u * 18.5; return [x, B.y(11.6) - 2.6 * u * u, -bak(x, B.y(11.6)) - 6 + 3 * u ** 4]; });
+  const nacke = nacken(matt, 17, 0.4), mitt = Array.from({ length: 9 }, (_, i) => { const u = i / 4 - 1, x = 50 + u * 18.5; return [x, B.y(11.6) - 2.6 * u * u, -bak(x, B.y(11.6)) - 6 + 3 * u ** 4]; });
   const inat = (u, t) => mitt[u < 0 ? 0 : 8].map((v, k) => v + (nacke(u)[k] - v) * t + (k ? 0 : 5 * u * t * (1 - t)));
   const krage = [inat(-1, 1), inat(-1, 0.6), inat(-1, 0.25), ...mitt, inat(1, 0.25), inat(1, 0.6), inat(1, 1)], bredd = (t) => { const d = mjuk(0.6, 1, Math.abs(2 * t - 1)); return [4.6 - 2.8 * d, 1.5 - 0.6 * d]; };
   const fast = [krage[0], krage.at(-1)];

@@ -30,6 +30,8 @@ const MINST = {
   sova: { cape: 110, "hw-vampyrmantel": 75, "myst-fevingar": 90, "myst-fjarilsvingar": 85, "myst-drakvingar": 25, "myst-anglavingar": 40, "hw-fladdervingar": 45, "jul-snoangelvingar": 75, "jul-tomtesack": 150 },
 };
 const HALS = 2.5, REM = 10;
+/** Mantelns band in till halsen får gå så här mycket djupare än annat: det går in under robotarnas axelplattor. */
+const BAND = 1.5;
 /** Så långt från bildens hörn får vingens kontur sluta. */
 const SPETS = 2.5;
 
@@ -75,15 +77,15 @@ test("ryggsakerna går fria från kroppen, huvudet, svansen och armarna på alla
     }));
     for (const sak of ryggsaker) {
       // Runt fast går manteln in i halsen med flit, och ryggL syns bara i sängen.
-      const allt = sak.delar(matt, { figur }).filter((d) => d.kant && d.led !== "ryggL").flatMap((d) => hornen([d]).filter(({ p }) => !(d.fast ?? []).some((f) => Math.hypot(...f.map((v, k) => v - p[k])) < 4))), h = allt.filter((_, i) => i % Math.ceil(allt.length / 110) === 0);
+      const allt = sak.delar(matt, { figur }).filter((d) => d.kant && d.led !== "ryggL").flatMap((d) => hornen([d]).filter(({ p }) => !(d.fast ?? []).some((f) => Math.hypot(...f.map((v, k) => v - p[k])) < 4)).map((q) => ({ ...q, far: d.led === "ryggF" ? BAND : 0 }))), h = allt.filter((_, i) => i % Math.ceil(allt.length / 110) === 0);
       for (const [rorelse, tider] of Object.entries(TIDER)) for (const t of tider) for (const langd of rorelse === "ga" ? [1, 3.2] : [1]) {
         s.stall(stallning(rorelse, t, matt, { langd }));
         let varst = { djup: 0 };
         for (const led of new Set(kropp.map((d) => d.led))) {
-          const flytta = lagen(s, led), p = h.map((q) => flytta(q, q.p));
+          const flytta = lagen(s, led), p = h.map((q) => Object.assign(flytta(q, q.p), { far: q.far }));
           for (const d of kropp) if (d.led === led) for (const q of p) {
             if (q.some((v, k) => v < d.min[k] || v > d.max[k])) continue;
-            const djup = -avstand(q, d.nat);
+            const djup = -avstand(q, d.nat) - q.far;
             if (djup > varst.djup) varst = { djup, var: `${led} ${q.map(Math.round)}` };
           }
         }

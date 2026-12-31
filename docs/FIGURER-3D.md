@@ -178,7 +178,7 @@ export const recept = hattrecept(partyhatt, 18.6); // 18.6 = höjden där hatten
 | ansikte | `huvud` | `ansikte`, `huvud`. Formerna finns i `ansikten.js`: `skal` är ytan för glas och masker, `omkrets` ett spänt band runt huvudet, utanpå nosen om man vill |
 | hals | `bal` | `kropp.runt`, `hals`. Vägen runt halsen finns i `halsar.js`: `krets` för tunna band, `krage` för tjocka plagg |
 | hand | `handH` | `hand.H`. Rita saken på bildens plats, med formerna i `handsaker.js`, och låt `handrecept` flytta den till handen. Leden hålls upprätt när armen svänger |
-| rygg | `rygg`, `ryggV` och `ryggH` (vingarna), `ryggN` (tygets nedre del) | Läs inget mått ur `matt`. `delar(matt, sallskap)` får `{ figur, klader }`, och `ryggkarta` i `ryggsaker.js` räknar ut hur långt bak figuren når överallt. Bygg formen utanpå den med `fall` och `tyg` eller `vingar`. `sover` säger hur saken läggs i sängen, se `ligglage` |
+| rygg | `rygg`, `ryggV` och `ryggH` (vingarna), `ryggN` (tygets nedre del), `ryggF` (en mantels fäste i halsen, göms i sängen), `ryggL` (syns bara i sängen) | Läs inget mått ur `matt`. `delar(matt, sallskap)` får `{ figur, klader }`, och `ryggkarta` i `ryggsaker.js` räknar ut hur långt bak figuren når överallt. Bygg formen utanpå den med `fall` och `tyg` eller `vingar`. `sover` säger hur saken läggs i sängen, se `ligglage` |
 
 - `urBild(plats, b, h)` i `plaggbild.js` räknar om måtten i dagens bild till figurens. Då blir storleken bildens.
 - Inget plagg får ha figurens namn i koden. Saknas ett mått läggs det till i `fasten.js`.
@@ -305,7 +305,7 @@ Tyngst är tomteskägget med 3 668 trianglar, 1 072 i den enklare formen. På ro
 
 Bilder: [alla nio på räven och pingvinen bredvid dagens bild](figurer-3d/ryggsaker.webp), [manteln, änglavingarna, säcken och snöängelvingarna på tio svåra kroppar](figurer-3d/ryggsaker-figurer.webp), [alla nio i rörelse på räven, pingvinen, sköldpaddan och roboten](figurer-3d/ryggsaker-rorelser.webp), [ihop med hatt, halssak, handsak och tomteskägg](figurer-3d/ryggsaker-ihop.webp).
 
-Tyngst är manteln med 4 296 trianglar, 1 336 i den enklare formen. Siluetten med mantel eller små vingar är i snitt 92–97 % framifrån och 89–93 % bakifrån på räven, pingvinen, sköldpaddan och roboten. Bakifrån är den lägst för de små vingarna, som sitter högre än i dagens baksida.
+Tyngst är manteln med 5 136 trianglar, 1 816 i den enklare formen. Siluetten med mantel eller små vingar är i snitt 92–97 % framifrån och 89–93 % bakifrån på räven, pingvinen, sköldpaddan och roboten. Bakifrån är den lägst för de små vingarna, som sitter högre än i dagens baksida.
 
 **Så långt når de**, i meter, på den figur där de når längst. Till soffan, fåtöljen och sängen i 3D-rummet. Det är det största värdet medan figuren sitter: svansen svänger, och tyget följer med. Bakåt och åt sidan räknas från gruppens mitt. Testet mäter om tabellen. Räven själv når 0,36 bakåt när den sitter (svansen).
 
@@ -315,9 +315,9 @@ Tyngst är manteln med 4 296 trianglar, 1 336 i den enklare formen. Siluetten me
 | Vampyrmanteln | 0,47 | 0,40 | 0,04 | 0,45 | 0,05 |
 | Févingarna | 0,46 | 0,43 | 0,34 | 0,43 | 0,12 |
 | Fjärilsvingarna | 0,43 | 0,45 | 0,24 | 0,45 | 0,13 |
-| Drakvingarna | 0,46 | 0,41 | 0,37 | 0,41 | 0,11 |
+| Drakvingarna | 0,46 | 0,44 | 0,35 | 0,44 | 0,12 |
 | Änglavingarna | 0,46 | 0,41 | 0,26 | 0,41 | 0,15 |
-| Fladdermusvingarna | 0,43 | 0,54 | 0,46 | 0,45 | 0,20 |
+| Fladdermusvingarna | 0,43 | 0,56 | 0,45 | 0,45 | 0,21 |
 | Snöängelvingarna | 0,47 | 0,61 | 0,41 | 0,45 | 0,23 |
 | Tomtesäcken | 0,54 | 0,51 | 0,21 | 0,45 | 0,25 |
 
@@ -543,14 +543,15 @@ Så långt når hatten ovanför hjässan när figuren sover, i meter. Hattarna h
 
 - **Saken hänger utanpå allt figuren har på ryggen**: bakhuvudet, svansen, skalet, taggarna, ullen, raketerna, egna vingar, egen mantel, och det den har om halsen. Det räknas ut ur figurens egna former, så en ny figur behöver inga nya mått.
 - **Höjden ligger mitt emellan.** I dagens bild hänger mantlarna och de små vingarna 13 mått lägre bakifrån än framifrån. I 3D är det samma plagg. Mantlarna sitter mitt emellan. De små vingarna sitter 3 mått lägre än i framsidan och är 13 % bredare, så att de sticker ut framifrån på alla figurer. Bakifrån är de därför högre och bredare än i dag.
-- **Svansen ligger under manteln** och sticker ut vid sidan och nedanför, som i dagens bild. Den som har svans får en 6 mått kortare mantel, för i 3D sitter svansen högre. Under vingarna och säcken syns svansen hel. Räven och katten har svansen långt bak, så vingarna står ut en bit från ryggen. Ett mörkt fäste går in till ryggen, och det syns från sidan.
-- **Mantlarna sitter fast i nacken.** Ett ok av samma tyg går från överkanten in till halsen, och mantelns gula krage viker sig runt sidorna. I dagens bild syns inget av det. Utan oket hänger tyget löst bakom figuren.
+- **Svansen ligger under manteln** och sticker ut vid sidan och nedanför, som i dagens bild. Den som har svans får en kortare mantel, för i 3D sitter svansen högre: hjältemanteln är 6 mått kortare och vampyrmanteln 9. Under vingarna och säcken syns svansen hel. Räven och katten har svansen långt bak, så vingarna står ut en bit från ryggen. Ett mörkt fäste går in till ryggen, och det syns från sidan.
+- **Mantlarna sitter fast i nacken.** Hjältemantelns gula krage är ett enda band som går runt tygets sidor och in till halsen, på robotarna in under axelplattorna. På vampyrmanteln går ett ok av samma tyg från överkanten in till halsen. I dagens bild syns inget av det, men utan fästet hänger tyget löst bakom figuren.
 - **Mantlarna vajar.** Den nedre delen följer svansen, lyfter lite när figuren går och mer i hoppet. Det är leder, ingen tygsimulering. Vingarna fälls bakåt när figuren går och hoppar.
 - **När figuren sitter** hänger mantlarna ovanför sitsen. De slutar minst 7 mått ovanför undersidan som figuren sitter på.
-- **I sängen** plattas saken till och ligger på madrassen under figuren. Mantlarna breds ut på bredden, så att kragen och kanten syns bredvid alla figurer, också pingvinen och Blixtroboten. Fladdermusvingarna och snöängelvingarna viks uppåt mot kudden. Allt ryms i en säng som är 0,9 meter bred.
+- **I sängen** plattas saken till och ligger på madrassen under figuren. Mantlarna breds ut på bredden, så att kragen och kanten syns bredvid alla figurer, också pingvinen och Blixtroboten. Av hjältemantelns krage ligger bara delen på ryggen kvar (leden `ryggL`). Bandet in till halsen (`ryggF`) göms, för tillplattat blir det ett trassel. Fladdermusvingarna och snöängelvingarna viks uppåt mot kudden. Allt ryms i en säng som är 0,9 meter bred.
 - **Små vingar framifrån** syns som en kant på var sida, också på pingvinen, ugglan och biet. På biet är kanten smalare än i dag, för biets egna vingar är täckande i 3D. Minst syns drakvingarna där, bara spetsen.
 - **Fladdermusvingarna och snöängelvingarna** är av samma skäl en aning smalare framifrån än i bilden. Bakifrån är de lika breda.
 - **Stjärnorna** på fé- och änglavingarna är gula med tunnare streck. I dagens bild är de så små att strecket täcker nästan allt det gula.
+- **Vingarnas spetsar och uddar** är kvar från bildens form. Testet mäter att konturen når till inom 2,5 mått från varje hörn.
 - **Févingarna är täckande.** I dagens bild är de lite genomskinliga. En genomskinlig del får ingen kontur och kostar ett ritanrop.
 - **Halsduken och fjäderboan på pingvinen** syns bakifrån ovanför de små vingarna och vampyrmanteln. I dagens baksida täcks de. Pingvinen har ingen hals, så varvet sitter högre där.
 - **Säckens rem** går i en båge längs nacken ner i den andra axeln. I dagens bild går den högre, över bakhuvudet, och slutar i luften bredvid. I sängen ligger den kvar mot kroppen. På biet går den in bakom den egna vingen. På igelkotten har den nästan samma färg som taggarna, som i dagens bild, och syns därför svagt. Ovanför säckens kant syns mest rosetten och en smal bit av paketet.
