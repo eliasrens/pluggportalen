@@ -89,7 +89,7 @@ export async function oppna({ rot, kort }) {
       const svar = await js(`__m.${spel}`), tal = await js("__m.stopp()");
       return { namn, svar, ...tal, lage: await s.lage() };
     },
-    kostar: async () => { await js("__m.start()"); const k = await js("__m.kostar()"); await js("__m.stopp()"); return k; },
+    kostar: () => js("__m.kostar()"),
     async gaIn() {
       await klick(".rum3d-gain");
       await tills("!!document.querySelector('.rum3d-inne')", "eleven går in");

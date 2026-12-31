@@ -3,6 +3,7 @@
 // Bara bildrutor där rummet verkligen ritade räknas: webbläsaren har 60 i sekunden också när rummet står stilla.
 // Ett rum som slutar rita får alltså 0, både i medel och i sämsta sekund.
 globalThis.__rakna = (alla) => {
+  if (alla.length < 2) return { sek: 0, medel: 0, samst: 0, langst: 0, over40: 0, webblasaren: 0, anrop: 0, totalt: 0, kod: 0, kodMax: 0 }; // inget hann ritas: en brist i alla moment som rör sig
   const fran = alla[0].t, slut = alla.at(-1).t, ms = slut - fran, storst = (tal) => tal.reduce((a, b) => Math.max(a, b), 0);
   const ritade = alla.slice(1).filter((r) => r.bilder.length).map((r) => r.t), bilderna = alla.flatMap((r) => r.bilder);
   // Sämsta sekund: börjar precis efter en ritad bild (eller när inspelningen börjar), och har minst antal ritade bilder.
