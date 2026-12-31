@@ -90,8 +90,8 @@ const POSER = {
     p.fotH = fotNer(matt, p.benH) - gupp + 3.5 * max(0, c) - lutar;
     p.bal = [0.05, 0.1 * s, 0];
     p.huvud = [-0.03, -0.1 * s, -0.05 * s];
-    p.armV = { ut: min(p.armV.ut, matt.vila.ga * G), fram: -sving * matt.vila.sving * s };
-    p.armH = { ut: min(p.armH.ut, matt.vila.ga * G), fram: sving * matt.vila.sving * s };
+    p.armV = { ut: matt.vila.ga * G, fram: -sving * matt.vila.sving * s };
+    p.armH = { ut: matt.vila.ga * G, fram: sving * matt.vila.sving * s };
     p.svans = [0, 0.3 * sin(f), 0];
   },
   hoppa(p, t, { vila }, { hojd, tid }) {

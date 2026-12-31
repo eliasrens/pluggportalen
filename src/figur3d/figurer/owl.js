@@ -27,7 +27,7 @@ export const recept = {
     kropp: { profil: AGG, djup: DJUP },
     huvud: aggHuvud(AGG, DJUP, 68), ogon: OGON, mun: 46,
     ansikte: (x, y) => Math.max(kropp(x, y), nabbYta(x, y)),
-    vila: { armV: 9, armH: 9, sving: 0.8, upp: 90 },
+    vila: { armV: 9, armH: 9, ga: 16, sving: 0.5, upp: 90 },
     leder: { armV: { vid: [30, 60, 0] }, armH: { vid: [70, 60, 0] } },
     hals: { nacke: 47, axel: null }, // ovanför vingarna också när de är lyfta
     hand: { V: [26, 82, 0], H: [74, 82, 0], r: 3 }, // vingspetsarna

@@ -194,7 +194,7 @@ Metoden är provets: 3D-figuren och dagens bild ritas i 280 × 352 bildpunkter, 
 |---|---|---|---|---|
 | Räven | 94,7 % | 85,3 % | 94,2 / 84,5 % | 94,9 / 85,3 % |
 | Katten | 93,7 % | 96,4 % | 92,8 / 94,9 % | 94,0 / 96,6 % |
-| Pingvinen | 98,9 % | 99,1 % | 98,3 / 98,2 % | 98,6 / 98,9 % |
+| Pingvinen | 98,4 % | 98,6 % | 97,9 / 97,8 % | 98,6 / 98,9 % |
 
 Räven bakifrån är den enda siffran under 90 % i hela formen. Baksidan i dagens bild har en bredare svans än framsidan, och 3D-figurens enda svans följer framsidan.
 
@@ -202,7 +202,7 @@ Alla siffror är mätta efter att armarna flyttades (#1034). Flytten kostade ung
 
 ### De 21 på standardkroppen (#1033)
 
-Bilder: [fram och bak bredvid dagens bild](figurer-3d/fram-och-bak.webp), [från sidan och i rörelse](figurer-3d/rorelser-21.webp) (rutan klipper toppen när figuren sitter eller hoppar).
+Bilder: [fram och bak bredvid dagens bild](figurer-3d/fram-och-bak.webp), [från sidan och i rörelse](figurer-3d/rorelser-21.webp) (rutan klipper toppen när figuren sitter eller hoppar). Armarna i alla sex rörelser, snett framifrån med halsband: [hund till koala](figurer-3d/rorelser-21-armar-1.webp), [björn till hamster](figurer-3d/rorelser-21-armar-2.webp), [mus till get](figurer-3d/rorelser-21-armar-3.webp). När de vinkar skymmer huvudet handen från det hållet, så den rörelsen visas också från andra sidan.
 
 | Figur | Fram | Bak | Enklare form, fram / bak | Trianglar | Enklare |
 |---|---|---|---|---|---|
@@ -241,9 +241,9 @@ Bilder: [fram och bak bredvid dagens bild](figurer-3d/fram-och-bak-egna.webp), [
 
 | Figur | Fram | Bak | Enklare form, fram / bak | Trianglar | Enklare |
 |---|---|---|---|---|---|
-| Uggla (`owl`) | 97,1 % | 97,3 % | 96,9 / 97,1 % | 8 432 | 2 693 |
-| Får (`sheep`) | 96,1 % | 97,3 % | 94,6 / 95,4 % | 12 512 | 3 744 |
-| Igelkott (`hedgehog`) | 95,7 % | 95,1 % | 94,9 / 94,4 % | 12 234 | 3 920 |
+| Uggla (`owl`) | 96,5 % | 96,8 % | 96,4 / 96,7 % | 8 424 | 2 685 |
+| Får (`sheep`) | 96,0 % | 97,3 % | 94,5 / 95,6 % | 12 512 | 3 744 |
+| Igelkott (`hedgehog`) | 96,0 % | 95,3 % | 95,2 / 94,7 % | 12 342 | 3 992 |
 | Sköldpadda (`turtle`) | 97,0 % | 97,3 % | 95,8 / 95,9 % | 12 300 | 3 858 |
 | Bi (`bee`) | 96,2 % | 96,6 % | 94,2 / 95,4 % | 10 412 | 2 774 |
 | Robot (`robot`) | 98,1 % | 98,7 % | 96,5 / 96,8 % | 10 064 | 3 090 |
@@ -258,7 +258,7 @@ Alla ligger över 94 %, också i den enklare formen. Mätt med keps och pärlhal
 
 ## Tester
 
-`test/figur3d-rum.test.js` (det rummet räknar med), `test/figur3d-klader.test.js` (ritanrop, klädval, frigöring) och `test/figur3d-register.test.js` (katalogerna, recepten, laddningen). `test/figur3d-figurer.test.js` jämför de 21 med dagens konst: färgerna, att ingen del är lös och att fästena stämmer. `test/figur3d-egna.test.js` gör samma sak för de sex och robotens steg, och prövar valet av steg, hattens storlek, halsbandet och armarnas plats på alla. Listan över det som saknar 3D ska stämma exakt: testet blir rött både när ett id saknas i listan och när ett står kvar för länge.
+`test/figur3d-rum.test.js` (det rummet räknar med), `test/figur3d-klader.test.js` (ritanrop, klädval, frigöring) och `test/figur3d-register.test.js` (katalogerna, recepten, laddningen). `test/figur3d-figurer.test.js` jämför de 21 med dagens konst: färgerna, att ingen del är lös och att fästena stämmer. `test/figur3d-halsband.test.js` prövar lyfta armar på alla utseenden: varje pärla är hel utanför armen eller helt dold, och handen går inte in i huvudet. `test/figur3d-egna.test.js` gör samma sak som testet för de 21 för de sex och robotens steg, och prövar valet av steg, hattens storlek, halsbandet och armarnas plats på alla. Listan över det som saknar 3D ska stämma exakt: testet blir rött både när ett id saknas i listan och när ett står kvar för länge.
 
 ## Valen
 
@@ -277,7 +277,7 @@ Alla ligger över 94 %, också i den enklare formen. Mätt med keps och pärlhal
 - **Enhörningens horn** döljs av kepsen, som i bilden. Det står rakt upp från hjässan och finns i `sticker`, så en lägre hatt får hornet genom sig.
 - **Rådjurets och drakens horn** döljs också av kepsen, som i bilden. Därför är hatten ungefär 15 % större på dem (`hatt`).
 - **Grisens och hamsterns öron** döljs helt av kepsen. I bilden sticker en liten bit av dem ut. Hatten är bredare på dem, 22 % på grisen och 14 % på hamstern.
-- **Grodans hatt** sitter 6 mått högre än i bilden och lutar 15 grader bakåt (`hatt.lut`). Framtill går den fri från ögonen och baktill når den ner på huvudet. Undersidan syns mellan ögonen och är därför mörk som konturen på en hatt som lutar. På bildens plats hade den täckt ögonen.
+- **Grodans hatt** sitter 6 mått högre än i bilden och lutar 15 grader bakåt (`hatt.lut`). Framtill går den fri från ögonen och baktill når den ner på huvudet. Undersidan syns mellan ögonen och är därför mörk som konturen på en hatt som lutar, och en mörk söm följer kanten där hatten möter huvudet. Robotarnas hattar har samma. På bildens plats hade den täckt ögonen.
 - **Grodans `ansikte.ogon`** är där ögonen sitter, uppe på hjässan (y 17). Dagens glasögon sitter längre ner, på y 34, under ögonen. I 3D hamnar de framför ögonen.
 - **Drakens vingar** står i `rygg.vingar`. En mantel hänger mellan dem.
 - **Lejonets man** står i `sticker` och sticker ut runt hatten, som i bilden.
@@ -296,16 +296,18 @@ Elias tyckte att armarna satt för långt fram. [Före och efter](figurer-3d/arm
 - **Axeln sitter mitt i kroppens djup, vid sidan**, på alla figurer. Förut satt den 11 mått framåt, på magen.
 - **Axeln är flyttad 2 mått utåt** jämfört med bilden, så att armen inte försvinner in i kroppen.
 - **Axelns böjda streck framifrån är nästan borta.** I bilden går det in över magen, och där finns ingen arm längre. Strecket mellan armen och magen syns längre ner.
-- **Halsbandet ligger innanför armarna**, nära kroppen. `hals.axlar` är borttaget.
-- **Pingvinens och ugglans vingar** har ett eget streck längs kanten. Vingen ligger så tätt mot kroppen att den vanliga konturen blev ojämn från sidan.
+- **Halsbandet ligger innanför armarna**, nära kroppen. `hals.axlar` är borttaget. Där axeln sitter har bandet inga pärlor (`hals.axel`, grader från mitten fram), annars hade en lyft arm skurit genom dem.
+- **Hunden, lejonet, elefanten och de stora robotarna vinkar lägre** (`vila.upp`), så att handen inte går in i örat, manen eller huvudet.
+- **Pingvinens och ugglans vingar** har ett eget streck längs kanten. Vingen ligger så tätt mot kroppen att den vanliga konturen blev ojämn från sidan. Vingen är bredare än i provet, så att den är ett helt löv också framifrån. Det kostade ungefär en halv procentenhet.
 
 ### De sex med egen form (#1034)
 
 - **Biets vingar sitter tätt mot ryggen, innanför manteln.** Framifrån syns de med mantel på, och bakifrån täcker manteln insidan av dem, som i dagens bilder. De är täckande, inte genomskinliga som i bilden, för en genomskinlig del får ingen kontur.
 - **Sköldpaddan** har magens rutmönster framtill och skalet baktill, med en kant där de möts. I dagens bild är skalet slätt bakifrån. I 3D har det rutor, så att man ser att det är ett skal.
-- **Fårets ull** är puffar på sidorna och ryggen, bakom armarna. Halsbandet går fritt ovanför dem. Bakifrån syns fler puffar än i bilden.
-- **Igelkottens taggar** ligger över ryggen, hjässan och nacken och pekar bakåt och nedåt. I dagens bild är ryggen slät.
-- **Ugglans och pingvinens halsband** går runt kroppen ovanför vingarna, för de har ingen hals.
-- **I sängen** sjunker skalet, taggarna och raketerna ner i madrassen. Blixtrobotens raketer sticker ut vid sidan av täcket.
+- **Fårets ull** är puffar på sidorna och ryggen, bakom armarna. Halsbandet går fritt ovanför dem. Bakifrån syns fler puffar än i bilden. Hjässan är mörk framifrån och bakhuvudet vitt, som i bilderna, och gränsen går strax bakom öronen. Enstaka mörka bildpunkter på magen finns på alla ljusa figurer, också pandan. De finns kvar. Bilderna är ritade utan grafikkort, och det är inte prövat om de syns på en vanlig skärm.
+- **Igelkottens taggar** ligger över ryggen, hjässan och nacken och pekar bakåt och nedåt. I dagens bild är ryggen slät. Taggarna i nacken börjar under kepsens kant, och en krage av taggar sitter under hakan.
+- **Ugglans och pingvinens halsband** går runt kroppen ovanför vingarna, för de har ingen hals. Vingarna lyfts till vågrätt, inte högre, så att de går fria från bandet. När de går hålls vingarna lite ut och svänger hälften så långt, annars går vingens kant in i kroppen.
+- **I sängen** sjunker skalet, taggarna och raketerna ner i madrassen. Blixtrobotens raketer sticker ut vid sidan av täcket på provsidan. Provsidans täcke har fast form och är breddat för robotens senare steg.
+- **I appens säng ryms alla steg.** Täcket i 3D-rummet (#1029, `rum-tacke.js`, inte i den här grenen) formas efter den som ligger där. Sängarna är 0,92–1,38 m breda. Liggande är robotarna 0,68 m (steg 1), 0,78 (Megarobot), 0,82 (Kraftrobot), 0,83 (Taggrobot) och 0,99 (Blixtrobot). Blixtrobotens raketer når alltså 3–4 cm utanför madrassen på de smalaste sängarna. Täcket går 12 cm utanför på varje sida, så de ryms under det. Draken är bredast av alla, 1,04 m. Det är räknat, inte prövat i rummet.
 - **Robotens rygg i de senare stegen är vald:** steg 1:s rygg med luckan i rätt storlek och figurens färger. Dagens bilder klipper antennerna och taggarna i överkant. I 3D är de hela.
 - **Blixtrobotens armar svänger hälften så långt** när den går, för raketerna sitter bakom dem. Alla robotar vinkar lite lägre än de andra, så att handen går fri från det breda huvudet.
