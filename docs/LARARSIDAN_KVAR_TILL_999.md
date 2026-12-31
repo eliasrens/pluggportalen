@@ -34,8 +34,9 @@ Bocka av med commit eller prov. Filerna och raderna gäller den gren där felet 
   **Rättat i** `ad0ac544`. Kodblocket är provat utan `npm install`; hela guiden körs i emulatorprovet.
 - [x] **Små fel (#997):** dubblettbeskedet i Lägg till innehåll, och högermarginalen i schackpartiet på 375 px.
   **Klart:** `ad0ac544`. Båda provade i webbläsaren.
-- [ ] **Ostadigt test `laxor-lank-982`:** `test/helpers/laxlank-rig.mjs:190` väntar 150 ms på adress och vy, men inte på
+- [x] **Ostadigt test `laxor-lank-982`:** `test/helpers/laxlank-rig.mjs:190` väntar 150 ms på adress och vy, men inte på
   sidomenyn. Med 25 % processor föll det 8 av 8 gånger, med full processor 0 av 8 (#997). Vänta på menyn, med ett tak.
+  **Klart:** riggen väntar på formulären, sidomenyn och nästa vy, med tak på 5 s. Med 25 % processor: 21 av 21 gröna två gånger i rad.
 
 ## Måste provas
 
