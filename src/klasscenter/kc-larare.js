@@ -2,7 +2,8 @@
 // Klasscentret – lärarsektionens rena logik + HTML (#491, epic #475).
 // ----------------------------------------------------------------------------
 // Ingen Firestore, ingen DOM – testas i Node (test/kc-larare.test.js).
-// Används BARA av den dynamiskt laddade teacher-class-klasscenter.js (#271).
+// Används BARA av lärarsidans Klasscentret, som laddas med import() (#271).
+// Stil: larare-klassen/klasscentret.css.
 //
 //   sparrUrBockning(elever, ikryssade) → inredningSparr (urbockade elevers uid)
 //   donatorerPerForemal(donations)     → Map itemId → [{uid, summa, antal}]
@@ -23,11 +24,6 @@ function esc(s) {
     ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])
   );
 }
-
-// Staplade rader (inte tabeller) – lärarsidans detaljyta är smal.
-const LISTA = "list-style:none;margin:0;padding:0;display:grid;gap:8px";
-const KORT = "padding:10px 12px;border:1px solid var(--t-border, #ccc);border-radius:10px;";
-const RAD = "display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px 12px";
 
 const tal = (n) => Math.max(0, Math.trunc(Number(n) || 0)).toLocaleString("sv-SE");
 
@@ -76,9 +72,9 @@ export function donatorerPerForemal(donations) {
 export function inredningHtml(elever, sparr) {
   if (!elever.length) return `<p class="hint">Klassen har inga elever än.</p>`;
   const bockad = new Set(sparr || []);
-  return `<div class="member-grid">${elever.map((s) => `<label class="member-row">
-      <input type="checkbox" data-kc-inreda="${esc(s.id)}"${bockad.has(s.id) ? "" : " checked"} />
-      <span class="member-name">${esc(elevNamn(s))}</span>
+  return `<div class="kl-kryssrutnat">${elever.map((s) => `<label class="kl-kryss">
+      <input type="checkbox" class="lu-kryss" data-kc-inreda="${esc(s.id)}"${bockad.has(s.id) ? "" : " checked"} />
+      <span class="kl-kryssnamn">${esc(elevNamn(s))}</span>
     </label>`).join("")}</div>`;
 }
 
@@ -90,9 +86,9 @@ export function inredningHtml(elever, sparr) {
 export function kassorerHtml(elever, kassorer) {
   if (!elever.length) return `<p class="hint">Klassen har inga elever än.</p>`;
   const valda = new Set(kassorer || []);
-  return `<div class="member-grid">${elever.map((s) => `<label class="member-row">
-      <input type="checkbox" data-kc-kassor="${esc(s.id)}"${valda.has(s.id) ? " checked" : ""} />
-      <span class="member-name">${esc(elevNamn(s))}</span>
+  return `<div class="kl-kryssrutnat">${elever.map((s) => `<label class="kl-kryss">
+      <input type="checkbox" class="lu-kryss" data-kc-kassor="${esc(s.id)}"${valda.has(s.id) ? " checked" : ""} />
+      <span class="kl-kryssnamn">${esc(elevNamn(s))}</span>
     </label>`).join("")}</div>`;
 }
 
@@ -113,16 +109,16 @@ export function insamlingHtml(funds, donations, namnFor) {
       ? `<span class="ok-inline">✓ Köpt</span>`
       : f.fundedAmount > 0 ? `${pct} %` : `<span class="hint">ej påbörjad</span>`;
     const lista = vem.length
-      ? vem.map((r) => `<span class="kc-donator">${esc(r.uid === "kassa" ? "🏦 Klasskassan" : namnFor(r.uid))} <b>${tal(r.summa)}</b> mynt${r.antal > 1 ? ` <span class="hint">(${r.antal} gånger)</span>` : ""}</span>`).join(" · ")
+      ? vem.map((r) => `<span class="kc-donator">${esc(r.uid === "kassa" ? "Klasskassan" : namnFor(r.uid))} <b>${tal(r.summa)}</b> mynt${r.antal > 1 ? ` <span class="hint">(${r.antal} gånger)</span>` : ""}</span>`).join(" · ")
       : `<span class="hint">Inga donationer än</span>`;
-    return `<li data-kc-item="${esc(it.id)}" style="${KORT}">
-      <div style="${RAD}"><b>${esc(it.emoji)} ${esc(it.namn)}</b>
-        <span>${tal(f.fundedAmount)} / ${tal(mal)} mynt · ${status}</span></div>
-      <span class="cx-bar" style="display:block;margin:6px 0"><span class="cx-bar-fill" style="width:${pct}%"></span></span>
+    return `<li class="kl-foremal" data-kc-item="${esc(it.id)}">
+      <div class="kl-kcrad"><b class="lu-vaxer">${esc(it.emoji)} ${esc(it.namn)}</b>
+        <span class="lu-tal">${tal(f.fundedAmount)} / ${tal(mal)} mynt · ${status}</span></div>
+      <span class="kl-matare" aria-hidden="true"><span style="width:${pct}%"></span></span>
       <div><span class="hint">Donerat:</span> ${lista}</div>
     </li>`;
   }).join("");
-  return `<ul class="kc-insamling-lista" style="${LISTA}">${rader}</ul>`;
+  return `<ul class="lu-rader">${rader}</ul>`;
 }
 
 /**
@@ -137,13 +133,13 @@ export function historikHtml(poster, { aktuellVersion, namnFor, nu } = {}) {
   const rader = poster.map((p) => {
     const antal = Object.keys(p.placedItems || {}).length;
     const aktuell = p.version === aktuellVersion;
-    return `<li data-kc-version="${p.version}" style="${KORT}${RAD}">
-      <span><b class="kc-nar">${esc(narText(p.savedAt, nu))}</b> · ${esc(p.savedBy ? namnFor(p.savedBy) : "okänd")}
+    return `<li class="kl-kcrad" data-kc-version="${p.version}">
+      <span class="lu-vaxer"><b class="kc-nar">${esc(narText(p.savedAt, nu))}</b> · ${esc(p.savedBy ? namnFor(p.savedBy) : "okänd")}
         · ${antal === 1 ? "1 sak" : `${antal} saker`}</span>
       ${aktuell
         ? `<span class="ok-inline">Visas nu</span>`
-        : `<button type="button" class="btn ghost small" data-kc-aterstall="${p.slot}" data-kc-version="${p.version}">↩ Återställ</button>`}
+        : `<button type="button" class="lu-knapp lu-knapp-lank" data-kc-aterstall="${p.slot}" data-kc-version="${p.version}"><span class="lu-knapp-text">Återställ</span></button>`}
     </li>`;
   }).join("");
-  return `<ul class="kc-historik-lista" style="${LISTA}">${rader}</ul>`;
+  return `<ul class="lu-rader">${rader}</ul>`;
 }

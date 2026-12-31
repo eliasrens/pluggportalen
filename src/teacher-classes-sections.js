@@ -87,15 +87,8 @@ export const CLASS_SECTIONS = [
   { key: "synlighet", label: "Spel och delar", icon: "eye", what: "spel och delar" },
   // Schema och fokus (larare-klassen/schema.js): fokusläget överst och veckoschemat under (#436, #901).
   { key: "fokus", label: "Fokusläge", icon: "lock", what: "fokusläge" },
-  {
-    key: "klasscenter",
-    label: "Klasscentret",
-    icon: "school",
-    what: "Klasscentret",
-    // #491: vem får inreda, insamlingen (med donatorer) och rummets historik.
-    render: async (ctx, cls, host, store) =>
-      (await import("./teacher-class-klasscenter.js")).renderClassKlasscenter(ctx, cls, host, store.state.students),
-  },
+  // Klasscentret (larare-klassen/klasscentret.js): pokalerna, insamlingen och kassan, och rummet (#491).
+  { key: "klasscenter", label: "Klasscentret", icon: "school", what: "Klasscentret" },
   {
     key: "statistik",
     label: "Statistik",

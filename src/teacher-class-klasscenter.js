@@ -1,188 +1,104 @@
 // ============================================================================
 // Pluggporten – lärarsidan: Klasscentret per klass (teacher-class-klasscenter.js)
 // ----------------------------------------------------------------------------
-// Issue #491 (epic #475, spec-klasscentret §4–5). Tre block under klassen:
-//   • Inredning: kryssruta "Får inreda" per elev (förifylld = alla). Urbockade
-//     sparas i classCenters/{id}.inredningSparr (setInredningSparr) – de kan
-//     fortfarande titta och donera, men reglerna nekar deras Spara.
+// Issue #491 (epic #475, spec-klasscentret §4–5). Två av delarna på sidan Klasscentret:
 //   • Insamling: varje föremål med insamlat/mål/Köpt + vem som donerat hur
 //     mycket (BARA här – för eleverna är donationerna anonyma). Mätarna följer
 //     subscribeFunds i realtid; donationslistan hämtas om när en mätare rör sig.
-//   • Layout-historik: de senaste ~10 sparningarna (vem/när) + Återställ
+//   • Rummet: kryssruta "Får inreda" per elev (förifylld = alla). Urbockade
+//     sparas i classCenters/{id}.inredningSparr (setInredningSparr) – de kan
+//     fortfarande titta och donera, men reglerna nekar deras Spara. Och
+//     historiken: de senaste ~10 sparningarna (vem/när) + Återställ
 //     (bekräftelse; blir en NY version, så den kan ångras härifrån).
-//   • Klasskassan (#526): saldo, "Lägg från klasskassan", klasskassörer och
-//     historik – i den dynamiska teacher-class-kassa.js.
-//   • Pokaler (#528): Läsresan-milstolparna, dela ut en egen pokal, klassens
-//     pokaler – i den dynamiska teacher-class-pokaler.js.
+// Klasskassan (#526) ligger i teacher-class-kassa.js och pokalerna (#528) i
+// teacher-class-pokaler.js.
 //
-// Laddas DYNAMISKT från teacher-classes-sections.js – aldrig i den statiska
+// Laddas med import() från larare-klassen/klasscentret.js – aldrig i den statiska
 // bootgrafen (#271). Rena delar: klasscenter/kc-larare.js.
 // ============================================================================
 
-import { el, esc, icon } from "./teacher-shared.js";
-import { auth } from "./firebase-config.js";
+import { errText } from "./teacher-shared.js";
 import { elevNamn, sparrUrBockning, inredningHtml, insamlingHtml, historikHtml } from "./klasscenter/kc-larare.js";
+import { listDonations, subscribeFunds } from "./klasscenter/kc-fund-data.js";
+import { getInredningSparr, getLayout, listHistory, restoreLayout, setInredningSparr } from "./klasscenter/kc-layout-data.js";
+import { avsnitt, bekrafta, h, knapp, sparat } from "./larare-ui/index.js";
+import { kryssform } from "./larare-klassen/kryss.js";
+import { hamtaTill } from "./larare-klassen/sida.js";
 
-const ok = (t) => `<span class="ok-inline">✓ ${esc(t)}</span>`;
-const fel = (t) => `<span class="err-inline">${esc(t)}</span>`;
-const H3 = "display:flex;align-items:center;gap:8px;margin:0 0 6px";
-
-/**
- * Rendera Klasscentret-sektionen för klassen `cls` in i `host`.
- * @param {object} ctx
- * @param {object} cls        klassdokumentet
- * @param {HTMLElement} host  värd-element att fylla
- * @param {object[]} students alla lärarens elever (store.state.students)
- */
-export async function renderClassKlasscenter(ctx, cls, host, students) {
-  const [layoutApi, fundApi] = await Promise.all([
-    import("./klasscenter/kc-layout-data.js"),
-    import("./klasscenter/kc-fund-data.js"),
-  ]);
-  const ids = new Set(Array.isArray(cls.studentIds) ? cls.studentIds : []);
-  const elever = (students || [])
-    .filter((s) => ids.has(s.id))
-    .sort((a, b) => elevNamn(a).localeCompare(elevNamn(b), "sv"));
-  const perId = new Map((students || []).map((s) => [s.id, s]));
-  const namnFor = (uid) =>
-    uid === auth.currentUser?.uid ? "du (lärare)" : perId.has(uid) ? elevNamn(perId.get(uid)) : "lärare / tidigare elev";
-
-  const box = el(`<div>
-    <div class="cls-block" data-kc="inredning">
-      <h3 style="${H3}">${icon("pencil", 18)} Vem får inreda?</h3>
-      <p class="hint">Bocka ur elever som <b>inte</b> ska få flytta saker och spara rummet i
-        <b>${esc(cls.name || cls.id)}</b>s Klasscentrum. Urbockade kan fortfarande titta i rummet
-        och donera mynt till klassens föremål. Som standard får alla inreda.</p>
-      <div class="kc-inredning-lista"><div class="spinner">Laddar elever…</div></div>
-      <div class="row-inline" style="margin-top:12px">
-        <button class="btn gron small" data-act="kc-spara-inredning">${icon("save", 16)}<span>Spara</span></button>
-        <button class="btn ghost small" data-act="kc-alla-inreda">Alla får inreda</button>
-        <span class="kc-inredning-resultat"></span>
-      </div>
-    </div>
-    <div class="cls-block" data-kc="insamling">
-      <h3 style="${H3}">${icon("trophy", 18)} Insamling</h3>
-      <p class="hint">Klassens gemensamma insamling till Klasscentrets föremål. Eleverna ser bara
-        totalsumman – vem som donerat syns bara för dig.</p>
-      <div class="kc-insamling"><div class="spinner">Laddar insamlingen…</div></div>
-    </div>
-    <div class="cls-block" data-kc="kassa"><div class="spinner">Laddar klasskassan…</div></div>
-    <div class="cls-block" data-kc="pokaler"><div class="spinner">Laddar pokalerna…</div></div>
-    <div class="cls-block" data-kc="historik">
-      <h3 style="${H3}">${icon("shuffle", 18)} Rummets historik</h3>
-      <p class="hint">De senaste sparningarna av rummet. Har någon ställt till det kan du återställa
-        en tidigare version – den blir en ny sparning, så den går att ångra.</p>
-      <div class="kc-historik"><div class="spinner">Laddar historiken…</div></div>
-      <div class="kc-historik-resultat" style="margin-top:8px"></div>
-    </div>
-  </div>`);
-  host.replaceChildren(box);
-
-  await Promise.all([
-    ritaInredning(box, cls, elever, layoutApi),
-    ritaInsamling(box, cls, namnFor, fundApi),
-    ritaHistorikBlock(box, cls, namnFor, layoutApi),
-    import("./teacher-class-kassa.js")
-      .then((m) => m.renderClassKassa(box.querySelector('[data-kc="kassa"]'), cls, elever, namnFor))
-      .catch((err) => {
-        box.querySelector('[data-kc="kassa"]').innerHTML = fel(`Kunde inte läsa klasskassan: ${err.message}`);
-      }),
-    import("./teacher-class-pokaler.js")
-      .then((m) => m.renderClassPokaler(box.querySelector('[data-kc="pokaler"]'), cls))
-      .catch((err) => {
-        box.querySelector('[data-kc="pokaler"]').innerHTML = fel(`Kunde inte läsa pokalerna: ${err.message}`);
-      }),
-  ]);
+/** Insamlingen i realtid: { el, stada }. onFunds(funds) får mätarna varje gång de rör sig. */
+export function klassensInsamling(cls, namnFor, { onFunds } = {}) {
+  const vard = h("div", {}, h("p", { class: "lu-svag", role: "status" }, "Laddar insamlingen…"));
+  const visaFel = (vad, err) => vard.replaceChildren(h("p", { class: "lu-fel", role: "alert" }, `Kunde inte läsa ${vad}: ${errText(err)}`));
+  let senaste = "", borta = false;
+  const sluta = subscribeFunds(cls.id, async (funds) => {
+    onFunds?.(funds);
+    // Samma summor → ingen ny donation, ingen ny läsning (kvot-regeln #114).
+    const nyckel = Object.values(funds).map((f) => `${f.itemId}:${f.fundedAmount}`).join(",");
+    if (borta || (nyckel === senaste && vard.querySelector("ul"))) return;
+    senaste = nyckel;
+    try {
+      const donationer = await listDonations(cls.id);
+      if (!borta && nyckel === senaste) vard.innerHTML = insamlingHtml(funds, donationer, namnFor);
+    } catch (err) {
+      if (!borta) visaFel("donationerna", err);
+    }
+  }, (err) => visaFel("insamlingen", err));
+  return {
+    el: h("section", {}, avsnitt("Insamling"), h("p", { class: "lu-svag" }, "Eleverna ser bara summorna. Vem som har gett syns bara här."), vard),
+    stada: () => { borta = true; sluta(); },
+  };
 }
 
-/** Kryssrutorna + Spara (setInredningSparr). */
-async function ritaInredning(box, cls, elever, api) {
-  const lista = box.querySelector(".kc-inredning-lista");
-  const res = box.querySelector(".kc-inredning-resultat");
-  const spara = box.querySelector('[data-act="kc-spara-inredning"]');
-  try {
-    lista.innerHTML = inredningHtml(elever, await api.getInredningSparr(cls.id));
-  } catch (err) {
-    lista.innerHTML = fel(`Kunde inte läsa inredningsbehörigheten: ${err.message}`);
-    spara.disabled = true;
-    return;
-  }
-  box.querySelector('[data-act="kc-alla-inreda"]').addEventListener("click", () => {
-    lista.querySelectorAll("input[data-kc-inreda]").forEach((c) => (c.checked = true));
-  });
-  spara.addEventListener("click", async () => {
-    const ikryssade = [...lista.querySelectorAll("input[data-kc-inreda]:checked")].map((c) => c.dataset.kcInreda);
-    spara.disabled = true;
-    res.innerHTML = "Sparar…";
-    try {
-      const sparr = await api.setInredningSparr(cls.id, sparrUrBockning(elever, ikryssade));
+/** Vem som får inreda, och rummets historik: { el, stada }. */
+export function klassensRum(cls, elever, namnFor) {
+  let borta = false;
+  const galler = () => !borta;
+
+  const inreda = h("div");
+  hamtaTill(inreda, "eleverna", async () => {
+    const lista = h("div"), lage = h("p", { class: "lu-brod", role: "status" });
+    const rita = (sparr) => {
       const namn = elever.filter((s) => sparr.includes(s.id)).map(elevNamn);
-      res.innerHTML = namn.length ? ok(`Sparat – får inte inreda: ${namn.join(", ")}`) : ok("Sparat – alla får inreda");
-    } catch (err) {
-      res.innerHTML = fel(`Kunde inte spara: ${err.message}`);
-    } finally {
-      spara.disabled = false;
-    }
-  });
-}
+      lage.textContent = namn.length ? `Får inte inreda: ${namn.join(", ")}.` : "Alla får inreda.";
+    };
+    const nu = await getInredningSparr(cls.id);
+    lista.innerHTML = inredningHtml(elever, nu);
+    rita(nu);
+    const form = kryssform(lista, { spara: async () => {
+      const ikryssade = [...lista.querySelectorAll("input[data-kc-inreda]")].filter((c) => c.checked).map((c) => c.dataset.kcInreda);
+      rita(await setInredningSparr(cls.id, sparrUrBockning(elever, ikryssade)));
+    } });
+    return [h("div", { class: "kl-lagesrad" }, lage, knapp({ text: "Alla får inreda", typ: "lank", onClick: () => form.satt(true) })), lista, form.el];
+  }, galler);
 
-/** Insamlingstabellen i realtid. Lyssnaren stängs när sektionen lämnat DOM:en. */
-function ritaInsamling(box, cls, namnFor, api) {
-  const host = box.querySelector(".kc-insamling");
-  let unsub = null;
-  let senaste = "";
-  const stang = () => {
-    if (unsub) unsub();
-    unsub = null;
-    clearInterval(vakt);
-  };
-  const vakt = setInterval(() => !box.isConnected && stang(), 5000);
-  return new Promise((klar) => {
-    unsub = api.subscribeFunds(cls.id, async (funds) => {
-      if (!box.isConnected) {
-        stang();
-        return klar();
-      }
-      // Samma summor → ingen ny donation, ingen ny läsning (kvot-regeln #114).
-      const nyckel = Object.values(funds).map((f) => `${f.itemId}:${f.fundedAmount}`).join(",");
-      if (nyckel === senaste) return klar();
-      senaste = nyckel;
-      try {
-        host.innerHTML = insamlingHtml(funds, await api.listDonations(cls.id), namnFor);
-      } catch (err) {
-        host.innerHTML = fel(`Kunde inte läsa donationerna: ${err.message}`);
-      }
-      klar();
-    }, (err) => {
-      host.innerHTML = fel(`Kunde inte läsa insamlingen: ${err.message}`);
-      stang();
-      klar();
-    });
-  });
-}
+  const kvitto = sparat();
+  const historik = h("div", { on: { click: (e) => {
+    const knappen = e.target.closest("[data-kc-aterstall]");
+    if (!knappen) return;
+    const rad = knappen.closest("li"), plats = h("div", { class: "kl-kcfraga" }), nar = rad.querySelector(".kc-nar").textContent;
+    historik.querySelectorAll(".kl-kcfraga").forEach((p) => p.remove()); // en fråga i taget
+    rad.append(plats);
+    bekrafta(plats, { text: `Återställ rummet till sparningen från ${nar}? Rummet som det är nu finns kvar i historiken.`, knapp: "Ja, återställ", tabort: false, onJa: async () => {
+      const r = await restoreLayout(cls.id, Number(knappen.dataset.kcAterstall), { historikVersion: Number(knappen.dataset.kcVersion) });
+      if (!r.ok) throw new Error(r.error || "Försök igen om en stund.");
+      kvitto.visa("Återställt");
+      await ritaHistorik();
+    } });
+  } } });
+  const ritaHistorik = () => hamtaTill(historik, "historiken", async () => {
+    const [poster, layout] = await Promise.all([listHistory(cls.id), getLayout(cls.id)]);
+    const lista = h("div");
+    lista.innerHTML = historikHtml(poster, { aktuellVersion: layout.version, namnFor });
+    return lista;
+  }, galler);
+  ritaHistorik();
 
-/** Historiklistan + Återställ (bekräftelse → restoreLayout → rita om). */
-async function ritaHistorikBlock(box, cls, namnFor, api) {
-  const host = box.querySelector(".kc-historik");
-  const res = box.querySelector(".kc-historik-resultat");
-  const rita = async () => {
-    try {
-      const [poster, layout] = await Promise.all([api.listHistory(cls.id), api.getLayout(cls.id)]);
-      host.innerHTML = historikHtml(poster, { aktuellVersion: layout.version, namnFor });
-    } catch (err) {
-      host.innerHTML = fel(`Kunde inte läsa historiken: ${err.message}`);
-    }
+  const rubrik = avsnitt("Rummets historik");
+  rubrik.append(kvitto.el);
+  return {
+    el: h("div", { class: "lu-spalter" },
+      h("section", {}, avsnitt("Vem får inreda?"), h("p", { class: "lu-svag" }, "Den du bockar ur kan fortfarande titta i rummet och ge mynt."), inreda),
+      h("section", {}, rubrik, h("p", { class: "lu-svag" }, "De senaste sparningarna. Har något blivit fel kan du gå tillbaka."), historik)),
+    stada: () => (borta = true),
   };
-  host.addEventListener("click", async (e) => {
-    const btn = e.target.closest("[data-kc-aterstall]");
-    if (!btn) return;
-    const nar = btn.closest("li")?.querySelector(".kc-nar")?.textContent || "";
-    if (!confirm(`Återställ rummet till sparningen från ${nar}? Den nuvarande layouten finns kvar i historiken.`)) return;
-    btn.disabled = true;
-    res.innerHTML = "Återställer…";
-    const r = await api.restoreLayout(cls.id, Number(btn.dataset.kcAterstall), { historikVersion: Number(btn.dataset.kcVersion) });
-    res.innerHTML = r.ok ? ok(`Återställt – rummet ser ut som ${nar} igen.`) : fel(r.error || "Det gick inte att återställa.");
-    await rita();
-  });
-  await rita();
 }

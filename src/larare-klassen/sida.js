@@ -24,7 +24,7 @@ const hamtaStil = (fil) => new Promise((klar) => {
 });
 /** Stilarna, innan sidan ritas. Väntar högst en kort stund: går det fel visas sidan ändå. */
 export function laddaStil() {
-  stil ||= laddaLarareUi().then(() => Promise.all(["klassen.css", "elever.css", "hur.css", "ser.css", "schema.css"].map(hamtaStil)));
+  stil ||= laddaLarareUi().then(() => Promise.all(["klassen.css", "elever.css", "hur.css", "ser.css", "schema.css", "klasscentret.css"].map(hamtaStil)));
   return stil;
 }
 

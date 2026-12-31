@@ -32,7 +32,6 @@ const UNDANTAG = {
   "brakresan/larare/larare.css": 79,
   "ekvationsresan/larare.css": 41,
   "hitta-ratt/larare/hitta-ratt-larare.css": 13,
-  "klasscenter/kc-larare-pokal.css": 13,
   "live/formats/datakuppen/datakuppen-historik.css": 5,
   "live/formats/guldrush/guldrush-historik.css": 13,
   "live/formats/kurragomma/kurragomma-historik.css": 15,

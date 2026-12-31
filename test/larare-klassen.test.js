@@ -7,6 +7,7 @@
 
 import { describe, it, mock } from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync, readdirSync } from "node:fs";
 import { installera, lugn, paSidan } from "./helpers/larare-ui-dom.js";
 import { Handelse } from "./helpers/prov-mini-dom.js";
 
@@ -245,5 +246,21 @@ describe("flikar med ett val bredvid", () => {
     f.byt("b");
     assert.deepEqual(knappar(), [["false", "-1"], ["true", "0"]]);
     assert.ok(f.panel.getAttribute("aria-labelledby"));
+  });
+});
+
+describe("Läsresans milstolpar (val 15)", () => {
+  const las = (f) => readFileSync(new URL(`../src/${f}`, import.meta.url), "utf8");
+  it("delas ut när admin öppnar en sida, alltid när Klasscentret öppnas, och inte när man byter flik", () => {
+    assert.match(las("teacher-mina-klasser.js"), /nu\.admin\s*\? import\("\.\/klasscenter\/kc-pokal-data\.js"\)\.then\(\(m\) => m\.delaUtLasresanMilstolpar\(cls\.id, \{ tvinga: nu\.sida === "klasscentret" \}\)\)/);
+    for (const f of ["larare-klassen/klasscentret.js", "teacher-class-pokaler.js"]) assert.doesNotMatch(las(f), /delaUtLasresanMilstolpar/, f);
+    assert.match(las("larare-klassen/klasscentret.js"), /rita: \(id\) => \(ritade\[id\] \|\|= delar\[id\]\(\)\)/);
+  });
+  it("inga frågor med confirm() eller alert() på sidorna under Klassen", () => {
+    for (const f of ["teacher-class-klasscenter.js", "teacher-class-kassa.js", "teacher-class-pokaler.js", "teacher-class-lock.js", "teacher-class-schema.js", "teacher-class-villages.js", "teacher-mina-klasser.js",
+      ...readdirSync(new URL("../src/larare-klassen/", import.meta.url)).filter((x) => x.endsWith(".js")).map((x) => `larare-klassen/${x}`)]) {
+      const kod = las(f).replace(/^\s*(\/\/|\*).*$/gm, "");
+      assert.doesNotMatch(kod, /(^|[^.\w])(confirm|alert)\(/m, f);
+    }
   });
 });

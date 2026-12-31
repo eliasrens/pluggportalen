@@ -15,13 +15,12 @@
 // ============================================================================
 
 import * as data from "./data.js";
-import { el, errText, esc, icon, teacherNav, wireHashLinks } from "./teacher-shared.js";
+import { el, errText, esc, teacherNav, wireHashLinks } from "./teacher-shared.js";
 import { createClassStore, klasserAndrade, loadLibraryFrom, onKlass, readSavedClass, saveClass } from "./teacher-classes-store.js";
-import { CLASS_SECTIONS, withLoading } from "./teacher-classes-sections.js";
 import { filterClasses, myRole, studentsInClasses } from "./teacher-role.js";
 import { lastStatsTab } from "./teacher-stats-av.js";
 import { KLASSEN_BASE, klassHash, klassSida, laddningar, sidHjalp, sidSektioner, startVal } from "./teacher-mina-val.js";
-import { enkelSida, huvud, laddaStil } from "./larare-klassen/sida.js";
+import { enkelSida, laddaStil } from "./larare-klassen/sida.js";
 import { farLamna, vaktaSidan } from "./larare-klassen/vakt.js";
 import { lasTema } from "./larare-ui/tema.js";
 
@@ -31,8 +30,8 @@ const SIDOR = {
   elever: () => import("./larare-klassen/elever.js"),
   ser: () => import("./larare-klassen/ser.js"),
   schema: () => import("./larare-klassen/schema.js"),
+  klasscentret: () => import("./larare-klassen/klasscentret.js"),
 };
-const sektion = (key) => CLASS_SECTIONS.find((s) => s.key === key);
 const lasAdress = () => {
   const [path, query] = window.location.hash.split("?");
   return { sida: path.slice(KLASSEN_BASE.length + 1), query: new URLSearchParams(query || "") };
@@ -110,12 +109,14 @@ export async function mountKlassen(ctx) {
     const cls = store.selected();
     if (!cls) return panel.replaceChildren(ingaKlasser(ctx, nu.admin));
     const sida = klassSida(nu.sida);
+    if (!sidSektioner(klassSida(nu.sida), nu.admin).length) return panel.replaceChildren(enkelSida(el(`<p class="lu-svag">Sidan är bara för admin.</p>`)));
     const flash = store.flashes.get(cls.id); // engångsbesked från Admin → Skapa klass (#805)
     store.flashes.delete(cls.id);
-    // Läsresan-milstolpar (#528): pokalerna delas ut när klassen öppnas – bara admin (ekonomi, §2.2).
-    if (nu.admin) import("./klasscenter/kc-pokal-data.js").then((m) => m.delaUtLasresanMilstolpar(cls.id), () => {});
-    const vy = { ctx, cls, store, admin: nu.admin, nu, flash, oppnad, bytDel, farLamna, hjalp: sidHjalp(sida, nu.admin) };
-    if (!SIDOR[nu.sida]) return gammalSida(vy, panel);
+    // Läsresan-milstolpar (#528): pokalerna delas ut när klassen öppnas – bara admin (ekonomi, §2.2). Högst en
+    // gång per klass och fem minuter, men alltid när Klasscentret öppnas, oavsett flik (val 15).
+    const milstolpar = nu.admin
+      ? import("./klasscenter/kc-pokal-data.js").then((m) => m.delaUtLasresanMilstolpar(cls.id, { tvinga: nu.sida === "klasscentret" })).catch(() => null) : null;
+    const vy = { milstolpar, ctx, cls, store, admin: nu.admin, nu, flash, oppnad, bytDel, farLamna, hjalp: sidHjalp(sida, nu.admin) };
     panel.replaceChildren(enkelSida(el(`<p class="lu-svag" role="status">Laddar ${esc(sida.key === "elever" ? "elever" : "sidan")}…</p>`)));
     SIDOR[nu.sida]().then((m) => m.sidan(vy)).then((ny) => {
       if (jag !== ritar || !page.isConnected) return ny.stada?.(); // läraren hann vidare
@@ -153,8 +154,7 @@ export async function mountKlassen(ctx) {
     update();
     if (nySida || !sammaKlass) return;
     // Samma sida och klass, en annan del eller detalj: bakåtknappen eller en länk.
-    if (SIDOR[sida]) return oppnadSida?.visa?.();
-    visaDel(panel, nu);
+    oppnadSida?.visa?.();
   }
 
   const sluta = onKlass((id) => {
@@ -177,50 +177,4 @@ function ingaKlasser(ctx, admin) {
     : "Kontot har inga klasser än – admin väljer dem under Lärarkonton."}</p>`);
   wireHashLinks(ctx, ruta);
   return enkelSida(ruta);
-}
-
-/** En sida som inte är ombyggd än: de gamla sektionerna under det nya sidhuvudet. */
-function gammalSida(vy, panel) {
-  const host = el(`<div class="mk-innehall" id="mk-innehall"></div>`);
-  panel.replaceChildren(enkelSida(huvud(vy, { rubrik: { schema: "Schema och fokus", klasscentret: "Klasscentret" }[vy.nu.sida] }), host));
-  ritaInnehall(vy.ctx, vy.cls, host, vy.store, vy.nu);
-}
-
-/** Delen i adressen → stället på sidan. */
-const DELAR = {
-  "klasscentret:pokaler": '[data-kc="pokaler"]', "klasscentret:kassa": '[data-kc="kassa"]', "klasscentret:rummet": '[data-kc="inredning"]',
-};
-function visaDel(host, nu) {
-  const mal = DELAR[`${nu.sida}:${nu.del}`];
-  if (mal) host.querySelector(mal)?.scrollIntoView({ block: "start" });
-}
-
-/**
- * Sidans innehåll i en NY värd (en långsam sektion för förra klassen/sidan
- * skriver då i ett lösryckt element).
- */
-async function ritaInnehall(ctx, cls, host, store, nu) {
-  const klar = ritaSektioner(ctx, cls, host, store, nu);
-  if (!nu.del) return;
-  await klar;
-  // Har man redan börjat rulla får sidan inte hoppa.
-  if (host.isConnected && window.scrollY < 40) visaDel(host, nu);
-}
-
-function ritaSektioner(ctx, cls, host, store, nu) {
-  const keys = sidSektioner(klassSida(nu.sida), nu.admin);
-  if (keys.length === 1) {
-    const sec = sektion(keys[0]);
-    return withLoading(host, sec.what, () => sec.render(ctx, cls, host, store));
-  }
-  // Flera sektioner staplade med var sin rubrik.
-  const klara = [];
-  host.replaceChildren(...keys.map((k) => {
-    const sec = sektion(k);
-    const block = el(`<section class="cls-block mk-block"><h3 class="subhead">${icon(sec.icon, 18)}<span>${esc(sec.label)}</span></h3><div></div></section>`);
-    const inner = block.lastElementChild;
-    klara.push(withLoading(inner, sec.what, () => sec.render(ctx, cls, inner, store)));
-    return block;
-  }));
-  return Promise.all(klara);
 }
