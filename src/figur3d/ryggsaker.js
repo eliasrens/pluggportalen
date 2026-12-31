@@ -186,13 +186,13 @@ export function vingar(bak, d, mitt, farg, { tjock = 1.5, streck = LINJE, steg =
  * I sängen läggs saken platt på madrassen, under figuren. recept.sover:
  *   tjock  så tjock den är som mest när den ligger
  *   lut    grader som den lutar upp mot kudden, vik = grader som vingarna är vikta uppåt, sida = så långt åt sidan den flyttas
- *   bred   [upptill, nertill] så mycket bredare tyget breds ut på madrassen, så att kanten syns bredvid figuren
+ *   bred   [upptill, nertill] så mycket bredare tyget breds ut på madrassen, så att kanten syns bredvid figuren, eller matt → samma
  * Svaret: { platt, fram, lut, vik, sida, bred } platt = så mycket av tjockleken som är kvar.
  */
-export function ligglage({ sover = {} }, delar, { rygg, leder }) {
-  const { tjock = 3, lut = 0, vik = 0, sida = 0, bred = [1, 1] } = sover, [, y0, z0] = leder.rygg.vid, G = Math.PI / 180, c = Math.cos(lut * G), s = Math.sin(lut * G);
+export function ligglage({ sover = {} }, delar, matt) {
+  const { tjock = 3, lut = 0, vik = 0, sida = 0, bred: utbredd = [1, 1] } = sover, { rygg, leder } = matt, [, y0, z0] = leder.rygg.vid, G = Math.PI / 180, c = Math.cos(lut * G), s = Math.sin(lut * G);
   const p = delar.filter((d) => d.kant && !d.faste).flatMap((d) => { const n = normaler(d.nat); return d.nat.pos.map((q, i) => [q[1] + n[i][1] * d.kant, q[2] + n[i][2] * d.kant]); });
-  const platt = Math.min(1, tjock / (Math.max(...p.map(([, z]) => z)) - Math.min(...p.map(([, z]) => z))));
+  const bred = typeof utbredd === "function" ? utbredd(matt) : utbredd, platt = Math.min(1, tjock / (Math.max(...p.map(([, z]) => z)) - Math.min(...p.map(([, z]) => z))));
   // Det lägsta som ligger ovanför täcket vilar på madrassen, också när saken lutar.
   const lagst = Math.min(...p.filter(([y]) => y < TACKE).map(([y, z]) => platt * (z - z0) * c + (y0 - y) * s));
   return { platt, fram: -(rygg.djup + LINJE - SJUNK - rygg.sjunk) + 0.3 - z0 - lagst, lut: lut * G, vik: vik * G, sida, bred };

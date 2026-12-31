@@ -32,6 +32,8 @@ const MINST = {
 const HALS = 2.5, REM = 10;
 /** Mantelns band in till halsen får gå så här mycket djupare än annat: det går in under robotarnas axelplattor. */
 const BAND = 1.5;
+/** Så stor yta av mantelns tyg, utan konturen, ska synas framifrån på var sida om halsen. Enhörningens man täcker en del på ena sidan. */
+const TYG = { cape: 22, "hw-vampyrmantel": 55 };
 /** Så långt från bildens hörn får vingens kontur sluta. */
 const SPETS = 2.5;
 
@@ -186,6 +188,18 @@ test("de små vingarna sticker ut på båda sidor framifrån, också på de rund
       const syns = yta(vem, (nr) => nr < sak.length && sak[nr].led === led);
       if (syns < MINST.fram[id]) fel.push(`${figur.namn} ${id} ${led}: ${syns.toFixed(1)}`);
     }
+  }
+  assert.deepEqual(fel, []);
+});
+
+test("mantlarnas tyg syns framifrån på båda sidor om halsen på alla som har svans", () => {
+  const fel = [], svans = figurer.filter((f) => f.matt.svans);
+  assert.ok(svans.length >= 15, `${svans.length} med svans`);
+  for (const figur of svans) for (const [id, minst] of Object.entries(TYG)) {
+    const sak = saken(id).delar(figur.matt, { figur }).filter((d) => d.led !== "ryggL"), tyget = sak[0].farg;
+    const vem = synligt(genomKameran([...sak, ...figur.delar(figur.matt).filter((d) => d.led !== "blund")], figur.matt.golv), 34, () => 9999);
+    const syns = [0, 1].map((sida) => yta(vem.map((nr, k) => (k % 160 < 80 ? 0 : 1) === sida ? nr : -1), (nr) => nr < sak.length && sak[nr].farg === tyget));
+    if (Math.min(...syns) < minst) fel.push(`${figur.namn} ${id}: ${syns.map(Math.round).join(" och ")}`);
   }
   assert.deepEqual(fel, []);
 });
