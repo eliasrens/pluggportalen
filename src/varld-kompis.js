@@ -72,11 +72,13 @@ export function kompisHusHtml(friend, prefix = "kompis") {
  * @param {string} o.meId              inloggade elevens id (egen tomt → eget hus)
  * @param {() => Promise<{students:Array, fokusById:Record<string,{x:number,y:number}>}>} o.ensureBy
  *        bygger byn vid behov och resolvar dess elever + tomtfokus per id.
+ * @param {() => Promise<void>} o.ensureByn  ta huvudkameran till "by" om den står någon
+ *        annanstans, så att grenen alltid zoomar in från byn och ut till den.
  * @param {(nivaId:string) => void} o.onNiva  körs när kompis-kameran bytt nivå.
- * @returns {{visa:(id:string)=>Promise<void>, tillbaka:()=>boolean,
+ * @returns {{visa:(id:string, galler:()=>boolean)=>Promise<void>, tillbaka:()=>boolean,
  *   nollstall:()=>void, aktivId:string, kompis:(object|null)}}
  */
-export function createKompisVy({ stage, byLager, kompisLager, byNiva, meId, ensureBy, onNiva }) {
+export function createKompisVy({ stage, byLager, kompisLager, byNiva, meId, ensureBy, ensureByn, onNiva }) {
   // byKompisNiva pekar på samma byLager men har EGET fokus (den klickade tomten).
   const byKompisNiva = { id: "by", el: byLager, fokus: { x: 50, y: 40 }, zoom: BY_ZOOM };
   let kamera = null;
@@ -94,16 +96,18 @@ export function createKompisVy({ stage, byLager, kompisLager, byNiva, meId, ensu
   }
 
   // Zooma in till en kamrats hus-exteriör. Kräver att byn är byggd (fokus +
-  // kompisdata). Egen tomt/okänt id → snäll fallback.
-  async function visa(id) {
+  // kompisdata). Egen tomt/okänt id → snäll fallback. `galler` = gäller resan
+  // fortfarande? (skapaResor i varld-kamera.js)
+  async function visa(id, galler) {
     if (!id) return go("#/elev/by");
     let by;
     try {
       by = await ensureBy();
     } catch (err) {
-      flash("Kunde inte hämta byn: " + err.message, true);
+      if (galler()) flash("Kunde inte hämta byn: " + err.message, true);
       return;
     }
+    if (!galler()) return;
     const friend = by.students.find((s) => s.id === id);
     if (!friend) return go("#/elev/by");
     if (friend.id === meId) return go("#/elev/hus"); // egen tomt → eget hus
@@ -121,17 +125,8 @@ export function createKompisVy({ stage, byLager, kompisLager, byNiva, meId, ensu
     // Kamerafokus = kamratens tomt → mjuk zoom just dit.
     byKompisNiva.fokus = by.fokusById[friend.id] || byNiva.fokus;
 
-    const forsta = !kamera;
-    const cam = ensureKamera();
-    if (forsta) {
-      // Nyskapad kamera bär varld-utan-anim tills nästa frame; vänta ett par
-      // frames så den ALLRA första zoomen faktiskt animeras (inte hoppar).
-      requestAnimationFrame(() =>
-        requestAnimationFrame(() => cam.gaTill("kompishus"))
-      );
-    } else {
-      cam.gaTill("kompishus");
-    }
+    await ensureByn();
+    if (galler()) ensureKamera().resTill("kompishus", galler);
   }
 
   /** Zooma UT till byn (om vi står på kompishus). @returns hanterat? */
@@ -145,7 +140,7 @@ export function createKompisVy({ stage, byLager, kompisLager, byNiva, meId, ensu
 
   /** Hård nollställning till byn (ovanliga hopp kompishus → hus/rum). */
   function nollstall() {
-    if (kamera && kamera.aktivId === "kompishus") kamera.hoppaTill("by");
+    kamera?.nollstall("by");
   }
 
   // Klick/knappar på kamratens hus → in i deras rum (läsläge).

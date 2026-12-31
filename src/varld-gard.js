@@ -52,7 +52,7 @@ import { mountLadaVerktyg } from "./varld-lada-verktyg.js";
  * @param {() => object|null} [o.rum]  getter till rums-kontrollern (rumCtl i
  *        pages-varld.js): laggårdens Verktyg (#359) placerar bondgårdsdjuren
  *        via rummets mekanik (listFarmDjur/placeraFarmDjur/farmBarnCap).
- * @returns {{visa:(nivaId:string)=>Promise<void>, tillbaka:()=>boolean,
+ * @returns {{visa:(nivaId:string, galler:()=>boolean)=>Promise<void>, tillbaka:()=>boolean,
  *   nollstall:()=>void, aktivId:string}}
  */
 export function createGardVy({ stage, uteLager, gardLager, laggardLager, ensureHus, onNiva, tradgard, rum }) {
@@ -141,10 +141,12 @@ export function createGardVy({ stage, uteLager, gardLager, laggardLager, ensureH
   /**
    * Gå (mjukt) till "gard" eller "laggard". Tar först huvudkameran till hus-
    * nivån om vi t.ex. står i rummet, så gren-zoomen alltid utgår från huset.
+   * `galler` = gäller resan fortfarande? (skapaResor i varld-kamera.js)
    */
-  async function visa(nivaId) {
+  async function visa(nivaId, galler) {
     if (nivaId !== "gard" && nivaId !== "laggard") return;
     await bygg();
+    if (!galler()) return;
     // Rita odlingsbädden med färskt tillstånd vid varje gårds-besök (grödor kan
     // ha vuxit av plugguppgifter sedan sist). Fire-and-forget: kameran ska inte
     // vänta på Firestore.
@@ -157,15 +159,7 @@ export function createGardVy({ stage, uteLager, gardLager, laggardLager, ensureH
     // nätverksfel lämnar bara scenen tom (nästa besök försöker igen).
     (gardDjur ??= mountGardDjur({ gardLager, laggardLager })).refresh().catch(() => {});
     await ensureHus();
-    const forsta = !kamera;
-    const cam = ensureKamera();
-    if (forsta) {
-      // Nyskapad kamera bär varld-utan-anim tills nästa frame; vänta ett par
-      // frames så den ALLRA första zoomen faktiskt animeras (inte hoppar).
-      requestAnimationFrame(() => requestAnimationFrame(() => cam.gaTill(nivaId)));
-    } else {
-      cam.gaTill(nivaId);
-    }
+    if (galler()) ensureKamera().resTill(nivaId, galler);
   }
 
   /** Zooma UT ett steg mot huset (laggard → gard → hus). @returns hanterat? */
@@ -178,7 +172,7 @@ export function createGardVy({ stage, uteLager, gardLager, laggardLager, ensureH
 
   /** Hård nollställning till hus-nivån (hopp ut ur grenen, t.ex. gård → rum). */
   function nollstall() {
-    if (kamera && kamera.aktivId !== "hus") kamera.hoppaTill("hus");
+    kamera?.nollstall("hus");
   }
 
   // Klick/tangentbord på laggårdens dörr → in i laggården (egen route så

@@ -43,7 +43,7 @@ import { husScen, husSkalMedSno, renderHusSkalPicker, navSkyltSvg } from "./art-
 import { loadCollectionArt } from "./art-items.js";
 import { mountWearTray } from "./varld-rum-wear.js";
 import { mountTradgard } from "./varld-tradgard.js";
-import { createKamera } from "./varld-kamera.js";
+import { createKamera, skapaResor } from "./varld-kamera.js";
 import { BY_ZOOM } from "./varld-by.js";
 import { mountByScen } from "./varld-by-scen.js";
 import { createKompisVy } from "./varld-kompis.js";
@@ -57,7 +57,9 @@ import { possessiv } from "./text-format.js";
 // Levande scen (för sömlösa route-byten): när routern träffar #/elev/hus eller
 // #/elev/rum och scenen redan står i DOM:en byter vi bara kameranivå i stället
 // för att bygga om sidan.
-let liveScen = null; // { stage: HTMLElement, visaNiva(nivaId, id?) }
+let liveScen = null; // { stage: HTMLElement, visaNiva(nivaId, id, galler) }
+// Den plats eleven valde sist gäller (#1025): varje ny adress avbryter resan före.
+const resor = skapaResor();
 
 // --- "Ett steg ut" – knappen OCH webbläsarens bakåtknapp (#697) ------------
 // Varje nivå i elevens eget hus har EN förälder, ett steg utåt: rummet (alla
@@ -75,6 +77,7 @@ const NIVA_FRAN_HASH = { "#/elev/gard": "gard" };
 let forraHash = null; // hashen före senaste hash-bytet (null = sidladdning)
 window.addEventListener("hashchange", (e) => {
   forraHash = new URL(e.oldURL).hash || "#/";
+  resor.ny();
 });
 
 function sakraHistorik(nivaId) {
@@ -105,6 +108,7 @@ function ettStegUt(nivaId) {
  */
 export async function pageElevVarld(startNiva) {
   if (!data.isLoggedIn()) return go("#/elev");
+  const galler = resor.ny();
   sakraHistorik(startNiva);
 
   // Kompis-hus-nivån bär den klickade kamratens id i query (?id=…); grannby-
@@ -116,7 +120,7 @@ export async function pageElevVarld(startNiva) {
   // Sömlöst: scenen lever redan → mjuk kameraresa, ingen omrendering. Kompis-,
   // grannby- och grannby-hus-nivåerna bär sitt mål-id i query (läses i visaNiva).
   if (liveScen && liveScen.stage.isConnected) {
-    liveScen.visaNiva(startNiva, startNiva === "grannby" ? grannbyId : kompisId);
+    liveScen.visaNiva(startNiva, startNiva === "grannby" ? grannbyId : kompisId, galler);
     return;
   }
   liveScen = null;
@@ -149,8 +153,9 @@ export async function pageElevVarld(startNiva) {
         (c) => Array.isArray(c.studentIds) && c.studentIds.includes(meId)
       ) || null;
   } catch (err) {
-    return pageError("Kunde inte ladda ditt hem", err);
+    return galler() ? pageError("Kunde inte ladda ditt hem", err) : undefined;
   }
+  if (!galler()) return;
   const meClassId = klass?.id || null;
   // Byarna eleven får se i skolan (#391): lärarens hiddenVillages på elevens
   // klass filtreras bort, egna klassen syns alltid. allClasses behålls ofiltrerad
@@ -452,6 +457,7 @@ export async function pageElevVarld(startNiva) {
   const kompisVy = createKompisVy({
     stage, byLager, kompisLager, byNiva, meId,
     ensureBy: laddaBy,
+    ensureByn: () => kamera.gaTill("by"),
     onNiva: (id) => updateUi(id),
   });
 
@@ -503,6 +509,7 @@ export async function pageElevVarld(startNiva) {
   const grannbyVy = createGrannbyVy({
     stage, skolaLager, grannbyLager, grannbyhusLager, skolaNiva, meId, meClassId,
     ensureSkola: laddaSkola,
+    ensureSkolan: () => kamera.gaTill("skola"),
     laddaData: laddaGrannbyData,
     onStats: (stats, klassNamn) => {
       grannbyStats.fyll(stats || {}, klassNamn);
@@ -579,6 +586,9 @@ export async function pageElevVarld(startNiva) {
       });
     return gardLaddning;
   }
+  const tillGarden = (nivaId, galler) => laddaGardVy()
+    .then((vy) => galler() && vy.visa(nivaId, galler))
+    .catch((err) => { if (galler()) flash("Kunde inte öppna gården: " + err.message, true); });
 
   // --- Overlay-UI per nivå --------------------------------------------------
   // --- Mitt rum i 3D (#1011): laddas med import() när eleven går in, och stängs
@@ -712,82 +722,35 @@ export async function pageElevVarld(startNiva) {
   // kan behöva hämta sitt innehåll först (lat laddning) – därför async.
   liveScen = {
     stage,
-    async visaNiva(nivaId, id) {
+    async visaNiva(nivaId, id, galler) {
       // Klasscentrets rum (#490) är ett eget lager ovanpå byn: stäng det hårt
       // innan någon kamera rör by-lagret (no-op när det inte är öppet).
       stage.dispatchEvent(new Event("kc-rum-stang"));
-      // Kompis-hus-nivån: zooma in till den klickade kamratens exteriör.
-      if (nivaId === "kompis") return kompisVy.visa(id);
-      // Grannby-nivån: zooma in till en annan klass by-översikt (grannbyVy.visa
-      // zoomar även UT från ett grannby-hus till översikten om vi står där).
-      if (nivaId === "grannby") return grannbyVy.visa(id);
-      // Grannby-HUS-nivån: gå in i en annan klass elevs hus-exteriör (läs-vy).
-      // Elev-id + klass bärs i query.
-      if (nivaId === "grannhus") {
-        const p = getParams();
-        return grannbyVy.visaHus(p.id, p.klass);
+      // Grenarna har egna kameror ovanpå huvudkameran, som står kvar på grenens `hem`.
+      // Lämnar vi en gren: till dess hem = mjuk utzoomning, annars nollställs den först.
+      for (const { vy, hem, nivaer } of [
+        { vy: kompisVy, hem: "by", nivaer: ["kompis"] },
+        { vy: grannbyVy, hem: "skola", nivaer: ["grannby", "grannhus"] },
+        { vy: gardVy, hem: "hus", nivaer: ["gard", "laggard"] },
+      ]) {
+        if (!vy || nivaer.includes(nivaId)) continue;
+        if (nivaId === hem && vy.tillbaka()) return;
+        vy.nollstall();
       }
+      // In i en gren. Den tar själv huvudkameran till sitt hem (från rummet via huset).
+      if (nivaId === "kompis") return kompisVy.visa(id, galler);
+      if (nivaId === "grannby") return grannbyVy.visa(id, galler);
+      if (nivaId === "grannhus") return grannbyVy.visaHus(getParams().id, getParams().klass, galler);
+      if (nivaId === "gard" || nivaId === "laggard") return tillGarden(nivaId, galler);
 
-      // Står vi på en kamrats hus? Tillbaka till byn = zooma ut med kompis-
-      // kameran; hus/rum-hopp därifrån nollställs först (huvudkameran är kvar
-      // i byn så länge vi rör oss i kompis-grenen).
-      if (kompisVy.aktivId === "kompishus") {
-        if (nivaId === "by") {
-          kompisVy.tillbaka();
-          return;
-        }
-        kompisVy.nollstall();
+      try {
+        if (nivaId === "skola") await laddaSkola();
+        else if (nivaId === "by") await laddaBy();
+      } catch (err) {
+        if (galler()) flash(`Kunde inte hämta ${nivaId === "by" ? "byn" : "skolan"}: ${err.message}`, true);
+        return;
       }
-      // Samma sak för grannby-grenen (grannby ELLER grannbyhus aktiv): tillbaka
-      // till skolan = zooma ut med grannby-kameran; hopp UT ur grenen (by/hus/rum)
-      // nollställs först (huvudkameran står i skolan så länge vi rör oss i grenen).
-      if (grannbyVy.aktivId === "grannbyhus") {
-        grannbyVy.nollstall();
-      } else if (grannbyVy.aktivId === "grannby") {
-        if (nivaId === "skola") {
-          grannbyVy.tillbaka();
-          return;
-        }
-        grannbyVy.nollstall();
-      }
-
-      // Gårds-grenen (#328): in i gården/laggården = ladda grenen (dynamiskt)
-      // och låt dess kamera resa dit (från rummet via hus-nivån, se ensureHus).
-      if (nivaId === "gard" || nivaId === "laggard") {
-        try {
-          const vy = await laddaGardVy();
-          return vy.visa(nivaId);
-        } catch (err) {
-          flash("Kunde inte öppna gården: " + err.message, true);
-          return;
-        }
-      }
-      // Lämnar vi gårds-grenen? Till huset = mjuk utzoomning med grenens
-      // kamera; hopp någon annanstans (by/rum/skola…) nollställs hårt först
-      // (huvudkameran står kvar på "hus" så länge grenen är aktiv).
-      if (gardVy && gardVy.aktivId !== "hus") {
-        if (nivaId === "hus") {
-          gardVy.tillbaka();
-          return;
-        }
-        gardVy.nollstall();
-      }
-
-      if (nivaId === "skola" && kamera.aktivId !== "skola") {
-        try {
-          await laddaSkola();
-        } catch (err) {
-          flash("Kunde inte hämta skolan: " + err.message, true);
-          return;
-        }
-      } else if (nivaId === "by" && kamera.aktivId !== "by") {
-        try {
-          await laddaBy();
-        } catch (err) {
-          flash("Kunde inte hämta byn: " + err.message, true);
-          return;
-        }
-      }
+      if (!galler()) return;
       if (nivaId === "rum") oppnaRum(); // laddar medan kameran åker in
       kamera.gaTill(nivaId);
     },
@@ -1004,7 +967,7 @@ export async function pageElevVarld(startNiva) {
     try {
       await laddaBy();
     } catch (err) {
-      return pageError("Kunde inte hämta byn", err);
+      return galler() ? pageError("Kunde inte hämta byn", err) : stangRum();
     }
   }
   // Djuplänk rakt in i skolan (#/elev/skolan), en grannby (#/elev/grannby) eller
@@ -1014,26 +977,23 @@ export async function pageElevVarld(startNiva) {
     try {
       await laddaSkola();
     } catch (err) {
-      return pageError("Kunde inte hämta skolan", err);
+      return galler() ? pageError("Kunde inte hämta skolan", err) : stangRum();
     }
   }
 
   const sz = await szP;
+  if (!galler()) return stangRum(); // rummet öppnas redan innan sidan visas
   sz?.applyCachedTheme();
   app.replaceChildren(view);
   sz?.mountVarldSasong(stage);
 
   // Djuplänk till en kompis: zooma in till deras hus när scenen står i DOM:en.
-  if (startNiva === "kompis") kompisVy.visa(kompisId);
+  if (startNiva === "kompis") kompisVy.visa(kompisId, galler);
   // Djuplänk till gården/laggården (#328): huvudkameran startar på "hus"
   // (startId-fallbacken) och gårds-grenen zoomar in när modulen laddats.
-  if (startNiva === "gard" || startNiva === "laggard") {
-    laddaGardVy()
-      .then((vy) => vy.visa(startNiva))
-      .catch((err) => flash("Kunde inte öppna gården: " + err.message, true));
-  }
+  if (startNiva === "gard" || startNiva === "laggard") tillGarden(startNiva, galler);
   // Djuplänk till en grannby: zooma in till klassens by när scenen står i DOM:en.
-  if (startNiva === "grannby") grannbyVy.visa(grannbyId);
+  if (startNiva === "grannby") grannbyVy.visa(grannbyId, galler);
   // Djuplänk till ett grannby-hus: zooma in till elevens exteriör (läs-vy).
-  if (startNiva === "grannhus") grannbyVy.visaHus(getParams().id, getParams().klass);
+  if (startNiva === "grannhus") grannbyVy.visaHus(getParams().id, getParams().klass, galler);
 }

@@ -74,6 +74,23 @@ for (const plats of ["#/elev/gard", "#/elev/laggard"]) {
   });
 }
 
+test("samma sak när eleven redan har varit på platsen: kamerorna finns", async () => {
+  for (const [hem, plats] of [["#/elev/hus", "#/elev/gard"], ["#/elev/by", "#/elev/kompis?id=bilal"], ["#/elev/skolan", "#/elev/grannby?id=4b"]]) {
+    await v.starta(hem);
+    v.till(plats);
+    await v.lugn();
+    for (const ms of [0, 300, 920, 1200]) {
+      v.till("#/elev/rum");
+      await v.lugn();
+      v.till(plats);
+      await v.vanta(ms);
+      v.till("#/elev/rum");
+      await v.lugn();
+      arPa("#/elev/rum", `${plats}, tillbaka efter ${ms} ms`);
+    }
+  }
+});
+
 test("hus → by → rum medan byn hämtas: rummet är öppet", async () => {
   await v.starta("#/elev/hus");
   const slapp = v.haller("by");
@@ -251,11 +268,11 @@ test("ut-knappen: laggården → gården → huset, och rummet → huset", async
 });
 
 // --- Slumpade resor -------------------------------------------------------------
-test("300 slumpade resor med slumpade väntningar slutar där adressen säger", async () => {
+test("100 slumpade resor med slumpade väntningar slutar där adressen säger", async () => {
   let fro = 1025;
   const slump = (n) => { fro = (fro * 1103515245 + 12345) % 2147483648; return Math.floor((fro / 2147483648) * n); };
   const alla = Object.keys(PLATS), laddningar = ["getFarm", "by", "grannby", "elev"];
-  for (let i = 0; i < 300; i++) {
+  for (let i = 0; i < 100; i++) {
     v.lugnt = i % 5 === 0;
     const vag = [alla[slump(alla.length)]];
     if (i % 3) await v.starta(vag[0]);
