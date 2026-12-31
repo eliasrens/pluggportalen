@@ -1,6 +1,7 @@
 // Grisen i 3D. Måtten kommer ur pigArt (src/art-characters-art.js).
 
-import { fyll, hogst, kulYta, oval, pa, ror } from "../nat.js";
+import { fyll, hogst, kulYta, oval, pa } from "../bildform.js";
+import { ror } from "../nat.js";
 import { BLACK, black, kinder, ogon } from "../delar.js";
 import { form, gommer, huvud, leende, nosmatt, nosparti, par, prick, stdHuvud, stdKropp, stdMatt, stickerPar, svansBana, uppstick } from "../standard.js";
 

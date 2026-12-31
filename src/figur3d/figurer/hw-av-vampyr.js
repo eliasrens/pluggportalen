@@ -1,6 +1,7 @@
 // Vampyren i 3D. Måtten kommer ur vampyrArt (src/halloween/hw-avatarer.js), och håret i nacken ur baksidan.
 
-import { bana, fyll, kudde, mjuk, pa } from "../nat.js";
+import { bana, fyll, kudde, pa } from "../bildform.js";
+import { mjuk } from "../nat.js";
 import { BLACK, del, kinder, ogon, ritat } from "../delar.js";
 import { HUVUD, flack, form, huvud, kropp, leende, par, stdHuvud, stdKropp, stdMatt } from "../standard.js";
 import { harfall, tyg } from "../runtom.js";

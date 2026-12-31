@@ -10,7 +10,8 @@
 
 import { LINJE, del, ritat } from "./delar.js";
 import { HAND } from "./fasten.js";
-import { agg, kudde, kulYta, normaler, pa, ror, streck } from "./nat.js";
+import { kudde, kulYta, pa, streck } from "./bildform.js";
+import { agg, normaler, ror } from "./nat.js";
 import { LIGGARM, SJUNK } from "./rorelser.js";
 
 const G = Math.PI / 180;

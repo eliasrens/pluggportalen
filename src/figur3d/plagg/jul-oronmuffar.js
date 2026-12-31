@@ -3,7 +3,8 @@
 
 import { del, ritat } from "../delar.js";
 import { STRECK, hattrecept } from "../hattar.js";
-import { agg, fyll, oval, ror, streck } from "../nat.js";
+import { fyll, oval, streck } from "../bildform.js";
+import { agg, ror } from "../nat.js";
 
 const VIT = "#EEF3F8", ROD = "#D94F4F", MUFF = { x: 20, y: 21.5, r: [6.4, 7, 7] };
 /** Bygeln från muff till muff, över hjässan. */

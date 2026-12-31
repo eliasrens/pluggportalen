@@ -1,7 +1,8 @@
 // Vampyrmanteln i 3D. Måtten kommer ur hw-art-kostymer.js: en mörk mantel med lila kant nertill och en krage med två spetsar.
 
 import { LINJE, del, ritat } from "../delar.js";
-import { kudde, mellan, mjuk, pa, streck } from "../nat.js";
+import { kudde, mellan, pa, streck } from "../bildform.js";
+import { mjuk } from "../nat.js";
 import { urBild } from "../plaggbild.js";
 import { fall, nacken, oket, ryggkarta, spegla, tyg } from "../ryggsaker.js";
 

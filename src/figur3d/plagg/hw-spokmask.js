@@ -2,7 +2,8 @@
 
 import { black, del } from "../delar.js";
 import { skal, vidOgonen } from "../ansikten.js";
-import { antal, bana, innanfor, oval, rutnat, slinga, utat } from "../nat.js";
+import { bana, innanfor, oval } from "../bildform.js";
+import { antal, rutnat, slinga, utat } from "../nat.js";
 import { malad, rund, urBild } from "../plaggbild.js";
 
 const B = urBild("ansikte", 60, 26), KANT = 3 * B.s, HAL = 7.5 * B.s;

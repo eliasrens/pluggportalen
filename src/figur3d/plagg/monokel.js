@@ -2,7 +2,8 @@
 
 import { TUNN, del, ritat } from "../delar.js";
 import { lins, omkrets, skal, trad } from "../ansikten.js";
-import { agg, bana, oval, pa, slinga, streck } from "../nat.js";
+import { bana, oval, pa, streck } from "../bildform.js";
+import { agg, slinga } from "../nat.js";
 import { path, urBild } from "../plaggbild.js";
 
 const B = urBild("ansikte", 60, 26), MITT = [B.x(38), B.y(11)], R = 9 * B.s, SMAL = TUNN * B.s;

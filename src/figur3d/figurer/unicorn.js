@@ -1,6 +1,7 @@
 // Enhörningen i 3D. Måtten kommer ur unicornArt (src/art-characters-art.js).
 
-import { hogst, kulYta, ror } from "../nat.js";
+import { hogst, kulYta } from "../bildform.js";
+import { ror } from "../nat.js";
 import { BLACK, TUNN, kinder, ogon, ritat } from "../delar.js";
 import { SPETSORON, SVANS, form, gommer, huvud, leende, nosmatt, nosparti, orubbat, par, prick, spetsoron, stdHuvud, stdKropp, stdMatt, svansBana } from "../standard.js";
 

@@ -6,7 +6,7 @@
 // ============================================================================
 
 import { BLACK, ritat } from "./delar.js";
-import { fyll, innanfor, oval, pa } from "./nat.js";
+import { fyll, innanfor, oval, pa } from "./bildform.js";
 
 /**
  * Rutan på figuren: mitten, höjden som bilden ligger mot, bredd och höjd. nere = 1: bilden ligger mot nederkanten, 0.5: mitt på.

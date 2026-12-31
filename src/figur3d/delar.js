@@ -12,7 +12,8 @@
 // ============================================================================
 
 import { O } from "../art-style.js";
-import { agg, bana, buckla, fyll, langsYtan, oval, pa, radieVid, ror, rutnat, slinga, streck, utat } from "./nat.js";
+import { bana, buckla, fyll, langsYtan, oval, pa, streck } from "./bildform.js";
+import { agg, radieVid, ror, rutnat, slinga, utat } from "./nat.js";
 
 /** 1 meter = 80 av bildens mått: bilden är 120 hög och figuren i rummen 1,5 meter (HOJD i tre/figur.js). */
 export const PER_METER = 80;

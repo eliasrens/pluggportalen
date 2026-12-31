@@ -4,7 +4,8 @@
 // det fram utan steg, när det sitter vilar fållen på sitsen, och i hoppet lyfter hela tyget.
 
 import { aggHuvud, skapaMatt } from "../fasten.js";
-import { antal, fyll, kroppYta, mjuk, oval, pa, radieVid, rutnat, utat } from "../nat.js";
+import { fyll, kroppYta, oval, pa } from "../bildform.js";
+import { antal, mjuk, radieVid, rutnat, utat } from "../nat.js";
 import { HANDFRAM, arm, black, del, kinder, ogon, profilUr, ritat } from "../delar.js";
 import { fastring, par } from "../standard.js";
 import { remsa } from "../runtom.js";

@@ -1,7 +1,7 @@
 // De rosiga kinderna i 3D. Måtten kommer ur jul-art-kostymer.js. De är lite genomskinliga, som i bilden, med en snöflinga och glitter.
 
 import { glas, ritat } from "../delar.js";
-import { fyll, langsYtan, oval, pa, streck } from "../nat.js";
+import { fyll, langsYtan, oval, pa, streck } from "../bildform.js";
 import { urBild } from "../plaggbild.js";
 
 const B = urBild("ansikte", 60, 26), VIT = "#ffffff";

@@ -1,6 +1,7 @@
 // Renen i 3D. Måtten kommer ur renArt (src/jul/jul-avatarer.js).
 
-import { bana, hogst, kulYta, ror } from "../nat.js";
+import { bana, hogst, kulYta } from "../bildform.js";
+import { ror } from "../nat.js";
 import { del, kinder, ogon } from "../delar.js";
 import { flack, huvud, kropp, leende, nos, nosmatt, nosparti, ovaltOra, par, stdHuvud, stdKropp, stdMatt, stickerPar, uppstick } from "../standard.js";
 import { farglinje, halsring, knapp } from "../runtom.js";

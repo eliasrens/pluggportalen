@@ -5,7 +5,8 @@
 // ============================================================================
 
 import { aggHuvud, skapaMatt } from "./fasten.js";
-import { bana, fyll, hogst, kroppYta, kulYta, mjuk, pa, rutnat, svarvad, utat } from "./nat.js";
+import { bana, fyll, hogst, kroppYta, kulYta, pa } from "./bildform.js";
+import { mjuk, rutnat, svarvad, utat } from "./nat.js";
 import { TUNN, benen, black, del, kinder, ogon, profilUr, ritat, vingarm } from "./delar.js";
 
 const NABB = "#F2A93B";

@@ -1,6 +1,7 @@
 // Häxkatten i 3D. Måtten kommer ur haxkattArt (src/halloween/hw-avatarer.js).
 
-import { agg, bana, buckla, fyll, oval, pa, streck } from "../nat.js";
+import { bana, buckla, fyll, oval, pa, streck } from "../bildform.js";
+import { agg } from "../nat.js";
 import { TUNN, black, kinder, ritat, svans } from "../delar.js";
 import { SPETSORON, SVANS, flack, form, huvud, kropp, morrhar, nos, par, spetsoron, stdHuvud, stdKropp, stdMatt } from "../standard.js";
 import { farglinje, halsring, knapp } from "../runtom.js";

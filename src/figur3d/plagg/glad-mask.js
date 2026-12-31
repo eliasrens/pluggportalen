@@ -2,7 +2,8 @@
 
 import { TUNN, black } from "../delar.js";
 import { lins, skal } from "../ansikten.js";
-import { bana, normaler, pa, slinga, streck } from "../nat.js";
+import { bana, pa, streck } from "../bildform.js";
+import { normaler, slinga } from "../nat.js";
 import { rund, urBild } from "../plaggbild.js";
 
 const B = urBild("ansikte", 60, 26);

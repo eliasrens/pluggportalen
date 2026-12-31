@@ -1,7 +1,8 @@
 // Hjältemanteln i 3D. Måtten kommer ur art-wearables-rygg.js, och kragen och vecken ur baksidan i bak-plagg.js.
 
 import { LINJE, black, ritat } from "../delar.js";
-import { kurva, mjuk, pa, streck } from "../nat.js";
+import { pa, streck } from "../bildform.js";
+import { kurva, mjuk } from "../nat.js";
 import { urBild } from "../plaggbild.js";
 import { fall, hogkant, nacken, ryggkarta, tyg } from "../ryggsaker.js";
 

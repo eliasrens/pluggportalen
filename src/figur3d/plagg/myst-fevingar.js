@@ -1,7 +1,7 @@
 // Févingarna i 3D. Måtten kommer ur art-mystery.js: runda mintgröna vingar med en böjd linje och en stjärna på var sida.
 
 import { LINJE, TUNN, black } from "../delar.js";
-import { bana, pa, streck } from "../nat.js";
+import { bana, pa, streck } from "../bildform.js";
 import { malad, stjarna, urBild } from "../plaggbild.js";
 import { ryggkarta, vingar } from "../ryggsaker.js";
 

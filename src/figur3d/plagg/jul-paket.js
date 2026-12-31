@@ -3,7 +3,8 @@
 import { TUNN, black, del } from "../delar.js";
 import { handrecept } from "../handsaker.js";
 import { lada } from "../kantigt.js";
-import { bana, ror } from "../nat.js";
+import { bana } from "../bildform.js";
+import { ror } from "../nat.js";
 import { urBild } from "../plaggbild.js";
 
 const B = urBild("hand", 40, 62), GULD = "#F7C948", KANT = TUNN * B.s, DJUP = 7.5;

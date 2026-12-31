@@ -1,6 +1,6 @@
 // Fladdermusen i 3D. Måtten kommer ur fladdermusArt (src/halloween/hw-avatarer.js).
 
-import { hogst, kulYta } from "../nat.js";
+import { hogst, kulYta } from "../bildform.js";
 import { kinder, ogon } from "../delar.js";
 import { SPETSORON, form, huvud, leende, nos, nosmatt, nosparti, par, spetsoron, stdHuvud, stdKropp, stdMatt } from "../standard.js";
 

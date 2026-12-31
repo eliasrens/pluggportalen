@@ -13,7 +13,8 @@
 
 import { LINJE, black, del } from "./delar.js";
 import { krage } from "./halsar.js";
-import { bana, klam, kudde, kurva, medDetalj, minus, normaler, ror, rutnat, antal, utat } from "./nat.js";
+import { bana, kudde } from "./bildform.js";
+import { klam, kurva, medDetalj, minus, normaler, ror, rutnat, antal, utat } from "./nat.js";
 import { SJUNK } from "./rorelser.js";
 
 const B = 101, H = 118, TOMT = -40, LUFT = 2; // kartans storlek, inget där, och så brett runt varje punkt kartan räknar

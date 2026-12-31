@@ -2,7 +2,8 @@
 
 import { TUNN, black } from "../delar.js";
 import { bada, handrecept, kula, skiva, stang } from "../handsaker.js";
-import { bana, ror } from "../nat.js";
+import { bana } from "../bildform.js";
+import { ror } from "../nat.js";
 import { rund, urBild } from "../plaggbild.js";
 
 const B = urBild("hand", 44, 64), KANT = TUNN * B.s;

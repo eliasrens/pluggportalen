@@ -1,7 +1,8 @@
 // Räven i 3D. Måtten kommer ur foxArt (src/art-characters-art.js) och ravBak (src/avatar-bak/bak-figurer.js).
 
 import { kulHuvud, skapaMatt } from "../fasten.js";
-import { agg, bana, fyll, hogst, kroppYta, kulYta, mellan, oronYta, oval, pa, spetsora, streck, svarvad } from "../nat.js";
+import { bana, fyll, hogst, kroppYta, kulYta, mellan, oval, pa, streck } from "../bildform.js";
+import { agg, oronYta, spetsora, svarvad } from "../nat.js";
 import { BLACK, LINJE, STDKROPP, armar, benen, black, del, kinder, ogon, ritat, svans } from "../delar.js";
 import { orubbat } from "../standard.js";
 

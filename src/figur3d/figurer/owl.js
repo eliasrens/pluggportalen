@@ -1,7 +1,8 @@
 // Ugglan i 3D. Måtten kommer ur owlArt (src/art-characters-art.js). Huvud och kropp är ett ägg, som på pingvinen.
 
 import { aggHuvud, skapaMatt } from "../fasten.js";
-import { bana, fyll, kroppYta, kudde, mjuk, pa, ror, streck, svarvad } from "../nat.js";
+import { bana, fyll, kroppYta, kudde, pa, streck } from "../bildform.js";
+import { mjuk, ror, svarvad } from "../nat.js";
 import { TUNN, benen, black, del, kinder, ogon, profilUr, ritat, vingarm } from "../delar.js";
 import { flack, gommer, orubbat, over, par, stickerPar } from "../standard.js";
 

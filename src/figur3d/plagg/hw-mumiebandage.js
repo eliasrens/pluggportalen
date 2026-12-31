@@ -3,7 +3,8 @@
 
 import { del, ritat } from "../delar.js";
 import { bandet, omkrets, tatt } from "../ansikten.js";
-import { pa, ror, rutnat, streck, utat } from "../nat.js";
+import { pa, streck } from "../bildform.js";
+import { ror, rutnat, utat } from "../nat.js";
 import { urBild } from "../plaggbild.js";
 
 const B = urBild("ansikte", 60, 26), KANT = 3 * B.s, KRAM = "#FFF3DC", HALV = [2.5 * B.s - KANT / 2, 0.7];

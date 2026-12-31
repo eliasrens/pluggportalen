@@ -1,6 +1,7 @@
 // Grodan i 3D. Måtten kommer ur frogArt (src/art-characters-art.js). Ögonen sitter i två bulor på hjässan.
 
-import { agg, hogst, kulYta } from "../nat.js";
+import { hogst, kulYta } from "../bildform.js";
+import { agg } from "../nat.js";
 import { BLACK, LINJE, del, kinder, ogon, ritat } from "../delar.js";
 import { drag, huvud, par, prick, stdHuvud, stdKropp, stdMatt, stickerPar } from "../standard.js";
 

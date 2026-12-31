@@ -2,7 +2,7 @@
 
 import { TUNN, black, del, ritat } from "../delar.js";
 import { brost, hangband, krage, ner, smyckesstreck } from "../halsar.js";
-import { bana, kudde, pa, streck } from "../nat.js";
+import { bana, kudde, pa, streck } from "../bildform.js";
 import { tat } from "../standard.js";
 import { urBild } from "../plaggbild.js";
 

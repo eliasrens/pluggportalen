@@ -1,6 +1,6 @@
 // Hunden i 3D. Måtten kommer ur dogArt (src/art-characters-art.js).
 
-import { bana, hogst, kulYta } from "../nat.js";
+import { bana, hogst, kulYta } from "../bildform.js";
 import { BLACK, kinder, ogon } from "../delar.js";
 import { SVANS, form, huvud, linje, nos, nosmatt, nosparti, over, par, prick, skratt, stdHuvud, stdKropp, stdMatt, svansUr } from "../standard.js";
 

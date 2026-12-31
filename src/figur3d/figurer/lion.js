@@ -1,7 +1,8 @@
 // Lejonet i 3D. Måtten kommer ur lionArt (src/art-characters-art.js). Bakifrån täcker manen nacken, som i dagens baksida.
 
 import { kulHuvud } from "../fasten.js";
-import { agg, hogst, kulYta, oval, ror } from "../nat.js";
+import { hogst, kulYta, oval } from "../bildform.js";
+import { agg, ror } from "../nat.js";
 import { BLACK, LINJE, TUNN, black, del, kinder, ogon } from "../delar.js";
 import { SVANS, form, leende, nos, nosmatt, nosparti, orubbat, stdHuvud, stdKropp, stdMatt, svansUr } from "../standard.js";
 

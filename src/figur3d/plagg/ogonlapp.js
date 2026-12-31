@@ -3,7 +3,7 @@
 
 import { BLACK, TUNN, black, ritat } from "../delar.js";
 import { bandet, framsida, lins, omkrets, skal, vidOgonen } from "../ansikten.js";
-import { bana, oval, pa, streck } from "../nat.js";
+import { bana, oval, pa, streck } from "../bildform.js";
 import { path, urBild } from "../plaggbild.js";
 
 const B = urBild("ansikte", 60, 26), KANT = 3 * B.s, MITT = [B.x(20), B.y(13)];

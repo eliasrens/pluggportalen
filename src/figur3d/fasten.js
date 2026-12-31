@@ -34,7 +34,8 @@
 // ============================================================================
 
 import { LEDER, LINJE, OGON } from "./delar.js";
-import { kroppYta, kulYta, radieVid } from "./nat.js";
+import { kroppYta, kulYta } from "./bildform.js";
+import { radieVid } from "./nat.js";
 
 /** Hatten som alla hattar är ritade för. passaHatt flyttar den till figurens huvud. */
 export const HATT = { kant: 21, bredd: 18.3, djup: 18.3, lut: 0 };

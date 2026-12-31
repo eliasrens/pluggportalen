@@ -3,7 +3,8 @@
 
 import { kulHuvud } from "../fasten.js";
 import { tagg } from "../kantigt.js";
-import { antal, bana, fyll, kroppYta, mellan, mjuk, oval, pa, radieVid, svarvad } from "../nat.js";
+import { bana, fyll, kroppYta, mellan, oval, pa } from "../bildform.js";
+import { antal, mjuk, radieVid, svarvad } from "../nat.js";
 import { BLACK, HANDFRAM, LINJE, armar, benen, del, kinder, ogon, profilUr, ritat } from "../delar.js";
 import { DJUP, HUVUD, huvud, kalott, leende, linje, nos, over, par, stdHuvud, stdMatt, tat } from "../standard.js";
 

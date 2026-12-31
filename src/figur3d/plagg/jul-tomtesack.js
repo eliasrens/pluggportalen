@@ -3,7 +3,8 @@
 
 import { LINJE, TUNN, black, del, ritat } from "../delar.js";
 import { lada } from "../kantigt.js";
-import { bana, kudde, pa, ror, streck } from "../nat.js";
+import { bana, kudde, pa, streck } from "../bildform.js";
+import { ror } from "../nat.js";
 import { malad, urBild } from "../plaggbild.js";
 import { fall, ryggkarta } from "../ryggsaker.js";
 

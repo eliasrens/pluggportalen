@@ -11,7 +11,8 @@
 // ============================================================================
 
 import { black, del, ritat } from "./delar.js";
-import { antal, klam, kudde, mjuk, ror, rutnat, slinga, utat } from "./nat.js";
+import { kudde } from "./bildform.js";
+import { antal, klam, mjuk, ror, rutnat, slinga, utat } from "./nat.js";
 
 const G = Math.PI / 180;
 /** Så långt fram ögat når utanför huvudet: buckla och lager i ogon() (delar.js). */

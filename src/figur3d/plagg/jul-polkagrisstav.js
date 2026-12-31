@@ -2,7 +2,8 @@
 
 import { del, ritat } from "../delar.js";
 import { handrecept } from "../handsaker.js";
-import { bana, ror } from "../nat.js";
+import { bana } from "../bildform.js";
+import { ror } from "../nat.js";
 import { urBild } from "../plaggbild.js";
 
 const B = urBild("hand", 44, 62), R = 3 * B.s, RANDER = 10;

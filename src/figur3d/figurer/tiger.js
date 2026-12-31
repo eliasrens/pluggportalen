@@ -1,7 +1,8 @@
 // Tigern i 3D. Måtten kommer ur tigerArt (src/art-characters-art.js) och tigerBak (src/avatar-bak/bak-figurer.js).
 
 import { kulHuvud } from "../fasten.js";
-import { fyll, hogst, kulYta, mellan, oval, pa, radieVid, ror } from "../nat.js";
+import { fyll, hogst, kulYta, mellan, oval, pa } from "../bildform.js";
+import { radieVid, ror } from "../nat.js";
 import { STDKROPP, TUNN, kinder, ogon, ritat } from "../delar.js";
 import { HUVUD, SVANS, drag, huvud, kropp, nos, nosmatt, nosparti, par, rundaOron, rundaSticker, stdHuvud, stdKropp, stdMatt, svansBana, svansUr } from "../standard.js";
 

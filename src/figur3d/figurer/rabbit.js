@@ -1,6 +1,7 @@
 // Kaninen i 3D. Måtten kommer ur rabbitArt (src/art-characters-art.js).
 
-import { agg, hogst, kudde, kulYta } from "../nat.js";
+import { hogst, kudde, kulYta } from "../bildform.js";
+import { agg } from "../nat.js";
 import { TUNN, del, kinder, ogon } from "../delar.js";
 import { drag, flack, form, gommer, huvud, nos, nosmatt, nosparti, par, stdHuvud, stdKropp, stdMatt, stickerPar, uppstick } from "../standard.js";
 

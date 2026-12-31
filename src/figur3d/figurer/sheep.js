@@ -1,7 +1,8 @@
 // Fåret i 3D. Måtten kommer ur sheepArt (src/art-characters-art.js). Ullen är ett eget lager: puffar runt kroppen och
 // en mössa av ull över hjässan och nacken, som i dagens bild och baksida.
 
-import { agg, bana, fyll, klam, kudde, normaler, pa, radieVid, svarvad } from "../nat.js";
+import { bana, fyll, kudde, pa } from "../bildform.js";
+import { agg, klam, normaler, radieVid, svarvad } from "../nat.js";
 import { STDKROPP, LINJE, armar, benen, black, del, kinder, ogon, ritat } from "../delar.js";
 import { DJUP, HUVUD, fastring, huvud, kalott, leende, linje, nos, over, par, stdMatt } from "../standard.js";
 

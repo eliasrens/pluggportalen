@@ -2,7 +2,7 @@
 
 import { bratte, framOchBak, hattrecept, kupa, vulst } from "../hattar.js";
 import { ritat } from "../delar.js";
-import { bana, pa, streck } from "../nat.js";
+import { bana, pa, streck } from "../bildform.js";
 import { urBild } from "../plaggbild.js";
 
 const B = urBild("hatt", 64, 38), R = 13.2;

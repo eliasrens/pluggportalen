@@ -1,7 +1,7 @@
 // Drakvingarna i 3D. Måtten kommer ur art-mystery.js: gröna taggiga vingar med en böjd linje.
 
 import { LINJE, TUNN, black } from "../delar.js";
-import { bana, pa, streck } from "../nat.js";
+import { bana, pa, streck } from "../bildform.js";
 import { urBild } from "../plaggbild.js";
 import { ryggkarta, vingar } from "../ryggsaker.js";
 

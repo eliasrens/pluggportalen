@@ -3,7 +3,7 @@
 
 import { del, ritat } from "../delar.js";
 import { kantstreck, tatt } from "../ansikten.js";
-import { bana, pa, streck, strimma } from "../nat.js";
+import { bana, pa, streck, strimma } from "../bildform.js";
 import { urBild } from "../plaggbild.js";
 
 const B = urBild("mun", 60, 24), KANT = 3 * B.s;

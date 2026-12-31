@@ -3,7 +3,8 @@
 
 import { TUNN, del, ritat } from "../delar.js";
 import { framsida, kantstreck, tatt } from "../ansikten.js";
-import { bana, mjuk, pa, streck, strimma } from "../nat.js";
+import { bana, pa, streck, strimma } from "../bildform.js";
+import { mjuk } from "../nat.js";
 import { urBild } from "../plaggbild.js";
 
 const B = urBild("skagg", 60, 34), KANT = 3 * B.s, SNO = "#EEF3F8";

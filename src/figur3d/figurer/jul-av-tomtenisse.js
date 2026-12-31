@@ -1,7 +1,8 @@
 // Tomtenissen i 3D. Måtten kommer ur tomtenisseArt (src/jul/jul-avatarer.js). Luvan ryms under en keps, utom spetsen till
 // höger, som i bilden. De smalare hattarna står uppe på luvan.
 
-import { agg, antal, bana, fyll, hogst, kudde, kulYta, langsYtan, mjuk, normaler, oval, pa, ror, rutnat, slinga, utat } from "../nat.js";
+import { bana, fyll, hogst, kudde, kulYta, langsYtan, oval, pa } from "../bildform.js";
+import { agg, antal, mjuk, normaler, ror, rutnat, slinga, utat } from "../nat.js";
 import { HATT } from "../fasten.js";
 import { BLACK, LINJE, TUNN, black, del, ogon, ritat } from "../delar.js";
 import { drag, huvud, over, par, stdHuvud, stdKropp, stdMatt } from "../standard.js";

@@ -1,7 +1,7 @@
 // Fladdermusvingarna i 3D. Måtten kommer ur hw-art-kostymer.js: breda vingar från nacken, med fyra ljusa ben.
 
 import { ritat } from "../delar.js";
-import { bana, pa, streck } from "../nat.js";
+import { bana, pa, streck } from "../bildform.js";
 import { urBild } from "../plaggbild.js";
 import { ryggkarta, vingar } from "../ryggsaker.js";
 
