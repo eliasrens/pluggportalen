@@ -19,6 +19,8 @@ import { coinIcon } from "./icons.js";
 import { andraKlassensElever, giveCoinsHtml, renderAddExisting, renderCreateAccounts, renderNameEditor, vaktaMynt, wireGiveCoins } from "./teacher-class-accounts.js";
 import { fordelaMynt } from "./teacher-elever-val.js";
 import { bekrafta } from "./teacher-bekrafta.js";
+import { inloggning, sagMissat } from "./larare-klassen/missat.js";
+import { folj, syns } from "./larare-klassen/tur.js";
 import { farLamna } from "./larare-klassen/vakt.js";
 
 const ram = (host, titel, stang) => {
@@ -65,14 +67,17 @@ export function oppnaRadpanel(host, typ, { cls, s, students, klasser = [], stang
       knapp: "Ta bort konto",
       onAvbryt: stang,
       onJa: async () => {
+        const vem = inloggning();
         // Ur klassen FÖRST: setClassStudents skriver students/{id}.classIds (merge) och
         // återskapade förr ett tomt elevdokument när kontot redan var raderat (#805).
         await andraKlassensElever(cls, (ids) => ids.filter((id) => id !== s.id), { vad: `Ta bort kontot för ${s.namn || s.username || s.id}`, vid: host });
         try {
-          await data.deleteStudent(s.id);
+          await folj(data.deleteStudent(s.id));
         } catch (err) {
           // Eleven är redan ur klassen – rita om (raden försvinner) och säg att kontot finns kvar (#805 F4).
+          const kvar = syns(host);
           borta();
+          if (!kvar) return sagMissat(`Ta bort kontot för ${s.namn || s.username || s.id} (eleven är tagen ur klassen, men kontot finns kvar)`, cls, err, vem);
           fel(`Kunde inte ta bort kontot för <b>${namn}</b> (${esc(errText(err))}). Eleven är tagen ur klassen ${klass}, men kontot finns kvar – lägg till eleven igen under Lägg till elev, eller försök igen.`);
           return;
         }
@@ -123,11 +128,12 @@ export function oppnaKlasspanel(host, typ, { cls, students, medlemmar, stang, sa
       knapp: "Ja, ge mynt",
       farlig: false,
       onAvbryt: () => bekraftaHost.replaceChildren(),
-      onJa: async (ruta) => {
-        const msg = ruta.querySelector(".et-bekrafta-msg");
+      onJa: (ruta) => folj((async () => {
+        const vem = inloggning(), msg = ruta.querySelector(".et-bekrafta-msg");
         const misslyckade = [];
         // En elev i taget (samma addCoins som Ge mynt per elev): inga parallella transaktioner.
         for (let i = 0; i < elever.length; i++) {
+          if (vem !== inloggning()) return; // läraren har loggat ut
           msg.innerHTML = `<span class="hint">Ger mynt… ${i + 1}/${elever.length}</span>`;
           try {
             saldo(elever[i].id, await data.addCoins(antal, elever[i].id));
@@ -136,13 +142,14 @@ export function oppnaKlasspanel(host, typ, { cls, students, medlemmar, stang, sa
           }
         }
         const klara = elever.length - misslyckade.length;
+        if (misslyckade.length && !syns(kropp)) sagMissat(`${antal} mynt till ${misslyckade.join(", ")}`, cls, new Error("Försök igen om en stund."), vem);
         bekraftaHost.replaceChildren();
         const ingen = !klara && misslyckade.length > 0;
         given(ingen ? null : antal);
         flash.innerHTML = ingen ? `<span class="gc-err">Ingen elev fick några mynt. Försök igen om en stund.</span>`
           : `<span class="gc-ok">✓ ${klara} elev${klara === 1 ? "" : "er"} fick ${antal} ${coinIcon("1em")} var.</span>` +
             (misslyckade.length ? ` <span class="gc-err">Gick inte för: ${esc(misslyckade.join(", "))}.</span>` : "");
-      },
+      })()),
     });
   });
   amountEl.focus();

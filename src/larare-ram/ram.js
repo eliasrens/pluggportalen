@@ -33,7 +33,8 @@ import { klassRullgardin, klassval } from "./klassval.js";
 import { adressForKlass, adressPaPlats } from "./klassadress.js";
 import { profil } from "./profil.js";
 import { sokfalt } from "./sok.js";
-import { sparaKlart } from "./utloggning.js";
+import { allaSparade } from "../larare-klassen/tur.js";
+import { sparaKlart, TAK_MS } from "./utloggning.js";
 
 /** Låset och kalendern vid klasserna följer klockan. */
 const TICK_MS = 15_000;
@@ -193,7 +194,10 @@ function byggRam(admin, uid) {
     loggarUt = true;
     prof.sager("Loggar ut…");
     // Rättningen sparar direkt när klassen väljs, även när det är samma klass igen.
-    await sparaKlart({ spara: () => saveClass(readSavedClass()), vantaPaSkrivningar: async () => firestore.waitForPendingWrites?.(db) });
+    await sparaKlart({ spara: () => saveClass(readSavedClass()), vantaPaSkrivningar: async () => {
+      await allaSparade(TAK_MS); // klassens val sparas ett i taget, och bara det första är på väg
+      await firestore.waitForPendingWrites?.(db);
+    } });
     loggarUt = false;
     signOutCurrent(); // lås lärarläget
     ctx.go("#/");

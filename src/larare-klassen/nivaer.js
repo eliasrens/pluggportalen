@@ -64,6 +64,7 @@ export function nivaer(cls, s) {
       val.disabled = false;
       visa(d);
       const v = direktval(val, {
+        cls, vad: (niva) => `nivå ${niva} i ${spel.namn} för ${namnPa(s)}`,
         las: () => Number(val.value), satt: (n) => (val.value = n),
         async spara(niva) {
           const svar = await spel.spara(niva);

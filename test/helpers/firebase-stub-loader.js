@@ -37,6 +37,17 @@ function namnPerUrl() {
   return Object.fromEntries(Object.entries(map).map(([u, s]) => [u, [...s]]));
 }
 
+/** Kontot som bytKonto() loggar in. Innan dess är auth.currentUser proxyn, som allt annat. */
+const EGNA = {
+  getAuth: `() => new Proxy(f, { get: (t, k) => (k === "currentUser" && "__ppKonto" in globalThis ? globalThis.__ppKonto : P[k]) })`,
+  onAuthStateChanged: `(a, fn) => { (globalThis.__ppAuthLyssnare ||= []).push(fn); return P; }`,
+};
+/** Logga in ett lärarkonto ({ uid, role: "admin" | "arskurs" }) i src/auth.js, eller ingen (null). Anropas efter importen av auth.js. */
+export async function bytKonto(konto) {
+  globalThis.__ppKonto = konto && { uid: konto.uid, getIdTokenResult: async () => ({ claims: { teacher: true, role: konto.role || "admin" } }) };
+  for (const fn of globalThis.__ppAuthLyssnare || []) await fn(globalThis.__ppKonto);
+}
+
 let installerad = false;
 export function installeraFirebaseStubbe() {
   if (installerad) return;
@@ -46,8 +57,9 @@ export function installeraFirebaseStubbe() {
 const NAMN = ${NAMN};
 const kropp = (namn) => \`const f = function () { return P; };
 const P = new Proxy(f, { get: (t, k) => (k === "then" ? undefined : k === Symbol.toPrimitive ? () => "" : P), apply: () => P, construct: () => P });
-\${namn.map((n) => \`export const \${n} = P;\`).join("\\n")}
+\${namn.map((n) => \`export const \${n} = \${EGNA[n] || "P"};\`).join("\\n")}
 export default P;\`;
+const EGNA = ${JSON.stringify(EGNA)};
 export async function resolve(spec, ctx, next) {
   if (spec.startsWith("https://")) return { shortCircuit: true, url: spec };
   return next(spec, ctx);

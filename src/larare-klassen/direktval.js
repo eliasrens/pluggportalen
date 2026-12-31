@@ -9,6 +9,8 @@
 
 import { h, sparat } from "../larare-ui/index.js";
 import { errText } from "../teacher-shared.js";
+import { inloggning, sagMissat } from "./missat.js";
+import { folj, syns, vantaMed } from "./tur.js";
 
 const VANTA_MS = 700;
 
@@ -17,22 +19,24 @@ const VANTA_MS = 700;
  * visar ett värde och spara(v) sparar det. text(v, svar) är kvittot (standard "Sparat").
  * Svarar { kvitto, fel, spola(), satt(v) }. spola() sparar ett val som väntar, när ytan stängs.
  * satt(v): det här är sparat nu. Ett val som läraren just gör står kvar.
+ * vad(v) och cls, för det som inte sparas genom kön (tur.js): vad valet gällde, om det inte gick att spara
+ * och läraren inte ser det längre.
  */
-export function direktval(falt, { las, satt, spara, text }) {
+export function direktval(falt, { las, satt, spara, text, vad, cls }) {
   const kvitto = sparat(), fel = h("p", { class: "lu-fel", role: "alert" });
-  let gallande = las(), tangent = false, tid = 0, pagar = false;
+  let gallande = las(), tangent = false, tid = 0, pagar = false, slutaVanta = null;
   const vantar = () => tid !== 0;
+  const glomTid = () => { clearTimeout(tid); tid = 0; slutaVanta?.(); slutaVanta = null; };
   function spola() {
-    clearTimeout(tid);
-    tid = 0;
-    return kor();
+    glomTid();
+    return folj(kor());
   }
   async function kor() {
     if (pagar) return;
     pagar = true;
     // Valdes något nytt medan det förra sparades tas det sedan.
     while (las() !== gallande && !vantar()) {
-      const v = las();
+      const v = las(), vem = inloggning();
       fel.textContent = "";
       kvitto.rensa();
       try {
@@ -42,6 +46,7 @@ export function direktval(falt, { las, satt, spara, text }) {
       } catch (err) {
         satt(gallande);
         fel.textContent = `Det gick inte att spara. ${errText(err)}`;
+        if (vad && !syns(falt)) sagMissat(vad(v), cls, err, vem);
       }
     }
     pagar = false;
@@ -49,10 +54,11 @@ export function direktval(falt, { las, satt, spara, text }) {
   falt.addEventListener("pointerdown", () => (tangent = false));
   falt.addEventListener("keydown", () => (tangent = true));
   falt.addEventListener("change", () => {
-    clearTimeout(tid);
-    tid = 0;
-    if (tangent) tid = setTimeout(spola, VANTA_MS);
-    else kor();
+    glomTid();
+    if (tangent) {
+      tid = setTimeout(spola, VANTA_MS);
+      slutaVanta = vantaMed(spola);
+    } else spola();
   });
   falt.addEventListener("focusout", (e) => { if (vantar() && !falt.contains(e.relatedTarget)) spola(); });
   return { kvitto: kvitto.el, fel, spola: () => { if (vantar()) spola(); }, satt: (v) => { const orord = las() === gallande; gallande = v; if (orord) satt(v); } };

@@ -7,6 +7,7 @@
 import { afterEach, describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { installera, klick, lugn, paSidan, tryck } from "./helpers/larare-ui-dom.js";
+import { bytKonto } from "./helpers/firebase-stub-loader.js";
 import { Handelse } from "./helpers/prov-mini-dom.js";
 
 const { ui, doc } = await installera();
@@ -15,6 +16,9 @@ Object.assign(globalThis.window, { addEventListener() {}, removeEventListener() 
 const { iTur } = await import("../src/larare-klassen/tur.js");
 const { kryssform } = await import("../src/larare-klassen/kryss.js");
 const { direktval } = await import("../src/larare-klassen/direktval.js");
+const { signOutCurrent } = await import("../src/auth.js");
+await bytKonto(null); // uppstarten
+await bytKonto({ uid: "larare-1" });
 
 const cls = { id: "4a", name: "4A" };
 const nej = async () => { throw new Error("Nätet är borta."); };
@@ -50,6 +54,53 @@ describe("ett val som inte sparades", () => {
     stang().focus();
     assert.equal(tryck("Escape", ruta()).defaultPrevented, true);
     assert.equal(ruta(), null);
+  });
+  it("en nivå som sparas utan kön: rutan säger vilken nivå och vilken elev", async () => {
+    const falt = paSidan(ui.h("div"));
+    let visat = 4, avsluta;
+    direktval(falt, { las: () => visat, satt: (n) => (visat = n), cls, vad: (n) => `nivå ${n} i Läsresan för Alva`, spara: () => new Promise((_, fel) => (avsluta = fel)) });
+    visat = 5;
+    falt.dispatchEvent(new Handelse("change"));
+    paSidan(ui.h("p"));
+    avsluta(new Error("Nätet är borta."));
+    await lugn();
+    assert.match(ruta().textContent, /Sparades inte för 4A: nivå 5 i Läsresan för Alva\. .*Nätet är borta/);
+  });
+});
+
+describe("läraren loggar ut (#999)", () => {
+  const missa = () => iTur(cls, nej, { vad: "Matchdagen för Alva", vid: null }).catch(() => {});
+  it("rutan som står framme försvinner", async () => {
+    await missa();
+    assert.ok(ruta());
+    signOutCurrent();
+    assert.equal(ruta(), null);
+    await bytKonto({ uid: "larare-1" });
+  });
+  it("en sparning som misslyckas sedan visas inte, varken på inloggningen eller för nästa lärare", async () => {
+    for (const nasta of [null, { uid: "larare-2" }]) {
+      const miss = missa();
+      signOutCurrent();
+      if (nasta) await bytKonto(nasta);
+      await miss;
+      assert.equal(ruta(), null);
+      await bytKonto({ uid: "larare-1" });
+    }
+  });
+  it("det som är kvar i kön skrivs inte som nästa lärare", async () => {
+    const skrivna = [];
+    let slapp;
+    const forsta = iTur(cls, () => new Promise((r) => (slapp = r)));
+    const andra = iTur(cls, async () => skrivna.push("andra")).catch((e) => e.message);
+    await lugn();
+    signOutCurrent();
+    await bytKonto({ uid: "larare-2" });
+    const ny = iTur(cls, async () => skrivna.push("ny")); // väntar inte på den förra lärarens kö
+    await ny;
+    slapp();
+    await forsta;
+    assert.match(await andra, /loggat ut/);
+    assert.deepEqual(skrivna, ["ny"]);
   });
 });
 

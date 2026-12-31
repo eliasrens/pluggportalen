@@ -19,7 +19,7 @@ import { el, errText, esc, icon } from "./teacher-shared.js";
 import { coinIcon } from "./icons.js";
 import { renderAccountEditor, credentialsPanel } from "./teacher-login-cards.js";
 import { fordelaMynt } from "./teacher-elever-val.js";
-import { iTur } from "./larare-klassen/tur.js";
+import { folj, iTur } from "./larare-klassen/tur.js";
 import { egetFormular } from "./larare-klassen/vakt.js";
 // credentialsPanel bor i teacher-login-cards.js (fil-cap, #440) – exportnamnet
 // behålls här för befintliga importörer (preview/preview-larare.html).
@@ -150,7 +150,7 @@ export function wireGiveCoins(row, student, onGiven) {
     giveBtn.disabled = true;
     flashEl.innerHTML = `<span class="hint">Ger mynt…</span>`;
     try {
-      await data.addCoins(amount, student.id);
+      await folj(data.addCoins(amount, student.id));
       const nytt = await data.getCoins(student.id);
       const namn = student.namn || student.username || "eleven";
       given(amount);
