@@ -144,13 +144,13 @@ export const spegla = (nat) => ({ pos: nat.pos.map(([x, y, z]) => [100 - x, y, z
  * Ett par vingar ur den vänstra i bilden. d = hela pathen i figurens mått, mitt = en punkt som hela kanten syns från.
  * mal(led, yta, sida) = det som är ritat på vingen, likadant fram och bak: yta(x, y) som i pa().
  */
-export function vingar(bak, d, mitt, farg, { tjock = 1.5, kant = LINJE / 2, steg = 5, varv = 4, mal = () => [], faste = null, glod = 0 } = {}) {
-  const z = vingyta(bak, bana(d, steg), tjock + 1.2), nat = kudde(d, mitt, { z: (x) => -z(x), fram: tjock, inn: kant, steg, varv });
+export function vingar(bak, d, mitt, farg, { tjock = 1.5, streck = LINJE, steg = 5, varv = 4, mal = () => [], faste = null, glod = 0 } = {}) {
+  const inn = streck / 2, kant = Math.min(LINJE, streck), z = vingyta(bak, bana(d, steg), tjock + 1.2), nat = kudde(d, mitt, { z: (x) => -z(x), fram: tjock, inn, steg, varv });
   const ytor = [[nat.yta, 1], [(x, y) => nat.yta(x, y) + 2 * z(x), -1]]; // baksidan är framsidan speglad i vingens mitt
   const vanster = [del("ryggV", { pos: nat.pos, tri: nat.tri }, farg, { kant, glod }), ...ytor.flatMap(([yta, sida]) => mal("ryggV", yta, sida))];
   const hoger = vanster.map((v) => ({ ...v, led: "ryggH", nat: spegla(v.nat) }));
   // Fästet mellan ryggen och vingarna syns bara från sidan.
-  return [...vanster, ...hoger, ...(faste === null ? [] : [del("rygg", ror([[50.2, faste, -4], [50, faste, -z(50) / 2 - 2], [49.8, faste, -z(50)]], 2.4, { nu: 8, nv: 3 }), farg, { kant, glod })])];
+  return [...vanster, ...hoger, ...(faste === null ? [] : [del("rygg", ror([[50, 67, -9], [50, (67 + faste) / 2, -(9 + z(50)) / 2 - 1], [50, faste, 1 - z(50)]], 2.2, { nu: 8, nv: 3 }), farg, { kant, glod, faste: true })])];
 }
 
 /**
@@ -161,7 +161,7 @@ export function vingar(bak, d, mitt, farg, { tjock = 1.5, kant = LINJE / 2, steg
  */
 export function ligglage({ sover = {} }, delar, { rygg, leder }) {
   const { tjock = 3, lut = 0, vik = 0, sida = 0 } = sover, noll = leder.rygg.vid[2];
-  const z = delar.filter((d) => d.kant).flatMap((d) => { const n = normaler(d.nat); return d.nat.pos.map((p, i) => p[2] + n[i][2] * d.kant); });
+  const z = delar.filter((d) => d.kant && !d.faste).flatMap((d) => { const n = normaler(d.nat); return d.nat.pos.map((p, i) => p[2] + n[i][2] * d.kant); });
   const [bort, hit] = [Math.min(...z), Math.max(...z)], platt = Math.min(1, tjock / (hit - bort));
   const madrass = -(rygg.djup + LINJE - SJUNK - rygg.sjunk);
   return { platt, fram: madrass + 0.3 - noll - platt * (bort - noll), lut: (lut * Math.PI) / 180, vik: (vik * Math.PI) / 180, sida };

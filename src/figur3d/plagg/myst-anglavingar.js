@@ -15,7 +15,7 @@ export const recept = {
     const stjarnan = [1, -1].flatMap((sida) => malad("rygg", stjarna(B.x(28), B.y(6), 2.6, 1.1), [B.x(28), B.y(6)], () => (sida > 0 ? -z + 1 : z + 1), "#F7C948", { sida, streck: 1.6 }));
     return [
       ...vingar(bak, VINGE, [B.x(20), B.y(20)], "#ffffff", {
-        kant: (LINJE * B.s) / 2, glod: 0.6, faste: B.y(14.5),
+        streck: LINJE * B.s, glod: 0.6, faste: B.y(14.5),
         mal: (led, yta, sida) => [black(led, pa(streck(bana(PENNA, 6), TUNN * B.s), yta, 0.4, sida))],
       }),
       ...stjarnan,

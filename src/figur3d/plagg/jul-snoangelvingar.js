@@ -1,6 +1,6 @@
 // Snöängelvingarna i 3D. Måtten kommer ur jul-art-kostymer.js: breda vita vingar med isblå fjädrar, en snöflinga och glitter.
 
-import { LINJE, ritat } from "../delar.js";
+import { ritat } from "../delar.js";
 import { bana, pa, streck } from "../nat.js";
 import { urBild } from "../plaggbild.js";
 import { ryggkarta, vingar } from "../ryggsaker.js";
@@ -14,7 +14,7 @@ const kors = (x, y, r, n) => Array.from({ length: n }, (_, i) => { const v = (i 
 export const recept = {
   plats: "rygg", sover: { lut: 16, vik: 34 },
   delar: (matt, sallskap) => vingar(ryggkarta(matt, sallskap), VINGE, [B.x(26), B.y(31)], "#EEF3F8", {
-    kant: LINJE / 2, varv: 5, glod: 0.6, faste: B.y(46),
+    varv: 5, glod: 0.6, faste: B.y(46),
     mal: (led, yta, sida) => [
       ...[...FJADRAR, ...kors(16, 22, 3.2, 3)].map((p) => ritat(led, pa(streck(p, 1.6), yta, 0.5, sida), IS_MORK, { glod: 0.6 })),
       ...[...kors(25, 12, 2.2, 2), ...kors(10, 34, 1.6, 2)].map((p) => ritat(led, pa(streck(p, 1.2), yta, 0.5, sida), IS, { glod: 0.6 })),
