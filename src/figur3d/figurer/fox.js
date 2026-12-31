@@ -40,7 +40,7 @@ export const recept = {
     // yvig svans med vit tipp
     ...svans([[50, 93, -13], [58, 93, -18], [70, 89.5, -18], [79.5, 84, -18], [83, 76, -17], [79, 69, -16]],
       (t) => 3.2 + 4.6 * Math.sin(Math.min(1, t * 1.25) * Math.PI * 0.62) - 4.6 * Math.max(0, t - 0.7) ** 1.2 * 3, PALS,
-      { tipp: 0.62, tippfarg: VIT, tagg: 0.04, nu: 14, nv: 16 }),
+      { tipp: 0.62, tippfarg: VIT, tagg: 0.04, nu: 12, nv: 16 }),
     ...orubbat([...ora(-1), ...ora(1)]),
     del("huvud", agg(...HUVUD, 28, 18), PALS),
     // vitt kindfjun, nosparti, nos och mun

@@ -84,15 +84,18 @@ test("den som bär något vinkar med den andra handen", () => {
 });
 
 const TOPPAR = [18, 40]; // djupbufferten är 40 mått hög: ansiktet och skägget
-// Dagens baksida har inte ansiktssakerna. Mustaschens spetsar och bandagets varv når ut till huvudets kontur, och skägget är bredare än huvudet framifrån.
-const BAK = { "jul-tomteskagg": 800, "hw-mumiebandage": 95, mustasch: 55 };
-test("ansiktssakerna syns högst som en smal kant bakifrån", () => {
+// Dagens baksida har inte ansiktssakerna. Mustaschens spetsar når ut till huvudets kontur, och skägget är bredare än huvudet framifrån.
+const BAK = { "jul-tomteskagg": 800, mustasch: 55 };
+// Bandaget och ögonlappens band går runt hela huvudet, också bakpå: [minst, högst]. Under lejonets man och igelkottens taggar syns de inte.
+const RUNTOM = { "hw-mumiebandage": [600, 930], ogonlapp: [70, 125] };
+test("ansiktssakerna syns högst som en smal kant bakifrån, och banden går runt hela huvudet", () => {
   const fel = [];
   for (const { namn, matt, delar } of figurer) {
     const kropp = bakifran(delar(matt).filter((d) => d.led !== "blund"));
     for (const sak of ansiktssaker) {
       const lista = [...kropp, ...bakifran(sak.delar(matt))], syns = TOPPAR.reduce((n, y) => n + yta(synligt(lista, y), (nr) => nr >= kropp.length), 0);
-      if (syns > (BAK[sak.id] ?? 20)) fel.push(`${namn} ${sak.id}: ${syns}`);
+      const [minst, hogst] = (matt.ansikte.bandslut ? null : RUNTOM[sak.id]) ?? [0, BAK[sak.id] ?? (RUNTOM[sak.id] ? 95 : 20)];
+      if (syns < minst || syns > hogst) fel.push(`${namn} ${sak.id}: ${syns}`);
     }
   }
   assert.deepEqual(fel, []);
@@ -113,9 +116,11 @@ test("glasen och maskerna täcker ögonen, och genom spökmasken syns de", () =>
 });
 
 const utanBlund = ({ matt, delar }) => delar(matt).filter((d) => d.led !== "blund");
+/** Utan det som sitter bakom huvudets mitt: banden går runt, och den biten ska huvudet skymma. */
+const framsidan = (d) => ({ ...d, nat: { pos: d.nat.pos, tri: d.nat.tri.filter((tri) => tri.reduce((n, i) => n + d.nat.pos[i][2], 0) > 0) } });
 /** Så stor del av saken som syns när den sitter på figuren, som minst rakt framifrån och 35 grader åt sidorna. */
 const heltFramme = (sak, kropp) => Math.min(...[0, 35, -35].map((g) => {
-  const saken = vriden(sak, g), bara = synligt(saken, 20), vem = synligt([...saken, ...vriden(kropp, g)], 20);
+  const saken = vriden(sak, g).map(framsidan), bara = synligt(saken, 20), vem = synligt([...saken, ...vriden(kropp, g)], 20);
   return yta(bara.map((v, k) => (v >= 0 && vem[k] >= 0 && vem[k] < saken.length ? 0 : -1)), () => true) / yta(bara, () => true);
 }));
 // Hela glas och masker syns. Hjärtglasögonens och ögonlappens smala band, bandagets ändar och spökmaskens hål går en bit in i ansiktet på alla.
@@ -125,7 +130,8 @@ test("glas, masker och band ligger utanpå ansiktet, och utanpå tomtenissens eg
   for (const f of figurer) {
     const kropp = utanBlund(f);
     for (const { id, delar } of ansiktssaker.filter((p) => FRAMME[p.id])) {
-      const grans = f.namn === "jul-av-snogubbe" && id === "hjartglasogon" ? 0.87 : FRAMME[id]; // moroten sticker fram framför
+      const grans = f.namn === "jul-av-snogubbe" && id === "hjartglasogon" ? 0.87 // moroten sticker fram framför
+        : id === "hw-mumiebandage" && ["dog", "unicorn"].includes(f.namn) ? 0.8 : FRAMME[id]; // hundens öron och enhörningens man hänger utanpå bandaget
       const syns = heltFramme(delar(f.matt), kropp);
       if (syns < grans) fel.push(`${f.namn} ${id}: ${syns.toFixed(2)} syns`);
     }
@@ -184,9 +190,9 @@ test("tomteskägget ligger framför halsdukarna, slipsen och kragen, också på 
   // Boan, flugan och smyckena är tjockare eller hänger lägre och syns nedanför skägget. Snögubbens halsduk sitter högre upp.
   const skagg = ansiktssaker.find((p) => p.id === "jul-tomteskagg"), fel = [];
   for (const namn of ["fox", "penguin", "robot", "elephant", "jul-av-tomtenisse", "jul-av-pingvin"]) {
-    const { matt } = figur(namn), fram = skagg.delar(matt), bara = synligt(fram, 40);
+    const { matt } = figur(namn);
     for (const id of ["halsduk", "jul-stickad-halsduk", "myst-prickscarf", "slips", "hw-vampyrkrage"]) {
-      const vem = synligt([...fram, ...plagg.find((p) => p.id === id).delar(matt)], 40);
+      const runtHalsen = plagg.find((p) => p.id === id), fram = skagg.delar(matt, { klader: [runtHalsen] }), bara = synligt(fram, 40), vem = synligt([...fram, ...runtHalsen.delar(matt)], 40);
       let skymt = 0, hela = 0;
       vem.forEach((nr, k) => { if (bara[k] >= 0) { hela++; if (nr >= fram.length) skymt++; } });
       if (skymt > 0.08 * hela) fel.push(`${namn} ${id}: ${Math.round((100 * skymt) / hela)} % av skägget skyms`);
