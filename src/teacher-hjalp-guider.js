@@ -93,9 +93,9 @@ export const GUIDER = [
     key: "nivaer", titel: "Ändra elevernas nivåer i Läsresan och Ekvationsresan",
     kort: "Sätt en nivå för en elev eller för hela klassen.",
     steg: [
-      { text: "Välj klassen i menyn och öppna <b>Klassen → Hur går det?</b>.", hash: `${KLASSEN}/hur`, knapp: "Hur går det?" },
-      { text: "Välj <b>Läsresan</b>. Klicka <b>Ändra nivå för klassen…</b> eller öppna en elev och använd <b>Ändra nivå</b>.", hash: `${KLASSEN}/hur?del=lasresan`, knapp: "Läsresan" },
-      { text: "Välj <b>Ekvationsresan</b> på samma sätt: <b>Ändra nivå för hela klassen</b> eller <b>Spara nivå</b> för en elev.", hash: `${KLASSEN}/hur?del=ekvationsresan`, knapp: "Ekvationsresan" },
+      { text: "Välj klassen i menyn och öppna <b>Klassen → Elever</b>.", hash: `${KLASSEN}/elever`, knapp: "Elever" },
+      { text: "Klicka på en elev och välj ny nivå i Läsresan eller Ekvationsresan. Den sparas direkt.", hash: `${KLASSEN}/elever`, knapp: "Elever" },
+      { text: "Gäller det alla? Öppna Läsresan under <b>Vad eleverna ser → Spel och delar</b> och använd <b>Ändra nivå för klassen…</b>. Ekvationsresan fungerar på samma sätt.", hash: `${KLASSEN}/ser?del=spel&oppen=lasresan`, knapp: "Läsresan i Vad eleverna ser" },
       { text: "Vill du se uppgifterna själv? Prova Ekvationsresan som en elev under <b>Material → Spel och resor</b>; inget sparas.", hash: "#/larare/material/spel?flik=ekvationsresan", knapp: "Spel och resor → Ekvationsresan" },
     ],
   },

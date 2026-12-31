@@ -26,7 +26,8 @@ export async function renderLasresanInfo(sub) {
       Texterna väljs automatiskt efter elevens dolda nivå (${LEVEL_MIN}–${LEVEL_MAX}), som går upp och ner efter hur det går.
       Resan går genom ${WORLDS.length} världar: ${WORLDS.map((w) => esc(w.name)).join(", ")}.</p>
     <p>Det finns ingen lärarvy för att bläddra bland texterna; de är färdiga och granskade. Det du styr är <b>vilken nivå eleverna ligger på</b>.</p>
-    <p><a class="btn gron" href="${LANK.lasresan.hash}" data-hash="${LANK.lasresan.hash}">${esc(LANK.lasresan.text)}</a></p>
+    <p><a class="btn gron" href="${LANK.lasresan.hash}" data-hash="${LANK.lasresan.hash}">Nivån för hela klassen</a>
+      <a class="btn" href="${LANK.elever.hash}" data-hash="${LANK.elever.hash}">Nivån för en elev</a></p>
     <h3>Nivåerna</h3>
     <div class="table-scroll"><table class="mat-niva-tabell"><thead><tr><th scope="col">Nivå</th><th scope="col">Textlängd (riktvärde)</th></tr></thead>
       <tbody>${rader.join("")}</tbody></table></div>
