@@ -24,11 +24,20 @@ const ryggtaggar = () => [69, 77.5, 86, 94].flatMap((y, rad) => {
     return pekar("bal", [50 + r * Math.sin(a), y, -r * DJUP * Math.cos(a)], [Math.sin(a), 0, -Math.cos(a)], 8.5, 4, [0.35, 0.9]);
   });
 });
-/** Huvudets taggar, från hjässan och ner i nacken. b = vinkeln från hjässan bakåt. */
-const nacktaggar = () => [[16, 3], [44, 4], [72, 5], [98, 6]].flatMap(([b, n]) => Array.from({ length: n }, (_, i) => {
+/**
+ * Huvudets taggar, från hjässan och ner i nacken. b = vinkeln från hjässan bakåt. Den översta raden ryms under en hatt och
+ * nästa börjar nedanför hattens kant, så att ingen tagg går igenom den.
+ */
+const nacktaggar = () => [[20, 3], [61, 5], [82, 4], [102, 5]].flatMap(([b, n]) => Array.from({ length: n }, (_, i) => {
   const v = (b * Math.PI) / 180, a = n === 1 ? 0 : -1.05 + (2.1 * i) / (n - 1), k = [Math.sin(v) * Math.sin(a), -Math.cos(v), -Math.sin(v) * Math.cos(a)];
   return pekar("huvud", k.map((c, j) => HUVUD[0][j] + HUVUD[1][j] * c), k, 9, 4.4, [0.35, 0.57 + 0.18 * Math.sin(v)]);
 }));
+
+/** Taggkragen under hakan: bildens sicksack fram på halsen. */
+const krage = () => [-44, -15, 15, 44].map((g) => {
+  const a = (g * Math.PI) / 180, r = radieVid(KROPP, 65) - 1.5, k = [Math.sin(a), Math.cos(a) * DJUP];
+  return del("bal", tagg([50 + r * k[0], 66, r * k[1]], [50 + (r + 1.2) * k[0], 57, (r + 1.2) * k[1]], 3), TAGG, { kant: 2.2 });
+});
 
 /** Taggkronan i pannan: bildens sicksack på huvudets yta. */
 const KRONA = [[30, 34], [33, 20], [37, 30], [41, 15.8], [45, 28], [50, 15.2], [55, 28], [59, 15.8], [63, 30], [67, 20], [70, 34]];
@@ -53,7 +62,7 @@ export const recept = {
     ...benen(fot, HUD),
     del("bal", svarvad(KROPP, DJUP, 30), TAGG),
     ...par((d) => del("bal", tagg([50 + d * 15, 66, 0], [50 + d * 16.3, 57.5, 0], 3.4), TAGG, { kant: 2.4 })), // axlarnas taggar
-    ...ryggtaggar(),
+    ...krage(), ...ryggtaggar(),
     ritat("bal", pa(fyll(oval(50, 89.5, 12, 11.4, 24), [50, 89.5], 5), kropp, 0.7), MAGE, { glod: 0.5 }),
     ...armar(HUD, { ner: 2 }),
     stdHuvud(HUD),

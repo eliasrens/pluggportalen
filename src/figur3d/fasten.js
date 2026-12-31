@@ -13,7 +13,8 @@
 //   ansikte  { yta(x, y), ogon: { y, dx, r }, mun: { y } }     yta = z längst fram, med nos eller näbb
 //   hatt     { kant, bredd, djup, lut }  hattens nederkant (y) och dess halva bredd och djup där. lut = grader bakåt
 //   sticker  [{ namn, fot, spets, r }]   det som sticker upp genom hatten: öron, horn, antenn
-//   hals     { nacke, fram }            bandets höjd (y) bak och fram. Bandet ligger nära kroppen, innanför armarna
+//   hals     { nacke, fram, axel }      bandets höjd (y) bak och fram. Bandet ligger nära kroppen, innanför armarna.
+//            axel = [från, till] grader från rakt fram där armen sitter, null när en lyft arm går fri från hela bandet
 //   hand     { V, H, r }            händernas mitt [x, y, z]. H är till höger i bilden, där saker bärs (led handH)
 //   rygg     { yta(x, y), axlar, djup, sjunk, vingar }   yta = z baktill (negativt), axlar = y där en mantel börjar,
 //            djup = hur långt bak ryggen når, sjunk = så mycket djupare än andra den trycks ner i madrassen (skal, taggar),
@@ -65,7 +66,7 @@ export function skapaMatt({ kropp, huvud, ansikte = huvud.yta, vila, leder = {},
     kropp: { runt: (a, y) => { const r = radieVid(kropp.profil, y); return [r * Math.sin(a), r * kropp.djup * Math.cos(a)]; }, ...kropp, yta: bal },
     ansikte: { yta: ansikte, ogon, mun: { y: mun } },
     hatt: { ...HATT, ...hatt },
-    hals: { nacke: 61, fram: 68.4, ...hals },
+    hals: { nacke: 61, fram: 68.4, axel: [62, 114], ...hals },
     hand: hander,
     rygg: { yta: (x, y) => -bal(x, y), axlar: 61, djup, sjunk: 0, vingar: null, ...rygg },
     fot: fotter,

@@ -100,15 +100,15 @@ test("alla figurer: armarna sitter mitt i kroppens djup, vid sidan, och halsband
       assert.ok(Math.abs(m.leder[arm].vid[2]) < 1 && Math.abs(m.hand[hand][2]) < 2, `${namn}: leden och handen`);
       const ute = Math.max(...p.map((q) => sida * (q[0] - 50))), axel = m.leder[arm].vid;
       assert.ok(ute > Math.max(...m.kropp.profil.map(([r]) => r)) + 4, `${namn}: armen försvinner in i kroppen`);
-      // Smycket och pärlorna fram ligger framför armen, inte utanpå den.
+      // Bandet ligger nära kroppen. Pärlorna mot lyfta armar: figur3d-halsband.test.js.
       const band = halsband.delar(m).flatMap((d) => d.nat.pos).map((q) => sida * (q[0] - 50));
       assert.ok(Math.max(...band) < Math.max(ute, Math.abs(axel[0] - 50) + 6), `${namn}: halsbandet går utanpå armen`);
     }
   }
 });
 
-test("får, sköldpadda och bi: inget på huvudet går ut genom kepsens kulle", () => {
-  for (const id of ["sheep", "turtle", "bee"]) {
+test("får, igelkott, sköldpadda och bi: inget på huvudet går ut genom kepsens kulle", () => {
+  for (const id of ["sheep", "hedgehog", "turtle", "bee"]) {
     const { recept: { matt: m, delar } } = utseenden.find((u) => u.namn === id), { kant, bredd, djup } = m.hatt;
     let ute = 0;
     for (const [x, y, z] of delar(m).filter((d) => d.led === "huvud").flatMap((d) => d.nat.pos)) {
@@ -117,6 +117,24 @@ test("får, sköldpadda och bi: inget på huvudet går ut genom kepsens kulle", 
     }
     assert.ok(ute < 0.01, `${id}: ${(ute * bredd).toFixed(1)} mått utanför kepsen`);
   }
+});
+
+test("igelkottens taggar i nacken börjar nedanför kepsens kant eller ryms i den, med konturen", () => {
+  const { recept: { matt: m, delar } } = utseenden.find((u) => u.namn === "hedgehog"), { kant, bredd } = m.hatt;
+  const taggar = delar(m).filter((d) => d.led === "huvud" && d.kant && hex(d.farg) === "#8a6242");
+  assert.ok(taggar.length > 12);
+  for (const { nat, kant: linje } of taggar) {
+    const n = normaler(nat), ytan = nat.pos.flatMap((p, i) => [p, p.map((v, k) => v + n[i][k] * linje)]).filter(([, y]) => y < kant + 0.5);
+    assert.ok(Math.max(0, ...ytan.map(([x, , z]) => Math.hypot(x - 50, z))) < bredd, "en tagg går genom kanten");
+  }
+});
+
+test("fårets hjässa är mörk framifrån och vit bakifrån", () => {
+  const lista = utseenden.find((u) => u.namn === "sheep").recept, ull = lista.delar(lista.matt).filter((d) => d.led === "huvud" && hex(d.farg) === "#f4f1f6");
+  const [mossa] = ull.filter((d) => Math.min(...d.nat.pos.map((p) => p[2])) < -15), { mitt, r } = lista.matt.huvud;
+  // Framifrån syns ingen ull utanför huvudets rand, och bakifrån täcker den nästan hela huvudet.
+  const ut = mossa.nat.pos.map(([x, y]) => Math.hypot((x - mitt[0]) / r[0], (y - mitt[1]) / r[1]));
+  assert.ok(Math.max(...mossa.nat.pos.map((p) => p[2])) < 0 && Math.max(...ut) < 1.005 && Math.max(...ut) > 0.95);
 });
 
 test("ugglans tofsar sticker ut vid sidan av kepsen, som i bilden", () => {

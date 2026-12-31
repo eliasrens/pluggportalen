@@ -11,15 +11,15 @@ const LUGG = "M29 30 Q31 17 41 23 Q45 14 50 22 Q55 14 59 23 Q69 17 71 30 Q60 33 
 const LUGGEN = kudde(LUGG, [50, 26], { z: huvud, fram: 2.6, inn: 0 }); // ytan: lite tjockare på mitten
 
 /** Puffarna: [avstånd från mitten, y, z, radie]. De sitter bakom armarna, så att en arm som svänger går fri. */
-const PUFFAR = par((d) => [[13, 69, -11, 6.8], [18, 88, -7, 7.2], [10, 100, -1, 7.2], [13, 79.5, -13, 6]].map(([x, y, z, r]) => [[50 + d * x, y, z], r]));
+const PUFFAR = par((d) => [[13, 69, -11, 6.8], [18, 88, -10, 7.2], [10, 100, -1, 7.2], [13, 79.5, -13, 6]].map(([x, y, z, r]) => [[50 + d * x, y, z], r]));
 
-/** Alla puffar med streck där de möter kroppen och varandra. */
+/** Alla puffar med streck där de möter kroppen och varandra. Strecket täcker puffens egen kontur, som annars syns bredvid. */
 function puffar() {
   const kropp = ([x, y, z]) => Math.hypot(x - 50, z / DJUP) - radieVid(STDKROPP, y);
   return PUFFAR.flatMap(([c, r], i) => {
     const andra = PUFFAR.filter((_, k) => k !== i), ut = [c[0] - 50, 0, c[2]], l = Math.hypot(...ut);
     const ute = (p) => Math.min(kropp(p), ...andra.map(([m, s]) => Math.hypot(...p.map((v, k) => v - m[k])) - s));
-    return [del("bal", agg(c, [r, r, r], 11, 6), ULL, { kant: 1.9 }), fastring("bal", c, r, ut.map((v) => v / l), ute)];
+    return [del("bal", agg(c, [r, r, r], 11, 6), ULL, { kant: 1.9 }), fastring("bal", c, r + 0.9, ut.map((v) => v / l), ute, 2.4)];
   });
 }
 
@@ -33,7 +33,7 @@ export const recept = {
     // hängande öron, med ett streck där de sitter fast
     ...par((d) => [del("huvud", agg([50 + d * 23, 35, 0], [5, 2.5, 3], 12, 7), MORK), black("huvud", agg([50 + d * 19.8, 35, 0], [1.4, 5.3, 5.8], 12, 6))]),
     del("huvud", agg(...HUVUD, 26, 14), MORK),
-    kalott(ULL), // ullen över hjässan och nacken
+    kalott(ULL, { lut: 0, fram: 73, ner: 76 }), // ullen över bakhuvudet. Framifrån är hjässan mörk ovanför luggen
     ritat("huvud", pa(fyll(bana(LUGG, 4), [50, 26], 6), LUGGEN.yta), ULL),
     linje(bana(LUGG, 4), over(huvud, 0.4), LINJE - 0.4, 36),
     nos(over(huvud), 45, MORK, 2.6, 2), leende(huvud, 48, 4),
