@@ -62,7 +62,9 @@ const RAK = () => ({
 /** Så mycket längre ner foten når när benet är svängt vinkeln v än när det hänger rakt ner. */
 function fotNer({ fot }, v) {
   const [, hoft, z0] = LEDER.benV.vid, y = fot.y - hoft, z = fot.z - z0, ry = fot.r[1] + fot.kant, rz = fot.r[2] + fot.kant;
-  return y * cos(v) + z * sin(v) + hypot(ry * cos(v), rz * sin(v)) - y - ry;
+  const h = fot.horn === null ? null : fot.horn + fot.kant;
+  const ner = h === null ? hypot(ry * cos(v), rz * sin(v)) : (ry - h) * cos(v) + (rz - h) * abs(sin(v)) + h;
+  return y * cos(v) + z * sin(v) + ner - y - ry;
 }
 
 const POSER = {
@@ -88,8 +90,8 @@ const POSER = {
     p.fotH = fotNer(matt, p.benH) - gupp + 3.5 * max(0, c) - lutar;
     p.bal = [0.05, 0.1 * s, 0];
     p.huvud = [-0.03, -0.1 * s, -0.05 * s];
-    p.armV = { ut: min(p.armV.ut, 25 * G), fram: -sving * s };
-    p.armH = { ut: min(p.armH.ut, 25 * G), fram: sving * s };
+    p.armV = { ut: min(p.armV.ut, matt.vila.ga * G), fram: -sving * s };
+    p.armH = { ut: min(p.armH.ut, matt.vila.ga * G), fram: sving * s };
     p.svans = [0, 0.3 * sin(f), 0];
   },
   hoppa(p, t, _matt, { hojd, tid }) {

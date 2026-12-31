@@ -37,7 +37,7 @@ export const PALL = [
 function tacke() {
   const B = 78, FRAM = 5, BAK = 78, bas = MADRASS - 6;
   const hojd = (x, z) => {
-    const kring = Math.exp(-((Math.abs(x) / 32) ** 4)), langs = z < 48 ? 1 : 1 - 0.35 * Math.min(1, (z - 48) / 20);
+    const kring = Math.exp(-((Math.abs(x) / 36) ** 4)), langs = z < 48 ? 1 : 1 - 0.35 * Math.min(1, (z - 48) / 20);
     return bas + 11 + 33 * kring * langs;
   };
   return utat(rutnat(28, 16, (u, v) => {

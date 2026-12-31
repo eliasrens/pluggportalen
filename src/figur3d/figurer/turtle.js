@@ -2,7 +2,7 @@
 // sköldpadda: framtill är det bildens mönster på magen, och baktill är det högt och rundat.
 
 import { bana, mjuk, radieVid, rutnat, ror, slinga, utat, antal, svarvad } from "../nat.js";
-import { BLACK, LINJE, STDKROPP, TUNN, arm, benen, black, del, kinder, ogon, profilUr } from "../delar.js";
+import { BLACK, STDKROPP, TUNN, arm, benen, black, del, kinder, ogon, profilUr } from "../delar.js";
 import { DJUP, huvud, leende, nos, stdHuvud, stdMatt } from "../standard.js";
 
 const HUD = "#8FCB7A", SKAL = "#7B9E5A", KANT_Y = 86.5, AXEL = -1; // skalets nederkant, och armarnas z
@@ -51,7 +51,7 @@ const PROFIL = [...RAND.map(([r, y], i) => [i ? radie(y) : r, y]), ...STDKROPP.f
 
 export const recept = {
   matt: stdMatt({
-    kropp: { profil: PROFIL, djup: DJUP, runt }, mun: 47,
+    kropp: { profil: PROFIL, djup: DJUP, runt }, mun: 47, vila: { armV: 31, armH: 55, ga: 40 },
     leder: { armV: { vid: [37, 66, AXEL] }, armH: { vid: [63, 66, AXEL] } },
     hand: { V: [28, 81, AXEL - 1.4], H: [79, 77, AXEL - 1.4] },
     rygg: { yta: (x, y) => -rygg(x, y), djup: 22.4, sjunk: 5.5 },

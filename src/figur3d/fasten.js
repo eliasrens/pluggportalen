@@ -2,7 +2,8 @@
 // Figurerna i 3D (#1032): figurens mått, `matt`. Kläderna läser bara det här, så att samma plagg passar alla kroppar.
 // Allt är i bildens mått (nat.js): x åt höger, y nedåt, z framåt. Mitten är x = 50.
 //
-//   vila     { armV, armH }        armarnas vinkel i dagens bild, grader ut från kroppen
+//   vila     { armV, armH, ga }    armarnas vinkel i dagens bild, grader ut från kroppen. ga = som mest när figuren går:
+//            mer än 25 för den som har ull, skal eller taggar som armen ska svänga förbi
 //   leder    alla leder            { i, vid } ur LEDER, med receptets egna ändringar
 //   kropp    { profil, djup, yta(x, y), runt(a, y) }     bålen. yta = z framtill. runt = [x från mitten, z] på höjden y åt
 //            hållet a (0 = rakt fram), till det som går runt kroppen också när den inte är rund: skal, låda
@@ -16,7 +17,8 @@
 //            djup = hur långt bak ryggen når, sjunk = så mycket djupare än andra den trycks ner i madrassen (skal, taggar),
 //            vingar = { x, y, z } mitten av figurens egen högra vinge, eller null
 //   svans    { fast, r } eller null       där svansen lämnar ryggen: en mantel måste ge plats
-//   fot      { x, y, z, r, kant }   mitt, radier och konturens tjocklek. x = avståndet från mitten
+//   fot      { x, y, z, r, kant, horn }   mitt, radier och konturens tjocklek. x = avståndet från mitten, horn = de runda
+//            hörnens radie när foten är en låda, annars null
 //   golv     y under fötterna, med konturen.   buk = y under magen, med konturen: där figuren sitter
 // ============================================================================
 
@@ -25,7 +27,7 @@ import { kroppYta, kulYta, radieVid } from "./nat.js";
 
 /** Hatten som alla hattar är ritade för. passaHatt flyttar den till figurens huvud. */
 export const HATT = { kant: 21, bredd: 18.3, djup: 18.3, lut: 0 };
-const FOT = { x: 10, y: 109, z: 3, r: [6.5, 3.7, 9], kant: LINJE };
+const FOT = { x: 10, y: 109, z: 3, r: [6.5, 3.7, 9], kant: LINJE, horn: null };
 const HAND = { V: [28, 81, 9.6], H: [79, 77, 9.6], r: 4.4 };
 
 const rund = (v) => Math.sqrt(Math.max(0, 1 - v * v));
@@ -56,7 +58,7 @@ export function skapaMatt({ kropp, huvud, ansikte = huvud.yta, vila, leder = {},
   const egna = { rot: { vid: [50, under, 0] }, handV: { vid: hander.V }, handH: { vid: hander.H }, ogon: { vid: [50, ogon.y, 12] }, blund: { vid: [50, ogon.y + 1, 12] }, ...leder };
   const djup = Math.max(...kropp.profil.map(([r]) => r)) * kropp.djup;
   return {
-    vila, sticker, svans, huvud,
+    vila: { ga: 25, ...vila }, sticker, svans, huvud,
     leder: Object.fromEntries(Object.entries(LEDER).map(([namn, led]) => [namn, { ...led, ...egna[namn] }])),
     kropp: { runt: (a, y) => { const r = radieVid(kropp.profil, y); return [r * Math.sin(a), r * kropp.djup * Math.cos(a)]; }, ...kropp, yta: bal },
     ansikte: { yta: ansikte, ogon, mun: { y: mun } },

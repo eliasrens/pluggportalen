@@ -1,5 +1,5 @@
 // Biet i 3D. Måtten kommer ur beeArt (src/art-characters-art.js). Vingarna sitter tätt mot ryggen, innanför manteln: då
-// syns de framifrån med mantel, och manteln täcker dem bakifrån, som i dagens bilder.
+// syns de framifrån med mantel, och bakifrån täcker manteln insidan av dem, som i dagens bilder.
 
 import { agg, antal, radieVid, ror, rutnat } from "../nat.js";
 import { BLACK, STDKROPP, TUNN, del, kinder, ogon, ritat } from "../delar.js";

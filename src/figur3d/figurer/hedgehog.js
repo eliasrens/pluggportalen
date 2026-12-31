@@ -44,7 +44,7 @@ const krona = () => {
 export const recept = {
   matt: stdMatt({
     kropp: { profil: KROPP, djup: DJUP }, huvud: kulHuvud(...HUVUD), mun: 50,
-    vila: { armV: 32, armH: 55 },
+    vila: { armV: 32, armH: 55, ga: 35 },
     leder: { armV: { vid: [37, 68, 11] }, armH: { vid: [63, 68, 11] } },
     hand: { V: [28, 83, 9.6], H: [79, 79, 9.6] },
     rygg: { yta: (x, y) => -kropp(x, y) - 4, djup: 20.2, sjunk: 4 }, // utanpå taggarna
