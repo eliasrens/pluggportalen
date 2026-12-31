@@ -1,7 +1,7 @@
 // ============================================================================
 // Helskärm (#783): den delade helpern (src/helskarm.js) med ett låtsas-document,
 // schackmonteringen (src/schack/schack-helskarm.js) och källkodskontroller –
-// knappen i datorläget, Live/Datakuppen använder samma helper, bootgrafen 109.
+// knappen i datorläget, Live/Datakuppen använder samma helper, bootgrafen 101.
 // Körs med: node --test test/schack-helskarm.test.js
 // ============================================================================
 
@@ -253,7 +253,7 @@ describe("monteraHelskarm (schack)", () => {
   });
 });
 
-describe("källkod: knappen finns, Live/Datakuppen delar helpern, bootgrafen 109", () => {
+describe("källkod: knappen finns, Live/Datakuppen delar helpern, bootgrafen 101", () => {
   it("datorläget monterar helskärmsknappen på sidans rot, bredvid panelens knappar", () => {
     const k = kod("src/schack/schack-dator-vy.js");
     assert.match(k, /import \{ monteraHelskarm \} from "\.\/schack-helskarm\.js"/);
@@ -291,9 +291,9 @@ describe("källkod: knappen finns, Live/Datakuppen delar helpern, bootgrafen 109
     assert.match(las("src/styles.css"), /src\/styles\/38-schack-helskarm\.css/);
     assert.match(las("src/styles.css"), /\.schack-helskarm-pa \.schack \{/);
   });
-  it("bootgrafen är kvar på 109 – helpern och schackfilerna ligger inte i den", () => {
+  it("bootgrafen är kvar på 101 – helpern och schackfilerna ligger inte i den", () => {
     const g = staticBootGraph();
-    assert.equal(g.size, 109);
+    assert.equal(g.size, 101);
     assert.ok(!g.has(join(SRCDIR, "helskarm.js")), "helskarm.js får inte vara en bootfil (#271)");
     assert.ok(![...g].some((f) => f.startsWith(join(SRCDIR, "schack") + "/")));
     assert.ok(![...g].some((f) => f.startsWith(join(SRCDIR, "live") + "/")), "Live ligger utanför bootgrafen");
