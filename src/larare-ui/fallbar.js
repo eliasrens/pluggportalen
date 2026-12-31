@@ -15,6 +15,6 @@ export function fallbar({ rubrik, info, innehall, oppen = false, niva = 3, onVax
     yta.hidden = !yta.hidden;
     knapp.setAttribute("aria-expanded", String(!yta.hidden));
     onVaxla?.(!yta.hidden);
-  } } }, h("span", { class: "lu-fallnamn lu-vaxer" }, rubrik), info && h("span", { class: "lu-svag" }, info), ikon("chev"));
+  } } }, h("span", { class: "lu-falltext" }, h("span", { class: "lu-fallnamn" }, rubrik), info && [" ", h("span", { class: "lu-svag" }, info)]), ikon("chev"));
   return h("div", { class: "lu-fallbar" }, h(`h${niva}`, { class: "lu-fallrubrik" }, knapp), yta);
 }

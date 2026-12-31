@@ -12,7 +12,7 @@ export function sidhuvud({ rubrik, klass, knappar = [] }) {
 }
 
 /** Rubrik för ett avsnitt på sidan. `info` står i liten text efter ("6 av 8 på"). */
-export const avsnitt = (rubrik, info) => h("h2", { class: "lu-avsnitt" }, rubrik, info && h("span", { class: "lu-svag" }, info));
+export const avsnitt = (rubrik, info) => h("h2", { class: "lu-avsnitt" }, rubrik, info && [" ", h("span", { class: "lu-svag" }, info)]);
 
 export const rader = (...li) => h("ul", { class: "lu-rader" }, ...li);
 

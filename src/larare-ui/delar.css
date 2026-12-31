@@ -100,7 +100,10 @@
 .larare-ui .lu-fallbar { border-top: 1px solid var(--lu-linje); }
 .larare-ui .lu-fallbar:last-child { border-bottom: 1px solid var(--lu-linje); }
 .larare-ui .lu-fallrubrik { margin: 0; color: var(--lu-text); font-size: var(--lu-text-3); }
-.larare-ui .lu-fallknapp { display: flex; align-items: center; gap: var(--lu-avst-12); width: 100%; min-height: var(--lu-rad); margin: 0; padding: 0; border: 0; background: none; color: var(--lu-text); font: 550 var(--lu-text-3)/1.45 var(--lu-typsnitt); text-align: left; cursor: pointer; }
+.larare-ui .lu-fallknapp { display: flex; align-items: center; gap: var(--lu-avst-12); width: 100%; min-height: var(--lu-rad); margin: 0; padding: var(--lu-avst-4) 0; border: 0; background: none; color: var(--lu-text); font: 550 var(--lu-text-3)/1.45 var(--lu-typsnitt); text-align: left; cursor: pointer; }
+/* Får rubriken och infotexten inte plats bredvid varandra hamnar infotexten på nästa rad */
+.larare-ui .lu-falltext { display: flex; flex: 1; flex-wrap: wrap; align-items: center; gap: 0 var(--lu-avst-12); min-width: 0; }
+.larare-ui .lu-fallnamn { flex: 1 1 auto; }
 .larare-ui .lu-fallknapp:hover .lu-fallnamn { text-decoration: underline 1px; text-underline-offset: 5px; }
 .larare-ui .lu-fallknapp:focus-visible { outline-offset: 0; }
 .larare-ui .lu-fallknapp .lu-ikon { color: var(--lu-text-svag); }
