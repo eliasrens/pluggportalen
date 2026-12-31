@@ -19,11 +19,20 @@ Bocka av med commit eller prov. Filerna och raderna gäller den gren där felet 
 
 - [ ] **Fokus hamnar på body** när nya elevkonton är skapade i Admin och Klassen → Elever öppnas (#997). Flytta det till
   sidans rubrik eller till listan över de nya eleverna.
+  Samma sak efter sista steget i Skapa klass. Fokus stannar också på *Ja* när ett bekräftat val misslyckas.
+- [ ] **Hjälpknappen ser olika ut:** Klassens **?** har en ring (`kl-fraga`), Admins har ingen (`ma-fraga`). Använd samma.
+- [ ] **Felets råtext visas** i Mina områden i Hitta rätt!, `src/hitta-ratt/larare/lhr-mina.js:30` (#997).
+- [ ] **Emulatorguiden** märker kopian före `npm install` och id-bytet, `docs/LARARSIDAN_EMULATORPROV.md:42`. Märk den sist, så att
+  en halvfärdig kopia inte räknas som klar (#997).
+- [ ] **Små fel (#997):** dubblettbeskedet i Lägg till innehåll, och högermarginalen i schackpartiet på 375 px.
 - [ ] **Ostadigt test `laxor-lank-982`:** `test/helpers/laxlank-rig.mjs:190` väntar 150 ms på adress och vy, men inte på
   sidomenyn. Med 25 % processor föll det 8 av 8 gånger, med full processor 0 av 8 (#997). Vänta på menyn, med ett tak.
 
 ## Måste provas
 
+- [ ] Hela sviten med firebase-paketen på plats: 19 testfiler kunde inte starta utan dem (#997).
+- [ ] De sex flödena mot emulatorn, som guiden listar. Testfilen är borta och skrivs om (#997). Även sidorna i webbläsaren mot emulatorn.
+- [ ] Hela Tab-genomgången och riktig bild- och platssökning i Hitta rätt! (#997).
 - [ ] De fyra första punkterna ovan går att återskapa så här: låt svaren ta 700 ms, slå om fyra reglage snabbt och logga ut
   eller ladda om. Räkna hur många som kom fram (#995).
 - [ ] Ungefär 20 av raderna märkta D i inventeringen är inte klickade hela vägen, och D-genomgången är inte gjord om efter
@@ -33,7 +42,7 @@ Bocka av med commit eller prov. Filerna och raderna gäller den gren där felet 
 - [ ] Rättning som årskurslärare, med nekad utbetalning, mot reglerna i emulatorn (#996).
 - [ ] Live-projektorn i förhandsvisningen fastnar på "Ansluter till matchen", eftersom stubben saknar metadata i lyssnarna (#996).
 
-Så körs emulatorn: `docs/LARARSIDAN_EMULATORPROV.md` (kommer med #997). Alltid `--project demo-<namn>`.
+Så körs emulatorn: `docs/LARARSIDAN_EMULATORPROV.md` (gå bara vidare om det står "Kopian är klar"). Alltid `--project demo-<namn>`.
 
 ## Kända begränsningar att ta med i QA-rapporten
 
