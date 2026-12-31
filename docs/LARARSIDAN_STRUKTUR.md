@@ -1,5 +1,9 @@
 # Lärarsidan – struktur och synlighet efter roll
 
+> **Ändrat i #994 (epic #985):** toppmenyn är ersatt av en vänstermeny (`src/larare-ram/`), klassen väljs i den, och sidorna har nya
+> adresser. Menyn och adresserna som gäller står i [`LARARSIDAN_INVENTERING.md`](LARARSIDAN_INVENTERING.md) §2 och §8. Resten
+> av dokumentet beskriver delarna på sidorna och gäller fortfarande.
+
 Så är lärarsidan byggd efter omgörningen i epic #802 (Lärarsidan – enklare struktur; spec
 [`UTVECKLINGSUPPDRAG_LARARSIDA_STRUKTUR.md`](UTVECKLINGSUPPDRAG_LARARSIDA_STRUKTUR.md)), ovanpå rollerna från epic #676
 (Lärarkonton, #679). Funktionerna är **flyttade, inte ändrade**: behörigheten avgörs av Firestore-reglerna och Cloud

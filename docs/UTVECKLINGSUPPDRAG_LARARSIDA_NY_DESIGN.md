@@ -47,6 +47,14 @@ Tyckte jag en sak Jag funderar på det om man ska kunna flera drop Downs upp en 
 - **Matchdagens inställningar för hela klassen** nås både från Elever och från Vad eleverna ser, som i dag.
 - **Adresserna under Undervisning ändras inte.** Klassen, Material och Admin → Klasser får nya, och de gamla leder rätt.
 
+**Val vi gjorde åt dig, ur 2C** (#994; utförligare i `LARARSIDAN_INVENTERING.md` §1, punkt 16–22):
+- **Klassen byts på plats** och det man skrivit ligger kvar. I Läxor frågar varningen för osparade ändringar först.
+- **Läxors egna klassknappar är borta.** Klassen väljs bara i menyn.
+- **Varje webbläsarflik minns sin klass,** så att man kan ha två klasser öppna bredvid varandra.
+- **En stängd menygrupp förblir stängd vid omladdning** och visar i rubriken att man är där.
+- **Mellan 800 och 1 100 px står namnen under ikonerna,** i stället för att visas först när man pekar.
+- **Menyn är mörk till del H,** precis som sidorna. Valet mörkt eller ljust syns först då.
+
 **Steg 2 är igång** sedan 2026-12-31. `main` (f3676527) är inmergad, med Havshoppet (#965) och de nya elevkontona (#1010).
 
 **Tillägg från Barista-assistenten vid starten:**

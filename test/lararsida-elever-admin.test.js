@@ -4,7 +4,7 @@
 //   * årskurslärare ser aldrig Ge mynt, Ta ur klassen, Ta bort konto, Lägg till
 //     elev, Ge hela klassen mynt, Skapa klass eller Admin
 //   * destruktiva val ligger bara i menyn och bekräftas i en ruta (aldrig confirm())
-//   * Admin-sidans kort, omdirigeringen av #/larare/admin/klasser
+//   * Admin-sidans kort (gamla adresser: larare-adresser.test.js)
 //   * inga nya läsningar när fliken/sidan öppnas; nya vyer bara via import()
 // Webbläsartestet med båda rollerna: admin/qa-elever-admin-e2e.mjs.
 // Körs med: node --test
@@ -15,17 +15,16 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { installeraFirebaseStubbe, installeraWebbStubbe } from "./helpers/firebase-stub-loader.js";
 import { KLASSKNAPPAR, MENYVAL, fordelaMynt, matcharSok, menyFor } from "../src/teacher-elever-val.js";
-import { MINA_FLIKAR, flikSektioner } from "../src/teacher-mina-val.js";
+import { klassSida, sidSektioner } from "../src/teacher-mina-val.js";
 
 const src = (f) => readFileSync(new URL(`../src/${f}`, import.meta.url), "utf8");
 const utanKommentarer = (s) => s.replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "");
 
-let shared, sections, admin;
+let shared, admin;
 before(async () => {
   installeraFirebaseStubbe();
   installeraWebbStubbe();
   shared = await import("../src/teacher-shared.js");
-  sections = await import("../src/teacher-classes-sections.js");
   admin = await import("../src/teacher-admin.js");
 });
 
@@ -75,10 +74,10 @@ describe("knapparna för hela klassen + sök (§3.4)", () => {
 });
 
 describe("rollen styr vad som ritas", () => {
-  it("Elever-fliken: årskurs = Inloggning (utan adminval), admin = Elever + Klasscentret (+ Anpassningar per elev, #867)", () => {
-    const elever = MINA_FLIKAR.find((f) => f.key === "elever");
-    assert.deepEqual(flikSektioner(elever, false), ["inloggning", "anpassningar"]);
-    assert.deepEqual(flikSektioner(elever, true), ["elever", "anpassningar", "klasscenter"]);
+  it("sidan Elever: årskurs = Inloggning (utan adminval), admin = Elever (+ Anpassningar per elev, #867)", () => {
+    const elever = klassSida("elever");
+    assert.deepEqual(sidSektioner(elever, false), ["inloggning", "anpassningar"]);
+    assert.deepEqual(sidSektioner(elever, true), ["elever", "anpassningar"]);
     const sek = src("teacher-classes-sections.js");
     assert.match(sek, /key: "inloggning",[\s\S]*?render: elevSection\(false\)/);
     assert.match(sek, /key: "elever",[\s\S]*?render: elevSection\(true\)/);
@@ -134,9 +133,9 @@ describe("Admin-sidan (§3.5)", () => {
     assert.deepEqual(admin.ADMIN_KORT.map((k) => k.titel),
       ["Skapa klass", "Döp om klass", "Ta bort klass", "Lärarkonton", "Säsong", "Hitta rätt!", "Mattematchen"]);
   });
-  it("korten som leder vidare pekar på riktiga admin-flikar (Hitta rätt!: Material-underfliken, #806)", () => {
+  it("korten som leder vidare pekar på riktiga admin-flikar (Hitta rätt!: fliken på Spel och resor, #806)", () => {
     const hr = admin.ADMIN_KORT.find((x) => x.key === "hittaratt");
-    assert.equal(hr.hash, "#/larare/material?flik=hitta-ratt");
+    assert.equal(hr.hash, "#/larare/material/spel?flik=hitta-ratt");
     assert.match(src("teacher-material-flikar.js"), /key: "hitta-ratt"[^\n]*admin: true/);
     for (const k of admin.ADMIN_KORT.filter((x) => x.hash && x !== hr)) {
       const t = shared.TEACHER_TABS.find((x) => x.hash === k.hash);
@@ -144,15 +143,14 @@ describe("Admin-sidan (§3.5)", () => {
       assert.equal(t.admin, true, `${k.titel} är bara för admin`);
     }
   });
-  it("Admin är en admin-flik (#/larare/admin) och syns inte för årskurslärare", () => {
-    const t = shared.TEACHER_TABS.find((x) => x.key === "admin");
-    assert.equal(t.hash, "#/larare/admin");
+  it("Klasser är en admin-sida (#/larare/admin/klasser) och syns inte för årskurslärare", () => {
+    const t = shared.TEACHER_TABS.find((x) => x.key === "klasser");
+    assert.equal(t.hash, "#/larare/admin/klasser");
     assert.equal(t.admin, true);
     assert.ok(!shared.navGroups(false).some((g) => g.key === "admin"));
-    assert.equal(shared.navGroups(true).find((g) => g.key === "admin").tabs[0].key, "admin");
-    assert.ok(!shared.TEACHER_TABS.some((x) => x.key === "adminklasser"), "gamla fliken är borta");
+    assert.equal(shared.navGroups(true).find((g) => g.key === "admin").tabs[0].key, "klasser");
   });
-  it("årskurskonto som öppnar #/larare/admin får 'Det här kan bara admin göra.' (lazyPage)", () => {
+  it("årskurskonto som öppnar #/larare/admin/klasser får 'Det här kan bara admin göra.' (lazyPage)", () => {
     assert.match(src("teacher-shared.js"), /if \(admin && isTeacher\(\) && !isAdmin\(\)\) return renderAdminOnly\(ctx\);/);
   });
   it("inga läsningar när sidan öppnas – klasser/elever först när ett verktyg behöver dem", () => {
@@ -161,24 +159,6 @@ describe("Admin-sidan (§3.5)", () => {
     assert.match(a, /const elever = \(\) => \(eleverP \|\|= data\.getStudents\(\)/);
     const fore = a.slice(a.indexOf("export async function pageLarareAdmin"), a.indexOf("function visa("));
     assert.doesNotMatch(fore.replace(/const (klasser|elever) = .*$/gm, ""), /data\.get/);
-  });
-});
-
-describe("omdirigering av #/larare/admin/klasser (DEL 7)", () => {
-  const mal = (hash) => {
-    const [p, q] = hash.slice(1).split("?");
-    return shared.teacherRedirect(p, q) || hash;
-  };
-  it("utan klass → Admin", () => {
-    assert.equal(mal("#/larare/admin/klasser"), "#/larare/admin");
-  });
-  it("med vald klass → Mina klasser → Elever, och gamla ?sektion= följer med", () => {
-    assert.equal(mal("#/larare/admin/klasser?klass=4a"), "#/larare/mina-klasser?flik=elever&klass=4a");
-    assert.equal(mal("#/larare/admin/klasser?klass=4a&sektion=klasscenter"), "#/larare/mina-klasser?flik=elever&klass=4a&sektion=klasscenter");
-  });
-  it("Admin-sidan omdirigeras inte (ingen loop)", () => {
-    assert.equal(shared.teacherRedirect("/larare/admin", ""), null);
-    assert.equal(shared.teacherRedirect("/larare/admin", "verktyg=skapa"), null);
   });
 });
 
@@ -198,7 +178,6 @@ describe("läsningar och bootgrafen", () => {
     }
   });
   it("Master-Detail-vyn för Admin → Klasser & elevkonton är borta", () => {
-    assert.ok(!("admin" in sections.CLASS_PAGE_MODES));
     assert.doesNotMatch(src("teacher-classes.js"), /teacher-classes-page|pageLarareAdminKlasser/);
   });
 });

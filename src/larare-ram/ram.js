@@ -2,9 +2,9 @@
 // Pluggporten – lärarsidans ram: vänstermenyn (src/larare-ram/ram.js, #994)
 // ----------------------------------------------------------------------------
 // Epic #985, enligt M2 i färgen Hav. Menyn ligger bredvid sidorna (#larare-ram i
-// body) och finns kvar när man byter sida. Uppifrån och ned: märket (till Hem), klassen, menygrupperna
-// (TEACHER_GROUPS och TEACHER_TABS i teacher-shared.js) och profilen. Ryms den inte
-// på höjden rullar bara grupperna.
+// body) och finns kvar när man byter sida. Uppifrån och ned: märket (till Hem),
+// klassen, menygrupperna (TEACHER_GROUPS och TEACHER_TABS i teacher-shared.js) och
+// profilen. Ryms den inte på höjden rullar bara grupperna.
 //   * grupper.js     – vilka grupper som är öppna
 //   * klassval.js    – klassväljaren; valet sparas i teacher-classes-store.js
 //   * klassadress.js – vad ett klassbyte gör med adressen

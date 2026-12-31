@@ -41,7 +41,7 @@ export const KLASS_SIDOR = [
   },
   {
     key: "schema", sections: ["fokus"], hjalpNyckel: "mina-fokus",
-    hjalp: "Fokusläge låser klassen till en sak, till exempel ett område eller ett prov. Resten av Pluggporten är stängd tills tiden är ute eller du låser upp. Veckoschemat under det styr vad som är öppet på lektionerna.",
+    hjalp: "Fokusläge låser klassen till en sak, till exempel ett område eller ett prov, tills tiden är ute eller du låser upp. Veckoschemat under det styr vad som är öppet på lektionerna.",
   },
   {
     key: "klasscentret", sections: [], admin: ["klasscenter"], del: ["pokaler", "kassa", "rummet"],
