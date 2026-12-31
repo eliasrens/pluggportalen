@@ -73,7 +73,7 @@ export function skapaFigur(T, { avatarId, evo, avatarItems = [], rorelse = "sta"
     const svar = await Promise.allSettled([figurLaddare(id, evo, register)(), ...plagg.map((p) => register.plagg[p]())]);
     const fel = [id, ...plagg].filter((_, i) => svar[i].status === "rejected");
     if (fel.length) return { saknas: fel };
-    const [figur, ...klader] = svar.map((s) => s.value.recept);
+    const [figur, ...klader] = svar.map((s, i) => (i ? { id: plagg[i - 1], ...s.value.recept } : s.value.recept)); // figuren vet vilka hattar som gömmer dess öron
     return { saknas, figur, klader };
   }
 

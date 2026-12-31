@@ -29,12 +29,16 @@ export const stdMatt = ({ vila, ...val } = {}) => skapaMatt({
 export const stickerPar = (namn, [fx, fy, fz = 0], [sx, sy, sz = 0], r) =>
   par((d) => [{ namn, fot: [50 + d * (fx - 50), fy, fz], spets: [50 + d * (sx - 50), sy, sz], r }]);
 
-/** Horn, öron, antenner och tofsar som är smalare än hatten. På en hatt ritas de så att de går rent genom den, se genom.js.
- * mer = { ut, upp } i bildens mått: så mycket längre än på andra, för en bred eller låg del har längre väg ut.
- * krona = samma sak på en krona, där delen syns mellan uddarna. */
-export const uppstick = (delar, mer = {}) => delar.map((d) => ({ ...d, uppstick: mer }));
+/**
+ * Det som sticker upp ur huvudet: horn, antenn, tofs, långa öron. Med en hatt på flyttas det ut med hatten och strecket
+ * går rent genom den, se genom.js. ut och upp = så mycket längre än på andra, i bildens mått.
+ * hattar = { plaggets id: { ut, upp, bak } } för den som ska ligga på en egen plats (hela flytten, bak = in mot nacken), och
+ * false när delen inte syns i dagens bild: då ritas den inte under hatten. gommer(…) ger flera false.
+ */
+export const uppstick = (delar, val = {}) => delar.map((d) => ({ ...d, uppstick: val }));
+export const gommer = (...hattar) => Object.fromEntries(hattar.map((id) => [id, false]));
 /** Samma sak för stora öron: de syns bredvid hatten ändå och sitter kvar där de är, men strecket runt dem blir helt. */
-export const orubbat = (delar) => uppstick(delar, { kvar: true });
+export const orubbat = (delar, val = {}) => uppstick(delar, { kvar: true, ...val });
 
 /** Ben, bål, mage och armar. mage: null = ingen. */
 export const stdKropp = ({ fot }, pals, mage, { fotter = pals, ben = pals, armfarg = pals, handfarg = armfarg } = {}) => [
@@ -131,7 +135,7 @@ export function ovaltOra([x, y], [rx, ry], farg, inne, { djup = 4, inX = x, sida
   ];
 }
 /** Runda öron på huvudet, roundEar i art-style.js. */
-export const rundaOron = (farg, inne, r = 8.5) => orubbat(par((d) => ovaltOra([50 + d * 15, 17], [r, r], farg, [inne, r * 0.55, r * 0.55])));
+export const rundaOron = (farg, inne, r = 8.5, val = {}) => orubbat(par((d) => ovaltOra([50 + d * 15, 17], [r, r], farg, [inne, r * 0.55, r * 0.55])), val);
 export const rundaSticker = (r = 8.5) => stickerPar("öra", [65, 17], [65, 17 - r], r);
 
 // --- Ansiktet -----------------------------------------------------------------

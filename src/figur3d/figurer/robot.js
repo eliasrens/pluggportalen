@@ -8,7 +8,7 @@ import { ladHuvud, ladKropp, ladYta, lada, ladaUr, tagg } from "../kantigt.js";
 import { skapaMatt } from "../fasten.js";
 import { agg, bana, ror } from "../nat.js";
 import { BLACK, HANDFRAM, LINJE, TUNN, arm, benen, black, del, kinder, ogon, ritat } from "../delar.js";
-import { drag, flack, form, linje, over, par, prick, stickerPar, tat, uppstick } from "../standard.js";
+import { drag, flack, form, gommer, linje, over, par, prick, stickerPar, tat, uppstick } from "../standard.js";
 
 const METALL = "#A9C2DE", MORK = "#7E97B8", GUL = "#F2A93B", ROD = "#EF6F6C", GRON = "#6FC66F", VIT = "#ffffff";
 
@@ -106,7 +106,7 @@ const megarobot = robot({
   ansikte: (yta) => [drag("M41 47 Q50 53 59 47", yta)],
   extra: (r) => [
     // lite rakare än i bilden, så att de ryms under en hatt
-    ...uppstick(par((d) => [trad("huvud", [[50 + d * 9.6, 15, 0], [50 + d * 10.8, 9, 0], [50 + d * 11.8, 4, 0]]), kula("huvud", [50 + d * 12.1, 3.7, 0], 3, d < 0 ? ROD : GRON)]), { krona: { ut: -3 } }),
+    ...uppstick(par((d) => [trad("huvud", [[50 + d * 9.6, 15, 0], [50 + d * 10.8, 9, 0], [50 + d * 11.8, 4, 0]]), kula("huvud", [50 + d * 12.1, 3.7, 0], 3, d < 0 ? ROD : GRON)]), { hattar: { ...gommer("hw-kattoron", "vikinghjalm", "djuroron"), krona: { ut: -3, upp: 8.8 }, "myst-stjarnkrona": { ut: -3, upp: 8.8 } } }),
     lock("bal", [37, 68, 26, 17, 5], r.ky, MORK),
     flack("bal", "M53 70 L45 78 L50 78 L47 83 L55 75 L50 75 L53 70", [50, 76.5], r.ky, GUL, { lyft: 0.9 }),
     ...lampor(97, 2.8, r.ky),
@@ -168,7 +168,10 @@ const taggrobot = robot({
   sticker: [{ namn: "tagg", fot: [50, 12, 0], spets: [50, -1, 0], r: 5 }, ...stickerPar("tagg", [64.6, 13], [64.6, 2], 3.5)],
   ansikte: (yta) => [linje(tat([[38, 45], [42, 51], [46, 45], [50, 51], [54, 45], [58, 51], [62, 45]]), over(yta, 0.2), LINJE, 30)],
   extra: (r) => [
-    ...uppstick([[35.4, 3, 3.5], [50, 0.5, 5], [64.6, 3, 3.5]].map(([x, y, b]) => del("huvud", tagg([x, 13.5, 0], [x, y, 0], b, 8), T.mork, { kant: TUNN })), { krona: { upp: 7 } }),
+    ...[[35.4, 3, 3.5], [50, 0.5, 5], [64.6, 3, 3.5]].flatMap(([x, y, b]) => uppstick([del("huvud", tagg([x, 13.5, 0], [x, y, 0], b, 8), T.mork, { kant: TUNN })], { hattar: {
+      ...gommer("keps", "krona", "myst-stjarnkrona", "vikinghjalm", ...(x === 50 ? ["partyhatt"] : [])),
+      "hw-kattoron": {}, "hw-monsterhorn": {}, "jul-renhorn": {},
+    } })),
     ...par((d) => form(d < 0 ? "armV" : "armH", `M${50 + d * 26} 74 L${50 + d * 45} 90 L${50 + d * 25} 90 L${50 + d * 26} 74`, [50 + d * 31, 85], KLINGA, { z: 1.6, fram: 2.2 })),
     ...par((d) => form("bal", `M${50 + d * 22} 58 L${50 + d * 32} 50 L${50 + d * 20} 51 L${50 + d * 22} 58`, [50 + d * 24.5, 53], T.mork, { z: 14, fram: 3, kant: TUNN })),
     lock("bal", [36, 70, 28, 16, 5], r.ky, T.mork),
