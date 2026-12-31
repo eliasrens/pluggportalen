@@ -55,9 +55,13 @@ body.larare-meny #larare-ram { display: block; }
 .lm-klassnamn { min-width: 0; padding: 4px 0 3px; border-bottom: 2px solid transparent; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .lm-klassknapp[aria-pressed="true"] .lm-klassnamn { border-bottom-color: var(--lu-markering); }
 .lm-marke { display: inline-grid; flex: none; color: var(--lu-text-svag); font-size: var(--lu-text-1); }
-.lm-klass:not(.lm-manga) .lm-klassrulle { display: none; }
+#larare-ram .lm-klass:not(.lm-manga) .lm-klassrulle { display: none; }
 .lm-klassfilter { width: 100%; }
-#larare-ram .lm-klassrulle { width: 100%; min-width: 0; font-weight: 650; text-overflow: ellipsis; }
+#larare-ram .lm-klassrulle { display: flex; align-items: center; gap: var(--lu-avst-8); min-width: 0; }
+#larare-ram .lm-klassrulle[hidden] { display: none; }
+#larare-ram .lm-rullfalt { flex: 1; width: 100%; min-width: 0; font-weight: 650; text-overflow: ellipsis; }
+.lm-rullmarken { display: inline-flex; flex: none; gap: var(--lu-avst-4); }
+.lm-rullmarken:empty { display: none; }
 
 /* --- Profilen ---------------------------------------------------------------- */
 .lm-profil { position: relative; padding-top: var(--lu-avst-4); border-top: 1px solid var(--lu-linje); }
@@ -86,7 +90,7 @@ body.larare-meny #larare-ram { display: block; }
   .lm-hem { justify-content: center; padding: 0; }
   .lm-hem .lu-ikon { display: none; }
   .lm-klassknappar { display: none; }
-  .lm-klass:not(.lm-manga) .lm-klassrulle { display: block; }
+  #larare-ram .lm-klass:not(.lm-manga) .lm-klassrulle:not([hidden]) { display: flex; }
   .lm-profilknapp { justify-content: center; padding: 0; }
   .lm-profilknapp .lu-ikon { display: none; }
   .lm-profilknapp:not(.lm-besked) .lm-profilnamn { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); }

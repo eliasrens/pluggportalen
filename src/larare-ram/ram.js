@@ -32,7 +32,7 @@ import { adressForKlass, adressPaPlats } from "./klassadress.js";
 import { profil } from "./profil.js";
 import { sparaKlart } from "./utloggning.js";
 
-/** 🔒 och 📅 följer klockan. */
+/** Låset och kalendern vid klasserna följer klockan. */
 const TICK_MS = 15_000;
 const LITEN = "(max-width: 799px)";
 

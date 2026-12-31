@@ -1,7 +1,7 @@
 // ============================================================================
 // Lärarsidans vänstermeny (#994, epic #985):
 //   * grupperna: vilka som är öppna, vad som sparas, spärrad eller trasig lagring
-//   * klassväljaren: ett val byter klass, sökning över 8 klasser, 🔒 och 📅
+//   * klassväljaren: ett val byter klass, sökning över 8 klasser, fokusläge och schema
 //   * den valda klassen: sparas, säger till, överlever en spärrad lagring
 //   * adressen vid ett klassbyte, vilka vyer som saknar meny, temat
 // Körs med: node --test
@@ -152,7 +152,7 @@ describe("klassväljaren", () => {
     falt.dispatchEvent(new Handelse("keydown", { key: "Enter" }));
     assert.deepEqual(valda, ["k7", "k11"]);
   });
-  it("🔒 när fokusläget är på, och det släcks när tiden är ute; 📅 vid aktiverat schema", (t) => {
+  it("lås när fokusläget är på, och det släcks när tiden är ute; kalender vid aktiverat schema; ord i rullgardinen", (t) => {
     const lista = [
       { id: "k0", name: "K0", schema: { pa: true } }, { id: "k1", name: "K1", schema: { pa: false } },
       { id: "k2", name: "K2", schema: { pa: true }, lock: { mal: { typ: "lasresan" }, till: Date.now() + 60_000 } },
@@ -160,11 +160,12 @@ describe("klassväljaren", () => {
     const { v, knappar, rulle } = bygg(lista);
     const marken = () => [...knappar()].map((k) => [...k.querySelectorAll(".lm-marke")].map((m) => m.getAttribute("title")));
     assert.deepEqual(marken(), [["Veckoschemat är aktiverat"], [], ["Fokusläge på", "Veckoschemat är aktiverat"]]);
-    assert.match(rulle.children[2].textContent, /^🔒 📅 K2/);
+    assert.match(rulle.children[2].textContent, /^K2 .* · Fokusläge på · Veckoschema$/);
     t.mock.timers.enable({ apis: ["Date"], now: Date.now() + 61_000 }); // en minut senare ritar menyn om sig själv
     v.rita({ klasser: lista, vald: "k0" });
     assert.deepEqual(marken()[2], ["Veckoschemat är aktiverat"]);
-    assert.match(rulle.children[2].textContent, /^📅 K2/);
+    assert.match(rulle.children[2].textContent, /^K2 [^·]* · Veckoschema$/);
+    assert.doesNotMatch(v.el.textContent, /\p{Extended_Pictographic}/u, "inga emoji i menyn");
   });
   it("inga klasser: ett besked i stället för en tom rad", () => {
     const { v, rulle } = bygg([], null);
