@@ -7,17 +7,19 @@
 //     matt     { hojd, bredd, gar } i meter, och om djuret går omkring
 //     bild     en text som är en annan när djuret ser annorlunda ut (kläckt, vuxit, ny nivå)
 //   skylten(djur, namn) → texten på namnskylten
+//   humor(post)         → tecknet för hur ett gårdsdjur trivs
 //   lampan(sd)          → har eleven värmelampan?
 // ============================================================================
 
 import { itemSize } from "../art-items.js";
 import { drakeMatt } from "../brakresan/art-drake.js";
 import { LAMP_ITEM_ID } from "../data-pet.js";
-import { farmFromData, giftReadyIn } from "../farm-core.js";
+import { farmFromData, giftReadyIn, moodForTrivsel, trivselNow } from "../farm-core.js";
 import { petsFromData } from "../klass-membership.js";
 import { agdaDjur } from "./rum-agda.js";
 import { djurNyckel } from "./rum-ledigt.js";
 
+const MIN = { glad: "😊", nojd: "🙂", less: "🙁" }; // gårdsdjurens humör
 const METER = 0.21; // av 2D-rummets längdmått (rem): en hund blir 0,75 meter hög
 const HUSDJUR = [0.67, 0.92, 1.2]; // höjden i steg 1–3, samma förhållande som i 2D-rummet
 const AGG = 0.6;
@@ -53,10 +55,11 @@ export function djurMed(sd) {
   });
 }
 
+export const humor = (post, nu = Date.now()) => MIN[moodForTrivsel(trivselNow(post, nu))];
 export const lampan = (sd) => (sd?.ownedItems || []).includes(LAMP_ITEM_ID);
 
 export function skylten({ sort, namn: eget, post }, namn, nu = Date.now()) {
   if (sort === "agg") return "ruvar…";
-  if (sort === "gard" && post && giftReadyIn(post, nu)) return `🎁 ${namn}`;
+  if (sort === "gard" && post) return `${giftReadyIn(post, nu) ? "🎁" : ""}${humor(post, nu)} ${namn}${eget ? "" : " ✏️"}`;
   return eget || sort === "drake" ? namn : `${namn} ✏️`;
 }

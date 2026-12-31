@@ -14,6 +14,8 @@ export async function skapaSidRigg() {
   const scenen = await skapaRumRigg();
   const { doc, fonster } = scenen.rig;
   doc.documentElement = doc.createElement("html");
+  doc.head = doc.createElement("head");
+  doc.head.appendChild = (el) => queueMicrotask(() => el.dispatchEvent(new Handelse("load"))); // stilmallar
   doc.getElementById = (id) => doc.body.querySelector(`#${id}`);
   const spara = ["matchMedia", "ResizeObserver", "requestAnimationFrame", "cancelAnimationFrame", "Event"].map((n) => [n, globalThis[n]]);
   const riktig = performance.now, riktigSlump = Math.random;

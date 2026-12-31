@@ -33,7 +33,9 @@ const skylt = (s, nyckel) => s.objekt(nyckel).grupp.children.find((c) => c.isSpr
 
 test("0, 5, 6 och 30 djur: fem får plats, det sjätte får en rad, och 2D är identiskt efteråt", async () => {
   for (const n of [0, 5, 6, 30]) {
-    const sd = elev({ ...djurFalt(slump(n + 1), n), ownedItems: ["soffa"] }), s = await rigg.oppna(structuredClone(sd));
+    const sd = elev({ ...djurFalt(slump(n + 1), n), ownedItems: ["soffa"] });
+    for (const p of sd.pets) if (!p.hatchedAt) p.eggBoughtAt = Date.now(); // ett äldre ägg kläcks direkt
+    const s = await rigg.oppna(structuredClone(sd));
     if (n) await flik(s, "Djur");
     else assert.ok(!s.rot.querySelector(".rum3d-flikar").textContent.includes("Djur"));
     assert.equal(djurIFliken(s).length, n);

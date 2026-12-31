@@ -19,6 +19,7 @@
 
 import { djurMed, skylten } from "./djur-data.js";
 import { skapaDjurgang } from "./djur-gang.js";
+import { skapaKlackning } from "./djur-klack.js";
 import { skapaLek } from "./djur-lek.js";
 import { skapaDjurliv } from "./djur-liv.js";
 import { hungrig } from "./djur-mat.js";
@@ -32,7 +33,7 @@ const STILLA = { bredd: 0.75, gar: false };
 const MAT = "mat:";
 
 export function skapaDjur({ meId, lugnt, visa: ritaOm, rummet }) {
-  let last = { sd: null }, liv = null, lek = null, matbitar = null, livets = null, ritad = -Infinity, vantar = false, mat = [];
+  let last = { sd: null }, liv = null, lek = null, matbitar = null, livets = null, ritad = -Infinity, vantar = false, mat = [], kollat = false;
 
   /** Alla djur eleven har, uppslagna på nyckel. */
   function djuren() {
@@ -45,7 +46,9 @@ export function skapaDjur({ meId, lugnt, visa: ritaOm, rummet }) {
   const namnet = (d) => rummet().bilder.namn(d);
   const vard = skapaVard({ meId, rummet, visa: ritaOm, djuret, namnet, gang, lek: () => lek, bitar: () => mat });
 
+  const klackning = skapaKlackning({ hamtaSd: () => rummet().spar?.sd, klack: vard.klack, tick: () => { if (rummet().m) vard.folj(); } });
   const avsluta = [
+    klackning.stada,
     registrera({
       id: "djur", passar: (s) => arDjur(s.nyckel),
       text(s) {
@@ -78,6 +81,8 @@ export function skapaDjur({ meId, lugnt, visa: ritaOm, rummet }) {
     liv?.visa();
     if (matbitar?.visa(mat)) vantar = true;
     vard.folj();
+    if (!kollat) klackning.kolla();
+    kollat = true;
   }
 
   return {

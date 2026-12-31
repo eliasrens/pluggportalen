@@ -9,6 +9,7 @@
 //   vard.folj()                  rummet har ritats om: panelen visar det som gäller nu, eller stängs
 //   vard.at(nyckel, matId)       ett djur är framme vid maten
 //   vard.plocka(matId)
+//   vard.klack() → Promise       kläck äggen som är klara, och fråga vad det första ska heta
 //   vard.stang() → bool          var den öppen?
 //
 // En sak i taget skrivs, i ordning, och på eleven som öppnade rummet. Efteråt läses eleven om (spar.farsk), så att rummet
@@ -18,25 +19,29 @@
 import { saveAnimalName } from "../data-animals.js";
 import { saveFarmAnimalName } from "../data-farm.js";
 import { currentStudentId, getStudentData } from "../data.js";
-import { cleanPetName, eatApple, setPetName } from "../data-pet.js";
+import { cleanPetName, eatApple, hatchReadyPets, setPetName } from "../data-pet.js";
 import { newAppleId, pickUpApple, placeApple } from "../data-pet-mat.js";
 import { confetti } from "../fx.js";
 import { helskarmElement } from "../helskarm.js";
+import { hamtaGava } from "./djur-gard.js";
 import { djurKort } from "./djur-kort.js";
 import { hungrig, matTill, vaxte } from "./djur-mat.js";
 import { till2d } from "./djur-matbitar.js";
 import { skapaDjurpanel } from "./djur-panel.js";
+import { djurNyckel } from "./rum-ledigt.js";
 
 const NARA = 3.2; // meter: går eleven längre bort än så stängs panelen
 const TEXT = {
   fel: "Det gick inte just nu. Försök igen om en stund.",
   namn: "Skriv ett namn först! ✏️",
+  klackt: "Ett ägg har kläckts i ditt rum! 🎉",
+  klacktLada: "Ett ägg i lådan har kläckts! 🎉",
   draken: "Draken gick inte att hämta just nu. Försök igen om en stund.",
 };
 const DOP = { husdjur: setPetName, djur: saveAnimalName, gard: saveFarmAnimalName };
 
 export function skapaVard({ meId, rummet, visa, djuret, namnet, gang, lek, bitar }) {
-  let nyckel = null, doper = false, stangd = false;
+  let nyckel = null, doper = false, stangd = false, nyklackt = null;
   let ko = Promise.resolve();
   const panel = skapaDjurpanel({
     vid: {
@@ -44,6 +49,7 @@ export function skapaVard({ meId, rummet, visa, djuret, namnet, gang, lek, bitar
       ge: (id) => ge(nyckel, id),
       plocka: () => { for (const b of bitar()) plocka(b.id); },
       dop: (text) => dop(nyckel, text),
+      gava: () => gava(nyckel),
       bytNamn() {
         doper = true;
         folj();
@@ -114,7 +120,13 @@ export function skapaVard({ meId, rummet, visa, djuret, namnet, gang, lek, bitar
     const djur = djuret(n), { spar } = rummet();
     const mat = djur && matTill(djur, spar.sd, namnet(djur)).knappar.find((k) => k.nyckel === id);
     if (!mat) return;
-    const res = await fran(() => mat.ge({ meId, laggUt }));
+    beratta(n, await fran(() => mat.ge({ meId, laggUt })));
+  }
+  async function gava(n) {
+    const djur = djuret(n);
+    if (djur) beratta(n, await fran(() => hamtaGava(djur, namnet(djur), meId)));
+  }
+  function beratta(n, res) {
     if (!res) return;
     if (res.hjarta) lek()?.hjartan(n, "💚");
     if (res.fira && !stangd) fira();
@@ -144,6 +156,7 @@ export function skapaVard({ meId, rummet, visa, djuret, namnet, gang, lek, bitar
     if (!res) return;
     if (!res.ok) return sag(TEXT.fel);
     if (nyckel === n) doper = false;
+    if (nyklackt === n) nyklackt = null;
     folj();
     if (!stangd) fira();
     sag(`${rent} – vilket fint namn! 💚`);
@@ -168,18 +181,36 @@ export function skapaVard({ meId, rummet, visa, djuret, namnet, gang, lek, bitar
     }
   }
 
+  function oppna(n) {
+    if (nyckel !== n) {
+      nyckel = n;
+      doper = false;
+      panel.oppna(djuret(n).namn);
+    }
+    folj();
+    if (nyckel) panel.el.focus();
+  }
   function skot(n) {
     const djur = djuret(n);
     if (!djur) return;
     if (djur.sort === "drake") return void draken(n);
     klappa(n);
-    if (nyckel !== n) {
-      nyckel = n;
-      doper = false;
-      panel.oppna(djur.namn);
+    oppna(n);
+  }
+
+  async function klack() {
+    const res = await skriv(() => hatchReadyPets(meId), { tyst: true });
+    if (!res?.justHatchedIds?.length || stangd) return;
+    const { m, gang: eleven } = rummet(), nya = res.justHatchedIds.map(djurNyckel), har = nya.find((n) => gang.plats(n));
+    fira();
+    sag(har ? TEXT.klackt : TEXT.klacktLada);
+    if (!har || !m || m.hall || panel.el.contains(document.activeElement)) return; // eleven håller på med något annat
+    nyklackt = har;
+    if (!eleven.inne) {
+      m.valj(har);
+      visa();
     }
-    folj();
-    if (nyckel) panel.el.focus();
+    oppna(har); // går eleven i rummet öppnas den bara om hen står nära
   }
 
   function stang() {
@@ -203,7 +234,7 @@ export function skapaVard({ meId, rummet, visa, djuret, namnet, gang, lek, bitar
     if (!nyckel) return;
     if (lamnat()) return void stang();
     const djur = djuret(nyckel);
-    panel.visa(djurKort(djur, { sd: rummet().spar.sd, namn: namnet(djur), bitar: bitar().length, doper }));
+    panel.visa(djurKort(djur, { sd: rummet().spar.sd, namn: namnet(djur), bitar: bitar().length, doper, nyklackt: nyklackt === nyckel }));
   }
 
   /** Bokstäver i namnfältet ska inte flytta figuren, och pilarna i panelen inte möblerna. */
@@ -216,7 +247,7 @@ export function skapaVard({ meId, rummet, visa, djuret, namnet, gang, lek, bitar
   }
 
   return {
-    el: panel.el, skot, folj, at, plocka, stang,
+    el: panel.el, skot, folj, at, plocka, klack, stang,
     get nyckel() { return nyckel; },
     langtBort: () => !!nyckel && lamnat(),
     slapp() {
