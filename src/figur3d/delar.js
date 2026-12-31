@@ -1,25 +1,30 @@
 // ============================================================================
-// Prov: figurerna i 3D (#1030). Den gemensamma kroppen: leder, armar, ben, ögon och kinder.
+// Figurerna i 3D (#1032): delarna som figurer och plagg byggs av: leder, armar, ben, ögon, kinder och svans.
 //
-// Ett recept (rav.js, katt.js, pingvin.js) är { matt, delar }. Varje del är
-//   { led, nat, farg, kant, glod, fram }
-//   led   vilken led delen följer, eller y → [[led, vikt] …] när ytan ska böja sig
-//   kant  konturens tjocklek, 0 = ingen. fram = hur långt framåt konturen är flyttad
-//   glod  0–1 = hur mycket delen lyser själv (1 = ögonvitan), 2 = bläck, lika mörkt i allt ljus
+// Ett recept svarar med en lista av delar. Varje del är { led, nat, farg, kant, glod, genom, fram }:
+//   led    vilken led delen följer, eller y → [[led, vikt] …] när ytan ska böja sig
+//   kant   konturens tjocklek, 0 = ingen. fram = hur långt framåt konturen är flyttad
+//   glod   0–1 = hur mycket delen lyser själv (1 = ögonvitan), 2 = bläck, lika mörkt i allt ljus
+//   genom  0–1 = genomskinlig, så här mycket färg är kvar. Alltid utan kontur: den hade synts genom delen
 //
 // Bildens streck är 3 brett med mitten på formens kant. Kroppen görs därför 1,5 mindre än bildens form och
 // konturen går 1,5 utanför, så att figuren får samma mått som bilden.
 // ============================================================================
 
-import { O } from "../../src/art-style.js";
+import { O } from "../art-style.js";
 import { agg, bana, buckla, fyll, langsYtan, oval, pa, ror, streck } from "./nat.js";
 
+/** 1 meter = 80 av bildens mått: bilden är 120 hög och figuren i rummen 1,5 meter (HOJD i tre/figur.js). */
+export const PER_METER = 80;
 export const BLACK = O;
 export const LINJE = 3; // LINE i art-style.js
 export const TUNN = 2.2; // THIN
 const KIND = "#FFB1B8";
 
-/** Lederna: förälder och vridpunkt i bildens mått. Recepten får flytta dem (matt.leder). */
+/**
+ * Lederna: förälder och vridpunkt i bildens mått. Ett recept får flytta dem (matt.leder i fasten.js).
+ * handV och handH sitter i handen och hålls upprätta när armen svänger, så att en ballong pekar uppåt.
+ */
 export const LEDER = {
   rot: { i: null, vid: [50, 116, 0] },
   bal: { i: "rot", vid: [50, 100, 0] },
@@ -28,6 +33,8 @@ export const LEDER = {
   blund: { i: "huvud", vid: [50, 35, 12] },
   armV: { i: "bal", vid: [37, 66, 11] },
   armH: { i: "bal", vid: [63, 66, 11] },
+  handV: { i: "armV", vid: [28, 81, 9.6] },
+  handH: { i: "armH", vid: [79, 77, 9.6] },
   benV: { i: "rot", vid: [43, 98, -1] },
   benH: { i: "rot", vid: [57, 98, -1] },
   lagV: { i: "benV", vid: [43, 98, -1] },
@@ -39,6 +46,8 @@ export const del = (led, nat, farg, val = {}) => ({ led, nat, farg, kant: LINJE,
 /** Det som är ritat på en yta: ingen kontur. */
 export const ritat = (led, nat, farg, val = {}) => del(led, nat, farg, { kant: 0, ...val });
 export const black = (led, nat) => ritat(led, nat, BLACK, { glod: 2 });
+/** Genomskinligt, till exempel ett glas i glasögonen. styrka = hur mycket färg som är kvar. */
+export const glas = (led, nat, farg, styrka = 0.5, val = {}) => ritat(led, nat, farg, { genom: styrka, ...val });
 
 /** Halva siluetten [[radie, y] …] ur en path i bilden, `in` innanför kanten. */
 export function profilUr(d, steg = 14, inn = LINJE / 2) {
@@ -60,15 +69,17 @@ export function arm(led, d, hand, farg, z = 11) {
 }
 
 /**
- * Kort ben med fot. I bilden syns bara foten, så benet har en egen led (lagV, lagH) och växer fram först när foten
- * lämnar kroppen (figur.js).
+ * Båda benen med fötter. I bilden syns bara foten, så benet har en egen led (lagV, lagH) och växer fram först när
+ * foten lämnar kroppen (skelett.js). fot = matt.fot i fasten.js.
  */
-export function ben(led, x, farg, { benfarg = farg, y = 109, ry = 3.7 } = {}) {
-  const ut = x < 50 ? 1 : -1;
-  return [
-    del(led.replace("ben", "lag"), ror([[x + 3 * ut, 98, -1], [x + 1.5 * ut, 102, 0], [x, 105.5, 1]], 4, { nu: 10, nv: 3 }), benfarg, { kant: 2.5 }),
-    del(led, agg([x, y, 3], [6.5, ry, 9], 14, 8), farg),
-  ];
+export function benen({ x, y, z, r }, farg, benfarg = farg) {
+  return [["V", 1], ["H", -1]].flatMap(([sida, inat]) => {
+    const fx = 50 - inat * x;
+    return [
+      del(`lag${sida}`, ror([[fx + 3 * inat, 98, -1], [fx + 1.5 * inat, 102, 0], [fx, 105.5, 1]], 4, { nu: 10, nv: 3 }), benfarg, { kant: 2.5 }),
+      del(`ben${sida}`, agg([fx, y, z], r, 14, 8), farg),
+    ];
+  });
 }
 
 /**

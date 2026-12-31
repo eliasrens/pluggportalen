@@ -1,16 +1,20 @@
-// Prov: räven i 3D (#1030). Måtten kommer ur foxArt (src/art-characters-art.js) och ravBak (src/avatar-bak/bak-figurer.js).
+// Räven i 3D. Måtten kommer ur foxArt (src/art-characters-art.js) och ravBak (src/avatar-bak/bak-figurer.js).
 
-import { agg, bana, fyll, hogst, kroppYta, kulYta, mellan, oronYta, oval, pa, spetsora, streck, svarvad } from "./nat.js";
-import { BLACK, LEDER, LINJE, STDKROPP, arm, ben, black, del, kinder, ogon, ritat, svans } from "./kropp.js";
+import { kulHuvud, skapaMatt } from "../fasten.js";
+import { agg, bana, fyll, hogst, kroppYta, kulYta, mellan, oronYta, oval, pa, spetsora, streck, svarvad } from "../nat.js";
+import { BLACK, LINJE, STDKROPP, arm, benen, black, del, kinder, ogon, ritat, svans } from "../delar.js";
 
 const PALS = "#F49E4C", MAGE = "#FFE9CC", VIT = "#ffffff", MORK = "#8A6242", SKUGGA = "#E08A3C";
 const HUVUD = [[50, 36, 0], [20.5, 20.5, 19.5]], NOS = [[50, 46, 8.2], [10, 6.9, 17.8]], DJUP = 0.82;
 
 const huvud = kulYta(...HUVUD), ansikte = hogst(huvud, kulYta(...NOS)), kropp = kroppYta(STDKROPP, DJUP);
 
+const oraTre = (dir) => { const x = 50 + dir * 14; return [[x - dir * 4.2, 24], [x + dir * 3.9, 5.5], [x + dir * 10, 21]]; };
+const ORON = [-1, 1].map((dir) => { const [a, spets, b] = oraTre(dir); return { namn: "öra", fot: [(a[0] + b[0]) / 2, 22.5, 0], spets: [...spets, 0], r: 7 }; });
+
 /** Örat ur pointyEar, 1,5 innanför kanten. dir = −1 vänster, 1 höger. */
 function ora(dir) {
-  const x = 50 + dir * 14, tre = [[x - dir * 4.2, 24], [x + dir * 3.9, 5.5], [x + dir * 10, 21]], yta = oronYta(...tre, 5, 0);
+  const x = 50 + dir * 14, tre = oraTre(dir), yta = oronYta(...tre, 5, 0);
   return [
     del("huvud", spetsora(...tre, 5, 0), PALS),
     // vitt inne i örat, och den mörka tippen som bara syns bakifrån
@@ -19,13 +23,17 @@ function ora(dir) {
   ];
 }
 
-export const RAV = {
-  matt: {
-    namn: "Räven", id: "fox", leder: LEDER, vila: { armV: 31, armH: 55 },
-    kropp: { profil: STDKROPP, djup: DJUP }, hals: { nacke: 61, axlar: 4.5 },
-  },
-  delar: [
-    ...ben("benV", 40, PALS), ...ben("benH", 60, PALS),
+export const recept = {
+  matt: skapaMatt({
+    kropp: { profil: STDKROPP, djup: DJUP },
+    huvud: kulHuvud(...HUVUD), ansikte,
+    vila: { armV: 31, armH: 55 },
+    hals: { nacke: 61, axlar: 4.5 },
+    svans: { fast: [50, 93, -13], r: 7 },
+    sticker: ORON,
+  }),
+  delar: ({ fot }) => [
+    ...benen(fot, PALS),
     del("bal", svarvad(STDKROPP, DJUP, 32), PALS),
     ritat("bal", pa(fyll(oval(50, 87, 12.5, 13.5, 24), [50, 87], 5), kropp, 0.5), MAGE, { glod: 0.5 }),
     ...arm("armV", "M37 66 Q29 72 28 80", [28, 81], PALS),
