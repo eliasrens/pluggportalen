@@ -180,3 +180,20 @@ test("raderna när något är tomt", () => {
   assert.equal(tomLada({ sd: { ownedItems: [] }, pokaler: null }), "Du har inga saker än. Köp möbler i shoppen.");
   assert.equal(tomLada({ sd: tva, pokaler: null }), "Alla dina saker står framme. 🎉");
 });
+
+test("raden om att lådan är tom står på fliken som öppnas först, också när det är djuren", async () => {
+  const { skapaLadaVy } = await import("../src/rum3d/rum-lada-vy.js");
+  const forst = (sd) => {
+    const spar = { sd, pokaler: null };
+    const vy = skapaLadaVy({ m: skapaMoblering({ spar }), spar, bilder: { iScenen: () => null, namn: () => "", iLadan: () => "" }, vid: {} });
+    vy.rita();
+    const [flikar, tips] = vy.el.children;
+    return `${/data-flik="(\w+)" aria-pressed="true"/.exec(flikar.innerHTML)[1]}: ${tips.textContent}`;
+  };
+  const soffa = elevMed({ rum: [{ soffa: { x: 0, z: 0, r: 0 } }] }), djur = { roomAnimals: [{ uid: "katt#1", id: "katt", name: null }] };
+  assert.equal(forst({ ownedItems: [], room: {} }), "farg: Du har inga saker än. Köp möbler i shoppen.");
+  assert.equal(forst(soffa), "farg: Alla dina saker står framme. 🎉");
+  assert.match(forst({ ownedItems: [], room: {}, ...djur }), /^djur: Du har inga saker än\. Köp möbler i shoppen\. Dina djur väntar i lådan/);
+  assert.match(forst({ ...soffa, ...djur }), /^djur: Alla dina saker står framme\. 🎉 Dina djur väntar i lådan/);
+  assert.doesNotMatch(forst({ ownedItems: ["soffa"], room: {}, ...djur }), /inga saker|står framme/);
+});

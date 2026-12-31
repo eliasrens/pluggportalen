@@ -48,6 +48,7 @@ Allt ligger i `src/rum3d/` och laddas med `import()` från `pages-varld.js`, ald
 | `rum-anvand.js` | Registret över vad som händer med E, se nedan |
 | `rum-mat.js` | Äta maten med E, "Nom!" och ljudet (#1019) |
 | `rum-pokaler.js` | Hämtar elevens pokaler, och beskedet om en ny (#1019) |
+| `rum-fonster.js`, `rum-moln.js` | Utsikten i fönstret, julens lampor (#1016) och molnen som driver (#1019) |
 | `rum-tips.js` | Raderna när rummet eller lådan är tom (#1019) |
 | `rum-ljusval.js` | Dag eller kväll och släckta lampor, i den här fliken |
 | `rum-scen.js` med `rum-kamera.js`, `rum-saker.js`, `recept/` med flera | Scenen (#1010) |

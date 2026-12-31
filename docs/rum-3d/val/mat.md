@@ -11,9 +11,13 @@
 | En halväten rätt som läggs i lådan är halväten också på bilden där | Så är det i 2D. 3D-lådan visade den hel |
 | Ångra gör inte en tugga ogjord. Ångrar eleven något hen gjorde före maten kan en uppäten rätt stå framme igen, hel | Ångra lägger tillbaka alla saker som de stod. Eleven förlorar inget, och `matTugg` är rätt |
 | "Du leder topplistan! Din pokal ligger i lådan, under Pokaler." visas en gång per pokal och elev tills sidan laddas om | Som i 2D, men räknas per elev, för två elever kan använda samma dator |
-| Ett tomt rum säger "Rum 2 är tomt …", och en tom låda "Alla dina saker står framme" eller "Du har inga saker än. Köp möbler i shoppen." | Raderna fanns i 2D men saknades i 3D. Raden om lådan står på fliken Väggfärg, som är först när inga saker ligger i lådan |
+| Ett tomt rum säger "Rum 2 är tomt …", och en tom låda "Alla dina saker står framme" eller "Du har inga saker än. Köp möbler i shoppen." | Raderna fanns i 2D men saknades i 3D. Raden om lådan står på fliken som öppnas först: Djur om eleven har djur, annars Väggfärg. På Djur står den före djurens egen rad |
 | Shoppen säger "Den ligger i lådan i Mitt rum" i stället för "Placera den i Mitt rum", och visar vägen till Kläder och till det nya rummet | Rumslistan och klädlådan heter inte så längre. Texterna om djur är inte ändrade här |
 | Klädlådan är panelen "Kläder" under Verktyg, samma som framför huset | Den fungerade redan i 3D-rummet (#1012). Samma data och samma regel: en sak per plats på kroppen |
+| Fönstret har 2D-fönstrets två moln, kulle och blomkruka, i alla årstider | De fanns i 2D och saknades i 3D. Kullen är lägre än den gröna remsan som var där förut, som i 2D |
+| Molnen driver lika fort som i 2D (38 och 52 sekunder). Medan eleven går rör de sig mjukt. Står allt stilla flyttas de två gånger i sekunden, i små steg | Rummet ritar bara två bilder i sekunden när inget händer. Mjuka moln hade hållit datorn i arbete hela tiden |
+| Med `prefers-reduced-motion` står molnen stilla, mitt i var sin ruta | Som i 2D, men där står de halvt bakom karmen |
+| På kvällen är molnen mörkare och går nedanför månen. En stjärna kan döljas en stund | Månen ska aldrig täckas |
 
 **Sådant som rör koden**
 
@@ -23,6 +27,8 @@
 | `bytForm()` från #1016 byter form också när steget är ett annat | Saken behåller plats, vridning och kontur, och den gamla formen släpps |
 | `tugga` hittar rätten också om den står under en nyckel med löpnummer (`mat-pizza#2`) | Det kan hända om något trasigt ligger kvar i det sparade. Annars hade rätten inte gått att äta |
 | 2D:s `sparaMatTugga` används inte | Den skriver `placements` |
+| Molnen är ett eget ritanrop (`rum-moln.js`). Hörnen kläms vid rutans kant | Klippning på grafikkortet hade krävt ett eget material och att scenen slår på det |
+| Himlen på hösten och vintern är sju remsor i stället för fem | Kullen täcker inte längre lika högt upp |
 | Reglerna är inte ändrade | De släpper igenom precis det 3D skriver |
 
 **Mätt**

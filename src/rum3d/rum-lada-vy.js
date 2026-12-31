@@ -68,11 +68,13 @@ export function skapaLadaVy({ m, spar, bilder, vid }) {
     }
     const fonster = !!fonsterPlats(rum);
     ut.push(
-      { id: "farg", namn: "🎨 Väggfärg", tips: saker.length || okanda.length ? "" : tomLada(spar), html: Object.entries(ROOM_PALETTES).map(([id, p]) => valHtml("farg", id, p.namn,
+      { id: "farg", namn: "🎨 Väggfärg", html: Object.entries(ROOM_PALETTES).map(([id, p]) => valHtml("farg", id, p.namn,
         `<i class="rum3d-farg" style="background:linear-gradient(${p.wall} 0 62%, ${p.wall2} 62%)"></i>`, id === (rum.paletteId || DEFAULT_PALETTE_ID))).join("") },
       { id: "golv", namn: "🟫 Golv", html: GOLV.map((g) => valHtml("golv", g.id, g.namn, `<i class="rum3d-farg rum3d-golv-${g.id}"></i>`, g.id === rum.golv)).join("") },
       { id: "fonster", namn: "🪟 Fönster", tips: fonster ? TEXT.fonster : "", html: valHtml("fonster", fonster ? "" : "1", fonster ? "Ta ner fönstret" : "Sätt upp fönstret", FONSTERBILD, false) },
     );
+    // Inga saker i lådan: raden om det står på fliken som öppnas först, också när det är djuren.
+    if (!saker.length && !okanda.length) ut[0].tips = [tomLada(spar), ut[0].tips === TEXT.tomt ? "" : ut[0].tips].filter(Boolean).join(" ");
     return ut;
   }
 
