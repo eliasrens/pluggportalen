@@ -78,7 +78,7 @@ export function miniBarsHtml(row) {
 function rowHtml(r, student) {
   const name = student ? student.namn || student.username || r.studentId : r.namn;
   const lp = r.lastPlayed;
-  return `<tr class="lrt-row${r.active ? "" : " lrt-not-started"}" data-student="${esc(r.studentId)}" tabindex="0"
+  return `<tr class="lrt-row${r.active ? "" : " lrt-not-started"}" data-student="${esc(r.studentId)}" data-lu-valj="${esc(r.studentId)}" tabindex="0"
       role="button" title="Klicka för resultat per kategori för ${esc(name)}">
     <th class="lrt-name" scope="row">
       <span class="cx-avatar">${avatarEmoji(student && student.avatarId)}</span>

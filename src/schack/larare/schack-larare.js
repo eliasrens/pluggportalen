@@ -72,7 +72,7 @@ function satt(el, html, reserv = null) {
  * @param {HTMLElement} host
  * @param {{ students?: object[] }} [o]  lärarsidans redan laddade elevlista (namnen, 0 läsningar)
  */
-export async function renderSchackSektion(ctx, cls, host, { students = [] } = {}) {
+export async function renderSchackSektion(ctx, cls, host, { students = [], delar = null } = {}) {
   laddaCss();
   const [moln, data] = await Promise.all([import("../schack-moln.js"), import("../../data.js")]);
   const klassNamn = cls.name || cls.id;
@@ -102,6 +102,8 @@ export async function renderSchackSektion(ctx, cls, host, { students = [] } = {}
   const rubrikPartier = $("#sl-h-partier");
   const rubrikTopp = $("#sl-h-topp");
   const rubrikStat = $("#sl-h-stat");
+  // Hur går det? visar statistiken och Vad eleverna ser resten (#995). Delarna som inte visas ritas utanför sidan.
+  if (delar) for (const d of ["modul", "partier-block", "topp", "stat"]) if (!delar.includes(d)) $(`.sl-${d}`).remove();
 
   // Kvar = värden sitter i DOM:en OCH routen är samma sida (en ny route kan rita
   // sin vy först efter att den läst klart – då stängs lyssnarna redan vid hashchange).

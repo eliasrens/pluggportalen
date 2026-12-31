@@ -10,8 +10,8 @@
 // Den ligger direkt efter namnet (#647) och syns utan sidscroll på 1366×768.
 // "💡 %" (#647) = uppgifter med NÅGON hjälp (💡, Visa lösningen, visat svar).
 // Sorterbar på namn, nivå och uppgifter. Klick på en rad → elevdetaljen
-// (teacher-ekvationsresan-elev.js) med räknegången och "Ändra nivå".
-// Ovanför tabellen: "Ändra nivå för hela klassen" (Läsresans nivåstyrning, #506).
+// (teacher-ekvationsresan-elev.js) med räknegången. Nivåerna ändras under
+// Klassen → Elever och Vad eleverna ser (#995).
 //
 // KVOT (#114/#231): tabellen läser BARA elevernas progressdokument
 // (ekvationsresa/progress, ett per elev, en gång) – sammanfattningen räknas
@@ -23,9 +23,7 @@
 
 import { avatarEmoji } from "./avatars.js";
 import { el, esc, emptyState, icon } from "./teacher-shared.js";
-import { HJALP_TITEL, KOLUMNER, NIVAER, NIVA_FEL, TREND, dragText, klassBekraftelse, klassResultat, klassRader,
-  klassSummering, nastaSortering, sorteraRader, tolkaNiva } from "./ekvationsresan/larare.js";
-import { confirmDialog } from "./teacher-lasresan-niva.js";
+import { HJALP_TITEL, KOLUMNER, TREND, dragText, klassRader, klassSummering, nastaSortering, sorteraRader } from "./ekvationsresan/larare.js";
 import { openEkvationsresanDetail } from "./teacher-ekvationsresan-elev.js";
 
 const lazy = (name) => async (...args) => (await import("./ekvationsresan/ekv-data.js"))[name](...args);
@@ -54,7 +52,6 @@ export function loadTeacherCss() {
 
 let lastSort = { key: "namn", dir: "asc" };
 const dash = `<span class="lrt-dash" aria-label="inget än">–</span>`;
-const nivaOptions = (sel) => NIVAER.map((n) => `<option value="${n.level}"${n.level === sel ? " selected" : ""}>Nivå ${n.level} – ${esc(n.name)}</option>`).join("");
 
 /** Stjärnfördelningen ⭐⭐⭐ / ⭐⭐ / ⭐ (antal uppgifter). */
 export const starsCell = (s) =>
@@ -70,7 +67,7 @@ function rowHtml(r, student) {
   const t = TREND[r.trend] || TREND.flat;
   const s = r.started && r.tasks > 0;
   const drag = dragText(r.extraMoves);
-  return `<tr class="lrt-row${r.started ? "" : " lrt-not-started"}" data-student="${esc(r.studentId)}" tabindex="0"
+  return `<tr class="lrt-row${r.started ? "" : " lrt-not-started"}" data-student="${esc(r.studentId)}" data-lu-valj="${esc(r.studentId)}" tabindex="0"
       role="button" title="Klicka för Ekvationsresan om ${esc(name)}">
     <th class="lrt-name" scope="row">
       <span class="cx-avatar">${avatarEmoji(student && student.avatarId)}</span>
@@ -111,64 +108,14 @@ function summaryHtml(rows) {
   </div>`;
 }
 
-/** Kortet "Ändra nivå för hela klassen" (Läsresans UX: klassväljare, nivå, bekräftelse). */
-function renderClassLevel(host, { cls, classes, studentById, api, onChanged }) {
-  const all = (Array.isArray(classes) && classes.length ? classes : [cls]).filter(Boolean);
-  if (!all.some((c) => c.id === cls.id)) all.unshift(cls);
-  const nameOf = (c) => c.name || c.id;
-  const studentName = (id) => (studentById?.get(id)?.namn || studentById?.get(id)?.username || id);
-  const card = el(`<section class="lrn-panel ekt-panel" aria-label="Nivåstyrning för Ekvationsresan">
-    <div class="lrn-card">
-      <h4 class="lrn-card-title">${icon("users", 16)}<span>Ändra nivå för hela klassen</span></h4>
-      <p class="lrn-what">Ändrar <b>även elever som redan är igång</b>. Fönstret med senaste resultat nollställs och
-        eleven får en ny uppgift på nivån. Statistik och mynt finns kvar.</p>
-      <div class="lrn-row">
-        <label for="ekt-klass">Klass</label>
-        <select id="ekt-klass" class="ekt-class-sel">${all.map((c) => `<option value="${esc(c.id)}"${c.id === cls.id ? " selected" : ""}>${esc(nameOf(c))}</option>`).join("")}</select>
-        <label for="ekt-niva">Nivå</label>
-        <select id="ekt-niva" class="ekt-class-lvl">${nivaOptions(1)}</select>
-        <button type="button" class="btn small ekt-class-go">Ändra nivå för klassen…</button>
-      </div>
-      <div class="lrn-msg" role="status" aria-live="polite"></div>
-    </div>
-  </section>`);
-  const msg = card.querySelector(".lrn-msg");
-  const say = (kind, lines) => (msg.innerHTML = `<div class="msg ${kind}">${lines.map(esc).join("<br>")}</div>`);
-  const btn = card.querySelector(".ekt-class-go");
-  btn.addEventListener("click", async () => {
-    const target = all.find((c) => c.id === card.querySelector(".ekt-class-sel").value) || cls;
-    const level = tolkaNiva(card.querySelector(".ekt-class-lvl").value);
-    if (level === null) return say("error", [NIVA_FEL]);
-    const ids = [...new Set((target.studentIds || []).filter((id) => typeof id === "string" && id && (!studentById || studentById.has(id))))];
-    if (!ids.length) return say("warn", [`${nameOf(target)} har inga elever.`]);
-    msg.innerHTML = "";
-    if (!(await confirmDialog(klassBekraftelse({ className: nameOf(target), count: ids.length, level })))) return;
-    const label = btn.innerHTML;
-    btn.disabled = true;
-    btn.textContent = "Sparar…";
-    try {
-      const { ok, lines } = klassResultat(await api.setClassLevel(ids, level), nameOf(target), studentName);
-      say(ok ? "ok" : "warn", [`${ok ? "✓ " : ""}${lines[0]}`, ...lines.slice(1)]);
-      if (target.id === cls.id) onChanged();
-    } catch (err) {
-      say("error", [`Kunde inte ändra nivån: ${err.message}`]);
-    } finally {
-      btn.disabled = false;
-      btn.innerHTML = label;
-    }
-  });
-  host.replaceChildren(card);
-}
-
 /**
  * Rita klassens Ekvationsresan-översikt in i `host`.
  * @param {object} ctx
  * @param {HTMLElement} host
- * @param {{ students: object[], cls?: object, classes?: object[], studentById?: Map,
- *   api?: typeof DEFAULT_EKV_API }} opts
+ * @param {{ students: object[], api?: typeof DEFAULT_EKV_API }} opts
  */
 export async function renderClassEkvationsresan(ctx, host, opts = {}) {
-  const { students, cls, classes, studentById, api = DEFAULT_EKV_API } = opts;
+  const { students, api = DEFAULT_EKV_API } = opts;
   const list = Array.isArray(students) ? students : [];
   if (!list.length) {
     host.replaceChildren(emptyState(ctx, { icon: "users", title: "Klassen har inga elever än",
@@ -185,21 +132,14 @@ export async function renderClassEkvationsresan(ctx, host, opts = {}) {
   }
   const byId = new Map(list.map((s) => [s.id, s]));
   const progressById = new Map((entries || []).map((e) => [e.studentId, e.progress || null]));
-  let rows = [];
-  let rowById = new Map();
-  const buildRows = () => {
-    rows = klassRader(list.map((s) => ({ studentId: s.id, namn: s.namn || s.username || s.id, progress: progressById.get(s.id) || null })));
-    rowById = new Map(rows.map((r) => [r.studentId, r]));
-  };
-  buildRows();
+  const rows = klassRader(list.map((s) => ({ studentId: s.id, namn: s.namn || s.username || s.id, progress: progressById.get(s.id) || null })));
+  const rowById = new Map(rows.map((r) => [r.studentId, r]));
 
-  // #804: "avstängd för klassen" visas nu av renderClassStats (teacher-stats-av.js) för alla flikar.
   const view = el(`<div class="lrt-teacher ekt-teacher">
     <div class="lrt-intro">
       <h3 class="subhead lrt-title">${icon("sliders", 18)}<span>Ekvationsresan</span></h3>
       ${summaryHtml(rows)}
     </div>
-    <div class="ekt-level-host"></div>
     <div class="table-scroll">
       <table class="tbl lrt-tbl ekt-tbl"><thead></thead><tbody></tbody></table>
     </div>
@@ -208,13 +148,12 @@ export async function renderClassEkvationsresan(ctx, host, opts = {}) {
       <span class="cx-legend-item">💡 % = uppgifter med hjälp: alla hjälptryck, inklusive Visa lösningen och visade svar</span>
       <span class="cx-legend-item">Drag = extra drag per löst uppgift jämfört med optimalt</span>
       <span class="cx-legend-item">I korthet = vad eleven har svårt för och behärskar, ur elevens försök</span>
-      <span class="cx-legend-tip">Klicka på en elev för räknegången${cls ? " och för att ändra elevens nivå" : ""}</span>
+      <span class="cx-legend-tip">Klicka på en elev för räknegången</span>
     </div>
   </div>`);
   const thead = view.querySelector("thead");
   const tbody = view.querySelector("tbody");
   const draw = () => {
-    view.querySelector(".lrt-summary").outerHTML = summaryHtml(rows);
     thead.innerHTML = headHtml(lastSort);
     tbody.innerHTML = sorteraRader(rows, lastSort.key, lastSort.dir).map((r) => rowHtml(r, byId.get(r.studentId))).join("");
   };
@@ -226,32 +165,9 @@ export async function renderClassEkvationsresan(ctx, host, opts = {}) {
     thead.querySelector(`.lrt-sort[data-key="${lastSort.key}"]`)?.focus();
   });
 
-  const reload = async (ids = list.map((s) => s.id)) => {
-    const fresh = await api.loadClass(ids);
-    ids.forEach((id) => progressById.set(id, null));
-    (fresh || []).forEach((e) => progressById.set(e.studentId, e.progress || null));
-    buildRows();
-    draw();
-  };
-  if (cls) {
-    renderClassLevel(view.querySelector(".ekt-level-host"), { cls, classes, studentById: studentById || byId, api,
-      onChanged: () => reload().catch((err) => console.warn("[Ekvationsresan] kunde inte läsa om tabellen", err)) });
-  }
-
   const open = (tr) => {
-    const id = tr?.dataset.student;
-    const student = byId.get(id);
-    if (!student) return;
-    openEkvationsresanDetail(student, {
-      row: rowById.get(id),
-      progress: progressById.get(id) || null,
-      api,
-      canSetLevel: !!cls,
-      reload: async () => {
-        await reload([id]);
-        return { row: rowById.get(id), progress: progressById.get(id) || null };
-      },
-    });
+    const student = byId.get(tr?.dataset.student);
+    if (student) openEkvationsresanDetail(student, { row: rowById.get(student.id), api });
   };
   tbody.addEventListener("click", (e) => open(e.target.closest("tr.lrt-row")));
   tbody.addEventListener("keydown", (e) => {

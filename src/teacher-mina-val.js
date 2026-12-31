@@ -26,8 +26,8 @@ const lank = (hash, text) => `<a href="${hash}" data-hash="${hash}">${text}</a>`
  */
 export const KLASS_SIDOR = [
   {
-    key: "hur", sections: ["statistik"],
-    hjalp: `Här ser du hur det går för klassen i varje del av Pluggporten och ändrar elevernas nivåer i Läsresan och Ekvationsresan. Delar som är avstängda slår du på under ${lank(`${KLASSEN_BASE}/ser?del=spel`, "Vad eleverna ser")}.`,
+    key: "hur", sections: ["statistik"], elev: true,
+    hjalp: `Här ser du hur det går för klassen i varje del av Pluggporten. Klicka på en elev för detaljer, och ändra nivåer och inställningar under ${lank(`${KLASSEN_BASE}/elever`, "Elever")} och ${lank(`${KLASSEN_BASE}/ser?del=spel`, "Vad eleverna ser")}.`,
   },
   {
     // Anpassningar (Matchdagen, #867) öppnas i elevens detaljer, för båda rollerna (#995).

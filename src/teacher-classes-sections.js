@@ -166,10 +166,9 @@ export const CLASS_SECTIONS = [
     label: "Statistik",
     icon: "chart",
     what: "statistik",
-    // S-01–S-11: framstegsmatris + Läsresan-underflik. Samma adapter som förr:
-    // biblioteket bär redan områdena per ämne (ingen ny läsning). Progress läses
-    // bara för VALD klass (kvot-regeln #114/X-11).
-    render: async (ctx, cls, host, store) => {
+    // Biblioteket bär redan områdena per ämne (ingen ny läsning). Progress läses
+    // bara för VALD klass (kvot-regeln #114/X-11). opts: renderClassStats (Hur går det?).
+    render: async (ctx, cls, host, store, opts) => {
       const library = await store.loadLibrary();
       const subjects = library.map(({ areas, ...s }) => s);
       const loadAreas = (subjectId) =>
@@ -179,9 +178,8 @@ export const CLASS_SECTIONS = [
         .map((id) => students.find((s) => s.id === id))
         .filter(Boolean);
       const studentById = new Map(students.map((s) => [s.id, s]));
-      await renderClassStats(ctx, host, {
-        students: classStudents, subjects, studentById, loadAreas, classId: cls.id, cls, classes: store.sorted(),
-        ...store.statsOpts, // #804: { tab, onTab, visaSer } från teacher-mina-klasser.js
+      return renderClassStats(ctx, host, {
+        students: classStudents, subjects, studentById, loadAreas, classId: cls.id, cls, ...opts,
       });
     },
   },

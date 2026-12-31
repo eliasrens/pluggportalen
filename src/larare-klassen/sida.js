@@ -6,9 +6,10 @@
 // värden för de äldre formulären. Laddas med import() (#271).
 //
 // En sida är sidan(vy) → { el, visa?(), stada?() }. vy kommer från
-// teacher-mina-klasser.js: { ctx, cls, store, admin, nu, oppnad(detalj), farLamna(rot), hjalp, flash }.
+// teacher-mina-klasser.js: { ctx, cls, store, admin, nu, oppnad(detalj), bytDel(del), farLamna(rot), hjalp, flash }.
 //   nu       – sidans plats i adressen: { sida, del, oppen, elev }
 //   oppnad() – en detalj ({ elev: id } eller { oppen: nyckel }) öppnades, eller stängdes (null): adressen följer med
+//   bytDel() – läraren valde en annan del av sidan (en flik): adressen följer med
 // visa() anropas när adressen har bytts på samma sida och klass (bakåtknappen, en länk).
 // stada() när sidan eller klassen byts: stäng lyssnare.
 // ============================================================================
@@ -23,7 +24,7 @@ const hamtaStil = (fil) => new Promise((klar) => {
 });
 /** Stilarna, innan sidan ritas. Väntar högst en kort stund: går det fel visas sidan ändå. */
 export function laddaStil() {
-  stil ||= laddaLarareUi().then(() => Promise.all(["klassen.css", "elever.css"].map(hamtaStil)));
+  stil ||= laddaLarareUi().then(() => Promise.all(["klassen.css", "elever.css", "hur.css"].map(hamtaStil)));
   return stil;
 }
 

@@ -2,12 +2,12 @@
 // Bråkresan – lärarens klassvy (src/brakresan/larare/klass.js) · K #716
 // ----------------------------------------------------------------------------
 // Fliken "Bråkresan" i klasskortets Statistik-panel (teacher-class.js
-// STATS_TABS, lazy). Spec §12. Tre delar:
+// STATS_TABS, lazy). Spec §12. Två delar:
 //   Översikt          elevlista (sorterbar, periodfilter), klassens summor med
 //                     antal elever, momentöversikt per kunskapstagg, utmaningar
 //                     som behöver träning / går bra – alltid med underlag
-//   Matris            elever × 50 utmaningar (matris.js)
-//   Rekommendationer  till klassen eller en elev (rek-vy.js)
+//   Matris            elever × 50 utmaningar (matris.js), hopfälld under översikten
+// Rekommendationerna finns under Vad eleverna ser (klassen) och Elever (#995).
 // + länk till testläget (#/larare/material/spel?flik=brakresan). Klick på en elev eller en
 // matriscell öppnar individvyn (elev.js).
 //
@@ -40,13 +40,7 @@ const PERIODER = [
   { dagar: 7, text: "Aktiva senaste 7 dagarna" },
   { dagar: 30, text: "Aktiva senaste 30 dagarna" },
 ];
-const DELAR = [
-  { key: "oversikt", label: "Översikt", ikon: "chart" },
-  { key: "matris", label: "Matris", ikon: "grad" },
-  { key: "rek", label: "Rekommendationer", ikon: "pin" },
-];
 
-let senasteDel = "oversikt";
 let sortering = { key: "namn", dir: "asc" };
 let period = 0;
 
@@ -72,7 +66,7 @@ function radHtml(r, student) {
     <td class="lrt-num" title="${r.firstTotal ? `${r.firstCorrect} av ${r.firstTotal} första svar rätt` : ""}">${pctHtml(r.accuracy)}</td>
     <td class="lrt-num" title="${r.firstTotal ? `${r.helpBefore} av ${r.firstTotal} uppgifter` : ""}">${pctHtml(r.helpBeforePct)}</td>
     <td class="lrt-num">${esc(senastText(r.lastActivity))}</td>`;
-  return `<tr class="lrt-row${r.started ? "" : " lrt-not-started"}" data-student="${esc(r.studentId)}" tabindex="0" role="button"
+  return `<tr class="lrt-row${r.started ? "" : " lrt-not-started"}" data-student="${esc(r.studentId)}" data-lu-valj="${esc(r.studentId)}" tabindex="0" role="button"
       title="Visa ${esc(r.namn)}s resultat i Bråkresan">
     <th class="lrt-name" scope="row"><span class="cx-avatar">${avatarEmoji(student?.avatarId)}</span>
       <span class="lrt-name-txt">${esc(r.namn)}</span>${r.started || r.saknas ? "" : `<span class="lrt-badge">inte tränat</span>`}</th>
@@ -182,15 +176,13 @@ export async function renderClassBrakresan(ctx, host, opts = {}) {
   const alla = students.map((s) => stateAv(s.id));
   const agg = utmaningsAggregat(alla);
 
-  // #804: "avstängd för klassen" visas nu av renderClassStats (teacher-stats-av.js) för alla flikar.
   const view = el(`<div class="lrt-teacher brl">
     <div class="lrt-intro brl-intro">
       <h3 class="subhead lrt-title">${icon("brak", 18)}<span>Bråkresan</span></h3>
-      <a class="btn small ghost brl-testlank" href="#/larare/material/spel?flik=brakresan">${icon("eye", 14)} Testa utmaningarna</a>
+      <a class="btn small ghost brl-testlank" href="#/larare/material/spel?flik=brakresan">Prova själv</a>
     </div>
-    <nav class="brl-delar" role="tablist" aria-label="Bråkresan">${DELAR.map((d) =>
-      `<button type="button" role="tab" class="brl-del" data-del="${d.key}">${icon(d.ikon, 14)}<span>${d.label}</span></button>`).join("")}</nav>
-    ${DELAR.map((d) => `<div class="brl-panel" data-panel="${d.key}" role="tabpanel" hidden></div>`).join("")}
+    <div class="brl-oversikt"></div>
+    <details class="brl-details brl-matris"><summary>Matris: elever och utmaningar</summary><div class="brl-matris-host"></div></details>
     <p class="brl-svag brl-fot">Statistiken visar träning, inte betyg. Stöd före svar är information – aldrig ett fel.</p>
   </div>`);
 
@@ -236,32 +228,15 @@ export async function renderClassBrakresan(ctx, host, opts = {}) {
     rita();
   };
 
-  const ritat = new Set();
-  const visa = async (key) => {
-    senasteDel = DELAR.some((d) => d.key === key) ? key : "oversikt";
-    view.querySelectorAll(".brl-del").forEach((b) => {
-      const pa = b.dataset.del === senasteDel;
-      b.classList.toggle("active", pa);
-      b.setAttribute("aria-selected", pa ? "true" : "false");
-    });
-    view.querySelectorAll(".brl-panel").forEach((p) => (p.hidden = p.dataset.panel !== senasteDel));
-    if (ritat.has(senasteDel)) return;
-    ritat.add(senasteDel);
-    const panel = view.querySelector(`[data-panel="${senasteDel}"]`);
+  ritaOversikt(view.querySelector(".brl-oversikt"));
+  // Matrisen byggs när den fälls ut första gången, ur samma data.
+  view.querySelector(".brl-matris").addEventListener("toggle", async () => {
+    const matris = view.querySelector(".brl-matris-host");
     try {
-      if (senasteDel === "oversikt") ritaOversikt(panel);
-      else if (senasteDel === "matris") {
-        (await import("./matris.js")).ritaMatris(panel, { students, stateAv, onCell: oppnaElev });
-      } else {
-        panel.replaceChildren(el(`<div class="spinner">Laddar rekommendationer…</div>`));
-        await (await import("./rek-vy.js")).ritaRekommendationer(panel, { cls: opts.cls, students, api });
-      }
+      (await import("./matris.js")).ritaMatris(matris, { students, stateAv, onCell: oppnaElev });
     } catch (err) {
-      ritat.delete(senasteDel);
-      panel.replaceChildren(el(`<div class="msg error">Kunde inte visa delen: ${esc(err.message)}</div>`));
+      matris.replaceChildren(el(`<div class="msg error">Kunde inte visa matrisen: ${esc(err.message)}</div>`));
     }
-  };
-  view.querySelectorAll(".brl-del").forEach((b) => b.addEventListener("click", () => visa(b.dataset.del)));
+  }, { once: true });
   host.replaceChildren(view);
-  await visa(senasteDel);
 }

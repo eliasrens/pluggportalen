@@ -27,6 +27,7 @@ import { lasTema } from "./larare-ui/tema.js";
 
 /** Sidan → modulen som bygger den. */
 const SIDOR = {
+  hur: () => import("./larare-klassen/hur.js"),
   elever: () => import("./larare-klassen/elever.js"),
 };
 const sektion = (key) => CLASS_SECTIONS.find((s) => s.key === key);
@@ -93,19 +94,12 @@ export async function mountKlassen(ctx) {
     persist({ steg: !!detalj && !fran });
     if (detalj && !fran) history.replaceState({ ...history.state, ppDetalj: klassHash(store.selectedId, nu.sida, { del: nu.del }) }, "");
   }
-  // Hur går det?: underfliken minns (lastStatsTab). Ett klick är ett steg för bakåtknappen, resten inte.
-  let klickad = false;
-  page.addEventListener("click", (e) => (klickad = !!e.target.closest(".stats-tab")), true);
-  store.statsOpts = {
-    get tab() { return nu.del; },
-    onTab: (key) => {
-      const steg = klickad && !!nu.del && key !== nu.del;
-      klickad = false;
-      nu.del = key;
-      persist({ steg });
-    },
-    visaSer: () => ctx.go(klassHash(store.selectedId, "ser", { del: "spel" })),
-  };
+  /** En annan del av sidan valdes: detaljen hör till den förra. steg = ett eget steg för bakåtknappen. */
+  function bytDel(del, { steg = true } = {}) {
+    if (del === nu.del) return;
+    Object.assign(nu, { del, oppen: null, elev: null });
+    persist({ steg });
+  }
 
   function ritaKlass() {
     const jag = ++ritar;
@@ -118,7 +112,7 @@ export async function mountKlassen(ctx) {
     store.flashes.delete(cls.id);
     // Läsresan-milstolpar (#528): pokalerna delas ut när klassen öppnas – bara admin (ekonomi, §2.2).
     if (nu.admin) import("./klasscenter/kc-pokal-data.js").then((m) => m.delaUtLasresanMilstolpar(cls.id), () => {});
-    const vy = { ctx, cls, store, admin: nu.admin, nu, flash, oppnad, farLamna, hjalp: sidHjalp(sida, nu.admin) };
+    const vy = { ctx, cls, store, admin: nu.admin, nu, flash, oppnad, bytDel, farLamna, hjalp: sidHjalp(sida, nu.admin) };
     if (!SIDOR[nu.sida]) return gammalSida(vy, panel);
     panel.replaceChildren(enkelSida(el(`<p class="lu-svag" role="status">Laddar ${esc(sida.key === "elever" ? "elever" : "sidan")}…</p>`)));
     SIDOR[nu.sida]().then((m) => m.sidan(vy)).then((ny) => {
@@ -158,13 +152,7 @@ export async function mountKlassen(ctx) {
     if (nySida || !sammaKlass) return;
     // Samma sida och klass, en annan del eller detalj: bakåtknappen eller en länk.
     if (SIDOR[sida]) return oppnadSida?.visa?.();
-    if (sida !== "hur") return visaDel(panel, nu);
-    // En del som klassen inte har ger den första underfliken, som när adressen öppnas direkt.
-    const flik = panel.querySelector(`.stats-tab[data-tab="${CSS.escape(nu.del || "")}"]`) || panel.querySelector(".stats-tab");
-    if (!flik) return; // statistiken laddas än, och läser delen när den ritas
-    nu.del = flik.dataset.tab;
-    if (!flik.classList.contains("active")) flik.click();
-    persist();
+    visaDel(panel, nu);
   }
 
   const sluta = onKlass((id) => {
@@ -192,7 +180,7 @@ function ingaKlasser(ctx, admin) {
 /** En sida som inte är ombyggd än: de gamla sektionerna under det nya sidhuvudet. */
 function gammalSida(vy, panel) {
   const host = el(`<div class="mk-innehall" id="mk-innehall"></div>`);
-  panel.replaceChildren(enkelSida(huvud(vy, { rubrik: { hur: "Hur går det?", ser: "Vad eleverna ser", schema: "Schema och fokus", klasscentret: "Klasscentret" }[vy.nu.sida] }), host));
+  panel.replaceChildren(enkelSida(huvud(vy, { rubrik: { ser: "Vad eleverna ser", schema: "Schema och fokus", klasscentret: "Klasscentret" }[vy.nu.sida] }), host));
   ritaInnehall(vy.ctx, vy.cls, host, vy.store, vy.nu);
 }
 
@@ -214,7 +202,7 @@ function visaDel(host, nu) {
 async function ritaInnehall(ctx, cls, host, store, nu) {
   const pekar = nu.oppen || (nu.del && nu.del !== "omraden");
   const klar = ritaSektioner(ctx, cls, host, store, nu);
-  if (!pekar || nu.sida === "hur") return;
+  if (!pekar) return;
   await klar;
   // Har man redan börjat rulla får sidan inte hoppa.
   if (host.isConnected && window.scrollY < 40) visaDel(host, nu);

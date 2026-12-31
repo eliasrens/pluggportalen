@@ -131,37 +131,8 @@
 .teacher-dark .acct-tbl .ae-invalid .cell { border-color: #ff9d9d; }
 
 /* --- Statistik-tabell (klass) -------------------------------------------- */
-.teacher-dark .class-tbl .cx-corner,
-.teacher-dark .class-tbl .cx-name { background: var(--t-surface); }
-.teacher-dark .class-tbl .cx-corner { background: var(--t-surface-2); }
-.teacher-dark .class-tbl tbody tr:nth-child(even) td,
-.teacher-dark .class-tbl tbody tr:nth-child(even) .cx-name { background: rgba(255, 255, 255, 0.03); }
-.teacher-dark .class-tbl .cx-head-name,
-.teacher-dark .class-tbl .cx-slash,
-.teacher-dark .class-tbl .cx-empty,
-.teacher-dark .class-tbl .cx-total-stars { color: var(--t-muted); }
-.teacher-dark .class-tbl .cx { border-left-color: var(--t-border); }
-.teacher-dark .class-tbl .cx-stars,
-.teacher-dark .class-tbl .cx-total-pct { color: var(--t-text); }
-.teacher-dark .class-tbl .cx-bar,
-.teacher-dark .class-tbl .cx-total { border-left-color: var(--t-border); }
-.teacher-dark .class-tbl .cx-bar { background: rgba(255, 255, 255, 0.1); }
-/* Nivåfärger som halvgenomskinliga toner så de läser mot mörk botten. */
-.teacher-dark .class-tbl .cx.hog { background: rgba(46, 193, 110, 0.16); }
-.teacher-dark .class-tbl .cx.mellan { background: rgba(242, 153, 74, 0.16); }
-.teacher-dark .class-tbl .cx.lag { background: rgba(235, 87, 87, 0.16); }
-.teacher-dark .class-tbl .cx-total.hog { color: #7ee0a6; }
-.teacher-dark .class-tbl .cx-total.mellan { color: #f2b06a; }
-.teacher-dark .class-tbl .cx-total.lag { color: #ff9d9d; }
-.teacher-dark .class-tbl .cx-total.tom { color: var(--t-muted); }
-.teacher-dark .class-tbl tr.cx-row:hover td,
-.teacher-dark .class-tbl tr.cx-row:hover .cx-name,
-.teacher-dark .class-tbl tr.cx-row:focus-visible td,
-.teacher-dark .class-tbl tr.cx-row:focus-visible .cx-name { background: var(--t-accent-soft); }
-.teacher-dark .class-tbl .cx-row-more { color: var(--t-accent); }
 .teacher-dark .cx-legend { color: var(--t-muted); }
 .teacher-dark .cx-legend-tip { color: var(--t-accent); }
-.teacher-dark .cx-dot.tom { background: rgba(255, 255, 255, 0.12); }
 
 /* --- Elev-modal (per-elev-fördjupning) ----------------------------------- */
 .teacher-dark .cx-modal {
@@ -185,39 +156,12 @@
 .teacher-dark .cx-detail-total-bar { background: rgba(255, 255, 255, 0.1); }
 .teacher-dark .cx-mode { background: var(--t-surface-2); }
 .teacher-dark .cx-mode.tom .cx-mode-val { color: var(--t-muted); }
-.teacher-dark .cx-chip.weak { background: rgba(235, 87, 87, 0.16); color: #ff9d9d; }
 .teacher-dark .cx-chip.not { background: rgba(255, 255, 255, 0.06); color: var(--t-muted); }
 
 /* --- Statistik-flikar + Läsresan-lärarvy (issue #402) ----------------------
    Klasskortets Statistik-panel har flikarna Ämnen | Läsresan. Läsresans tabell
    (teacher-lasresan.js) och elevdetalj (teacher-lasresan-elev.js) använder
    prefixet lrt- (lr- hör till elevens lasresan.css). */
-.teacher-dark .stats-tabs {
-  display: inline-flex;
-  gap: 4px;
-  padding: 4px;
-  margin: 4px 0 14px;
-  background: var(--t-surface-2);
-  border: 1px solid var(--t-border);
-  border-radius: 12px;
-}
-.teacher-dark .stats-tab {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  padding: 7px 14px;
-  border: 0;
-  border-radius: 9px;
-  background: transparent;
-  color: var(--t-muted);
-  font: inherit;
-  font-weight: 600;
-  font-size: 0.92rem;
-  cursor: pointer;
-}
-.teacher-dark .stats-tab:hover { color: var(--t-text); background: rgba(255, 255, 255, 0.05); }
-.teacher-dark .stats-tab.active { background: var(--t-accent-soft); color: var(--t-accent); }
-.teacher-dark .stats-tab:focus-visible { outline: 2px solid var(--t-accent); outline-offset: 1px; }
 
 .teacher-dark .lrt-intro {
   display: flex;
@@ -310,14 +254,8 @@
 /* Elevdetalj (modal) */
 .teacher-dark .lrt-stat-grid .cx-stat-num { font-size: 1.35rem; }
 .teacher-dark .lrt-stat-world .cx-stat-num { font-size: 1.1rem; }
-.teacher-dark .lrt-stat-level { background: rgba(86, 156, 255, 0.12); }
-.teacher-dark .lrt-stat-level .cx-stat-num { color: #a9cbff; }
-.teacher-dark .lrt-stat-grid .lrt-pct.hog .cx-stat-num { color: #7ee0a6; }
-.teacher-dark .lrt-stat-grid .lrt-pct.mellan .cx-stat-num { color: #f2b06a; }
-.teacher-dark .lrt-stat-grid .lrt-pct.lag .cx-stat-num { color: #ff9d9d; }
 .teacher-dark .lrt-pips { display: flex; justify-content: center; gap: 3px; margin-top: 6px; }
 .teacher-dark .lrt-pip { width: 9px; height: 9px; border-radius: 3px; background: rgba(255, 255, 255, 0.12); }
-.teacher-dark .lrt-pip.on { background: #6aa8ff; }
 .teacher-dark .lrt-hidden-note {
   display: flex;
   align-items: center;
@@ -343,12 +281,6 @@
   overflow: hidden;
 }
 .teacher-dark .lrt-bar > span { display: block; height: 100%; border-radius: 999px; }
-.teacher-dark .lrt-cat.hog .lrt-bar > span { background: #2ec16e; }
-.teacher-dark .lrt-cat.mellan .lrt-bar > span { background: #f2994a; }
-.teacher-dark .lrt-cat.lag .lrt-bar > span { background: #eb5757; }
-.teacher-dark .lrt-cat.hog .lrt-cat-val b { color: #7ee0a6; }
-.teacher-dark .lrt-cat.mellan .lrt-cat-val b { color: #f2b06a; }
-.teacher-dark .lrt-cat.lag .lrt-cat-val b { color: #ff9d9d; }
 .teacher-dark .lrt-att-tbl { min-width: 480px; }
 .teacher-dark .lrt-att-tbl th,
 .teacher-dark .lrt-att-tbl td { padding: 7px 8px; border-bottom: 1px solid var(--t-border); }
@@ -424,9 +356,6 @@
 .teacher-dark .pp-pickers .field { flex: 1 1 220px; max-width: 320px; margin-bottom: 8px; }
 .teacher-dark .pp-teacher .lrt-summary { margin: 4px 0 10px; }
 .teacher-dark .pp-sum-cat { white-space: nowrap; }
-.teacher-dark .pp-sum-cat.hog b { color: #7ee0a6; }
-.teacher-dark .pp-sum-cat.mellan b { color: #f2b06a; }
-.teacher-dark .pp-sum-cat.lag b { color: #ff9d9d; }
 .teacher-dark .pp-tbl { min-width: 680px; }
 .teacher-dark .pp-stars { white-space: nowrap; }
 .teacher-dark .pp-cats-head { text-align: center; white-space: nowrap; }
@@ -452,9 +381,6 @@
   overflow: hidden;
 }
 .teacher-dark .pp-minibar > span { display: block; width: 100%; border-radius: 3px 3px 0 0; }
-.teacher-dark .pp-minibar.hog > span { background: #2ec16e; }
-.teacher-dark .pp-minibar.mellan > span { background: #f2994a; }
-.teacher-dark .pp-minibar.lag > span { background: #eb5757; }
 .teacher-dark .pp-note {
   display: flex;
   gap: 8px;
@@ -468,36 +394,6 @@
 }
 .teacher-dark .pp-note .t-icon { flex: none; margin-top: 2px; }
 .teacher-dark .pp-cat-src { margin: 10px 0 0; font-size: 0.85rem; }
-.teacher-dark .pp-callout {
-  margin: 0 0 12px;
-  padding: 8px 12px;
-  border-radius: 10px;
-  border-left: 3px solid #eb5757;
-  background: rgba(235, 87, 87, 0.1);
-  color: var(--t-text);
-  font-size: 0.92rem;
-}
-.teacher-dark .pp-callout.mellan { border-left-color: #f2994a; background: rgba(242, 153, 74, 0.1); }
-.teacher-dark .pp-callout.hog { border-left-color: #2ec16e; background: rgba(46, 193, 110, 0.1); }
-.teacher-dark .pp-badge {
-  display: inline-block;
-  margin-left: 6px;
-  padding: 1px 8px;
-  border-radius: 999px;
-  font-size: 0.72rem;
-  font-weight: 700;
-  vertical-align: 1px;
-}
-.teacher-dark .pp-badge.weak { background: rgba(235, 87, 87, 0.18); color: #ff9d9d; }
-.teacher-dark .pp-badge.strong { background: rgba(46, 193, 110, 0.16); color: #7ee0a6; }
-.teacher-dark .lrt-cat.pp-weakest {
-  margin: -6px;
-  padding: 6px;
-  border-radius: 10px;
-  outline: 1px dashed rgba(235, 87, 87, 0.45);
-}
-.teacher-dark .pp-starrow { color: #f2c94c; letter-spacing: 1px; white-space: nowrap; }
-.teacher-dark .pp-starrow .off { color: rgba(255, 255, 255, 0.15); }
 
 /* --- Login-korten (utskriftsvänliga) -------------------------------------
    Overlayen + verktygsraden mörknar; SJÄLVA korten hålls vita med mörk text –
@@ -506,33 +402,10 @@
 .teacher-dark.login-cards-overlay { background: var(--t-bg); }
 .teacher-dark .lc-title { color: var(--t-text); }
 
-
 /* --- Ämnesläsning i lärarstatistiken (issue #674) -------------------------
    Källfiltret Alla / Läsresan / Ämnesläsning i Läsresan-fliken
    (teacher-lasresan.js) + sektionen "📖 Ämnesläsning" i Per område
    (teacher-amneslasning.js, bygger på lrt-/pp-klasserna ovan). */
-.teacher-dark .lrt-srcs {
-  display: inline-flex;
-  gap: 2px;
-  padding: 3px;
-  border: 1px solid var(--t-border);
-  border-radius: 999px;
-  background: var(--t-surface-2);
-}
-.teacher-dark .lrt-src {
-  padding: 5px 14px;
-  border: 0;
-  border-radius: 999px;
-  background: transparent;
-  color: var(--t-muted);
-  font: inherit;
-  font-size: 0.88rem;
-  font-weight: 600;
-  cursor: pointer;
-}
-.teacher-dark .lrt-src:hover { color: var(--t-text); }
-.teacher-dark .lrt-src.active { background: var(--t-accent); color: #fff; }
-.teacher-dark .lrt-src:focus-visible { outline: 2px solid var(--t-accent); outline-offset: 2px; }
 .teacher-dark .lrt-att-src { font-size: 0.85em; }
 .teacher-dark .am-teacher { margin-top: 22px; padding-top: 14px; border-top: 1px solid var(--t-border); }
 .teacher-dark .am-title { display: flex; gap: 6px; align-items: center; margin: 0 0 4px; }

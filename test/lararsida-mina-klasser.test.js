@@ -147,11 +147,10 @@ describe("avstängda moduler (§3.2)", () => {
       matchdagen: null, // #869: per elev – aldrig "av" för klassen, fliken syns bara när någon elev har den
     });
   });
-  it("nedtonad '· av' + texten med länk till Vad eleverna ser; statistiken står kvar under", () => {
+  it("spel som är av ligger sist i en egen grupp (#995) + texten med länk till Vad eleverna ser; statistiken står kvar under", () => {
     const tc = src("teacher-class.js");
-    assert.match(tc, /stats-tab\$\{av\(t\) \? " av" : ""\}/);
-    assert.match(tc, /· av/);
-    assert.match(tc, /av\(tab\) \? avNotis\(ctx, pane, tab, opts\) : pane/);
+    assert.match(tc, /h\("optgroup", \{ label: "Av för klassen" \}/);
+    assert.match(tc, /av\(tab\) \? avNotis\(ctx, ruta, tab, .*: ruta;/);
     const a = src("teacher-stats-av.js");
     assert.match(a, /är avstängd för \$\{esc\(klass\)\}\.<\/b> Eleverna ser den inte\. Slå på den under/);
     assert.match(a, /#\/larare\/klassen\/ser\?.*del: "spel"/);
@@ -205,8 +204,9 @@ describe("Vad eleverna ser (§3.3)", () => {
 
 describe("mobil (320–375 px)", () => {
   const css = () => readFileSync(new URL("../src/styles/43-larare-mina-klasser.css", import.meta.url), "utf8");
-  it("statistikens underflikar radbryts", () => {
-    assert.match(css(), /\.teacher-dark\.mk-page \.stats-tabs \{ display: flex; flex-wrap: wrap/);
+  it("statistikens val radbryts", () => {
+    const hur = readFileSync(new URL("../src/larare-klassen/hur.css", import.meta.url), "utf8");
+    assert.match(hur, /\.mk-page \.stats-val \{ display: flex; flex-wrap: wrap/);
   });
   it("styles.css är byggd av delarna", () => {
     const alla = readFileSync(new URL("../src/styles.css", import.meta.url), "utf8");

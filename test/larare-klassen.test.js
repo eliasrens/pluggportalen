@@ -15,6 +15,8 @@ const { klassHash, startVal } = await import("../src/teacher-mina-val.js");
 const { adressPaPlats } = await import("../src/larare-ram/klassadress.js");
 const { farLamna, harOsparat, vaktaSidan } = await import("../src/larare-klassen/vakt.js");
 const { direktval } = await import("../src/larare-klassen/direktval.js");
+const { stickerUt } = await import("../src/larare-klassen/oversikt.js");
+const { iTur, nyaModuler } = await import("../src/larare-klassen/moduler.js");
 
 const val = (sida, q) => startVal([{ id: "4a", name: "4A" }], { sida, query: new URLSearchParams(q) });
 
@@ -124,5 +126,50 @@ describe("ett val som sparas direkt", () => {
     slapp();
     await lugn();
     assert.deepEqual(f.sparat, [5, 8]);
+  });
+});
+
+describe("det som sticker ut (Hur går det?)", () => {
+  const NU = Date.UTC(2026, 11, 31), for_ = (d) => ({ seconds: (NU - d * 86_400_000) / 1000 });
+  const spelat = (r, t, dagar, kat = "fakta") => ({ vikingar: { quiz: { stars: 2, completed: true, plays: 1, lastPlayed: for_(dagar), cat: { [kat]: { r, t } } } } });
+  const klass = ["a", "b", "c", "d", "e"].map((id) => ({ id, namn: id.toUpperCase() }));
+  it("elever som behöver hjälp, inte har spelat, inte har börjat eller kommit långt", () => {
+    const u = stickerUt(klass, new Map([["a", spelat(8, 20, 1)], ["b", spelat(19, 20, 20, "analys")], ["c", spelat(1, 5, 2)], ["d", {}]]), NU);
+    assert.deepEqual(u.rader.map((r) => [r.rubrik, r.elever.map((e) => `${e.id} ${e.info}`.trim())]), [
+      ["Under 50 % rätt", ["a 40 %"]], // c har svarat på för få frågor
+      ["Inte spelat på två veckor", ["b 20 dagar"]],
+      ["Har inte börjat", ["d", "e"]],
+      ["Minst 85 % rätt", ["b 95 %"]],
+    ]);
+    assert.deepEqual([u.aktiva, u.antal, u.svagast.pct], [2, 5, 36]);
+  });
+  it("ingenting att visa: inga rader", () => assert.deepEqual(stickerUt([], new Map(), NU).rader, []));
+});
+
+describe("slå på och av en del för klassen", () => {
+  it("rör bara delen man ändrar; en del som är av som standard står i enabledModules", () => {
+    const cls = { hiddenModules: ["shop"], enabledModules: ["ekvationsresan"] };
+    assert.deepEqual(nyaModuler(cls, { lasresan: false }), { hidden: ["shop", "lasresan"], enabled: ["ekvationsresan"] });
+    assert.deepEqual(nyaModuler(cls, { shop: true, schack: true }), { hidden: [], enabled: ["ekvationsresan", "schack"] });
+    assert.deepEqual(nyaModuler(cls, { ekvationsresan: false }), { hidden: ["shop"], enabled: [] });
+    assert.deepEqual(nyaModuler({ hiddenModules: ["schack"], enabledModules: ["schack"] }, { schack: true }), { hidden: [], enabled: ["schack"] });
+  });
+  it("snabba klick sparas i tur och ordning, också efter ett fel", async () => {
+    const cls = { id: "k" }, ut = [];
+    const steg = (n, fel) => () => new Promise((ja, nej) => setTimeout(() => { ut.push(n); fel ? nej(new Error(n)) : ja(n); }, 5 - n));
+    const svar = await Promise.allSettled([iTur(cls, steg(1)), iTur(cls, steg(2, true)), iTur(cls, steg(3))]);
+    assert.deepEqual([ut, svar.map((s) => s.status)], [[1, 2, 3], ["fulfilled", "rejected", "fulfilled"]]);
+  });
+});
+
+describe("flikar med ett val bredvid", () => {
+  it("ett id utanför raden: ingen flik är vald, men den första går att nå med Tab", () => {
+    const f = ui.flikar({ namn: "Del", val: [{ id: "a", text: "A" }, { id: "b", text: "B" }], vald: "spel", rita: (id) => ui.h("p", {}, id) });
+    const knappar = () => f.el.querySelectorAll("[role=tab]").map((k) => [k.getAttribute("aria-selected"), k.getAttribute("tabindex")]);
+    assert.deepEqual(knappar(), [["false", "0"], ["false", "-1"]]);
+    assert.equal(f.panel.textContent, "spel");
+    f.byt("b");
+    assert.deepEqual(knappar(), [["false", "-1"], ["true", "0"]]);
+    assert.ok(f.panel.getAttribute("aria-labelledby"));
   });
 });
