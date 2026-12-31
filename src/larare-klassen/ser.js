@@ -29,20 +29,20 @@ export async function sidan(vy) {
     return { ...fall, om() { antal(); if (!ritad?.osparat?.()) fall.om(); } };
   }
 
-  let lagesdel = null;
+  let lagesdel = null, omradeslistan = null;
   const omradena = () => {
     const vard = h("div");
     hamtaTill(vard, "områdena", async () => {
       const library = await store.loadLibrary();
       lagesdel = ovningslagen(library);
-      const val = omradesval(vy, library, { sparat: () => lagesdel?.om() });
+      const val = omradeslistan = omradesval(vy, library, { sparat: () => lagesdel?.om() });
       queueMicrotask(() => lagesdel?.folj());
       return library.length ? [val, h("div", { class: "kl-lagesdel" }, lagesdel.el)] : [val];
     }, () => delen() === "omraden");
     return vard;
   };
   const rita = (id) => {
-    lagesdel = spel = null;
+    lagesdel = spel = omradeslistan = null;
     if (id === "omraden") return omradena();
     spel = spelOchDelar(vy);
     return spel.el;
@@ -73,6 +73,11 @@ export async function sidan(vy) {
       if (nu.del === "spel") d.folj(nu.oppen === "byar" ? null : nu.oppen);
       spel?.byar?.folj();
       lagesdel?.folj();
+    },
+    synka() {
+      spel?.synka();
+      omradeslistan?.synka?.();
+      lagesdel?.om();
     },
     stada: d.stada,
   };

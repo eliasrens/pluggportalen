@@ -115,7 +115,7 @@ function panel(vy, m, { synkaRad }) {
 }
 
 /**
- * Delens innehåll: { el, panel(id), byar }. panel(id) ger detaljytans innehåll, eller null om
+ * Delens innehåll: { el, panel(id), byar, synka() }. panel(id) ger detaljytans innehåll, eller null om
  * delen inte finns. byar är delen Byar (fallMedAdress), eller null när rollen inte har den.
  */
 export function spelOchDelar(vy) {
@@ -131,7 +131,7 @@ export function spelOchDelar(vy) {
   };
   for (const m of TOGGLABLE_MODULES) {
     reglagen.set(m.id, reglage({ namn: `${m.label} för ${cls.name || cls.id}`, pa: modulPa(cls, m), spara: async (pa) => {
-      await sattModuler(cls, { [m.id]: pa });
+      await sattModuler(cls, { [m.id]: pa }, reglagen.get(m.id).knapp);
       synka();
       if (oppen?.id === m.id) oppen.andrad();
     } }));
@@ -142,7 +142,7 @@ export function spelOchDelar(vy) {
     bekrafta(fraga, {
       text: `${av.map((m) => m.label).join(", ").replace(/, ([^,]*)$/, " och $1")} slås på för ${cls.name || cls.id}.`, knapp: "Ja, visa alla", tabort: false,
       onJa: async () => {
-        await sattModuler(cls, Object.fromEntries(av.map((m) => [m.id, true])));
+        await sattModuler(cls, Object.fromEntries(av.map((m) => [m.id, true])), fraga);
         synka();
         oppen?.andrad();
       },
@@ -159,14 +159,21 @@ export function spelOchDelar(vy) {
     h("span", { class: "lu-vaxer lu-radtext" }, h("span", { class: "lu-radnamn" }, s.namn), h("span", { class: "lu-svag" }, `${s.text} Går inte att stänga av här.`)),
     (admin || !s.admin) && lank(s.till, s.hash)))));
 
+  let byform = null;
   const byar = admin ? fallMedAdress(vy, "byar", { rubrik: "Byar som klassen ser", rita: () => {
     const vard = h("div");
-    hamtaTill(vard, "byarna", async () => (await import("../teacher-class-villages.js")).klassensByar(cls, store.classes));
+    hamtaTill(vard, "byarna", async () => (byform = (await import("../teacher-class-villages.js")).klassensByar(cls, store.classes)));
     return vard;
   } }) : null;
   return {
     el: h("div", { class: "lu-spalter kl-spel" }, meny, h("div", {}, sjalva, byar && h("div", { class: "kl-byardel" }, byar.el))),
     byar,
+    /** Klassen har sparats från en sida som läraren har lämnat. */
+    synka() {
+      synka();
+      oppen?.andrad();
+      byform?.synka?.();
+    },
     panel(id) {
       const m = TOGGLABLE_MODULES.find((x) => x.id === id);
       if (!m) return null;

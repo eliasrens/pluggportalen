@@ -103,12 +103,12 @@ export async function createAccountsFromEntries(entries, onProgress) {
 // ge mynt, namn/avatar, skapa nya konton och lägg till befintliga elever.
 // Tabellen själv bor i teacher-elever-tabell.js / teacher-elever-atgarder.js.
 
-/** Ändra vilka elever som är med i klassen: andra(id:n nu) → id:n. Hela listan skrivs, så en ändring i taget. */
-export const andraKlassensElever = (cls, andra) => iTur(cls, async () => {
+/** Ändra vilka elever som är med i klassen: andra(id:n nu) → id:n. Hela listan skrivs, så en ändring i taget. val: se iTur. */
+export const andraKlassensElever = (cls, andra, val) => iTur(cls, async () => {
   const ids = andra(cls.studentIds || []);
   await data.setClassStudents(cls.id, ids);
   cls.studentIds = ids;
-});
+}, val);
 
 /** Ge mynt-rutan (antal, +10, +50, Ge). Kopplas med wireGiveCoins. */
 export const giveCoinsHtml = () => `<div class="give-coins">
@@ -248,7 +248,7 @@ export function renderCreateAccounts(host, { cls, students, onCreated }) {
         created.forEach((c) => students.push({ id: c.id, namn: c.namn, username: c.username, avatarId: "fox" }));
         let fel = null;
         try {
-          await andraKlassensElever(cls, (ids) => [...ids, ...created.map((c) => c.id)]);
+          await andraKlassensElever(cls, (ids) => [...ids, ...created.map((c) => c.id)], { vad: "Nya elevkonton i klassen", vid: editorHost });
         } catch (err) {
           fel = `Kontona skapades men klasskopplingen misslyckades: ${esc(err.message)}`;
         }
@@ -291,7 +291,7 @@ export function renderAddExisting(host, { cls, students, onAdded }) {
       return void (box.querySelector(".mm-link-flash").innerHTML = `<span class="gc-err">Kryssa i minst en elev.</span>`);
     btn.disabled = true;
     try {
-      await andraKlassensElever(cls, (ids) => [...ids, ...picked]);
+      await andraKlassensElever(cls, (ids) => [...ids, ...picked], { vad: "Lägg till elever", vid: btn });
       onAdded();
     } catch (err) {
       box.querySelector(".mm-link-flash").innerHTML = `<span class="gc-err">Kunde inte lägga till: ${esc(errText(err))}</span>`;

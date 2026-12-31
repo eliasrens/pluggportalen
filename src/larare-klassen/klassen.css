@@ -26,6 +26,18 @@ body:has(.mk-page) .container { max-width: none; margin: 0; padding: 0; }
 .mk-page .kl-hjalptext a, .mk-page .lu-svag a { color: var(--lu-markering); }
 .mk-page .kl-flash { margin-top: var(--lu-avst-8); }
 
+/* --- Det här sparades inte (missat.js): längst ned i fönstret, på alla lärarsidor -- */
+.larare-ui.kl-missat {
+  position: fixed; inset: auto var(--lu-avst-16) var(--lu-avst-16); z-index: var(--z-toast); display: flex; align-items: flex-start; gap: var(--lu-avst-16);
+  width: fit-content; max-width: min(640px, calc(100vw - 2 * var(--lu-avst-16))); margin-inline: auto; padding: var(--lu-avst-12) var(--lu-avst-16);
+  border: 1px solid var(--lu-uppmarksamhet); border-radius: var(--lu-horn-3); background: var(--lu-yta); color: var(--lu-text); box-shadow: var(--lu-skugga); font: 400 var(--lu-text-2)/1.45 var(--lu-typsnitt);
+}
+.kl-missat .kl-missat-lista { display: grid; gap: var(--lu-avst-8); min-width: 0; max-height: 40vh; overflow-y: auto; overflow-wrap: anywhere; }
+.kl-missat .kl-missat-lista > p { margin: 0; }
+.kl-missat .kl-missat-lista b { color: var(--lu-uppmarksamhet); font-weight: 600; }
+.kl-missat > .lu-knapp { flex: none; }
+@media print { .kl-missat { display: none; } }
+
 /* --- Detaljytans delar --------------------------------------------------------- */
 .mk-page .kl-skymd { display: grid; justify-items: start; gap: var(--lu-avst-8); margin-bottom: var(--lu-avst-16); }
 .mk-page .kl-skymd > p { margin: 0; }

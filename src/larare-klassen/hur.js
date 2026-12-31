@@ -80,8 +80,8 @@ export async function sidan(vy) {
       if (resultat.contains(valet)) valet.focus({ preventScroll: true });
     },
     onProgress: (progress) => topp.replaceChildren(...oversikt(klassens, progress, visaElev)),
-    slaPa: async (modul) => {
-      await sattModuler(cls, { [modul]: true });
+    slaPa: async (modul, vid) => {
+      await sattModuler(cls, { [modul]: true }, vid);
       store.notify();
     },
   }).then((s) => {
@@ -117,6 +117,7 @@ export async function sidan(vy) {
       if (d.yta.vald && (d.yta.vald !== fore || visad !== visadDel)) tryckPa(raden(d.yta.vald));
       visadDel = visad;
     },
+    synka: () => stat?.synka(),
     stada() {
       slut = true;
       sluta?.();

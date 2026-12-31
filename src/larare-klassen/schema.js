@@ -41,6 +41,7 @@ export async function sidan(vy) {
   return {
     el: d.el,
     visa: folj,
+    synka: () => schema?.synka(),
     stada() {
       borta = true;
       d.stada();

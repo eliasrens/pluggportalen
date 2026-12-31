@@ -45,6 +45,7 @@ export function renderAnpassningar(ctx, cls, host, store, { lista, andrat = () =
 
   function uppdatera() {
     const n = valda().length;
+    if (raknar) antal(); // en vald elev kan ha tagits ur klassen
     wrap.querySelector(".mda-valda").hidden = !alla().length;
     valjAlla.querySelector("span").textContent = allaValda() ? "Avmarkera alla" : "Välj alla";
     wrap.querySelectorAll("[data-massa]").forEach((b) => (b.disabled = !n));
@@ -55,7 +56,12 @@ export function renderAnpassningar(ctx, cls, host, store, { lista, andrat = () =
       e.classList.toggle("pa", pa || klassPa(cls));
     });
   }
-  const antal = () => (resultat.textContent = valda().length ? `${valda().length} ${valda().length === 1 ? "vald" : "valda"}` : "");
+  let raknar = true; // raden visar hur många som är valda, inte hur det gick att spara
+  const antal = () => {
+    const n = valda().length, text = n ? `${n} ${n === 1 ? "vald" : "valda"}` : "";
+    raknar = true;
+    if (resultat.textContent !== text) resultat.textContent = text;
+  };
   lista.addEventListener("change", (e) => {
     if (!e.target.matches("input[data-valj]")) return;
     antal();
@@ -72,11 +78,13 @@ export function renderAnpassningar(ctx, cls, host, store, { lista, andrat = () =
     if (!knapp) return;
     const pa = knapp.dataset.massa === "1";
     const uids = valda();
+    const vilka = uids.length > 3 ? `${uids.length} elever` : alla().filter((c) => c.checked).map((c) => c.getAttribute("aria-label").replace(/^Välj /, "")).join(", ");
     wrap.querySelectorAll("[data-massa]").forEach((b) => (b.disabled = true));
+    raknar = false;
     resultat.textContent = "Sparar…";
     try {
       const { sparaElevModuler } = await import("../md-inst-data.js");
-      await iTur(cls, () => sparaElevModuler(cls, uids, pa));
+      await iTur(cls, () => sparaElevModuler(cls, uids, pa), { vad: `Matchdagen ${pa ? "på" : "av"} för ${vilka}`, vid: wrap });
       resultat.innerHTML = `<span class="lu-sparat">Sparat ✓ Matchdagen ${pa ? "på" : "av"} för ${uids.length} ${uids.length === 1 ? "elev" : "elever"}</span>`;
       andrat();
       store.notify?.();

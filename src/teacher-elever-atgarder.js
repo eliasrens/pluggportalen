@@ -54,7 +54,7 @@ export function oppnaRadpanel(host, typ, { cls, s, students, klasser = [], stang
       knapp: "Ta ur klassen",
       onAvbryt: stang,
       onJa: async () => {
-        await andraKlassensElever(cls, (ids) => ids.filter((id) => id !== s.id));
+        await andraKlassensElever(cls, (ids) => ids.filter((id) => id !== s.id), { vad: `Ta ${s.namn || s.username || s.id} ur klassen`, vid: host });
         borta();
       },
     });
@@ -67,7 +67,7 @@ export function oppnaRadpanel(host, typ, { cls, s, students, klasser = [], stang
       onJa: async () => {
         // Ur klassen FÖRST: setClassStudents skriver students/{id}.classIds (merge) och
         // återskapade förr ett tomt elevdokument när kontot redan var raderat (#805).
-        await andraKlassensElever(cls, (ids) => ids.filter((id) => id !== s.id));
+        await andraKlassensElever(cls, (ids) => ids.filter((id) => id !== s.id), { vad: `Ta bort kontot för ${s.namn || s.username || s.id}`, vid: host });
         try {
           await data.deleteStudent(s.id);
         } catch (err) {

@@ -33,9 +33,9 @@ const FLIKAR = ["amnen", "omraden", "prov"];
  *   tab?: string                        // delen från början (annars den senaste)
  *   onTab?: (key: string) => void       // läraren valde en annan del
  *   onProgress?: (progress: Map) => void  // elevernas progress är läst
- *   slaPa?: (modul: string) => Promise<void>  // slå på en avstängd del för klassen
+ *   slaPa?: (modul: string, vid?: HTMLElement) => Promise<void>  // slå på en avstängd del för klassen
  * }} opts
- * @returns {Promise<{visa: (key: string|null) => Promise<string>, stada: () => void}>}
+ * @returns {Promise<{visa: (key: string|null) => Promise<string>, synka: () => void, stada: () => void}>}
  *   visa() väntar tills delen är ritad och svarar med den som visas; stada() stänger lyssnare.
  */
 export async function renderClassStats(ctx, host, opts) {
@@ -97,10 +97,14 @@ export async function renderClassStats(ctx, host, opts) {
   }
   /** Slå på delen för klassen: beskedet försvinner, resultaten står kvar. */
   async function slaPa(tab) {
-    await opts.slaPa(tab.modul);
-    for (const [key, d] of delar) if (finns(key).modul === tab.modul) d.ruta.querySelector(".stats-av-notis")?.remove();
+    await opts.slaPa(tab.modul, delar.get(tab.key)?.ruta.querySelector(".stats-av-notis"));
+    synka();
+  }
+  /** Delar som är på nu, här eller från en annan sida: beskedet försvinner, och namnen följer med. */
+  function synka() {
+    for (const [key, d] of delar) if (!av(finns(key))) d.ruta.querySelector(".stats-av-notis")?.remove();
     f.el.querySelectorAll("[role=tab]").forEach((b, i) => b.replaceChildren(namn(iRaden[i])));
-    ritaSpel(tab.key);
+    ritaSpel(spel.value);
   }
 
   ritaSpel(start);
@@ -117,6 +121,7 @@ export async function renderClassStats(ctx, host, opts) {
       await delar.get(tab.key)?.klar;
       return tab.key;
     },
+    synka,
     stada: () => delar.forEach(lamna),
   };
 }

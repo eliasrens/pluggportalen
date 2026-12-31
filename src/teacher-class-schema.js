@@ -63,13 +63,14 @@ export async function klassensVeckoschema(vy, library, { stang, onChange } = {})
   const senast = { amne: subjects[0]?.id || "", start: "08:00", slut: "09:00" };
 
   // --- Sparandet: en skrivning per ändring, på det som senast sparades ------------
-  function spara(andra) {
+  const rubrik = avsnitt("Veckoschema");
+  function spara(andra, vid = rubrik) {
     return iTur(cls, async () => {
       s = await setClassSchema(cls.id, andra(normalizeSchema(cls.schema) || s));
       cls.schema = s;
       onChange?.();
       rita();
-    });
+    }, { vad: "Veckoschemat", vid });
   }
 
   /** Lektionens ämne har inget i klassen → eleverna ser allt (B.4). */
@@ -171,7 +172,7 @@ export async function klassensVeckoschema(vy, library, { stang, onChange } = {})
       fel.textContent = "";
       knappar.forEach((b) => (b.disabled = true));
       try {
-        await spara(andra);
+        await spara(andra, form);
         slapp();
         if (form.isConnected) stang();
         kvitto.visa();
@@ -207,11 +208,19 @@ export async function klassensVeckoschema(vy, library, { stang, onChange } = {})
   const tick = setInterval(ritaLage, 15000); // raden om läget följer klockan
   const ny = knapp({ text: "Lägg till lektion", ikon: "plus" });
   ny.setAttribute("data-lu-valj", "ny");
-  const rubrik = avsnitt("Veckoschema");
   rubrik.append(kvitto.el);
   return {
     el: h("section", { class: "kl-schema" }, rubrik, reglage, lage, vecka, okanda, h("div", { class: "lu-knappar" }, ny), amnen.el),
     panel,
+    /** Schemat har sparats från en sida som läraren har lämnat. */
+    synka() {
+      const nytt = normalizeSchema(cls.schema);
+      if (!nytt || JSON.stringify(nytt) === JSON.stringify(s)) return;
+      s = nytt;
+      reglage.satt(s.pa);
+      rita();
+      amnen.om();
+    },
     ritaLage, // fokusläget gäller före schemat, så raden följer med när klassen låses
     folj: amnen.folj,
     stada: () => { clearInterval(tick); direkta.forEach((d) => d.spola()); },

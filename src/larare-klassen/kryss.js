@@ -18,7 +18,8 @@ export function kryss({ namn, bild, under, vald, data }) {
 
 /**
  * Spararaden för rutorna i `rot`. spara() skriver det som är kryssat. andrat() anropas när
- * något kryssas, ångras eller har sparats. Svarar { el, satt(ja): kryssa alla eller inga, osparat() }.
+ * något kryssas, ångras eller har sparats. Svarar { el, satt(ja): kryssa alla eller inga, osparat(),
+ * synka(ar): det som är sparat har ändrats någon annanstans. Kryss som läraren har ändrat står kvar }.
  */
 export function kryssform(rot, { spara, andrat = () => {} }) {
   const rutor = [...rot.querySelectorAll("input")];
@@ -50,6 +51,12 @@ export function kryssform(rot, { spara, andrat = () => {} }) {
     satt(ja) {
       rutor.forEach((r) => (r.checked = ja));
       koll();
+    },
+    synka(ar) {
+      const orord = !skiljer();
+      sparat = rutor.map((r) => !!ar(r));
+      if (orord) rutor.forEach((r, i) => (r.checked = sparat[i]));
+      if (!rutor.some((r) => r.disabled)) koll(); // annars sparas de just nu
     },
   };
 }

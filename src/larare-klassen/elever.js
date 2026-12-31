@@ -62,5 +62,10 @@ export async function sidan(vy) {
   });
   verktygen = await anpassningar.render(ctx, cls, verktyg, store, { lista, andrat: () => panel?.synkaPa() });
 
-  return { el: d.el, visa: () => d.folj(nu.elev || nu.oppen), stada: d.stada };
+  const synka = () => {
+    tabell.synka();
+    verktygen.uppdatera();
+    panel?.synkaPa();
+  };
+  return { el: d.el, visa: () => d.folj(nu.elev || nu.oppen), synka, stada: d.stada };
 }

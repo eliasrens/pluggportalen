@@ -16,6 +16,7 @@ const VANTA_MS = 700;
  * falt: rullgardinen eller elementet runt radioknapparna. las() ger värdet som visas, satt(v)
  * visar ett värde och spara(v) sparar det. text(v, svar) är kvittot (standard "Sparat").
  * Svarar { kvitto, fel, spola(), satt(v) }. spola() sparar ett val som väntar, när ytan stängs.
+ * satt(v): det här är sparat nu. Ett val som läraren just gör står kvar.
  */
 export function direktval(falt, { las, satt, spara, text }) {
   const kvitto = sparat(), fel = h("p", { class: "lu-fel", role: "alert" });
@@ -54,5 +55,5 @@ export function direktval(falt, { las, satt, spara, text }) {
     else kor();
   });
   falt.addEventListener("focusout", (e) => { if (vantar() && !falt.contains(e.relatedTarget)) spola(); });
-  return { kvitto: kvitto.el, fel, spola: () => { if (vantar()) spola(); }, satt: (v) => { gallande = v; satt(v); } };
+  return { kvitto: kvitto.el, fel, spola: () => { if (vantar()) spola(); }, satt: (v) => { const orord = las() === gallande; gallande = v; if (orord) satt(v); } };
 }

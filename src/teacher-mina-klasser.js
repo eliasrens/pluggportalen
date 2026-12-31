@@ -21,6 +21,7 @@ import { filterClasses, myRole, studentsInClasses } from "./teacher-role.js";
 import { lastStatsTab } from "./teacher-stats-av.js";
 import { KLASSEN_BASE, klassHash, klassSida, laddningar, sidHjalp, sidSektioner, startVal } from "./teacher-mina-val.js";
 import { enkelSida, laddaStil, narBorta } from "./larare-klassen/sida.js";
+import { allaSparade, narSparat, vantar } from "./larare-klassen/tur.js";
 import { farLamna, vaktaSidan } from "./larare-klassen/vakt.js";
 import { lasTema } from "./larare-ui/tema.js";
 
@@ -37,6 +38,9 @@ const lasAdress = () => {
   return { sida: path.slice(KLASSEN_BASE.length + 1), query: new URLSearchParams(query || "") };
 };
 
+/** Så länge väntar sidan på det som sparas (utan nät blir det aldrig klart). */
+const TAK_MS = 5_000;
+
 const nyLaddning = laddningar();
 let monterad = null; // { page, visa } så länge man är kvar under Klassen
 
@@ -51,6 +55,11 @@ export function visaKlassen() {
 export async function mountKlassen(ctx) {
   const galler = nyLaddning();
   if (!galler()) return;
+  if (vantar()) { // klasserna läses när det som läraren nyss ändrade är sparat
+    ctx.app.replaceChildren(el(`<div class="spinner" role="status">Sparar…</div>`));
+    await allaSparade(TAK_MS);
+    if (!galler()) return;
+  }
   ctx.app.replaceChildren(el(`<div class="spinner">Laddar klasser…</div>`));
   let classes, students, role;
   try {
@@ -73,7 +82,7 @@ export async function mountKlassen(ctx) {
   const topp = page.querySelector(".mk-topp");
   const panel = page.querySelector(".mk-sida");
   let visad = { id: undefined, sida: undefined };
-  let oppnadSida = null; // { el, visa?, stada? } ur SIDOR
+  let oppnadSida = null; // { el, visa?, synka?, stada? } ur SIDOR
   let ritar = 0;
 
   const adress = () => klassHash(store.selectedId, nu.sida, nu);
@@ -133,6 +142,7 @@ export async function mountKlassen(ctx) {
   }
 
   function update() {
+    if (!page.isConnected) return klasserAndrade(); // en sparning blev klar när läraren hade gått: bara menyn följer med
     const cls = store.selected();
     const id = cls ? cls.id : null;
     if (id !== visad.id || nu.sida !== visad.sida) {
@@ -167,6 +177,11 @@ export async function mountKlassen(ctx) {
     store.select(id);
   });
   store.subscribe(update);
+  // En sparning blev klar som läraren inte ser längre: klassen här får veta det, och sidan visar det.
+  const slutaSynka = narSparat((id, nytt) => {
+    Object.assign(store.get(id) || {}, nytt);
+    if (id === store.selectedId) oppnadSida?.synka?.();
+  });
   ctx.app.replaceChildren(page);
   const vakt = vaktaSidan(page, window, isTeacher);
   monterad = { page, visa };
@@ -176,6 +191,7 @@ export async function mountKlassen(ctx) {
     oppnadSida?.stada?.();
     oppnadSida = null;
     sluta();
+    slutaSynka();
     vakt.stada();
     if (monterad?.page === page) monterad = null;
   });

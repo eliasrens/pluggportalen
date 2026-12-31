@@ -32,11 +32,12 @@ export function nyaModuler(cls, andringar) {
   return { hidden, enabled };
 }
 
-/** Spara ändringarna för klassen (en skrivning) och uppdatera cls. */
-export function sattModuler(cls, andringar) {
+/** Spara ändringarna för klassen (en skrivning) och uppdatera cls. vid = det läraren tryckte på (iTur). */
+export function sattModuler(cls, andringar, vid) {
+  const vad = TOGGLABLE_MODULES.filter((m) => Object.hasOwn(andringar, m.id)).map((m) => `${m.label} ${andringar[m.id] ? "på" : "av"}`).join(", ");
   return iTur(cls, async () => {
     const { hidden, enabled } = nyaModuler(cls, andringar);
     cls.hiddenModules = await data.setClassHiddenModules(cls.id, hidden, enabled);
     cls.enabledModules = enabled;
-  });
+  }, { vad, vid });
 }

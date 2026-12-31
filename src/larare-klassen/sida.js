@@ -5,12 +5,13 @@
 // ligger stilen, sidhuvudet med ? (hjälptexten), detaljytan med egen adress och
 // värden för de äldre formulären. Laddas med import() (#271).
 //
-// En sida är sidan(vy) → { el, visa?(), stada?() }. vy kommer från
+// En sida är sidan(vy) → { el, visa?(), synka?(), stada?() }. vy kommer från
 // teacher-mina-klasser.js: { ctx, cls, store, admin, nu, oppnad(detalj), bytDel(del), farLamna(rot), hjalp, flash }.
 //   nu       – sidans plats i adressen: { sida, del, oppen, elev }
 //   oppnad() – en detalj ({ elev: id } eller { oppen: nyckel }) öppnades, eller stängdes (null): adressen följer med
 //   bytDel() – läraren valde en annan del av sidan (en flik): adressen följer med
 // visa() anropas när adressen har bytts på samma sida och klass (bakåtknappen, en länk).
+// synka() när något på klassen har sparats som läraren inte ser längre (tur.js): visa det som gäller nu.
 // stada() när sidan eller klassen byts: stäng lyssnare.
 // ============================================================================
 

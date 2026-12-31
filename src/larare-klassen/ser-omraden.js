@@ -12,6 +12,7 @@ import * as data from "../data.js";
 import { availableGamemodes, classAreaHiddenModes } from "../game-shared.js";
 import { avsnitt, h, knapp, tomtLage } from "../larare-ui/index.js";
 import { kryss, kryssform } from "./kryss.js";
+import { iTur } from "./tur.js";
 
 const MATERIAL = "#/larare/material/plugga";
 const klassNamn = (cls) => cls.name || cls.id;
@@ -19,7 +20,7 @@ const valda = (cls) => new Set((Array.isArray(cls.assignedAreas) ? cls.assignedA
 const antalText = (n, ett, flera) => `${n} ${n === 1 ? ett : flera}`;
 const laggIn = (ctx) => knapp({ text: "Lägg in innehåll", ikon: "plus", onClick: () => ctx.go(MATERIAL) });
 
-/** Områdena att kryssa i, per ämne. sparat() anropas när valet har sparats. */
+/** Områdena att kryssa i, per ämne. sparat() anropas när valet har sparats. Har synka(): det som är sparat har ändrats. */
 export function omradesval({ ctx, cls }, library, { sparat = () => {} } = {}) {
   const amnen = (library || []).filter((amne) => amne.areas.length);
   if (!amnen.length) {
@@ -43,13 +44,16 @@ export function omradesval({ ctx, cls }, library, { sparat = () => {} } = {}) {
     andrat: rita,
     async spara() {
       const picked = ikryssade().map((r) => ({ subjectId: r.getAttribute("data-subj"), areaId: r.getAttribute("data-area") }));
-      await data.setClassAssignments(cls.id, picked);
-      cls.assignedAreas = picked;
+      await iTur(cls, async () => {
+        await data.setClassAssignments(cls.id, picked);
+        cls.assignedAreas = picked;
+      }, { vad: "Områden", vid: lista });
       sparat();
     },
   });
   rita();
-  return h("div", {}, h("div", { class: "kl-lagesrad" }, lage, rensa), lista, form.el);
+  const synka = () => { const nu = valda(cls); form.synka((r) => nu.has(`${r.getAttribute("data-subj")}/${r.getAttribute("data-area")}`)); };
+  return Object.assign(h("div", {}, h("div", { class: "kl-lagesrad" }, lage, rensa), lista, form.el), { synka });
 }
 
 /** Områdena som gäller för klassen: de valda, annars alla. Ämnen utan områden hoppas över. */
@@ -87,8 +91,10 @@ export function lagen({ ctx, cls }, library, { sparat = () => {} } = {}) {
       for (const omrade of lista.querySelectorAll(".kl-lagen")) {
         map[omrade.getAttribute("data-area")] = { hiddenModes: [...omrade.querySelectorAll("input")].filter((r) => !r.checked).map((r) => r.getAttribute("data-mode")) };
       }
-      const sparade = await data.setClassAreaModes(cls.id, map);
-      cls.areaModes = { ...(cls.areaModes || {}), ...sparade };
+      await iTur(cls, async () => {
+        const sparade = await data.setClassAreaModes(cls.id, map);
+        cls.areaModes = { ...(cls.areaModes || {}), ...sparade };
+      }, { vad: "Övningslägen", vid: lista });
       sparat();
     },
   });

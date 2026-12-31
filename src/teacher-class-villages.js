@@ -17,6 +17,7 @@ import * as data from "./data.js";
 import { normalizeHiddenVillages, visar } from "./gamemode-visibility.js";
 import { h, knapp, knapprad, sparat } from "./larare-ui/index.js";
 import { kryss, kryssform } from "./larare-klassen/kryss.js";
+import { iTur } from "./larare-klassen/tur.js";
 import { errText } from "./teacher-shared.js";
 import { possessiv } from "./text-format.js";
 
@@ -29,6 +30,7 @@ function klassGenitiv(namn) {
  * Innehållet i "Byar" för klassen `cls`.
  * @param {object} cls        klassdokumentet (muteras: cls.hiddenVillages vid spar)
  * @param {object[]} classes  ALLA klasser (lärarens klasslista)
+ * Svarar elementet, med synka(): det som är sparat för klassen har ändrats.
  */
 export function klassensByar(cls, classes) {
   const others = (Array.isArray(classes) ? classes : []).filter((c) => c.id !== cls.id);
@@ -43,7 +45,9 @@ export function klassensByar(cls, classes) {
   const form = kryssform(lista, {
     async spara() {
       const picked = [...lista.querySelectorAll("input")].filter((r) => !r.checked).map((r) => r.getAttribute("data-village"));
-      cls.hiddenVillages = await data.setClassHiddenVillages(cls.id, picked);
+      await iTur(cls, async () => {
+        cls.hiddenVillages = await data.setClassHiddenVillages(cls.id, picked);
+      }, { vad: "Byar som klassen ser", vid: lista });
     },
   });
 
@@ -75,10 +79,11 @@ export function klassensByar(cls, classes) {
   };
   const knappar = [knapp({ text: "Dölj för alla andra klasser", onClick: ownAll(true) }), knapp({ text: "Visa för alla", onClick: ownAll(false) })];
 
-  return h("div", { class: "kl-byar" },
+  const synka = () => { const nu = new Set(normalizeHiddenVillages(cls.hiddenVillages)); form.synka((r) => !nu.has(r.getAttribute("data-village"))); };
+  return Object.assign(h("div", { class: "kl-byar" },
     h("div", { class: "kl-lagesrad" }, h("p", { class: "lu-svag" }, `Byarna som ${namn} ser i världen. Den egna byn syns alltid.`),
       knapp({ text: "Visa alla", typ: "lank", onClick: () => form.satt(true) })),
     !visar("grannbyar") && h("p", { class: "lu-hjalp" }, "Just nu ser eleverna bara sin egen by. Valet här gäller när andra klassers byar visas igen."),
     lista, form.el,
-    h("div", { class: "kl-egen-by" }, h("h4", { class: "lu-underrubrik" }, `${klassGenitiv(namn)} egen by`), status, knapprad(...knappar, kvitto.el), fel));
+    h("div", { class: "kl-egen-by" }, h("h4", { class: "lu-underrubrik" }, `${klassGenitiv(namn)} egen by`), status, knapprad(...knappar, kvitto.el), fel)), { synka });
 }
