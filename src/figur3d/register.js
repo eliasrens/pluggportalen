@@ -42,6 +42,19 @@ export const REGISTER = {
     turtle: () => import("./figurer/turtle.js"),
     bee: () => import("./figurer/bee.js"),
     robot: () => import("./figurer/robot.js"),
+    // Säsongens köpbara figurer
+    "hw-av-spoke": () => import("./figurer/hw-av-spoke.js"),
+    "hw-av-fladdermus": () => import("./figurer/hw-av-fladdermus.js"),
+    "hw-av-pumpgubbe": () => import("./figurer/hw-av-pumpgubbe.js"),
+    "hw-av-mumie": () => import("./figurer/hw-av-mumie.js"),
+    "hw-av-haxkatt": () => import("./figurer/hw-av-haxkatt.js"),
+    "hw-av-vampyr": () => import("./figurer/hw-av-vampyr.js"),
+    "jul-av-pepparkaksgubbe": () => import("./figurer/jul-av-pepparkaksgubbe.js"),
+    "jul-av-snogubbe": () => import("./figurer/jul-av-snogubbe.js"),
+    "jul-av-ren": () => import("./figurer/jul-av-ren.js"),
+    "jul-av-pingvin": () => import("./figurer/jul-av-pingvin.js"),
+    "jul-av-isbjorn": () => import("./figurer/jul-av-isbjorn.js"),
+    "jul-av-tomtenisse": () => import("./figurer/jul-av-tomtenisse.js"),
   },
   // Senare utseenden: steg 2, och grenarna i steg 3. Samma nycklar som i ROBOT_EVOLUTION (art-characters-robot.js).
   utveckling: {

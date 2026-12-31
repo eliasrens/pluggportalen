@@ -76,9 +76,9 @@ export function arm(led, d, hand, farg, z = 0, { tjock = 4, nave = 4.4, handfarg
   ];
 }
 /** Standardkroppens båda armar, limb i art-style.js. Axlarna är 2 längre ut än i bilden. ner = längre ner på kroppen. */
-export const armar = (farg, { ner = 0, z = 0 } = {}) => [
-  ...arm("armV", `M35 ${66 + ner} Q28.5 ${71 + ner} 27 ${80 + ner}`, [27, 81 + ner], farg, z),
-  ...arm("armH", `M65 ${66 + ner} Q76 ${67.5 + ner} 79 ${75 + ner}`, [80, 77 + ner], farg, z),
+export const armar = (farg, { ner = 0, z = 0, handfarg = farg } = {}) => [
+  ...arm("armV", `M35 ${66 + ner} Q28.5 ${71 + ner} 27 ${80 + ner}`, [27, 81 + ner], farg, z, { handfarg }),
+  ...arm("armH", `M65 ${66 + ner} Q76 ${67.5 + ner} 79 ${75 + ner}`, [80, 77 + ner], farg, z, { handfarg }),
 ];
 
 /**

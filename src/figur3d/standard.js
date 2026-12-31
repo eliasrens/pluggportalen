@@ -30,11 +30,11 @@ export const stickerPar = (namn, [fx, fy, fz = 0], [sx, sy, sz = 0], r) =>
   par((d) => [{ namn, fot: [50 + d * (fx - 50), fy, fz], spets: [50 + d * (sx - 50), sy, sz], r }]);
 
 /** Ben, bål, mage och armar. mage: null = ingen. */
-export const stdKropp = ({ fot }, pals, mage, { fotter = pals, ben = pals, armfarg = pals } = {}) => [
+export const stdKropp = ({ fot }, pals, mage, { fotter = pals, ben = pals, armfarg = pals, handfarg = armfarg } = {}) => [
   ...benen(fot, fotter, ben),
   del("bal", svarvad(STDKROPP, DJUP, 30), pals),
   ...(mage ? [ritat("bal", pa(fyll(oval(50, 87, 12.5, 13.5, 24), [50, 87], 5), kropp, 0.5), mage, { glod: 0.5 })] : []),
-  ...armar(armfarg),
+  ...armar(armfarg, { handfarg }),
 ];
 export const stdHuvud = (farg, [mitt, r] = HUVUD) => del("huvud", agg(mitt, r, 28, 16), farg);
 
@@ -67,10 +67,10 @@ export const spetsoron = (farg, inne) => par((dir) => {
 export const SPETSORON = stickerPar("öra", [66.9, 22.5], [67.9, 5.5], 7);
 
 /** Ringen runt ett öra på sidan, på huvudets yta. */
-function faste([[cx, cy], [rx, ry, djup]], dir) {
+function faste([[cx, cy], [rx, ry, djup]], dir, vrid) {
   const ring = Array.from({ length: 17 }, (_, i) => {
     const a = (i / 16) * 2 * Math.PI;
-    const vid = (s) => { const k = Math.sqrt(Math.max(0, 1 - s * s)); return [cx + dir * rx * s, cy + (ry + 1.7) * k * Math.sin(a), (djup + 1.7) * k * Math.cos(a)]; };
+    const vid = (s) => { const k = Math.sqrt(Math.max(0, 1 - s * s)); return vrid([cx + dir * rx * s, cy + (ry + 1.7) * k * Math.sin(a), (djup + 1.7) * k * Math.cos(a)]); };
     let inne = -1, ute = 1; // hur långt ut längs örat ytan möter huvudet
     for (let n = 0; n < 20; n++) {
       const s = (inne + ute) / 2, p = vid(s), r = HUVUD[0].reduce((sum, c, k) => sum + ((p[k] - c) / HUVUD[1][k]) ** 2, 0);
@@ -110,14 +110,17 @@ export function kalott(farg, { lut = 35, fram = 88, ner = 125, lyft = 0.6 } = {}
 
 /**
  * Öra som är en oval i bilden. inne = [färg, rx, ry] eller null. sidan = örat sitter på sidan: strecket går runt hela
- * örat där det sitter fast, så att det har en hel kontur också rakt från sidan.
+ * örat där det sitter fast, så att det har en hel kontur också rakt från sidan. hang = grader som örats spets hänger ner.
  */
-export function ovaltOra([x, y], [rx, ry], farg, inne, { djup = 4, inX = x, sidan = false } = {}) {
+export function ovaltOra([x, y], [rx, ry], farg, inne, { djup = 4, inX = x, sidan = false, hang = 0 } = {}) {
   const form = [[x, y, 0], [rx - LINJE / 2, ry - LINJE / 2, djup]], yta = kulYta(...form), dir = Math.sign(x - 50);
+  const c = Math.cos((hang * Math.PI) / 180), s = dir * Math.sin((hang * Math.PI) / 180);
+  const vrid = (p) => (hang ? [x + (p[0] - x) * c - (p[1] - y) * s, y + (p[0] - x) * s + (p[1] - y) * c, p[2]] : p);
+  const oval3 = agg(...form, 18, 10);
   return [
-    del("huvud", agg(...form, 18, 10), farg),
+    del("huvud", { pos: oval3.pos.map(vrid), tri: oval3.tri }, farg),
     ...(inne ? [ritat("huvud", pa(fyll(oval(inX, y, inne[1], inne[2], 16), [inX, y], 3), yta, 0.4), inne[0])] : []),
-    ...(sidan ? [faste(form, dir)] : skarv(yta, dir, [0, 150])),
+    ...(sidan ? [faste(form, dir, vrid)] : skarv(yta, dir, [0, 150])),
   ];
 }
 /** Runda öron på huvudet, roundEar i art-style.js. */

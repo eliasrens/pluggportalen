@@ -108,15 +108,15 @@ const POSER = {
     p.huvud = [0.08 * ner - 0.1 * luft, 0, 0];
     p.svans = [-0.35 * luft, 0, 0];
   },
-  sitta(p, t, { golv, buk }, { hojd }) {
+  sitta(p, t, { golv, buk, vila }, { hojd }) {
     const a = sin(t * 2);
     p.lyft = hojd - (golv - buk) - SJUNK;
     p.benFram = 11;
     p.benV = -(78 + 7 * sin(t * 2.6)) * G;
     p.benH = -(78 - 7 * sin(t * 2.6)) * G;
     p.hog = 1 + 0.01 * a;
-    p.armV = { ut: 24 * G, fram: 0.35 };
-    p.armH = { ut: 24 * G, fram: 0.35 };
+    p.armV = { ut: vila.sitt * G, fram: 0.35 };
+    p.armH = { ut: vila.sitt * G, fram: 0.35 };
     p.huvud = [0, 0.18 * sin(t * 0.7), 0.05 * sin(t * 0.9)];
     p.svans = [0, 0.18 * sin(t * 1.7), 0];
   },

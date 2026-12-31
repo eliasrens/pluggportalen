@@ -1,6 +1,9 @@
 // Förhandsvisningen av figurerna i 3D (#1032): valen, dagens bilder bredvid och ritningen. En enda WebGL-duk ritar alla
 // vyer, och varje vy får sin bild kopierad till en egen 2D-duk.
 //
+// Sidan ritar bara när något har ändrats. Med fast tid (?tid=) blir det en bild per ändring, annars ritas det när
+// figurens stega() svarar true. En dold sida ritar inget.
+//
 // Till skript och skärmbilder:
 //   window.klar                          true när sidan är ritad
 //   window.prov                          valen, ritanropen och trianglarna för det som visas nu
@@ -105,7 +108,7 @@ function dagens(baraSnurr = false) {
   }
 }
 
-let byt = () => {};
+let byt = () => {}, ritaOm = () => {};
 function visa() {
   for (const f of vantar) f();
   dagens();
@@ -122,6 +125,7 @@ function snurra() {
     val.vrid += (e.clientX - sist[0]) * 0.6;
     if (e.pointerType === "mouse") luta((e.clientY - sist[1]) * 0.4);
     sist = [e.clientX, e.clientY];
+    ritaOm(dukar[0]);
   });
   for (const slut of ["pointerup", "pointercancel"]) c.addEventListener(slut, () => { sist = null; });
   c.addEventListener("keydown", (e) => {
@@ -130,6 +134,7 @@ function snurra() {
     e.preventDefault();
     val.vrid += steg[0];
     luta(steg[1]);
+    ritaOm(dukar[0]);
   });
 }
 
@@ -150,27 +155,37 @@ async function starta() {
   scen.add(himmel, sol, stativ);
   const mobler = { sitta: byggSak(T, PALL), sova: byggSak(T, SANG) };
   stativ.add(...Object.values(mobler));
-  let figur = null, visad = null;
+  let figur = null, visad = null, bytNr = 0;
 
-  /** Dagens bild har luft under fötterna: ställ figuren där bildens fötter är, så att de går att lägga på varandra. */
-  async function stallIn(ny, id) {
-    stativ.add(ny.grupp);
+  /** Dagens bild har luft under fötterna: höjden där bildens fötter är, så att figurerna går att lägga på varandra. */
+  async function fothojd(id) {
     const { golv } = (await figurLaddare(FIGURER[id].avatarId, FIGURER[id].evo, register)()).recept.matt;
-    ny.grupp.position.y = (BILDENS_GOLV - golv) / 80;
+    return (BILDENS_GOLV - golv) / 80;
   }
 
+  /** Klar när sidan syns. */
+  const synlig = () => new Promise((klar) => {
+    const titta = () => { if (document.hidden) return; document.removeEventListener("visibilitychange", titta); klar(); };
+    document.addEventListener("visibilitychange", titta);
+    titta();
+  });
+
   byt = async () => {
-    const onskat = JSON.stringify(val);
+    const nr = ++bytNr;
     if (!figur || visad !== val.figur || frusen !== null) {
       figur?.slapp();
       visad = val.figur;
       figur = skapaFigur(T, { ...FIGURER[visad], avatarItems: burna(), rorelse: val.rorelse, enkel: val.form === "enkel", register });
-      await stallIn(figur, visad);
+      const ny = figur;
+      stativ.add(ny.grupp);
+      ny.grupp.position.y = await fothojd(visad);
     } else figur.kla(burna());
+    if (nr !== bytNr) return; // ett nyare val är på väg
     const { visas, saknas } = await figur.klar;
-    if (onskat !== JSON.stringify(val)) return; // ett nyare val är på väg
+    await synlig();
+    if (nr !== bytNr) return;
     felet(visas ? "" : `${saknas.map(namnPa).join(", ")} saknas. Den platta bilden visas i stället.`);
-    if (!visas) return;
+    if (!visas) return rita(dukar);
     figur.satEnkel(val.form === "enkel");
     figur.satRorelse(val.rorelse);
     figur.stega(frusen ?? 0);
@@ -180,6 +195,7 @@ async function starta() {
     window.prov = { ...val, klader: burna(), ritanrop, trianglar };
     $("matt").textContent = `Figuren ritas med ${ritanrop} ritanrop (högst 6) och ${trianglar.toLocaleString("sv-SE")} trianglar.`;
     window.klar = true;
+    rulla();
   };
 
   function ritaVy(duk, b, h, vrid, upp, s) {
@@ -210,6 +226,7 @@ async function starta() {
     const matt = skapaFigur(T, { ...FIGURER[id], avatarItems: klader, lugnt: true, enkel, register });
     const { visas, saknas } = await matt.klar;
     if (!visas) return { id, saknas };
+    matt.grupp.position.y = await fothojd(id);
     const ut = { id, trianglar: matt.trianglar() }, duk = document.createElement("canvas"), plan = $("matplan");
     for (const [namn, grader] of [["fram", 0], ["bak", 180]]) {
       plan.innerHTML = markup(id, klader, grader === 180);
@@ -217,7 +234,7 @@ async function starta() {
       const bild = await lasDagens(plan.firstElementChild);
       const andra = stativ.children.filter((o) => o.visible);
       for (const o of andra) o.visible = false;
-      await stallIn(matt, id);
+      stativ.add(matt.grupp);
       ritaVy(duk, 280, 352, grader, 0, SCEN.annars);
       matt.grupp.removeFromParent();
       for (const o of andra) o.visible = true;
@@ -248,9 +265,10 @@ async function starta() {
     const { visas } = await ny.klar;
     if (!visas) return duk;
     ny.stega(t);
+    ny.grupp.position.y = await fothojd(id);
     const fore = stativ.children.map((o) => [o, o.visible]);
     for (const [o] of fore) o.visible = o === mobler[rorelse];
-    await stallIn(ny, id);
+    stativ.add(ny.grupp);
     ritaVy(duk, b, h, grader, 0, SCEN[rorelse] ?? SCEN.annars);
     ny.slapp();
     for (const [o, syns] of fore) o.visible = syns;
@@ -270,25 +288,42 @@ async function starta() {
   });
   $("mat").disabled = false;
 
-  const syns = new Set(dukar);
+  const syns = new Set(dukar), andrade = new Set();
+  let bild = 0, forra = 0;
+  /** Vyn d behöver ritas om fast figuren själv är stilla. */
+  ritaOm = (d) => { andrade.add(d); rulla(); };
+  function rulla() {
+    if (!bild && figur && !document.hidden) bild = requestAnimationFrame(steg);
+  }
+  function steg(nu) {
+    bild = 0;
+    if (document.hidden) return; // börjar om när sidan syns igen
+    if (frusen === null) {
+      rulla();
+      if (nu - forra < 30) return; // drygt 30 bilder i sekunden räcker här
+      const rorSig = figur.stega(Math.min(0.1, (nu - forra) / 1000));
+      forra = nu;
+      if (val.rorelse === "hoppa" && figur.rorelse !== "hoppa") figur.satRorelse("hoppa"); // hoppa om och om igen
+      if (rorSig) for (const d of syns) andrade.add(d);
+    }
+    if (andrade.size) rita(andrade);
+    andrade.clear();
+  }
+  document.addEventListener("visibilitychange", rulla);
   const titt = new IntersectionObserver((lista) => lista.forEach((e) => {
     const d = dukar.find((q) => q.canvas === e.target);
-    e.isIntersecting ? syns.add(d) : syns.delete(d);
+    if (!e.isIntersecting) syns.delete(d);
+    else if (!syns.has(d)) { syns.add(d); if (frusen === null) ritaOm(d); }
   }));
-  dukar.forEach((d) => titt.observe(d.canvas));
+  // Första svaret kommer direkt, och då är vyn redan på väg att ritas.
+  const matt = new Map(), storlek = new ResizeObserver((lista) => lista.forEach(({ target, contentRect: { width, height } }) => {
+    const nu = `${width} ${height}`, fore = matt.get(target);
+    matt.set(target, nu);
+    if (fore && fore !== nu) ritaOm(dukar.find((q) => q.canvas === target));
+  }));
+  dukar.forEach((d) => { titt.observe(d.canvas); storlek.observe(d.canvas); });
   snurra();
   visa();
-  let forra = performance.now();
-  (function rulla(nu) {
-    requestAnimationFrame(rulla);
-    if (nu - forra < 30 || !figur) return; // drygt 30 bilder i sekunden räcker här
-    if (frusen === null) {
-      figur.stega((nu - forra) / 1000);
-      if (val.rorelse === "hoppa" && figur.rorelse !== "hoppa") figur.satRorelse("hoppa"); // hoppa om och om igen
-    }
-    forra = nu;
-    rita(syns);
-  })(forra);
 }
 
 visa();

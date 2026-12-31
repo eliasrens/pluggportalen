@@ -3,15 +3,16 @@
 //   await window.bildkarta({ figurer, kolumner, spalter, bredd })
 //     kolumner  [{ namn, grader, dag, rorelse, t, klader, enkel }]   dag = dagens bild i stället för 3D
 //     spalter   antal figurer bredvid varandra, bredd = en bilds bredd i bildpunkter
+//     tom       så mycket av rutans topp som skärs bort. 0 när figurerna hoppar, så att öron och horn får plats
 
 const FRAM_BAK = [
   { namn: "I dag", grader: 0, dag: true }, { namn: "I 3D", grader: 0 }, { namn: "Snett", grader: 35 },
   { namn: "Sidan", grader: 90 }, { namn: "Bak i 3D", grader: 180 }, { namn: "Bak i dag", grader: 180, dag: true },
 ];
 
-export async function byggKarta(bild, { figurer, namnPaFigur, kolumner = FRAM_BAK, spalter = 2, bredd = 150 }) {
-  // Rutan är 140 × 176 mått. Överst är den tom så när som på hattar, så kartan visar de nedersta 154.
-  const hel = Math.round((bredd * 176) / 140), topp = Math.round((bredd * 22) / 140), h = hel - topp, RAD = h + 26, HUVUD = 24;
+export async function byggKarta(bild, { figurer, namnPaFigur, kolumner = FRAM_BAK, spalter = 2, bredd = 150, tom = 22 }) {
+  // Rutan är 140 × 176 mått. Överst är den tom så när som på hattar, så kartan visar de nedersta 154. tom = 0 visar hela rutan.
+  const hel = Math.round((bredd * 176) / 140), topp = Math.round((bredd * tom) / 140), h = hel - topp, RAD = h + 26, HUVUD = 24;
   const rader = Math.ceil(figurer.length / spalter), spaltbredd = kolumner.length * bredd + 16;
   const duk = Object.assign(document.createElement("canvas"), { width: spalter * spaltbredd, height: HUVUD + rader * RAD, id: "karta" });
   const g = duk.getContext("2d");

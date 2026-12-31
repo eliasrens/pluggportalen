@@ -1,6 +1,6 @@
 # Figurerna i 3D
 
-Elevens figur med kläder i 3D: `src/figur3d/` (#1032, epic #1031). 30 figurer finns: provets tre, de 21 på standardkroppen (#1033), och ugglan, fåret, igelkotten, sköldpaddan, biet och roboten (#1034). Roboten har också sina fyra senare utseenden. Modulen är inte inkopplad i appen än. Provet som ledde hit finns i [FIGURER-3D-PROV.md](FIGURER-3D-PROV.md).
+Elevens figur med kläder i 3D: `src/figur3d/` (#1032, epic #1031). Alla 42 figurer finns: provets tre, de 21 på standardkroppen (#1033), ugglan, fåret, igelkotten, sköldpaddan, biet och roboten (#1034), och de tolv köpbara från Halloween och jul (#1035). Roboten har också sina fyra senare utseenden. Modulen är inte inkopplad i appen än. Provet som ledde hit finns i [FIGURER-3D-PROV.md](FIGURER-3D-PROV.md).
 
 Titta själv: `preview/preview-figurer-3d.html`.
 
@@ -16,7 +16,7 @@ Två filer används utifrån. Ladda båda med `import()`, aldrig i appens startv
 ### Finns allt i 3D?
 
 ```js
-const saknas = saknasI3d(avatarId, avatarItems); // ["hw-av-mumie", "halsduk"], eller [] när allt finns
+const saknas = saknasI3d(avatarId, avatarItems); // ["halsduk"], eller [] när allt finns
 ```
 
 Svaret kommer direkt. Varken three eller något recept laddas. **Är listan inte tom visar anroparen hela figuren som platt bild** (`avatarMarkup`), med alla kläder. Ett plagg får aldrig tyst försvinna. Ett id som ingen katalog känner till räknas också som saknat.
@@ -136,14 +136,17 @@ export const recept = {
 
 Mått och punkter tas rakt ur SVG-konsten: x åt höger, y nedåt, 100 × 120. z är framåt. Formerna finns i `nat.js`. **Bygg alla former inne i `delar()`**, inte på modulnivå, annars får den enklare formen lika många trianglar. `standard.js` har standardkroppen, huvudet, öronen, nospartiet, munnarna och svansen ur `art-style.js`. `form()` gör en kudde av en sluten path i bilden: horn, man, vingar, skägg. `kantigt.js` har lådor med runda hörn och taggar.
 
+Det som går runt kroppen, huvudet eller en arm finns i `runtom.js`: remsor, band, ringar, hår, knappar och tyg med eget streck. `pingvin.js` har pingvinkroppen, som två figurer delar.
+
 Bygger receptet ett eget `rutnat` frågar det `antal(steg)`.
 
 `matt` måste stämma med det som ritas, för det är allt kläderna vet om figuren. Alla fält står överst i `fasten.js`. Det som skiljer sig från räven anges, resten fylls i. Det som sticker upp genom en hatt (öron, horn, antenn) står i `sticker`.
 
 - **Armarna** sitter vid kroppens sida, mitt i djupet (z = 0 i `LEDER`). `armar(farg)` i `delar.js` ger standardkroppens två. Har figuren egna armar ska axeln stå på samma ställe i `arm()` och `matt.leder`, och handen på samma ställe i `matt.hand`.
-- **`vila`** har också det som skiljer i rörelserna: `ga` (hur långt ut armen är när figuren går), `sving` (hur långt den svänger), `upp` (när den vinkar), `lut` (hur långt framåt den lutar då) och `sova`.
+- **`vila`** har också det som skiljer i rörelserna: `ga` (hur långt ut armen är när figuren går), `sving` (hur långt den svänger), `upp` (när den vinkar), `lut` (hur långt framåt den lutar då), `sova` och `sitt` (hur långt ut armen är i sängen och när den sitter, mer för den som har bred kropp).
 - **`kropp.runt(a, y)`** är kroppens kant åt hållet a, för det som går runt kroppen. Anges när kroppen inte är rund: skal, låda.
 - **`rygg.djup`** är hur långt bak ryggen når. `rygg.sjunk` är hur mycket djupare än andra figuren trycks ner i madrassen, för skal, taggar och raketer.
+- **En figur utan ben** ritar inga delar på benens leder. Rörelserna fungerar ändå. `buk` är undersidan den sitter på. Svävar den är `golv` golvets höjd i bilden och `buk` den nedersta kanten.
 - **`fot.horn`** anges när foten är en låda, och `fot.kant` när foten saknar kontur. Annars går foten genom golvet i steget.
 
 ### Hatten (`matt.hatt`)
@@ -180,6 +183,8 @@ export const recept = { plats: "hatt", delar: ({ hatt }) => passaHatt(keps(), ha
 ## Provsidan och mätningen
 
 `preview/preview-figurer-3d.html` visar allt som finns i registret. Robotens senare steg heter `robot-2`, `robot-kraft`, `robot-vass` och `robot-blixt` där och i mätningen. Adressen tar `?figur=fox&rorelse=ga&klader=keps,parlhalsband&vrid=30&enkel=1&tid=0`.
+
+Sidan ritar bara när något har ändrats (#1035). Med `tid` blir det en bild när figuren, kläderna, rörelsen, vridningen eller storleken ändras, och sedan inget mer. Utan `tid` ritas det när `stega` svarar `true`. En dold sida ritar inget. Använd alltid `tid=0` när sidan ska stå öppen: utan grafikkort tar en figur som rör sig flera processorkärnor.
 
 Knappen **Mät siluetterna** eller konsolen ger likheten i procent:
 
@@ -254,11 +259,37 @@ Bilder: [fram och bak bredvid dagens bild](figurer-3d/fram-och-bak-egna.webp), [
 
 Alla ligger över 94 %, också i den enklare formen. Mätt med keps och pärlhalsband är Blixtroboten lägst, 92,7 %, för hatten sitter högre än i bilden. Robotens senare steg har ingen bild bakifrån i appen, så där finns inget att mäta mot.
 
-`await bildkarta({ figurer, kolumner, spalter, bredd })` i konsolen gör en sådan karta sist på provsidan (`preview/figurer-3d/karta.js`).
+### De tolv köpbara från Halloween och jul (#1035)
+
+Bilder: [fram och bak bredvid dagens bild](figurer-3d/fram-och-bak-sasong.webp), [i rörelse](figurer-3d/rorelser-sasong.webp), [med keps och pärlhalsband](figurer-3d/klader-sasong.webp).
+
+| Figur | Fram | Bak | Enklare form, fram / bak | Trianglar | Enklare |
+|---|---|---|---|---|---|
+| Litet spöke (`hw-av-spoke`) | 97,3 % | 97,3 % | 96,6 / 96,5 % | 9 612 | 2 833 |
+| Fladdermus (`hw-av-fladdermus`) | 94,9 % | 96,6 % | 93,8 / 95,2 % | 12 188 | 3 384 |
+| Pumpgubbe (`hw-av-pumpgubbe`) | 96,8 % | 97,1 % | 95,3 / 95,4 % | 9 779 | 2 889 |
+| Gullig mumie (`hw-av-mumie`) | 96,5 % | 97,2 % | 95,2 / 95,6 % | 9 384 | 2 570 |
+| Häxkatt (`hw-av-haxkatt`) | 94,0 % | 95,3 % | 93,0 / 94,2 % | 12 390 | 3 663 |
+| Liten vampyr (`hw-av-vampyr`) | 91,6 % | 95,3 % | 90,7 / 95,0 % | 10 482 | 2 986 |
+| Pepparkaksgubbe (`jul-av-pepparkaksgubbe`) | 97,1 % | 97,4 % | 95,8 / 95,9 % | 9 882 | 2 875 |
+| Snögubbe (`jul-av-snogubbe`) | 98,1 % | 98,0 % | 96,7 / 96,5 % | 8 860 | 2 956 |
+| Ren (`jul-av-ren`) | 95,0 % | 95,3 % | 94,3 / 94,4 % | 12 935 | 3 840 |
+| Pingvin med halsduk (`jul-av-pingvin`) | 96,8 % | 97,0 % | 96,5 / 96,4 % | 9 380 | 2 979 |
+| Isbjörnsunge (`jul-av-isbjorn`) | 97,2 % | 97,6 % | 95,5 / 95,6 % | 11 656 | 3 178 |
+| Tomtenisse (`jul-av-tomtenisse`) | 93,9 % | 92,0 % | 93,0 / 91,4 % | 12 408 | 3 922 |
+
+Alla ligger över 90 %, också i den enklare formen. De lägsta:
+
+- **Vampyren framifrån, 91,6 %.** Manteln hänger bakom kroppen. Den är längre bort än i den platta bilden och ser därför lite kortare ut.
+- **Tomtenissen bakifrån, 92,0 %.** Skägget når utanför huvudet och syns lite bakifrån. I dagens bild syns det inte där.
+
+Mätt med keps och pärlhalsband är vampyren framifrån lägst, 92,9 %.
+
+`await bildkarta({ figurer, kolumner, spalter, bredd, tom })` i konsolen gör en sådan karta sist på provsidan (`preview/figurer-3d/karta.js`). `tom: 0` visar hela rutan, så att öron och horn får plats när figurerna hoppar.
 
 ## Tester
 
-`test/figur3d-rum.test.js` (det rummet räknar med), `test/figur3d-klader.test.js` (ritanrop, klädval, frigöring) och `test/figur3d-register.test.js` (katalogerna, recepten, laddningen). `test/figur3d-figurer.test.js` jämför de 21 med dagens konst: färgerna, att ingen del är lös och att fästena stämmer. `test/figur3d-halsband.test.js` prövar lyfta armar på alla utseenden: varje pärla är hel utanför armen eller helt dold, handen går inte in i huvudet, och armarna går fria från svansen genom hela steget. `test/figur3d-egna.test.js` gör samma sak som testet för de 21 för de sex och robotens steg, och prövar valet av steg, hattens storlek, halsbandet och armarnas plats på alla. Listan över det som saknar 3D ska stämma exakt: testet blir rött både när ett id saknas i listan och när ett står kvar för länge.
+`test/figur3d-rum.test.js` (det rummet räknar med), `test/figur3d-klader.test.js` (ritanrop, klädval, frigöring) och `test/figur3d-register.test.js` (katalogerna, recepten, laddningen). `test/figur3d-figurer.test.js` jämför de 21 med dagens konst: färgerna, att ingen del är lös och att fästena stämmer. `test/figur3d-halsband.test.js` prövar lyfta armar på alla utseenden: varje pärla är hel utanför armen eller helt dold, handen går inte in i huvudet, och armarna går fria från svansen genom hela steget. `test/figur3d-egna.test.js` gör samma sak som testet för de 21 för de sex och robotens steg, och prövar valet av steg, hattens storlek, halsbandet och armarnas plats på alla. `test/figur3d-sasong.test.js` prövar de tolv på samma sätt, att det egna plagget ryms under ett köpt, och att en säsongsfigur inte laddar säsongens konst. Listan över det som saknar 3D ska stämma exakt: testet blir rött både när ett id saknas i listan och när ett står kvar för länge.
 
 ## Valen
 
@@ -312,3 +343,36 @@ Elias tyckte att armarna satt för långt fram. [Före och efter](figurer-3d/arm
 - **I appens säng ryms alla steg.** Täcket i 3D-rummet (#1029, `rum-tacke.js`, inte i den här grenen) formas efter den som ligger där. Sängarna är 0,92–1,38 m breda. Liggande är robotarna 0,68 m (steg 1), 0,78 (Megarobot), 0,82 (Kraftrobot), 0,83 (Taggrobot) och 0,99 (Blixtrobot). Blixtrobotens raketer når alltså 3–4 cm utanför madrassen på de smalaste sängarna. Täcket går 12 cm utanför på varje sida, så de ryms under det. Draken är bredast av alla, 1,04 m. Det är räknat, inte prövat i rummet.
 - **Robotens rygg i de senare stegen är vald:** steg 1:s rygg med luckan i rätt storlek och figurens färger. Dagens bilder klipper antennerna och taggarna i överkant. I 3D är de hela.
 - **Blixtrobotens armar svänger hälften så långt** när den går, för raketerna sitter bakom dem. Alla robotar vinkar lite lägre än de andra, så att handen går fri från det breda huvudet.
+
+### De tolv från Halloween och jul (#1035)
+
+**Kropparna.** Nio har standardkroppen. Julpingvinen har pingvinens, i egna färger. Spöket och snögubben har egna kroppar.
+
+**Figurer utan ben.** Rörelserna är samma som för alla andra.
+
+- **Spöket** svävar 11 cm över golvet, som i bilden. När det går gungar det fram utan steg. När det sitter vilar fållen på sitsen.
+- **Snögubben** vaggar fram på den nedersta bollen. När han sitter står bollen på sitsen.
+
+**Figurens eget plagg och ett köpt på samma plats.** Som i dagens bild behåller figuren sitt eget plagg, och det köpta läggs utanpå.
+
+| Eget plagg | Med ett köpt |
+|---|---|
+| Snögubbens och julpingvinens halsduk | Halsbandet ligger utanpå halsduken (`kropp.runt` räknar med den) |
+| Häxkattens och renens halsband med bjällra, vampyrens rosett | Halsbandet ligger utanpå. Smycket täcker det mesta av bjällran och rosetten |
+| Tomtenissens luva | Hatten sitter på luvan, på samma plats som på alla andra. Den vita kanten syns under hatten, och spetsen med tofsen sticker ut till höger |
+| Vampyrens mantel | En köpt mantel ska hänga utanpå hans egen. `rygg.yta` ligger utanpå den. Det är inte prövat än, för den riktiga manteln finns inte i 3D |
+
+**Hatten** har samma storlek och plats som i dagens bild på alla tolv. Pumpans stjälk och blad döljs av den. Fladdermusens, häxkattens och isbjörnens öron och renens horn sticker ut, som i bilden.
+
+**Det som skiljer från bilden:**
+
+- **Mumiens lindor och pumpans räfflor går runt hela figuren.** I dagens bild är ryggen slät. I 3D hade de annars slutat tvärt vid sidan.
+- **Glasyren på pepparkaksgubben** går runt handlederna och fötterna.
+- **Morotsnäsan** pekar framåt och åt höger, så att den syns både framifrån och från sidan.
+- **Fladdermusens vingar** sitter strax bakom ryggen, och armarna svänger hälften så långt när han går, så att de går fria. I sängen ligger vingarna på madrassen. De är 1,1 meter breda och når utanför en smal säng.
+- **Vampyrens mantel** står ut nertill, så att fötterna går fria och kanten hänger bakom sitsen när han sitter. Armarna svänger hälften så långt.
+- **Julpingvinens högra vinge** är lyft när han står, som i bilden. I de andra rörelserna är den som pingvinens.
+- **Tomtenissens luva** går ner i nacken, som i dagens baksida. Vantarna är gröna också bakifrån. Där är de röda i dagens bild.
+- **Häxkattens måne** i pannan döljs av kepsen. Månen sitter där den sitter i dagens bild, men kepsens skärm sticker ut framåt i 3D och skymmer den. Längre ner hade månen hamnat mellan ögonen också utan keps.
+- **Häxkattens slutna ögon** är ljusa streck, för mörka syns inte på den mörka pälsen. Stjärnan på svansen sitter på baksidan, där den syns i dag.
+- **Isbjörnens is på magen** är halvt genomskinlig i bilden. I 3D har den färgen den får där.
