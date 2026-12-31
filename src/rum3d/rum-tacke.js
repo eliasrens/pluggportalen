@@ -20,7 +20,7 @@ const PA_TID = 0.3;
 const ANDAS = { takt: 1.3, djup: 0.025 }; // figurens egen takt när den sover
 const Z = { antal: 3, tid: 3.6, upp: 0.6, fran: 0.62, storlek: 0.2, sida: 0.16 };
 
-function delar({ langs, at, sov: { bredd, till, tacke: [farg, vik] } }, matt) {
+function delar({ langs, at, bredd, sov: { till, tacke: [farg, vik] } }, matt) {
   const fran = langs + HAKA, slut = Math.min(langs + matt.fot + 0.08, till), langd = slut - fran, mitt = (fran + slut) / 2;
   const hojd = matt.hojd + TJOCK + UNDER, smal = Math.min(bredd, 0.96);
   return [

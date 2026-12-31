@@ -13,12 +13,12 @@ const SKUGGA = 0.65;
 const SJUNK = 0.3; // sittande: benen är nere i sitsen
 // Liggande: bilden ligger på rygg i sängen, lite uppåt mot kudden. HUVUD = från bildens fötter till huvudets mitt.
 const HUVUD = 0.95, LIGGER = -Math.PI / 2 + 0.22;
-const MATT = { topp: 0.52, fot: 1, svans: 0.48, hojd: 0.26 };
+const MATT = { topp: 0.52, fot: 1, vanster: 0.4, hoger: 0.48, hojd: 0.26 };
 
 export function skapaPlattFigur(T, bilder, { lugnt }) {
   const figur = byggFigur(T, { bilder, lugnt, lutning: LUTNING });
   const { grupp, kropp, sidor, handsak, skugga } = figur, skyltar = [sidor, handsak].filter(Boolean).flatMap(Object.values);
-  let har = { x: 0, z: 0 }, luft = 0;
+  let luft = 0;
 
   function lagg({ hojd, huvud, rot }) {
     kropp.rotation.set(LIGGER, rot, 0);
@@ -29,7 +29,6 @@ export function skapaPlattFigur(T, bilder, { lugnt }) {
   return {
     grupp, kropp,
     get vy() { return figur.vy; },
-    get har() { return har; },
     matt: () => MATT,
     hoppa() {
       if (luft <= 0) luft = HOPP_TID;
@@ -39,11 +38,10 @@ export function skapaPlattFigur(T, bilder, { lugnt }) {
       for (const s of skyltar) s.material.color.setHex(pa ? BILD_KVALL : 0xffffff);
     },
     stega({ p, riktning, kam, dt, gar, vila }) {
-      const sover = vila?.sort === "sova", { x, z } = vila ?? p;
-      har = { x, z };
+      const sover = vila?.sort === "sova";
       figur.satGar(gar);
       grupp.position.y = vila?.sort === "sitta" ? NER + vila.hojd - SJUNK : NER;
-      figur.stega(har, vila ? vila.riktning : riktning, kam, dt);
+      figur.stega(vila ?? p, vila ? vila.riktning : riktning, kam, dt);
       if (sover) {
         grupp.position.y = 0;
         lagg(vila);

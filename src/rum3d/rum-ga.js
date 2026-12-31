@@ -34,7 +34,7 @@ const TEXT = {
 const FINGER = "rum3d-finger", INNE = "rum3d-inne";
 
 export function skapaGang({ rot, yta, titel, lugnt, ljus, avatar, stangOverst, rummet, vid, laddaFigur = laddaUtseende }) {
-  let inne = null, knappar = null, figur = null, pa = null, plats = null, paVag = false;
+  let inne = null, knappar = null, figur = null, pa = null, plats = null, paVag = false, stangd = false;
   yta.setAttribute("aria-label", YTA.moblera);
 
   const klader = () => {
@@ -45,7 +45,7 @@ export function skapaGang({ rot, yta, titel, lugnt, ljus, avatar, stangOverst, r
   const kasta = (f) => { if (f && f !== pa) f.klar.then((u) => u.slapp?.(), () => {}); };
   /** Elevens figur, i de kläder hen har när den är klar. Byter hen under tiden hämtas de nya. → { nyckel, klar, utseende } */
   async function hamtaFigur() {
-    for (;;) {
+    while (!stangd) {
       const nyckel = klader();
       if (figur?.nyckel !== nyckel) {
         kasta(figur);
@@ -60,6 +60,7 @@ export function skapaGang({ rot, yta, titel, lugnt, ljus, avatar, stangOverst, r
         if (klader() === nyckel) throw err;
       }
     }
+    return null;
   }
 
   async function gaIn() {
@@ -160,6 +161,7 @@ export function skapaGang({ rot, yta, titel, lugnt, ljus, avatar, stangOverst, r
     },
     stada() {
       avsluta();
+      stangd = true;
       kasta(figur);
       figur = null;
       rot.removeEventListener("pointerdown", vidPekare, true);

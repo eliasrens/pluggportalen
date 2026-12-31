@@ -189,7 +189,7 @@ export function skapaInne({ scen, utseende, lugnt, yta, rum: forstaRum, plats = 
       if (lugnt || vantar < SOVER.takt - 0.001) return false;
       [dt, vantar] = [vantar, 0];
     }
-    const ror = figur.stega({ p, golv: mattHojd(saker, p), riktning: styrning.riktning, kam, dt, gar, fart, vila: vilar });
+    const ror = figur.stega({ p, golv: mattHojd(saker, p), riktning: styrning.riktning, kam: kam.position, dt, gar, fart, vila: vilar });
     tacke?.stega(dt, kam);
     return ror || sover;
   }

@@ -13,7 +13,6 @@
 //   figur.stega({ p, golv, riktning, kam, dt, gar, fart, vila }) → har den rört sig?
 //       p, riktning   där den står och hållet den är vänd åt      golv = mattans höjd      kam = kamerans plats
 //       fart          meter i sekunden, minus = baklänges         vila = platsen den sitter eller ligger på (rum-vila.js)
-//   figur.har                   { x, z } figurens mitt just nu: dit tittar kameran
 //   figur.hoppa(), figur.satKvall(pa), figur.slapp()
 //   figur.matt()                måtten när den ligger på rygg, till sovplats() i rum-vila.js
 // ============================================================================

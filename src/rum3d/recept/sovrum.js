@@ -74,7 +74,7 @@ export const SOVRUM = {
   },
   hangmatta: {
     yta: [2, 1], hojd: 1.4,
-    sov: { hojd: 0.62, huvud: -0.38, fran: -0.8, till: 0.62, bredd: 0.8, tacke: ["#f49e4c", "#fde9a8"], langs: "x" },
+    sov: { hojd: 0.62, huvud: -0.38, fran: -0.8, till: 0.62, bredd: 0.92, tacke: ["#f49e4c", "#fde9a8"], langs: "x" },
     delar: [
       ...[-1, 1].flatMap((s) => [
         ror([s * 0.93, 0, -0.4], [s * 0.8, 1.32, 0], 0.045, TRA),

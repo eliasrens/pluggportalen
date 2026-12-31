@@ -32,7 +32,7 @@ export function skapaFigur3d(T, { figur3d: figur, gangfart }, { lugnt }) {
   function mat() {
     figur.satRorelse("sova", { hojd: 0 });
     for (let i = 0; i < 2; i++) figur.stega(1); // ett hopp görs klart först
-    const h = figur.huvud(), m = { topp: 0, fot: 0, svans: 0, hojd: 0 }, p = new T.Vector3();
+    const h = figur.huvud(), m = { topp: 0, fot: 0, vanster: 0, hoger: 0, hojd: 0 }, p = new T.Vector3();
     grupp.updateMatrixWorld(true);
     grupp.traverseVisible((o) => {
       if (!o.isSkinnedMesh) return;
@@ -42,7 +42,8 @@ export function skapaFigur3d(T, { figur3d: figur, gangfart }, { lugnt }) {
         m.topp = Math.max(m.topp, -langs);
         m.fot = Math.max(m.fot, langs);
         if (langs < 0.3) continue; // huvudet ligger ovanför täcket
-        m.svans = Math.max(m.svans, p.x - h.x);
+        m.vanster = Math.max(m.vanster, h.x - p.x);
+        m.hoger = Math.max(m.hoger, p.x - h.x);
         m.hojd = Math.max(m.hojd, p.y);
       }
     });

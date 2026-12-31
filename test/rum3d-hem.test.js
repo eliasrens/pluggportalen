@@ -11,7 +11,8 @@ import { laddaThree } from "../src/tre/tre-ladda.js";
 const T = await laddaThree();
 const IDN = ["vardagsrum", "sovrum", "dekor"].flatMap((g) => Object.keys(GRUPPER[g]));
 const LYSER = ["lampa", "varmelampa", "stjarnor", "lavalampa", "discokula"];
-const SITTA = ["sittpuff", "fatolj", "soffa", "gungstol", "sang", "enkelsang", "vaningsang", "hangmatta", "golvmadrass"];
+const SITTA = ["sittpuff", "fatolj", "soffa", "gungstol"];
+const SOVA = ["sang", "enkelsang", "vaningsang", "hangmatta", "golvmadrass"];
 const BORD = ["bokhylla", "nattduksbord", "byra", "skrivbord"];
 const SMA = ["dator", "varmelampa", "akvarium", "kaktus", "nallebjorn", "lavalampa", "pokal"];
 const VAGG = ["poster-varld", "tavla", "stjarnor", "regnbage", "girlang", "vaggklocka", "discokula"];
@@ -30,11 +31,12 @@ function spann(geo, axel, med) {
   return [fran, till];
 }
 
-test("alla saker i grupperna har recept, med rätt sort, och går att sitta på eller tända när de ska", () => {
+test("alla saker i grupperna har recept, med rätt sort, och går att sitta på, sova i eller tända när de ska", () => {
   const med = (villkor) => IDN.filter((id) => villkor(receptFor(id))).sort().join();
   assert.equal(med((r) => !r.delar), "");
   assert.equal(med((r) => r.lyser), [...LYSER].sort().join());
   assert.equal(med((r) => r.sitt), [...SITTA].sort().join());
+  assert.equal(med((r) => r.sov), [...SOVA].sort().join());
   assert.equal(med((r) => r.bord), [...BORD].sort().join());
   assert.equal(med((r) => r.sort === "smasak"), [...SMA].sort().join());
   assert.equal(med((r) => r.sort === "vagg"), [...VAGG].sort().join());
