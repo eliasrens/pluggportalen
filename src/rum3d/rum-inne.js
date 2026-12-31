@@ -4,7 +4,8 @@
 //   const inne = skapaInne({ scen, bilder, lugnt, yta, rum, plats, vid })
 //     bilder  laddaFigurBilder(…) i tre/figur-bild.js
 //     plats   inne.plats från förra gången, eller null: då börjar eleven innanför dörren
-//     vid     { tips(text | null), sag(text), gaTill(rum), ut(), arTand(nyckel), tand(nyckel, pa), spar, visa(), slappt() }
+//     vid     { tips(text | null), sag(text), gaTill(rum), ut(), arTand(nyckel), tand(nyckel, pa), spar, visa(), slappt(), losa() }
+//             losa() → det på golvet som inte är möbler eller djur (maten), som `sak` i rum-anvand.js
 //   inne.styr                       rum-ga-styr.js. Samma hela tiden, också när rummet byts
 //   inne.satRum(rum, { fran })      ett annat rum: in genom dörren mot rummet `fran`. Samma rum: möblerna är ändrade
 //   inne.anvand(), inne.hoppa()     som E och mellanslag
@@ -178,8 +179,21 @@ export function skapaInne({ scen, bilder, lugnt, yta, rum: forstaRum, plats = nu
     return nagot;
   }
 
+  /** Djuren går omkring: det eleven når och det som skymmer är där de är nu. */
+  function foljDjuren() {
+    for (const s of saker) {
+      const o = arDjur(s.nyckel) && scen.tre.saker.objekt(s.nyckel);
+      if (!o) continue;
+      const { x, z } = o.grupp.position, [b, d] = s.recept.yta;
+      s.plats = { x, z, r: 0 };
+      s.ruta = [x - b / 2, z - d / 2, x + b / 2, z + d / 2];
+      const l = lador.find((r) => r.nyckel === s.nyckel);
+      if (l) Object.assign(l, { x0: s.ruta[0], z0: s.ruta[1], x1: s.ruta[2], z1: s.ruta[3] });
+    }
+  }
+
   function visaTips() {
-    nara = sitter ? null : narmastAnvandbar(saker, v, styrning.riktning);
+    nara = sitter ? null : narmastAnvandbar(vid.losa ? [...saker, ...vid.losa()] : saker, v, styrning.riktning);
     const nytt = sitter ? TEXT.res : nara?.text ?? null;
     if (nytt !== tips) vid.tips((tips = nytt));
   }
@@ -206,6 +220,7 @@ export function skapaInne({ scen, bilder, lugnt, yta, rum: forstaRum, plats = nu
     figur.skugga.material.opacity *= SKUGGA;
     // Det som skymmer är dolt, så figuren ritas ovanpå resten: annars skär möbeln intill av armen. I soffan döljer sitsen benen.
     for (const s of skyltar) s.material.depthTest = !!sitter;
+    foljDjuren();
     skymt.uppdatera(lador, k, { x: har.x, y: sitter ? sitter.y : 0, z: har.z });
     visaTips();
     luft = Math.max(0, luft - dt);

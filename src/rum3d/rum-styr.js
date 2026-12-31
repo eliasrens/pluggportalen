@@ -14,7 +14,7 @@
 // Släpps saken över lådan läggs den där. Pilarna följer skärmen, hur rummet än är snurrat.
 // ============================================================================
 
-import { arVaggsak, punktFor, receptAv } from "./rum-ledigt.js";
+import { arVaggsak, receptAv } from "./rum-ledigt.js";
 import { platsIRum, vaggLangd, vaggSyns } from "./rum-plats.js";
 
 const DRAG_PX = 6; // kortare än så är ett klick
@@ -106,7 +106,7 @@ export function skapaStyr({ yta, scen, m, vid }) {
 
   function lyft(nyckel, x, y) {
     if (!m.lyft(nyckel).ok) return;
-    const mitt = punktFor(m.rum, nyckel);
+    const mitt = m.punkt(nyckel);
     sikta(x, y);
     drag.typ = "sak";
     if ("vagg" in mitt) {

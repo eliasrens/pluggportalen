@@ -26,6 +26,7 @@ import { tomLada } from "./rum-tips.js";
 const DRAG_PX = 8;
 const TEXT = {
   djur: `Dina djur väntar i lådan. Välj upp till ${MAX_DJUR} som ska vara här.`,
+  djurRum: `Välj upp till ${MAX_DJUR} djur som ska vara här.`,
   djurFullt: `Det får plats ${MAX_DJUR} djur. Lägg tillbaka ett först.`,
   fullt: `Rummet är fullt. Det får plats ${MAX_SAKER} saker. Lägg tillbaka en först.`,
   tomt: "Allt härifrån står framme.",
@@ -39,9 +40,9 @@ const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(
 /** Ett kort namn är bara för ögat. Skärmläsaren får hela. */
 const namnHtml = (namn, kort) => (!kort || kort === namn ? `<span class="rum3d-namn">${esc(namn)}</span>`
   : `<span class="rum3d-namn" aria-hidden="true">${esc(kort)}</span><span class="rum3d-lasbar">${esc(namn)}</span>`);
-const sakHtml = ({ id, namn, kort, antal, bild }) => `<button type="button" class="rum3d-sak" data-sak="${esc(id)}" title="${esc(namn)}">
+const sakHtml = ({ id, namn, kort, antal, ute, bild }) => `<button type="button" class="rum3d-sak" data-sak="${esc(id)}" title="${esc(namn)}">
   <span class="rum3d-bild" aria-hidden="true">${bild}</span>${namnHtml(namn, kort)}
-  ${antal === undefined ? "" : `<span class="rum3d-antal"><span class="rum3d-lasbar">, kvar i lådan: </span>${antal}</span>`}</button>`;
+  ${antal === undefined ? "" : `<span class="rum3d-antal"><span class="rum3d-lasbar">, kvar i lådan: </span>${antal}</span>`}${ute ? `<span class="rum3d-antal"><span class="rum3d-lasbar">, </span>${ute}</span>` : ""}</button>`;
 const valHtml = (slag, id, namn, ruta, vald) => `<button type="button" class="rum3d-sak rum3d-val" data-${slag}="${esc(id)}" aria-pressed="${vald}">
   <span class="rum3d-bild" aria-hidden="true">${ruta}</span><span class="rum3d-namn">${esc(namn)}</span></button>`;
 
@@ -56,15 +57,15 @@ export function skapaLadaVy({ m, spar, bilder, vid }) {
   const rullat = new Map(); // flik → hur långt den är rullad
 
   function innehall() {
-    const { flikar: saker, djur, okanda } = ladan(spar.sd, { pokaler: spar.pokaler });
+    const { flikar: saker, djur, djurUte, okanda } = ladan(spar.sd, { pokaler: spar.pokaler });
     const bild = (id, steg) => (arPokalNyckel(id) && bilder.iScenen(id)) || sakSvg(id, steg);
     const ut = saker.map((f) => ({ ...f, saker: f.saker.map((s) => ({ ...s, kort: kortNamn(s.id, spar.pokaler), bild })) }));
     if (okanda.length) ut.push({ ...ANNAT, saker: okanda.map((s) => ({ ...s, namn: "Hemlig sak", bild })) });
-    const { rum } = m, harDjur = djur.length || Object.keys(rum.djur).length;
+    const { rum } = m, andra = djurUte.filter((d) => d.rum !== rum.index), harDjur = djur.length || djurUte.length;
     if (harDjur) {
       const fullt = Object.keys(rum.djur).length >= MAX_DJUR;
-      ut.push({ id: "djur", namn: "🐾 Djur", tips: fullt ? TEXT.djurFullt : djur.length ? TEXT.djur : TEXT.tomt,
-        saker: djur.map((d) => ({ id: djurNyckel(d.id), namn: bilder.namn(d), bild: () => bilder.iLadan(d) })) });
+      ut.push({ id: "djur", namn: "🐾 Djur", tips: fullt ? TEXT.djurFullt : djur.length ? TEXT.djur : andra.length ? TEXT.djurRum : TEXT.tomt,
+        saker: [...djur, ...andra].map((d) => ({ id: djurNyckel(d.id), namn: bilder.namn(d), ute: "rum" in d ? `I rum ${d.rum + 1}` : "", bild: () => bilder.iLadan(d) })) });
     }
     const fonster = !!fonsterPlats(rum);
     ut.push(
@@ -86,7 +87,7 @@ export function skapaLadaVy({ m, spar, bilder, vid }) {
     aktiv = { id: flik.id, namn: flik.namn };
     const fullt = flik.saker?.length && flik.id !== "djur" && Object.keys(m.rum.saker).length >= MAX_SAKER;
     const rad = fullt ? TEXT.fullt : flik.tips || "";
-    const nytt = JSON.stringify([alla.map((f) => f.id), aktiv.id, rad, flik.html ?? flik.saker.map((s) => [s.id, s.namn, s.antal, s.steg])]);
+    const nytt = JSON.stringify([alla.map((f) => f.id), aktiv.id, rad, flik.html ?? flik.saker.map((s) => [s.id, s.namn, s.antal, s.steg, s.ute])]);
     if (nytt === ritat) return;
     ritat = nytt;
     const fokus = el.contains(document.activeElement) ? document.activeElement : null;

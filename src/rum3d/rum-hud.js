@@ -5,7 +5,7 @@
 //     titel      elementet i toppraden där rumsknapparna läggs
 //     helskarm   createFullscreenButton(…) | null
 //     namn(nyckel) → text
-//     vid        { bytRum(i), angra(), vrid(), iLadan(), stallNer(), avbryt(), snurra(rad), zooma(gånger), hem(), gaIn(), kvall() }
+//     vid        { bytRum(i), angra(), vrid(), iLadan(), stallNer(), avbryt(), snurra(rad), zooma(gånger), hem(), gaIn(), kvall(), skot() }
 //   hud.delar                 elementen som ska läggas i rummet
 //   hud.visa({ m, tips, drar })   läser läget ur möbleringen. tips = raden som står kvar så länge den gäller,
 //                             drar = pekaren håller i saken, så knapparna för tangentbordet behövs inte
@@ -73,11 +73,12 @@ export function skapaHud({ titel, helskarm, namn, vid }) {
   const angra = knapp({ html: text("angra", "Ångra"), gor: vid.angra });
   const vrid = knapp({ html: text("hoger", "Vrid"), namn: "Vrid (R)", gor: vid.vrid });
   const iLadan = knapp({ html: text("lada", "Lägg i lådan"), namn: "Lägg i lådan (Delete)", gor: vid.iLadan });
+  const skot = knapp({ cls: "rum3d-skot", html: "🐾 <span>Sköt om</span>", gor: vid.skot });
   const stallNer = knapp({ html: text("ja", "Ställ ner"), namn: "Ställ ner (Enter)", gor: vid.stallNer });
   const avbryt = knapp({ html: text("nej", "Avbryt"), namn: "Avbryt (Escape)", gor: vid.avbryt });
   const vald = ruta("rum3d-vald", { "aria-live": "polite" });
   const gaIn = knapp({ cls: "rum3d-gain", html: "<span>Gå in i rummet</span>", gor: vid.gaIn });
-  rad.append(angra, vald, vrid, iLadan, stallNer, avbryt, gaIn);
+  rad.append(angra, vald, skot, vrid, iLadan, stallNer, avbryt, gaIn);
 
   const besked = ruta("rum3d-besked", { role: "status" });
   const osparat = ruta("rum3d-osparat", { role: "alert", hidden: "" });
@@ -122,6 +123,7 @@ export function skapaHud({ titel, helskarm, namn, vid }) {
       vald.hidden = iLadan.hidden = !nyckel;
       vrid.hidden = !(hall ? m.kanVridaHall : m.kanVrida);
       angra.hidden = gaIn.hidden = !!hall;
+      skot.hidden = !!hall || !nyckel?.startsWith("djur:");
       stallNer.hidden = avbryt.hidden = !hall || drar;
       stallNer.disabled = !hall?.ok;
       tipset = tips;

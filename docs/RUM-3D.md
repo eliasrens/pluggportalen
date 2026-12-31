@@ -15,7 +15,7 @@ PORT=8000 node server.mjs
 | I adressen | Vad som händer |
 | --- | --- |
 | `?reset` | Börjar om med tomma 3D-rum. Ta bort det ur adressen innan du laddar om, annars börjar allt om igen |
-| `?som=elev1` | Alva: tre rum, möbler av alla slag, åtta djur, två maträtter, kläder och två pokaler |
+| `?som=elev1` | Alva: tre rum, möbler av alla slag, tio djur, två maträtter, kläder och två pokaler. Ett ägg kläcks en minut efter `?reset` |
 | `?som=elev2` | Bilal: ett rum och få saker |
 | `?som=elev3` | Cleo: sju rum och tre av nästan varje sak, för en full låda |
 
@@ -39,6 +39,12 @@ Allt ligger i `src/rum3d/` och laddas med `import()` från `pages-varld.js`, ald
 | `rum-styr.js` | Mus, finger och tangenter |
 | `rum-lada-vy.js`, `rum-hud.js`, `rum-markor.js` | Lådan, knapparna och raderna, den gröna och röda plattan, konturen runt den valda saken |
 | `rum-djurbild.js` | Bilder och namn på elevens egna djur |
+| `djur-sida.js` | Kopplar ihop djuren med rummet. Den enda djurfilen som `rum-sida.js` anropar |
+| `djur-data.js`, `djur-agg.js` | Storlek, skylt och bild för varje djur, och äggens former. Ren logik |
+| `djur-gang.js` | Promenaderna: runt möblerna, till maten, vila. Ingen DOM |
+| `djur-liv.js`, `djur-skylt.js`, `djur-lek.js`, `djur-matbitar.js` | Det som syns i scenen: djuren, namnen, klappandet och maten på golvet |
+| `djur-vard.js`, `djur-kort.js`, `djur-panel.js` | "Sköt om": det eleven gör, det som står i panelen, och panelen |
+| `djur-mat.js`, `djur-gard.js`, `djur-klack.js` | Registret över mat, gårdsdjuren, och äggen som kläcks |
 | `rum-spara.js`, `rum-ko.js`, `rum-kvar.js` | Sparningen, se nedan |
 | `rum-andra.js`, `rum-data.js`, `rum-lada.js`, `rum-agda.js` | Reglerna för datan (#1009) |
 | `rum-ga.js` | Går in i rummet och ut igen, hämtar figurens bilder |
@@ -77,9 +83,28 @@ Den som registreras sist frågas först, och samma `id` ersätter. Vad `sak` och
 Ska något sparas går det genom `v.spar` (`rum-spara.js`), och sedan `v.visa()`. En möbel man kan sitta på eller tända behöver bara
 `sitt` eller `lyser` i sitt recept.
 
+## Lägg till en mat till djuren
+
+All mat som går att ge ett djur står i ett register. En ny mat är en rad, och blir en knapp i djurets panel:
+
+```js
+import { registreraMat } from "./djur-mat.js";
+
+registreraMat({
+  id: "ho",
+  passar: (djur) => djur.sort === "gard",
+  mat: (sd) => [{ id: "ho", namn: "Hö", bild: "🌾", antal: 3 }],   // det eleven har. [] = ingen knapp
+  tom: () => "Höet är slut.",                                       // raden som visas då
+  ge: async ({ djur, mat, namn, meId }) => ({ ok: true, hjarta: true, text: `${namn} mumsar!` }),
+});
+```
+
+`ge` anropar appens egen datafunktion. Raderna och valen: [rum-3d/val/djur.md](rum-3d/val/djur.md).
+
 ## Sparningen
 
-`rum-spara.js` är den enda filen i `src/rum3d/` som skriver. 2D-fälten (`placements`, `window`, `pos`, `stowed` …) skrivs aldrig.
+`rum-spara.js` är den enda filen i `src/rum3d/` som skriver rummet. Mat, namn, gåvor och kläckning skrivs av appens egna funktioner, från
+`djur-vard.js`, `djur-mat.js` och `djur-gard.js`. 2D-fälten (`placements`, `window`, `pos`, `stowed` …) skrivs aldrig.
 
 - **När:** 0,8 sekunder efter den sista ändringen. Direkt vid rumsbyte, när eleven går till en annan sida, när fliken döljs och
   före utloggning (samma krok som läxorna, `src/laxor/elev/lxe-lamna.js`).
@@ -112,6 +137,8 @@ varje sak finns precis en gång. `rum3d-spara-fel.test.js` prövar nekade svar o
 `rum3d-inne.test.js` går runt i 200 slumpat möblerade bostäder och kontrollerar vid varje steg att figuren inte är i en möbel eller
 utanför väggen, och att Möblera alltid fungerar. Den prövar också dörrarna, 20 rumsbyten utan minnesläcka och att ingen tangent
 fastnar. `rum3d-anvand.test.js` prövar E, lampor och registret, `rum3d-ga.test.js` att gå in och ut.
+
+`rum3d-djur-*.test.js` kör djuren i den riktiga sidan (`test/helpers/rum3d-sida.js`) och jämför det som sparas med samma anrop utan 3D.
 
 `rum3d-matning.test.js` bevakar ritanropen med 40 och 60 saker, och att ett kort hack aldrig tar bort rummet. `rum3d-matare.test.js`
 och `rum3d-matare-sida.test.js` prövar själva mätkommandot utan webbläsare.

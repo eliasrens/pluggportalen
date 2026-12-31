@@ -13,7 +13,7 @@
 
 import { getItem, isAnimalItem, isGardenItem, isHouseItem, isWearable } from "../shop-items.js";
 import { ownedCount, petsFromData } from "../klass-membership.js";
-import { farmFromData, isRoomLocation, placementFor } from "../farm-core.js";
+import { farmFromData } from "../farm-core.js";
 import { arPokalNyckel } from "../hitta-ratt/hr-pokal.js";
 import { DRAKE_NYCKEL } from "./rum-tal.js";
 
@@ -48,8 +48,8 @@ export function agdaSaker(sd, pokaler = null) {
 
 /**
  * Elevens djur. `id` är djurets nyckel i `tre.djur`: samma id/uid som i 2D.
- * Gårdsdjur räknas bara när de bor i huset (gårdens val, farm.placedAnimals): de som är i
- * hagen eller laggården ska inte synas på två ställen.
+ * Gårdsdjuren är med var de än bor på gården (farm.placedAnimals). Det valet hör till gården och
+ * ändras inte av att djuret står i 3D-rummet.
  */
 export function agdaDjur(sd) {
   const ut = [];
@@ -74,9 +74,6 @@ export function agdaDjur(sd) {
   for (const id of new Set(lista(sd?.ownedItems))) {
     if (isAnimalItem(id) && !arter.has(id)) lagg(id, { sort: "djur", art: id, namn: null });
   }
-  const farm = farmFromData(sd);
-  for (const a of farm.animals) {
-    if (isRoomLocation(placementFor(farm, a.uid))) lagg(a.uid, { sort: "gard", art: a.id, namn: a.name });
-  }
+  for (const a of farmFromData(sd).animals) lagg(a.uid, { sort: "gard", art: a.id, namn: a.name });
   return ut;
 }

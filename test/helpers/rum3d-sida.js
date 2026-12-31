@@ -1,0 +1,162 @@
+// Rigg för hela rumssidan i node (#1018): den riktiga rum-sida.js med scen, möblering, låda och sparning mot minnes-Firestore.
+//   const rigg = await skapaSidRigg();
+//   const s = await rigg.oppna({ …studentData });     s.rot, s.steg(sekunder), s.knapp("Lägg i lådan"), s.sd() = det som är sparat
+//   await s.gaIn(); await s.gaTill(() => ({ x, z }), () => framme?);      går med tangenterna, som eleven gör
+//   await rigg.efterVarje();   rigg.stada();
+// Klockan går bara när testet stegar, och slumpen har ett fast frö i varje rum. Skrivningar och läsningar hinner klart mellan stegen.
+import { Handelse } from "./prov-mini-dom.js";
+import { skapaRumRigg as skapaDatarigg } from "./rum3d-rigg.js";
+import { slump } from "./rum3d-elev.js";
+import { YTOR, ritanrop, skapaRumRigg } from "./rum3d-scen.js";
+
+export async function skapaSidRigg() {
+  const data = await skapaDatarigg();
+  const scenen = await skapaRumRigg();
+  const { doc, fonster } = scenen.rig;
+  doc.documentElement = doc.createElement("html");
+  doc.head = doc.createElement("head");
+  doc.head.appendChild = (el) => queueMicrotask(() => el.dispatchEvent(new Handelse("load"))); // stilmallar
+  doc.getElementById = (id) => doc.body.querySelector(`#${id}`);
+  // En namnskylt är ungefär så här stor i appen, och rummet 800 × 600 px. Det som är hidden har ingen storlek (styles/01-grund.css).
+  const dold = (el) => !!el && (el.hidden || dold(el.parentNode));
+  const skapa = doc.createElement.bind(doc);
+  doc.createElement = (tag) => {
+    const el = skapa(tag);
+    if (tag === "span") Object.defineProperties(el, { offsetWidth: { get: () => (dold(el) ? 0 : 22 + 9 * [...el.textContent].length) }, offsetHeight: { get: () => (dold(el) ? 0 : 24) } });
+    return el;
+  };
+  const spara = ["matchMedia", "ResizeObserver", "requestAnimationFrame", "cancelAnimationFrame", "Event"].map((n) => [n, globalThis[n]]);
+  const riktig = performance.now, riktigSlump = Math.random;
+  let lugnt = false, nu = 1000, ko = new Map(), nr = 0, oppna = [];
+  globalThis.matchMedia = fonster.matchMedia = (fraga) => ({ matches: lugnt && /reduced-motion/.test(fraga), addEventListener() {}, removeEventListener() {} });
+  globalThis.ResizeObserver = class { observe() {} disconnect() {} };
+  globalThis.requestAnimationFrame = (fn) => { ko.set(++nr, fn); return nr; };
+  globalThis.cancelAnimationFrame = (id) => ko.delete(id);
+  performance.now = () => nu;
+  const { oppnaRumSida } = await import("../../src/rum3d/rum-sida.js");
+  const { skapaRumScen } = await import("../../src/rum3d/rum-scen.js");
+  const { renderare } = await import("./tre-rig.js");
+  const vanta = async (n = 6) => { for (let i = 0; i < n; i++) await new Promise((r) => setImmediate(r)); };
+
+  return {
+    ...scenen, data, vanta, Handelse,
+    async oppna(sd, { niva = 2, stilla = false, uid = "elev1", yta = YTOR.dator, fro = 1 } = {}) {
+      lugnt = stilla;
+      Math.random = slump(fro).tal;
+      data.satt(uid, sd);
+      data.lista.length = 0;
+      await data.loggaIn(uid);
+      const { invalidateStudentData } = await import("../../src/data.js");
+      invalidateStudentData(uid);
+      const lager = doc.createElement("div"), titel = doc.createElement("div"), ritat = { bilder: 0, slappt: 0 };
+      doc.body.append(titel, lager);
+      let scen = null;
+      const skapaRenderare = () => {
+        const r = renderare(ritat), rita = r.render;
+        return Object.assign(r, {
+          shadowMap: {}, getContext: () => null,
+          render(varlden, kamera) { // som WebGLRenderer: matriserna först, och scenen får veta när den är ritad
+            rita(varlden, kamera);
+            varlden.updateMatrixWorld();
+            kamera.updateMatrixWorld();
+            varlden.onAfterRender(r, varlden, kamera);
+          },
+        });
+      };
+      const sida = oppnaRumSida({
+        lager, titel, laddaScen: async () => (o) => (scen = skapaRumScen({ T: scenen.T, skapaRenderare, ...o, fastNiva: niva })),
+      });
+      const rot = lager.children[0];
+      const s = {
+        sida, rot, titel, lager, ritat, yta: rot.children[0],
+        get scen() { return scen; },
+        objekt: (nyckel) => scen.tre.saker.objekt(nyckel),
+        ritanrop: () => ritanrop(scenen.T, scen.tre.scen, scen.tre.kamera),
+        sd: () => data.las(uid),
+        /** Kör `sek` sekunder i 60 bilder i sekunden. → antal ritade bilder */
+        async steg(sek = 1 / 60) {
+          const fore = ritat.bilder;
+          for (let i = 0; i < Math.round(sek * 60); i++) {
+            nu += 1000 / 60;
+            const nuvarande = [...ko.values()];
+            ko = new Map();
+            for (const fn of nuvarande) fn(nu);
+            if (i % 30 === 0) await vanta(2);
+          }
+          await vanta();
+          return ritat.bilder - fore;
+        },
+        /** Klickar på knappen med texten. Den ska finnas, synas och gå att trycka på. */
+        async knapp(text, i = rot) {
+          const syns = (e) => { for (let x = e; x && x !== doc; x = x.parentNode) if (x.hidden) return false; return true; };
+          const k = i.querySelectorAll("button").filter((b) => (b.textContent.includes(text) || b.getAttribute("aria-label")?.includes(text)) && syns(b) && !b.disabled && !b.hasAttribute("disabled"));
+          if (!k.length) throw new Error(`ingen knapp "${text}": ${i.querySelectorAll("button").filter(syns).map((b) => b.textContent.trim()).join(" | ")}`);
+          k[0].dispatchEvent(new Handelse("click", { detail: 1 }));
+          await vanta();
+          return k[0];
+        },
+        async tangent(key, mal = s.yta) {
+          const e = new Handelse("keydown", { key });
+          mal.dispatchEvent(e);
+          if (!e._stopp) {
+            e.target = mal;
+            for (const fn of [...(fonster._ls.keydown ?? [])]) fn.call(fonster, e);
+            for (const fn of [...(fonster._ls.keyup ?? [])]) fn.call(fonster, new Handelse("keyup", { key, target: mal }));
+          }
+          await vanta();
+          return e;
+        },
+        async gaIn() {
+          const fore = new Set(scen.varld.children);
+          await s.knapp("Gå in i rummet");
+          for (let i = 0; i < 400 && !rot.classList.contains("rum3d-inne"); i++) await new Promise((r) => setTimeout(r, 2));
+          if (!rot.classList.contains("rum3d-inne")) throw new Error(`kom inte in: ${rot.querySelector(".rum3d-besked").textContent}`);
+          s.figur = scen.varld.children.find((g) => !fore.has(g) && !g.isMesh).children[0];
+          await s.steg(1.5);
+        },
+        async hall(key, sek) {
+          fonster.dispatchEvent(new Handelse("keydown", { key, target: s.yta }));
+          await s.steg(sek);
+          fonster.dispatchEvent(new Handelse("keyup", { key, target: s.yta }));
+        },
+        async gaTill(mal, framme) {
+          for (let i = 0; i < 300; i++) {
+            if (framme()) return;
+            const { x, z } = s.figur.position, m = mal(), k = scen.tre.kamera.position;
+            const d = Math.atan2(m.z - z, m.x - x) - Math.atan2(z - k.z, x - k.x), vrid = Math.atan2(Math.sin(d), Math.cos(d));
+            if (Math.abs(vrid) < 0.12) await s.hall("w", 0.12);
+            else {
+              await s.hall(vrid > 0 ? "d" : "a", Math.min(0.5, Math.abs(vrid) / 2.4));
+              await s.steg(1); // kameran kommer i kapp
+            }
+          }
+          throw new Error(`kom aldrig fram: ${JSON.stringify([s.figur.position, mal(), scen.tre.kamera.position])}`);
+        },
+        async stang() {
+          await sida.stang();
+          oppna = oppna.filter((x) => x !== s);
+          lager.remove();
+          titel.remove();
+        },
+      };
+      oppna.push(s);
+      // Läsningen i minnes-Firestore tar några millisekunder.
+      for (let i = 0; i < 400 && (!scen || rot.classList.contains("rum3d-laddar")); i++) await new Promise((r) => setTimeout(r, 2));
+      if (!scen) throw new Error(`rummet öppnades aldrig: ${rot.textContent}`);
+      scen.storlek(yta);
+      rot.querySelector(".rum3d-lada").getBoundingClientRect = () => ({ left: 0, top: 450, width: 800, height: 150 }); // rummet är 800 × 600 px här
+      await s.steg(0.1);
+      return s;
+    },
+    async efterVarje() {
+      for (const s of [...oppna]) await s.stang();
+      ko = new Map();
+    },
+    stada() {
+      performance.now = riktig;
+      Math.random = riktigSlump;
+      for (const [n, v] of spara) if (v) globalThis[n] = v; else delete globalThis[n];
+      scenen.stada();
+    },
+  };
+}

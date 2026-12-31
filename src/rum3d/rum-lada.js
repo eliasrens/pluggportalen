@@ -4,6 +4,7 @@
 //   ladan(sd, { pokaler }) → {
 //     flikar: [{ id, namn, saker: [{ id, namn, antal, agda, steg }] }],   bara flikar med något i
 //     djur:   [{ id, sort, art, namn }],                                  fliken Djur
+//     djurUte: [{ id, sort, art, namn, rum }],                            framme i rummet med det numret
 //     okanda: [{ id, antal, agda }],   katalogen saknar varan (konsten inte laddad än)
 //   }
 //   antal = kvar i lådan, agda = alla eleven äger, steg = uppätna tuggor på en maträtt (0–3).
@@ -38,7 +39,7 @@ export function ladan(sd, { pokaler = null } = {}) {
   const { rum } = lasRum3d(sd, { pokaler });
   const ute = new Map();
   for (const n of rum.flatMap((r) => Object.keys(r.saker))) ute.set(itemIdFromKey(n), (ute.get(itemIdFromKey(n)) || 0) + 1);
-  const djurUte = new Set(rum.flatMap((r) => Object.keys(r.djur)));
+  const djurRum = new Map(rum.flatMap((r) => Object.keys(r.djur).map((id) => [id, r.index]))), djur = agdaDjur(sd);
 
   const flikar = LADA_FLIKAR.map((f) => ({ ...f, saker: [] }));
   const okanda = [];
@@ -54,7 +55,8 @@ export function ladan(sd, { pokaler = null } = {}) {
   }
   return {
     flikar: flikar.filter((f) => f.saker.length),
-    djur: agdaDjur(sd).filter((d) => !djurUte.has(d.id)),
+    djur: djur.filter((d) => !djurRum.has(d.id)),
+    djurUte: djur.filter((d) => djurRum.has(d.id)).map((d) => ({ ...d, rum: djurRum.get(d.id) })),
     okanda,
   };
 }

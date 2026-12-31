@@ -6,7 +6,7 @@
 //     stangOverst() → bool   stänger menyn eller panelen som ligger ovanpå rummet, om någon är öppen
 //     avatar() → { avatarId, avatarItems }
 //     rummet() → { scen, m, spar, hud }     det som är öppet just nu, scen = null när 3D inte går att visa
-//     vid { in(), ut(), bytRum(i), visa() }   sidan stänger av möbleringen, och slår på den igen
+//     vid { in(), ut(), bytRum(i), visa(), losa() }   sidan stänger av möbleringen, och slår på den igen
 //   gang.inne                 rum-inne.js, eller null när eleven möblerar
 //   gang.gaIn(), gang.gaUt()
 //   gang.nyttRum(rum, fran)   ett annat rum, in genom dörren mot rummet `fran`
@@ -85,7 +85,7 @@ export function skapaGang({ rot, yta, titel, lugnt, ljus, avatar, stangOverst, r
     inne = skapaInne({
       scen, bilder, lugnt, yta, rum: m.rum, plats,
       vid: {
-        tips: (text) => knappar.tips(text), sag: hud.sag, gaTill: vid.bytRum, visa: vid.visa, slappt: () => knappar?.slapp(),
+        tips: (text) => knappar.tips(text), sag: hud.sag, gaTill: vid.bytRum, visa: vid.visa, losa: vid.losa, slappt: () => knappar?.slapp(),
         ut: () => { if (!stangOverst()) gaUt(); }, // Escape
         arTand: (nyckel) => !ljus.slackta.has(nyckel),
         tand(nyckel, pa) {

@@ -39,7 +39,7 @@ export function skapaGaStyr({ yta, sikte, vid }) {
   }
 
   function ner(e) {
-    if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || skriver(e.target)) return;
+    if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || skriver(e.target) || e.target?.closest?.("dialog")) return;
     const mellanslag = e.key === " " || e.key === "Spacebar";
     if ((mellanslag || e.key === "Enter") && e.target?.closest?.("button, a, summary")) return; // knappens egna
     if (e.key === "Escape") {

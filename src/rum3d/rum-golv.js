@@ -1,10 +1,12 @@
 // ============================================================================
 // Rummet i 3D (#1012): var figuren får gå. Ren geometri, ingen DOM och inget three.
 //
-//   const golv = skapaGolv(rum)      rum ur lasRum3d
+//   const golv = skapaGolv(rum, { luft, vagg }, extra)      rum ur lasRum3d. luft och vagg = avståndet till möbler och
+//                                    väggar, utan dem figurens. extra = fler rutor att gå runt: [[x0, z0, x1, z1]]
 //   golv.fri(x, z)                   får figuren stå här?
 //   golv.ga(p, dx, dz) → { x, z }    ett steg. Tar det emot glider figuren längs möbeln eller väggen
 //   golv.narmast(p) → { x, z } | null   p själv, eller närmaste lediga plats. null = hela golvet är fullt
+//   golv.rutor()                     alla lediga platser, en kvarts meter isär
 //   golv.trangt(p, dorrar)           är figuren instängd? Den når inte en av dörrarna [{ x, z }] eller det mesta av golvet
 //
 // Mattor, väggsaker, djur och det som står på en möbel är inte i vägen (golvHinder i rum-ledigt.js).
@@ -20,9 +22,9 @@ const LANGST = 0.3;
 const TRANGT = 12; // rutor à 0,25 × 0,25: under en kvadratmeter
 const VID_DORR = 0.5; // så nära dörren ska figuren komma. Rutan längst ut är en fjärdedel från väggen
 
-export function skapaGolv(rum) {
-  const { luft, vagg } = GANG, halvB = rum.matt.b / 2, halvD = rum.matt.d / 2;
-  const hinder = golvHinder(rum).map(({ yta: [x0, z0, x1, z1] }) => [x0 - luft, z0 - luft, x1 + luft, z1 + luft]);
+export function skapaGolv(rum, { luft, vagg } = GANG, extra = []) {
+  const halvB = rum.matt.b / 2, halvD = rum.matt.d / 2;
+  const hinder = [...golvHinder(rum).map((h) => h.yta), ...extra].map(([x0, z0, x1, z1]) => [x0 - luft, z0 - luft, x1 + luft, z1 + luft]);
 
   const fri = (x, z) => Math.abs(x) <= halvB - vagg + EPS && Math.abs(z) <= halvD - vagg + EPS
     && !hinder.some((h) => x > h[0] + EPS && x < h[2] - EPS && z > h[1] + EPS && z < h[3] - EPS);
@@ -32,7 +34,7 @@ export function skapaGolv(rum) {
   }
 
   return {
-    fri,
+    fri, rutor,
     ga({ x, z }, dx, dz) {
       const delar = Math.max(1, Math.ceil(Math.max(Math.abs(dx), Math.abs(dz)) / LANGST));
       for (let i = 0; i < delar; i++) {

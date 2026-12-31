@@ -19,6 +19,7 @@ import { currentStudentId } from "../data.js";
 import { matSteg } from "../data-room.js";
 import { flash } from "../ui.js";
 import { createFullscreenButton } from "../helskarm.js";
+import { skapaDjur } from "./djur-sida.js";
 import { skapaEgnaBilder } from "./rum-djurbild.js";
 import { kannPokaler } from "./recept/pokaler.js";
 import { rumDorrar } from "./rum-dorrar.js";
@@ -62,11 +63,11 @@ export function oppnaRumSida({ lager, titel, vidFarg = () => {}, avatar = () => 
   lager.append(rot);
 
   let nyScen = null, tappades = -Infinity;
-  let spar = null, m = null, scen = null, styr = null, markor = null, lada = null, hud = null;
+  let spar = null, m = null, scen = null, styr = null, markor = null, lada = null, hud = null, bilder = null;
   let stangd = false, funnits = false, bild = 0, forra = 0, varFri = true, osparat = false, visatRum = null;
   const ljus = lasLjusval(meId);
   const gang = skapaGang({
-    rot, yta, titel, lugnt, ljus, avatar, stangOverst,
+    rot, yta, titel, lugnt, ljus, avatar, stangOverst: () => djur.stangOverst() || stangOverst(),
     rummet: () => ({ scen, m, spar, hud }),
     vid: {
       in() {
@@ -81,9 +82,10 @@ export function oppnaRumSida({ lager, titel, vidFarg = () => {}, avatar = () => 
         visa();
         matt();
       },
-      bytRum, visa,
+      bytRum, visa, losa: () => djur.losa(),
     },
   });
+  const djur = skapaDjur({ meId, lugnt, visa, rummet: () => ({ rot, scen, m, spar, hud, markor, gang, bilder }) });
   const slutaAta = skapaMat({ yta, rummet: () => ({ scen }) });
   let tangenter = null; // saken som tangentbordet tog ur lådan, så att fokus hittar tillbaka
   const matare = new ResizeObserver(matt);
@@ -98,6 +100,7 @@ export function oppnaRumSida({ lager, titel, vidFarg = () => {}, avatar = () => 
       if (nytt !== visatRum) scen.visaRum({ ...rum, saker });
       else scen.visaSaker(saker);
       visatRum = nytt;
+      djur.visa();
       scen.visaFonster(fonster);
       scen.visaDorrar(rumDorrar(rum));
       gang.inne?.satRum(rum);
@@ -231,7 +234,11 @@ export function oppnaRumSida({ lager, titel, vidFarg = () => {}, avatar = () => 
     if (rot.isConnected) funnits = true;
     else if (funnits) return void stang();
     bild = requestAnimationFrame(slinga);
-    if (scen && rot.isConnected) scen.ruta(Math.min(0.1, (nu - forra) / 1000), nu);
+    if (scen && rot.isConnected) {
+      const dt = Math.min(0.1, (nu - forra) / 1000);
+      djur.ruta(dt, nu);
+      scen.ruta(dt, nu);
+    }
     forra = nu;
   }
 
@@ -239,6 +246,7 @@ export function oppnaRumSida({ lager, titel, vidFarg = () => {}, avatar = () => 
     gang.avsluta();
     styr?.stada();
     markor?.slapp();
+    djur.slappScen();
     scen?.stada();
     scen?.el.remove();
     scen = styr = markor = visatRum = null;
@@ -317,18 +325,18 @@ export function oppnaRumSida({ lager, titel, vidFarg = () => {}, avatar = () => 
     if (stangd) return void spar.stang();
     if (!skapa) return reserv(langsam ? TEXT.langsam : TEXT.ingen3d);
 
-    const bilder = skapaEgnaBilder({ hamtaSd: () => spar?.sd, hamtaPokaler: () => spar?.pokaler });
-    m = skapaMoblering({ spar });
+    bilder = skapaEgnaBilder({ hamtaSd: () => spar?.sd, hamtaPokaler: () => spar?.pokaler });
+    m = skapaMoblering({ spar, djuren: djur.gang });
     lada = skapaLadaVy({ m, spar, bilder, vid: ladVid });
     hud = skapaHud({
       titel, helskarm: createFullscreenButton(lager.closest(".varld-stage") ?? rot, { cls: "varld-knapp rum3d-vy-knapp" }),
       namn: bilder.namnPa,
       vid: {
         bytRum, angra, vrid: () => gor(m.vrid), iLadan: () => avsluta(m.iLadan), stallNer: () => avsluta(m.slapp), avbryt: () => avsluta(m.avbryt),
-        snurra: (v) => scen?.snurra(v), zooma: (g) => scen?.zooma(g), hem: () => scen?.hem(), gaIn: gang.gaIn, kvall,
+        snurra: (v) => scen?.snurra(v), zooma: (g) => scen?.zooma(g), hem: () => scen?.hem(), gaIn: gang.gaIn, kvall, skot: () => djur.skot(m.vald),
       },
     });
-    rot.append(...hud.delar, lada.el);
+    rot.append(...hud.delar, djur.el, lada.el);
     hud.kvall(ljus.kvall);
     if (osparat) hud.osparat(TEXT.fel);
     nyScen = (o) => skapa({ bildFor: bilder.iScenen, stegFor: (id) => matSteg(spar?.sd, id), slackta: ljus.slackta, ...o });
@@ -359,6 +367,7 @@ export function oppnaRumSida({ lager, titel, vidFarg = () => {}, avatar = () => 
     m?.avbryt();
     slappScen();
     gang.stada();
+    djur.stada();
     slutaAta();
     hud?.stada();
     rot.remove();

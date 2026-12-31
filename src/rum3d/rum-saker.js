@@ -11,6 +11,7 @@
 //   saker.alla()                 alla objekt. grupp.userData.nyckel leder tillbaka från ett klick
 //   saker.tand(nyckel, pa)       tänder eller släcker det som lyser
 //   saker.markera(nyckel | null)      saken får den valda konturen, alla andra den vanliga. → har den en kontur som syns?
+//   saker.byt(nyckel)            bilden är en annan (djuret växte eller kläcktes): nästa visa() bygger om saken
 //   saker.lampor()               platserna för de tända lamporna
 //   saker.vand(kamera, vaggar, dold)   platta bilder mot kameran, väggsaker med sin vägg. dold(nyckel) → göm saken
 // ============================================================================
@@ -106,6 +107,7 @@ export function skapaSaker(T, { material, bildFor, stegFor = () => 0, slackta = 
    * Saken är kvar, bara formen byts. Den gamla formen släpps.
    */
   function bytForm() {
+    for (const o of [...finns.values()]) if (!o.recept.delar !== !receptFor(o.id).delar) taBort(o); // ett ägg har kläckts: byggs om som bild
     const nya = [...finns.values()].filter((o) => o.recept !== receptFor(o.id) || (o.recept.delar && o.steg !== stegFor(o.id))), ids = new Set(nya.map((o) => o.id));
     if (!nya.length) return false;
     former.stada(new Set([...finns.values()].filter((o) => !ids.has(o.id)).map((o) => formNyckel(o.id, o.steg))));
@@ -155,7 +157,7 @@ export function skapaSaker(T, { material, bildFor, stegFor = () => 0, slackta = 
     finns.delete(o.nyckel);
   }
 
-  return {
+  const saker = {
     grupp,
     objekt: (nyckel) => finns.get(nyckel),
     alla: () => [...finns.values()],
@@ -177,6 +179,10 @@ export function skapaSaker(T, { material, bildFor, stegFor = () => 0, slackta = 
       const alla = [...finns.values()];
       former.stada(new Set(alla.map((o) => formNyckel(o.id, o.steg))));
       bilder.stada(new Set(alla.map((o) => o.id)));
+    },
+    byt(nyckel) {
+      if (finns.has(nyckel)) taBort(finns.get(nyckel));
+      saker.stada();
     },
     tand(nyckel, pa) {
       if (pa) slackta.delete(nyckel);
@@ -215,4 +221,5 @@ export function skapaSaker(T, { material, bildFor, stegFor = () => 0, slackta = 
       flackMat.dispose();
     },
   };
+  return saker;
 }

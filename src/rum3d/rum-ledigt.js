@@ -12,7 +12,8 @@
 //   golvHinder(rum)               → [{ nyckel, yta: [x0, z0, x1, z1] }]  det figuren inte kan gå igenom
 //   krockar(rum)                  → [[nyckel, nyckel]]  allt som står i vägen för något annat
 //
-// Reglerna: mattor krockar bara med mattor. Möbler, småsaker på golvet och djur krockar med varandra.
+// Reglerna: mattor krockar bara med mattor. Möbler och småsaker på golvet krockar med varandra. Ett djur får inte ställas
+// i en möbel eller i ett annat djur, men det är aldrig i vägen för en möbel: det går undan (djur-gang.js).
 // En småsak på en möbel ska få plats på den. Hörnen på en rund skiva räknas inte, men det som redan står där står kvar.
 // Väggsaker krockar med varandra, fönstret och dörren.
 // Djur har nyckeln `djur:<id>` här och i scenen, och fönstret `fonster`.
@@ -79,7 +80,7 @@ const barYta = (rum, plats) => {
 
 function ledigt(rum, id, plats, ytan, utan) {
   const mitt = lager(id, plats);
-  return inuti(ytan, barYta(rum, plats)) && !allt(rum, utan).some((s) => s.lager === mitt && over(s.yta, ytan));
+  return inuti(ytan, barYta(rum, plats)) && !allt(rum, utan).some((s) => s.lager === mitt && over(s.yta, ytan) && (arDjur(id) || !arDjur(s.nyckel)));
 }
 
 /** Möbeln med skiva under punkten. */
@@ -251,7 +252,7 @@ export function vagFri(rum) {
 export function krockar(rum) {
   const saker = allt(rum), ut = [];
   saker.forEach((a, i) => {
-    for (const b of saker.slice(i + 1)) if (a.lager === b.lager && over(a.yta, b.yta)) ut.push([a.nyckel, b.nyckel]);
+    for (const b of saker.slice(i + 1)) if (a.lager === b.lager && arDjur(a.nyckel) === arDjur(b.nyckel) && over(a.yta, b.yta)) ut.push([a.nyckel, b.nyckel]);
   });
   return ut;
 }

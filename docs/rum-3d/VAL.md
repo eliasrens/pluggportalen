@@ -12,7 +12,7 @@ Uppdraget: [UTVECKLINGSUPPDRAG_RUM_3D.md](../UTVECKLINGSUPPDRAG_RUM_3D.md). Varj
 | --- | --- |
 | Läggs ett bord i lådan följer lampan på bordet med | Annars hänger den i luften |
 | Ägg räknas som djur: de ligger i lådan, kan ställas ut och tar en av de 5 platserna | Ett ägg blir ett djur när det kläcks. Då får rummet inte bli för fullt |
-| Gårdsdjur syns i lådan bara om gården säger att de bor i huset | Samma ko ska inte stå både i hagen och i rummet. Eleven väljer på gården, som i dag |
+| Gårdsdjur ligger alltid i lådan, också de som bor i hagen eller ladan (ändrat i #1018, [val/djur.md](val/djur.md)) | De går att ställa ut i 3D utan att gårdens val ändras |
 | Fönstret hänger där det hänger i 2D tills eleven flyttar det i 3D | Fönstret finns redan i alla rum och ligger inte i lådan |
 | Trägolv från början, och skissens fyra golv att välja på | Trägolv liknar dagens rum mest |
 | Säsongssaker och pokaler har egna flikar i lådan. Värmelampan ligger under Dekor | Lätta att hitta, och det finns bara en värmelampa |
@@ -93,8 +93,7 @@ Prova själv: [RUM-3D.md](../RUM-3D.md).
 | Går 3D inte att visa kommer en vänlig ruta med "Försök igen", inte 2D-rummet. Har datorn varit för långsam körs nästa försök med lägsta skärpan | 2D-rummet ska inte gå att nå. Två rum som ser olika ut förvirrar |
 | Flyttas en ko från gården till huset står det "Djuret väntar nu i lådan i ditt rum! 🛏️" | Eleven väljer själv var i 3D-rummet den ska stå |
 
-**Går inte att göra i rummet just nu:** Mysterymat, mata, döpa och kläcka djur, djurens promenader (Djur). Äta maten (Mat).
-Allt sådant är kvar i elevens data.
+**Går inte att göra i rummet just nu:** Äta maten (Mat). Den är kvar i elevens data. Djuren kom i #1018: [val/djur.md](val/djur.md).
 
 **Sådant som rör datan och koden**
 
@@ -107,7 +106,7 @@ Allt sådant är kvar i elevens data.
 | Går det inte att spara när huset målas om, och servern sedan svarar igen, kan rum 1 få den färg som valdes i rummet strax innan | Eleven ser "Kunde inte spara färgen" och kan måla om igen |
 | Möblerar eleven på två datorer samtidigt kan två saker hamna på samma plats. Inget försvinner, och det går att flytta isär dem | Varje sak sparas för sig. Att stoppa det kräver att hela rummet läses före varje sparning |
 | En nekad tugga görs inte om | Reglerna tar ett steg i taget. Två försök kan bli två tuggor |
-| Djur räknas som 1 × 1 meter när platsen kontrolleras | De är bilder tills Djur bygger dem |
+| Djur räknas som 1 × 1 meter när eleven ställer ut dem, men är aldrig i vägen för en möbel | De går undan (#1018) |
 | Rummets kontroller för gårdsdjur ligger i `src/varld-gard-djurplats.js` | Laggårdens panel lånade dem av 2D-rummet, som inte längre laddas |
 | Bootgrafen är 101 filer, förut 109 | 2D-rummets filer laddas inte längre. De ligger kvar till Bytet |
 
@@ -128,7 +127,7 @@ Bilder: [1366×768 på kvällen](ga-in-1366x768.webp), [390×844 med pekskärm](
 | Når eleven inte en dörr till ett annat rum, eller det mesta av golvet, kommer ett tips om att trycka på Möblera | Ingen ska tro att spelet har hängt sig |
 | Escape stänger först menyn eller panelen som är öppen ovanpå rummet. Nästa Escape går ut till möbleringen | Annars åker eleven ut när hen bara ville stänga klädlådan |
 | Går eleven ut och in igen står figuren kvar på samma ställe | Man kan flytta en möbel och se den direkt |
-| Djuren är inte i vägen | De är platta bilder nu, och ska gå själva sedan (Djur) |
+| Djuren är inte i vägen. De stannar när eleven är nära | Eleven ska kunna klappa dem och aldrig fastna |
 | Dag eller kväll, och vilka lampor och TV-apparater som är släckta, gäller i den här fliken. Det överlever en omladdning men sparas inte på servern | Det är ett läge, inget eleven äger |
 | Lampor och TV är tända från början. Lamporna lyser upp rummet bara på kvällen | Då ser rummet ut som i möbleringen |
 | Når figuren flera saker gäller den som eleven tittar på | Annars går lampan bredvid soffan inte att tända |

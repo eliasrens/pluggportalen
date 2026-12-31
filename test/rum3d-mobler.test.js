@@ -214,6 +214,16 @@ test("högst 60 saker och 5 djur, med rätt text", () => {
   assert.equal(Object.keys(m.rum.djur)[0], "katt#0x");
 });
 
+test("ett djur ur ett annat rum som inte får plats där det släpps är kvar i sitt rum", () => {
+  const m = mob({ soffa: 1, "rum-2": 1 }, { roomAnimals: [{ uid: "hund#1", id: "hund", pos: { x: 1, y: 2 } }], extraRooms: { 0: { tre: { v: 1, saker: {}, djur: { "hund#1": { x: 1, z: 1 } } } } } });
+  stall(m, "soffa", { x: 0, z: 0, r: 0 });
+  const fore = JSON.stringify(m.spar.sd);
+  assert.deepEqual(stall(m, "djur:hund~1", { x: 0, z: 0 }), { ok: false, text: "Den får inte plats där. Den är tillbaka där den var." });
+  assert.equal(JSON.stringify(m.spar.sd), fore);
+  assert.equal(stall(m, "djur:hund~1", { x: 2, z: 2 }).ok, true);
+  assert.deepEqual(m.rumLista.map((r) => Object.keys(r.djur)), [["hund#1"], []]);
+});
+
 test("ångra: 40 steg, även golv, väggfärg och fönster, och tillbaka till rätt rum", () => {
   const m = mob({ stol: 50, "rum-2": 1 });
   m.golv("rutigt");

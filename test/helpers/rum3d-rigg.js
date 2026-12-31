@@ -3,6 +3,7 @@
 // går att byta (delad dator). Anropa skapaRumRigg() före första import() av src-moduler.
 //   const rigg = await skapaRumRigg();
 //   rigg.sparr = async () => { throw … }   körs före varje updateDoc: servern nekar, dröjer eller svarar inte
+//   rigg.sparrTx = async () => { throw … }   samma för runTransaction
 //   rigg.lista = [falt, …]             allt som updateDoc har tagit emot, i ordning (töm själv)
 //   await rigg.loggaIn("alva");  rigg.satt("alva", { … });  rigg.las("alva")
 // ============================================================================
@@ -22,7 +23,7 @@ const APP = "export const initializeApp = () => ({}), deleteApp = async () => {}
 const STUBBE = new URL("../../preview/mina-klasser-stubs/fb-firestore.js", import.meta.url).href;
 // Som SDK:n: getDoc visar också egna skrivningar som servern inte har svarat på (hasPendingWrites).
 const FIRESTORE = `export * from ${JSON.stringify(STUBBE)};
-import { updateDoc as skriv, getDoc as las, setDoc, doc } from ${JSON.stringify(STUBBE)};
+import { updateDoc as skriv, getDoc as las, runTransaction as kor, setDoc, doc } from ${JSON.stringify(STUBBE)};
 const paVag = new Set();
 export const updateDoc = async (ref, falt) => {
   const rad = { ref, falt };
@@ -32,6 +33,10 @@ export const updateDoc = async (ref, falt) => {
     await globalThis.__rumRigg.sparr?.(ref, falt);
     return await skriv(ref, falt);
   } finally { paVag.delete(rad); }
+};
+export const runTransaction = async (...a) => {
+  await globalThis.__rumRigg.sparrTx?.();
+  return kor(...a);
 };
 export const getDoc = async (ref) => {
   const snap = await las(ref), mina = [...paVag].filter((rad) => rad.ref.path === ref.path);
