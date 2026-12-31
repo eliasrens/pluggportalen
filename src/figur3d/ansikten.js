@@ -27,11 +27,17 @@ export function runtHuvudet({ huvud, hatt }) {
   };
 }
 
+/** Så långt fram flyttas konturen, så att den inte går ner i ansiktet bakom saken. */
+export const KANTFRAM = 2.6;
+
+/** Sitter ögonen på standardhöjden? Grodans sitter ovanför glasögonen. */
+export const vidOgonen = ({ ansikte: { ogon } }) => Math.abs(ogon.y - 34) < 6;
+
 export function framsida({ huvud, ansikte: { yta, ogon: { y: oy, dx, r } } }, { nos = true, max = Infinity } = {}) {
   return (x, y) => {
-    const h = huvud.yta(x, y), d = Math.hypot(Math.abs(x - 50) - dx, y - oy) / (r + 1.4);
+    const h = huvud.yta(x, y), d = Math.hypot(Math.abs(x - 50) - dx, y - oy) / (r + 1.4), nara = Math.abs(oy - 34) < 6;
     const z = nos ? Math.min(yta(x, y), h + max) : h;
-    return d < 1 && Math.abs(oy - 34) < 6 ? Math.max(z, h + 1.1 + (OGAT - 1.1) * Math.sqrt(1 - d * d)) : z;
+    return d < 1 && nara ? Math.max(z, h + 1.1 + (OGAT - 1.1) * Math.sqrt(1 - d * d)) : z;
   };
 }
 
@@ -81,14 +87,14 @@ export function omkrets(matt, [y0, y1], { nos = false } = {}) {
  * den; är nosen låg välver sig ytan över den.
  */
 export function skal(matt, hojder, luft = 1) {
-  const { z } = omkrets(matt, hojder), fram = framsida(matt, { max: 3 });
+  const { z } = omkrets(matt, hojder), fram = framsida(matt, { max: vidOgonen(matt) ? 3 : Infinity });
   return (x, y) => Math.max(z(x), fram(x, y)) + luft;
 }
 
 /** Ett glas eller en mask ur bildens path, med ytan för det som målas på den. kant = bildens streck. */
 export function lins(d, mitt, yta, farg, kant, { tjock = 0.9, ...val } = {}) {
   const nat = kudde(d, mitt, { z: yta, fram: tjock, bak: tjock, inn: kant / 2, varv: 5, ...val });
-  return { del: del("huvud", nat, farg, { kant }), yta: nat.yta };
+  return { del: del("huvud", nat, farg, { kant, fram: KANTFRAM }), yta: nat.yta };
 }
 
 /** Skalmarna: från glasets kant (x från mitten) bakåt längs huvudet, till bakom örat. */
@@ -115,5 +121,5 @@ export function bandet(kring, mitt, [hog, tjock], farg, kant, { till = 108, nu =
     const inat = Math.max(0, Math.abs(a) - till + 16) / 16, [x, z] = kring.vid(a, tjock * (1 + Math.cos(w)) - (tjock * 2 + 3) * inat);
     return [50 + x, mitt(Math.sin(a * G)) + hog * Math.sin(w), z];
   };
-  return del("huvud", utat(rutnat(n, antal(8, 6), (u, v) => punkt(-till + 2 * till * u, v * 2 * Math.PI))), farg, { kant, ...val });
+  return del("huvud", utat(rutnat(n, antal(8, 6), (u, v) => punkt(-till + 2 * till * u, v * 2 * Math.PI))), farg, { kant, fram: KANTFRAM, ...val });
 }

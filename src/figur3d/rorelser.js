@@ -50,7 +50,7 @@ export const GANGFART = (HOFT / PER_METER) * TAKT * rullar(steg(1));
  */
 export const gangKlocka = (tempo, langd, { golv }) => (tempo * rullar(steg(1)) * HOFT) / rullar(steg(langd)) / (golv - LEDER.benV.vid[1]);
 
-const BARUPP = 95; // grader: så högt lyfts armen i hoppet när den bär något
+const BARUPP = 75; // grader: så högt lyfts armen i hoppet när den bär något
 
 const mjuk = (a, b, v) => { const t = min(1, max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
 /** Blinkar snabbt var fjärde sekund. */
@@ -143,7 +143,7 @@ const POSER = {
   },
 };
 
-export const LIGGARM = 50; // grader: så långt ut är armen med det som bärs i sängen
+export const LIGGARM = 58; // grader: så långt ut är armen med det som bärs i sängen
 /** Med något i handen hålls höger arm ut, så att saken går fri från kroppen och huvudet, och figuren vinkar med den vänstra. */
 function medSak(rorelse, p, bar) {
   if (rorelse === "ga") p.armH = { ut: bar, fram: 0.35 * p.armH.fram };

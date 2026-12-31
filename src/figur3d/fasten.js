@@ -36,7 +36,7 @@ import { kroppYta, kulYta, radieVid } from "./nat.js";
 /** Hatten som alla hattar är ritade för. passaHatt flyttar den till figurens huvud. */
 export const HATT = { kant: 21, bredd: 18.3, djup: 18.3, lut: 0 };
 const FOT = { x: 10, y: 109, z: 3, r: [6.5, 3.7, 9], kant: LINJE, horn: null };
-const HAND = { V: LEDER.handV.vid, H: LEDER.handH.vid, r: 4.4 };
+export const HAND = { V: LEDER.handV.vid, H: LEDER.handH.vid, r: 4.4 };
 
 const rund = (v) => Math.sqrt(Math.max(0, 1 - v * v));
 

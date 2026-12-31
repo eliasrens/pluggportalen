@@ -6,10 +6,10 @@ import { antal, bana, ror, rutnat, slinga, utat } from "../nat.js";
 import { urBild } from "../plaggbild.js";
 
 const B = urBild("hand", 48, 64), ROD = "#EF6F6C", MORK = "#D95550", KANT = 3 * B.s, SPETT = 8;
-/** Punkten på tyget: a = runt om, v = 0 i toppen och 1 vid kanten, som buktar upp mellan spröten. */
+/** Punkten på tyget: a = runt om, v = 0 i toppen och 1 vid kanten, som buktar upp mellan spröten. Kurvan är bildens. */
 const tyget = (a, v, ut = 0) => {
-  const r = (20 * B.s - KANT / 2 + ut) * Math.sin((v * Math.PI) / 2), bage = 3 * Math.abs(Math.sin((SPETT / 2) * a)) * v ** 4;
-  return [B.x(24) + r * Math.sin(a), B.y(24 - 17 * (1 - v ** 2) - bage) - ut, r * Math.cos(a)];
+  const r = (20 * B.s - KANT / 2 + ut) * (2 * v - v * v), bage = 3 * Math.abs(Math.sin((SPETT / 2) * a)) * v ** 4;
+  return [B.x(24) + r * Math.sin(a), B.y(7 + 24 * v - 7 * v * v - bage) - ut, r * Math.cos(a)];
 };
 
 const paraply = () => {
@@ -30,4 +30,4 @@ const paraply = () => {
   ];
 };
 
-export const recept = handrecept(paraply, { lut: 20, ut: 2.5 });
+export const recept = handrecept(paraply, { lut: 10, ut: 4 });

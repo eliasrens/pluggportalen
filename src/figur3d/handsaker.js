@@ -9,6 +9,7 @@
 // ============================================================================
 
 import { LINJE, del, ritat } from "./delar.js";
+import { HAND } from "./fasten.js";
 import { agg, kudde, kulYta, normaler, pa, ror, streck } from "./nat.js";
 import { LIGGARM, SJUNK } from "./rorelser.js";
 
@@ -18,16 +19,16 @@ export const GREPP = [81, 77];
 
 /**
  * lut = grader som saken lutar framåt runt handen. Framifrån syns det inte, men det som är högt går fritt från öronen.
- * fram = så långt framför handens mitt den ligger, för det som är för tjockt att hålla i. ut = så mycket längre ut än i bilden.
+ * fram = så långt framför handens mitt den ligger, för det som är för tjockt att hålla i. Mindre på en smal hand. ut = så mycket längre ut än i bilden.
  * sover = "upp": den pekar rakt upp i sängen, som en ballong. Annars ligger den ner.
  */
 export const handrecept = (bygg, { lut = 14, fram = 0, ut = 0, sover } = {}) => ({
   plats: "hand", sover,
-  delar({ hand: { H: [hx, hy, hz] } }) {
-    const c = Math.cos(lut * G), s = Math.sin(lut * G);
+  delar({ hand: { H: [hx, hy, hz], r } }) {
+    const c = Math.cos(lut * G), s = Math.sin(lut * G), framme = fram && fram - HAND.r + r;
     return bygg().map((d) => ({ ...d, nat: { tri: d.nat.tri, pos: d.nat.pos.map(([x, y0, z]) => {
       const y = y0 - GREPP[1];
-      return [hx + x - GREPP[0] + ut, hy + y * c + z * s, hz + fram + z * c - y * s];
+      return [hx + x - GREPP[0] + ut, hy + y * c + z * s, hz + framme + z * c - y * s];
     }) } }));
   },
 });

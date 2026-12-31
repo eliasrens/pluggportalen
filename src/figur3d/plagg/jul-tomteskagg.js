@@ -7,17 +7,17 @@ import { bana, mjuk, pa, streck, strimma } from "../nat.js";
 import { urBild } from "../plaggbild.js";
 
 const B = urBild("skagg", 60, 34), KANT = 3 * B.s, SNO = "#EEF3F8";
-const UPPE = "M4 6 Q10 13 18 13 Q24 19 30 18 Q36 19 42 13 Q50 13 56 6", NERE = "M4 6 Q2 20 12 27 Q20 32 30 31 Q40 32 48 27 Q58 20 56 6";
+const UPPE = "M5.4 8 Q10 13 18 13 Q24 19 30 18 Q36 19 42 13 Q50 13 54.6 8", NERE = "M4 9 Q2.5 20 12 27 Q20 32 30 31 Q40 32 48 27 Q57.5 20 56 9";
 const MUSTASCH = "M30 8 Q22 3 14 7 Q9 10 11 14 Q20 15 30 11 Q40 15 49 14 Q51 10 46 7 Q38 3 30 8";
 
 function tomteskagg(matt) {
-  const { huvud } = matt, fram = framsida(matt, { max: 2 }), brett = huvud.bredd(46) + 7, djup = huvud.djup(46);
+  const { huvud } = matt, fram = framsida(matt, { max: 2 }), brett = huvud.bredd(46) + 7, djup = huvud.djup(46), [n, ut] = matt.hatt.platt ? [4, 0.92] : [2, 0.72]; // en låda är platt fram
   // Välvt runt ansiktet, och rakt ner från hakan. En halsduk får plats bakom.
-  const z = (x, y) => Math.max(djup * (0.72 + 0.12 * mjuk(48, 60, y)) * Math.sqrt(Math.max(0, 1 - ((x - 50) / brett) ** 2)), fram(x, y) + 0.4);
+  const z = (x, y) => Math.max(djup * (ut + 0.12 * mjuk(48, 60, y)) * Math.max(0, 1 - Math.abs((x - 50) / brett) ** n) ** (1 / n), fram(x, y) + 1.5);
   const skagg = strimma(bana(B.d(UPPE), 7), bana(B.d(NERE), 7), { z, fram: 3.6, bak: 6, inn: KANT / 2, nu: 40, nv: 14 });
-  const lapp = omkrets(matt, [B.y(6), B.y(13)], { nos: true }), mustasch = lins(B.d(MUSTASCH), [B.x(30), B.y(9.8)], (x) => lapp.z(x) + 1, "#ffffff", TUNN * B.s, { tjock: 1.6, varv: 5 });
+  const lapp = omkrets(matt, [B.y(6), B.y(13)], { nos: true }), mustasch = lins(B.d(MUSTASCH), [B.x(30), B.y(9.8)], (x) => lapp.z(x) + 1.6, "#ffffff", TUNN * B.s, { tjock: 1.6, varv: 5 });
   return [
-    del("huvud", skagg, SNO, { kant: KANT, glod: 0.5 }),
+    del("huvud", skagg, SNO, { kant: KANT, fram: 1.2, glod: 0.5 }),
     ...["M16 21 Q20 26 24 22", "M27 26 Q30 29 33 26", "M36 22 Q40 26 44 21"].map((d) => ritat("huvud", pa(streck(bana(B.d(d), 6), 1.8 * B.s), skagg.yta, 0.5), "#C9D7E6", { glod: 0.5 })),
     { ...mustasch.del, glod: 0.6 },
   ];
