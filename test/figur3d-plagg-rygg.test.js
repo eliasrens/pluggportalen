@@ -5,7 +5,8 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { RYGGSTOD, SANG } from "../preview/figurer-3d/mobler.js";
 import { LINJE } from "../src/figur3d/delar.js";
-import { normaler } from "../src/figur3d/nat.js";
+import { bana, normaler } from "../src/figur3d/nat.js";
+import { urBild } from "../src/figur3d/plaggbild.js";
 import { REGISTER } from "../src/figur3d/register.js";
 import { HOJDER, SJUNK, stallning } from "../src/figur3d/rorelser.js";
 import { ligglage } from "../src/figur3d/ryggsaker.js";
@@ -29,6 +30,8 @@ const MINST = {
   sova: { cape: 110, "hw-vampyrmantel": 75, "myst-fevingar": 90, "myst-fjarilsvingar": 85, "myst-drakvingar": 25, "myst-anglavingar": 40, "hw-fladdervingar": 45, "jul-snoangelvingar": 75, "jul-tomtesack": 150 },
 };
 const HALS = 2.5, REM = 10;
+/** Så långt från bildens hörn får vingens kontur sluta. */
+const SPETS = 2.5;
 
 const ledFor = (d) => (typeof d.led === "function" ? d.led : () => [[d.led, 1]]);
 /** Hörnen i sin led, med konturen. Fästet mellan ryggen och vingarna ska gå in i kroppen och är inte med. */
@@ -42,7 +45,26 @@ function lagen(s, till) {
   return ({ leder }, p) => leder.reduce((ut, [led, v]) => { if (!v) return ut; const q = (flytt[led] ??= s.flytt(led, till))(p); return ut.map((w, k) => w + v * q[k]); }, [0, 0, 0]);
 }
 
-test("alla nio ryggsaker finns", () => assert.equal(ryggsaker.length, 9));
+test("alla nio ryggsaker finns, och alla punkter är tal", () => {
+  assert.equal(ryggsaker.length, 9);
+  const fel = [];
+  for (const figur of figurer) for (const sak of ryggsaker) if (!sak.delar(figur.matt, { figur }).every((d) => d.nat.pos.every((p) => p.every(Number.isFinite)))) fel.push(`${figur.namn} ${sak.id}`);
+  assert.deepEqual(fel, []);
+});
+
+test("vingarna har kvar spetsarna och uddarna i bildens form", () => {
+  const fel = [], figur = figurer.find((f) => f.namn === "fox");
+  for (const [id, minst] of Object.entries({ "hw-fladdervingar": 5, "myst-anglavingar": 5, "myst-fevingar": 3, "myst-fjarilsvingar": 3, "myst-drakvingar": 6, "jul-snoangelvingar": 5 })) {
+    // Bildens form står i receptet, som en path i bildens rutnät.
+    const text = readFileSync(new URL(`../src/figur3d/plagg/${id}.js`, import.meta.url), "utf8"), [, ruta, bredd, hojd] = text.match(/urBild\("(\w+)", (\d+), (\d+)\)/);
+    const langd = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]), p = bana(urBild(ruta, +bredd, +hojd).d(text.match(/VINGE = B\.d\("([^"]*)"/)[1]), 8).filter((q, i, alla) => langd(q, alla[(i + 1) % alla.length]) > 1e-6);
+    const horn = p.filter((q, i) => { const a = p.at(i - 1), c = p[(i + 1) % p.length], u = [q[0] - a[0], q[1] - a[1]], v = [c[0] - q[0], c[1] - q[1]]; return Math.abs(Math.atan2(u[0] * v[1] - u[1] * v[0], u[0] * v[0] + u[1] * v[1])) > 0.6; });
+    const vinge = saken(id).delar(figur.matt, { figur }).find((d) => d.led === "ryggV" && d.kant), ut = hornen([vinge]).map((h) => h.ytterst);
+    if (horn.length < minst) fel.push(`${id}: bara ${horn.length} hörn i bilden`);
+    for (const h of horn) { const glapp = Math.min(...ut.map((q) => langd(q, h))); if (glapp > SPETS) fel.push(`${id}: ${glapp.toFixed(1)} från hörnet vid ${h.map(Math.round)}`); }
+  }
+  assert.deepEqual(fel, []);
+});
 
 test("ryggsakerna går fria från kroppen, huvudet, svansen och armarna på alla figurer i alla rörelser", () => {
   const fel = [];
@@ -52,7 +74,8 @@ test("ryggsakerna går fria från kroppen, huvudet, svansen och armarna på alla
       led: typeof led === "function" ? "bal" : led, nat, min: [0, 1, 2].map((k) => Math.min(...nat.pos.map((p) => p[k]))), max: [0, 1, 2].map((k) => Math.max(...nat.pos.map((p) => p[k]))),
     }));
     for (const sak of ryggsaker) {
-      const allt = hornen(sak.delar(matt, { figur }).filter((d) => d.kant)), h = allt.filter((_, i) => i % Math.ceil(allt.length / 110) === 0);
+      // Runt fast går manteln in i halsen med flit, och ryggL syns bara i sängen.
+      const allt = sak.delar(matt, { figur }).filter((d) => d.kant && d.led !== "ryggL").flatMap((d) => hornen([d]).filter(({ p }) => !(d.fast ?? []).some((f) => Math.hypot(...f.map((v, k) => v - p[k])) < 4))), h = allt.filter((_, i) => i % Math.ceil(allt.length / 110) === 0);
       for (const [rorelse, tider] of Object.entries(TIDER)) for (const t of tider) for (const langd of rorelse === "ga" ? [1, 3.2] : [1]) {
         s.stall(stallning(rorelse, t, matt, { langd }));
         let varst = { djup: 0 };
@@ -195,7 +218,7 @@ test("mantlarna sitter fast vid halsen på båda sidor, och säckens rem ligger 
   for (const figur of figurer) {
     const fast = kroppen(figur), { namn, matt } = figur;
     for (const id of ["cape", "hw-vampyrmantel"]) {
-      const p = saken(id).delar(matt, { figur }).filter((d) => d.kant && d.led === "rygg").flatMap((d) => d.nat.pos).filter(([, y]) => y < 66);
+      const p = saken(id).delar(matt, { figur }).filter((d) => d.kant && ["rygg", "ryggF"].includes(d.led)).flatMap((d) => d.nat.pos).filter(([, y]) => y < 66);
       for (const sida of [-1, 1]) {
         const nara = p.filter(([x]) => (x - 50) * sida > 4).sort((a, b) => b[2] - a[2]).slice(0, 12), glapp = Math.min(...nara.map((q) => tillKroppen(q, fast)));
         if (glapp > HALS) fel.push(`${namn} ${id} ${sida}: ${glapp.toFixed(1)} från halsen`);

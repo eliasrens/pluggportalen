@@ -38,7 +38,7 @@ export function byggSkelett(T, matt) {
     satLigger(v) { ligger = v; },
     satLage(v) { lage = v; },
     stall(p) {
-      const { rot, bal, huvud, ogon, blund, armV, armH, handV, handH, benV, benH, lagV, lagH, svans, rygg, ryggV, ryggH, ryggN } = leder;
+      const { rot, bal, huvud, ogon, blund, armV, armH, handV, handH, benV, benH, lagV, lagH, svans, rygg, ryggV, ryggH, ryggN, ryggF, ryggL } = leder;
       rot.position.set(0, hemma.rot + p.lyft / PER_METER, p.bak / PER_METER);
       rot.rotation.set(p.lut, 0, p.rull);
       rot.scale.set(p.bred, p.hog, p.bred);
@@ -69,6 +69,8 @@ export function byggSkelett(T, matt) {
       ryggV.rotation.set(0, -p.flax, -lage.vik * p.platt);
       ryggH.rotation.set(0, p.flax, lage.vik * p.platt);
       ryggN.rotation.set(...p.fall);
+      ryggF.scale.setScalar(Math.max(DOLT, 1 - p.platt));
+      ryggL.scale.setScalar(Math.max(DOLT, p.platt));
       const slutna = p.blund > 0.7;
       ogon.scale.set(1, slutna ? DOLT : 1 - p.blund, slutna ? DOLT : 1);
       blund.scale.setScalar(slutna ? 1 : DOLT);

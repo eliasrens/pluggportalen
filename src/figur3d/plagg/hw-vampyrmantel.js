@@ -6,11 +6,11 @@ import { urBild } from "../plaggbild.js";
 import { fall, nacken, oket, ryggkarta, spegla, tyg } from "../ryggsaker.js";
 
 const B = urBild("rygg", 52, 44), NATT = "#4C4661", LILA_MORK = "#7E62B8", VECK = "#5E5679", KANT = LINJE * 0.85;
-const TOPP = B.y(9.5), NER = B.y(41.5);
+const TOPP = B.y(9.5), NER = B.y(41.5), SVANS = 9; // den som har svans får en kortare mantel, så att svansen syns under den
 const halv = (y) => (18.5 - 0.7 * mjuk(TOPP, NER, y)) * B.s;
 
 function vampyrmantel(matt, sallskap) {
-  const ner = Math.min(NER, matt.buk - 7), bak = fall(ryggkarta(matt, sallskap), { fran: TOPP - 3, till: NER + 3, halv, luft: 2.2 });
+  const ner = Math.min(NER - (matt.svans ? SVANS : 0), matt.buk - 7), bak = fall(ryggkarta(matt, sallskap), { fran: TOPP - 3, till: NER + 3, halv, luft: 2.2 });
   const led = (y) => { const v = mjuk(TOPP, ner - 6, y); return [["rygg", 1 - v], ["ryggN", v]]; };
   /** Överkanten och nederkanten buktar lite, som i bilden. */
   const punkt = (u, v) => { const y = TOPP + (ner - TOPP) * v; return [50 + u * halv(y), y - 1.4 * (1 - v) * (1 - u * u) + 2.6 * v * (1 - u * u)]; };

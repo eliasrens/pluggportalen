@@ -115,6 +115,7 @@ export function ror(punkter, radie, { nu: sidor = 10, nv: steg = 12, fran = 0, t
   let sida = [0, 0, 1];
   for (let i = 0; i <= N; i++) {
     const t = i / N, d = minus(kurva(punkter, Math.min(1, t + 0.01)), kurva(punkter, Math.max(0, t - 0.01))), l = langd(d), rikt = d.map((v) => v / l);
+    if (!i && Math.abs(rikt[2]) > 0.99999) sida = [0, 1, 0]; // ett rör som börjar rakt bakåt
     const over = sida.reduce((s, v, k) => s + v * rikt[k], 0);
     sida = sida.map((v, k) => v - over * rikt[k]);
     const ls = langd(sida);
@@ -260,19 +261,33 @@ export function innanfor(kant, inn) {
   });
 }
 
-/** I trånga hörn viker sig kanten när den flyttas inåt, och då vänds trianglarna. Här blir den det innersta som syns från mitten, åt varje håll. */
+/**
+ * I trånga hörn viker sig kanten när den flyttas inåt, och då vänds trianglarna. Här blir den det innersta som syns från mitten, åt varje
+ * håll. Spetsarna och hacken är alltid kvar. Andra punkter som ligger nästan i samma håll faller bort, för trianglarna där blir flisor.
+ */
 function utanVeck(p, mitt) {
-  const hall = p.map((q) => Math.atan2(q[1] - mitt[1], q[0] - mitt[0])).sort((a, b) => a - b).filter((v, i, alla) => !i || v - alla[i - 1] > 0.05);
   const kant = p.map((q, i) => [minus(q, mitt), minus(p[(i + 1) % p.length], q)]);
-  return hall.map((v) => {
+  /** Avståndet till kanten i hållet v. */
+  const ut = (v) => {
     const c = Math.cos(v), s = Math.sin(v);
     let r = Infinity;
     for (const [[ax, ay], [ex, ey]] of kant) {
       const nam = c * ey - s * ex, w = (ax * s - ay * c) / nam, t = (ax * ey - ay * ex) / nam;
       if (Math.abs(nam) > 1e-9 && t > 0.5 && w >= -1e-6 && w <= 1 + 1e-6) r = Math.min(r, t);
     }
-    return [mitt[0] + r * c, mitt[1] + r * s];
+    return r;
+  };
+  const vinkel = (v) => Math.atan2(Math.sin(v), Math.cos(v)), horn = [], annat = [];
+  kant.forEach(([[x, y], e], i) => {
+    const [, f] = kant[(i + p.length - 1) % p.length], v = Math.atan2(y, x), sprang = Math.abs(Math.atan2(f[0] * e[1] - f[1] * e[0], f[0] * e[0] + f[1] * e[1])) > 0.6;
+    if (!sprang) return annat.push(v);
+    // Ett hörn som är skymt från mitten ersätts av den punkt på kanten som syns och ligger närmast.
+    const fran = (w) => { const r = ut(w); return Math.hypot(r * Math.cos(w) - x, r * Math.sin(w) - y); };
+    horn.push(Array.from({ length: 41 }, (_, k) => v + (k - 20) * 0.01).reduce((m, w) => (fran(w) < fran(m) - 0.05 ? w : m), v));
   });
+  const kvar = [];
+  for (const [lista, glapp] of [[horn, 0.025], [annat, 0.06]]) for (const v of lista) if (kvar.every((k) => Math.abs(vinkel(v - k)) > glapp)) kvar.push(vinkel(v));
+  return kvar.sort((a, b) => a - b).map((v) => { const r = ut(v); return [mitt[0] + r * Math.cos(v), mitt[1] + r * Math.sin(v)]; });
 }
 
 /**

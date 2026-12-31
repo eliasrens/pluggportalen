@@ -23,7 +23,8 @@ const KIND = "#FFB1B8";
 
 /**
  * Lederna: förälder och vridpunkt i bildens mått. Ett recept får flytta dem (matt.leder i fasten.js).
- * rygg är det som sitter på ryggen, ryggV och ryggH vingarna och ryggN det som hänger fritt nertill.
+ * rygg är det som sitter på ryggen, ryggV och ryggH vingarna, ryggN det som hänger fritt nertill.
+ * ryggF är det som håller fast en mantel i halsen. Det syns inte i sängen, där manteln ligger under figuren. ryggL syns bara där.
  * handV och handH sitter i handen och hålls upprätta när armen svänger, så att en ballong pekar uppåt.
  */
 export const LEDER = {
@@ -45,6 +46,8 @@ export const LEDER = {
   ryggV: { i: "rygg", vid: [49, 62, -13] },
   ryggH: { i: "rygg", vid: [51, 62, -13] },
   ryggN: { i: "rygg", vid: [50, 62, -13] },
+  ryggF: { i: "rygg", vid: [50, 60, -6] },
+  ryggL: { i: "rygg", vid: [50, 55, -13] },
 };
 
 export const del = (led, nat, farg, val = {}) => ({ led, nat, farg, kant: LINJE, glod: 0, ...val });
