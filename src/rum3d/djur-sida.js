@@ -17,6 +17,7 @@
 // När inget djur rör sig ber den aldrig om en ny bild, så då vilar rummet (rum-scen.js).
 // ============================================================================
 
+import { kannDjur } from "./djur-agg.js";
 import { djurMed, skylten } from "./djur-data.js";
 import { skapaDjurgang } from "./djur-gang.js";
 import { skapaKlackning } from "./djur-klack.js";
@@ -38,7 +39,11 @@ export function skapaDjur({ meId, lugnt, visa: ritaOm, rummet }) {
   /** Alla djur eleven har, uppslagna på nyckel. */
   function djuren() {
     const { sd } = rummet().spar;
-    if (last.sd !== sd) last = { sd, karta: new Map(djurMed(sd).map((d) => [d.nyckel, d])) };
+    if (last.sd !== sd) {
+      const alla = djurMed(sd);
+      last = { sd, karta: new Map(alla.map((d) => [d.nyckel, d])) };
+      kannDjur(alla);
+    }
     return last.karta;
   }
   const djuret = (nyckel) => djuren().get(nyckel);
@@ -68,6 +73,7 @@ export function skapaDjur({ meId, lugnt, visa: ritaOm, rummet }) {
 
   function visa() {
     const { scen, m, spar } = rummet();
+    djuren();
     if (livets !== scen) {
       slappScen();
       if (scen) {

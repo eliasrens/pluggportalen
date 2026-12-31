@@ -67,7 +67,7 @@ test("promenaderna sparas aldrig: bara platsen eleven valde skrivs, och där bö
   assert.deepEqual(s.sd().room.tre.djur, { "hund#1": { x: 0, z: 0 } });
 });
 
-test("rummet vilar när djuren vilar: under en bråkdel av bilderna, och på Låg ännu färre", async () => {
+test("rummet vilar när djuren vilar: under en bråkdel av bilderna, och på Låg ännu färre", async (t) => {
   const djur = Object.fromEntries([1, 2, 3, 4, 5].map((n) => [`hund#${n}`, { x: n - 3, z: 2 }]));
   const ritat = {};
   for (const niva of [2, 0]) {
@@ -76,6 +76,7 @@ test("rummet vilar när djuren vilar: under en bråkdel av bilderna, och på Lå
     ritat[niva] = (await s.steg(600)) / 36000;
     await s.stang();
   }
+  t.diagnostic(`fem djur, tio minuter: Hög ritar ${(ritat[2] * 100).toFixed(0)} % av bilderna, Låg ${(ritat[0] * 100).toFixed(0)} %`);
   assert.ok(ritat[2] < 0.72, `Hög: ${(ritat[2] * 100).toFixed(0)} % av bilderna`);
   assert.ok(ritat[0] < 0.2, `Låg: ${(ritat[0] * 100).toFixed(0)} % av bilderna`);
 });
@@ -92,15 +93,19 @@ test("utan djur och med minskad rörelse ritas två bilder i sekunden, och djure
   }
 });
 
-test("40 saker och fem djur med skyltar: högst 120 ritanrop medan djuren går", async () => {
+test("40 saker, fyra djur och ett ägg, med skyltar, mat på golvet och hjärtan: högst 120 ritanrop", async (t) => {
   const rum = matRum({ antal: 40 }), ids = Object.keys(rum.saker).map((n) => n.split("#")[0]);
   const s = await rigg.oppna(elev({
     ownedItems: [...new Set(ids)], ownedCounts: Object.fromEntries([...new Set(ids)].map((id) => [id, ids.filter((x) => x === id).length])),
-    room: framme(Object.fromEntries([1, 2, 3, 4, 5].map((n) => [`hund#${n}`, { x: n - 3, z: 0 }])), rum.saker), roomAnimals: [1, 2, 3, 4, 5].map(hund),
+    room: framme({ ...Object.fromEntries([1, 2, 3, 4].map((n) => [`hund#${n}`, { x: n - 3, z: 0 }])), agg: { x: 2, z: 0 } }, rum.saker), roomAnimals: [1, 2, 3, 4].map(hund),
+    pets: [{ id: "agg", eggBoughtAt: Date.now(), hatchedAt: null, stage: 0 }], floorApples: Array.from({ length: 12 }, (_, i) => ({ id: `a${i}`, x: 8 * i, y: 80 })),
   }));
   assert.equal(s.scen.tre.saker.alla().length, 45);
   let mest = 0;
+  s.yta.focus();
+  while (!s.rot.querySelector(".rum3d-vald").textContent.startsWith("Hund")) await s.tangent("ArrowRight");
   for (let i = 0; i < 60; i++) {
+    if (i % 4 === 0) await s.knapp(i ? "Klappa" : "Sköt om");
     await s.steg(0.5);
     s.scen.snurra(0.3);
     mest = Math.max(mest, s.ritanrop());
@@ -108,6 +113,7 @@ test("40 saker och fem djur med skyltar: högst 120 ritanrop medan djuren går",
   let skuggor = 0;
   s.scen.tre.scen.traverseVisible((o) => { if (o.isMesh && o.castShadow) skuggor++; });
   assert.ok(mest > 60 && mest + skuggor <= 120, `${mest} ritanrop, ${mest + skuggor} med skuggan`);
+  t.diagnostic(`${mest} ritanrop, ${mest + skuggor} med skuggan`);
 });
 
 test("en häst i hagen och en ko i ladan: ut i 3D-rummet, och gårdens val skrivs aldrig", async () => {
@@ -127,7 +133,8 @@ test("djuret får sin storlek: hästen är större än hunden, steg 3 större ä
   const hojd = (s, nyckel) => { const o = s.objekt(`djur:${nyckel}`); return o.kropp.scale.y * o.vands.scale.y; };
   const s = await rigg.oppna(elev({ farm: GARD, roomAnimals: [hund(1)], pets: [pet("p1", 1), pet("p3", 3), { id: "agg", eggBoughtAt: Date.now(), hatchedAt: null, stage: 0 }],
     room: framme({ "animal_horse#1": { x: 0, z: 0 }, "hund#1": { x: 1, z: 1 }, p1: { x: -1, z: 1 }, p3: { x: 2, z: 2 }, agg: { x: -2, z: 2 } }) }));
-  assert.ok(hojd(s, "animal_horse~1") > hojd(s, "hund~1") && hojd(s, "p3") > 1.5 * hojd(s, "p1") && hojd(s, "agg") < hojd(s, "p1"));
+  assert.ok(hojd(s, "animal_horse~1") > hojd(s, "hund~1") && hojd(s, "p3") > 1.5 * hojd(s, "p1"));
+  assert.ok(s.objekt("djur:agg").recept.hojd < hojd(s, "p1"), "ägget är mindre än det nykläckta djuret");
   await s.stang();
   let forra = 0;
   for (const level of [1, 5, 10, 15]) {

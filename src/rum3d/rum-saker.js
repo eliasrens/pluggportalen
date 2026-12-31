@@ -103,6 +103,7 @@ export function skapaSaker(T, { material, bildFor, slackta = new Set(), paAndrad
 
   /** En pokal får ett nytt recept när listan över kartorna har kommit. Saken är kvar, bara formen byts. */
   function bytForm() {
+    for (const o of [...finns.values()]) if (!o.recept.delar !== !receptFor(o.id).delar) taBort(o); // ett ägg har kläckts: byggs om som bild
     const nya = [...finns.values()].filter((o) => o.recept !== receptFor(o.id)), ids = new Set(nya.map((o) => o.id));
     if (!nya.length) return false;
     former.stada(new Set([...finns.values()].map((o) => o.id).filter((id) => !ids.has(id))));

@@ -16,20 +16,21 @@ import { drakeMatt } from "../brakresan/art-drake.js";
 import { LAMP_ITEM_ID } from "../data-pet.js";
 import { farmFromData, giftReadyIn, moodForTrivsel, trivselNow } from "../farm-core.js";
 import { petsFromData } from "../klass-membership.js";
+import { aggHojd } from "./djur-agg.js";
 import { agdaDjur } from "./rum-agda.js";
 import { djurNyckel } from "./rum-ledigt.js";
 
 const MIN = { glad: "😊", nojd: "🙂", less: "🙁" }; // gårdsdjurens humör
 const METER = 0.21; // av 2D-rummets längdmått (rem): en hund blir 0,75 meter hög
 const HUSDJUR = [0.67, 0.92, 1.2]; // höjden i steg 1–3, samma förhållande som i 2D-rummet
-const AGG = 0.6;
+const AGG = 0.5; // bredden
 // Draken växer med varje nivå, men långsammare än i 2D: på nivå 15 ska den få plats i ett litet rum.
 const DRAKE = 0.00515, DRAKE_VAXER = 0.55;
 
 export const drakNiva = (post) => Math.max(1, Math.min(15, Math.floor(Number(post?.level)) || 1));
 
 function matten({ sort, art }, post) {
-  if (sort === "agg") return { hojd: AGG, bredd: AGG * 0.8, gar: false };
+  if (sort === "agg") return { hojd: aggHojd(art), bredd: AGG, gar: false };
   if (sort === "husdjur") {
     const hojd = HUSDJUR[(post?.stage || 1) - 1] ?? HUSDJUR[2];
     return { hojd, bredd: hojd * 0.95, gar: true };

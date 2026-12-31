@@ -48,6 +48,22 @@ test("ett ägg ser likadant ut tills det kläcks: ruvar, nedräkning, värmelamp
   assert.match(panel(t).textContent, /Ett pumpaägg ruvar.*~9 minuter.*värmelampa.*liten Pumpis/is);
 });
 
+test("ägget har sin egen form i rummet, efter sorten, och blir en platt bild när det kläcks", async (t) => {
+  t.mock.timers.enable({ apis: ["setInterval", "Date"], now: Date.now() });
+  const { AGG } = await import("../src/rum3d/recept/agg.js");
+  const s = await rigg.oppna(elev({ e1: PLATS, e2: { x: 2, z: 1 }, e3: { x: -2, z: 1 } }, { pets: [
+    agg("e1", DYGN - 20000, { eggSpecies: "electrofox" }), agg("e2", 0, { eggSpecies: "pumpis" }), agg("e3", 0, { eggSpecies: "finns-inte" })] }));
+  const delar = (n) => s.objekt(`djur:${n}`).recept.delar;
+  assert.deepEqual([delar("e1") === AGG["mystery-egg"].delar, delar("e2") === AGG["hw-pumpaagg"].delar, delar("e3") === AGG["mystery-egg"].delar], [true, true, true]);
+  assert.equal(s.objekt("djur:e1").vands, null);
+  t.mock.timers.tick(30000);
+  await klar(() => s.sd().pets[0].hatchedAt);
+  await klar(() => s.objekt("djur:e1").vands);
+  assert.equal(delar("e1"), undefined);
+  assert.ok(delar("e2"), "de andra är kvar som ägg");
+  await s.steg(5);
+});
+
 test("ett ägg som är klart kläcks när rummet öppnas, frågar efter namn, och är ett djur efter omladdning", async () => {
   const sd = elev({ e1: { x: 1, z: 1 } }, { pets: [agg("e1", 2 * DYGN, { eggSpecies: "electrofox" }), agg("e2", 1000)] });
   const s = await rigg.oppna(structuredClone(sd));
