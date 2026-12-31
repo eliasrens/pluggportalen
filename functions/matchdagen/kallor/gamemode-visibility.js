@@ -374,6 +374,9 @@ export function visibleVillageClasses(classes, meId) {
  *   topplistor  skolans listor i Hitta rätt och Matchdagen, Mattematchens Topp 25
  *   utmaningar  Mattematchens Klasskamp
  *   live        Live-matcher med fler än en klass
+ * Att slå på en del kräver också regler som släpper läsningen, och för grannbyar
+ * och besok att elevens klasslista (data-classes.js getClasses) hämtar de andra
+ * klasserna.
  * globalThis.__PP_MELLAN_KLASSER ersätter hela listan (testerna).
  */
 export const MELLAN_KLASSER = Object.freeze({

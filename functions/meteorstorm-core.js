@@ -313,7 +313,10 @@ function larareFor(roll, s) {
   return (s.participatingClassIds || []).some((c) => (roll.classIds || []).includes(c));
 }
 
-/** msAvsluta. deps.roll(auth) = callerRole (index.js) – null för elever. → { result, redan } */
+/**
+ * msAvsluta. deps.roll(auth) = callerRole (index.js) – null för elever. → { result, redan }
+ * Eleven får resultatet inom matchens tidsgräns (playerFor → matchUtgangen), läraren alltid.
+ */
 export async function avsluta(deps, auth, raw) {
   const { db, FieldValue, Timestamp } = deps;
   const sid = parseSid(raw);

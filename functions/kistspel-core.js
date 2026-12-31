@@ -80,6 +80,16 @@ export function matchWindow(s) {
   return { t0, end: t0 + (Number(s.durationSeconds) || 0) * 1000 };
 }
 
+const UTGANGEN_MS = 3_600_000;
+/**
+ * Eleven ser en avslutad match mellan klasser i en timme (samma gräns som
+ * liveInomTiden i firestore.rules). Utan finishedAt räknas den som utgången.
+ */
+export function matchUtgangen(s, now) {
+  if (s?.status !== "finished" || (s.participatingClassIds || []).length === 1) return false;
+  return now >= (toMs(s.finishedAt) ?? 0) + UTGANGEN_MS;
+}
+
 function parseSid(raw) {
   const sid = raw?.sid;
   if (typeof sid !== "string" || !SID_RE.test(sid)) throw bad("Matchens id saknas.");
