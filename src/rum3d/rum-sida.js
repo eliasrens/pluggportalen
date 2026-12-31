@@ -67,7 +67,7 @@ export function oppnaRumSida({ lager, titel, vidFarg = () => {}, avatar = () => 
   let stangd = false, funnits = false, bild = 0, forra = 0, varFri = true, osparat = false, visatRum = null;
   const ljus = lasLjusval(meId);
   const gang = skapaGang({
-    rot, yta, titel, lugnt, ljus, avatar, stangOverst,
+    rot, yta, titel, lugnt, ljus, avatar, stangOverst: () => djur.stangOverst() || stangOverst(),
     rummet: () => ({ scen, m, spar, hud }),
     vid: {
       in() {
@@ -82,10 +82,10 @@ export function oppnaRumSida({ lager, titel, vidFarg = () => {}, avatar = () => 
         visa();
         matt();
       },
-      bytRum, visa,
+      bytRum, visa, losa: () => djur.losa(),
     },
   });
-  const djur = skapaDjur({ lugnt, rummet: () => ({ scen, m, spar, hud, markor, gang, bilder }) });
+  const djur = skapaDjur({ meId, lugnt, visa, rummet: () => ({ rot, scen, m, spar, hud, markor, gang, bilder }) });
   let tangenter = null; // saken som tangentbordet tog ur lådan, så att fokus hittar tillbaka
   const matare = new ResizeObserver(matt);
 
@@ -329,10 +329,10 @@ export function oppnaRumSida({ lager, titel, vidFarg = () => {}, avatar = () => 
       namn: bilder.namnPa,
       vid: {
         bytRum, angra, vrid: () => gor(m.vrid), iLadan: () => avsluta(m.iLadan), stallNer: () => avsluta(m.slapp), avbryt: () => avsluta(m.avbryt),
-        snurra: (v) => scen?.snurra(v), zooma: (g) => scen?.zooma(g), hem: () => scen?.hem(), gaIn: gang.gaIn, kvall,
+        snurra: (v) => scen?.snurra(v), zooma: (g) => scen?.zooma(g), hem: () => scen?.hem(), gaIn: gang.gaIn, kvall, skot: () => djur.skot(m.vald),
       },
     });
-    rot.append(...hud.delar, lada.el);
+    rot.append(...hud.delar, djur.el, lada.el);
     hud.kvall(ljus.kvall);
     if (osparat) hud.osparat(TEXT.fel);
     nyScen = (o) => skapa({ bildFor: bilder.iScenen, slackta: ljus.slackta, ...o });
@@ -361,6 +361,7 @@ export function oppnaRumSida({ lager, titel, vidFarg = () => {}, avatar = () => 
     m?.avbryt();
     slappScen();
     gang.stada();
+    djur.stada();
     hud?.stada();
     rot.remove();
     if (!spar) return Promise.resolve();

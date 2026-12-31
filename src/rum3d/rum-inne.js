@@ -4,7 +4,8 @@
 //   const inne = skapaInne({ scen, bilder, lugnt, yta, rum, plats, vid })
 //     bilder  laddaFigurBilder(…) i tre/figur-bild.js
 //     plats   inne.plats från förra gången, eller null: då börjar eleven innanför dörren
-//     vid     { tips(text | null), sag(text), gaTill(rum), ut(), arTand(nyckel), tand(nyckel, pa), spar, visa(), slappt() }
+//     vid     { tips(text | null), sag(text), gaTill(rum), ut(), arTand(nyckel), tand(nyckel, pa), spar, visa(), slappt(), losa() }
+//             losa() → det på golvet som inte är möbler eller djur (maten), som `sak` i rum-anvand.js
 //   inne.styr                       rum-ga-styr.js. Samma hela tiden, också när rummet byts
 //   inne.satRum(rum, { fran })      ett annat rum: in genom dörren mot rummet `fran`. Samma rum: möblerna är ändrade
 //   inne.anvand(), inne.hoppa()     som E och mellanslag
@@ -192,7 +193,7 @@ export function skapaInne({ scen, bilder, lugnt, yta, rum: forstaRum, plats = nu
   }
 
   function visaTips() {
-    nara = sitter ? null : narmastAnvandbar(saker, v, styrning.riktning);
+    nara = sitter ? null : narmastAnvandbar(vid.losa ? [...saker, ...vid.losa()] : saker, v, styrning.riktning);
     const nytt = sitter ? TEXT.res : nara?.text ?? null;
     if (nytt !== tips) vid.tips((tips = nytt));
   }

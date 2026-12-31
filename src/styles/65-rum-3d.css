@@ -101,6 +101,36 @@ html:has(.rum3d), html:has(.rum3d) body { overscroll-behavior-x: none; }
 /* Pilarna och Hoppa är längst ner när eleven går. */
 .rum3d-inne .rum3d-osparat { left: 50%; right: auto; top: 116px; bottom: auto; transform: translateX(-50%); max-width: calc(100% - 150px); }
 
+/* Djurets panel (djur-panel.js): till vänster, ovanför knapparna och lådan. */
+.rum3d-djur {
+  position: absolute; left: 12px; top: 66px; box-sizing: border-box; width: 300px; max-height: calc(100% - var(--rum3d-lada, 160px) - 134px); overflow-y: auto;
+  padding: 12px 14px 14px; border: 2.5px solid #3b3350; border-radius: 18px; background: #fffaf2; font-size: 15px; font-weight: 600; outline: none;
+}
+.rum3d-djur[hidden], .rum3d-djur-form[hidden] { display: none; }
+.rum3d-djur:focus-visible { box-shadow: 0 0 0 3px var(--lila, #7c5cd6); }
+.rum3d-inne .rum3d-djur { top: 118px; max-height: calc(100% - 134px); }
+.rum3d-djur h3 { margin: 0 40px 6px 0; font-size: 19px; line-height: 1.2; overflow-wrap: anywhere; }
+.rum3d-djur p { margin: 7px 0; line-height: 1.35; }
+.rum3d-djur .varld-knapp { min-height: 42px; }
+.rum3d-djur .varld-knapp:disabled { opacity: 0.55; cursor: default; }
+.rum3d-djur .rum3d-djur-ja { background: var(--lila, #7c5cd6); color: #fff; }
+.rum3d-djur-stang { position: absolute; right: 6px; top: 6px; width: 42px; height: 42px; border: 0; border-radius: 50%; background: none; color: inherit; font: inherit; font-size: 18px; cursor: pointer; }
+.rum3d-djur-stang:hover { background: #f0e8da; }
+.rum3d-djur-stang:focus-visible { outline: 3px solid var(--lila, #7c5cd6); outline-offset: -3px; }
+.rum3d-djur-steg { display: flex; gap: 6px; margin: 6px 0; padding: 0; list-style: none; }
+.rum3d-djur-steg li { flex: 1; min-width: 0; padding: 5px 4px; border-radius: 12px; background: #f0e8da; font-size: 13px; font-weight: 800; line-height: 1.2; text-align: center; }
+.rum3d-djur-steg small { display: block; font-size: 11.5px; font-weight: 600; overflow-wrap: anywhere; }
+.rum3d-djur-steg .rum3d-djur-klar { background: #d9f4e4; }
+.rum3d-djur-steg .rum3d-djur-nu { background: #3b3350; color: #fff; }
+.rum3d-djur-matare { position: relative; height: 24px; overflow: hidden; border: 2px solid #3b3350; border-radius: 999px; background: #fff; }
+.rum3d-djur-matare i { position: absolute; inset: 0 auto 0 0; background: #9adfb8; }
+.rum3d-djur-matare span { position: relative; display: block; font-size: 13px; font-weight: 800; line-height: 24px; text-align: center; }
+.rum3d-djur-mat, .rum3d-djur-rad { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.rum3d-djur-form { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 10px 0; }
+.rum3d-djur-form label { flex: 1 0 100%; }
+.rum3d-djur-form input { flex: 1 1 130px; min-width: 0; min-height: 42px; box-sizing: border-box; padding: 4px 12px; border: 2px solid #3b3350; border-radius: 12px; background: #fff; color: inherit; font: inherit; font-size: 16px; }
+.rum3d-djur-form input:focus-visible { outline: 3px solid var(--lila, #7c5cd6); outline-offset: 1px; }
+
 .rum3d-reserv { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 80px 24px 24px; text-align: center; font-weight: 700; }
 
 @container (min-width: 1000px) {
@@ -120,6 +150,8 @@ html:has(.rum3d), html:has(.rum3d) body { overscroll-behavior-x: none; }
   .rum3d-finger .rum3d-anvand { bottom: 190px; }
   .rum3d-inne .rum3d-osparat { top: 154px; max-width: calc(100% - 16px); }
   .rum3d-besked, .rum3d-osparat { max-width: calc(100% - 16px); font-size: 14px; padding: 6px 12px; }
+  /* Som ett blad längst ner, så att djuret syns ovanför. */
+  .rum3d-djur, .rum3d-inne .rum3d-djur { left: 8px; right: 8px; top: auto; bottom: 8px; width: auto; max-height: 46%; z-index: 1; }
 }
 @media (max-width: 700px) {
   /* 2D-rummets höjd följde bredden (20-varld-ui.css). 3D-rummet och lådan behöver hela. */

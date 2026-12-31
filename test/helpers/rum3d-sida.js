@@ -1,6 +1,7 @@
 // Rigg för hela rumssidan i node (#1018): den riktiga rum-sida.js med scen, möblering, låda och sparning mot minnes-Firestore.
 //   const rigg = await skapaSidRigg();
 //   const s = await rigg.oppna({ …studentData });     s.rot, s.steg(sekunder), s.knapp("Lägg i lådan"), s.sd() = det som är sparat
+//   await s.gaIn(); await s.gaTill(() => ({ x, z }), () => framme?);      går med tangenterna, som eleven gör
 //   await rigg.efterVarje();   rigg.stada();
 // Klockan går bara när testet stegar, och slumpen har ett fast frö i varje rum. Skrivningar och läsningar hinner klart mellan stegen.
 import { Handelse } from "./prov-mini-dom.js";
@@ -12,6 +13,8 @@ export async function skapaSidRigg() {
   const data = await skapaDatarigg();
   const scenen = await skapaRumRigg();
   const { doc, fonster } = scenen.rig;
+  doc.documentElement = doc.createElement("html");
+  doc.getElementById = (id) => doc.body.querySelector(`#${id}`);
   const spara = ["matchMedia", "ResizeObserver", "requestAnimationFrame", "cancelAnimationFrame", "Event"].map((n) => [n, globalThis[n]]);
   const riktig = performance.now, riktigSlump = Math.random;
   let lugnt = false, nu = 1000, ko = new Map(), nr = 0, oppna = [];
@@ -81,6 +84,32 @@ export async function skapaSidRigg() {
           }
           await vanta();
           return e;
+        },
+        async gaIn() {
+          const fore = new Set(scen.varld.children);
+          await s.knapp("Gå in i rummet");
+          for (let i = 0; i < 400 && !rot.classList.contains("rum3d-inne"); i++) await new Promise((r) => setTimeout(r, 2));
+          if (!rot.classList.contains("rum3d-inne")) throw new Error(`kom inte in: ${rot.querySelector(".rum3d-besked").textContent}`);
+          s.figur = scen.varld.children.find((g) => !fore.has(g) && !g.isMesh).children[0];
+          await s.steg(1.5);
+        },
+        async hall(key, sek) {
+          fonster.dispatchEvent(new Handelse("keydown", { key, target: s.yta }));
+          await s.steg(sek);
+          fonster.dispatchEvent(new Handelse("keyup", { key, target: s.yta }));
+        },
+        async gaTill(mal, framme) {
+          for (let i = 0; i < 300; i++) {
+            if (framme()) return;
+            const { x, z } = s.figur.position, m = mal(), k = scen.tre.kamera.position;
+            const d = Math.atan2(m.z - z, m.x - x) - Math.atan2(z - k.z, x - k.x), vrid = Math.atan2(Math.sin(d), Math.cos(d));
+            if (Math.abs(vrid) < 0.12) await s.hall("w", 0.12);
+            else {
+              await s.hall(vrid > 0 ? "d" : "a", Math.min(0.5, Math.abs(vrid) / 2.4));
+              await s.steg(1); // kameran kommer i kapp
+            }
+          }
+          throw new Error(`kom aldrig fram: ${JSON.stringify([s.figur.position, mal(), scen.tre.kamera.position])}`);
         },
         async stang() {
           await sida.stang();

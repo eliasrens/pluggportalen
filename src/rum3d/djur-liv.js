@@ -5,6 +5,7 @@
 //     djuret(nyckel) → rad ur djurMed | undefined     skylt(djur) → texten på namnskylten
 //   liv.visa()              efter scen.visaSaker(): nya djur får sin storlek, och de som ser annorlunda ut ny bild
 //   liv.stega(dt)           → ska rummet ritas om?
+//   liv.rad(nyckel)         → { o, h, djur }: objektet i scenen, bildens egen höjd och raden ur djurMed
 //   liv.slapp()
 //
 // Djuren är platta bilder som vänder sig mot kameran (rum-saker.js). Bilderna tittar åt höger. Går djuret åt vänster på
@@ -63,6 +64,7 @@ export function skapaDjurliv({ scen, m, gang, djuret, skylt }) {
 
   return {
     visa,
+    rad: (nyckel) => rader.get(nyckel),
     stega(dt) {
       let rita = skyltar.satKvall();
       for (const [nyckel, rad] of rader) {
