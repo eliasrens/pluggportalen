@@ -4,7 +4,7 @@
 //   • konsten (src/jul/jul-art-varld.js): EN blinkande grupp per slinga,
 //     lampor i gult/rött/grönt, port/spärr/fönster märkta .julv-dekor
 //   • takkanten ur silhuetten (takLinje): skorstenen tas bort, taket följs
-//   • lazy: src/jul/ finns inte i bootgrafen (102 filer) och laddas med import()
+//   • lazy: src/jul/ finns inte i bootgrafen (100 filer) och laddas med import()
 //   • CSS (53-jul.css): bara opacity i blinket, 3 lägen, av vid reducerad
 //     rörelse, pausas i dold flik – och INGEN regel träffar sommar/höst utan Jul
 //   • kontrast (WCAG AA) för skylten, login-kortet och "Lärare →" mot julkvällen
@@ -94,7 +94,7 @@ test("porten, spärren och fönstret: allt bär .julv-dekor; tomten vinkar, stj�
   }
 });
 
-test("lazy: src/jul/ är inte i bootgrafen (102 filer) och laddas med import()", () => {
+test("lazy: src/jul/ är inte i bootgrafen (100 filer) och laddas med import()", () => {
   const start = join(SRC, "app.js");
   const seen = new Set([start]);
   const queue = [start];
@@ -118,7 +118,7 @@ test("lazy: src/jul/ är inte i bootgrafen (102 filer) och laddas med import()",
     }
   }
   assert.deepEqual([...seen].filter((f) => f.startsWith(join(SRC, "jul") + "/")), []);
-  assert.equal(seen.size, 102, "bootgrafen ska vara kvar på 102 filer");
+  assert.equal(seen.size, 100, "bootgrafen ska vara kvar på 100 filer");
   const sw = readFileSync(join(SRC, "season-world.js"), "utf8");
   assert.match(sw, /import\("\.\/jul\/jul-varld\.js"\)/);
   assert.match(sw, /if \(theme\.jul\) fyllJul\(container\)/);
