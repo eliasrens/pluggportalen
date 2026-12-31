@@ -28,7 +28,8 @@ export function detaljyta({ lista, sidnamn, visa, farLamna, onByt }) {
       const b = e.target.closest("[data-lu-valj]");
       if (b) oppna(b.getAttribute("data-lu-valj"), { fokus: e.detail === 0 }); // 0 = tangentbordet
     },
-    keydown: (e) => { if (e.target.closest("[data-lu-valj]")) pilfokus(e, knappar()); },
+    // Rader som en sökning har dolt hoppas över.
+    keydown: (e) => { if (e.target.closest("[data-lu-valj]")) pilfokus(e, knappar().filter((b) => b.checkVisibility?.() ?? true)); },
   } }, lista);
   const hoger = h("section", { class: "lu-detalj", "aria-labelledby": rubrikId, hidden: true });
   const el = h("div", { class: "lu-yta" }, vanster, hoger);
