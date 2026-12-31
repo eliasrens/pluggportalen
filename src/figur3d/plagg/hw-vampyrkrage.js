@@ -1,6 +1,6 @@
 // Vampyrkragen i 3D. Måtten kommer ur hw-art-kostymer.js: en hög krage som är öppen fram, med lila insida och en brosch.
 
-import { TUNN, black, del, ritat } from "../delar.js";
+import { black, del, ritat } from "../delar.js";
 import { brost, krage, lapp, ner, smyckesstreck } from "../halsar.js";
 import { agg, antal, mjuk, oval, rutnat, slinga } from "../nat.js";
 import { urBild } from "../plaggbild.js";

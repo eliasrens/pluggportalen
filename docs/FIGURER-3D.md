@@ -397,7 +397,7 @@ Elias tyckte att armarna satt för långt fram. [Före och efter](figurer-3d/arm
 - **Luciakronans lågor** är stilla, med ett mjukt sken. Tre av de åtta ljusen står bak, så att kronan är hel från alla håll.
 - **Blommorna i kransen** har inget eget streck. Med streck blev de svarta klumpar i 3D.
 - **Öron, horn och antenner** går genom de smala hattarna eller syns bredvid dem, som i bilden. Från sidan syns rådjurets grenspetsar som två prickar på tomtemössan och vintermössan.
-- **Häxkattens måne** syns under de smala hattarna. Kepsen och den som når längst ner i pannan skymmer den.
+- **Häxkattens måne** syns under de smala hattarna. Bara kepsen skymmer den.
 - **Robotens bygel** (djuröron, kattöron, monsterhorn, renhorn) syns bara mitt på det platta huvudet. Ändarna går in i det.
 
 **Halssakerna**

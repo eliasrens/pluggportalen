@@ -2,7 +2,7 @@
 // Lågorna är stilla, med ett mjukt sken runt om.
 
 import { TUNN, del, glas, ritat } from "../delar.js";
-import { STRECK, fotstreck, hattrecept, kupa, vulst } from "../hattar.js";
+import { fotstreck, hattrecept, kupa, vulst } from "../hattar.js";
 import { agg, antal, ror } from "../nat.js";
 import { urBild } from "../plaggbild.js";
 

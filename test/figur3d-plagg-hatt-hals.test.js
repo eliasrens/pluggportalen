@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { BLACK } from "../src/figur3d/delar.js";
 import { HATT } from "../src/figur3d/fasten.js";
 import { insida } from "../src/figur3d/hattar.js";
-import { kroppYta, normaler } from "../src/figur3d/nat.js";
+import { normaler } from "../src/figur3d/nat.js";
 import { urBild } from "../src/figur3d/plaggbild.js";
 import { REGISTER } from "../src/figur3d/register.js";
 import { stallning } from "../src/figur3d/rorelser.js";
