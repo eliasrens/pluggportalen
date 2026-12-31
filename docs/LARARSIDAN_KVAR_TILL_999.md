@@ -15,12 +15,17 @@ Bocka av med commit eller prov. Filerna och raderna gäller den gren där felet 
   Förslag: visa ingen ruta när ingen lärare är inloggad.
 - [ ] **Inget meddelande** när "Lås klassen" eller en elevs nivå inte går att spara sedan läraren har lämnat sidan (#995).
 
+- [ ] **Ostadigt test `laxor-lank-982`:** `test/helpers/laxlank-rig.mjs:190` väntar 150 ms på adress och vy, men inte på
+  sidomenyn. Med 25 % processor föll det 8 av 8 gånger, med full processor 0 av 8 (#997). Vänta på menyn, med ett tak.
+
 ## Måste provas
 
 - [ ] Elevens vy under pågående Meteorstorm och Kurragömma är oförändrad (#996 jämförde bara lobbyn).
 - [ ] "Förhandsvisa som elev" på 1280 px låg 7,5 px i sidled, troligen för rullningslisten (#996).
 - [ ] Rättning som årskurslärare, med nekad utbetalning, mot reglerna i emulatorn (#996).
 - [ ] Live-projektorn i förhandsvisningen fastnar på "Ansluter till matchen", eftersom stubben saknar metadata i lyssnarna (#996).
+
+Så körs emulatorn: `docs/LARARSIDAN_EMULATORPROV.md` (kommer med #997). Alltid `--project demo-<namn>`.
 
 ## Kända begränsningar att ta med i QA-rapporten
 
@@ -30,3 +35,5 @@ Bocka av med commit eller prov. Filerna och raderna gäller den gren där felet 
 - Tar det mer än 5 s att spara "Följ klassens inställningar" visar elevens ruta det gamla valet tills den öppnas igen (#995).
 - Utan nät kommer meddelandet om en utebliven sparning först när nätet är tillbaka (#995).
 - Live-raden på Hem visar klassens id för en match utan sparade klassnamn som har en klass läraren saknar (#996).
+- Elevsidan ingår inte: kontrasten i spelens stil är under AA på några knappar, och provspelet i Hitta rätt! använder
+  `confirm()` (#997). Skickat till Barista-assistenten som ett eget ärende.
