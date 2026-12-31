@@ -21,8 +21,9 @@ import { getClasses } from "../../data-classes.js";
 import { IKONER, GRANS, nyttPackId } from "../delat/egna.js";
 import { arEget } from "../hr-egna.js";
 import { bekrafta, h, knapp, knapprad } from "../../larare-ui/index.js";
+import { fokusNara, harFokus } from "../../larare-ui/grund.js";
 import { felText } from "../../larare-undervisning/vy.js";
-import { bytbarVy } from "../../larare-material/sida.js";
+import { bytbarVy, html } from "../../larare-material/sida.js";
 import { egetFormular } from "../../larare-material/vakt.js";
 import {
   GEOER, TYPER, FACIT_VARNING, LAMNA_TEXT, TOPPLISTA_TEXT, VAKT_TEXT, bytKarta, dupliceraPack, facitAndras, formularFranPack,
@@ -53,7 +54,13 @@ export async function renderRedigera(ctx, host, { id, kopia } = {}) {
       f = kopia ? dupliceraPack(pack, nyttPackId()) : nyttFormular(nyttPackId());
     }
   } catch (err) {
-    return fel(ctx, host, `Kartan gick inte att läsa: ${err?.message || err}`);
+    const varfor = err?.message || err;
+    if (!id || flash?.id !== id) return fel(ctx, host, `Kartan gick inte att läsa: ${varfor}`);
+    // Nyss sparad: det sägs först, och för sig att den inte gick att läsa om.
+    fel(ctx, host, `Kartan är sparad, men den gick inte att läsa om: ${varfor} Ladda om sidan om en stund för att fortsätta ändra.`);
+    host.prepend(html("div", { class: "lhr-msg", role: "status" }, flash.html));
+    flash = null;
+    return;
   }
   return ritaFormular(ctx, host, { f, original, klasser });
 }
@@ -247,10 +254,12 @@ function ritaFormular(ctx, host, { f, original, klasser }) {
       const hash = `${HASH}&vy=ny&id=${encodeURIComponent(svar.id)}`;
       history.replaceState(history.state, "", hash);
       await vyn.byt(() => renderRedigera(ctx, host, { id: svar.id }));
+      if (!harFokus()) fokusNara([host.querySelector(".lhr-msg")].filter(Boolean)); // knappen är borta: läs beskedet
     } catch (err) {
       sparaKnapp.disabled = false;
       sparaKnapp.textContent = "Spara";
       visaFel(err?.message || "Något gick fel – inget sparades.");
+      if (!harFokus()) sparaKnapp.focus();
     }
   }
 

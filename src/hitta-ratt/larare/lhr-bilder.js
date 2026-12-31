@@ -15,7 +15,7 @@
 //                      det oanvända dokumentet vid nästa sparning).
 //
 //   bildHtml(it) → bildraden i en fråga (lhr-fragor.js)
-//   kopplaBild(rad, it, { packId, andrad, omrita })
+//   kopplaBild(rad, it, { packId, andrad, omrita })   omrita(knapp) = data-act som ska få fokus i den nya raden
 // Laddas bara dynamiskt (lärarfliken), aldrig i bootgrafen.
 // ============================================================================
 
@@ -58,21 +58,21 @@ export function kopplaBild(rad, it, { packId, andrad = () => {}, omrita = () => 
       else tumme.replaceWith(el(`<span class="lhr-bild-tom" title="Bilden gick inte att läsa">!</span>`));
     });
   }
-  const valj = async (lage) => {
+  const valj = async (lage, knapp) => {
     const ny = await bildval(rad, it, { packId, lage });
     if (!ny) return;
     it.bild = ny.bild;
     it.bildInfo = ny.info;
     andrad();
-    omrita();
+    omrita(knapp);
   };
-  rad.querySelector('[data-act="bild-sok"]').addEventListener("click", () => valj("sok"));
-  rad.querySelector('[data-act="bild-ladda"]').addEventListener("click", () => valj("ladda"));
+  rad.querySelector('[data-act="bild-sok"]').addEventListener("click", () => valj("sok", "bild-sok"));
+  rad.querySelector('[data-act="bild-ladda"]').addEventListener("click", () => valj("ladda", "bild-ladda"));
   rad.querySelector('[data-act="bild-bort"]')?.addEventListener("click", () => {
     delete it.bild;
     delete it.bildInfo;
     andrad();
-    omrita();
+    omrita("bild-sok");
   });
 }
 

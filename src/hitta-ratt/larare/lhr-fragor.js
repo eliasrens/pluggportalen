@@ -111,7 +111,7 @@ export function ritaFragor(host, st, { omraden = null, andrad = () => {}, kartva
       })
     );
     rad.querySelector('[data-act="karta"]')?.addEventListener("click", () => kartval.valjFraga(it));
-    kopplaBild(rad, it, { packId: st.f.id, andrad, omrita: () => omrita() });
+    kopplaBild(rad, it, { packId: st.f.id, andrad, omrita: (knapp) => omrita(`.lhr-fraga[data-i="${rad.dataset.i}"] [data-act="${knapp}"]`) });
     rad.querySelector('[data-act="bort"]').addEventListener("click", () => {
       st.f.items = st.f.items.filter((x) => x !== it);
       omrita(area ? '[data-v="sok"]' : '[data-act="ny"]');
