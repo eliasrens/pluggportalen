@@ -3,7 +3,8 @@
 //
 //   stallning(rorelse, t, matt, val) → hur alla leder står t sekunder in i rörelsen
 //     matt  figurens mått (fasten.js)
-//     val   { hojd, tid }   hojd = sitsens, liggytans eller hoppets höjd i bildens mått. tid = hela hoppet i sekunder
+//     val   { hojd, tid, langd }   hojd = sitsens, liggytans eller hoppets höjd i bildens mått, tid = hela hoppet i
+//           sekunder, langd = tempot som stegen är så långa som i
 //
 // Vinklar i radianer. lyft och bak = hela figurens läge i bildens mått. lut = hela figuren bakåt (−π/2 = på rygg).
 // fotV och fotH = benet uppåt i förhållande till kroppen.
@@ -13,7 +14,7 @@
 // Vid t = 0 är varje rörelse en stilla ställning. Den används när inget får röra sig (lugnt, andas: false).
 // ============================================================================
 
-import { LEDER, LINJE } from "./delar.js";
+import { LEDER, LINJE, PER_METER } from "./delar.js";
 
 const { PI, abs, cos, hypot, max, min, sin } = Math;
 const G = PI / 180;
@@ -29,10 +30,25 @@ export const HOPP_TID = 1.3;
 const SJUNK = 2.5; // så djupt sjunker figuren ner i dynan eller madrassen
 export const LUGN_DEL = 3; // hoppet är en tredjedel så högt med lugnt, som i tre/figur.js
 
-const STEG = { takt: 7.5, sving: 0.75 }; // rad/s, och benets största vinkel
-const HOFT = 0.22; // meter från golvet upp till höften
-/** Meter per sekund när figuren går i tempo 1 utan att fötterna glider: så långt rullar foten på en halv svängning. */
-export const GANGFART = (2 * HOFT * STEG.sving * STEG.takt) / PI;
+// Gången. I tempo 1 går figuren: en fot är alltid på golvet. I högre tempo blir stegen längre och övergår i små skutt,
+// så att korta ben hinner med utan att trippa: benet svänger mer, och mellan stegen är båda fötterna i luften.
+const TAKT = 7.5; // rad/s i tempo 1. Ett varv är två steg
+const HOFT = 17.6; // från golvet upp till höften, i bildens mått
+const FULL = 3.2; // tempot där stegen är som längst (3D-rummets 2,5 m/s)
+/** sving = benets största vinkel, mark = så stor del av svängningen (rad från mitten) som foten är på golvet. */
+function steg(tempo) {
+  const k = min(1, max(0, (abs(tempo) - 1) / (FULL - 1)));
+  return { k, sving: 0.75 + 0.25 * k, mark: (PI / 2) * (1 - k / 2) };
+}
+/** Så långt hinner foten rulla på golvet per radian av svängningen, i medeltal medan den är där. */
+const rullar = ({ sving, mark }) => (sving * sin(mark)) / mark;
+/** Meter per sekund när figuren går i tempo 1 utan att fötterna glider. */
+export const GANGFART = (HOFT / PER_METER) * TAKT * rullar(steg(1));
+/**
+ * Så fort går klockan i `ga`, så att fötterna följer golvet i `tempo` när stegen är så långa som i tempot `langd`.
+ * Kortare ben tar lite fler steg.
+ */
+export const gangKlocka = (tempo, langd, { golv }) => (tempo * rullar(steg(1)) * HOFT) / rullar(steg(langd)) / (golv - LEDER.benV.vid[1]);
 
 const mjuk = (a, b, v) => { const t = min(1, max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
 /** Blinkar snabbt var fjärde sekund. */
@@ -59,20 +75,21 @@ const POSER = {
     p.armH.ut += 0.05 * a;
     p.svans = [0, 0.16 * sin(t * 1.7), 0.05 * sin(t * 1.7 + 1)];
   },
-  ga(p, t, matt) {
-    const f = t * STEG.takt, s = sin(f);
-    p.benV = STEG.sving * s;
-    p.benH = -STEG.sving * s;
+  ga(p, t, matt, { langd }) {
+    const f = t * TAKT, s = sin(f), c = cos(f), { k, sving, mark } = steg(langd);
+    p.benV = sving * s;
+    p.benH = -sving * s;
     p.rull = 0.07 * s;
-    // Kroppen guppar. Foten som går bakåt rullar på golvet från häl till tå, och den som går framåt lyfts.
-    const gupp = 3 * abs(cos(f)), upp = 3.5 * cos(f), lutar = matt.fot.x * sin(p.rull);
-    p.lyft = gupp;
-    p.fotV = fotNer(matt, p.benV) - gupp + max(0, -upp) + lutar;
-    p.fotH = fotNer(matt, p.benH) - gupp + max(0, upp) - lutar;
+    // Kroppen guppar när figuren går och skuttar när den springer. Foten som går bakåt rullar på golvet från häl till
+    // tå, och den som går framåt lyfts.
+    const gupp = 3 * abs(c) * (1 - k), skutt = k ? 6 * k * max(0, 1 - (c / cos(mark)) ** 2) : 0, lutar = matt.fot.x * sin(p.rull);
+    p.lyft = gupp + skutt;
+    p.fotV = fotNer(matt, p.benV) - gupp + 3.5 * max(0, -c) + lutar;
+    p.fotH = fotNer(matt, p.benH) - gupp + 3.5 * max(0, c) - lutar;
     p.bal = [0.05, 0.1 * s, 0];
     p.huvud = [-0.03, -0.1 * s, -0.05 * s];
-    p.armV = { ut: min(p.armV.ut, 25 * G), fram: -0.75 * s };
-    p.armH = { ut: min(p.armH.ut, 25 * G), fram: 0.75 * s };
+    p.armV = { ut: min(p.armV.ut, 25 * G), fram: -sving * s };
+    p.armH = { ut: min(p.armH.ut, 25 * G), fram: sving * s };
     p.svans = [0, 0.3 * sin(f), 0];
   },
   hoppa(p, t, _matt, { hojd, tid }) {
@@ -121,11 +138,11 @@ const POSER = {
   },
 };
 
-export function stallning(rorelse, t, matt, { hojd = HOJDER[rorelse], tid = HOPP_TID } = {}) {
+export function stallning(rorelse, t, matt, { hojd = HOJDER[rorelse], tid = HOPP_TID, langd = 1 } = {}) {
   const p = RAK();
   p.armV.ut = matt.vila.armV * G;
   p.armH.ut = matt.vila.armH * G;
-  POSER[rorelse](p, t, matt, { hojd, tid });
+  POSER[rorelse](p, t, matt, { hojd, tid, langd });
   p.blund = max(p.blund, blink(t));
   return p;
 }

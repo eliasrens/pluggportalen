@@ -189,53 +189,74 @@ test("skuggan: anroparen gömmer och visar den, och den är borta när figuren s
   f.slapp();
 });
 
-/** Vänster bens vinkel, läst ur leden. */
-const benet = (f) => { let v; f.grupp.traverse((o) => { if (o.name === "benV") v = o.rotation.x; }); return v; };
+/** Benens vinklar, lästa ur lederna. */
+const benen = (f) => { const v = []; f.grupp.traverse((o) => { if (o.name === "benV" || o.name === "benH") v.push(o.rotation.x); }); return v; };
 
-test("gå med tempo: steget fortsätter där det är när tempot ändras varje bild", async () => {
-  const f = await figur({ avatarId: "fox" }), jamn = await figur({ avatarId: "fox" });
-  const DT = 1 / 60, SNABBAST = 0.75 * 7.5; // benets högsta fart i tempo 1, rad/s
-  jamn.satRorelse("ga", { tempo: 1 });
-  let fas = 0, forra = null;
-  for (let i = 0; i < 300; i++) {
-    const tempo = 2 + 1.5 * Math.sin(i / 9);
+test("gå med tempo: steget fortsätter där det är när tempot ändras, också tvärt", async () => {
+  const f = await figur({ avatarId: "fox" }), DT = 1 / 60;
+  f.satRorelse("ga", { tempo: 1 });
+  f.stega(0.5);
+  const tempon = [
+    ...Array.from({ length: 240 }, (_, i) => 2 + 1.5 * Math.sin(i / 9)), // nytt tempo varje bild
+    ...Array.from({ length: 240 }, (_, i) => (Math.floor(i / 20) % 2 ? 3.2 : 0.4)), // tvära byten
+  ];
+  for (const [i, tempo] of tempon.entries()) {
+    const fore = benen(f);
     f.satRorelse("ga", { tempo });
+    f.stega(1e-7);
+    benen(f).forEach((v, k) => nara(v, fore[k], 1e-4, `bild ${i}: tempobytet flyttar inte benet`));
     assert.equal(f.stega(DT), true);
-    fas += tempo * DT;
-    const v = benet(f);
-    if (i > 30) { // övergången från att stå är klar
-      nara(v, 0.75 * Math.sin(7.5 * fas), 1e-6, `bild ${i}`);
-      assert.ok(Math.abs(v - forra) <= SNABBAST * tempo * DT + 1e-9, `hoppar till vid bild ${i}`);
-    }
-    forra = v;
-    jamn.stega(tempo * DT); // samma väg i tempo 1
-    if (i > 30) nara(benet(jamn), v, 1e-6, "tempo 1 med samma klocka");
+    // Benets högsta fart i tempo 1 är 0,75 · 7,5 rad/s. Stegen blir längre, inte fortare, så det här räcker.
+    benen(f).forEach((v, k) => assert.ok(Math.abs(v - fore[k]) <= (0.75 * 7.5 * Math.max(1, tempo) + 2) * DT, `hoppar till vid bild ${i}`));
   }
-  f.satRorelse("ga");
-  const fore = benet(f);
-  f.stega(1e-6);
-  nara(benet(f), fore, 1e-4, "utan tempo: tempo 1, utan omstart");
   f.slapp();
-  jamn.slapp();
 });
 
-test("gå: i farten GANGFART gånger tempot glider inte foten som står på golvet", async () => {
-  for (const [avatarId, tempo] of ALLA.flatMap((id) => [[id, 1], [id, 2.5 / GANGFART]])) {
-    const f = await figur({ avatarId }), halva = Math.PI / 7.5 / tempo, N = 120;
-    f.satRorelse("ga", { tempo });
-    f.stega(1);
-    let vag = 0, nu = horn(T, f, ["benV", "benH"]);
-    for (let i = 0; i < 2 * N; i++) {
-      // Hörnet som nuddar golvet: så långt som det flyttas bakåt måste kroppen ha flyttats framåt.
-      const lagst = nu.reduce((b, p, k) => (p.y < nu[b].y ? k : b), 0);
-      nara(nu[lagst].y, 0, 1.5 * CM, "en fot är alltid på golvet");
-      f.stega(halva / N);
-      const ny = horn(T, f, ["benV", "benH"]);
-      vag += nu[lagst].z - ny[lagst].z;
-      nu = ny;
-    }
-    nara(vag / (2 * halva), GANGFART * tempo, 0.1 * GANGFART * tempo, `${avatarId} i tempo ${tempo.toFixed(1)}, m/s`);
-    f.slapp();
+test("gå: utan tempo gäller tempo 1, och samma tempo varje bild är samma sak som att säga det en gång", async () => {
+  const [a, b, c] = await Promise.all([0, 1, 2].map(() => figur({ avatarId: "penguin", rorelse: "ga" })));
+  b.satRorelse("ga", { tempo: 1 });
+  for (let i = 0; i < 100; i++) {
+    c.satRorelse("ga");
+    for (const f of [a, b, c]) f.stega(1 / 60);
+  }
+  assert.equal(avtryck(T, b), avtryck(T, a));
+  assert.equal(avtryck(T, c), avtryck(T, a));
+  for (const f of [a, b, c]) f.slapp();
+});
+
+/** Mäter gången i två varv: farten på golvet medan en fot är där, andelen av tiden med en fot där, och steg per sekund. */
+async function mataGang(avatarId, tempo) {
+  const f = await figur({ avatarId });
+  f.satRorelse("ga", { tempo });
+  f.stega(3);
+  const DT = 1 / 400 / tempo, byten = [];
+  let vag = 0, mark = 0, tid = 0, nu = horn(T, f, ["benV", "benH"]), forra = benen(f)[0], lagst = Infinity;
+  while (byten.length < 5) {
+    assert.ok(tid < 10, "benen går inte");
+    const k = nu.reduce((b, p, i) => (p.y < nu[b].y ? i : b), 0), pa = nu[k].y < 0.4 * CM;
+    lagst = Math.min(lagst, nu[k].y);
+    f.stega(DT);
+    tid += DT;
+    const ny = horn(T, f, ["benV", "benH"]), v = benen(f)[0];
+    if (Math.sign(v) !== Math.sign(forra)) byten.push(tid); // benen passerar varandra: ett steg
+    forra = v;
+    // Hörnet som nuddar golvet: så långt som det flyttas bakåt måste kroppen ha flyttats framåt.
+    if (byten.length && byten.length < 5 && pa) { vag += nu[k].z - ny[k].z; mark += DT; }
+    nu = ny;
+  }
+  f.slapp();
+  const hela = byten[4] - byten[0];
+  return { fart: vag / mark, mark: mark / hela, steg: 4 / hela, lagst };
+}
+
+test("gå: i farten GANGFART gånger tempot glider inte foten som är på golvet", async (t) => {
+  for (const avatarId of ALLA) for (const tempo of [1, 2, 2.5 / GANGFART]) {
+    const { fart, mark, steg, lagst } = await mataGang(avatarId, tempo), ratt = GANGFART * tempo;
+    t.diagnostic(`${avatarId} tempo ${tempo.toFixed(1)} (${ratt.toFixed(2)} m/s): foten ${fart.toFixed(2)} m/s, ${steg.toFixed(1)} steg/s, på golvet ${Math.round(100 * mark)} %`);
+    nara(fart, ratt, 0.12 * ratt, `${avatarId} i tempo ${tempo.toFixed(1)}, m/s`);
+    assert.ok(lagst > -0.5 * CM, `foten går genom golvet: ${lagst}`);
+    assert.ok(steg < 4.6, `trippar: ${steg} steg per sekund`);
+    if (tempo === 1) assert.ok(mark > 0.9, "i tempo 1 är en fot på golvet hela tiden");
   }
 });
 

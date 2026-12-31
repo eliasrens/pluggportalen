@@ -12,11 +12,9 @@
 // ============================================================================
 
 import { ritaSken } from "../tre/sken.js";
-import { BLACK } from "./delar.js";
+import { BLACK, PER_METER } from "./delar.js";
 import { normaler } from "./nat.js";
 
-/** 1 meter = 80 av bildens mått: bilden är 120 hög och figuren i rummen 1,5 meter (HOJD i tre/figur.js). */
-export const PER_METER = 80;
 const EGET = 0.5; // så mycket lyser hela figuren själv, så att färgerna håller sig nära bildens platta färger
 
 /** Från bildens mått till meter, med golvet på y = 0. */

@@ -7,7 +7,8 @@
 //     punkt   en punkt på en led i vila, räknad i gruppens meter så som lederna står nu
 // ============================================================================
 
-import { PER_METER, tillMeter } from "./bygg.js";
+import { tillMeter } from "./bygg.js";
+import { PER_METER } from "./delar.js";
 import { mjuk } from "./nat.js";
 
 const G = Math.PI / 180;
