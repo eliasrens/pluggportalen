@@ -39,7 +39,8 @@ import { invalidateStudentData } from "../../../data.js";
 import { ensureLiveCss } from "../../live-css.js";
 import { serverNow } from "../../live-clock.js";
 import { placeText, myReward, rewardSummary, sessionRewards } from "../../live-rewards.js";
-import { elevLage, formatPoints, relativeText, endStanding, firstName, stageAction } from "./snilleblixt-elev.js";
+import { elevLage, formatPoints, relativeText, endStanding, stageAction } from "./snilleblixt-elev.js";
+import { skapaFornamn } from "./sb-namn.js";
 import { createAvatarRoster } from "../../design/live-avatars.js";
 import { createAvatarPool } from "../../design/live-avatar-pool.js";
 import { react, setAvatarState } from "../../design/live-reactions.js";
@@ -131,18 +132,8 @@ export function createStage({ view, host, uid, classId, session, mode, answerKin
   let current = null; // { index, question } för skriv själv
   let timer = 0;
   let reacted = "";
-  // Förnamn för "bakom <Namn>" ur klassprojektionen (cachad, en läsning/klass).
-  const names = {};
-  let namesAt = 0;
-  function loadNames() {
-    if (Date.now() - namesAt < 20_000) return;
-    namesAt = Date.now();
-    import("../../../data-content.js").then((dc) => Promise.all((session.participatingClassIds || []).map((cid) =>
-      dc.getClassProjection(cid).then((p) => {
-        for (const [u, m] of Object.entries(p?.members || {})) if (m?.namn) names[u] = firstName(m.namn);
-      }).catch(() => {}))))
-      .then(() => { if (!destroyed) sync(); }, () => {});
-  }
+  // Förnamn för "bakom <Namn>" ur de egna klassernas projektion (sb-namn.js).
+  const { namn: names, ladda: loadNames } = skapaFornamn(session.participatingClassIds, () => { if (!destroyed) sync(); });
   loadNames();
   let coinTimers = null;
   let destroyed = false;

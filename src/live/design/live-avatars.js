@@ -37,9 +37,13 @@ import { DEFAULT_AVATAR } from "../../avatars.js";
 
 const RETRY_MS = 5_000;
 
-/** Riktiga laddaren: klassprojektionen (1 getDoc, sessionscachad 30 s). */
+/**
+ * Riktiga laddaren: klassprojektionen (1 getDoc, sessionscachad 30 s). Eleven
+ * läser bara sina egna klasser – andra klassers elever får standardavataren.
+ */
 async function projectionLoad(classId, { fresh = false } = {}) {
-  const dc = await import("../../data-content.js");
+  const [dc, { kanLasaKlass }] = await Promise.all([import("../../data-content.js"), import("../../data-classes.js")]);
+  if (!(await kanLasaKlass(classId))) return { members: {} };
   if (fresh) dc.invalidateClassProjection(classId);
   return dc.getClassProjection(classId);
 }
