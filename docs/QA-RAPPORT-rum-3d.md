@@ -159,6 +159,7 @@ Provappen, 1366 × 768, om inget annat står. Allt i tabellen är godkänt.
 | Dator | Mobil |
 | --- | --- |
 | ![Möblerat rum med lådan under](qa-rum-3d/moblera-dator.webp) | ![Samma rum på mobil](qa-rum-3d/moblera-mobil.webp) |
+| ![Räven framför soffan, på dator](qa-rum-3d/inne-dator.webp) | ![Samma plats på mobil, med plattan och Hoppa](qa-rum-3d/inne-mobil.webp) |
 | ![Hos Dana, på dator](qa-rum-3d/besok-dator.webp) | ![Hos Dana, på mobil](qa-rum-3d/besok-mobil.webp) |
 | ![Rutan när rumstiden är slut](qa-rum-3d/rumstid-slut-dator.webp) | ![Samma ruta på mobil](qa-rum-3d/rumstid-slut-mobil.webp) |
 
@@ -217,7 +218,8 @@ Rummet hade 40 saker, fem djur och figuren i 3D. Alla tal och hur man mäter: [M
 **Bra att veta:**
 
 - **Functions-testerna klarar inte att köras i ett svep med 3 GB.** Emulatorn startar en process per funktion och behåller dem. Minnet tog slut två gånger, efter 28 filer och sedan efter sex. Inget test blev rött av det, och filen som var igång kördes om. @@FUNKTIONSOMGANGAR@@
-- `admin/qa-matchdagen-marginal.test.js` mäter marginalen i Matchdagens regler och ställer inga krav. Grön betyder bara att mätningen kom till slutet. @@MARGINAL@@
+- `admin/qa-matchdagen-marginal.test.js` mäter marginalen i Matchdagens regler och ställer inga krav. Grön betyder bara att mätningen kom till slutet. Den blev inte klar i ett svep på någon sida. @@MARGINALREST@@
+- `test/elevkonto-klient.test.mjs` har ett rött test när den körs direkt efter `importera-elever.test.mjs`, som lämnar kvar klasser i emulatorn. Det är likadant på `main`. Ensam är den grön på båda sidor.
 - `laxor-lank-982.test.js` har varit röd ibland på en upptagen dator, också utan våra ändringar. Den här gången var den grön på båda sidor.
 @@TESTNOTER@@
 
