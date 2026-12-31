@@ -272,6 +272,31 @@ av komponenterna själva – den ligger inte i `styles.css`.
 
 ---
 
+## 6. Lärarsidans byggstenar – `src/larare-ui/` (#993, epic #985)
+
+Den nya lärarsidan (M2 – Detaljer vid behov, i färgen Hav) byggs av samma
+delar överallt. Alla visas i mörkt, ljust och fyra bredder i
+`preview/larare-ui.html`.
+
+- **Tokens:** `tokens.css` är enda stället för färger, textstorlekar (6),
+  avstånd (4–48), hörn (3) och skuggor. Namnen säger vad färgen är till för:
+  `--lu-uppmarksamhet` (gult) betyder "kräver uppmärksamhet" och
+  `--lu-ta-bort` (rött) används bara för att ta bort.
+- **Så används det:** `await import("./larare-ui/index.js")`, sedan
+  `await laddaLarareUi()`, och sidan i ett element med klassen `.larare-ui`.
+  Ljust läge är `data-tema="ljus"` på samma element. Aldrig statisk import (#271).
+- **Avgränsning:** reglerna träffar bara `.lu-`-klasser inuti `.larare-ui`.
+  Det som ärvs (text, `color-scheme`) stannar vid `.lu-orord`: lägg gamla sidor
+  och elevvyer som visas inuti lärarsidan där. Provets elevvy (`.provv-rot`)
+  får det av sig själv.
+- **Vakter:** `test/larare-ui-tokens.test.js` (Hav, kontrast, skalor,
+  avgränsning, bootgraf), `test/larare-ui-delar.test.js` och
+  `test/larare-ui-detaljyta.test.js` (hur delarna fungerar) och
+  `test/larare-fargkoder.test.js` (inga lösa färgkoder; listan med dagens
+  filer får bara krympa).
+
+---
+
 ## Kom-ihåg: historiska överlapp-buggar och hur systemet stoppar dem
 
 * **Knapp som hängde kvar trots `hidden`** ("🔭 Andra byar", `.varld-knapp`;
