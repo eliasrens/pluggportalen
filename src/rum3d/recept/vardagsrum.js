@@ -1,16 +1,17 @@
 // Recept i 3D: vardagsrummet (soffa, TV, bokhylla …). Så skrivs ett recept: delar.js.
 
-import { lada, cyl, kula, ben, TRA, TRAM, GRON, GRONM, GRONL, GUL, ROSA, BLA, KRAM, ROD, LILA, GRA, INK } from "./delar.js";
-import { bojtRor, ror } from "./former-hem.js";
+import { lada, cyl, kula, ben, TRA, TRAM, GRON, GRONM, GRONL, GUL, ROSA, BLA, KRAM, ROD, LILA, INK } from "./delar.js";
+import { bojtRor, ror, stjarna } from "./former-hem.js";
 
 export const VARDAGSRUM = {
   lampa: {
     yta: [0.5, 0.5], hojd: 1.8, lyser: 1.55,
     delar: [
-      cyl([0.2, 0.23, 0.07], GRA, [0, 0.035, 0]),
-      cyl([0.03, 0.03, 1.45], GRA, [0, 0.78, 0], { sidor: 8 }),
-      cyl([0.16, 0.3, 0.38], "#ffd866", [0, 1.6, 0], { glod: true }),
-      kula(0.05, INK, [0, 1.82, 0]),
+      cyl([0.2, 0.23, 0.07], TRA, [0, 0.035, 0]),
+      cyl([0.13, 0.13, 0.01], "#e0b98c", [0, 0.074, 0], { kant: 0 }),
+      cyl([0.03, 0.03, 1.45], TRA, [0, 0.78, 0], { sidor: 8 }),
+      cyl([0.16, 0.3, 0.38], GUL, [0, 1.6, 0], { glod: true }),
+      kula(0.05, TRAM, [0, 1.82, 0]),
     ],
   },
   tv: {
@@ -37,19 +38,22 @@ export const VARDAGSRUM = {
   sittpuff: {
     yta: [1, 1], hojd: 0.6, sitt: [0.42, 0],
     delar: [
-      kula(0.48, LILA, [0, 0.3, 0], { skala: [1, 0.68, 1] }),
-      kula(0.3, "#cdb8ee", [0, 0.52, 0.02], { skala: [1, 0.3, 1], kant: 0 }),
+      kula(0.48, GRON, [0, 0.3, 0], { skala: [1, 0.68, 1] }),
+      kula(0.3, "#7fd6bf", [0, 0.52, 0.02], { skala: [1, 0.3, 1], kant: 0 }),
+      kula(0.05, GRONL, [0, 0.61, 0.02], { skala: [1, 0.5, 1], kant: 0.014 }),
     ],
   },
   fatolj: {
     yta: [1, 1], hojd: 1.2, sitt: [0.6, 0.1],
     delar: [
       ...ben(0.33, 0.32, 0.2, TRAM),
-      lada([0.95, 0.3, 0.9], "#d95f7c", [0, 0.33, 0], { runda: 0.12 }),
-      lada([0.95, 0.85, 0.28], "#e7607a", [0, 0.75, -0.3], { runda: 0.14 }),
-      lada([0.22, 0.42, 0.85], "#d95f7c", [-0.37, 0.58, 0.02], { runda: 0.1 }),
-      lada([0.22, 0.42, 0.85], "#d95f7c", [0.37, 0.58, 0.02], { runda: 0.1 }),
-      lada([0.5, 0.16, 0.6], "#ffd3dc", [0, 0.53, 0.1], { runda: 0.07 }),
+      lada([0.95, 0.3, 0.9], "#9c7ed0", [0, 0.33, 0], { runda: 0.12 }),
+      lada([0.95, 0.85, 0.28], LILA, [0, 0.75, -0.3], { runda: 0.14 }),
+      lada([0.22, 0.42, 0.85], "#9c7ed0", [-0.37, 0.58, 0.02], { runda: 0.1 }),
+      lada([0.22, 0.42, 0.85], "#9c7ed0", [0.37, 0.58, 0.02], { runda: 0.1 }),
+      lada([0.5, 0.16, 0.6], "#c9b3ec", [0, 0.53, 0.1], { runda: 0.07 }),
+      lada([0.2, 0.175, 0.62], ROD, [0.1, 0.53, 0.1], { runda: 0.07, kant: 0.012 }), // filten
+      ...stjarna(0.09, GUL, [-0.18, 0.95, -0.15], { tjock: 0.02, kant: 0 }),
     ],
   },
   soffa: {
@@ -82,11 +86,11 @@ export const VARDAGSRUM = {
     ],
   },
   bokhylla: {
-    yta: [1.5, 0.5], hojd: 1.86, bord: 1.86,
+    yta: [1.5, 0.5], hojd: 1.86, bord: 1.84,
     delar: [
       lada([1.45, 1.8, 0.06], TRAM, [0, 0.93, -0.19]),
-      lada([0.08, 1.85, 0.45], TRA, [-0.7, 0.93, 0], { runda: 0.03 }),
-      lada([0.08, 1.85, 0.45], TRA, [0.7, 0.93, 0], { runda: 0.03 }),
+      lada([0.08, 1.82, 0.45], TRA, [-0.7, 0.93, 0], { runda: 0.03 }),
+      lada([0.08, 1.82, 0.45], TRA, [0.7, 0.93, 0], { runda: 0.03 }),
       lada([1.45, 0.08, 0.45], TRA, [0, 0.06, 0], { runda: 0.03 }),
       lada([1.45, 0.08, 0.45], TRA, [0, 0.64, 0], { runda: 0.03 }),
       lada([1.45, 0.08, 0.45], TRA, [0, 1.22, 0], { runda: 0.03 }),

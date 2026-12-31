@@ -33,7 +33,7 @@ export const SOVRUM = {
       lada([1.32, 0.22, 2.12], KRAM, [0, 0.5, 0], { runda: 0.09 }),
       lada([1.36, 0.18, 1.4], BLA, [0, 0.58, 0.38], { runda: 0.08 }),
       lada([1.38, 0.12, 0.3], "#ddf0fb", [0, 0.64, -0.28], { runda: 0.05 }),
-      lada([0.85, 0.2, 0.42], "#ffffff", [0, 0.69, -0.8], { runda: 0.09 }),
+      lada([0.85, 0.2, 0.42], ROSA, [0, 0.69, -0.8], { runda: 0.09 }),
     ],
   },
   enkelsang: {
@@ -66,7 +66,7 @@ export const SOVRUM = {
     ],
   },
   hangmatta: {
-    yta: [2, 1], hojd: 1.4, sitt: [0.56, 0.05],
+    yta: [2, 1], hojd: 1.4, sitt: [0.48, 0.05],
     delar: [
       ...[-1, 1].flatMap((s) => [
         ror([s * 0.93, 0, -0.4], [s * 0.8, 1.32, 0], 0.045, TRA),
@@ -93,7 +93,7 @@ export const SOVRUM = {
     ],
   },
   nattduksbord: {
-    yta: [0.5, 0.5], hojd: 0.6, bord: 0.6,
+    yta: [0.5, 0.5], hojd: 0.58, bord: 0.58,
     delar: [
       ...ben(0.16, 0.16, 0.18, TRAM, 0.035),
       lada([0.48, 0.4, 0.45], TRAL, [0, 0.38, 0]),
@@ -112,7 +112,7 @@ export const SOVRUM = {
     ],
   },
   byra: {
-    yta: [1, 0.5], hojd: 0.92, bord: 0.92,
+    yta: [1, 0.5], hojd: 0.89, bord: 0.89,
     delar: [
       ...ben(0.36, 0.15, 0.12, TRAM),
       lada([0.95, 0.78, 0.45], TRAL, [0, 0.5, 0]),

@@ -64,7 +64,7 @@ test("alla småsaker står på varje bord, hylla och byrå utan att sväva, sjun
   for (const bord of BORD) {
     const { bord: hojd, yta } = receptFor(bord), { kropp } = former.get(bord);
     const topp = spann(kropp, "y", () => true)[1];
-    if (topp > hojd + 0.002 || topp < hojd - 0.031) fel.push(`${bord}: skivan är på ${topp.toFixed(3)}, bord ${hojd}`);
+    if (Math.abs(topp - hojd) > 0.005) fel.push(`${bord}: skivan är på ${topp.toFixed(3)}, bord ${hojd}`);
     const skiva = ["x", "z"].map((a) => spann(kropp, a, (v) => v.y > topp - 0.06));
     for (const sak of SMA) {
       if (receptFor(sak).yta[0] > yta[0]) continue; // större än möbeln: möbleringen säger nej

@@ -1,6 +1,6 @@
 // Recept i 3D: dekor, och värmelampan. Så skrivs ett recept: delar.js.
 
-import { lada, cyl, kula, TRA, TRAM, GRON, GUL, ROSA, BLA, KRAM, ROD, LILA, GRA, INK } from "./delar.js";
+import { lada, cyl, kula, TRA, TRAM, GUL, ROSA, BLA, KRAM, ROD, LILA, INK } from "./delar.js";
 import { bojtRor, plus, remsa, ror, skiva, stjarna } from "./former-hem.js";
 
 const STAL = "#a8bad1";
@@ -68,10 +68,14 @@ export const DEKOR = {
   tavla: {
     yta: [1, 0], hojd: 1, sort: "vagg",
     delar: [
-      lada([0.9, 0.75, 0.07], TRA, [0, 0, 0.04], { runda: 0.03 }),
-      lada([0.72, 0.57, 0.02], "#ffd9a8", [0, 0, 0.08], { runda: 0.008, kant: 0 }),
-      kula(0.13, ROD, [0.12, 0.06, 0.09], { skala: [1, 1, 0.08], kant: 0 }),
-      lada([0.72, 0.17, 0.01], "#5b8fc7", [0, -0.2, 0.092], { runda: 0.004, kant: 0 }),
+      lada([0.9, 0.75, 0.07], GUL, [0, 0, 0.04], { runda: 0.03 }),
+      lada([0.7, 0.56, 0.012], KRAM, [0, 0, 0.076], { runda: 0, kant: 0.01 }),
+      lada([0.6, 0.46, 0.012], BLA, [0, 0, 0.083], { runda: 0, kant: 0.01 }),
+      skiva(0.075, 0.008, "#fde9a8", [0.16, 0.1, 0.092], { kant: 0.012 }),
+      skiva(0.08, 0.008, "#ffffff", [-0.13, 0.12, 0.092], { skala: [1, 1, 0.45], kant: 0 }),
+      lada([0.6, 0.1, 0.008], "#6fc66f", [0, -0.18, 0.092], { runda: 0, kant: 0 }),
+      skiva(0.15, 0.008, "#6fc66f", [-0.14, -0.13, 0.093], { skala: [1, 1, 0.65], kant: 0 }),
+      skiva(0.15, 0.008, "#6fc66f", [0.14, -0.13, 0.093], { skala: [1, 1, 0.65], kant: 0 }),
     ],
   },
   stjarnor: {
@@ -152,10 +156,12 @@ export const DEKOR = {
   vaggklocka: {
     yta: [0.5, 0], hojd: 0.5, sort: "vagg",
     delar: [
-      cyl([0.24, 0.24, 0.07], GRON, [0, 0, 0.04], { vrid: [Math.PI / 2, 0, 0] }),
-      cyl([0.19, 0.19, 0.02], "#ffffff", [0, 0, 0.075], { vrid: [Math.PI / 2, 0, 0], kant: 0 }),
-      lada([0.025, 0.13, 0.01], INK, [0, 0.055, 0.092], { runda: 0.004, kant: 0 }),
-      lada([0.1, 0.025, 0.01], INK, [0.045, 0, 0.092], { runda: 0.004, kant: 0 }),
+      skiva(0.24, 0.07, TRA, [0, 0, 0.04]),
+      skiva(0.19, 0.02, KRAM, [0, 0, 0.075], { kant: 0.01 }),
+      ...[[0, 1], [1, 0], [0, -1], [-1, 0]].map(([x, y]) => lada([x ? 0.035 : 0.015, y ? 0.035 : 0.015, 0.01], INK, [x * 0.155, y * 0.155, 0.088], { runda: 0, kant: 0 })),
+      lada([0.025, 0.12, 0.01], INK, [0, 0.055, 0.092], { runda: 0.004, kant: 0 }),
+      lada([0.1, 0.025, 0.01], INK, [0.04, -0.018, 0.092], { runda: 0.004, kant: 0, vrid: [0, 0, -0.42] }),
+      skiva(0.022, 0.01, ROD, [0, 0, 0.097], { sidor: 12, kant: 0 }),
     ],
   },
   nallebjorn: {
@@ -178,11 +184,12 @@ export const DEKOR = {
   lavalampa: {
     yta: [0.5, 0.5], hojd: 0.5, sort: "smasak", lyser: 0.35,
     delar: [
-      cyl([0.08, 0.12, 0.14], GRA, [0, 0.07, 0]),
-      cyl([0.07, 0.1, 0.34], "#ff9ac0", [0, 0.31, 0], { glod: true }),
-      kula(0.045, "#ffe08a", [0.02, 0.27, 0.07], { kant: 0, glod: true }),
-      kula(0.035, "#ffe08a", [-0.02, 0.39, 0.055], { kant: 0, glod: true }),
-      cyl([0.03, 0.07, 0.1], GRA, [0, 0.53, 0]),
+      cyl([0.08, 0.12, 0.14], TRAM, [0, 0.07, 0]),
+      cyl([0.07, 0.1, 0.34], "#fde9a8", [0, 0.31, 0], { glod: true }),
+      // Bubblorna sticker ut runt om, så att de syns från alla håll.
+      ...[[0, 0.22, 0.066, 0.045], [2.1, 0.26, 0.064, 0.04], [4.2, 0.23, 0.066, 0.043], [0.35, 0.32, 0.06, 0.036], [3, 0.38, 0.056, 0.034], [5.4, 0.36, 0.058, 0.034], [-0.2, 0.42, 0.056, 0.028]]
+        .map(([v, y, ut, r]) => kula(r, ROSA, [Math.sin(v) * ut, y, Math.cos(v) * ut], { kant: 0, glod: true })),
+      cyl([0.03, 0.07, 0.1], TRAM, [0, 0.53, 0]),
     ],
   },
   discokula: {
