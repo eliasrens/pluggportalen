@@ -18,7 +18,6 @@ const SRC = fileURLToPath(new URL("../src/", import.meta.url));
 const TOKENS = "larare-ui/tokens.css";
 /** Lärarens filer med ett annat namn. */
 const HELA = new Set([
-  "styles/24-innehallsstudion.css",
   "prov/prov-ratta.css", "prov/prov-statistik.css", "prov/prov-utskrift.css",
   "live/formats/snilleblixt/snilleblixt-studio.css",
   ...["datakuppen", "guldrush", "kurragomma", "meteorstorm", "snilleblixt"].map((x) => `live/formats/${x}/${x}-historik.css`),
@@ -29,9 +28,9 @@ const FRAN = { "live/live.css": "/* --- Lärare: Live-fliken" };
 /** Läget 2026-12-31, när listan skrevs. Höj aldrig de här talen. */
 const START = { filer: 42, farger: 983 };
 const UNDANTAG = {
-  "brakresan/larare/larare.css": 79,
+  "brakresan/larare/larare.css": 75,
   "ekvationsresan/larare.css": 41,
-  "hitta-ratt/larare/hitta-ratt-larare.css": 13,
+  "hitta-ratt/larare/hitta-ratt-larare.css": 2,
   "live/formats/snilleblixt/snilleblixt-studio.css": 75, // projektorns studio, inte lärarsidan (#996)
   "prov/larare/prov-larare.css": 1,
   "prov/prov-statistik.css": 6,
@@ -42,20 +41,14 @@ const UNDANTAG = {
   "styles/06-larare-mork-vyer.css": 40,
   "styles/07-larare-listor.css": 26,
   "styles/13-larare-klassoversikt.css": 11,
-  "styles/15-larare-klasshantering.css": 6,
-  "styles/17-larare-klasser-konton.css": 10,
+  "styles/15-larare-klasshantering.css": 4,
+  "styles/17-larare-klasser-konton.css": 8,
   "styles/22-larare-inloggning.css": 24,
-  "styles/24-innehallsstudion.css": 25,
   "styles/26-larare-revamp.css": 9,
-  "styles/27-larare-wizard.css": 27,
-  "styles/28-larare-tidsjakt.css": 4,
-  "styles/29-larare-amneslasning.css": 22,
   "styles/30-larare-roller.css": 6,
   "styles/45-larare-elever-admin.css": 2,
   "styles/48-matchdagen.css": 3,
   "styles/59-laxor-larare.css": 1,
-  "teacher-accounts.css": 6,
-  "teacher-season.css": 2,
 };
 
 const NAMN = "aqua|beige|black|blue|brown|coral|crimson|cyan|fuchsia|gold|gr[ae]y|green|indigo|ivory|khaki|lavender|lime|magenta|maroon|navy|olive|orange|orchid|pink|plum|purple|red|salmon|silver|teal|tomato|turquoise|violet|white|yellow";

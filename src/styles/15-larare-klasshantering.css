@@ -3,27 +3,6 @@
    Additivt tillägg (håll separat för enkel rebase).
    ========================================================================== */
 
-.new-class {
-  margin-top: 14px;
-  align-items: center;
-}
-
-.new-class #new-name {
-  flex: 1 1 220px;
-  min-width: 0;
-  padding: 10px 12px;
-  border: 2px solid #dbe6f5;
-  border-radius: 12px;
-  font: inherit;
-  color: var(--text);
-  background: #fff;
-}
-
-.new-class #new-name:focus {
-  outline: none;
-  border-color: var(--bla);
-}
-
 .class-card {
   margin-top: 14px;
 }

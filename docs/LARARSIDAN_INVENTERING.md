@@ -5,6 +5,7 @@ står här riskerar att försvinna. Uppdraget: [`UTVECKLINGSUPPDRAG_LARARSIDA_NY
 **Del C är byggd** (#994): vänstermenyn, klassväljaren och adresserna i §2, §3.1 och §8.
 **Del D är byggd** (#995): de fem sidorna under Klassen, alltså raderna märkta D i §2, §3.3–3.7 och §7.
 **Del E är byggd** (#996): Hem, Läxor, Prov, Live, Fråga klassen och Mattematchen, alltså raderna märkta E i §2, §3.2 och §3.8–3.12.
+**Del F är byggd** (#997): Material, Admin och utseendet på Hjälp och guide, alltså raderna märkta F i §2 och §3.13–3.17.
 Kolumnerna "i dag" visar läget före del C.
 Inventeringen inför #802 finns i git (`git show f3676527:docs/LARARSIDAN_INVENTERING.md`).
 
@@ -13,12 +14,12 @@ Gjord mot `main` f3676527, som är inmergad i epicgrenen (8fa91e5f), genom att l
 
 **Det viktigaste**
 
-- 662 rader: 133 tar färre klick, 383 lika många, 141 fler första gången och 5 är nya val.
+- 662 rader: 133 tar färre klick, 382 lika många, 142 fler första gången och 5 är nya val.
 - **Hitta-provet:** sammanlagt 31 klick i dag och 25 efter för admin, 28 och 23 för årskurslärare. Ingen uppgift tar fler
   klick än i dag, och bara Klassen och Undervisning behöver vara öppna från början (§4).
 - Det gäller bara om valen som är märkta **villkor** i §1 byggs (1, 3 och 5). Annars tar tre av uppgifterna fler klick än i dag.
-- Det mesta som tar fler klick ligger under Material och Admin, och bara tills läraren har öppnat gruppen en gång. Under
-  Undervisning är det val i ⋯ och det som är hopfällt (§5).
+- Det mesta som tar fler klick ligger under Material och Admin, och oftast bara tills läraren har öppnat gruppen en gång. Annars
+  är det val i ⋯ och det som är hopfällt (§5).
 
 **Så läses listan**
 
@@ -124,6 +125,33 @@ Elias har inte fått frågorna. Det som gör det lättast att hitta har valts, e
 46. **Gult är bara det som kräver något av läraren, rött är bara att ta bort.** I resultat är låga värden gula och resten vanlig text.
 47. **Eleverna i en Mattematch öppnas i en ruta över sidan,** som förut, och inte i detaljerna till höger. Rutan delas med Hur går det?.
 
+**Val från del F (#997)** (24–32 hör till del D)
+
+48. **Klasserna i Admin är en lista med ⋯ per klass,** utan detaljyta. Klassens namn leder till dess elever, eftersom det är där lösenord,
+    mynt och konton ligger. *Döp om* och *Ta bort* öppnas under raden. De gamla adresserna `admin?verktyg=dopom` och `tabort` visar
+    listan med en rad om var valet finns (ersätter val 21).
+49. **Skapa klass är en egen sida** (`admin/klasser?vy=ny`). Avbryt i steget med elevkonton leder till den nya klassen.
+50. **Ett nytt konto är en egen sida** (`konton?vy=ny`), och ett konto öppnas till höger. Ett nytt lösenord visas där tills man
+    öppnar något annat.
+51. **Säsong visar slutdatumet bara när tillägget är på,** och har *Ångra* bredvid Spara när något är ändrat.
+52. **Spel och resor är en lista,** och varje spel har en egen sida med samma adress som förut (`spel?flik=…`). Hjälptexten syns
+    alltid där, eftersom länkarna i den är vägen till klassens inställningar.
+53. **Granska och Spela i Bråkresan är två flikar** för samma utmaning och byts utan att sidan laddas om.
+54. **Plugga-områden är en lista med detaljer till höger.** *Använd* och *Duplicera* ligger på raden, resten i ⋯ och i detaljerna.
+    Tabellens rubriker, som sorterade, är en rullgardin. Ämnenas färgprickar är borta.
+55. **Innehållet i ett område är hopfällda delar** i stället för flikar under ämnesflikarna: Frågor, Begrepp och så vidare. Den första är
+    öppen, och flera kan vara öppna samtidigt.
+56. **Guiden är en egen sida** (`plugga?vy=ny` och `vy=redigera&omrade=…`) i stället för en ruta över sidan, så att bakåtknappen
+    fungerar. Efter Spara öppnas området i detaljerna. Innehållstyperna är kryssrutor med namn, utan emoji.
+57. **Osparade ändringar stoppar byten med en rad i sidan** som säger vad som väntar. Det gäller också menyn, länkar och bakåtknappen
+    inom Pluggporten. Webbläsarens egen fråga kommer bara när fliken stängs eller laddas om.
+58. **Hitta rätt! har två flikar,** Mina områden och Färdiga områden. *Skapa nytt område* är sidans huvudknapp i stället för en tredje
+    flik. Innehållet i ett färdigt område, och i en kollegas, fälls ut på plats, med Provspela och Duplicera i.
+59. **Bildrutan i Hitta rätt! har inga flikar.** Den öppnas på det man klickade, Sök bild online eller Ladda upp egen, med en knapp till
+    det andra.
+60. **Hjälp och guide visar guiderna hopfällda,** en rad per guide, i stället för en rad med länkar och alla guider under varandra.
+    `hjalp?guide=…` öppnar en av dem. Texterna är oförändrade.
+
 ## 2. Sidorna
 
 Koderna är raderna i [`src/teacher-struktur.js`](../src/teacher-struktur.js). `test/lararsida-inventering.test.js` kräver att varje kod
@@ -193,10 +221,10 @@ Så många rader flyttar varje del:
 | C | 14 | 7 | 5 | 0 | 2 |
 | D | 220 | 92 | 110 | 16 | 2 |
 | E | 269 | 28 | 211 | 29 | 1 |
-| F | 125 | 2 | 27 | 96 | 0 |
+| F | 125 | 2 | 26 | 97 | 0 |
 | H | 10 | 0 | 10 | 0 | 0 |
 | – (ligger kvar) | 24 | 4 | 20 | 0 | 0 |
-| **Summa** | **662** | **133** | **383** | **141** | **5** |
+| **Summa** | **662** | **133** | **382** | **142** | **5** |
 
 ### 3.1 Ramen: menyn, klassväljaren och profilmenyn
 
@@ -789,33 +817,33 @@ Så många rader flyttar varje del:
 
 | Vad | Vem | Plats i dag | Ny plats | Adress i dag | Ny adress | Klick i dag → efter | Del |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Hjälprutan med Dölj och visa – blir ett litet **?** | alla | Material → Plugga-områden | Material → Plugga-områden | `material?flik=plugga` | `material/plugga` | **2 → 3** | F |
+| Hjälprutan med Dölj och visa – är ett litet **?** bredvid rubriken | alla | Material → Plugga-områden | Material → Plugga-områden | `material?flik=plugga` | `material/plugga` | **2 → 3** | F |
 | Ämnesflikar – sidans enda lager flikar | alla | Material → Plugga-områden | Material → Plugga-områden | `material?flik=plugga` | `material/plugga` | **2 → 3** | F |
 | Nytt ämne: Id, Namn, Ikon, Beskrivning → Skapa ämne | admin | Material → Plugga-områden | Material → Plugga-områden | `material?flik=plugga` | `material/plugga` | **3 → 4** | F |
 | Visa årskurs | alla | Material → Plugga-områden | Material → Plugga-områden | `material?flik=plugga` | `material/plugga` | **2 → 3** | F |
 | Visa: Allt material / Mitt material | alla | Material → Plugga-områden | Material → Plugga-områden | `material?flik=plugga` | `material/plugga` | **2 → 3** | F |
-| Sortera på Område eller Årskurs | alla | Material → Plugga-områden | Material → Plugga-områden | `material?flik=plugga` | `material/plugga` | **2 → 3** | F |
+| Sortera på Område eller Årskurs – en rullgardin | alla | Material → Plugga-områden | Material → Plugga-områden | `material?flik=plugga` | `material/plugga` | **2 → 3** | F |
 | Skapa nytt område – sidans huvudknapp | alla | Material → Plugga-områden | Material → Plugga-områden | `material?flik=plugga` | `material/plugga` | **2 → 3** | F |
 | Område: Använd (→ klassens områden) | alla | Material → Plugga-områden | Material → Plugga-områden | `material?flik=plugga` | `material/plugga` | **2 → 3** | F |
 | Område: Duplicera | alla | Material → Plugga-områden | Material → Plugga-områden | `material?flik=plugga` | `material/plugga` | **2 → 3** | F |
-| Område: Redigera – årskurs bara eget material | alla | Material → Plugga-områden | Material → Plugga-områden | `material?flik=plugga` | `material/plugga` | **2 → 3** | F |
-| Område: Granska innehållet | alla | Material → Plugga-områden | Material → Plugga-områden | `material?flik=plugga` | `material/plugga` | **2 → 3** | F |
-| Område: Lägg till innehåll – årskurs bara eget material | alla | Material → Plugga-områden | Material → Plugga-områden | `material?flik=plugga` | `material/plugga` | **2 → 3** | F |
-| Område: Skapa ämnestexter – årskurs bara eget material | alla | Material → Plugga-områden | Material → Plugga-områden | `material?flik=plugga` | `material/plugga` | **2 → 3** | F |
-| Område: Ta bort → bekräfta – årskurs bara eget material | alla | Material → Plugga-områden | Material → Plugga-områden | `material?flik=plugga` | `material/plugga` | **3 → 4** | F |
+| Område: Redigera – i ⋯ och i detaljerna, årskurs bara eget material | alla | Material → Plugga-områden | Material → Plugga-områden | `material?flik=plugga` | `material/plugga` | **2 → 4** | F |
+| Område: Granska innehållet – raden öppnar detaljerna | alla | Material → Plugga-områden | Material → Plugga-områden | `material?flik=plugga` | `material/plugga` | **2 → 3** | F |
+| Område: Lägg till innehåll – i ⋯ och i detaljerna, årskurs bara eget material | alla | Material → Plugga-områden | Material → Plugga-områden | `material?flik=plugga` | `material/plugga` | **2 → 4** | F |
+| Område: Skapa ämnestexter – i ⋯ och i detaljerna, årskurs bara eget material | alla | Material → Plugga-områden | Material → Plugga-områden | `material?flik=plugga` | `material/plugga` | **2 → 4** | F |
+| Område: Ta bort → bekräfta – i ⋯, årskurs bara eget material | alla | Material → Plugga-områden | Material → Plugga-områden | `material?flik=plugga` | `material/plugga` | **3 → 5** | F |
 | Granska: redigera en fråga, par, händelse, text → Spara | alla | Material → Plugga-områden | Material → Plugga-områden | `material?flik=plugga` | `material/plugga` | **4 → 5** | F |
 | Granska: Lägg till fråga, par, händelse, text | alla | Material → Plugga-områden | Material → Plugga-områden | `material?flik=plugga` | `material/plugga` | **3 → 4** | F |
 | Granska: Lästext till en fråga | alla | Material → Plugga-områden | Material → Plugga-områden | `material?flik=plugga` | `material/plugga` | **4 → 5** | F |
-| Granska: Ta bort → Ångra | alla | Material → Plugga-områden | Material → Plugga-områden | `material?flik=plugga` | `material/plugga` | **3 → 4** | F |
+| Granska: Ta bort → bekräfta (Ångra heter Avbryt) | alla | Material → Plugga-områden | Material → Plugga-områden | `material?flik=plugga` | `material/plugga` | **3 → 4** | F |
 | Granska: tidslinjens spann Från, Till → Spara spann / Automatiskt | alla | Material → Plugga-områden | Material → Plugga-områden | `material?flik=plugga` | `material/plugga` | **3 → 4** | F |
-| Lägg till innehåll: Eget önskemål, Nya händelser | alla | Material → Plugga-områden | Material → Plugga-områden | `material?flik=plugga` | `material/plugga` | **3 → 4** | F |
-| Lägg till innehåll: Kopiera AI-prompt för mer innehåll | alla | Material → Plugga-områden | Material → Plugga-områden | `material?flik=plugga` | `material/plugga` | **3 → 4** | F |
-| Lägg till innehåll: Ladda upp .json, Visa exempel | alla | Material → Plugga-områden | Material → Plugga-områden | `material?flik=plugga` | `material/plugga` | **3 → 4** | F |
-| Lägg till innehåll: Kontrollera → Lägg till i området | alla | Material → Plugga-områden | Material → Plugga-områden | `material?flik=plugga` | `material/plugga` | **4 → 5** | F |
-| Lägg till innehåll: Stäng | alla | Material → Plugga-områden | Material → Plugga-områden | `material?flik=plugga` | `material/plugga` | **3 → 4** | F |
-| Ämnestexter: Antal texter per nivå, Önskemål, Eget material | alla | Material → Plugga-områden | Material → Plugga-områden | `material?flik=plugga` | `material/plugga` | **3 → 4** | F |
-| Ämnestexter: Kopiera AI-prompt | alla | Material → Plugga-områden | Material → Plugga-områden | `material?flik=plugga` | `material/plugga` | **3 → 4** | F |
-| Ämnestexter: Kontrollera → Spara | alla | Material → Plugga-områden | Material → Plugga-områden | `material?flik=plugga` | `material/plugga` | **4 → 5** | F |
+| Lägg till innehåll: Eget önskemål, Nya händelser | alla | Material → Plugga-områden | Material → Plugga-områden | `material?flik=plugga` | `material/plugga` | **3 → 5** | F |
+| Lägg till innehåll: Kopiera AI-prompt för mer innehåll | alla | Material → Plugga-områden | Material → Plugga-områden | `material?flik=plugga` | `material/plugga` | **3 → 5** | F |
+| Lägg till innehåll: Ladda upp .json, Visa exempel | alla | Material → Plugga-områden | Material → Plugga-områden | `material?flik=plugga` | `material/plugga` | **3 → 5** | F |
+| Lägg till innehåll: Kontrollera → Lägg till i området | alla | Material → Plugga-områden | Material → Plugga-områden | `material?flik=plugga` | `material/plugga` | **4 → 6** | F |
+| Lägg till innehåll: Stäng | alla | Material → Plugga-områden | Material → Plugga-områden | `material?flik=plugga` | `material/plugga` | **3 → 5** | F |
+| Ämnestexter: Antal texter per nivå, Önskemål, Eget material | alla | Material → Plugga-områden | Material → Plugga-områden | `material?flik=plugga` | `material/plugga` | **3 → 5** | F |
+| Ämnestexter: Kopiera AI-prompt | alla | Material → Plugga-områden | Material → Plugga-områden | `material?flik=plugga` | `material/plugga` | **3 → 5** | F |
+| Ämnestexter: Kontrollera → Spara | alla | Material → Plugga-områden | Material → Plugga-områden | `material?flik=plugga` | `material/plugga` | **4 → 6** | F |
 | Ämnestexter: Förhandsgranska, Läs igen, ta bort, Ångra | alla | Material → Plugga-områden | Material → Plugga-områden | `material?flik=plugga` | `material/plugga` | **3 → 4** | F |
 | Ämnestexter: redigera rubrik, nivå, Typ av text, text → Spara | alla | Material → Plugga-områden | Material → Plugga-områden | `material?flik=plugga` | `material/plugga` | **4 → 5** | F |
 | Ämnestexter: Lägg till fråga, Ta bort frågan i en text | alla | Material → Plugga-områden | Material → Plugga-områden | `material?flik=plugga` | `material/plugga` | **4 → 5** | F |
@@ -831,7 +859,7 @@ Så många rader flyttar varje del:
 | Steg 4: ← Till AI-verkstaden (steg 3) | alla | Material → Plugga-områden → Skapa nytt område (guiden) | Material → Plugga-områden → Skapa nytt område (guiden) | `material?flik=plugga` | `material/plugga` | **4 → 5** | F |
 | ← Föregående, Nästa → | alla | Material → Plugga-områden → Skapa nytt område (guiden) | Material → Plugga-områden → Skapa nytt område (guiden) | `material?flik=plugga` | `material/plugga` | **3 → 4** | F |
 | Spara (steg 3 → klistra in → steg 4 → Spara) | alla | Material → Plugga-områden → Skapa nytt område (guiden) | Material → Plugga-områden → Skapa nytt område (guiden) | `material?flik=plugga` | `material/plugga` | **5 → 6** | F |
-| Stäng: Fortsätt redigera / Stäng utan att spara | alla | Material → Plugga-områden → Skapa nytt område (guiden) | Material → Plugga-områden → Skapa nytt område (guiden) | `material?flik=plugga` | `material/plugga` | **4 → 5** | F |
+| Avbryt → Avbryt / Stäng utan att spara | alla | Material → Plugga-områden → Skapa nytt område (guiden) | Material → Plugga-områden → Skapa nytt område (guiden) | `material?flik=plugga` | `material/plugga` | **4 → 5** | F |
 
 ### 3.14 Material → Spel och resor
 
@@ -857,11 +885,11 @@ Så många rader flyttar varje del:
 | Partiet: Ångra, Tips, Ge upp, Varna mig, Flytta ändå, Försök igen – elevens spelvy ändras inte | alla | Material → Schack | Material → Spel och resor → Schack | `material?flik=schack` | `material/spel?flik=schack` | **4 → 5** | F |
 | Hjälprutans länk till vilka klasser som har Hitta rätt! – leder till Vad eleverna ser → Spel och delar → Hitta rätt! | admin | Material → Hitta rätt! (och kort på Admin) | Material → Spel och resor → Hitta rätt! | `material?flik=hitta-ratt` | `material/spel?flik=hitta-ratt` | **3 → 4** | F |
 | Fliken Färdiga områden: Visa innehåll | admin | Material → Hitta rätt! (och kort på Admin) | Material → Spel och resor → Hitta rätt! | `material?flik=hitta-ratt` | `material/spel?flik=hitta-ratt` | **4 → 5** | F |
-| Fliken Färdiga områden: Provspela | admin | Material → Hitta rätt! (och kort på Admin) | Material → Spel och resor → Hitta rätt! | `material?flik=hitta-ratt` | `material/spel?flik=hitta-ratt` | **4 → 5** | F |
-| Fliken Färdiga områden: Duplicera till Mina områden | admin | Material → Hitta rätt! (och kort på Admin) | Material → Spel och resor → Hitta rätt! | `material?flik=hitta-ratt` | `material/spel?flik=hitta-ratt` | **4 → 5** | F |
+| Fliken Färdiga områden: Provspela | admin | Material → Hitta rätt! (och kort på Admin) | Material → Spel och resor → Hitta rätt! | `material?flik=hitta-ratt` | `material/spel?flik=hitta-ratt` | **4 → 6** | F |
+| Fliken Färdiga områden: Duplicera till Mina områden | admin | Material → Hitta rätt! (och kort på Admin) | Material → Spel och resor → Hitta rätt! | `material?flik=hitta-ratt` | `material/spel?flik=hitta-ratt` | **4 → 6** | F |
 | Fliken Mina områden (visas först) | admin | Material → Hitta rätt! (och kort på Admin) | Material → Spel och resor → Hitta rätt! | `material?flik=hitta-ratt` | `material/spel?flik=hitta-ratt` | **2 → 3** | F |
-| Mina områden: Redigera, Provspela, Duplicera | admin | Material → Hitta rätt! (och kort på Admin) | Material → Spel och resor → Hitta rätt! | `material?flik=hitta-ratt` | `material/spel?flik=hitta-ratt` | **3 → 4** | F |
-| Mina områden: Radera → bekräfta – `confirm()` i dag, ruta i sidan sedan | admin | Material → Hitta rätt! (och kort på Admin) | Material → Spel och resor → Hitta rätt! | `material?flik=hitta-ratt` | `material/spel?flik=hitta-ratt` | **4 → 5** | F |
+| Mina områden: Redigera (raden), Provspela – Duplicera ligger i ⋯ och tar 5 | admin | Material → Hitta rätt! (och kort på Admin) | Material → Spel och resor → Hitta rätt! | `material?flik=hitta-ratt` | `material/spel?flik=hitta-ratt` | **3 → 4** | F |
+| Mina områden: Radera → bekräfta – i ⋯, frågan i sidan | admin | Material → Hitta rätt! (och kort på Admin) | Material → Spel och resor → Hitta rätt! | `material?flik=hitta-ratt` | `material/spel?flik=hitta-ratt` | **4 → 6** | F |
 | Kollegors områden (hopfällt): Visa innehåll, Provspela, Duplicera | admin | Material → Hitta rätt! (och kort på Admin) | Material → Spel och resor → Hitta rätt! | `material?flik=hitta-ratt` | `material/spel?flik=hitta-ratt` | **4 → 5** | F |
 | Skapa nytt område | admin | Material → Hitta rätt! (och kort på Admin) | Material → Spel och resor → Hitta rätt! | `material?flik=hitta-ratt` | `material/spel?flik=hitta-ratt` | **3 → 4** | F |
 | Redigeraren: Namn, Kort beskrivning | admin | Material → Hitta rätt! (och kort på Admin) | Material → Spel och resor → Hitta rätt! | `material?flik=hitta-ratt` | `material/spel?flik=hitta-ratt` | **3 → 4** | F |
@@ -881,8 +909,8 @@ Så många rader flyttar varje del:
 | Fråga: Avbryt i bildrutan | admin | Material → Hitta rätt! (och kort på Admin) | Material → Spel och resor → Hitta rätt! | `material?flik=hitta-ratt` | `material/spel?flik=hitta-ratt` | **5 → 6** | F |
 | Redigeraren: Spara | admin | Material → Hitta rätt! (och kort på Admin) | Material → Spel och resor → Hitta rätt! | `material?flik=hitta-ratt` | `material/spel?flik=hitta-ratt` | **4 → 5** | F |
 | Redigeraren: Tillbaka, Provspela, Duplicera | admin | Material → Hitta rätt! (och kort på Admin) | Material → Spel och resor → Hitta rätt! | `material?flik=hitta-ratt` | `material/spel?flik=hitta-ratt` | **4 → 5** | F |
-| Redigeraren: Radera → bekräfta – `confirm()` i dag, ruta i sidan sedan | admin | Material → Hitta rätt! (och kort på Admin) | Material → Spel och resor → Hitta rätt! | `material?flik=hitta-ratt` | `material/spel?flik=hitta-ratt` | **5 → 6** | F |
-| Redigeraren: varningen när facit eller kartan ändras → Spara → bekräfta – `confirm()` i dag, ruta i sidan sedan | admin | Material → Hitta rätt! (och kort på Admin) | Material → Spel och resor → Hitta rätt! | `material?flik=hitta-ratt` | `material/spel?flik=hitta-ratt` | **5 → 6** | F |
+| Redigeraren: Radera → bekräfta – frågan i sidan | admin | Material → Hitta rätt! (och kort på Admin) | Material → Spel och resor → Hitta rätt! | `material?flik=hitta-ratt` | `material/spel?flik=hitta-ratt` | **5 → 6** | F |
+| Redigeraren: varningen när facit eller kartan ändras → Spara → bekräfta – frågan i sidan | admin | Material → Hitta rätt! (och kort på Admin) | Material → Spel och resor → Hitta rätt! | `material?flik=hitta-ratt` | `material/spel?flik=hitta-ratt` | **5 → 6** | F |
 | Redigeraren: frågan om osparade ändringar när man lämnar sidan | admin | Material → Hitta rätt! (och kort på Admin) | Material → Spel och resor → Hitta rätt! | `material?flik=hitta-ratt` | `material/spel?flik=hitta-ratt` | **4 → 5** | F |
 | Provspel: ← Tillbaka | admin | Material → Hitta rätt! (och kort på Admin) | Material → Spel och resor → Hitta rätt! | `material?flik=hitta-ratt` | `material/spel?flik=hitta-ratt` | **4 → 5** | F |
 
@@ -915,10 +943,10 @@ Så många rader flyttar varje del:
 | Hantera: Visningsnamn, klasser, Avmarkera alla → Spara | admin | Admin → Lärarkonton | Admin → Lärarkonton | `konton` | `konton` | 5 → 5 | F |
 | Hantera: Välj klasser som börjar på 4 (siffran följer visningsnamnet) | admin | Admin → Lärarkonton | Admin → Lärarkonton | `konton` | `konton` | 4 → 4 | F |
 | Hantera: Nytt lösenord, Skapa ett lösenord åt mig → Byt lösenord | admin | Admin → Lärarkonton | Admin → Lärarkonton | `konton` | `konton` | 5 → 5 | F |
-| Hantera: Gör till admin / Gör till årskurskonto → bekräfta – `confirm()` i dag, ruta i sidan sedan | admin | Admin → Lärarkonton | Admin → Lärarkonton | `konton` | `konton` | 5 → 5 | F |
-| Hantera: Stäng av kontot → bekräfta – `confirm()` i dag, ruta i sidan sedan | admin | Admin → Lärarkonton | Admin → Lärarkonton | `konton` | `konton` | 5 → 5 | F |
+| Hantera: Gör till admin / Gör till årskurskonto → bekräfta – frågan i sidan | admin | Admin → Lärarkonton | Admin → Lärarkonton | `konton` | `konton` | 5 → 5 | F |
+| Hantera: Stäng av kontot → bekräfta – frågan i sidan | admin | Admin → Lärarkonton | Admin → Lärarkonton | `konton` | `konton` | 5 → 5 | F |
 | Hantera: Aktivera kontot | admin | Admin → Lärarkonton | Admin → Lärarkonton | `konton` | `konton` | 4 → 4 | F |
-| Hantera: Radera kontot → skriv för att bekräfta – `prompt()` i dag, ruta i sidan sedan | admin | Admin → Lärarkonton | Admin → Lärarkonton | `konton` | `konton` | 5 → 5 | F |
+| Hantera: Radera kontot → skriv för att bekräfta – i ⋯, frågan i sidan | admin | Admin → Lärarkonton | Admin → Lärarkonton | `konton` | `konton` | **5 → 6** | F |
 | Hantera: Stäng | admin | Admin → Lärarkonton | Admin → Lärarkonton | `konton` | `konton` | 4 → 4 | F |
 
 ### 3.17 Admin → Säsong
@@ -939,7 +967,7 @@ Så många rader flyttar varje del:
 
 | Vad | Vem | Plats i dag | Ny plats | Adress i dag | Ny adress | Klick i dag → efter | Del |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Innehållslistan som hoppar till guiden | alla | Profilmenyn → Hjälp och guide | Profilmenyn → Hjälp och guide | `hjalp` | `hjalp` | 3 → 3 | H |
+| Innehållslistan som hoppar till guiden – rubrikerna är listan, och varje guide öppnas för sig (#997) | alla | Profilmenyn → Hjälp och guide | Profilmenyn → Hjälp och guide | `hjalp` | `hjalp` | 3 → 3 | H |
 | Guide: Kom igång med en ny klass – första steget skiljer mellan admin och årskurs | alla | Profilmenyn → Hjälp och guide | Profilmenyn → Hjälp och guide | `hjalp` | `hjalp` | 3 → 3 | H |
 | Guide: Välj vad eleverna ser | alla | Profilmenyn → Hjälp och guide | Profilmenyn → Hjälp och guide | `hjalp` | `hjalp` | 3 → 3 | H |
 | Guide: Fokusläge | alla | Profilmenyn → Hjälp och guide | Profilmenyn → Hjälp och guide | `hjalp` | `hjalp` | 3 → 3 | H |
@@ -1026,19 +1054,24 @@ Uträknat ur tabellerna i §3. Kolumnen "när gruppen är öppen" gäller från 
 | Undervisning → Fråga klassen: Kopiera → klass → Kopiera | alla | 5 → 6 | 6 | Valet ligger i ⋯ på raden |
 | Undervisning → Fråga klassen: Radera → bekräfta | alla | 4 → 5 | 5 | Valet ligger i ⋯ på raden |
 | Undervisning → Live → Historik (hopfällt): alla 8 rader | alla | 2–3 → 3–4 | 3–4 | Det gamla är hopfällt |
-| Material → Plugga-områden: alla 30 rader | alla | 2–4 → 3–5 | 2–4 | Menygruppen är stängd första gången |
+| Material → Plugga-områden: 18 rader | alla | 2–4 → 3–5 | 2–4 | Menygruppen är stängd första gången |
+| Material → Plugga-områden → området: Redigera, Lägg till innehåll, Skapa ämnestexter (och 8 rader i dem) | alla | 2–4 → 4–6 | 3–5 | Menygruppen är stängd första gången, och valet ligger i ⋯ |
+| Material → Plugga-områden → området: Ta bort → bekräfta | alla | 3 → 5 | 4 | Menygruppen är stängd första gången, och valet ligger i ⋯ |
 | Material → Plugga-områden → Skapa nytt område (guiden): alla 13 rader | alla | 2–5 → 3–6 | 2–5 | Menygruppen är stängd första gången |
 | Material → Spel och resor → Läsresan: Förklaringen med nivåtabellen | alla | 2 → 3 | 2 | Menygruppen är stängd första gången |
 | Material → Spel och resor → Läsresan: Hjälprutans länk till nivåerna | alla | 3 → 4 | 3 | Menygruppen är stängd första gången |
 | Material → Spel och resor → Ekvationsresan: alla 4 rader | alla | 3 → 4 | 3 | Menygruppen är stängd första gången |
 | Material → Spel och resor → Bråkresan: alla 6 rader | alla | 3–4 → 4–5 | 3–4 | Menygruppen är stängd första gången |
 | Material → Spel och resor → Schack: alla 6 rader | alla | 3–4 → 4–5 | 3–4 | Menygruppen är stängd första gången |
-| Material → Spel och resor → Hitta rätt!: alla 30 rader | admin | 2–7 → 3–8 | 2–7 | Menygruppen är stängd första gången |
+| Material → Spel och resor → Hitta rätt!: 27 rader | admin | 2–7 → 3–8 | 2–7 | Menygruppen är stängd första gången |
+| Material → Spel och resor → Hitta rätt! → Färdiga områden: Provspela, Duplicera | admin | 4 → 6 | 5 | Menygruppen är stängd första gången, och knapparna ligger i området som fälls ut |
+| Material → Spel och resor → Hitta rätt! → Mina områden: Radera → bekräfta | admin | 4 → 6 | 5 | Menygruppen är stängd första gången, och valet ligger i ⋯ |
 | Admin → Klasser → Skapa klass: Klassnamn, Antal elever (0–40) → Skapa klass | admin | 3 → 4 | 3 | Menygruppen är stängd första gången |
 | Admin → Klasser → ⋯ på klassen → Döp om: Nytt namn → Spara namn | admin | 3 → 5 | 4 | Menygruppen är stängd första gången, och valet ligger i ⋯ |
 | Admin → Klasser → ⋯ på klassen → Ta bort: Ta bort… → Ta bort klassen | admin | 4 → 5 | 4 | Menygruppen är stängd första gången |
 | Admin → Klasser → ⋯ på klassen → Ta bort: Avbryt | admin | 4 → 5 | 4 | Menygruppen är stängd första gången |
 | Material → Spel och resor → Hitta rätt!: Kortet Hitta rätt! | admin | 2 → 3 | 2 | Menygruppen är stängd första gången |
+| Admin → Lärarkonton → kontot: Radera kontot → bekräfta | admin | 5 → 6 | 5 | Menygruppen är stängd första gången, och valet ligger i ⋯ |
 
 För en **annan klass** än den valda tillkommer klasskassan: 4 → 5 klick (§4).
 

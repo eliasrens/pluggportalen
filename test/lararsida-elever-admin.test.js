@@ -4,8 +4,8 @@
 //   * årskurslärare ser aldrig Ge mynt, Ta ur klassen, Ta bort konto, Lägg till
 //     elev, Ge hela klassen mynt, Skapa klass eller Admin
 //   * destruktiva val ligger bara i menyn och bekräftas i en ruta (aldrig confirm())
-//   * Admin-sidans kort (gamla adresser: larare-adresser.test.js)
-//   * inga nya läsningar när fliken/sidan öppnas; nya vyer bara via import()
+//   * Admin → Klasser: en rad per klass (gamla adresser: larare-adresser.test.js)
+//   * inga onödiga läsningar när sidan öppnas; nya vyer bara via import()
 // Webbläsartestet med båda rollerna: admin/qa-elever-admin-e2e.mjs.
 // Körs med: node --test
 // ============================================================================
@@ -128,20 +128,20 @@ describe("bekräftelse på sidan, aldrig confirm()/prompt()/alert()", () => {
   });
 });
 
-describe("Admin-sidan (§3.5)", () => {
-  it("kort: Skapa klass, Döp om klass, Ta bort klass, Lärarkonton, Säsong, Hitta rätt!, Mattematchen", () => {
-    assert.deepEqual(admin.ADMIN_KORT.map((k) => k.titel),
-      ["Skapa klass", "Döp om klass", "Ta bort klass", "Lärarkonton", "Säsong", "Hitta rätt!", "Mattematchen"]);
+describe("Admin → Klasser (§3.5, ny design #997)", () => {
+  it("en rad per klass med Döp om och Ta bort i ⋯, och Skapa klass som huvudknapp med egen adress", () => {
+    const a = utanKommentarer(src("teacher-admin.js"));
+    assert.equal(admin.ADMIN_BASE, "#/larare/admin/klasser");
+    assert.match(a, /rader\(\.\.\.sortClasses\(alla\)\.map\(klassrad\)\)/);
+    assert.match(a, /\{ text: "Döp om"[^}]*\}/);
+    assert.match(a, /\{ text: "Ta bort", ikon: "trash", tabort: true/);
+    assert.match(a, /knapp\(\{ text: "Skapa klass", ikon: "plus", typ: "huvud", onClick: \(\) => ctx\.go\(`\$\{ADMIN_BASE\}\?vy=ny`\) \}\)/);
   });
-  it("korten som leder vidare pekar på riktiga admin-flikar (Hitta rätt!: fliken på Spel och resor, #806)", () => {
-    const hr = admin.ADMIN_KORT.find((x) => x.key === "hittaratt");
-    assert.equal(hr.hash, "#/larare/material/spel?flik=hitta-ratt");
-    assert.match(src("teacher-material-flikar.js"), /key: "hitta-ratt"[^\n]*admin: true/);
-    for (const k of admin.ADMIN_KORT.filter((x) => x.hash && x !== hr)) {
-      const t = shared.TEACHER_TABS.find((x) => x.hash === k.hash);
-      assert.ok(t, `${k.titel}: ${k.hash} är ingen flik`);
-      assert.equal(t.admin, true, `${k.titel} är bara för admin`);
+  it("det som hade kort på sidan förut nås från menyn: Lärarkonton, Säsong, Mattematchen och Hitta rätt!", () => {
+    for (const hash of ["#/larare/konton", "#/larare/admin/sasong", "#/larare/mattematchen", "#/larare/material/spel"]) {
+      assert.ok(shared.TEACHER_TABS.some((t) => t.hash === hash), hash);
     }
+    assert.match(src("teacher-material-flikar.js"), /key: "hitta-ratt"[^\n]*admin: true/);
   });
   it("Klasser är en admin-sida (#/larare/admin/klasser) och syns inte för årskurslärare", () => {
     const t = shared.TEACHER_TABS.find((x) => x.key === "klasser");
@@ -153,12 +153,12 @@ describe("Admin-sidan (§3.5)", () => {
   it("årskurskonto som öppnar #/larare/admin/klasser får 'Det här kan bara admin göra.' (lazyPage)", () => {
     assert.match(src("teacher-shared.js"), /if \(admin && isTeacher\(\) && !isAdmin\(\)\) return renderAdminOnly\(ctx\);/);
   });
-  it("inga läsningar när sidan öppnas – klasser/elever först när ett verktyg behöver dem", () => {
+  it("listan läser bara klasserna; elevkontona läses först för Skapa klass", () => {
     const a = utanKommentarer(src("teacher-admin.js"));
-    assert.match(a, /const klasser = \(\) => \(klasserP \|\|= data\.getClasses\(\)/);
-    assert.match(a, /const elever = \(\) => \(eleverP \|\|= data\.getStudents\(\)/);
-    const fore = a.slice(a.indexOf("export async function pageLarareAdmin"), a.indexOf("function visa("));
-    assert.doesNotMatch(fore.replace(/const (klasser|elever) = .*$/gm, ""), /data\.get/);
+    const skapa = a.slice(a.indexOf("async function visaSkapa"), a.indexOf("async function visaLista"));
+    assert.match(skapa, /data\.getStudents\(\)/);
+    assert.doesNotMatch(a.replace(skapa, ""), /getStudents/);
+    assert.equal((a.replace(skapa, "").match(/data\.get/g) || []).length, 1);
   });
 });
 

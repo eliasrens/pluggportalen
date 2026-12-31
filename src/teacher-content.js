@@ -1,223 +1,259 @@
 // ============================================================================
-// Pluggporten – lärarsidan: Innehållsstudion (teacher-content.js)
+// Pluggporten – lärarsidan: Plugga-områden (teacher-content.js, #303, #997)
 // ----------------------------------------------------------------------------
-// #/larare/material/plugga, ombyggd (issue #303) från en tät JSON-vägg till en STUDIO:
-//   • BIBLIOTEK (landning): ETT studiokort (#453) med sidhuvud, ämnesflikar,
-//     verktygsrad och sorterbar tabell per arbetsområde (ärlig status, #441).
-//     Klick på rad → utfällda underrader (#454) där frågor/par/texter
-//     redigeras; pennan → wizarden. Sorteringsstate ({key, dir}) bor här.
-//   • SKAPA/REDIGERA-WIZARD (modal, issue #442): 4 steg – grundinställningar,
-//     innehåll & AI-önskemål, AI-verkstaden, synlighet & spara. All wiring bor i
-//     teacher-wizard.js (+ ett modul per steg). Osparat → varning vid stäng.
+//   #/larare/material/plugga?amne=<id>                 ämnesflikar och listan med
+//                                                      arbetsområden (ärlig status, #441)
+//   …&omrade=<id>                                      området i detaljytan: åtgärderna och
+//                                                      innehållet (teacher-content-list.js)
+//   …&vy=ny  ·  …&vy=redigera&omrade=<id>              guiden i fyra steg (#442,
+//                                                      teacher-wizard.js + en modul per steg)
 //
 // INGEN funktion är borttagen mot förr – bara omgrupperad. AI-genererat innehåll
 // autosparas ALDRIG: materialrutan är ett redigerbart utkast och Spara sker först
-// efter Kontrollera/granskning.
+// efter Kontrollera/granskning. Osparat → vakten (larare-material/vakt.js) stannar kvar.
 //
-// #679: fliken heter Material. Ett årskurskonto ser "Skapat av …" och kan Använda/
-// Duplicera allt men bara ändra/radera sitt eget; nya ämnen skapar bara admin.
+// #679: ett årskurskonto ser "Skapat av …" och kan Använda/Duplicera allt men bara
+// ändra/radera sitt eget; nya ämnen skapar bara admin.
 //
-// BOOT-SÄKERT: laddas med import() ur TEACHER_TABS; teacher-wizard.js + dess tunga
+// Guiden visas i samma yta och byter bara adressen: listan, filtren och det som är öppet
+// står kvar, och inget läses om. Tillbaka i webbläsaren går till listan.
+//
+// BOOT-SÄKERT: laddas med import() från Material; teacher-wizard.js + dess tunga
 // imports laddas DYNAMISKT nedan (#271, jfr #290).
 // ============================================================================
 
 import * as data from "./data.js";
-import { buildAreaTable } from "./teacher-content-list.js";
-import { buildLibraryView, buildSubjectTab } from "./teacher-content-view.js";
+import { omradesdetalj, omradesrad } from "./teacher-content-list.js";
+import { urval } from "./teacher-content-view.js";
 import { wireNewSubjectForm } from "./teacher-subject-form.js";
 import { filterSortAreas } from "./grades.js";
-import { myRole } from "./teacher-role.js";
-import {
-  el,
-  esc,
-  isTeacher,
-  teacherNav,
-  teacherHead,
-  emptyState,
-  errText,
-  renderGate,
-} from "./teacher-shared.js";
+import { canEditArea, myRole } from "./teacher-role.js";
+import { errText, isTeacher, renderGate } from "./teacher-shared.js";
+import { bekrafta, detaljyta, flikar, h, knapp, rader, tomtLage } from "./larare-ui/index.js";
+import { fokusNara, harFokus } from "./larare-ui/grund.js";
+import { besked, enkelYta, felText, tillbaka } from "./larare-undervisning/vy.js";
+import { huvud, oppnaSida } from "./larare-material/sida.js";
+import { farLamna, harOsparat } from "./larare-material/vakt.js";
+import { getParams } from "./ui.js";
+
+const HASH = "#/larare/material/plugga";
 
 export async function pageLarareInnehall(ctx) {
-  ctx.renderTopbar();
   if (!isTeacher()) return renderGate(ctx);
+  const start = getParams();
+  const rot = await oppnaSida(ctx, { cls: "om-sida", laddar: "Laddar ämnen…", stilar: ["omraden.css"] });
+  if (!rot) return;
+  const fel = (text) => rot.replaceChildren(enkelYta(huvud(ctx, { rubrik: "Plugga-områden" }), felText(text)));
 
-  ctx.app.replaceChildren(el(`<div class="spinner">Laddar ämnen…</div>`));
-
-  let subjects = [];
-  let role;
+  let subjects, role, createAreaWizard;
   try {
     [subjects, role] = await Promise.all([data.getSubjects(), myRole()]);
   } catch (err) {
-    ctx.app.replaceChildren(
-      el(`<div class="panel"><div class="msg error">Kunde inte ladda ämnen: ${esc(err.message)}</div></div>`)
-    );
-    return;
+    return fel(`Kunde inte ladda ämnen: ${err.message}`);
   }
-
-  // Wizarden (och dess tunga imports: teacher-generator.js, teacher-area-input.js)
-  // laddas DYNAMISKT så inget nytt hamnar i den statiska bootgrafen (#271/#290).
-  // Fångas här och visas som ett snällt fel INNE i vyn – aldrig vit sida.
-  let createAreaWizard;
+  // Guiden (och dess tunga imports) laddas DYNAMISKT så att inget nytt hamnar i den
+  // statiska bootgrafen (#271/#290). Fel visas INNE i vyn – aldrig vit sida.
   try {
     ({ createAreaWizard } = await import("./teacher-wizard.js"));
   } catch (err) {
-    console.error("Wizarden kunde inte laddas:", err);
-    const container = el(`<div class="teacher-page teacher-dark"></div>`);
-    if (!ctx.embedded) {
-      container.appendChild(teacherNav(ctx, "plugga"));
-      container.appendChild(teacherHead(ctx, { icon: "book", title: "Innehållsstudion" }));
-    }
-    container.appendChild(
-      el(`<div class="panel"><div class="msg error">Kunde inte ladda innehållsverktygen just nu.
-        Prova att ladda om sidan om en stund.</div></div>`)
-    );
-    ctx.app.replaceChildren(container);
-    return;
+    console.error("Guiden kunde inte laddas:", err);
+    return fel("Kunde inte ladda innehållsverktygen just nu. Prova att ladda om sidan om en stund.");
   }
+  if (!rot.isConnected) return;
 
-  // Valt ämne: SO först om det finns, annars första.
-  let selected = subjects.find((s) => s.id === "so")?.id || subjects[0]?.id || null;
-  let currentAreas = []; // senast hämtade områden i valt ämne.
-
+  // Valt ämne: adressens, annars SO om det finns, annars första.
+  let selected = (subjects.find((s) => s.id === start.amne) || subjects.find((s) => s.id === "so") || subjects[0])?.id || null;
+  let currentAreas = null; // områdena i valt ämne, null tills de är hämtade
+  let detaljen = null; // det öppna områdets { visaDel }
+  let kvittoFor = null; // området som beskedet gäller: då står det i detaljerna
+  const oppnaDelar = new Map(); // område → öppna delar, så att de står kvar när detaljerna ritas om
+  const kvitto = besked();
   const subjectName = () => subjects.find((s) => s.id === selected)?.name || selected || "";
-
-  const lib = buildLibraryView();
-  const subjectTabs = lib.querySelector("#subject-tabs");
-  const areaCardsEl = lib.querySelector("#area-cards");
-  const gradeFilterSel = lib.querySelector("#area-grade-filter");
-  const ownerFilterSel = lib.querySelector("#area-owner-filter");
   // "Mitt material" (#679): eget createdBy; material utan createdBy är admins (§2.3).
   const isMine = (a) => (a.createdBy ? a.createdBy === role.uid : role.admin);
-  // Tabellens sortering: "order" (områdets ordning) tills en rubrik klickas;
-  // samma rubrik igen vänder riktningen.
-  let sort = { key: "order", dir: "asc" };
-  // Utfällda underrader (#454) + engångsnotis efter sparning + vald flik per
-  // område (#455) – överlever omladdning under sidbesöket.
-  const itemState = { open: new Set(), notice: new Map(), tab: new Map() };
-  const onSort = (key) => {
-    sort = sort.key === key ? { key, dir: sort.dir === "asc" ? "desc" : "asc" } : { key, dir: "asc" };
-    renderAreaCards();
+  const hitta = (id) => currentAreas?.find((a) => a.id === id);
+
+  const adress = (o) => `${HASH}?${new URLSearchParams(Object.entries({ amne: selected, ...o }).filter(([, v]) => v))}`;
+  const minnsAdress = () => history.replaceState(history.state, "", adress({ omrade: yta.vald }));
+
+  // --- Åtgärderna, lika på raden och i detaljerna ------------------------------
+  const gor = {
+    // Använd = välj området för en klass (Vad eleverna ser → Områden).
+    anvand: () => ctx.go("#/larare/klassen/ser?del=omraden"),
+    redigera: (a) => { if (farLamna(rot)) visaGuiden(a); },
+    oppna(a, del) {
+      if (yta.oppna(a.id)) detaljen?.visaDel(del);
+    },
+    async duplicera(a, svar) {
+      if (!farLamna(rot)) return;
+      try {
+        await data.duplicateArea(selected, a.id);
+        await refreshAreaList({ quiet: true });
+        visaBesked(`"${a.name}" är duplicerat. Kopian är din och ligger i listan.`);
+      } catch (err) {
+        svar.replaceChildren(felText(`Kunde inte duplicera: ${errText(err)}`));
+      }
+    },
+    taBort(a, svar) {
+      if (!farLamna(rot)) return;
+      bekrafta(svar, { text: `Ta bort arbetsområdet "${a.name}"? Detta går inte att ångra.`, knapp: "Ta bort området", onJa: async () => {
+        await data.deleteArea(selected, a.id);
+        await refreshAreaList({ quiet: true });
+        visaBesked(`"${a.name}" är borttaget.`);
+      } });
+    },
   };
 
-  // Skapa/redigera-wizarden (skapar sin egen DOM, wiras internt).
-  const wizard = createAreaWizard({
-    getSubjectId: () => selected,
-    getSubjectName: subjectName,
-    onSaved: refreshAreaList,
-  });
-
-  function renderSubjectTabs() {
-    subjectTabs.replaceChildren(
-      ...subjects.map((s) => {
-        const tab = buildSubjectTab(s, s.id === selected);
-        tab.addEventListener("click", () => {
-          if (selected === s.id) return;
-          selected = s.id;
-          renderSubjectTabs();
-          refreshAreaList();
-        });
-        return tab;
-      })
-    );
+  /** Beskedet står överst på sidan, eller i detaljerna när det gäller området som är öppet. */
+  function visaBesked(text, id = null, varningar) {
+    kvittoFor = id;
+    kvitto.visa(text, varningar);
+    if (id === null) kvittoplats.append(kvitto.el);
+    kvitto.el.scrollIntoView({ block: "nearest" });
+    fokusKvar();
   }
+  /** Knappen man tryckte på kan vara borta: då får beskedet fokus, så att tangentbordet inte börjar om överst. */
+  const fokusKvar = () => { if (!harFokus()) fokusNara([kvitto.el]); };
 
-  function renderAreaCards() {
-    if (currentAreas.length === 0) {
-      areaCardsEl.replaceChildren(
-        emptyState(ctx, {
-          emoji: "🗂️",
-          title: "Inga arbetsområden i ämnet ännu",
-          text: "Klicka <b>Skapa nytt område</b> för att lägga in det första.",
-        })
-      );
-      return;
-    }
-    const pool = ownerFilterSel.value === "mine" ? currentAreas.filter(isMine) : currentAreas;
-    const shown = filterSortAreas(pool, {
-      filter: gradeFilterSel.value,
-      sort: sort.key,
-      dir: sort.dir,
-    });
-    if (shown.length === 0) {
-      areaCardsEl.innerHTML = `<p class="hint">Inga arbetsområden matchar filtret. Ändra "Visa årskurs" eller "Visa" ovan.</p>`;
-      return;
-    }
-    areaCardsEl.replaceChildren(
-      buildAreaTable(shown, {
-        subjectId: selected,
-        subjectName: subjectName(),
-        onEdit: wizard.openEdit,
-        onRefresh: refreshAreaList,
-        sort,
-        onSort,
-        itemState,
-        onItemsSaved: () => refreshAreaList({ quiet: true }),
-        role,
-        // Använd = välj området för en klass (Klasser → Områden).
-        onUse: () => ctx.go("#/larare/klassen/ser?del=omraden"),
-        // Duplicera byggs i #680 (data.duplicateArea) – utan den visas ingen knapp.
-        onDuplicate: typeof data.duplicateArea === "function" ? duplicate : null,
-      })
-    );
-  }
+  // --- Listan --------------------------------------------------------------------
+  const lista = h("div", { class: "uv-del" });
+  const val = urval(() => ritaLista());
+  const amnesplats = h("div", {}), nyttAmne = h("div", { class: "teacher-dark uv-form" }), kvittoplats = h("div", {}, kvitto.el);
+  const nyttAmneKnapp = role.admin && knapp({ text: "Nytt ämne", ikon: "plus", typ: "tyst" }); // ämnen skapar bara admin (§2.2)
+  const vy = h("div", {},
+    huvud(ctx, { rubrik: "Plugga-områden", knappar: [nyttAmneKnapp, knapp({ text: "Skapa nytt område", ikon: "plus", typ: "huvud", onClick: () => {
+      if (!selected) return visaBesked("Skapa ett ämne först.");
+      if (farLamna(rot)) visaGuiden();
+    } })].filter(Boolean) }), kvittoplats, nyttAmne, amnesplats);
 
-  async function duplicate(area) {
-    try {
-      await data.duplicateArea(selected, area.id);
-      refreshAreaList();
-    } catch (err) {
-      alert("Kunde inte duplicera: " + errText(err));
-    }
-  }
-
-  // quiet: ingen spinner (efter sparad underrad, #454) – tabellen byts ut på
-  // plats så sidan inte hoppar och utfällda underrader står kvar.
-  async function refreshAreaList({ quiet = false } = {}) {
-    if (!selected) {
-      areaCardsEl.innerHTML = `<p class="hint">Inget ämne valt.</p>`;
-      return;
-    }
-    if (!quiet) areaCardsEl.innerHTML = `<div class="spinner">Laddar…</div>`;
-    try {
-      currentAreas = await data.getAreas(selected);
-    } catch (err) {
-      areaCardsEl.innerHTML = `<div class="msg error">Kunde inte ladda arbetsområden: ${esc(err.message)}</div>`;
-      return;
-    }
-    renderAreaCards();
-  }
-
-  gradeFilterSel.addEventListener("change", renderAreaCards);
-  ownerFilterSel.addEventListener("change", renderAreaCards);
-  // Ämnen skapar bara admin (§2.2) – knappen döljs för årskurskonton.
-  if (!role.admin) lib.querySelector("#new-subject").remove();
-  renderSubjectTabs();
-
-  if (role.admin) wireNewSubjectForm({
-    toggleBtn: lib.querySelector("#new-subject"),
-    formEl: lib.querySelector("#new-subject-form"),
-    subjects,
-    onCreated: (id) => {
-      selected = id;
-      renderSubjectTabs();
-      refreshAreaList();
+  const yta = detaljyta({
+    lista: vy, sidnamn: "Plugga-områden",
+    farLamna: () => farLamna(yta.el.querySelector(".lu-detalj")),
+    visa: (id) => {
+      const a = hitta(id);
+      detaljen = a && canEditArea(a, role) ? omradesdetalj(a, {
+        subjectId: selected, subjectName: subjectName(), gor, kvitto: kvittoFor === id && kvitto.el,
+        oppna: oppnaDelar.get(`${selected}/${id}`), onOppna: (delar) => oppnaDelar.set(`${selected}/${id}`, delar),
+        onSaved: (text, varningar) => sparat(id, text, varningar),
+      }) : null;
+      if (detaljen && kvittoFor !== id) kvittoplats.append(kvitto.el);
+      return detaljen?.detalj;
+    },
+    onByt: (id) => {
+      if (!id) kvittoplats.append(kvitto.el);
+      minnsAdress();
     },
   });
 
-  lib.querySelector("#create-new").addEventListener("click", () => {
-    if (!selected) {
-      alert("Skapa eller välj ett ämne först.");
+  /** Något i området är sparat: läs om tyst. Finns något annat osparat får detaljerna stå som de är. */
+  async function sparat(id, text, varningar) {
+    await new Promise((r) => setTimeout(r)); // formuläret som sparade hinner säga att det är klart
+    await refreshAreaList({ quiet: true });
+    const kvar = harOsparat(yta.el);
+    visaBesked(text, !kvar && yta.vald === id ? id : null, varningar);
+    if (!kvar) yta.uppdatera();
+    fokusKvar();
+  }
+
+  function ritaAmnen() {
+    if (!subjects.length) return amnesplats.replaceChildren(tomtLage({ ikon: "book", rubrik: "Inga ämnen än", text: role.admin ? "Skapa det första med Nytt ämne." : "Admin skapar ämnena." }));
+    amnesplats.replaceChildren(flikar({
+      namn: "Ämnen", vald: selected, val: subjects.map((s) => ({ id: s.id, text: s.name || s.id })),
+      farByta: () => farLamna(rot),
+      rita: () => [val.el, lista],
+      onByt: (id) => {
+        yta.stang();
+        selected = id;
+        kvitto.visa("");
+        refreshAreaList();
+        minnsAdress();
+      },
+    }).el);
+  }
+
+  function ritaLista() {
+    if (!currentAreas) return;
+    const { arskurs, mina, sort, dir } = val.las();
+    const shown = filterSortAreas(mina ? currentAreas.filter(isMine) : currentAreas, { filter: arskurs, sort, dir });
+    lista.replaceChildren(
+      shown.length ? rader(...shown.map((a) => omradesrad(a, { role, gor })))
+      : currentAreas.length ? h("p", { class: "lu-svag" }, "Inga arbetsområden matchar. Ändra Årskurs eller Visa ovanför.")
+      : tomtLage({ ikon: "book", rubrik: "Inga arbetsområden i ämnet ännu", text: "Tryck på Skapa nytt område för att lägga in det första." }));
+    if (!harOsparat(yta.el)) yta.uppdatera();
+  }
+
+  /** quiet: listan står kvar medan den läses om, så att sidan inte hoppar. */
+  async function refreshAreaList({ quiet = false } = {}) {
+    const amne = selected;
+    if (!amne) return;
+    if (!quiet) {
+      currentAreas = null;
+      lista.replaceChildren(h("p", { class: "lu-svag", role: "status" }, "Laddar…"));
+    }
+    try {
+      const areas = await data.getAreas(amne);
+      if (amne !== selected) return; // läraren hann byta ämne
+      currentAreas = areas;
+    } catch (err) {
+      if (amne === selected) lista.replaceChildren(felText(`Kunde inte ladda arbetsområden: ${err.message}`));
       return;
     }
-    wizard.openNew();
+    ritaLista();
+  }
+
+  // --- Guiden: skapa eller redigera ett område --------------------------------------
+  let aterOppna = null; // området vars detaljer var öppna när guiden visades
+  const wizard = createAreaWizard({
+    getSubjectId: () => selected,
+    getSubjectName: subjectName,
+    onSaved: async (value) => {
+      await refreshAreaList({ quiet: true });
+      visaBesked(`"${value.name}" är sparat i ${subjectName()}.`);
+      aterOppna = kvittoFor = value.id; // området öppnas, med beskedet i detaljerna
+    },
+    onClose: () => visaListan(),
+  });
+  const guide = enkelYta(tillbaka("Plugga-områden", HASH), wizard.element);
+  guide.querySelector(".uv-tillbaka").addEventListener("click", (e) => {
+    e.preventDefault();
+    wizard.requestClose();
+  });
+  function visaGuiden(a) {
+    aterOppna = yta.vald;
+    yta.stang();
+    const till = adress(a ? { vy: "redigera", omrade: a.id } : { vy: "ny" });
+    history[getParams().vy ? "replaceState" : "pushState"](history.state, "", till); // redan guidens adress: inget nytt steg
+    rot.replaceChildren(guide);
+    window.scrollTo(0, 0);
+    if (a) wizard.openEdit(a);
+    else wizard.openNew();
+  }
+  function visaListan() {
+    rot.replaceChildren(yta.el);
+    minnsAdress();
+    window.scrollTo(0, 0);
+    if (!aterOppna || !yta.oppna(aterOppna, { fokus: true })) vy.querySelector("h1").focus();
+  }
+
+  if (role.admin) wireNewSubjectForm({
+    toggleBtn: nyttAmneKnapp,
+    formEl: nyttAmne,
+    subjects,
+    onCreated: (id) => {
+      yta.stang();
+      selected = id;
+      ritaAmnen();
+      refreshAreaList();
+      minnsAdress();
+    },
   });
 
-  const container = el(`<div class="teacher-page teacher-dark"></div>`);
-  if (!ctx.embedded) container.appendChild(teacherNav(ctx, "plugga")); // Material (#806) har redan menyn
-  // Sidhuvudet (ikon + titel + undertitel) ligger INNE i studiokortet (#453).
-  container.appendChild(lib);
-  container.appendChild(wizard.element);
-  ctx.app.replaceChildren(container);
-  refreshAreaList();
+  ritaAmnen();
+  rot.replaceChildren(yta.el);
+  await refreshAreaList();
+  if (!rot.isConnected) return;
+  const oppna = hitta(start.omrade);
+  if (start.vy === "ny" && selected) visaGuiden();
+  else if (start.vy === "redigera" && oppna && canEditArea(oppna, role)) visaGuiden(oppna);
+  else if (oppna) yta.oppna(oppna.id);
 }

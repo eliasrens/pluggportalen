@@ -43,7 +43,7 @@ export function minneslager(level, { rng = Math.random } = {}) {
   };
 }
 
-const BANNER = `<p class="mat-testbanner" role="note">${icon("eye", 16)}
+const BANNER = `<p class="mat-testbanner" role="note">${icon("eye", 18)}
   <span><b>Testläge.</b> Inget sparas: elevernas nivåer, stjärnor och mynt ändras aldrig, och du får inga mynt.</span></p>`;
 
 export async function renderEkvationsTestlage(sub) {
@@ -51,11 +51,11 @@ export async function renderEkvationsTestlage(sub) {
     import("./spelvy.js"), import("./page-ekvationsresan.js"), import("./vag.js"),
   ]);
   await Promise.all([ensureStyles(), ensureVagCss()]);
-  const sida = el(`<div class="mat-ekv">${BANNER}
-    <div class="mat-ekv-val"><label for="mat-ekv-niva">Nivå</label>
-      <select id="mat-ekv-niva" class="input">${LEVELS.map((l) => `<option value="${l.level}">${l.level}. ${esc(l.name)}</option>`).join("")}</select>
-      <button type="button" class="btn small ghost mat-ekv-om">Börja om</button></div>
-    <div class="ekv-rot"></div></div>`);
+  const sida = el(`<div class="mat-ekv"><div class="teacher-dark uv-form">${BANNER}
+    <div class="ma-radform"><label class="mat-ekv-val" for="mat-ekv-niva">Nivå
+      <select id="mat-ekv-niva">${LEVELS.map((l) => `<option value="${l.level}">${l.level}. ${esc(l.name)}</option>`).join("")}</select></label>
+      <button type="button" class="btn small ghost mat-ekv-om">Börja om</button></div></div>
+    <div class="lu-orord"><div class="ekv-rot"></div></div></div>`);
   sub.app.replaceChildren(sida);
   const host = sida.querySelector(".ekv-rot");
   const val = sida.querySelector("#mat-ekv-niva");

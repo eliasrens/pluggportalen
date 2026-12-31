@@ -236,30 +236,6 @@ body:has(.teacher-dark) .container {
   text-align: center;
 }
 
-/* --- Skapa en ny klass (detaljytans "ny"-läge, D-4) ----------------------- */
-.teacher-dark .cls-create .new-class {
-  align-items: flex-end;
-  gap: 12px;
-  margin-top: 14px;
-}
-.teacher-dark .cls-create-field {
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-  font-size: 0.85rem;
-  font-weight: 600;
-  color: var(--t-muted);
-}
-/* #453: .new-class #new-name/#new-count har flex-basis 220px/96px (gamla radlayouten);
-   i den kolumn-riktade labeln blev det HÖJD (220/96 px). Nollställ flexen (id-
-   specificitet krävs för att slå de gamla reglerna) och ge
-   normal inputhöjd, och knappen samma höjd så den ligger i linje med fälten. */
-.teacher-dark .cls-create-field #new-name,
-.teacher-dark .cls-create-field #new-count { flex: none; box-sizing: border-box; height: 44px; padding: 0 12px; }
-.teacher-dark .cls-create .new-class .btn { height: 44px; padding-block: 0; }
-.teacher-dark .cls-create-field #new-name { min-width: 220px; }
-.teacher-dark .cls-create-field #new-count { width: 110px; }
-.teacher-dark .cls-create #new-msg { margin-top: 14px; }
 /* #453: övriga fält i detaljytan i samma normala storlek – medlemsradernas
    namn/användarnamn, coins-fältet och "antal konton" hade webbläsarens 19 px
    (.cell stylas bara inuti .tbl), och appens .select (56 px) stack ut mot
@@ -310,7 +286,5 @@ body:has(.teacher-dark) .container {
   }
   .teacher-dark .cls-detail { padding: 16px 14px 20px; }
   .teacher-dark .cls-detail-name { font-size: 1.25rem; }
-  .teacher-dark .cls-create-field,
-  .teacher-dark .cls-create-field #new-name { min-width: 0; width: 100%; }
 }
 

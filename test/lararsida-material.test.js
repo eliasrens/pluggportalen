@@ -4,7 +4,7 @@
 //   * varje flik har en rad om var klassinställningarna finns, med länkar som landar på riktiga routes
 //   * gamla adresser (#/larare/innehall, /brakresan, /hitta-ratt?prov=) hamnar rätt, parametrar följer med
 //   * interna länkar till Material pekar på en känd flik; vyerna laddas bara med import() (bootgrafen)
-//   * ikonknapparna i materialtabellen har title + aria-label med text
+//   * områdeslistans knappar säger vilket område de gäller, ikonknapparna har text
 //   * Ekvationsresans testläge (minneslager) kör utan Firebase och skriver ingenting
 //   * Schack-provet rör inte mynt/räknare/server
 // Körs med: node --test
@@ -128,11 +128,15 @@ describe("bootgrafen och filstorlek", () => {
   });
 });
 
-describe("materialtabellens ikonknappar", () => {
-  it("har title och aria-label med samma text, med områdets namn", () => {
+describe("områdeslistans knappar", () => {
+  it("knapparna och menyn säger vilket område de gäller", () => {
     const src = las("teacher-content-list.js");
-    assert.match(src, /const actBtn = [\s\S]*title="\$\{esc\(label\)\}" aria-label="\$\{esc\(label\)\}"/);
-    for (const ak of ["edit", "review", "add", "amnes", "del"]) assert.match(src, new RegExp(`actBtn\\("${ak}", "[a-z]+", \`[^\`]*\\$\\{a\\.name\\}`), ak);
+    for (const text of ["Använd", "Duplicera"]) assert.match(src, new RegExp(`direktknapp\\("${text}", \`\\$\\{a\\.name\\}`), text);
+    assert.match(src, /namn: a\.name/, "raden och därmed menyn Fler val för …");
+    for (const text of ["Redigera", "Lägg till innehåll", "Skapa ämnestexter", "Ta bort"]) assert.match(src, new RegExp(`text: "${text}"`), text);
+    // Innehållets rader har bara ikoner: då bär title och aria-label texten.
+    const rader = las("teacher-area-items.js");
+    for (const [ak, text] of [["edit", "Redigera"], ["del", "Ta bort"]]) assert.match(rader, new RegExp(`data-ai="${ak}" title="${text}"\\s+aria-label="${text} \\$\\{s\\.one\\} \\$\\{index \\+ 1\\}"`), ak);
   });
 });
 

@@ -7,6 +7,8 @@
 // data.upsertClass; N elever → kontoeditorn → data.setClassStudents.
 // Nytt: klassen väljs automatiskt efteråt och landar på Elever-sektionen, där
 // lösenords-panelen ligger kvar tills läraren stänger den (X-08).
+// #997: egen sida under Admin → Klasser. Det som är ifyllt, och kontona som inte är
+// skapade än, vaktas (larare-material/vakt.js), så att inget försvinner utan varning.
 // ============================================================================
 
 import * as data from "./data.js";
@@ -15,24 +17,21 @@ import { nextClassOrder } from "./klass-membership.js";
 import { el, esc, icon } from "./teacher-shared.js";
 import { credentialsPanel, usernamePrefix } from "./teacher-class-accounts.js";
 import { renderAccountEditor } from "./teacher-login-cards.js";
+import { fokusNara, harFokus } from "./larare-ui/grund.js";
+import { egetFormular } from "./larare-material/vakt.js";
 
 /** Rendera skapa-formuläret in i `host`. */
 export function renderCreateClass(ctx, store, host) {
   const view = el(`<div class="cls-create">
-    <h2 class="subhead">${icon("plus", 20)}<span>Skapa en ny klass</span></h2>
-    <p class="hint">Ange klassnamn och antal elever. Vi skapar klassen och elevkontona på en
-      gång – med auto-genererade användarnamn och lösenord som du får dela ut. (Sätt 0 elever
-      om du bara vill skapa en tom klass.)</p>
-    <form class="row-inline new-class">
-      <label class="cls-create-field">
-        <span>Klassnamn</span>
-        <input id="new-name" class="cell" placeholder="Ny klass, t.ex. 6A" autocomplete="off" />
-      </label>
-      <label class="cls-create-field">
-        <span>Antal elever</span>
-        <input id="new-count" class="cell" type="number" min="0" max="40" step="1" value="0" />
-      </label>
-      <button class="btn gron" type="submit">${icon("plus")}<span>Skapa klass</span></button>
+    <form class="ma-falt">
+      <p class="hint">Klassen och elevkontona skapas på en gång, med förslag på användarnamn och lösenord som
+        du kan ändra innan du delar ut dem. Skriv 0 elever för en tom klass.</p>
+      <div class="field"><label for="new-name">Klassnamn</label>
+        <input id="new-name" placeholder="Ny klass, t.ex. 6A" autocomplete="off" /></div>
+      <div class="field"><label for="new-count">Antal elever</label>
+        <input id="new-count" class="ma-antal" type="number" min="0" max="40" step="1" value="0" /></div>
+      <div class="lu-knappar"><button class="btn uv-huvud" type="submit">${icon("plus")}<span>Skapa klass</span></button>
+        <button type="button" class="btn ghost" data-avbryt="1">Avbryt</button></div>
     </form>
     <div id="new-msg"></div>
   </div>`);
@@ -42,6 +41,20 @@ export function renderCreateClass(ctx, store, host) {
   const input = view.querySelector("#new-name");
   const countInput = view.querySelector("#new-count");
   const newMsg = view.querySelector("#new-msg");
+  const submitBtn = form.querySelector('button[type="submit"]');
+  let konton = false; // tabellen med nya elevkonton är framme
+  /** Gick det fel är tabellens knappar låsta, och då finns inget kvar att skapa. */
+  const fastnat = () => !!view.querySelector(".ae-cancel:disabled") && !!view.querySelector(".ae-flash .gc-err");
+  const koll = egetFormular(view, {
+    osparat: () => (konton ? !fastnat() : input.value.trim() !== ""),
+    text: "Skapa eller avbryt innan du går vidare.",
+    knapp: () => view.querySelector(".ae-create") || submitBtn,
+  });
+  form.querySelector("[data-avbryt]").addEventListener("click", () => {
+    input.value = "";
+    koll();
+    ctx.go("#/larare/admin/klasser");
+  });
   input.focus();
 
   form.addEventListener("submit", async (e) => {
@@ -59,7 +72,6 @@ export function renderCreateClass(ctx, store, host) {
       return;
     }
     const nextOrder = nextClassOrder(store.classes);
-    const submitBtn = form.querySelector('button[type="submit"]');
     submitBtn.disabled = true;
     const cls = { id, name, order: nextOrder, studentIds: [] };
     try {
@@ -67,11 +79,14 @@ export function renderCreateClass(ctx, store, host) {
     } catch (err) {
       newMsg.innerHTML = `<div class="msg error">Kunde inte skapa klassen: ${esc(err.message)}</div>`;
       submitBtn.disabled = false;
+      if (!harFokus()) submitBtn.focus(); // låst tappade knappen fokus
       return;
     }
     submitBtn.disabled = false;
 
     if (count === 0) {
+      input.value = "";
+      koll();
       // K-06: tom klass → välj den direkt och visa Elever, där konton kan skapas.
       store.flashes.set(id, `✓ Klassen "${esc(name)}" skapades. Lägg till elever nedan.`);
       store.classes.push(cls);
@@ -84,8 +99,11 @@ export function renderCreateClass(ctx, store, host) {
     store.addClass(cls);
     input.value = "";
     countInput.value = "0";
+    konton = true;
+    form.hidden = true; // en sak i taget: kontona är nästa steg
+    koll();
     newMsg.replaceChildren(
-      el(`<div class="msg ok">✓ Klassen "${esc(name)}" skapades. Kontrollera elevkontona nedan
+      el(`<div class="msg ok">Klassen "${esc(name)}" är skapad. Kontrollera elevkontona nedan
         och klicka sedan Skapa.</div>`)
     );
     const editorHost = el(`<div class="new-editor"></div>`);
@@ -97,7 +115,12 @@ export function renderCreateClass(ctx, store, host) {
       prefix: usernamePrefix(name),
       className: name,
       taken,
-      onCancel: () => editorHost.replaceChildren(),
+      onCancel: () => {
+        konton = false;
+        koll();
+        store.flashes.set(id, `Klassen "${esc(name)}" är skapad utan elevkonton. Lägg till elever nedan.`);
+        store.select(id, "elever");
+      },
       // K-08: samma kopplingssteg som förut, sedan landar läraren på klassens Elever
       // med lösenords-panelen (sparad i storen tills den stängs, X-08).
       onCreated: async (created) => {
@@ -105,6 +128,8 @@ export function renderCreateClass(ctx, store, host) {
           students.push({ id: c.id, namn: c.namn, username: c.username, avatarId: "fox" })
         );
         cls.studentIds = created.map((c) => c.id);
+        konton = false;
+        koll();
         store.creds.set(id, created);
         try {
           await data.setClassStudents(id, cls.studentIds);
@@ -127,5 +152,7 @@ export function renderCreateClass(ctx, store, host) {
         store.select(id, "elever");
       },
     });
+    fokusNara([newMsg.firstElementChild]); // formuläret är dolt: läs beskedet, sedan tabellen
+    editorHost.querySelector(".ae-create").classList.add("uv-huvud"); // sidans enda ifyllda knapp just nu
   });
 }

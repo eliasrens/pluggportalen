@@ -17,12 +17,12 @@ import { el, icon } from "../teacher-shared.js";
 const HASH = "#/larare/material/spel?flik=schack";
 const NYCKEL = "pp:schack:dator:larare-prova";
 
-const BANNER = `<p class="mat-testbanner" role="note">${icon("eye", 16)}
+const BANNER = `<p class="mat-testbanner" role="note">${icon("eye", 18)}
   <span><b>Testläge.</b> Inget sparas hos eleverna: inga mynt, ingen topplista och ingen räknare ändras.</span></p>`;
 
 export async function renderSchackProva(sub, params = {}) {
   const { visaSchack, stangSchack } = await import("./schack-flode.js");
-  const sida = el(`<div class="mat-schack">${BANNER}<div class="schack-rot"></div></div>`);
+  const sida = el(`<div class="mat-schack"><div class="teacher-dark uv-form">${BANNER}</div><div class="lu-orord mat-elevyta"><div class="schack-rot"></div></div></div>`);
   sub.app.replaceChildren(sida);
   // Alltid datorläget: har man inget pågående parti (eller kommer från "Tillbaka") visas nivåvalet.
   const q = params.vy === "dator" ? params : { vy: "dator", ny: "1" };

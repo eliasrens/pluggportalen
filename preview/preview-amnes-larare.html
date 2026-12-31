@@ -10,11 +10,22 @@
     />
     <link rel="stylesheet" href="../src/styles.css" />
     <link rel="stylesheet" href="../src/games.css" />
+    <link rel="stylesheet" href="../src/larare-ui/tokens.css" />
+    <link rel="stylesheet" href="../src/larare-ui/grund.css" />
+    <link rel="stylesheet" href="../src/larare-ui/delar.css" />
+    <link rel="stylesheet" href="../src/larare-undervisning/vy.css" />
+    <link rel="stylesheet" href="../src/larare-undervisning/former.css" />
+    <link rel="stylesheet" href="../src/larare-material/omraden.css" />
     <!-- Ingen Firebase: arbetsområdena lever i minnet (stubbarna nedan). -->
     <script type="importmap">
       { "imports": {
         "/src/data.js": "/preview/amnes-larare-stubs/data.js",
-        "/src/auth.js": "/preview/amnes-larare-stubs/auth.js"
+        "/src/auth.js": "/preview/amnes-larare-stubs/auth.js",
+        "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js": "./larare-klasser/fb-app.js",
+        "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js": "./mina-klasser-stubs/fb-auth.js",
+        "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js": "./hem-stubs/fb-firestore.js",
+        "https://www.gstatic.com/firebasejs/10.12.2/firebase-functions.js": "./hem-stubs/fb-functions.js",
+        "https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js": "./hem-stubs/fb-storage.js"
       } }
     </script>
     <style>
@@ -24,54 +35,32 @@
     </style>
   </head>
   <body>
-    <div class="layout">
-      <main id="app" class="container"></main>
-    </div>
+    <div class="larare-ui uv-sida om-sida"><main id="app" style="max-width: 720px; margin: 0 auto; padding: 24px"></main></div>
 
     <script type="module">
-      // Issue #673: Innehållsstudions RIKTIGA områdestabell (teacher-content-list.js)
-      // med underradens flik "📖 Ämnesläsning" och panelen "Skapa ämnestexter".
-      // Läraren är "inloggad" via stubbar; sparningar går till minnet.
+      // Issue #673: RIKTIGA detaljerna för ett område (teacher-content-list.js) med delen
+      // Ämnesläsning och panelen "Skapa ämnestexter". Läraren är "inloggad" via stubbar;
+      // sparningar går till minnet. Listan och guiden: preview-hem.html (#997).
       // Förhandsvisningsraden överst (streckad) är INTE en del av appen.
-      // ?oppna=1 → Vikingatidens underrad öppen på Ämnesläsning.
-      import { el, teacherNav } from "/src/teacher-shared.js";
-      import { buildAreaTable } from "/src/teacher-content-list.js";
+      import { el } from "/src/teacher-shared.js";
+      import { omradesdetalj } from "/src/teacher-content-list.js";
       import { getAreasSync } from "/src/data.js";
       import { AREAS, AI_SVAR } from "/preview/amnes-larare-stubs/fixtur.js";
 
       globalThis.PREVIEW_AREAS = JSON.parse(JSON.stringify(AREAS));
-      const app = document.getElementById("app");
-      const ctx = { app, go: () => {}, renderTopbar: () => {} };
-      const page = el(`<div class="teacher-page teacher-dark"></div>`);
-      page.append(teacherNav(ctx, "innehall"));
       const bar = el(`<div class="pv-bar">Förhandsvisning (inte en del av appen):
         <button type="button" data-pv="fill">Klistra in ett exempel-AI-svar i öppen panel</button>
         <button type="button" data-pv="reset">Återställ data</button></div>`);
-      const studio = el(`<div class="studio"><section class="studio-card"><header class="studio-head">
-        <div class="studio-head-txt"><h1 class="studio-title">Innehållsstudion</h1>
-        <p class="studio-sub">SO · arbetsområden</p></div></header><div id="area-cards"></div></section></div>`);
-      page.append(bar, studio);
-      app.append(page);
+      const plats = el(`<div></div>`);
+      document.getElementById("app").append(bar, plats);
 
-      const itemState = { open: new Set(), notice: new Map(), tab: new Map() };
-      if (new URLSearchParams(location.search).has("oppna")) {
-        itemState.open.add("so/vikingatiden");
-        itemState.tab.set("so/vikingatiden", "amnes");
-      }
+      const ingenting = () => {};
+      const gor = { anvand: ingenting, duplicera: ingenting, redigera: () => alert("Guiden ingår inte i den här förhandsvisningen."), oppna: ingenting, taBort: ingenting };
+      let oppna = new Set(["amnes"]);
       const render = () => {
-        const areas = getAreasSync("so").sort((a, b) => (a.order || 0) - (b.order || 0));
-        studio.querySelector("#area-cards").replaceChildren(
-          buildAreaTable(areas, {
-            subjectId: "so",
-            subjectName: "SO",
-            onEdit: () => alert("Wizarden ingår inte i den här förhandsvisningen."),
-            onRefresh: render,
-            onItemsSaved: render,
-            sort: { key: "order", dir: "asc" },
-            onSort: () => {},
-            itemState,
-          })
-        );
+        const a = getAreasSync("so").find((x) => x.id === "vikingatiden");
+        const { detalj } = omradesdetalj(a, { subjectId: "so", subjectName: "SO", gor, oppna, onOppna: (d) => (oppna = d), onSaved: render });
+        plats.replaceChildren(el(`<h1 class="lu-sidrubrik">${detalj.rubrik}</h1>`), ...detalj.innehall);
       };
       render();
 
@@ -82,8 +71,8 @@
           globalThis.PREVIEW_AREAS = JSON.parse(JSON.stringify(AREAS));
           render();
         } else {
-          const ta = document.querySelector(".amn-paste");
-          if (!ta) return alert('Öppna panelen först: klicka 📖 "Skapa ämnestexter".');
+          const ta = document.querySelector('.amn-create [name="paste"]');
+          if (!ta) return alert('Öppna panelen först: klicka "Skapa ämnestexter".');
           ta.value = JSON.stringify(AI_SVAR, null, 2);
           document.querySelector('.amn-create [data-act="check"]').click();
         }

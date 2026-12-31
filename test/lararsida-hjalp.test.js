@@ -85,7 +85,7 @@ describe("hjälptexter (Klassen och Material)", () => {
     assert.match(mk, /hjalp: sidHjalp\(sida, nu\.admin\)/);
     assert.match(readFileSync(new URL("../src/larare-klassen/sida.js", import.meta.url), "utf8"), /hjalp\(vy\.hjalp, vy\.ctx\)/);
     const mat = readFileSync(new URL("../src/teacher-material.js", import.meta.url), "utf8");
-    assert.match(mat, /if \(flik\.hint\) sida\.append\(hjalpRuta\(`material-\$\{flik\.key\}`, flik\.hint, ctx\)\)/);
+    assert.match(mat, /html\("p", \{[^}]*\}, flik\.hint\)/, "spelens hjälptext står alltid framme (#997)");
   });
   it("Plugga-områden har ingen hjälptext, så fliken ritas helt utan ruta (#814)", () => {
     assert.equal(material.materialFlik("plugga").hint, undefined);

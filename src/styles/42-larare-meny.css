@@ -14,22 +14,3 @@ body.larare-meny { --lm-bredd: 256px; --lm-topp: 0px; padding-left: var(--lm-bre
 @media print {
   body.larare-meny { padding: 0; }
 }
-
-/* Hjälp och guide (#/larare/hjalp) – platshållare tills sub-issue F. */
-.teacher-dark .hjalp-lista {
-  display: grid;
-  gap: 8px;
-  margin: 12px 0 0;
-  padding: 0;
-  list-style: none;
-}
-.teacher-dark .hjalp-lista li {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 10px 14px;
-  border-radius: 12px;
-  background: var(--t-surface-2);
-  font-weight: 700;
-}

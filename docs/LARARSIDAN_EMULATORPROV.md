@@ -1,0 +1,168 @@
+# Lärarsidan: så kördes emulatorn i #997
+
+> **Kör alltid med `--project demo-…`, aldrig med det riktiga projektet.** Ett id som börjar på `demo-` finns inte på riktigt.
+>
+> **Kör inte npm-skripten som startar emulatorn** (`test:rules`, `test:functions`, `test:import`, `test:e2e`, `emulators` med flera). De saknar `--project` och använder det riktiga projektets id från `.firebaserc`. Skriv kommandot själv, som nedan.
+>
+> Kör aldrig `firebase deploy` eller `firebase hosting:*`, inte heller i en kopia.
+
+Kört 2026-12-31 på commit `c8be21a7`. Emulatorerna var Auth, Firestore och Functions.
+
+## Vad som provades
+
+Appens egen datakod (`src/data.js`, `src/data-teacher-accounts.js`, `src/season.js` med flera) kördes i Node mot de riktiga reglerna och functions. **Sidorna öppnades inte i en webbläsare mot emulatorn.** De provades bara i förhandsvisningen, med stubbar.
+
+## Det som behövs
+
+| Del | Det som användes |
+| --- | --- |
+| Node | 22.22.1 |
+| `firebase` (firebase-tools) | 16.0.1, låg redan i `~/.local/bin` |
+| Java | 25, i `~/.barista/uppdrag/verktyg/jre25/bin`. Den ligger inte i `PATH`, så `java` ser ut att saknas |
+| Paket i roten | `firebase` 11.10.0, `firebase-admin` 12.7.0, `@firebase/rules-unit-testing` 4.0.1 |
+| Paket i `functions/` | `firebase-admin` 13.10.0 med flera |
+
+**#999 kör en egen `npm install` i sin kopia och länkar inte till någon annan mapp.** I #997 kördes `npm install` inte. Paketen länkades då in från en mapp som används för utläggning, och det ska inte göras igen. Länkarna är borttagna. Installationen nedan är alltså inte provad i #997, och den kan ge andra versioner än de i tabellen.
+
+## 1. Gör en egen kopia och byt projekt-id
+
+Kopian ligger utanför arbetskopian, så att inget kan checkas in av misstag. `KOPIA` är hela sökvägen till en mapp som **inte finns än**.
+
+Kör hela blocket på en gång, inte rad för rad. Det stannar vid första felet: om `KOPIA` är tom, om mappen redan finns, om den ligger i ett repo eller om kopieringen misslyckas. Filen `.emulatorkopia` märker kopian, och utan den byts inga projekt-id. Spärrarna är tillagda efter körningen i #997. De är provade för sig, utan `npm install` och utan bytet.
+
+```bash
+export KOPIA=            # till exempel /hela/sökvägen/till/emulator-999
+
+bash -euo pipefail -c '
+: "${KOPIA:?Sätt KOPIA först}"
+case "$KOPIA" in /*) ;; *) echo "KOPIA ska vara hela sökvägen" >&2; exit 1;; esac
+if git -C "$(dirname "$KOPIA")" rev-parse --git-dir >/dev/null 2>&1; then echo "KOPIA ligger i ett repo" >&2; exit 1; fi
+mkdir "$KOPIA"                    # stannar om mappen redan finns
+git archive HEAD | tar -x -C "$KOPIA"
+touch "$KOPIA/.emulatorkopia"
+cd "$KOPIA"
+
+npm install                       # inte provat i #997
+(cd functions && npm install)     # inte provat i #997
+
+test "$PWD" -ef "$KOPIA" && test -f .emulatorkopia || { echo "Fel mapp: $PWD" >&2; exit 1; }
+grep -rlIZ "pluggportalen-so-2026" . --exclude-dir=node_modules | xargs -0 sed -i "s/pluggportalen-so-2026/demo-997/g"
+if grep -rlI "pluggportalen-so-2026" . --exclude-dir=node_modules; then echo "Det riktiga id:t finns kvar i filerna ovan" >&2; exit 1; fi
+echo "Kopian är klar"
+'
+```
+
+Gå inte vidare om det inte står "Kopian är klar". Blocken nedan börjar med samma kontroll och gör inget utanför kopian.
+
+Bytet gäller alla filer i kopian, bland annat `.firebaserc`, `src/firebase-config.js`, testerna och `test/helpers/fb-emu/functions.js`. Kör det aldrig i arbetskopian.
+
+## 2. Egna portar
+
+`firebase.demo.json` gjordes av kopians `firebase.json`. Databasen, lagringen och `predeploy` togs bort.
+
+```bash
+cd "${KOPIA:?}" && test -f .emulatorkopia && node -e '
+const fs = require("fs"), f = JSON.parse(fs.readFileSync("firebase.json"));
+f.emulators = {
+  auth: { host: "127.0.0.1", port: 19997 },
+  firestore: { host: "127.0.0.1", port: 18997, websocketPort: 18998 },
+  functions: { host: "127.0.0.1", port: 15997 },
+  hub: { host: "127.0.0.1", port: 14997 },
+  logging: { host: "127.0.0.1", port: 14998 },
+  ui: { enabled: false }, singleProjectMode: true,
+};
+delete f.database; delete f.storage;
+f.functions.forEach((x) => delete x.predeploy);
+fs.writeFileSync("firebase.demo.json", JSON.stringify(f));'
+```
+
+Functions-testerna har port 5001 som förval, så den byttes i de tre filer som kördes:
+
+```bash
+cd "${KOPIA:?}" && test -f .emulatorkopia && \
+  sed -i 's/127.0.0.1:5001/127.0.0.1:15997/' test/functions-teacher-accounts.test.mjs \
+  test/functions-student-create.test.mjs test/functions-hitta-ratt-egna.test.mjs
+```
+
+## 3. Klientkoden mot riktiga functions
+
+`test/helpers/fb-emu/functions.js` kör annars bara `adminCreateStudent`, utan Functions-emulatorn. I kopian byttes filen mot den här, så att även lärarkontona gick genom de riktiga funktionerna:
+
+```js
+import { getFunctions as g, connectFunctionsEmulator } from "firebase/functions";
+export * from "firebase/functions";
+const k = new WeakSet();
+export function getFunctions(app, region) {
+  const f = g(app, region);
+  if (!k.has(f)) {
+    k.add(f);
+    const [host, port] = process.env.FUNCTIONS_EMULATOR_HOST.split(":");
+    connectFunctionsEmulator(f, host, Number(port));
+  }
+  return f;
+}
+```
+
+Flödena låg i en egen testfil i kopian, `test/f-rader-997.test.mjs`. Den laddar appens moduler efter `installeraFirebaseEmulator()` från `test/helpers/firebase-emulator-loader.js`. Filen är inte incheckad och togs bort med kopian, så #999 skriver en ny. Stryk den ur kommandot nedan om den inte finns.
+
+## 4. Kör
+
+Titta på `free -m` först. Under 3 GB tillgängligt: vänta. Kör en tung sak i taget.
+
+```bash
+export PATH=~/.barista/uppdrag/verktyg/jre25/bin:$PATH
+export JAVA_TOOL_OPTIONS=-Xmx512m
+export FUNCTIONS_EMULATOR_HOST=127.0.0.1:15997
+unset GOOGLE_APPLICATION_CREDENTIALS
+
+cd "${KOPIA:?}" && test -f .emulatorkopia && \
+systemd-run --user --scope -q -p MemoryMax=3G -p MemorySwapMax=0 timeout 560 \
+  firebase emulators:exec --config firebase.demo.json --project demo-997 --only functions,auth,firestore \
+  "node --test --test-concurrency=1 test/f-rader-997.test.mjs test/functions-teacher-accounts.test.mjs test/functions-student-create.test.mjs test/functions-hitta-ratt-egna.test.mjs test/firestore-rules-teacher-accounts.test.js test/firestore-rules-season.test.js test/firestore-rules-roller-statistik-material.test.js test/firestore-rules-roller-klasser-elever.test.js test/firestore-rules-hitta-ratt-egna.test.js"
+```
+
+`functions-teacher-accounts` kördes sedan ensam, med `timeout 400` och samma flaggor:
+
+```bash
+cd "${KOPIA:?}" && test -f .emulatorkopia && \
+systemd-run --user --scope -q -p MemoryMax=3G -p MemorySwapMax=0 timeout 400 \
+  firebase emulators:exec --config firebase.demo.json --project demo-997 --only functions,auth,firestore \
+  "node --test --test-concurrency=1 test/functions-teacher-accounts.test.mjs"
+```
+
+`emulators:exec` stoppar emulatorerna själv när testerna är klara. Adresserna till Auth och Firestore sätter den också. Alla körningar höll sig under gränsen på 3 GB, med 4,4–4,8 GB tillgängligt på datorn. Själva testerna tog 64 sekunder i den stora körningen och 25 sekunder i den ensamma.
+
+## Resultat
+
+| Körning | Godkända | Kommentar |
+| --- | --- | --- |
+| 1. Bara de egna flödena | 4 av 6 | Fel i testet, inte i appen: testområdet saknade fältet `order`. `getAreas` sorterar på det, så området syntes inte. Det andra felet följde av det första |
+| 2. Egna flöden och åtta befintliga testfiler | 98 av 100 | Alla sex egna flöden godkända. Två fel i `functions-teacher-accounts`, se nedan |
+| 3. `functions-teacher-accounts` ensam | 11 av 11 | |
+
+**De två felen i körning 2** var "det sista aktiva adminkontot kan inte stängas av" och "radera: inloggning och dokument bort". Den egna testfilen lämnade kvar ett aktivt adminkonto i samma emulator, så kontot som testet stängde av var inte det sista. Kör filen ensam, eller ta bort egna adminkonton efteråt.
+
+De egna flödena:
+
+- **Admin:** skapa klass med elevkonto, döp om och ta bort (elevkontot finns kvar). Skapa, ändra, stäng av, aktivera, byt lösenord, byt roll och radera ett lärarkonto (materialet finns kvar). Skapa, ändra, duplicera och ta bort ett område. Spara säsongen. Skapa ett ämne.
+- **Årskurskonto:** duplicera andras område, och skapa, ändra och ta bort sitt eget. Servern nekar att ändra eller ta bort andras.
+- **Årskurskonto, nekas av servern:** skapa, döpa om och ta bort klass, skapa elevkonto och ämne, spara säsong, lista, skapa och radera lärarkonton, och göra sig själv till admin.
+
+## Inte provat mot emulatorn
+
+- Sidorna i en webbläsare: knappar, frågor, besked och fokus.
+- Storage och Realtime Database.
+- Övriga regel- och functions-tester.
+
+## Städa
+
+```bash
+ss -ltn | grep -E ':(19997|18997|18998|15997|14997|14998)\b'   # ska vara tomt
+
+bash -euo pipefail -c '
+: "${KOPIA:?Sätt KOPIA först}"
+test -f "$KOPIA/.emulatorkopia" || { echo "Ingen emulatorkopia: $KOPIA" >&2; exit 1; }
+if git -C "$KOPIA" rev-parse --git-dir >/dev/null 2>&1; then echo "KOPIA ligger i ett repo" >&2; exit 1; fi
+rm -rf -- "$KOPIA"                # bara den egna kopian
+'
+```

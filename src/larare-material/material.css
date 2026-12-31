@@ -1,0 +1,64 @@
+/* ==========================================================================
+   Material och Admin (#997): det gemensamma. Färger, storlekar och avstånd kommer
+   från larare-ui/tokens.css. Laddas av sida.js, efter vy.css och former.css.
+   ========================================================================== */
+
+/* ? bredvid rubriken visar hjälptexten */
+.ma-sida .ma-fraga { margin-left: calc(-1 * var(--lu-avst-16)); color: var(--lu-text-svag); font: 600 var(--lu-text-3)/1 var(--lu-typsnitt); }
+.ma-sida .ma-hjalptext { max-width: 720px; margin: 0 0 var(--lu-avst-8); }
+.ma-sida .ma-hjalptext a { color: var(--lu-markering); }
+
+/* En ifylld knapp i taget: finns något osparat är det Spara */
+.ma-sida:has(.lu-osparat:not([hidden]), .uv-form .uv-huvud) .lu-huvud .lu-knapp-huvud { background: none; box-shadow: inset 0 0 0 1px var(--lu-kant); color: var(--lu-text); }
+
+/* Formulär i en rad eller i detaljerna */
+.ma-sida .ma-radform { display: flex; flex-wrap: wrap; align-items: center; gap: var(--lu-avst-4) var(--lu-avst-24); padding: var(--lu-avst-4) 0 var(--lu-avst-12); }
+.ma-sida .ma-radform .lu-inmatning { width: min(320px, 100%); }
+.ma-sida .ma-radform > label { flex: 0 1 320px; min-width: 0; }
+
+/* Luft i formulären: fälten under varandra med samma avstånd */
+.ma-sida .ma-falt { display: grid; gap: var(--lu-avst-16); }
+.ma-sida .ma-falt > * { margin: 0; min-width: 0; }
+.ma-sida .uv-form .field { display: grid; gap: var(--lu-avst-4); margin: 0; }
+.ma-sida .uv-form .field > label { color: var(--lu-text); font-size: var(--lu-text-2); font-weight: 550; }
+.ma-sida .uv-form .field > :is(input:not([type="checkbox"], [type="radio"]), select, textarea) { width: 100%; max-width: 480px; }
+.ma-sida .uv-form fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
+.ma-sida .uv-form legend { padding: 0; color: var(--lu-text); font-size: var(--lu-text-3); font-weight: 600; }
+.ma-sida code { padding: 0; background: none; color: inherit; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+
+/* Ett val i en grupp: kryss eller knapp med text */
+.ma-sida .ma-val { display: inline-flex; align-items: center; gap: var(--lu-avst-8); min-height: 40px; color: var(--lu-text); font-size: var(--lu-text-2); font-weight: 400; cursor: pointer; }
+.ma-sida .ma-valrad { display: flex; flex-wrap: wrap; gap: 0 var(--lu-avst-24); }
+
+/* Tabellen för nya elevkonton (teacher-login-cards.js): linjer i stället för en ruta */
+.ma-sida .uv-form.teacher-dark :is(.acct-editor, .cred-panel) { margin: 0; padding: var(--lu-avst-16) 0 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
+.ma-sida .uv-form .acct-editor-actions { gap: var(--lu-avst-8) var(--lu-avst-24); }
+.ma-sida .uv-form.teacher-dark .acct-tbl .ae-invalid .cell { border-color: var(--lu-uppmarksamhet); }
+.ma-sida .uv-form .gc-err, .ma-sida .uv-form .ae-err { color: var(--lu-uppmarksamhet); font-size: var(--lu-text-2); }
+.ma-sida .uv-form .field > input.ma-antal[type="number"] { max-width: 96px; }
+
+/* Beskedet efter en ändring kan stå överst i detaljerna */
+.ma-sida .uv-form > .lu-brod:first-child, .ma-sida .uv-besked { margin-top: var(--lu-avst-12); }
+.ma-sida .lu-detalj .uv-besked { margin: 0; }
+.ma-sida .lu-detalj .uv-form legend { font-size: var(--lu-text-2); }
+
+/* Rader med områdets symbol först: den tar mindre plats än dagen i läxlistan, som kolumnen är gjord för */
+.ma-sida .ma-bildrad .uv-medforst { grid-template-columns: 32px minmax(0, 1fr) 18px; }
+.ma-sida .ma-bildrad .uv-radfast.uv-medforst { grid-template-columns: 32px minmax(0, 1fr); column-gap: var(--lu-avst-12); }
+.ma-sida .ma-bildrad .uv-lage { grid-column: 2; }
+@container uv-lista (min-width: 860px) {
+  .ma-sida .lu-yta:not(.lu-delad) .ma-bildrad .uv-medforst, .ma-sida .lu-yta:not(.lu-delad) .ma-bildrad .uv-radfast.uv-medforst { grid-template-columns: 32px minmax(0, 1fr) 264px 18px; }
+  .ma-sida .ma-bildrad .uv-lage { grid-column: -3; }
+}
+@container uv-lista (max-width: 700px) {
+  .ma-sida .lu-yta:not(.lu-delad) .ma-bildrad .uv-medforst + .uv-atgard { padding-left: calc(32px + var(--lu-avst-12)); }
+}
+
+/* Tabellen med nya elevkonton får plats bredvid menyn på en surfplatta */
+.ma-sida .new-editor .tbl { min-width: 0; }
+
+/* Hjälp och guide: stegen i en guide */
+.hj-sida .uv-del { max-width: 860px; }
+.hj-sida .hj-steg { display: grid; gap: var(--lu-avst-12); margin: 0; padding-left: var(--lu-avst-24); }
+.hj-sida .hj-steg li::marker { color: var(--lu-text-svag); font-variant-numeric: tabular-nums; }
+.hj-sida .hj-steg a { color: var(--lu-markering); text-underline-offset: 4px; }
