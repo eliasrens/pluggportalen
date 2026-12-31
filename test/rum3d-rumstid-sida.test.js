@@ -218,9 +218,13 @@ test("djuren: hästen får mat och ger sin gåva fast tiden är slut", async () 
   const hast = { uid: "animal_horse#1", id: "animal_horse", name: "Blixten", trivsel: 50, lastFedAt: START - 2 * 86400000, lastGiftAt: null };
   const s = await oppna(elev({ ...anvand(300), coins: 5, farm: { animals: [{ ...hast, trivsel: 80 }] } }));
   await ga(s, 1);
+  window.location.hash = "";
+  document.body.classList.toggle("med-sidomeny", true); // testets sida har ingen meny, så renderTopbar tar bort klassen
   await s.knapp("Mata djuren");
   for (let i = 0; i < 200 && !/mätta/.test(ruta(s).textContent); i++) await new Promise((r) => setTimeout(r, 2));
   assert.match(ruta(s).textContent, /Djuren är mätta, och du fick 8 mynt!/);
   assert.deepEqual([s.sd().coins, s.sd().farm.animals[0].trivsel], [13, 85]);
+  await vakna(s);
+  assert.equal(document.body.classList.contains("med-sidomeny"), false, "sidomenyn ritas om, så att mynten syns direkt");
   await assert.rejects(s.knapp("Mata djuren"), /ingen knapp/);
 });

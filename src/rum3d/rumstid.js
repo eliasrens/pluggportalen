@@ -16,6 +16,7 @@
 import { getStudentData } from "../data.js";
 import { serverNow } from "../data-class-lock.js";
 import { myntDag } from "../mynt-dag.js";
+import { renderTopbar } from "../ui.js";
 import { h } from "./djur-panel.js";
 import { MAX, START, klocktext, paSvar, tillgang } from "./rumstid-rakna.js";
 import { attSkota, skotOm } from "./rumstid-djur.js";
@@ -133,6 +134,7 @@ export function skapaRumstid({ meId, rot, titel, rummet, pausa }) {
     try {
       return await skotOm(spar.sd, meId);
     } finally {
+      renderTopbar().catch(() => {}); // mynten i sidomenyn
       const sd = await getStudentData(meId).catch(() => null);
       if (sd && !stangd && rummet().spar === spar) {
         spar.farsk(sd);
