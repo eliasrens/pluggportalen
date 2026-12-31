@@ -11,10 +11,20 @@
 import { getSpecies } from "../art-pets-creatures.js";
 import { hatchTimeFor } from "../data-pet.js";
 import { petsFromData } from "../klass-membership.js";
-import { countdownText } from "../pages-rum-pet-panel.js";
 import { lampan } from "./djur-data.js";
 
 const KOLLA_MS = 15000;
+
+/** "kläcks om ~2 dagar", en grov nedräkning. */
+function countdownText(msLeft) {
+  if (msLeft <= 0) return "kläcks vilken sekund som helst!";
+  const min = Math.ceil(msLeft / 60000);
+  if (min < 60) return `kläcks om ~${min} minut${min === 1 ? "" : "er"}`;
+  const hours = Math.ceil(msLeft / 3600000);
+  if (hours <= 36) return `kläcks om ~${hours} timm${hours === 1 ? "e" : "ar"}`;
+  const days = Math.round(msLeft / 86400000) || 1;
+  return `kläcks om ~${days} dag${days === 1 ? "" : "ar"}`;
+}
 
 /** Klart att kläckas, eller sparat på det gamla sättet (`pet`), som samma funktion skriver om. */
 function finnsKlart(sd, nu) {
