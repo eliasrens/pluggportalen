@@ -332,11 +332,11 @@ const klick = (b, sel) => b.js(`(() => { const e = document.querySelector(${JSON
     // Schack lämnas medan det laddar: det läses igen när läraren kommer tillbaka, och lyssnar då.
     await b.ga("#/larare/klassen/hur?klass=4b&del=amnen");
     await ladda(b);
-    const del = (id) => b.js(`(() => { const s = document.querySelector(".stats-spel"); s.value = "schack"; s.dispatchEvent(new Event("change", { bubbles: true })); if (${id}) setTimeout(() => document.querySelector(".kl-resultat [role=tab]").click(), 5); })()`);
-    await del(1);
+    const schack = (lamna) => b.js(`(() => { const s = document.querySelector(".stats-spel"); s.value = "schack"; s.dispatchEvent(new Event("change", { bubbles: true })); if (${lamna}) document.querySelector(".kl-resultat [role=tab]").click(); })()`);
+    await schack(true);
     await vanta(3500);
     kolla("Schack lämnat medan det laddade: ingen lyssnare kvar", await b.js(`!${oppna}.length`), JSON.stringify(await b.js(oppna)));
-    await del(0);
+    await schack(false);
     kolla("… och tillbaka: det lyssnar igen", await b.tills(`${oppna}.length > 0`, 5000));
   }
   await b.ga("#/larare/klassen/hur?klass=4a&del=amnen");
