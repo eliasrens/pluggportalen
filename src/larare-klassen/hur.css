@@ -26,7 +26,7 @@
 .mk-page .stats-val .lu-flikar { margin: 0; }
 .mk-page .stats-val .stats-spel { width: auto; max-width: 100%; }
 .mk-page .stats-val .stats-spel.vald { border-color: var(--lu-markering); font-weight: 600; }
-.mk-page .stats-av { color: var(--lu-text-svag); }
+.mk-page .stats-av { color: var(--lu-text-svag); font-weight: 500; }
 .mk-page .stats-spel.av, .mk-page .stats-spel optgroup { color: var(--lu-text-svag); }
 .teacher-dark.larare-ui .stats-av-notis { display: block; margin: 0 0 var(--lu-avst-16); color: var(--lu-text); font-weight: 400; }
 .teacher-dark.larare-ui .stats-av-notis .btn { margin-left: var(--lu-avst-12); }
@@ -179,7 +179,7 @@
 .mk-page .ekt-slag--bra .ekt-chip { border-color: var(--lu-kant); color: var(--lu-text); }
 
 /* --- Prov, Live, Matchdagen och Schack --------------------------------------------------------------- */
-.mk-page .provl-st {
+.larare-ui.mk-page .provl-st {
   --st-gron: var(--lu-markering); --st-gron-bg: transparent; --st-gron-text: var(--lu-text);
   --st-gul: color-mix(in srgb, var(--lu-markering) 55%, var(--lu-bakgrund)); --st-gul-bg: transparent; --st-gul-text: var(--lu-text);
   --st-rod: var(--lu-uppmarksamhet); --st-rod-bg: transparent; --st-rod-text: var(--lu-uppmarksamhet);

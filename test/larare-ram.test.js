@@ -260,9 +260,9 @@ describe("utloggningen väntar på det sista som sparas", () => {
   });
 });
 
-describe("mörkt eller ljust (syns inte förrän del H)", () => {
+describe("mörkt eller ljust (#999)", () => {
   it("mörkt är standard, valet sparas, och en spärrad lagring stör inte", async () => {
-    const { lasTema, sparaTema } = await import("../src/larare-ui/index.js");
+    const { lasTema, sparaTema } = await import("../src/larare-ui/tema.js");
     globalThis.localStorage = SPARRAD;
     assert.equal(lasTema(), "mork");
     globalThis.localStorage = LAGRING;
@@ -272,6 +272,21 @@ describe("mörkt eller ljust (syns inte förrän del H)", () => {
     globalThis.localStorage = SPARRAD;
     sparaTema("mork");
     assert.equal(lasTema(), "mork");
-    for (const f of ["larare-ram/ram.js", "larare-ram/profil.js"]) assert.doesNotMatch(src(f), /sparaTema|lasTema/, `${f}: inget reglage än`);
+  });
+  it("allt på lärarsidan byter läge, och bara det: projektorn och Förhandsvisa som elev står utanför", () => {
+    assert.match(src("larare-ui/tema.js"), /querySelectorAll\("\.larare-ui"\)/);
+    for (const f of ["laxor/larare/laxl-visa.js", "prov/larare/provl-forhandsvisa.js"]) {
+      const klass = [...src(f).matchAll(/class="([^"]*teacher-dark[^"]*)"/g)].map((m) => m[1]);
+      assert.ok(klass.length, f);
+      for (const k of klass) { assert.match(k, /\blarare-projektor\b/, f); assert.doesNotMatch(k, /larare-ui/, f); }
+      assert.doesNotMatch(src(f), /lasTema|data-tema/, f);
+    }
+  });
+  it("lärarsidans färger når alla äldre delar: .teacher-dark ligger på eller i .larare-ui", () => {
+    const utan = [];
+    for (const f of ["teacher-shared.js", "teacher-classes.js", "teacher-gate.js", "teacher-login-print.js", "teacher-login-edit.js", "brakresan/larare/omgang-vy.js"])
+      for (const [, k] of src(f).matchAll(/class="([^"]*teacher-dark[^"]*)"/g)) if (!/larare-ui/.test(k)) utan.push(`${f}: ${k}`);
+    assert.deepEqual(utan, []);
+    assert.match(src("teacher-detalj.js"), /classList\.add\("larare-ui"\)/);
   });
 });

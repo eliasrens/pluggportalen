@@ -7,21 +7,7 @@
    Elevvyn i proven (.provv-rot) rörs aldrig. Alla värden kommer från tokens.css.
    ========================================================================== */
 
-.uv-form.teacher-dark {
-  --t-bg: var(--lu-bakgrund);
-  --t-surface: var(--lu-bakgrund);
-  --t-surface-2: var(--lu-bakgrund);
-  --t-raised: var(--lu-hovring);
-  --t-border: var(--lu-linje);
-  --t-border-strong: var(--lu-kant);
-  --t-text: var(--lu-text);
-  --t-muted: var(--lu-text-svag);
-  --t-accent: var(--lu-markering);
-  --t-accent-strong: var(--lu-markering);
-  --t-accent-soft: var(--lu-hovring);
-  --t-shadow: none;
-  color: var(--lu-text);
-}
+.uv-form.teacher-dark { --t-raised: var(--lu-hovring); color: var(--lu-text); }
 .uv-form :where(button, .btn, input, select, textarea, summary, label):not(.provv-rot *) { font-family: var(--lu-typsnitt); }
 :is(.uv-sida, .uv-ruta) .uv-form.uv-smal { max-width: 860px; }
 

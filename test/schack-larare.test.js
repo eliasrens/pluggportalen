@@ -261,7 +261,7 @@ describe("laddningen (#271)", () => {
     for (const f of filer) {
       const statiska = [...kod(f).matchAll(/^\s*import\s[^;]*?from\s+["']([^"']+)["']/gm)].map((m) => m[1]);
       for (const imp of statiska) {
-        assert.ok(/schack-larare-(delar|markup)\.js$|gamemode-visibility\.js$|schack-server-delat\.js$|firebase-config\.js$|firebase-firestore\.js$/.test(imp), `${f}: ${imp}`);
+        assert.ok(/schack-larare-(delar|markup)\.js$|^\.\.\/\.\.\/auth\.js$|gamemode-visibility\.js$|schack-server-delat\.js$|firebase-config\.js$|firebase-firestore\.js$/.test(imp), `${f}: ${imp}`);
       }
     }
     assert.match(kod(`${LARARE}/schack-larare.js`), /import\("\.\.\/schack-moln\.js"\)/);

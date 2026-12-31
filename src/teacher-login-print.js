@@ -54,7 +54,7 @@ function cardHtml(className, c) {
  */
 export function printLoginCards(className, entries) {
   const unknown = entries.filter((c) => !c.password).length;
-  const overlay = el(`<div class="login-cards-overlay teacher-dark" role="dialog" aria-label="Inloggningskort">
+  const overlay = el(`<div class="login-cards-overlay teacher-dark larare-ui" data-tema="${lasTema()}" role="dialog" aria-label="Inloggningskort">
     <div class="lc-toolbar">
       <h2 class="lc-title">${icon("printer", 20)}<span>Inloggningskort – ${esc(className)} (${entries.length})</span></h2>
       <div class="row-inline">

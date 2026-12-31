@@ -1,81 +1,61 @@
 /* ==========================================================================
-   Lärarsidan – moget MÖRKT designspråk (issue #363, epic #362)
+   Lärarsidan – de äldre delarna (formulär, tabeller, rutor), #363
    --------------------------------------------------------------------------
-   ALL styling här är scopad under lärar-roten `.teacher-dark` (som sätts på
-   lärarsidans yttersta container, .teacher-page.teacher-dark). Inget läcker
-   till elevvyerna – elevsidan använder aldrig .teacher-dark. Detta är FÖRSTA
-   biten (dashboard + gate) och sätter designspråket som resten av
-   lärarvyerna ärver genom att lägga till .teacher-dark på sin rot.
-
-   Delade komponentklasser (.panel, .btn, .field, .msg, tabeller …) omdefinieras
-   BARA inuti `.teacher-dark …` – deras globala (ljusa) definitioner på elev-
-   sidan är orörda.
+   Allt är scopat under .teacher-dark, så elevsidan rörs aldrig. Färgerna heter --t-…
+   och pekar på lärarsidans färger i lärarsidans tokens.css (Hav, mörkt och ljust).
+   .teacher-dark ligger därför alltid i eller på lärarsidans rot, där de är satta.
+   Undantaget är projektorvyn och "Förhandsvisa som elev" (.larare-projektor), som har
+   sina egna värden i tokens.css och aldrig följer lärarens val av ljust läge.
    ========================================================================== */
 
-/* Mörk arbetsyta bakom hela lärarsidan (bara när en .teacher-dark finns i DOM).
-   Ger den lugna "arbetsyta"-känslan i stället för elevsidans ljusa gradient. */
-body:has(.teacher-dark) {
-  background: #0b0f14;
-}
-body:has(.teacher-dark) .container {
-  max-width: 1000px;
-}
-/* Route-baserad mörk bakgrund (sätts av app.js router). Kvarstår mellan flik-
-   byten – till skillnad från :has(.teacher-dark) som slutar matcha när vyn byts
-   ut och gör att elevsidans ljusa gradient blänker till vitt. Elevsidan (utan
-   klassen) behåller sin ljusa bakgrund. */
-body.larare-lage {
-  background: #0b0f14;
-}
-body.larare-lage .container {
-  max-width: 1000px;
-}
+/* Bakom hela lärarsidan. Routern (app.js) sätter klassen, så att elevsidans ljusa bakgrund
+   inte blänker till när en sida byts. Med menyn framme följer färgen läget (ram.js). */
+body.larare-lage,
+body:has(.teacher-dark) { background: var(--larare-botten); }
+body.larare-lage.larare-meny { background: var(--larare-meny-botten, var(--larare-botten)); }
+body.larare-lage .container,
+body:has(.teacher-dark) .container { max-width: min(1280px, 96vw); }
 
 .teacher-dark {
-  /* Scopade tokens – enda accenten är elevsidans varumärkesgröna (röd tråd). */
-  --t-bg: #0f1419;
-  --t-surface: #161d26;
-  --t-surface-2: #1b232e;
-  --t-raised: #202a36;
-  --t-border: rgba(255, 255, 255, 0.09);
-  --t-border-strong: rgba(255, 255, 255, 0.16);
-  --t-text: #e7edf3;
-  --t-muted: #93a2b3;
-  --t-accent: #2ec16e;
-  --t-accent-strong: #27ae60;
-  --t-accent-soft: rgba(46, 193, 110, 0.14);
-  --t-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+  --t-bg: var(--lu-bakgrund);
+  --t-surface: var(--lu-bakgrund);
+  --t-surface-2: var(--lu-bakgrund);
+  --t-raised: var(--lu-hovring);
+  --t-border: var(--lu-linje);
+  --t-border-strong: var(--lu-kant);
+  --t-text: var(--lu-text);
+  --t-muted: var(--lu-text-svag);
+  --t-platshallare: var(--lu-text-svag);
+  --t-accent: var(--lu-markering);
+  --t-accent-strong: var(--lu-markering);
+  --t-accent-soft: var(--lu-hovring);
+  --t-accent-text: var(--lu-knapp-text);
+  --t-ok-text: var(--lu-markering);
+  --t-varning: var(--lu-uppmarksamhet);
+  --t-varning-text: var(--lu-uppmarksamhet);
+  --t-fel: var(--lu-uppmarksamhet);
+  --t-fel-text: var(--lu-uppmarksamhet);
+  --t-fara: var(--lu-ta-bort);
+  --t-fara-text: var(--lu-ta-bort);
+  --t-shadow: none;
 
   color: var(--t-text);
+}
+
+.teacher-dark .sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
 }
 
 /* Linje-ikoner ärver textfärg och sitter snyggt på baslinjen. */
-.teacher-dark .t-icon,
-.teacher-page-ic .t-icon {
+.teacher-dark .t-icon {
   display: inline-block;
   vertical-align: -0.16em;
   flex: none;
-}
-
-/* --- Sidtitel ------------------------------------------------------------- */
-.teacher-dark .teacher-page-title {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  color: var(--t-text);
-  font-weight: 700;
-  letter-spacing: 0.2px;
-}
-.teacher-dark .teacher-page-ic {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 36px;
-  height: 36px;
-  border-radius: 10px;
-  color: var(--t-accent);
-  background: var(--t-accent-soft);
-  border: 1px solid rgba(46, 193, 110, 0.24);
 }
 
 /* --- Paneler -------------------------------------------------------------- */
@@ -104,7 +84,6 @@ body.larare-lage .container {
 .teacher-dark h3 { color: var(--t-text); }
 .teacher-dark .hint { color: var(--t-muted); }
 
-/* Länkar i lärarvyer – accentgrön i stället för elevsidans blå. */
 .teacher-dark .hint a,
 .teacher-dark .empty-state-text a {
   color: var(--t-accent);
@@ -132,7 +111,7 @@ body.larare-lage .container {
 .teacher-dark .field input::placeholder,
 .teacher-dark input::placeholder,
 .teacher-dark textarea::placeholder {
-  color: #66748a;
+  color: var(--t-platshallare);
 }
 .teacher-dark .field input:focus,
 .teacher-dark input:focus,
@@ -146,38 +125,37 @@ body.larare-lage .container {
 
 /* --- Meddelanden ---------------------------------------------------------- */
 .teacher-dark .msg.error {
-  background: rgba(235, 87, 87, 0.12);
-  color: #ff9d9d;
-  border: 1px solid rgba(235, 87, 87, 0.35);
+  background: color-mix(in srgb, var(--t-fel) 12%, transparent);
+  color: var(--t-fel-text);
+  border: 1px solid color-mix(in srgb, var(--t-fel) 35%, transparent);
 }
 .teacher-dark .msg.ok {
   background: var(--t-accent-soft);
-  color: #7ee0a6;
-  border: 1px solid rgba(46, 193, 110, 0.35);
+  color: var(--t-ok-text);
+  border: 1px solid color-mix(in srgb, var(--t-accent) 35%, transparent);
 }
 .teacher-dark .msg.warn {
-  background: rgba(242, 201, 76, 0.12);
-  color: #f5d77a;
-  border: 1px solid rgba(242, 201, 76, 0.35);
+  background: color-mix(in srgb, var(--t-varning) 12%, transparent);
+  color: var(--t-varning-text);
+  border: 1px solid color-mix(in srgb, var(--t-varning) 35%, transparent);
 }
-.teacher-dark .err-inline { color: #ff9d9d; }
+.teacher-dark .err-inline { color: var(--t-fel-text); }
 
 /* --- Knappar -------------------------------------------------------------- */
-/* Primär = accentgrön (enda accenten). Platt, mogen skugga i st f 3D-kant. */
 .teacher-dark .btn {
   font-weight: 700;
   font-size: 1.02rem;
   border-radius: 11px;
   padding: 12px 20px;
-  color: #08130c;
+  color: var(--t-accent-text);
   background: var(--t-accent);
-  box-shadow: 0 2px 10px rgba(46, 193, 110, 0.25);
+  box-shadow: 0 2px 10px color-mix(in srgb, var(--t-accent) 25%, transparent);
 }
 .teacher-dark .btn:hover { filter: brightness(1.06); }
-.teacher-dark .btn:active { transform: translateY(1px); box-shadow: 0 1px 5px rgba(46, 193, 110, 0.25); }
+.teacher-dark .btn:active { transform: translateY(1px); box-shadow: 0 1px 5px color-mix(in srgb, var(--t-accent) 25%, transparent); }
 .teacher-dark .btn.gron {
   background: var(--t-accent);
-  box-shadow: 0 2px 10px rgba(46, 193, 110, 0.25);
+  box-shadow: 0 2px 10px color-mix(in srgb, var(--t-accent) 25%, transparent);
 }
 .teacher-dark .btn.stor { border-radius: 12px; }
 
@@ -189,8 +167,8 @@ body.larare-lage .container {
   box-shadow: none;
 }
 .teacher-dark .btn.ghost:hover {
-  background: #27333f;
-  border-color: rgba(46, 193, 110, 0.4);
+  background: var(--t-raised);
+  border-color: color-mix(in srgb, var(--t-accent) 40%, transparent);
 }
 .teacher-dark .btn.small {
   font-size: 0.9rem;
@@ -201,36 +179,17 @@ body.larare-lage .container {
 .teacher-dark .btn.small .t-icon { color: var(--t-muted); }
 .teacher-dark .btn.small:hover .t-icon { color: var(--t-accent); }
 .teacher-dark .btn.danger {
-  background: rgba(235, 87, 87, 0.12);
-  color: #ff9d9d;
-  border: 1px solid rgba(235, 87, 87, 0.3);
+  background: color-mix(in srgb, var(--t-fara) 12%, transparent);
+  color: var(--t-fara-text);
+  border: 1px solid color-mix(in srgb, var(--t-fara) 30%, transparent);
   box-shadow: none;
 }
-.teacher-dark .btn.danger:hover { background: rgba(235, 87, 87, 0.2); }
-.teacher-dark .btn.danger .t-icon { color: #ff9d9d; }
+.teacher-dark .btn.danger:hover { background: color-mix(in srgb, var(--t-fara) 20%, transparent); }
+.teacher-dark .btn.danger .t-icon { color: var(--t-fara-text); }
 .teacher-dark .btn.copied {
   background: var(--t-accent);
-  color: #08130c;
+  color: var(--t-accent-text);
   box-shadow: none;
-}
-
-/* --- Klasskort ------------------------------------------------------------ */
-.teacher-dark .class-name { color: var(--t-text); }
-.teacher-dark .class-emoji {
-  display: inline-flex;
-  align-items: center;
-  color: var(--t-accent);
-}
-.teacher-dark .class-count {
-  color: var(--t-muted);
-  background: rgba(255, 255, 255, 0.06);
-  border: 1px solid var(--t-border);
-}
-.teacher-dark .class-members,
-.teacher-dark .class-assign,
-.teacher-dark .class-modes,
-.teacher-dark .class-stats {
-  border-top: 1px solid var(--t-border);
 }
 
 /* --- Tomtillstånd --------------------------------------------------------- */
@@ -255,7 +214,7 @@ body.larare-lage .container {
   border-radius: 16px;
   color: var(--t-accent);
   background: var(--t-accent-soft);
-  border: 1px solid rgba(46, 193, 110, 0.28);
+  border: 1px solid color-mix(in srgb, var(--t-accent) 28%, transparent);
 }
 
 /* Generella tabeller i lärar-expanders – håll dem läsbara i mörkt läge.
@@ -266,4 +225,3 @@ body.larare-lage .container {
 .teacher-dark th {
   border-color: var(--t-border) !important;
 }
-

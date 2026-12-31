@@ -8,6 +8,7 @@
 // Route i app.js (som /larare/prov/tillfalle); laddas DYNAMISKT (#271).
 // ============================================================================
 
+import { laddaLarareUi } from "../../larare-ui/grund.js";
 import { el, esc, icon, isTeacher, renderGate } from "../../teacher-shared.js";
 import { getParams } from "../../ui.js";
 import { createFullscreenButton } from "../../helskarm.js";
@@ -22,7 +23,8 @@ export async function pageLaxaVisa(ctx) {
   ctx.renderTopbar();
   if (!isTeacher()) return renderGate(ctx);
   const { id } = getParams();
-  const sida = el(`<div class="teacher-page teacher-dark lxl-visa"><div class="spinner">Laddar läxan…</div></div>`);
+  await laddaLarareUi(); // projektorns färger (.larare-projektor i tokens.css)
+  const sida = el(`<div class="teacher-page teacher-dark larare-projektor lxl-visa"><div class="spinner">Laddar läxan…</div></div>`);
   ctx.app.replaceChildren(sida);
   let laxa = null;
   try {

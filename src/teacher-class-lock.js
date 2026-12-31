@@ -35,7 +35,7 @@ import {
 import { setClassLock, clearClassLock, serverNow, syncServerClock } from "./data-class-lock.js";
 import { avsnitt, h, ikon, knapp, sparat } from "./larare-ui/index.js";
 import { inloggning, sagMissat } from "./larare-klassen/missat.js";
-import { hjalp } from "./larare-klassen/sida.js";
+import { hjalp } from "./larare-ui/hjalp.js";
 import { folj, syns } from "./larare-klassen/tur.js";
 
 const SNABBVAL_MIN = [15, 30, 45, 60]; // "+N min"-knapparna (bonus till klockslaget)

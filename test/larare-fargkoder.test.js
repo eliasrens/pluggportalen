@@ -1,9 +1,7 @@
 // ============================================================================
-// Inga lösa färgkoder i lärarsidans CSS (#993, epic #985). Färger kommer från
-// src/larare-ui/tokens.css. Filerna som fanns före står i UNDANTAG med sitt antal,
-// och listan får bara krympa: fler färger i en fil, en ny fil eller ett för högt
-// tal gör testet rött. Sub-issue H tömmer listan.
-//   Rött för att en fil har färre än förut? Bra – sänk talet, eller ta bort raden vid 0.
+// Inga lösa färgkoder i lärarsidans CSS (#993, #999). Alla färger står i
+// src/larare-ui/tokens.css, även de som bara hör till ett visst innehåll (provets
+// färggränser, papper, elevens uppgifter, projektorn). Det finns inga undantag.
 // Som lärarsidans CSS räknas filer med "larare" eller "teacher-" i namnet och de i
 // HELA. I andra filer räknas bara regler för .teacher-dark och .larare-ui.
 // ============================================================================
@@ -16,40 +14,13 @@ import { fileURLToPath } from "node:url";
 
 const SRC = fileURLToPath(new URL("../src/", import.meta.url));
 const TOKENS = "larare-ui/tokens.css";
-/** Lärarens filer med ett annat namn. */
+/** Lärarens filer med ett annat namn. (snilleblixt-studio.css är projektorns tv-studio, inte lärarsidan.) */
 const HELA = new Set([
   "prov/prov-ratta.css", "prov/prov-statistik.css", "prov/prov-utskrift.css",
-  "live/formats/snilleblixt/snilleblixt-studio.css",
   ...["datakuppen", "guldrush", "kurragomma", "meteorstorm", "snilleblixt"].map((x) => `live/formats/${x}/${x}-historik.css`),
 ]);
 /** Delade filer där lärarens del börjar vid en rubrik. */
 const FRAN = { "live/live.css": "/* --- Lärare: Live-fliken" };
-
-/** Läget 2026-12-31, när listan skrevs. Höj aldrig de här talen. */
-const START = { filer: 42, farger: 983 };
-const UNDANTAG = {
-  "brakresan/larare/larare.css": 75,
-  "ekvationsresan/larare.css": 41,
-  "hitta-ratt/larare/hitta-ratt-larare.css": 2,
-  "live/formats/snilleblixt/snilleblixt-studio.css": 75, // projektorns studio, inte lärarsidan (#996)
-  "prov/larare/prov-larare.css": 1,
-  "prov/prov-statistik.css": 6,
-  "prov/prov-utskrift.css": 9,
-  "schack/larare/schack-larare.css": 25,
-  "styles/04-larare-bas.css": 3,
-  "styles/05-larare-mork.css": 39,
-  "styles/06-larare-mork-vyer.css": 40,
-  "styles/07-larare-listor.css": 26,
-  "styles/13-larare-klassoversikt.css": 11,
-  "styles/15-larare-klasshantering.css": 4,
-  "styles/17-larare-klasser-konton.css": 8,
-  "styles/22-larare-inloggning.css": 24,
-  "styles/26-larare-revamp.css": 9,
-  "styles/30-larare-roller.css": 6,
-  "styles/45-larare-elever-admin.css": 2,
-  "styles/48-matchdagen.css": 3,
-  "styles/59-laxor-larare.css": 1,
-};
 
 const NAMN = "aqua|beige|black|blue|brown|coral|crimson|cyan|fuchsia|gold|gr[ae]y|green|indigo|ivory|khaki|lavender|lime|magenta|maroon|navy|olive|orange|orchid|pink|plum|purple|red|salmon|silver|teal|tomato|turquoise|violet|white|yellow";
 const FARG = new RegExp(`#[0-9a-f]{3,8}\\b|\\b(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch)\\(|(?<![\\w-])(?:(?:dark|light|medium|pale|deep|hot|dim|slate|steel|sky|royal|forest|sea)*(?:${NAMN}))(?![\\w-])`, "gi");
@@ -84,10 +55,6 @@ it("räknar rätt", () => {
   assert.equal(farger(".elev { color: #111111 } .teacher-dark .b { color: #222222 }", true), 1);
 });
 
-it("inga lösa färgkoder i lärarsidans CSS utöver undantagen, och undantagen krymper bara", () => {
-  const nu = rakna();
-  for (const [fil, n] of Object.entries(nu)) assert.ok(n <= (UNDANTAG[fil] ?? 0), `src/${fil} har ${n} färgkoder, tillåtet ${UNDANTAG[fil] ?? 0}. Använd src/${TOKENS}.`);
-  const tal = Object.values(UNDANTAG);
-  assert.ok(tal.length <= START.filer && tal.reduce((s, n) => s + n, 0) <= START.farger, "undantagslistan har vuxit");
-  for (const [fil, n] of Object.entries(UNDANTAG)) assert.equal(nu[fil] ?? 0, n, `src/${fil} har färre färgkoder än i listan. Sänk talet till ${nu[fil] ?? 0}${nu[fil] ? "" : " (ta bort raden)"}.`);
+it("inga lösa färgkoder i lärarsidans CSS", () => {
+  for (const [fil, n] of Object.entries(rakna())) assert.fail(`src/${fil} har ${n} färgkoder. Använd src/${TOKENS}.`);
 });

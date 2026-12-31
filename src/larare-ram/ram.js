@@ -10,7 +10,7 @@
 //                      sok-elever.js och sok.css. Nya rader i sökningen skrivs i sok-funktioner.js.
 //   * klassval.js    – klassväljaren; valet sparas i teacher-classes-store.js
 //   * klassadress.js – vad ett klassbyte gör med adressen
-//   * profil.js      – Hjälp och guide och Logga ut
+//   * profil.js      – mörkt eller ljust, Hjälp och guide och Logga ut
 //   * utloggning.js  – det sista sparas innan läraren loggas ut
 //   * kontobyte.js   – inget från den förra läraren är kvar när nästa loggar in
 //   * ram.css        – utseendet; platsen bredvid sidan ligger i styles/42-larare-meny.css
@@ -22,6 +22,7 @@
 // ============================================================================
 
 import { h, ikon, laddaLarareUi } from "../larare-ui/grund.js";
+import { bytTema, lasTema } from "../larare-ui/tema.js";
 import { TEACHER_TABS, isAdmin, navGroups } from "../teacher-shared.js";
 import { gallandeKlass, hittaKlass, onKlass, readSavedClass, saveClass, sortClasses } from "../teacher-classes-store.js";
 import { filterClasses, myRole } from "../teacher-role.js";
@@ -189,7 +190,8 @@ function byggRam(admin, uid) {
 
   let loggarUt = false;
   // --- Profilen, och menyn som låda på en liten skärm ----------------------------------
-  const prof = profil({ hjalp: TEACHER_TABS.find((t) => t.key === "hjalp"), async loggaUt() {
+  const bytLage = (tema) => { bytTema(tema); fargaBotten(); };
+  const prof = profil({ hjalp: TEACHER_TABS.find((t) => t.key === "hjalp"), tema: lasTema(), bytTema: bytLage, async loggaUt() {
     // Osparade ändringar frågar före utloggningen, inte efter.
     if (window.__ppLamnaVakt?.({ oldURL: location.href, newURL: `${location.href.split("#")[0]}#/` })) return;
     if (loggarUt) return;
@@ -208,10 +210,12 @@ function byggRam(admin, uid) {
   const hem = h("a", { class: "lm-hem", href: TEACHER_TABS[0].hash, title: "Till Hem", on: { click: () => stang() } }, ikon("school"), h("span", {}, "Pluggporten"));
   const lista = h("div", { class: "lm-lista" }, ritade.map((g) => g.el));
   const meny = h("nav", { class: "lm-meny", id: "lm-meny", "aria-label": "Lärarsidans meny" }, hem, sok.el, val.el, lista, prof.el);
-  const rot = h("div", { id: "larare-ram", class: "larare-ui" },
+  const rot = h("div", { id: "larare-ram", class: "larare-ui", "data-tema": lasTema() },
     h("div", { class: "lm-topp" }, burger, toppval.el),
     h("div", { class: "lm-sloja", on: { click: () => stang(true) } }), meny);
   const sidan = () => document.querySelector(".layout");
+  /** Bakom sidorna: syns när en sida byts. Bara med menyn framme (05-larare-mork.css), aldrig i en projektorvy. */
+  const fargaBotten = () => document.body.style.setProperty("--larare-meny-botten", getComputedStyle(rot).getPropertyValue("--lu-bakgrund"));
 
   function oppna() {
     rot.classList.add("lm-ute");
@@ -251,6 +255,7 @@ function byggRam(admin, uid) {
   const tick = setInterval(ritaKlass, TICK_MS);
   const slutaKonto = onAuthChange((nu) => { if (!nu.teacher || nu.uid !== uid) taBort(); });
   document.body.prepend(rot);
+  fargaBotten();
 
   return {
     admin, uid,

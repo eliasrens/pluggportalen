@@ -11,11 +11,12 @@
 // ============================================================================
 
 export { h, ikon, laddaLarareUi } from "./grund.js";
-export { lasTema, sparaTema } from "./tema.js";
+export { bytTema, lasTema } from "./tema.js";
 export { knapp, knapprad, reglage, reglagerad, sparat } from "./knappar.js";
 export { osparat } from "./spara.js";
 export { bekrafta } from "./bekrafta.js";
 export { meny } from "./meny.js";
+export { hjalp } from "./hjalp.js";
 export { fallbar } from "./fallbar.js";
 export { flikar } from "./flikar.js";
 export { avsnitt, fakta, rad, rader, sidhuvud, tomtLage } from "./sida.js";

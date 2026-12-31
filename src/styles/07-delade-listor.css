@@ -1,0 +1,136 @@
+/* ==========================================================================
+   Knappstorlekar, fält, tabeller och kod som elevsidan och lärarsidan delar.
+   Lärarsidans egna färger ligger i 05- och 06-larare-….css och lärarsidans tokens.css.
+   ========================================================================== */
+
+/* --- Paneler och layout ---------------------------------------------------- */
+
+.row-inline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.subpanel {
+  background: #f6faff;
+  border: 2px solid #e2ecfb;
+  border-radius: 14px;
+  padding: 18px;
+  margin: 12px 0 4px;
+}
+
+/* --- Knappvarianter -------------------------------------------------------- */
+
+.btn.small {
+  font-size: 0.95rem;
+  padding: 9px 16px;
+  border-radius: 12px;
+  box-shadow: 0 3px 0 #cdddf5;
+}
+
+.btn.danger {
+  background: #fdecec;
+  color: #b3261e;
+  box-shadow: 0 4px 0 #f3c4c4;
+}
+
+.btn.copied {
+  background: var(--gron);
+  color: #fff;
+  box-shadow: 0 4px 0 var(--gron-mork);
+}
+
+/* --- Formulärkontroller ---------------------------------------------------- */
+
+.select {
+  font-family: var(--font);
+  font-size: 1.1rem;
+  padding: 12px 14px;
+  border: 3px solid #d7e3f7;
+  border-radius: 14px;
+  background: #fbfdff;
+  color: var(--text);
+  cursor: pointer;
+}
+
+.select:focus { outline: none; border-color: var(--bla); }
+
+.btn.small.active { box-shadow: inset 0 0 0 2px var(--bla); }
+
+.badge {
+  display: inline-block;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--bla-mork);
+  background: #eef4ff;
+  padding: 2px 8px;
+  border-radius: 999px;
+  vertical-align: middle;
+}
+
+.error-list {
+  margin: 6px 0 0;
+  padding-left: 20px;
+}
+
+.error-list li { margin-bottom: 3px; }
+
+code {
+  font-family: "SFMono-Regular", "Consolas", "Menlo", monospace;
+  background: #eef4ff;
+  padding: 1px 6px;
+  border-radius: 6px;
+  font-size: 0.9em;
+}
+
+/* --- Elevkontotabell ------------------------------------------------------- */
+
+.table-scroll { overflow-x: auto; }
+
+.tbl {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 640px;
+}
+
+.tbl th {
+  text-align: left;
+  font-size: 0.9rem;
+  color: var(--text-svag);
+  padding: 8px 8px;
+  border-bottom: 2px solid #e2ecfb;
+}
+
+.tbl td {
+  padding: 6px 8px;
+  vertical-align: middle;
+}
+
+.tbl .cell {
+  width: 100%;
+  font-family: var(--font);
+  font-size: 1rem;
+  padding: 10px 12px;
+  border: 2px solid #d7e3f7;
+  border-radius: 10px;
+  background: #fbfdff;
+}
+
+.tbl .cell:focus { outline: none; border-color: var(--bla); }
+
+.tbl .avatar-sel {
+  font-size: 1.2rem;
+  padding: 8px 10px;
+}
+
+.btn-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.btn-row.center {
+  justify-content: center;
+}

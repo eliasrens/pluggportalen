@@ -8,7 +8,7 @@
 
 /* --- Sidan fyller allt bredvid menyn. På en dator rullar listan och detaljerna var för sig. */
 body:has(.mk-page) .container { max-width: none; margin: 0; padding: 0; }
-.larare-ui.mk-page { position: relative; isolation: isolate; min-height: calc(100vh - var(--lm-topp, 0px)); }
+.larare-ui.mk-page { position: relative; isolation: isolate; min-width: 0; min-height: calc(100vh - var(--lm-topp, 0px)); }
 .mk-page::before { content: ""; position: fixed; inset: 0; z-index: -1; background: var(--lu-bakgrund); }
 .mk-page .lu-lista { container: kl-lista / inline-size; }
 .mk-page .mk-topp:has(> :empty:only-child) { display: none; }
@@ -21,9 +21,7 @@ body:has(.mk-page) .container { max-width: none; margin: 0; padding: 0; }
 .mk-page .kl-huvud { margin-bottom: var(--lu-avst-16); }
 .mk-page .lu-huvud { justify-content: flex-start; align-items: center; }
 .mk-page .kl-huvudinfo { display: inline-flex; min-width: max-content; align-items: center; gap: var(--lu-avst-8); }
-.mk-page .kl-fraga { flex: none; width: 28px; height: 28px; border: 1px solid var(--lu-kant); border-radius: 50%; font: 600 var(--lu-text-1)/1.45 var(--lu-typsnitt); }
-.mk-page .kl-hjalptext { max-width: 720px; margin: var(--lu-avst-8) 0 0; }
-.mk-page .kl-hjalptext a, .mk-page .lu-svag a { color: var(--lu-markering); }
+.mk-page .lu-svag a { color: var(--lu-markering); }
 .mk-page .kl-flash { margin-top: var(--lu-avst-8); }
 
 /* --- Det här sparades inte (missat.js): längst ned i fönstret, på alla lärarsidor -- */
@@ -50,12 +48,10 @@ body:has(.mk-page) .container { max-width: none; margin: 0; padding: 0; }
 
 /* ==========================================================================
    De äldre formulären och tabellerna, på sidan och i deras dialoger. De hämtar
-   färgerna genom --t-variablerna, som här pekar på samma tokens som resten.
+   färgerna genom --t-variablerna, som pekar på samma tokens som resten (styles/05-larare-mork.css).
    ========================================================================== */
 .teacher-dark.larare-ui {
-  --t-bg: var(--lu-bakgrund); --t-surface: var(--lu-bakgrund); --t-surface-2: var(--lu-bakgrund); --t-raised: var(--lu-yta);
-  --t-border: var(--lu-linje); --t-border-strong: var(--lu-kant); --t-text: var(--lu-text); --t-muted: var(--lu-text-svag);
-  --t-accent: var(--lu-markering); --t-accent-strong: var(--lu-knapp-hovring); --t-accent-soft: var(--lu-hovring); --t-shadow: none;
+  --t-raised: var(--lu-yta); --t-accent-strong: var(--lu-knapp-hovring);
   --text: var(--lu-text); --text-svag: var(--lu-text-svag); --bla: var(--lu-markering); --bla-mork: var(--lu-markering); --rod: var(--lu-ta-bort);
   color: var(--lu-text);
 }

@@ -15,8 +15,8 @@
 // stada() när sidan eller klassen byts: stäng lyssnare.
 // ============================================================================
 
-import { detaljyta, fallbar, h, laddaLarareUi, sidhuvud } from "../larare-ui/index.js";
-import { errText, wireHashLinks } from "../teacher-shared.js";
+import { detaljyta, fallbar, h, hjalp, laddaLarareUi, sidhuvud } from "../larare-ui/index.js";
+import { errText } from "../teacher-shared.js";
 
 let stil = null;
 const hamtaStil = (fil) => new Promise((klar) => {
@@ -27,20 +27,6 @@ const hamtaStil = (fil) => new Promise((klar) => {
 export function laddaStil() {
   stil ||= laddaLarareUi().then(() => Promise.all(["klassen.css", "elever.css", "hur.css", "ser.css", "schema.css", "klasscentret.css"].map(hamtaStil)));
   return stil;
-}
-
-let nr = 0;
-/** Ett litet ? som visar och döljer en hjälptext. html är sidans egen text, aldrig något någon skrivit in. */
-export function hjalp(html, ctx, namn = "Hjälp om sidan") {
-  const id = `kl-hjalp-${++nr}`;
-  const text = h("p", { class: "lu-svag kl-hjalptext", id, role: "note", hidden: true });
-  text.innerHTML = html;
-  if (ctx) wireHashLinks(ctx, text);
-  const knapp = h("button", { type: "button", class: "lu-ikonknapp kl-fraga", "aria-label": namn, title: namn, "aria-expanded": "false", "aria-controls": id, on: { click: () => {
-    text.hidden = !text.hidden;
-    knapp.setAttribute("aria-expanded", String(!text.hidden));
-  } } }, "?");
-  return { knapp, text };
 }
 
 /** Sidans huvud: rubriken, klassen, ? och knapparna till höger (högst en ifylld). */

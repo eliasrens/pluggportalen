@@ -1,30 +1,15 @@
 /* ==========================================================================
-   Lärarsidan (teacher.js)
+   Lärarsidan – rubriker, tomma lägen och lärarspärren. Färgerna: 05-larare-mork.css.
    ========================================================================== */
 
-/* Länkar i lärarvyer (data-hash-navigering) ska se ut som länkar. */
+/* Länkar med data-hash har ingen egen stil i webbläsaren. */
 .teacher-page .hint a,
 .empty-state-text a {
-  color: var(--bla-mork);
+  color: var(--lu-markering);
   font-weight: 700;
   text-decoration: underline;
   text-underline-offset: 2px;
   cursor: pointer;
-}
-
-/* --- Diskret sidtitel på undersidor --------------------------------------- */
-/* Översikts-hubben (hero + genvägskort) och det stora hjälte-sidhuvudet med
-   brödsmula/ingress är borttagna (issue #304) – menyn orienterar. Kvar är
-   bara en diskret sidtitel. */
-
-.teacher-head-slim {
-  margin: 4px 2px 14px;
-}
-
-.teacher-page-title {
-  margin: 0;
-  font-size: 1.35rem;
-  color: var(--text);
 }
 
 .subhead { font-size: 1.15rem; margin: 0 0 12px; }
@@ -34,9 +19,7 @@
 .empty-state {
   text-align: center;
   padding: 32px 22px;
-  border: 2px dashed #d7e3f7;
   border-radius: var(--radie);
-  background: linear-gradient(160deg, #fbfdff, #f2f8ff);
 }
 
 .empty-state-icon {
@@ -46,17 +29,18 @@
   margin-bottom: 8px;
 }
 
-.empty-state-title { margin: 0 0 6px; font-size: 1.2rem; color: var(--text); }
+.empty-state-title { margin: 0 0 6px; font-size: 1.2rem; }
 
 .empty-state-text {
   margin: 0 auto 16px;
   max-width: 44ch;
-  color: var(--text-svag);
   font-size: 0.95rem;
 }
 
 /* --- Lärarspärr (gate) ---------------------------------------------------- */
 
+.teacher-dark.gate-sida { background: none; } /* säsongens bakgrund syns (32-sasong.css) */
+.bara-admin { position: relative; isolation: isolate; padding: var(--lu-avst-32); }
+.bara-admin::before { content: ""; position: fixed; inset: 0; z-index: -1; background: var(--lu-bakgrund); }
 .gate-panel { max-width: 460px; }
 .gate-icon { font-size: 3.2rem; line-height: 1; display: block; margin-bottom: 4px; }
-

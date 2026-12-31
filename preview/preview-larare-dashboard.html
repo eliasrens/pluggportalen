@@ -19,13 +19,12 @@
 
     <script type="module">
       // Rendera lärarsidans CHROME med de RIKTIGA delade byggstenarna
-      // (teacherNav/teacherHead/emptyState/icon) + samma markup som
+      // (teacherNav/emptyState/icon) + samma markup som
       // teacher-classes.js producerar. Ingen Firebase-inloggning behövs –
       // vi visar bara utseendet (dashboard + toppnav) i mörkt tema.
       import {
         icon,
         teacherNav,
-        teacherHead,
         emptyState,
         el,
       } from "/src/teacher-shared.js";
@@ -56,7 +55,7 @@
 
       const container = el(`<div class="teacher-page teacher-dark"></div>`);
       container.appendChild(teacherNav(ctx, "klasser"));
-      container.appendChild(teacherHead(ctx, { icon: "users", title: "Klasser & elever" }));
+      container.appendChild(el(`<h1>Klasser & elever</h1>`));
 
       const view = el(`<div>
         <div class="panel">

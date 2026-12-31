@@ -27,7 +27,8 @@ export async function installera() {
   Object.defineProperty(El.prototype, "isConnected", { configurable: true, get() { return doc.body.contains(this); } });
   El.prototype.scrollIntoView = () => {};
   Object.assign(globalThis.window, { scrollY: 0, scrollTo() {} });
-  Object.assign(globalThis, { matchMedia: () => ({ matches: lage.smalt }), innerHeight: 900 });
+  Object.assign(globalThis, { matchMedia: () => ({ matches: lage.smalt }), innerHeight: 900, getComputedStyle: () => ({ getPropertyValue: () => "" }) });
+  doc.body.style.setProperty = () => {};
   installeraWebbStubbe();
   after(() => dom.avinstallera());
   beforeEach(() => { lage.smalt = false; doc.body.replaceChildren(); doc.activeElement = null; doc._ls = {}; });

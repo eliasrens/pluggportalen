@@ -32,11 +32,10 @@ export async function pageLarareKlassen(ctx) {
     vy = await import("./teacher-mina-klasser.js");
   } catch (err) {
     ctx.app.replaceChildren(
-      el(`<div class="teacher-page teacher-dark"><div class="panel"><div class="msg error">
+      el(`<div class="teacher-page"><div class="panel"><div class="msg error">
         Kunde inte ladda klassvyn – ladda om sidan om en stund. (${esc(err.message)})</div></div></div>`)
     );
     return;
   }
   if (!bytteTillAdmin()) return vy.mountKlassen(ctx);
 }
-export const pageLarareKlasser = pageLarareKlassen; // bakåtkompatibelt namn (teacher.js)

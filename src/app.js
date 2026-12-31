@@ -1,7 +1,7 @@
 // ============================================================================
 // Pluggporten – app.js
 // Hash-router och de gemensamma sidorna (start + lärare). Elevsidorna ligger i
-// pages-elev.js, lärarsidorna i teacher.js och delade UI-hjälpare i ui.js.
+// pages-elev.js, lärarsidorna i teacher-*.js och delade UI-hjälpare i ui.js.
 // Avatarer i avatars.js.
 //
 // Sidor / routes:
@@ -78,7 +78,7 @@ export { AVATARS, avatarEmoji } from "./avatars.js";
 // diskreta "Lärare →"-länken på porten) – lärarspärren renderGate är kvar
 // oförändrad på #/larare/klasser.
 
-// Delad kontext som lärarsidorna (teacher.js) får: app-ytan, navigering och
+// Delad kontext som lärarsidorna (teacher-*.js) får: app-ytan, navigering och
 // topbar-renderaren. Håller lärarmodulen fri från globala beroenden.
 const teacherCtx = { app, go, renderTopbar };
 

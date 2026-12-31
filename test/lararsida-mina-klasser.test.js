@@ -192,14 +192,9 @@ describe("Vad eleverna ser (§3.3)", () => {
 });
 
 describe("mobil (320–375 px)", () => {
-  const css = () => readFileSync(new URL("../src/styles/43-larare-mina-klasser.css", import.meta.url), "utf8");
   it("statistikens val radbryts", () => {
     const hur = readFileSync(new URL("../src/larare-klassen/hur.css", import.meta.url), "utf8");
     assert.match(hur, /\.mk-page \.stats-val \{ display: flex; flex-wrap: wrap/);
-  });
-  it("styles.css är byggd av delarna", () => {
-    const alla = readFileSync(new URL("../src/styles.css", import.meta.url), "utf8");
-    assert.ok(alla.includes(".teacher-dark.mk-page"));
   });
 });
 

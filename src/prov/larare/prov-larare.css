@@ -120,9 +120,9 @@
   .uv-form .provl-kort-knappar { width: 100%; margin-left: 0; }
 }
 
-/* --- Förhandsvisa som elev: elevens egen provvy (prov-elev.css, #740) i en dialog. Oförändrad. --- */
+/* --- Förhandsvisa som elev: elevens egen provvy (prov-elev.css, #740) i en dialog. Oförändrad: .larare-projektor (tokens.css). --- */
 .provl-dialog { width: min(860px, calc(100vw - 24px)); max-height: calc(100vh - 32px); padding: 0; border: 1px solid var(--t-border-strong); border-radius: 16px; background: var(--t-bg); box-shadow: var(--t-shadow); }
-.provl-dialog::backdrop { background: rgba(4, 7, 11, 0.72); }
+.provl-dialog::backdrop { background: var(--t-bakom); }
 .provl-dialog > .provl-dialog-inre { display: grid; gap: 14px; padding: 18px 20px 20px; }
 .provl-dialog .provl-dialog-topp { display: flex; gap: 12px; align-items: flex-start; justify-content: space-between; }
 .provl-dialog .provl-dialog-topp .subhead { margin: 0; }

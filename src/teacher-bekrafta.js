@@ -34,6 +34,7 @@ export function bekrafta(host, { text, knapp, farlig = true, onJa, onAvbryt }) {
     } catch (err) {
       msg.innerHTML = `<span class="gc-err">${esc(errText(err))}</span>`;
       ja.disabled = false;
+      if (ruta.isConnected) ruta.querySelector(".et-avbryt").focus(); // knappen Ja var avstängd och tappade fokus
     }
   });
   ruta.querySelector(".et-avbryt").addEventListener("click", () => onAvbryt());

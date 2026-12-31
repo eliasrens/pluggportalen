@@ -10,9 +10,9 @@
 // Laddas med import() (#271).
 // ============================================================================
 
-import { h, sidhuvud } from "../larare-ui/index.js";
+import { h, hjalp as visaHjalp, sidhuvud } from "../larare-ui/index.js";
 import { oppnaYta } from "../larare-undervisning/vy.js";
-import { isTeacher, wireHashLinks } from "../teacher-shared.js";
+import { isTeacher } from "../teacher-shared.js";
 import { vaktaSidan } from "./vakt.js";
 
 /** Kör gor() en gång, när `sidan` inte längre ligger i `app` – vart läraren än gick, och hur. */
@@ -57,18 +57,11 @@ export function bytbarVy(stada) {
   };
 }
 
-let nr = 0;
 /** Sidans rubrik, ? som visar hjälptexten, och knapparna (högst en ifylld). hjalp är sidans egen HTML. */
 export function huvud(ctx, { rubrik, hjalp, knappar = [] }) {
   const topp = sidhuvud({ rubrik, knappar });
   if (!hjalp) return topp;
-  const text = h("p", { class: "lu-svag ma-hjalptext", id: `ma-hjalp-${++nr}`, role: "note", hidden: true });
-  text.innerHTML = hjalp;
-  wireHashLinks(ctx, text);
-  const knapp = h("button", { type: "button", class: "lu-ikonknapp ma-fraga", "aria-label": `Hjälp om ${rubrik}`, "aria-expanded": "false", "aria-controls": text.id, on: { click: () => {
-    text.hidden = !text.hidden;
-    knapp.setAttribute("aria-expanded", String(!text.hidden));
-  } } }, "?");
+  const { knapp, text } = visaHjalp(hjalp, ctx, `Hjälp om ${rubrik}`);
   topp.querySelector(".lu-sidrubrik").after(h("span", { class: "lu-vaxer" }, knapp));
   return h("div", {}, topp, text);
 }

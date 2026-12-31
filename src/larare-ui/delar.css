@@ -9,6 +9,10 @@
 /* --- Sidhuvud: klassens namn är aldrig större än raderna i listan ------------ */
 .larare-ui .lu-huvud { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--lu-avst-8) var(--lu-avst-24); min-height: 46px; margin: 0; }
 .larare-ui .lu-sidrubrik { margin: 0; color: var(--lu-text); font-size: var(--lu-text-6); font-weight: 600; line-height: 1.1; letter-spacing: -0.025em; text-wrap: balance; }
+/* ? bredvid rubriken, och hjälptexten som den visar */
+.larare-ui .lu-ikonknapp.lu-fraga { flex: none; width: 28px; height: 28px; border: 1px solid var(--lu-kant); border-radius: var(--lu-horn-3); font: 600 var(--lu-text-1)/1.45 var(--lu-typsnitt); }
+.larare-ui .lu-hjalptext { max-width: 720px; margin: var(--lu-avst-8) 0; }
+.larare-ui .lu-hjalptext :is([href]) { color: var(--lu-markering); }
 .larare-ui .lu-sidklass { margin-left: var(--lu-avst-4); color: var(--lu-text-svag); font-size: var(--lu-text-2); font-weight: 550; letter-spacing: 0; white-space: nowrap; }
 
 /* --- Listan ------------------------------------------------------------------ */

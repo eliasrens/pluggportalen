@@ -6,7 +6,7 @@
 //   * Små DOM-/text-hjälpare (el, esc, copyText, wireHashLinks).
 //   * Flik-registryn (TEACHER_TABS), kopplingen till vänstermenyn (teacherNav, #994)
 //     och kartan över gamla adresser (TEACHER_REDIRECTS).
-//   * Diskret sidtitel (teacherHead) och vänliga tomtillstånd (emptyState).
+//   * Vänliga tomtillstånd (emptyState).
 //   * renderGate: lärarspärren, laddas lat ur teacher-gate.js.
 //
 // Sidorna anropas från app.js router med ctx = { app, go, renderTopbar }.
@@ -171,7 +171,8 @@ function lazyPage(load, fn, admin = false) {
 
 function loadFailed(ctx, err) {
   ctx.renderTopbar();
-  ctx.app.replaceChildren(el(`<div class="teacher-page teacher-dark"><div class="panel"><div class="msg error">
+  // Utan .teacher-dark: lärarsidans färger laddas med sidan, och de kan också saknas.
+  ctx.app.replaceChildren(el(`<div class="teacher-page"><div class="panel"><div class="msg error">
       Kunde inte ladda lärarsidan – ladda om sidan om en stund. (${esc(err.message)})</div></div></div>`));
 }
 
@@ -186,10 +187,7 @@ export function errText(err) {
 
 function renderAdminOnly(ctx) {
   ctx.renderTopbar();
-  const page = el(`<div class="teacher-page teacher-dark"><div class="panel">
-    <div class="msg warn">${ADMIN_ONLY}</div></div></div>`);
-  page.prepend(teacherNav(ctx, ""));
-  ctx.app.replaceChildren(page);
+  return import("./teacher-gate.js").then((m) => m.renderAdminOnly(ctx, ADMIN_ONLY), (err) => loadFailed(ctx, err));
 }
 
 /**
@@ -340,21 +338,6 @@ export function teacherNav(ctx, active, { klasser, elever } = {}) {
     topp.before(el(`<div class="msg error">Menyn kunde inte laddas – ladda om sidan om en stund.</div>`));
   });
   return topp;
-}
-
-/**
- * Diskret sidtitel för en lärar-undersida (#304: menyn orienterar). `emoji`/
- * `title` behålls, ev. `lead` ignoreras – eller en flik-nyckel ur TEACHER_TABS.
- */
-export function teacherHead(_ctx, opts = {}) {
-  // #440: en flik-nyckel (sträng) hämtar titel + ikon ur TEACHER_TABS.
-  if (typeof opts === "string") opts = TEACHER_TABS.find((t) => t.key === opts) || {};
-  const { emoji = "", title = "", icon: iconName = "" } = opts;
-  // Chromet är emoji-fritt (#363): linje-ikon; `emoji` ritas bara utan ikon (bakåtkompatibelt).
-  const mark = iconName ? `<span class="teacher-page-ic" aria-hidden="true">${icon(iconName, 22)}</span>` : emoji ? `${esc(emoji)} ` : "";
-  return el(`<header class="teacher-head-slim">
-    <h1 class="teacher-page-title">${mark}<span>${esc(title)}</span></h1>
-  </header>`);
 }
 
 /**

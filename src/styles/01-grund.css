@@ -20,6 +20,7 @@
   --skugga: 0 6px 0 rgba(0, 0, 0, 0.12);
   --skugga-mjuk: 0 8px 24px rgba(31, 45, 74, 0.12);
   --radie: 18px;
+  --larare-botten: #0b0f14; /* bakom lärarsidan tills menyn är laddad, och bakom projektorvyerna */
   --font: "Baloo 2", "Segoe UI Rounded", system-ui, -apple-system, "Segoe UI",
     Roboto, sans-serif;
 

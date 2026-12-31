@@ -100,6 +100,7 @@ satt("document", {
   getElementById: byId, createElement: () => new El(), createElementNS: () => new El(),
   querySelector: () => null, querySelectorAll: () => [], addEventListener() {}, removeEventListener() {},
 });
+document.head.append = (...n) => n.forEach((e) => setTimeout(() => e.skicka?.("load"), 0)); // stilmallarna är framme direkt
 satt("matchMedia", () => ({ matches: true, addEventListener() {}, removeEventListener() {} }));
 satt("requestAnimationFrame", () => 0);
 
@@ -177,6 +178,15 @@ const hitta = (rot, sok) => {
   for (const b of [...rot.barn, ...rot.valda.values()]) { const t = b instanceof El && hitta(b, sok); if (t) return t; }
   return null;
 };
+/** Sidomenyn ritas efter sidan: på en belastad dator är den inte alltid framme. Högst 5 s. */
+async function vantaPa(rot, sok) {
+  for (const slut = Date.now() + 5000; ;) {
+    const e = hitta(rot, sok);
+    if (e) return e;
+    if (Date.now() > slut) throw new Error(`${sok} kom aldrig fram`);
+    await new Promise((r) => setTimeout(r, 15));
+  }
+}
 
 await import("../../src/app.js");
 await bild();
@@ -187,7 +197,7 @@ for (const [vad, arg] of steg) {
     kort.querySelector("#p").value = "lilla123";
     await kort.querySelector("#form").skicka("submit");
   } else if (vad === "avatar") await hitta(app, "#save").querySelector("#save").skicka("click");
-  else if (vad === "loggaUt") await hitta(byId("sidebar-body"), "#logout-btn").querySelector("#logout-btn").skicka("click"); // sidomenyn
+  else if (vad === "loggaUt") await (await vantaPa(byId("sidebar-body"), "#logout-btn")).querySelector("#logout-btn").skicka("click"); // sidomenyn
   else if (vad === "tappa") await bytAuth(null);
   else if (vad === "ga") byt(arg);
   await bild();

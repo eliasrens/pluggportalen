@@ -5,6 +5,7 @@
    preview/larare-forslag-m/farger.css, och test/larare-ui-tokens.test.js håller
    dem lika, räknar kontrasten (WCAG AA) och vaktar gränserna: 6 textstorlekar,
    3 hörn och avstånden 4–48.
+   Överst lärarsidans egna färger. Sist innehåll som har egna: elevens uppgifter, papper och projektorn.
    Allt gäller bara inuti .larare-ui. Mörkt är standard; ljust är
    data-tema="ljus" på samma element. Prefixet --lu- krockar inte med elevsidans
    variabler (--text, --bla …). Namnen säger vad färgen är till för.
@@ -88,4 +89,48 @@
 }
 @media (max-width: 1099px) {
   .larare-ui { --lu-rad: 52px; }
+}
+
+/* ==========================================================================
+   Innehåll med egna färger: det som eleven ser eller som skrivs ut. Samma i mörkt och
+   ljust läge, utom provets färggränser. Används bara till det som står i väljaren.
+   ========================================================================== */
+
+/* Provets färggränser (#796): alltid tillsammans med symbol och text */
+.larare-ui :is(.provl-st, .provl-r) { --st-gron: #6FCF97; --st-gul: #E2B84A; --st-rod: #F0907F; }
+.larare-ui[data-tema="ljus"] :is(.provl-st, .provl-r) { --st-gron: #1B7A48; --st-gul: #855B00; --st-rod: #B0413A; }
+
+/* Papper: provet (prov/prov-utskrift.css) och inloggningskorten (styles/22-larare-inloggning.css) */
+.larare-ui .provl-ut-sida {
+  --ut-papper: #FFFFFF; --ut-black: #1F2A3A; --ut-svag: #5B6878; --ut-linje: #8A96A6; --ut-ruta: #F7F9FB; --ut-accent: #2463B8;
+  --ut-gron: #1F6B44; --ut-gul: #7A5600; --ut-rod: #9A3D33;
+}
+.larare-ui .login-card {
+  --lc-papper: #FFFFFF; --lc-text: #1F2A44; --lc-svag: #5B6B82; --lc-linje: #EEF2F8; --lc-klipp: #B9C9E6; --lc-namn: #3B3350;
+  --lc-klass: #5A6C96; --lc-klass-yta: #EEF3FB; --lc-adress: #FFF8E1; --lc-adress-kant: #F7C948;
+}
+
+/* Elevens uppgifter i statistiken: Bråkresans kort och Ekvationsresans räknehäfte */
+.larare-ui :is(.brl-uppg, .brl-ljus, .brl-test-uppg, .ekt-hafte) {
+  --ljus-yta: #F7F9FC; --ljus-kort: #FFFFFF; --ljus-text: #1F2D4A; --ljus-svag: #55627A; --ljus-kant: #8894A8; --ljus-facit: #F4F6FA; --ljus-ratt: #136B3C; --ljus-fel: #8A4B00;
+  --hafte-yta: #FFFEF8; --hafte-linje: #CFE0F5; --hafte-rod: #D63031; --hafte-svag: #5B6B86; --hafte-mitten: #3D4F6B;
+}
+
+/* Schack: brädets klockor och pjäsernas färg */
+.larare-ui :is(.sl-farg, .sl-ask-bradet) {
+  --sl-text: #3B3350; --sl-klocka: #E9E4D8; --sl-klocka-gar: #FFFFFF; --sl-klocka-ring: #F2C94C; --sl-klocka-lite: #C0392B;
+  --sl-vit: #FFF3DC; --sl-vit-kant: #3B3350; --sl-svart: #555C6E; --sl-svart-kant: #C9CFDB;
+}
+
+/* ==========================================================================
+   Projektorvyn för läxor och ramen runt "Förhandsvisa som elev". De har kvar färgerna
+   från före Hav och följer aldrig lärarens val av ljust läge.
+   ========================================================================== */
+.teacher-dark.larare-projektor {
+  --t-bg: #0F1419; --t-surface: #161D26; --t-surface-2: #1B232E; --t-raised: #202A36;
+  --t-border: rgb(255 255 255 / 9%); --t-border-strong: rgb(255 255 255 / 16%);
+  --t-text: #E7EDF3; --t-muted: #93A2B3; --t-platshallare: #66748A;
+  --t-accent: #2EC16E; --t-accent-strong: #27AE60; --t-accent-soft: rgb(46 193 110 / 14%); --t-accent-text: #08130C; --t-ok-text: #7EE0A6;
+  --t-varning: #F2C94C; --t-varning-text: #F5D77A; --t-fel: #EB5757; --t-fel-text: #FF9D9D; --t-fara: #EB5757; --t-fara-text: #FF9D9D;
+  --t-shadow: 0 10px 30px rgb(0 0 0 / 40%); --t-bakom: rgb(4 7 11 / 72%);
 }
