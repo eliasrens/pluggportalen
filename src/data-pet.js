@@ -7,9 +7,9 @@
 // Datamodell (studentData.pets: array av pet-objekt):
 //   { id, name, eggBoughtAt, hasHeatLamp, speciesId, hatchedAt, stage,
 //     feedCount, lastFedAt, pos: { x, y }, stowed }  (pos i procent av scenen)
-//   stowed = true → djuret är UNDANSTUVAT ("Mina djur"): det promenerar/äter
-//   inte (utanför walkers()) men behåller namn/steg/feedCount och räknas som
-//   ägt. Lägg tillbaka → fortsätter som förr. Se setPetStowed.
+//   pos och stowed (undanstuvat) hör till 2D-rummet: inget skriver dem, men de
+//   ligger kvar hos eleven så att det går att gå tillbaka (docs/RUM-3D.md).
+//   Djurets plats i 3D ligger i room.tre.
 //
 // Matning via äpplen (ersätter den gamla gratis-panelknappen): köp/utläggning
 // av äpplen (appleCount/floorApples, buyApple/placeApple) bor i äppel-ekonomin
@@ -279,40 +279,5 @@ export async function setPetName(petId, name, studentId = currentStudentId()) {
     const next = [...pets];
     next[i] = { ...next[i], name: clean };
     return { write: true, pets: next, result: { ok: true, pet: next[i], pets: next } };
-  });
-}
-
-/**
- * Stuva undan / lägg tillbaka ett husdjur: sätter pet-postens stowed-flagga.
- * Djuret TAPPAS aldrig – det ligger kvar i pets[] (räknas som ägt, behåller
- * namn/steg/feedCount) men promenerar/äter inte medan stowed:true. En
- * transaktion – samma mönster som setPetName.
- * @returns {Promise<{ok: boolean, pet: object|null, pets: object[]}>}
- */
-export async function setPetStowed(petId, stowed, studentId = currentStudentId()) {
-  return updatePets(studentId, (pets) => {
-    const i = pets.findIndex((p) => p.id === petId);
-    if (i === -1) return { result: { ok: false, pet: null, pets } };
-    const next = [...pets];
-    next[i] = { ...next[i], stowed: !!stowed };
-    return { write: true, pets: next, result: { ok: true, pet: next[i], pets: next } };
-  });
-}
-
-/**
- * Spara husdjurens positioner i rummet: { [petId]: { x, y } } (procent 0–100).
- * @returns {Promise<{pets: object[]}>}
- */
-export async function savePetPositions(positions, studentId = currentStudentId()) {
-  return updatePets(studentId, (pets) => {
-    let changed = false;
-    const next = pets.map((p) => {
-      const pos = positions[p.id];
-      if (!pos) return p;
-      changed = true;
-      return { ...p, pos: { x: pos.x, y: pos.y } };
-    });
-    if (!changed) return { result: { pets } };
-    return { write: true, pets: next, result: { pets: next } };
   });
 }

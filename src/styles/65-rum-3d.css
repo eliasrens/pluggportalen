@@ -167,7 +167,9 @@ html:has(.rum3d), html:has(.rum3d) body { overscroll-behavior-x: none; }
 /* Meddelandet står bredvid kamratens kort, aldrig under det: vänsterkanten är kortets plats och största bredd, och lite luft. */
 .rum3d-besok .rum3d-besked { left: 150px; right: 150px; margin: 0 auto; transform: none; max-width: calc(100% - 300px); }
 
-.rum3d-reserv { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 80px 24px 24px; text-align: center; font-weight: 700; }
+.rum3d-reserv { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 80px 24px 24px; text-align: center; font-weight: 700; background: #cfe9f6; color: #3b3350; pointer-events: auto; }
+.rum3d-reserv p { margin: 0; max-width: 34em; }
+.rum3d-reserv-vagar { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
 
 @container (min-width: 1000px) {
   .rum3d-osparat { left: auto; right: 14px; bottom: calc(var(--rum3d-lada, 160px) + 10px); transform: none; max-width: calc(100% - 500px); }

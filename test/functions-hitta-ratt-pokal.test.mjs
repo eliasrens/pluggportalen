@@ -20,7 +20,7 @@ import admin from "firebase-admin";
 import { submit, stangTopplista } from "../functions/hitta-ratt-core.js";
 import { PACKS } from "../functions/hitta-ratt/packs.js";
 import { ledare } from "../functions/hitta-ratt/rank.js";
-import { minaPokaler, pokalNyckel, rensaPokaler } from "../src/hitta-ratt/hr-pokal.js";
+import { minaPokaler } from "../src/hitta-ratt/hr-pokal.js";
 
 const PROJECT_ID = process.env.GCLOUD_PROJECT || "pluggportalen-so-2026";
 process.env.FIRESTORE_EMULATOR_HOST ||= "127.0.0.1:8080";
@@ -114,16 +114,12 @@ describe("Kartmästare-pokalen följer topplistans etta (test 12)", () => {
     await iTakt(PUNKT);
   });
 
-  it("ledarbyte: den nya ettan får pokalen, båda gamla ettorna tappar den – även utplacerad", async () => {
+  it("ledarbyte: den nya ettan får pokalen, båda gamla ettorna tappar den", async () => {
     await spela("hrp-a", PUNKT, punktSvar(PUNKT, 15));
     await spela("hrp-b", PUNKT, punktSvar(PUNKT, 15));
-    // hrp-a har ställt ut sin pokal i rummet.
-    const rumA = { soffa: { x: 20, y: 80 }, [pokalNyckel(PUNKT.id)]: { x: 50, y: 80 } };
     await spela("hrp-c", PUNKT, punktSvar(PUNKT, 18));
     assert.deepEqual(await pokalAgare(PUNKT.id), ["hrp-c"]);
-    const giltiga = new Set(minaPokaler(await metaDok(), "hrp-a").map((p) => p.nyckel));
-    assert.equal(rensaPokaler(rumA, giltiga), 1, "den utplacerade pokalen städas bort");
-    assert.deepEqual(Object.keys(rumA), ["soffa"]);
+    assert.ok(!minaPokaler(await metaDok(), "hrp-a").some((p) => p.packId === PUNKT.id));
     await iTakt(PUNKT);
   });
 

@@ -53,7 +53,7 @@ export function paletteCss(theme) {
   const w = decl(theme.world);
   const l = decl(theme.login);
   return (
-    (w ? `.varld-stage,.room-window{${w}}` : "") +
+    (w ? `.varld-stage{${w}}` : "") +
     // .port-overgang: port-overgang.js flyttar scenens SVG dit (utanför
     // .port-scen) – utan den här blev zoomen sommargrön (#727).
     (l ? `.port-scen,.port-overgang,body:has(.sz-gate){${l}}` : "")

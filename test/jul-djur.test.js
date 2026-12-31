@@ -182,8 +182,8 @@ test("texterna: julklappsägg 🎁 för Jul-djuren, pumpaägg 🎃 för Hallowee
   assert.equal(kopMeddelande({ id: "hund", name: "Hund", emoji: "🐶" }, {}), "Du köpte Hund! 🐶 Du hittar den i Mitt rum.");
   assert.equal(kopMeddelande({ id: "animal_cow", name: "Ko", emoji: "🐄" }, {}),
     `Du köpte Ko! 🐄 Du hittar den i Mitt rum.${GARDEN_SYNS ? " I laggården kan du välja om den ska bo i hagen eller ladan." : ""}`); // gömd gård: #1027
-  // Rummet och panelen tar äggets emoji/namn från arten (ingen hårdkodad 🎃 kvar).
-  for (const f of ["src/pages-rum-pets.js", "src/pages-rum-pet-panel.js"]) {
+  // Äggets panel tar äggets emoji/namn från arten (ingen hårdkodad 🎃).
+  for (const f of ["src/rum3d/djur-klack.js"]) {
     assert.doesNotMatch(readFileSync(new URL("../" + f, import.meta.url), "utf8"), /🎃/, f);
   }
 });

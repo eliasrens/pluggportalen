@@ -147,6 +147,212 @@ Gården är gömd med `GARDEN_SYNS` i `src/gard-syns.js` (#1027). Då äter häs
   innan servern har svarat kan tuggan vara borta, och rätten har kvar sitt förra steg. Eleven förlorar ingen mat, och äter en gång
   till. Det är med flit: reglerna släpper bara igenom ett steg i taget, så en gammal tugga kan vara fel när den skickas igen.
 
+## Svaga datorer, och när 3D inte går
+
+Rummet börjar på nivån Mellan. Orkar datorn inte sänker vakten (`src/tre/vakt.js`) nivån ett steg i taget, ner till Låg, och fliken minns
+den. Orkar datorn inte ens Låg stängs rummet, efter flera långsamma mätningar i rad.
+
+Går 3D inte alls står en ruta i stället för rummet: `reservRuta` i `src/ui-grund.js`. Den säger vad som hänt och har knapparna
+**Försök igen**, **Till shoppen** och **Till byn**. Visas gården finns också **Till gården**.
+
+| När | Vad eleven läser |
+| --- | --- |
+| Datorn saknar WebGL | Rummet i 3D går inte att visa på den här datorn. Dina saker är kvar. |
+| Datorn är för långsam, eller tappar grafiken två gånger på en minut | Datorn orkar inte visa rummet i 3D just nu. Dina saker är kvar. |
+| three, scenen eller elevens rum gick inte att ladda | Rummet gick inte att öppna. Dina saker är kvar. |
+| Rummets egen kod gick inte att ladda | Samma text. "Försök igen" laddar om sidan |
+
+Hos en klasskamrat visas samma ruta. Vad eleven inte kan göra utan 3D: [rum-3d/val/bytet.md](rum-3d/val/bytet.md).
+
+## Vägen tillbaka
+
+2D-rummets kod finns inte i appen, men i git: taggen `rum-2d-sista` sitter på sista committen på main före bytet (#1021). Vägen tillbaka
+är att göra bytet ogjort med `git revert`. Allt annat som har kommit till main efteråt är kvar.
+
+**Databasen ska inte ändras.** 3D-rummet har aldrig skrivit i 2D-rummets fält. Elevernas 3D-rum och deras rumstid får ligga kvar.
+**Regler och functions ska inte heller ändras.** En regel som 3D eller Rumstid (#1022) har lagt till stör inte 2D-rummet. Därför
+behåller stegen nedan reglerna som de är i main, och bara webben deployas.
+
+### Det som försvinner
+
+Allt i epicen: 3D-rummet, 3D-besöken, Rumstid med lärarens reglage, och att gården är gömd. Gården syns alltså igen. Vill ni ha den gömd
+måste det byggas i 2D-koden, för då fanns inte `GARDEN_SYNS`.
+
+Figurerna i 3D (#1031) kan följa med ut. Steg 1 visar hur man ser efter, och hur man behåller dem.
+
+### 1. Gör bytet ogjort
+
+```
+git fetch origin --tags
+git switch --no-track -c rum-2d-tillbaka origin/main
+BYTET=$(git rev-list --first-parent --reverse rum-2d-sista..HEAD | head -1)
+git show --no-patch --format='%h %s' $BYTET
+```
+
+Sista raden ska visa mergen av "Mitt rum i 3D". Gör den inte det: leta upp rätt commit med
+`git log --first-parent --oneline rum-2d-sista..HEAD` och sätt `BYTET` till den, till exempel `BYTET=1a2b3c4`.
+Gör allt i samma terminal, för `BYTET` försvinner när den stängs.
+
+Se efter om figurerna kom med bytet:
+
+```
+git diff --name-only $BYTET^1 $BYTET -- src/figur3d | wc -l
+```
+
+Talet är antalet figurfiler. Är det större än 0 tar revert bort dem. Behåll dem om #1031 ska fortsätta: annars räknar git dem som redan mergade,
+och nästa merge därifrån kommer utan dem. 2D-rummet påverkas inte. Kommandot står lite längre ned.
+
+Gör bytet ogjort:
+
+```
+git revert --no-commit -m 1 $BYTET
+git checkout HEAD -- firestore.rules storage.rules functions docs/RUM-3D.md
+```
+
+Den andra raden behåller reglerna, och den här guiden som annars försvinner mitt i arbetet. Den ska köras efter revert, också om revert krockar.
+
+Raderna är desamma om PR:en slogs ihop till en commit (provat med git 2.53). Säger en äldre git att committen inte är en merge har inget hänt än:
+kör `git revert --no-commit $BYTET`, och sedan den andra raden en gång till. Utan den blir reglerna också de gamla.
+
+Ska figurerna vara kvar:
+
+```
+git checkout HEAD -- src/figur3d docs/FIGURER-3D.md docs/FIGURER-3D-PROV.md docs/figurer-3d preview/figurer-3d preview/preview-figurer-3d.html $(git ls-tree -r --name-only HEAD test | grep figur3d-)
+```
+
+Säger git "error: could not revert" har någon ändrat samma filer efter bytet: gör nästa avsnitt först. Annars:
+
+```
+git commit -m "Tillbaka till 2D-rummet"
+```
+
+### Om revert krockar
+
+Git har redan lagt tillbaka allt som inte krockar. Lös resten i den här ordningen.
+
+**a) Filer som bara finns för 3D: bort.** Det gäller också nya filer som har kommit till 3D-rummet efter bytet.
+
+```
+git rm -rq --ignore-unmatch -- src/rum3d 'test/rum3d-*' 'test/helpers/rum3d-*' 'preview/rum-3d*' 'preview/preview-rum-3d*'
+for f in $(git diff --name-only --diff-filter=U); do git cat-file -e "rum-2d-sista:$f" 2>/dev/null || git rm -q -- "$f"; done
+```
+
+**b) Filer som bara 2D-rummet använder: hämta från taggen.** Kommandot tar bara dem som krockar.
+
+```
+for f in $(git diff --name-only --diff-filter=U -- 'src/varld-rum*.js' 'src/pages-rum-pet*.js' src/brakresan/rum-drake.js src/hitta-ratt/hr-pokal.css src/styles/16-husdjur-sida.css src/styles/54-dekormat.css src/styles/55-sma-rum.css); do git checkout rum-2d-sista -- "$f"; done
+```
+
+**c) Resten: för hand.** Se vilka som är kvar med `git diff --name-only --diff-filter=U`. Mellan `<<<<<<<` och `=======` står main, mellan
+`=======` och `>>>>>>>` står 2D-koden. Behåll 2D-koden för det som rör rummet och ändringen från main för allt annat. Kör `git add <fil>` på varje fil.
+De här låter som rummets egna men används också av andra delar av appen, till exempel gården, trädgården och Klasscentret. Lös dem för hand:
+`src/art-room.js`, `src/rum-promenad.js`, `src/rum-promenad-golv.js`, `src/hitta-ratt/hr-pokal-rum.js`, `src/styles/10-rum.css` och `src/styles/21-husdjur-rum.css`.
+
+`src/styles.css` löses inte för hand. Ta den sist, när de andra är klara:
+
+```
+git checkout rum-2d-sista -- src/styles.css
+npm run build:css
+git add src/styles.css
+```
+
+Är det bråttom går det att ta en hel fil från taggen: `git checkout rum-2d-sista -- <fil>`. Då försvinner ändringen från main i den filen. Se först vad
+det är: `git diff $BYTET HEAD -- <fil>`.
+
+**Hämta aldrig de här från taggen:** `firestore.rules`, `storage.rules`, `functions/` och hela `src`. Då försvinner ändringar som inte har med rummet att göra.
+
+När `git diff --name-only --diff-filter=U` inte skriver något: `git commit -m "Tillbaka till 2D-rummet"`.
+
+Säger testerna i steg 2 att startgrafen har fel antal filer: rätt tal är `node admin/qa-bootgraf-bfs.mjs | wc -l`, efter committen och utan någon
+rad med "saknas". Vid bytet var det 109 med 2D-rummet och 100 med 3D-rummet.
+
+### 2. Kontrollera
+
+```
+git diff --stat rum-2d-sista -- src/varld-rum.js src/pages-varld.js src/pages-klasskamrat.js src/data-room.js src/styles
+npm run build:css
+git status --short
+node admin/qa-bootgraf-bfs.mjs | wc -l
+systemd-run --user --scope -q -p MemoryMax=3G -p MemorySwapMax=0 timeout 600 node --test --test-concurrency=2 test/hopp-bootgraf.test.js test/sma-rum.test.js test/dekormat.test.js test/kok-mobler.test.js test/rum-promenad-golv.test.js test/rum-inredning.test.js
+```
+
+De två `git`-raderna ska inte skriva något, om ingen annan har ändrat filerna efter bytet. Testerna ska vara gröna.
+
+**Leta trasiga importer.** Kod som har kommit till main efter bytet kan använda en fil som revert tog bort. Det säger git inget om, och alla test kan
+vara gröna ändå. Kör därför båda:
+
+```
+git grep -nE 'gard-syns|GARDEN_SYNS|rum3d/|varld-gard-djurplats|reservRuta' -- src ':!src/figur3d'
+node -e 'const fs=require("fs"),p=require("path");for(const f of require("child_process").execSync("git ls-files src test :!test/fraga-karna-sync.test.js :!test/klass-schema.test.mjs :!test/live-guldrush-delat.test.js :!test/matchdagen-fragor.test.js").toString().split("\n"))if(/\.m?js$/.test(f))for(const m of fs.readFileSync(f,"utf8").replace(/^\s*(\/\/|\*).*$/gm,"").matchAll(/(?:from|import)\s*\(?\s*["\x27](\.[^"\x27?]+\.m?js)/g))if(!fs.existsSync(p.join(p.dirname(f),m[1])))console.log("saknas",m[1],"i",f)'
+```
+
+Ingen av dem ska skriva något. Den första letar efter det som bara fanns med 3D-rummet, den andra efter varje import av en fil som inte finns, i appen
+och i testerna. De fyra testfiler den hoppar över har importer som bara är text. Skriver någon av dem en rad: ta bort importen och det som använder den,
+eller hela testet om det bara provar 3D-rummet. Kör `git commit -a --amend --no-edit` och sök igen. Då ligger allt i en commit, och det behövs för
+"Till 3D igen". Skriver `qa-bootgraf-bfs.mjs` "saknas …" är det samma fel, och då är talet ett för högt för varje sådan fil.
+
+Sökningen ser bara importer. Vill ni veta att alla andra test också håller: kör hela sviten, i delar, en del i taget.
+
+Titta på rummet: `PORT=8000 node server.mjs` och öppna <http://localhost:8000/preview/preview-sma-rum-926-app.html>.
+
+### 3. Ut till eleverna
+
+```
+git push -u origin rum-2d-tillbaka
+```
+
+Gör en PR av grenen och merga den till main. GitHub Pages deployar av sig själv. Kör sedan
+`firebase deploy --only hosting --project pluggportalen-so-2026` från main. Deploya inga regler och inga functions.
+Eleverna får 2D-rummet när de laddar om sidan, inom ungefär tio minuter.
+
+### Det eleven ser i 2D-rummet efteråt
+
+| Vad | Hur det blir |
+| --- | --- |
+| Rummet | Möbler och fönster står som eleven lämnade dem i 2D |
+| Djuren | Är i samma rum som i 2D och börjar på sin sparade plats. Sedan promenerar de, som de alltid gjort i 2D-rummet |
+| Saker köpta under tiden | Ligger i 2D-rummets låda |
+| Djur och ägg köpta under tiden | Står på golvet i rum 1 |
+| Rum köpta under tiden | Finns, och är tomma |
+| Väggfärg, kläder, djurens namn, mat och trivsel | Det senaste gäller. De är gemensamma |
+| En rätt som äts i 3D | Står kvar på sin plats i 2D, med lika många tuggor. Är den uppäten är den hel igen |
+| En pokal eleven har förlorat | 2D-rummet tar bort den när rummet öppnas |
+| Möbleringen i 3D | Syns inte, men ligger kvar i `tre` |
+| Gården | Syns igen, som före bytet |
+
+Den som aldrig har öppnat 3D-rummet ser sitt rum precis som det var.
+
+### Till 3D igen
+
+```
+git fetch origin --tags
+git switch --no-track -c rum-3d-igen origin/main
+TILLBAKA=$(git log --format=%h --diff-filter=A rum-2d-sista..HEAD -- src/varld-rum.js | head -1)
+git show --no-patch --format='%h %s' $TILLBAKA
+```
+
+Det är committen som senast lade tillbaka `src/varld-rum.js`. Den heter "Tillbaka till 2D-rummet". Slogs PR:en ihop till en commit har den ett nytt id
+och oftast PR:ens rubrik, men det är ändå den som ska användas. Stämmer det, fortsätt:
+
+```
+git revert --no-edit $TILLBAKA
+git push -u origin rum-3d-igen
+```
+
+Gör en PR och deploya som i steg 3.
+
+Det går lika bra om revert krockade första gången: committen innehåller också det som löstes för hand. Att merga 3D-grenen en gång till
+räcker inte, för git räknar den som redan mergad. Elevernas 3D-rum står som de lämnade dem.
+
+## Visa gården igen
+
+1. Sätt `GARDEN_SYNS` till `true` i `src/gard-syns.js`. Inget annat behöver ändras i koden.
+2. Kör `test/gard-*.test.js`, `test/jul-djur.test.js`, `test/varld-*.test.js` och `test/rum3d-djur-*.test.js`. Filerna som slutar på `-pa` provar gården påslagen vad konstanten än säger.
+3. Merga till main. Inga regler och inga functions behöver deployas.
+
+Skylten vid huset, laggården, odlingen och flikarna i shoppen kommer tillbaka, och allt eleven hade där är kvar. Hästen, kon och grisen äter
+morötter och klöver igen i stället för hö. Vad som är annorlunda när gården är gömd: [rum-3d/val/garden.md](rum-3d/val/garden.md).
+
 ## Tester
 
 Vad 2D-rummet kunde och hur det provas i 3D, rad för rad: [rum-3d/AVPRICKNING.md](rum-3d/AVPRICKNING.md).

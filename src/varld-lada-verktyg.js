@@ -24,7 +24,7 @@
 import { el } from "./ui.js";
 import { isRoomLocation } from "./farm-core.js";
 
-/** Platsvalen (samma ordning/etiketter som Mina djur, varld-rum-djurtray.js). */
+/** Platsvalen (samma ordning/etiketter som Mina djur, rum3d/rum-lada.js). */
 const PLATSER = [
   { id: "room", label: "🛏️ Rummet" },
   { id: "paddock", label: "🌾 Hagen" },

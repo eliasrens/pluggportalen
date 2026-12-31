@@ -230,7 +230,6 @@ export {
   roomUpgradeLabel,
   saveRoomAt,
   matSteg,
-  sparaMatTugga,
   getHusSkal,
   saveHusSkal,
   isHouseLocked,
@@ -308,7 +307,6 @@ export {
   adjustHarvestInventory,
   setAnimalPlacement,
   setBarnSkin,
-  saveFarmAnimalPositions,
   saveFarmAnimalName,
 } from "./data-farm.js";
 

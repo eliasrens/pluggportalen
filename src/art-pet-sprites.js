@@ -25,9 +25,9 @@
 //   2. Lägg till EN rad i SPRITE_SPECIES: { id, name, kind: "sprite", mystery: true, dir }.
 //   Klart – riggen mäter PNG:erna själv och monterar figuren.
 //
-// Animationerna (andning, gång, rull-på-rygg + sprattel) bor i styles.css
+// Animationerna (andning, gång) bor i styles.css
 // under ".pet-sprite"/".ps-*" och styrs av samma klasser som SVG-djuren
-// (.promenerar, .pet-rygg, .vand-vanster) – riggen är ren DOM.
+// (.promenerar, .vand-vanster) – riggen är ren DOM.
 //
 // Id:na sparas i Firestore (studentData.pets[].speciesId) – håll dem STABILA.
 // ============================================================================
@@ -37,7 +37,7 @@
 const ASSET_ROOT = new URL("../design/assets/husdjur", import.meta.url).href;
 
 // stageNames (valfri): namn på de 3 utvecklingsstegen [bebis, ung, fullvuxen].
-// Visas i husdjurspanelens steg-chips (pages-rum-pet-panel.js); saknas den
+// Visas i djurets panel i rummet (rum3d/djur-panel.js); saknas den
 // faller panelen tillbaka på de generiska namnen (Bebis/Halvstor/Fullvuxen).
 export const SPRITE_SPECIES = [
   { id: "butterfly", name: "Fjärlis", kind: "sprite", mystery: true, dir: "butterfly" },

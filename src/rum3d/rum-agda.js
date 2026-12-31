@@ -22,7 +22,7 @@ const SCHACKPOKAL = "hrpokal-schack-";
 const lista = (v) => (Array.isArray(v) ? v : []);
 const harText = (v) => typeof v === "string" && v !== "";
 
-/** Samma urval som 2D-rummets låda (roomItemsOwned i varld-rum.js). */
+/** Samma urval som 2D-rummets låda. */
 function arRumssak(id) {
   return !isWearable(id) && !isAnimalItem(id) && !isHouseItem(id) && !isGardenItem(id)
     && id !== "mystery-egg" && getItem(id)?.category !== "avatar";

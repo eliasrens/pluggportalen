@@ -279,7 +279,7 @@ export async function load(url, ctx, next) {
     haller(namn) {
       let los;
       grindar.set(namn, { lofte: new Promise((r) => { los = r; }) });
-      const slapp = () => { grindar.delete(namn); los(); };
+      const slapp = (svar) => { grindar.delete(namn); los(svar); }; // slapp(Promise.reject(…)): koden gick inte att hämta
       return slapp;
     },
     vanta: klocka.vanta,

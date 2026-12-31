@@ -6,7 +6,7 @@
 //     omställningarna och midnatt – porten nedan speglar reglerna rad för rad
 //     och testet låser att reglerna fortfarande innehåller just de uttrycken
 //   • skrivplanen: mynt bara med `mynt` OCH rätt svar (Live-svar i C slipper)
-//   • bootgrafen oförändrad (102 filer) och filerna ≤ 400 rader
+//   • bootgrafen oförändrad (100 filer) och filerna ≤ 400 rader
 // Reglerna körs skarpt i test/firestore-rules-mattematchen-mynt.test.js.
 // ============================================================================
 
@@ -135,7 +135,7 @@ describe("skrivplanen: mynt bara med `mynt` och rätt svar", () => {
 });
 
 describe("struktur", () => {
-  it("bootgrafen är oförändrad (102 filer) och mm-config.js ligger utanför", () => {
+  it("bootgrafen är oförändrad (100 filer) och mm-config.js ligger utanför", () => {
     const start = join(SRC, "app.js");
     const seen = new Set([start]);
     const queue = [start];
@@ -158,7 +158,7 @@ describe("struktur", () => {
         }
       }
     }
-    assert.equal(seen.size, 102, "bootgrafen ska vara kvar på 102 filer");
+    assert.equal(seen.size, 100, "bootgrafen ska vara kvar på 100 filer");
     assert.ok(!seen.has(join(SRC, "tavling", "mm-config.js")));
     assert.ok(!seen.has(join(SRC, "tavling", "answer-writes.js")));
   });

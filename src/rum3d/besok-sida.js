@@ -19,6 +19,7 @@
 import { matSteg } from "../data-room.js";
 import { createFullscreenButton } from "../helskarm.js";
 import { possessiv } from "../text-format.js";
+import { reservRuta } from "../ui.js";
 import { skapaBesokDjur } from "./besok-djur.js";
 import { kannPokaler } from "./recept/pokaler.js";
 import { skapaEgnaBilder } from "./rum-djurbild.js";
@@ -200,16 +201,10 @@ export function oppnaBesok({ lager, titel, hem: { sd, namn, hamtaPokaler }, avat
     slappScen();
     slappHud();
     if (stangd) return;
-    const ruta = document.createElement("div");
-    ruta.className = "rum3d-reserv";
-    ruta.innerHTML = `<p></p><button type="button" class="varld-knapp">Försök igen</button>`;
-    ruta.querySelector("p").textContent = text;
-    ruta.querySelector("button").addEventListener("click", () => {
-      ruta.remove();
+    rot.append(reservRuta(text, () => {
       provaIgen();
       starta({ fastNiva: text === TEXT.langsam ? 0 : null });
-    });
-    rot.append(ruta);
+    }));
   }
 
   async function starta({ fastNiva = null } = {}) {

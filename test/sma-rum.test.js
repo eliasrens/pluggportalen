@@ -5,22 +5,20 @@
 //   • storleken härleds ur köpordningen i ownedItems (getRoomSize, getRooms) –
 //     gamla elever (bara rum-2..rum-4) får bara "normal"
 //   • ramen (rum-promenad-golv.js): normal ram ger exakt samma matte som förr,
-//     liten ram håller drag, promenad, startplatser och bänkraden inne
-//   • ritningen: normal ram = samma HTML som förr; litet rum får husväggen
-//     och CSS-klamrade saker/fönster
+//     liten ram håller drag, promenad och startplatser inne
+//   • ritningen: normal ram = samma HTML som förr, liten ram klampar i CSS
 // Körs med: node --test test/sma-rum.test.js
 // ============================================================================
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 
 import { installeraFirebaseStubbe } from "./helpers/firebase-stub-loader.js";
 import { getItem, ROOM_UPGRADE_IDS, roomUpgradeCount, isRoomUpgrade, isHouseItem } from "../src/shop-items.js";
 import {
-  RAM_NORMAL, RAM_LITET, rumRam, arSmalRam, iRamen, ramLeft, dragPos, petWalkZone, nastaPlats, snappaRad, rumSakHtml,
+  RAM_NORMAL, RAM_LITET, rumRam, arSmalRam, iRamen, ramLeft, dragPos, petWalkZone, nastaPlats, rumSakHtml,
 } from "../src/rum-promenad-golv.js";
-import { FLOOR_TOP, roomBackdropHtml, windowItemHtml } from "../src/art-room.js";
+import { FLOOR_TOP } from "../src/art-room.js";
 
 installeraFirebaseStubbe();
 const dataRoom = await import("../src/data-room.js");
@@ -123,7 +121,7 @@ test("normal ram ger exakt samma matte som före #926", () => {
   assert.equal(ramLeft(42.5, 6, RAM_NORMAL), "42.5%");
 });
 
-test("liten ram: drag, promenad, startplatser och bänkraden stannar innanför", () => {
+test("liten ram: drag, promenad och startplatser stannar innanför", () => {
   const ram = RAM_LITET;
   for (const halfW of [2, 5, 9]) {
     for (const px of [-10, 0, 10, 24, 50, 76, 90, 130]) {
@@ -146,64 +144,13 @@ test("liten ram: drag, promenad, startplatser och bänkraden stannar innanför",
       pl["k" + i] = p;
     }
   }
-  // Bänkraden snäpper inte ut genom husväggen: en granne vid väggen har ingen plats åt vänster.
-  const granne = { x: 30, y: 80, halfW: 5, halfH: 5 };
-  const snapp = snappaRad({ x: 20.5, y: 80 }, { halfW: 5, halfH: 5, ram }, [granne]);
-  assert.deepEqual(snapp, { x: 20.5, y: 80 }, "ingen snäpp utanför ramen");
-  const hoger = snappaRad({ x: 40.5, y: 80 }, { halfW: 5, halfH: 5, ram }, [granne]);
-  assert.deepEqual(hoger, { x: 40, y: 80 }, "snäpp inne i ramen fungerar");
 });
 
-test("ritningen: normal ram = samma HTML som förr, litet rum klampar i CSS och ritar husväggen", () => {
-  // Normal: ingen husvägg, sakens left är bara x %.
-  assert.equal(roomBackdropHtml(), roomBackdropHtml(RAM_NORMAL));
-  assert.doesNotMatch(roomBackdropHtml(), /rum-sidovagg/);
+test("ritningen: normal ram = bara x %, liten ram klampar i CSS", () => {
   const vanlig = rumSakHtml({ key: "soffa", x: 12, y: 80, titel: "Soffa", art: "x", w: 8, h: 4 });
   assert.match(vanlig, /style="left:12%;top:80%"/);
   assert.equal(vanlig, rumSakHtml({ key: "soffa", x: 12, y: 80, titel: "Soffa", art: "x", w: 8, h: 4, ram: RAM_NORMAL }));
-  assert.match(windowItemHtml({ x: 50, y: 49.6 }), /style="left:50%;top:49.6%"/);
-
-  // Litet rum: husväggen på båda sidor (25 % vardera) + clamp för hela saken.
-  const bg = roomBackdropHtml(RAM_LITET);
-  assert.match(bg, /class="rum-sidovagg v" style="width:25%"/);
-  assert.match(bg, /class="rum-sidovagg h" style="width:25%"/);
   const liten = rumSakHtml({ key: "soffa", x: 12, y: 80, titel: "Soffa", art: "x", w: 8, h: 4, ram: RAM_LITET });
   assert.match(liten, /left:clamp\(25% \+ 4 \* min\([^;]*\), 12%, 75% - 4 \* min\([^;]*\)\);top:80%/);
-  assert.match(windowItemHtml({ x: 10, y: 49.6, ram: RAM_LITET }), /left:clamp\(25% \+ clamp\(48px, 9%, 75px\), 10%, 75% - clamp\(48px, 9%, 75px\)\)/);
   assert.equal(ramLeft(30, 6, RAM_LITET, "1rem"), "clamp(25% + 3 * 1rem, 30%, 75% - 3 * 1rem)");
-});
-
-test("fönstrets CSS-bredd i litet rum matchar FONSTER_HALV i art-room.js", () => {
-  const css = readFileSync(new URL("../src/styles/55-sma-rum.css", import.meta.url), "utf8");
-  assert.match(css, /\.room-stage\.rum-litet \.room-window-item \{\s*width: clamp\(96px, 18%, 150px\);/);
-  const art = readFileSync(new URL("../src/art-room.js", import.meta.url), "utf8");
-  assert.match(art, /const FONSTER_HALV = "clamp\(48px, 9%, 75px\)"/);
-});
-
-test("alla rummets sidled-klamrar tar ramen (varld-rum, vaxlare, mat, fönster, drake, kamratbesök)", () => {
-  const src = (f) => readFileSync(new URL(`../src/${f}`, import.meta.url), "utf8");
-  const rum = src("varld-rum.js");
-  assert.match(rum, /roomBackdropHtml\(ram\(\)\)/);
-  assert.match(rum, /zoneFor: \(st\) => petWalkZone\(st\.halfW, st\.halfH, ram\(\)\)/);
-  assert.match(rum, /isFloorItem\(itemIdFromKey\(k\)\), ram\(\)\)/);
-  assert.match(rum, /kopplaRumDrag\(stage, \{\s*ram,/);
-  assert.match(rum, /getRam: ram/);
-  assert.match(src("varld-rum-mat.js"), /x < ram\.l \|\| x > ram\.r/);
-  assert.match(src("varld-rum-vaxlare.js"), /drag\.ram\.l \+ drag\.halfW, drag\.ram\.r - drag\.halfW/);
-  assert.match(src("varld-rum-fonster.js"), /clamp\(saved\.x, ram\.l \+ 3, ram\.r - 3\)/);
-  assert.match(src("brakresan/rum-drake.js"), /var\(--rum-l, 0%\) \+ .*var\(--rum-r, 100%\) -/);
-  const kamrat = src("pages-klasskamrat.js");
-  assert.match(kamrat, /roomBackdropHtml\(ram\)/);
-  assert.match(kamrat, /ramLeft\(pos\.x, size\.w, ram, "1rem"\)/);
-});
-
-test("litet rum: rumslistan ligger över dörrarna och tomt-texten på det smala golvet (#926 F1/F3)", () => {
-  const css = readFileSync(new URL("../src/styles/55-sma-rum.css", import.meta.url), "utf8");
-  assert.match(css, /\.room-stage\.rum-litet \.rum-lista \{\s*z-index: calc\(var\(--z-scen-objekt\) \+ 1\);/);
-  const tom = css.match(/\.room-stage\.rum-litet \.room-empty \{([^}]*)\}/)?.[1] || "";
-  assert.match(tom, /top: 80%/);
-  const bredd = Number(tom.match(/width: (\d+)%/)?.[1]);
-  assert.ok(bredd > 0 && bredd <= RAM_LITET.r - RAM_LITET.l, `tomt-texten (${bredd} %) ryms i ramen`);
-  // Bara små rum påverkas – inga regler på .rum-lista/.room-empty utan .rum-litet.
-  assert.doesNotMatch(css.replace(/\.room-stage\.rum-litet \.(rum-lista|room-empty)/g, ""), /\.(rum-lista|room-empty)\b/);
 });

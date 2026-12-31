@@ -284,16 +284,17 @@ test("låst hus och nekad läsning: samma vänliga ruta, och tillbaka till rätt
   assert.deepEqual(skrivet(), []);
 });
 
-test("knappen leder till klassbyn, och ett besök från en grannby är kvar i 2D", async () => {
+test("knappen leder till klassbyn, och från en grannby är rummet detsamma i 3D men knappen leder tillbaka dit", async () => {
   await kamrat(alva());
   const b = await rigg.besok("bilal", "?id=alva");
   b.app.querySelector("#ut-btn").dispatchEvent(new rigg.Handelse("click"));
   assert.equal(window.location.hash, "#/elev/by");
   globalThis.__PP_MELLAN_KLASSER = MELLAN;
   const granne = await rigg.besok("bilal", "?id=alva&klass=5b");
-  assert.ok(!granne.rot, "inget 3D-rum");
-  assert.ok(granne.app.querySelector(".room-stage"));
-  granne.app.querySelector("#to-klass").dispatchEvent(new rigg.Handelse("click"));
+  assert.ok(granne.rot, "3D-rummet");
+  assert.equal(granne.app.querySelector("#vardens-namn").textContent, "Alva");
+  assert.match(granne.app.querySelector("#ut-btn").textContent, /Till klassens by/);
+  granne.app.querySelector("#ut-btn").dispatchEvent(new rigg.Handelse("click"));
   assert.equal(window.location.hash, "#/elev/grannby?id=5b");
 });
 

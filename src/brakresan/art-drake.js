@@ -11,7 +11,6 @@
 //        opts.klass     – extra klass på <svg>
 //        opts.titel     – tillgänglig titel (annars "Bråkdraken, nivå N")
 //        opts.hus       – huspose (#714): vuxna (10–15) med hopvikta vingar
-//   husMatt(niva) / husPassning(…) → storlek i elevhuset (#714), se nedan
 //   drakeMatt(niva)            → { faktor, vb, pivot } logisk storlek + fotpunkt
 //        (huseposens hopvikta vingar ryms i samma ruta – kroppen, halsen och
 //        svansen avgör den, mätt med preview-brakdraken.html?matt=1)
@@ -86,35 +85,6 @@ export function drakeMatt(niva) {
 export function skalaFor(niva, pxPerHast) {
   const m = drakeMatt(niva);
   return (pxPerHast * m.faktor) / m.enhet;
-}
-
-// --- Draken i elevhuset (#714) -------------------------------------------------
-// Rummets längdenhet är "rums-enheten" (RUM_ENHET, ~25 px på en laptop). Hästen
-// i huset är ~4,6 enheter hög; kroppsmåttet (enhet ovan) gör draken lite högre
-// än sin faktor eftersom halsen och huvudet sticker upp, så huset räknar med
-// 4 enheter per "häst". Nivå 1 lyfts lite mot en klickbar minsta höjd – men
-// aldrig förbi nivå 2 (storleken växer alltid med nivån).
-export const HUS_HAST = 4;
-export const HUS_MIN_H = 2.1;
-
-/** Drakens storlek i huset i rums-enheter (bredd, höjd) – ägget visas inte där. */
-export function husMatt(niva) {
-  const n = Math.max(1, Math.min(15, Math.floor(niva) || 1));
-  const vb = drakeMatt(n).vb, k = skalaFor(n, HUS_HAST);
-  const lyft = Math.max(1, HUS_MIN_H / (vb[3] * k));
-  return { w: r1(vb[2] * k * lyft), h: r1(vb[3] * k * lyft) };
-}
-
-/**
- * Skalfaktor (≤ 1) så att draken ryms med fötterna vid `fotY` % av scenen:
- * huvudet stannar under scenens överkant och kroppen inom bredden. Positionen
- * ändras aldrig – bara renderingsstorleken (spec §9: "teleportera inte").
- * enhetPx = rums-enheten i px, scenW/scenH = scenens mått i px (0 = okänt → 1).
- */
-export function husPassning({ w, h }, fotY, { enhetPx, scenW, scenH }) {
-  if (!(enhetPx > 0 && scenW > 0 && scenH > 0)) return 1;
-  const plats = (fotY / 100) * scenH - 0.02 * scenH;
-  return Math.min(1, plats / (h * enhetPx), (0.96 * scenW) / (w * enhetPx));
 }
 
 let raknare = 0;
