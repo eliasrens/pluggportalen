@@ -4,21 +4,30 @@
 // Listor och formulär har raden "Du har ändringar som inte är sparade" (osparat()
 // i larare-ui). Så länge den syns får man inte lämna sidan, byta klass, eller byta
 // och stänga detaljytan: fokus går till Spara, och raden säger varför. Ångra tar
-// bort ändringarna. Likadant med tabellen för nya elevkonton: Skapa eller Avbryt först.
+// bort ändringarna. Likadant med tabellen för nya elevkonton: Skapa eller Avbryt först,
+// och med formulär som har egna knappar (fokusläget, en lektion): de säger till med
+// attributet data-osparat, där texten står.
 // Ingen webbläsarruta, utom när fliken stängs (kan inte göras annars).
 // Vakten frågas av routern (app.js) och menyn (larare-ram/ram.js) som window.__ppLamnaVakt.
 // ============================================================================
 
 const osparadRad = (rot) => [...(rot?.querySelectorAll(".lu-osparat") || [])].find((r) => !r.hidden);
+const formular = (rot) => rot?.querySelector("[data-osparat]");
 const kontotabell = (rot) => rot?.querySelector(".acct-editor"); // teacher-login-cards.js
 
 /** Finns osparade ändringar i `rot`? */
-export const harOsparat = (rot) => !!(osparadRad(rot) || kontotabell(rot));
+export const harOsparat = (rot) => !!(osparadRad(rot) || formular(rot) || kontotabell(rot));
 
 /** true = inget är osparat. Annars visas raden, fokus går till Spara och svaret är false. */
 export function farLamna(rot) {
-  const rad = osparadRad(rot), konton = kontotabell(rot);
-  if (!rad && !konton) return true;
+  const rad = osparadRad(rot), form = formular(rot), konton = kontotabell(rot);
+  if (!rad && !form && !konton) return true;
+  if (!rad && form) {
+    form.querySelector(".lu-fel").textContent = form.getAttribute("data-osparat");
+    form.scrollIntoView?.({ block: "nearest" });
+    form.querySelector(".lu-knapp-huvud").focus();
+    return false;
+  }
   if (!rad) {
     konton.querySelector(".ae-flash").innerHTML = `<span class="gc-err">Skapa kontona eller avbryt innan du går vidare.</span>`;
     konton.querySelector(".ae-create").focus();

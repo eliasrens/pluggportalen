@@ -168,7 +168,7 @@ describe("Vad eleverna ser (§3.3)", () => {
     const s = src("larare-klassen/ser.js");
     assert.match(s, /FLIKAR = \[\{ id: "omraden", text: "Områden" \}, \{ id: "spel", text: "Spel och delar" \}\]/);
     assert.match(s, /: "omraden"\);/);
-    assert.match(s, /fallbar\(\{ rubrik: "Dölj övningslägen i ett område"/);
+    assert.match(s, /fallMedAdress\(vy, "lagen", \{ rubrik: "Dölj övningslägen i ett område"/);
     assert.doesNotMatch(s, /oppen: true/);
   });
   it("Hjälp-guiden Fokusläge går direkt till Schema och fokus (F3; guiderna i #808)", () => {

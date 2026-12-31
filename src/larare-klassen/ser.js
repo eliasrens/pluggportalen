@@ -6,10 +6,10 @@
 // Biblioteket är det enda som läses, som förut.
 // ============================================================================
 
-import { fallbar, flikar, h } from "../larare-ui/index.js";
+import { flikar, h } from "../larare-ui/index.js";
 import { doldaText, lagen, omradesval } from "./ser-omraden.js";
 import { spelOchDelar } from "./ser-spel.js";
-import { hamtaTill, huvud, medDetaljer } from "./sida.js";
+import { fallMedAdress, hamtaTill, huvud, medDetaljer } from "./sida.js";
 
 const FLIKAR = [{ id: "omraden", text: "Områden" }, { id: "spel", text: "Spel och delar" }];
 
@@ -19,30 +19,14 @@ export async function sidan(vy) {
   /** Delen som adressen pekar ut. En del av elevernas meny ligger under Spel och delar. */
   const delen = () => nu.del || (nu.oppen && nu.oppen !== "lagen" ? "spel" : "omraden");
 
-  /** Dölj övningslägen: öppen när adressen säger det. Ritas om när områdena har ändrats. */
+  /** Dölj övningslägen. Ritas om när områdena har ändrats, om inget där är osparat. */
   function ovningslagen(library) {
-    const vard = h("div");
-    let ritad = null, oppnad = false;
-    const info = h("span", { class: "lu-svag" });
-    const rita = () => {
-      info.textContent = doldaText(vy.cls, library);
-      if (!oppnad || ritad?.osparat?.()) return;
-      ritad = lagen(vy, library, { sparat: () => (info.textContent = doldaText(vy.cls, library)) });
-      vard.replaceChildren(ritad);
-    };
-    const el = fallbar({ rubrik: "Dölj övningslägen i ett område", info, innehall: vard, niva: 2, onVaxla: (ut) => {
-      oppnad = ut;
-      if (ut && !ritad) rita();
-      vy.oppnad(ut ? { oppen: "lagen" } : null);
-    } });
-    const knappen = el.querySelector(".lu-fallknapp");
-    rita();
-    const folj = () => {
-      if ((knappen.getAttribute("aria-expanded") === "true") === (nu.oppen === "lagen")) return;
-      knappen.click();
-      if (nu.oppen === "lagen") el.scrollIntoView({ block: "start" });
-    };
-    return { el, rita, folj };
+    const info = h("span");
+    const antal = () => (info.textContent = doldaText(vy.cls, library));
+    let ritad = null;
+    const fall = fallMedAdress(vy, "lagen", { rubrik: "Dölj övningslägen i ett område", info, niva: 2, rita: () => (ritad = lagen(vy, library, { sparat: antal })) });
+    antal();
+    return { ...fall, om() { antal(); if (!ritad?.osparat?.()) fall.om(); } };
   }
 
   let lagesdel = null;
@@ -51,7 +35,7 @@ export async function sidan(vy) {
     hamtaTill(vard, "områdena", async () => {
       const library = await store.loadLibrary();
       lagesdel = ovningslagen(library);
-      const val = omradesval(vy, library, { sparat: () => lagesdel.rita() });
+      const val = omradesval(vy, library, { sparat: () => lagesdel?.om() });
       queueMicrotask(() => lagesdel?.folj());
       return library.length ? [val, h("div", { class: "kl-lagesdel" }, lagesdel.el)] : [val];
     }, () => delen() === "omraden");

@@ -30,6 +30,7 @@ const SIDOR = {
   hur: () => import("./larare-klassen/hur.js"),
   elever: () => import("./larare-klassen/elever.js"),
   ser: () => import("./larare-klassen/ser.js"),
+  schema: () => import("./larare-klassen/schema.js"),
 };
 const sektion = (key) => CLASS_SECTIONS.find((s) => s.key === key);
 const lasAdress = () => {

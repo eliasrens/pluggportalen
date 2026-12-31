@@ -14,7 +14,7 @@
 // stada() när sidan eller klassen byts: stäng lyssnare.
 // ============================================================================
 
-import { detaljyta, h, laddaLarareUi, sidhuvud } from "../larare-ui/index.js";
+import { detaljyta, fallbar, h, laddaLarareUi, sidhuvud } from "../larare-ui/index.js";
 import { errText, wireHashLinks } from "../teacher-shared.js";
 
 let stil = null;
@@ -24,7 +24,7 @@ const hamtaStil = (fil) => new Promise((klar) => {
 });
 /** Stilarna, innan sidan ritas. Väntar högst en kort stund: går det fel visas sidan ändå. */
 export function laddaStil() {
-  stil ||= laddaLarareUi().then(() => Promise.all(["klassen.css", "elever.css", "hur.css", "ser.css"].map(hamtaStil)));
+  stil ||= laddaLarareUi().then(() => Promise.all(["klassen.css", "elever.css", "hur.css", "ser.css", "schema.css"].map(hamtaStil)));
   return stil;
 }
 
@@ -102,6 +102,41 @@ export async function hamtaTill(vard, vad, hamta, galler = () => true) {
   } catch (err) {
     if (galler()) vard.replaceChildren(h("p", { class: "lu-fel", role: "alert" }, `Kunde inte ladda ${vad}: ${errText(err)}`));
   }
+}
+
+/**
+ * En ihopfälld del med egen adress (?oppen=nyckel), som bakåtknappen stänger. rita() bygger innehållet
+ * första gången den öppnas, och om() bygger om det. folj() öppnar eller stänger som adressen säger, och
+ * slapp() släpper adressen till detaljytan: då ligger delen kvar öppen när detaljen stängs.
+ */
+export function fallMedAdress(vy, nyckel, { rubrik, info, niva, rita }) {
+  const vard = h("div");
+  let iAdressen = false, ritad = false;
+  const om = () => { ritad = true; vard.replaceChildren(...[rita(vard)].flat().filter(Boolean)); };
+  const el = fallbar({ rubrik, info, innehall: vard, niva, onVaxla: (ut) => {
+    if (ut && !ritad) om();
+    if (ut && !vy.nu.oppen) {
+      iAdressen = true;
+      vy.oppnad({ oppen: nyckel });
+    } else if (!ut && vy.nu.oppen === nyckel) {
+      iAdressen = false;
+      vy.oppnad(null);
+    }
+  } });
+  const knappen = el.querySelector(".lu-fallknapp");
+  const ar = () => knappen.getAttribute("aria-expanded") === "true";
+  return {
+    el,
+    om: () => { if (ritad) om(); },
+    oppna: () => { if (!ar()) knappen.click(); },
+    slapp: () => (iAdressen = false),
+    folj() {
+      const ska = vy.nu.oppen === nyckel;
+      if (ska ? !ar() : iAdressen && ar()) knappen.click();
+      iAdressen = ska;
+      if (ska) el.scrollIntoView({ block: "nearest" });
+    },
+  };
 }
 
 /** Rubriken för en del i detaljytan. */

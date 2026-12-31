@@ -19,6 +19,9 @@ export const KLASSEN_BASE = "#/larare/klassen";
 
 const lank = (hash, text) => `<a href="${hash}" data-hash="${hash}">${text}</a>`;
 
+/** Schema och fokus öppnar en lektion (dess id), "ny" eller "amnen". Finns lektionen inte tar sidan bort den ur adressen. */
+const LEKTION = { includes: (id) => /^[A-Za-z0-9_-]{1,20}$/.test(id) };
+
 /**
  * Sidorna (key = nyckeln i TEACHER_TABS). sections = vad årskurslärare ser; admin = vad admin ser i
  * stället (Elever: hela medlemshanteraren – den har allt Inloggning har). del = de ?del= som adressen
@@ -42,7 +45,7 @@ export const KLASS_SIDOR = [
     hjalp: `Det du slår på här dyker upp i elevernas meny och får sin statistik under ${lank(`${KLASSEN_BASE}/hur`, "Hur går det?")}. Nya områden skapar du under ${lank("#/larare/material/plugga", "Material → Plugga-områden")}.`,
   },
   {
-    key: "schema", sections: ["fokus"], hjalpNyckel: "mina-fokus",
+    key: "schema", sections: ["fokus"], oppen: LEKTION, hjalpNyckel: "mina-fokus",
     hjalp: "Fokusläge låser klassen till en sak, till exempel ett område eller ett prov, tills tiden är ute eller du låser upp. Veckoschemat under det styr vad som är öppet på lektionerna.",
   },
   {

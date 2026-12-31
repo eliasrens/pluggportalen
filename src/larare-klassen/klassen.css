@@ -20,8 +20,8 @@ body:has(.mk-page) .container { max-width: none; margin: 0; padding: 0; }
 
 .mk-page .kl-huvud { margin-bottom: var(--lu-avst-16); }
 .mk-page .lu-huvud { justify-content: flex-start; align-items: center; }
-.mk-page .kl-huvudinfo { display: inline-flex; align-items: center; gap: var(--lu-avst-8); }
-.mk-page .kl-fraga { width: 28px; height: 28px; border: 1px solid var(--lu-kant); border-radius: 50%; font: 600 var(--lu-text-1)/1.45 var(--lu-typsnitt); }
+.mk-page .kl-huvudinfo { display: inline-flex; min-width: max-content; align-items: center; gap: var(--lu-avst-8); }
+.mk-page .kl-fraga { flex: none; width: 28px; height: 28px; border: 1px solid var(--lu-kant); border-radius: 50%; font: 600 var(--lu-text-1)/1.45 var(--lu-typsnitt); }
 .mk-page .kl-hjalptext { max-width: 720px; margin: var(--lu-avst-8) 0 0; }
 .mk-page .kl-hjalptext a, .mk-page .lu-svag a { color: var(--lu-markering); }
 .mk-page .kl-flash { margin-top: var(--lu-avst-8); }

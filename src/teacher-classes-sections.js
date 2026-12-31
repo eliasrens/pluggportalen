@@ -85,35 +85,8 @@ export const CLASS_SECTIONS = [
   { key: "omraden", label: "Områden", icon: "pin", what: "områden" },
   { key: "lagen", label: "Lägen per område", icon: "sliders", what: "övningslägen" },
   { key: "synlighet", label: "Spel och delar", icon: "eye", what: "spel och delar" },
-  {
-    key: "fokus",
-    label: "Fokusläge",
-    icon: "lock",
-    what: "fokusläge",
-    // F-01–F-09 (#436). Statusens setInterval stannar själv när rutan lämnar DOM:en.
-    // onChange → notify: masterns 🔒 följer direkt (#449 F1); samma klass/sektion
-    // ritar bara om huvudet, Fokus-rutan står kvar.
-    // #901: sektionen Veckoschema längst ned, under låset (kryssrutan alltid synlig);
-    // onChange → notify håller klassväljarens 📅 i synk.
-    render: async (ctx, cls, host, store) => {
-      const library = await store.loadLibrary();
-      const lockEl = el(`<div class="cls-block"></div>`);
-      const schemaEl = el(`<div class="cls-block"></div>`);
-      host.replaceChildren(lockEl, schemaEl);
-      await Promise.all([
-        withLoading(lockEl, "fokusläge", async () =>
-          (await import("./teacher-class-lock.js")).renderClassLock(ctx, cls, lockEl, library, {
-            onChange: () => store.notify(),
-          })
-        ),
-        withLoading(schemaEl, "veckoschemat", async () =>
-          (await import("./teacher-class-schema.js")).renderClassSchema(ctx, cls, schemaEl, library, {
-            onChange: () => store.notify(),
-          })
-        ),
-      ]);
-    },
-  },
+  // Schema och fokus (larare-klassen/schema.js): fokusläget överst och veckoschemat under (#436, #901).
+  { key: "fokus", label: "Fokusläge", icon: "lock", what: "fokusläge" },
   {
     key: "klasscenter",
     label: "Klasscentret",

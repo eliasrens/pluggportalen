@@ -10,12 +10,12 @@
 // ============================================================================
 
 import { TOGGLABLE_MODULES, normalizeElevModuler } from "../gamemode-visibility.js";
-import { avsnitt, bekrafta, fallbar, h, knapp, rad, rader, reglage } from "../larare-ui/index.js";
+import { avsnitt, bekrafta, h, knapp, rad, rader, reglage } from "../larare-ui/index.js";
 import { klassHash } from "../teacher-mina-val.js";
 import { klassPanel } from "./elev-panel.js";
 import { klassniva, startniva } from "./klass-niva.js";
 import { modulPa, sattModuler } from "./moduler.js";
-import { del, hamtaTill } from "./sida.js";
+import { del, fallMedAdress, hamtaTill } from "./sida.js";
 
 /** Vad delen är, dess flik i Hur går det? och stället där läraren provar den själv. */
 const DELAR = {
@@ -116,7 +116,7 @@ function panel(vy, m, { synkaRad }) {
 
 /**
  * Delens innehåll: { el, panel(id), byar }. panel(id) ger detaljytans innehåll, eller null om
- * delen inte finns. byar = { rad, folj } för adressen, eller null när rollen inte har dem.
+ * delen inte finns. byar är delen Byar (fallMedAdress), eller null när rollen inte har den.
  */
 export function spelOchDelar(vy) {
   const { cls, store, admin } = vy;
@@ -159,7 +159,11 @@ export function spelOchDelar(vy) {
     h("span", { class: "lu-vaxer lu-radtext" }, h("span", { class: "lu-radnamn" }, s.namn), h("span", { class: "lu-svag" }, `${s.text} Går inte att stänga av här.`)),
     (admin || !s.admin) && lank(s.till, s.hash)))));
 
-  const byar = admin ? byarna(vy, store.classes) : null;
+  const byar = admin ? fallMedAdress(vy, "byar", { rubrik: "Byar som klassen ser", rita: () => {
+    const vard = h("div");
+    hamtaTill(vard, "byarna", async () => (await import("../teacher-class-villages.js")).klassensByar(cls, store.classes));
+    return vard;
+  } }) : null;
   return {
     el: h("div", { class: "lu-spalter kl-spel" }, meny, h("div", {}, sjalva, byar && h("div", { class: "kl-byardel" }, byar.el))),
     byar,
@@ -170,37 +174,6 @@ export function spelOchDelar(vy) {
       const p = panel(vy, m, { synkaRad: synka });
       oppen = { id, andrad: p.andrad };
       return { ...p, stada: () => { p.stada(); oppen = null; } };
-    },
-  };
-}
-
-/** Byarna ligger hopfällda, med en egen adress (?oppen=byar) som bakåtknappen stänger. */
-function byarna(vy, classes) {
-  const vard = h("div");
-  let iAdressen = false;
-  const ar = () => knappen.getAttribute("aria-expanded") === "true";
-  const el = fallbar({ rubrik: "Byar som klassen ser", innehall: vard, onVaxla: (ut) => {
-    if (ut && !vard.children.length) {
-      hamtaTill(vard, "byarna", async () => (await import("../teacher-class-villages.js")).klassensByar(vy.cls, classes));
-    }
-    if (ut && !vy.nu.oppen) {
-      iAdressen = true;
-      vy.oppnad({ oppen: "byar" });
-    } else if (!ut && vy.nu.oppen === "byar") {
-      iAdressen = false;
-      vy.oppnad(null);
-    }
-  } });
-  const knappen = el.querySelector(".lu-fallknapp");
-  return {
-    el,
-    slapp: () => (iAdressen = false),
-    /** Öppna eller stäng som adressen säger. */
-    folj() {
-      const ska = vy.nu.oppen === "byar";
-      if (ska ? !ar() : iAdressen && ar()) knappen.click();
-      iAdressen = ska;
-      if (ska) el.scrollIntoView({ block: "nearest" });
     },
   };
 }
