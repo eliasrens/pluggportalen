@@ -16,7 +16,6 @@ beforeEach(() => { v.lugnt = false; });
 const arPa = (hash, var_) => stammer(v, hash, var_);
 
 // --- Acceptansen: rum → plats → rum medan platsen laddar --------------------
-// Den första körs först i filen: modulen laddas bara en gång.
 test("rum → gård → rum medan gårdens kod laddas: rummet är öppet", async () => {
   await v.starta("#/elev/rum");
   arPa("#/elev/rum");

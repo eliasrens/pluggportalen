@@ -5,8 +5,8 @@
 //   const v = await skapaVarld();          före första import() av src-moduler. En gång per testfil
 //   await v.starta("#/elev/rum");          ny sida på adressen, allt laddat och kameran stilla
 //   const slapp = v.haller("getFarm");     laddningen väntar tills slapp() körs
-//     getFarm, gardmodul (bara första gården i filen), by, elev, grannby (eller "grannby:<klass>"),
-//     rumkod och sasong (3D-rummets och säsongens kod, varje gång)
+//     getFarm, by, elev, grannby (eller "grannby:<klass>"),
+//     rumkod, gardmodul och sasong (koden till 3D-rummet, gården och säsongen)
 //   v.till("#/elev/gard");  v.bakat();     byter adress, som eleven
 //   await v.vanta(100);                    så många ms går
 //   await v.lugn();                        allt har laddat och kameran står still
@@ -16,6 +16,7 @@
 
 import { register } from "node:module";
 import { readFileSync } from "node:fs";
+import { setTimeout as sov } from "node:timers/promises";
 import { El, Handelse } from "./prov-mini-dom.js";
 import { installeraFirebaseStubbe } from "./firebase-stub-loader.js";
 
@@ -45,7 +46,7 @@ export const flash = (text, fel) => { if (fel) ${V}.fel.push(text); };`,
   "varld-foder.js": `export const mountFoder = () => ({ oppna() {}, stang() {} });`,
   "varld-lada-skin.js": `export const mountLadaSkin = () => ({ visa() {} });`,
   "varld-lada-verktyg.js": `export const mountLadaVerktyg = () => ({ visa() {} });`,
-  "varld-gard-djurplats.js": `await ${V}.vid("gardmodul"); export const mountDjurplats = () => ({});`,
+  "varld-gard-djurplats.js": `export const mountDjurplats = () => ({});`,
   "klasscenter/kc-by.js": `export const mountKlasscenterIBy = () => {};`,
   // Som rum-sida.js: stänger sig självt om det försvinner ur sidan, men bara om det satt där
   // vid någon bildruta.
@@ -57,6 +58,9 @@ export const flash = (text, fel) => { if (fel) ${V}.fel.push(text); };`,
   return sida;
 }`,
 };
+
+/** Kod som testet kan hålla, varje gång den hämtas och inte bara när filen läses första gången. */
+const GRINDAR = { "./rum3d/rum-sida.js": "rumkod", "./season-world.js": "sasong", "./varld-gard-djurplats.js": "gardmodul" };
 
 const TOMMA = new Set(["br", "img", "hr", "input"]);
 
@@ -107,16 +111,24 @@ class VarldEl extends El {
   }
 }
 
-/** Klockan: setTimeout och bildrutor i src/ går bara i vanta(). */
+/**
+ * Klockan: setTimeout och bildrutor i src/ går bara i vanta(), och den står still medan en fil läses på
+ * riktigt. Annars hinner testet titta innan sidan har laddat när datorn är upptagen (#1025).
+ */
 function skapaKlocka() {
-  const riktig = { setTimeout: globalThis.setTimeout, clearTimeout: globalThis.clearTimeout };
   let nu = 0, nr = 0;
   const ko = new Map();
   const satt = (fn, ms = 0) => { ko.set(++nr, { fn, nar: nu + Math.max(1, ms) }); return nr; };
   const bort = (id) => { ko.delete(id); };
-  const laddat = async () => { for (let i = 0; i < 4; i++) await new Promise((r) => setImmediate(r)); };
-  return {
-    satt, bort, laddat, riktig,
+  async function laddat() {
+    for (const tak = performance.now() + 20000; ; await sov(1)) {
+      for (let i = 0; i < 4; i++) await new Promise((r) => setImmediate(r));
+      if (!klocka.laddar) return;
+      if (performance.now() > tak) throw new Error("riggen: en import() blev aldrig klar");
+    }
+  }
+  const klocka = {
+    satt, bort, laddar: 0,
     async vanta(ms) {
       await laddat();
       for (const slut = nu + ms; ;) {
@@ -129,6 +141,7 @@ function skapaKlocka() {
       }
     },
   };
+  return klocka;
 }
 
 /** Adressfältet med historik. hashchange kommer efteråt, som i webbläsaren. */
@@ -180,7 +193,11 @@ export async function skapaVarld() {
     },
     fel: [], rum: new Set(), oppningar: 0, gardKnapp: "hus", lugnt: false,
     vid: (namn) => grindar.get(namn)?.lofte,
-    async ladda(grind, hamta) { await v.vid(grind); return hamta(); },
+    async ladda(fil, hamta) {
+      await v.vid(GRINDAR[fil]);
+      klocka.laddar++;
+      try { return await hamta(); } finally { klocka.laddar--; }
+    },
   };
 
   const doc = Object.assign(new El(null, "document"), { createElement: (t) => new VarldEl(doc, t), activeElement: null });
@@ -205,13 +222,8 @@ export async function load(url, ctx, next) {
   if (kod) return { shortCircuit: true, format: "module", source: kod };
   const svar = await next(url, ctx);
   if (url !== ${JSON.stringify(`${SRC}pages-varld.js`)}) return svar;
-  // En modul laddas bara en gång. Här får varje import() av dem vänta, som på ett långsamt nät.
-  let source = new TextDecoder().decode(svar.source);
-  for (const [grind, fil] of [["rumkod", "./rum3d/rum-sida.js"], ["sasong", "./season-world.js"]]) {
-    const fore = 'import("' + fil + '")', delar = source.split(fore);
-    if (delar.length !== 2) throw new Error("riggen hittar inte importen av " + fil);
-    source = delar.join('${V}.ladda("' + grind + '", () => ' + fore + ")");
-  }
+  // Varje import() i pages-varld.js går via v.ladda: den kan hållas, och klockan väntar in den.
+  const source = new TextDecoder().decode(svar.source).replace(/\\bimport\\(("[^"]+")\\)/g, '${V}.ladda($1, () => import($1))');
   return { ...svar, source };
 }`;
   register(`data:text/javascript,${encodeURIComponent(krok)}`);
@@ -259,13 +271,7 @@ export async function load(url, ctx, next) {
       return slapp;
     },
     vanta: klocka.vanta,
-    async lugn() {
-      // Första import() av gården läser filer på riktigt: ge dem tid, men aldrig utan tak.
-      for (let i = 0; i < 5; i++) {
-        await klocka.vanta(1000);
-        await new Promise((r) => klocka.riktig.setTimeout(r, 5));
-      }
-    },
+    lugn: () => klocka.vanta(5000),
     /** Vilka elevers hus som är ritade i ett by-lager. */
     tomter: (id) => doc.getElementById(id).querySelectorAll(".by-tomt").map((t) => t.dataset.id),
     klick: (id) => doc.getElementById(id).click(),
