@@ -265,7 +265,7 @@ export async function pageElevVarld(startNiva) {
         <div class="varld-panel" id="panel-klader" hidden>
           <button type="button" class="varld-panel-stang" aria-label="Stäng panelen">✕</button>
           <h3>Klä på din figur 👗</h3>
-          <p class="hint">Klicka för att sätta på eller ta av. Din figur syns i menyn och framför huset.</p>
+          <p class="hint">Klicka för att sätta på eller ta av. Din figur syns i rummet, i menyn och framför huset.</p>
           <div class="wear-tray" id="weartray"></div>
         </div>
 

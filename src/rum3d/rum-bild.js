@@ -1,7 +1,7 @@
 // ============================================================================
 // Rummet i 3D (#1010): reservbilden. En sak utan recept står som en platt bild av 2D-konsten.
 //
-//   sakSvg(id)                → SVG. Aldrig null: en okänd sak blir ett paket med ett frågetecken
+//   sakSvg(id, steg?)         → SVG, en maträtt efter sitt tuggsteg. Aldrig null: en okänd sak blir ett paket med ett frågetecken
 //   bildMatt(recept, form)    → { b, h }  bilden får plats i sakens yta och höjd
 //   skapaBilder(T, { bildFor, paKlar }) → { for(id), satTon(farg), stada(behall?), antal() }
 //
@@ -25,10 +25,10 @@ const OKAND = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><g 
   `<path d="M40 58 Q40 48 50 48 Q60 48 60 57 Q60 64 50 67 L50 72" fill="none" stroke="${INK}" stroke-width="6" stroke-linecap="round"/>` +
   `<circle cx="50" cy="82" r="4" fill="${INK}"/></svg>`;
 
-export function sakSvg(id) {
+export function sakSvg(id, steg = 0) {
   if (arPokalNyckel(id)) return id.startsWith("hrpokal-schack-") ? schackPokalSvg() : kartmastareSvg({ packId: packIdFranNyckel(id) });
   if (Object.hasOwn(AGG, id)) return eggSvg(id);
-  return itemSvg(id) ?? OKAND;
+  return itemSvg(id, { steg }) ?? OKAND;
 }
 
 /** Konstens bredd delat med höjden, ur viewBox. */

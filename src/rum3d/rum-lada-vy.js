@@ -21,6 +21,7 @@ import { djurNyckel } from "./rum-ledigt.js";
 import { fonsterPlats } from "./rum-plats.js";
 import { kortNamn } from "./rum-pokalnamn.js";
 import { GOLV, MAX_DJUR, MAX_SAKER } from "./rum-tal.js";
+import { tomLada } from "./rum-tips.js";
 
 const DRAG_PX = 8;
 const TEXT = {
@@ -57,7 +58,7 @@ export function skapaLadaVy({ m, spar, bilder, vid }) {
 
   function innehall() {
     const { flikar: saker, djur, djurUte, okanda } = ladan(spar.sd, { pokaler: spar.pokaler });
-    const bild = (id) => (arPokalNyckel(id) && bilder.iScenen(id)) || sakSvg(id);
+    const bild = (id, steg) => (arPokalNyckel(id) && bilder.iScenen(id)) || sakSvg(id, steg);
     const ut = saker.map((f) => ({ ...f, saker: f.saker.map((s) => ({ ...s, kort: kortNamn(s.id, spar.pokaler), bild })) }));
     if (okanda.length) ut.push({ ...ANNAT, saker: okanda.map((s) => ({ ...s, namn: "Hemlig sak", bild })) });
     const { rum } = m, andra = djurUte.filter((d) => d.rum !== rum.index), harDjur = djur.length || djurUte.length;
@@ -73,6 +74,8 @@ export function skapaLadaVy({ m, spar, bilder, vid }) {
       { id: "golv", namn: "🟫 Golv", html: GOLV.map((g) => valHtml("golv", g.id, g.namn, `<i class="rum3d-farg rum3d-golv-${g.id}"></i>`, g.id === rum.golv)).join("") },
       { id: "fonster", namn: "🪟 Fönster", tips: fonster ? TEXT.fonster : "", html: valHtml("fonster", fonster ? "" : "1", fonster ? "Ta ner fönstret" : "Sätt upp fönstret", FONSTERBILD, false) },
     );
+    // Inga saker i lådan: raden om det står på fliken som öppnas först, också när det är djuren.
+    if (!saker.length && !okanda.length) ut[0].tips = [tomLada(spar), ut[0].tips === TEXT.tomt ? "" : ut[0].tips].filter(Boolean).join(" ");
     return ut;
   }
 
@@ -84,7 +87,7 @@ export function skapaLadaVy({ m, spar, bilder, vid }) {
     aktiv = { id: flik.id, namn: flik.namn };
     const fullt = flik.saker?.length && flik.id !== "djur" && Object.keys(m.rum.saker).length >= MAX_SAKER;
     const rad = fullt ? TEXT.fullt : flik.tips || "";
-    const nytt = JSON.stringify([alla.map((f) => f.id), aktiv.id, rad, flik.html ?? flik.saker.map((s) => [s.id, s.namn, s.antal, s.ute])]);
+    const nytt = JSON.stringify([alla.map((f) => f.id), aktiv.id, rad, flik.html ?? flik.saker.map((s) => [s.id, s.namn, s.antal, s.steg, s.ute])]);
     if (nytt === ritat) return;
     ritat = nytt;
     const fokus = el.contains(document.activeElement) ? document.activeElement : null;
@@ -93,7 +96,7 @@ export function skapaLadaVy({ m, spar, bilder, vid }) {
     flikar.innerHTML = alla.map((f) => `<button type="button" class="rum3d-flik" data-flik="${f.id}" aria-pressed="${f.id === aktiv.id}">${esc(f.namn)}</button>`).join("");
     tips.hidden = !rad;
     tips.textContent = rad;
-    hylla.innerHTML = (flik.html ?? flik.saker.map((s) => sakHtml({ ...s, bild: s.bild(s.id) })).join(""))
+    hylla.innerHTML = (flik.html ?? flik.saker.map((s) => sakHtml({ ...s, bild: s.bild(s.id, s.steg) })).join(""))
       + `<a class="rum3d-sak rum3d-shop" href="#/elev/shop"><span class="rum3d-bild" aria-hidden="true">🛍️</span><span class="rum3d-namn">Fler saker i shoppen</span></a>`;
     hylla.scrollLeft = rullat.get(aktiv.id) ?? 0;
     matt();

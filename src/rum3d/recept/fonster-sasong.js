@@ -7,17 +7,17 @@
 import { SEASONS } from "../../season-config.js";
 import { GUL, INK, kula, lada } from "./delar.js";
 import { bojtRor } from "./former-hem.js";
-import { RUMMET, fonster, manOchStjarnor } from "./rummet.js";
+import { RUMMET, fonster, kulle, manOchStjarnor } from "./rummet.js";
 
 const SNO = "#eef3f8", SNO_SKUGGA = "#94abc4", KVALL = "#2f3a66";
 const LAMPOR = ["#f7c948", "#ef6f6c", "#6fc66f"];
-const TOPP = 0.585, REMSA = 0.17;
+const TOPP = 0.585, REMSOR = 7, REMSA = 1.17 / REMSOR;
 
 const rgb = (hex) => [1, 3, 5].map((i) => Number.parseInt(hex.slice(i, i + 2), 16));
 const blanda = (a, b, t) => `#${rgb(a).map((v, i) => Math.round(v + (rgb(b)[i] - v) * t).toString(16).padStart(2, "0")).join("")}`;
 
 /** Himlen skiftar uppifrån och ner: remsor bredvid varandra, för en form har ingen toning. */
-const himmel = ({ sky1, sky2 }) => Array.from({ length: 5 }, (_, i) => {
+const himmel = ({ sky1, sky2 }) => Array.from({ length: REMSOR }, (_, i) => {
   const y = TOPP - REMSA * (i + 0.5);
   return lada([1.22, REMSA, 0.02], blanda(sky1, sky2, (0.675 - y) / 1.35), [0, y, 0.085], { runda: 0, kant: 0, glod: true });
 });
@@ -25,15 +25,13 @@ const himmel = ({ sky1, sky2 }) => Array.from({ length: 5 }, (_, i) => {
 const FOT = -0.585;
 const driva = ([x, r, h], dimma) => [[SNO_SKUGGA, 0.012, 0.106], [SNO, 0, 0.112]].map(([farg, mer, z]) =>
   kula(r, dimma(farg), [x, FOT, z], { skala: [1 + mer / r, (h + mer) / r, 0.06], kant: 0, glod: true }));
-/** Karmens underkant ligger framför drivornas undre halva. */
-const LIST = lada([1.3, 0.09, 0.05], "#fff8ea", [0, FOT - 0.045, 0.107], { runda: 0, kant: 0 });
 
 function utsikt(sasong, kvall) {
   const palett = SEASONS[sasong].palette, dimma = (farg) => (kvall ? blanda(farg, KVALL, 0.55) : farg.toLowerCase());
   return [
     ...(kvall ? manOchStjarnor : [...himmel(palett), kula(0.16, GUL, [-0.3, 0.25, 0.1], { skala: [1, 1, 0.1], kant: 0, glod: true })]),
-    lada([1.22, 0.34, 0.01], dimma(palett.hill), [0, -0.415, 0.1], { runda: 0.004, kant: 0, glod: true }),
-    ...(sasong === "vinter" ? [[-0.44, 0.155, 0.13], [-0.27, 0.17, 0.08], [0.49, 0.105, 0.11], [0.36, 0.15, 0.06]].flatMap((d) => driva(d, dimma)).concat(LIST) : []),
+    ...kulle(dimma(palett.hill)),
+    ...(sasong === "vinter" ? [[-0.44, 0.155, 0.13], [-0.27, 0.17, 0.08], [0.49, 0.105, 0.11], [0.36, 0.15, 0.06]].flatMap((d) => driva(d, dimma)) : []),
   ];
 }
 

@@ -104,10 +104,10 @@ Varje djurrad i [INVENTERING.md](../INVENTERING.md) står här, med var den finn
 
 Räknat i test, inte mätt på en riktig dator:
 
-- Värsta fallet: 95 ritanrop med skuggan. Gränsen är 112, så att 3D-figuren (#1029) får plats. 40 saker, häst, ko, hund, fullvuxet
+- Värsta fallet: 96 ritanrop med skuggan, varav ett är molnen i fönstret (#1019). Gränsen är 112, så att 3D-figuren (#1029) får plats. 40 saker, häst, ko, hund, fullvuxet
   mysterydjur och drake på nivå 15 med skyltar, tolv bitar mat och eleven i rummet. Allt räknas, också det som är utanför bilden.
-  Med tolv hjärtan på en gång medan eleven möblerar: 93. Hjärtan och skyltar är text och kostar inget.
-  Testarens fall med fem djur som går att klappa ger 96.
+  Med tolv hjärtan på en gång medan eleven möblerar: 94. Hjärtan och skyltar är text och kostar inget.
+  Testarens fall med fem djur som går att klappa ger 97. Julens ljusslinga i fönstret kostar ett till.
 - Fem djur i tio minuter: rummet ritas i ungefär 70 % av bilderna på Hög och 11 % på Låg. Utan djur, eller med minskad rörelse, två bilder i sekunden.
 
 Bilder per sekund behöver mätas på Intel-kortet: `node admin/qa-rum3d-matning.mjs` (se [MATNING.md](../MATNING.md)).

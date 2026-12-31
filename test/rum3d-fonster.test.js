@@ -1,5 +1,5 @@
 // ============================================================================
-// Rummet i 3D (#1016): årstiden och julens ljusslinga i fönstret.
+// Rummet i 3D (#1016, #1019): årstiden, julens ljusslinga och molnen i fönstret.
 // Kör: node --test test/rum3d-fonster.test.js
 // ============================================================================
 import { after, afterEach, before, test } from "node:test";
@@ -38,7 +38,17 @@ after(() => { globalThis.MutationObserver = forra; rigg.stada(); });
 
 const LAGEN = [{}, { sasong: "host" }, { sasong: "vinter" }, { jul: "1" }, { sasong: "host", jul: "1" }, { sasong: "vinter", jul: "1" }];
 const fonstret = (scen) => scen.tre.fast.fonster;
-const blinkar = (scen) => fonstret(scen).grupp.children.filter((o) => o !== fonstret(scen).kropp && o.visible);
+const blinkar = (scen) => fonstret(scen).grupp.children.filter((o) => o !== fonstret(scen).kropp && o.name !== "moln" && o.visible);
+const molnen = (scen) => fonstret(scen).grupp.children.find((o) => o.name === "moln");
+/** Vänster, höger, nederkant och överkant för vart och ett av de två molnen. */
+const molnRam = (scen) => {
+  const { array, count } = molnen(scen).geometry.attributes.position;
+  return [0, 1].map((nr) => {
+    const x = [], y = [];
+    for (let i = (nr * count) / 2; i < ((nr + 1) * count) / 2; i++) x.push(array[i * 3]), y.push(array[i * 3 + 1]);
+    return [Math.min(...x), Math.max(...x), Math.min(...y), Math.max(...y)];
+  });
+};
 const anrop = (scen) => ritanrop(T, scen.tre.scen, scen.tre.kamera);
 /** Formen som siffror: samma tal = samma bild. */
 const bild = (scen) => ["position", "color"].map((n) => fonstret(scen).kropp.geometry.attributes[n].array).map((a) => `${a.length}:${a.reduce((s, v, i) => s + v * ((i % 97) + 1), 0).toFixed(3)}`).join();
@@ -75,6 +85,50 @@ test("två färger ligger aldrig i samma plan i fönstret, och inget sticker ut 
     const delar = fonsterDelar({ sasong, kvall, jul: !!jul });
     assert.equal(flimmer(T, delar), "", `${sasong} ${kvall} ${jul}`);
     for (const d of delar) assert.match(d.farg, /^#[0-9a-f]{6}$/);
+  }
+});
+
+test("kullen, krukan och molnen från 2D-fönstret finns i alla årstider, och molnen täcker inte månen", () => {
+  const mane = { x: 0.3, y: 0.28, r: 0.15 };
+  for (const lage of LAGEN) for (const kvall of [false, true]) {
+    const delar = fonsterDelar({ sasong: lage.sasong ?? "", kvall, jul: !!lage.jul });
+    assert.equal(delar.filter((d) => d.farg === "#f890b7").length, 1, "krukan");
+    satt(lage);
+    const { scen } = rigg.starta({ antal: 0, kvall });
+    for (let nu = 0; nu < 60000; nu += 100) {
+      scen.vakna(200, nu);
+      scen.ruta(0.1, nu);
+      if (nu % 1000) continue;
+      for (const [v, h, ner, upp] of molnRam(scen)) {
+        assert.ok(v >= -0.61 && h <= 0.61 && ner > -0.4 && upp < 0.585, `inom rutan och ovanför kullen: ${[v, h, ner, upp]}`);
+        if (kvall) assert.ok(upp < mane.y - mane.r, `under månen: ${upp}`);
+      }
+    }
+  }
+});
+
+test("molnen glider medan rummet ritas, står stilla när det vilar och fortsätter utan hopp. Med lugnt står de alltid", () => {
+  for (const lugnt of [false, true]) {
+    const { scen, ritat } = rigg.starta({ antal: 0, lugnt }), vanster = () => molnRam(scen)[1][0], start = vanster();
+    let nu = 0, storst = 0;
+    const kor = (ms, vaken) => {
+      for (const slut = nu + ms; nu < slut;) {
+        const fore = vanster();
+        if (vaken) scen.vakna(100, nu);
+        scen.ruta(1 / 60, (nu += 17));
+        storst = Math.max(storst, vanster() - fore);
+      }
+    };
+    kor(1000, true);
+    assert.equal(vanster() > start, !lugnt, "åt höger");
+    kor(20000, false); // tills scenen vilar
+    const { bilder } = ritat, lage = vanster();
+    kor(5000, false);
+    assert.ok(ritat.bilder > bilder && ritat.bilder - bilder <= 11, `${ritat.bilder - bilder} bilder på fem sekunder`);
+    assert.equal(vanster(), lage, "stilla i vila");
+    kor(500, true);
+    assert.equal(vanster() > lage, !lugnt, "vidare därifrån");
+    assert.ok(storst < 0.002, `aldrig mer än två millimeter i taget: ${storst}`);
   }
 });
 

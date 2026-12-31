@@ -6,7 +6,7 @@
 //   visaKontur(geo, pa)                    med eller utan konturen
 //   skuggaUtanKontur(mesh)                 bara kroppen kastar skugga
 //   byggMaterial(T)    → materialen som alla saker delar
-//   skapaFormer(T)     → { for(id), stada(behall?), antal() }   lika saker delar geometri
+//   skapaFormer(T)     → { for(id, steg?), stada(behall?), antal() }   lika saker delar geometri. behall = nycklar ur formNyckel(id, steg)
 //
 // Det som lyser (skärmar, lampskärmar) ligger i samma geometri som resten. Varje hörn bär `glod`: 0, 1 för det som
 // lyser när saken är tänd, eller KONTUR för konturen, som har samma färg i allt ljus. Annars hade varje lampa och
@@ -16,6 +16,7 @@
 import { slaIhop } from "../tre/geometri.js";
 import { INK } from "./recept/delar.js";
 import { receptFor } from "./recept.js";
+import { matDelar } from "./recept/mat.js";
 
 const RUNDA = 0.06;
 const KANT = 0.028;
@@ -138,20 +139,24 @@ export function byggMaterial(T) {
   };
 }
 
-/** Formerna per sak-id. De byggs första gången de behövs. */
+/** En maträtt har en form per tuggsteg (#1019). Allt annat har steg 0. */
+export const formNyckel = (id, steg = 0) => (steg ? `${id}:${steg}` : id);
+
+/** Formerna per sak-id och tuggsteg. De byggs första gången de behövs. */
 export function skapaFormer(T) {
   const former = new Map();
   return {
-    for(id) {
-      if (!former.has(id)) former.set(id, byggSak(T, receptFor(id).delar));
-      return former.get(id);
+    for(id, steg = 0) {
+      const nyckel = formNyckel(id, steg);
+      if (!former.has(nyckel)) former.set(nyckel, byggSak(T, steg ? matDelar(id, steg) : receptFor(id).delar));
+      return former.get(nyckel);
     },
     /** Släpper alla former utom dem i `behall`. */
     stada(behall = new Set()) {
-      for (const [id, geo] of former) {
-        if (behall.has(id)) continue;
+      for (const [nyckel, geo] of former) {
+        if (behall.has(nyckel)) continue;
         geo.dispose();
-        former.delete(id);
+        former.delete(nyckel);
       }
     },
     antal: () => former.size,
