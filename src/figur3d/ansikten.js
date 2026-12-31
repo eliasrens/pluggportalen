@@ -151,8 +151,8 @@ export const trad = (p, yta, bredd, farg, nv = 10) => {
  * kant = streckets bredd: ett svart band under det färgade, för en vanlig kontur hamnar inne i huvudet.
  * slut = graderna från rakt fram där bandet går in under figurens man eller taggar.
  */
-export function bandet(kring, mitt, [hog, tjock], farg, kant, { nu = 56, slut, val = {} } = {}) {
-  const n = antal(nu, 28), runt = (h, t) => utat(rutnat(n, antal(8, 6), (u, v) => {
+export function bandet(kring, mitt, [hog, tjock], farg, kant, { nu = 48, slut, val = {} } = {}) {
+  const n = antal(nu, 28), runt = (h, t) => utat(rutnat(n, 6, (u, v) => {
     const a = 360 * u - 180, w = v * 2 * Math.PI, [x, z] = kring.vid(a, t * (1 + Math.cos(w)) - (slut ? 6 * mjuk(slut, slut + 12, Math.abs(a)) : 0));
     return [50 + x, mitt(Math.sin(a * G)) + h * Math.sin(w), z];
   }));

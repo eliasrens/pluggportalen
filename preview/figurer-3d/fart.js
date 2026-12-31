@@ -1,12 +1,12 @@
 // Fartprovet och minnesprovet (#1039), på provsidans egen WebGL-duk. Resultatet står i docs/FIGURER-3D.md.
 //
-//   await window.matFart({ antal, enkel, klader, bilder })   klader = "tunga", "blandat" eller en lista
+//   await window.matFart({ antal, figur, enkel, klader, bilder })   klader = "tunga", "blandat" eller en lista. Är figurerna flera väljs de som i blandning()
 //   await window.matMinne(50)                                skapar och tar bort figurer i rad
 //   window.grafikkort()                                      kortet, eller SwiftShader när processorn ritar
 //   window.blandning(nr)                                     en figur med fem plagg, samma för samma nummer
 
 /** Det tyngsta på varje plats. */
-export const TUNGA = ["jul-luciakrona", "jul-tomteskagg", "fjaderboa", "gitarr", "cape"];
+export const TUNGA = ["jul-luciakrona", "jul-tomteskagg", "fjaderboa", "blomma", "cape"];
 
 /** Slumptal 0–1 som blir likadana varje gång. */
 function slump(fro) {
@@ -34,7 +34,7 @@ export function byggProv({ T, renderer, scen, skapaFigur, FIGURER, plats }) {
   }
 
   /** Alla figurer går samtidigt, i rader. Bildens tid är processorns arbete och kortets, uppmätt utan skärmens takt. */
-  async function matFart({ antal = 1, enkel = false, klader = "tunga", bilder = 120, bredd = 1280, hojd = 720 } = {}) {
+  async function matFart({ antal = 1, figur = "fox", enkel = false, klader = "tunga", bilder = 120, bredd = 1280, hojd = 720 } = {}) {
     const varld = new T.Scene(), sida = Math.ceil(Math.sqrt(antal)), kamera = new T.PerspectiveCamera(35, bredd / hojd, 0.5, 60);
     varld.add(...scen.children.filter((o) => o.isLight).map((l) => l.clone()));
     kamera.position.set(0, 1.4 + sida * 0.7, 3.2 + sida * 1.7);
@@ -42,7 +42,7 @@ export function byggProv({ T, renderer, scen, skapaFigur, FIGURER, plats }) {
     const figurer = [], skapa = [];
     for (let i = 0; i < antal; i++) {
       const b = blandning(i + 1), start = nu();
-      const f = skapaFigur(T, { ...FIGURER[antal === 1 ? "fox" : b.figur], avatarItems: klader === "tunga" ? TUNGA : klader === "blandat" ? b.klader : klader, rorelse: "ga", enkel });
+      const f = skapaFigur(T, { ...FIGURER[antal === 1 ? figur : b.figur], avatarItems: klader === "tunga" ? TUNGA : klader === "blandat" ? b.klader : klader, rorelse: "ga", enkel });
       const { visas, saknas } = await f.klar;
       if (!visas) throw new Error(`saknas: ${saknas}`);
       skapa.push(nu() - start);
