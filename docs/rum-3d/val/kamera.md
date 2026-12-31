@@ -1,6 +1,7 @@
-# Kameran och styrningen, bredvid skissen (#1028)
+# Kameran, styrningen och plattan, bredvid skissen (#1028)
 
-Skissen är [../skiss.html](../skiss.html). Talen är lästa ur koden på båda sidor. **Känn efter** = ska också provas i webbläsaren.
+Skissen är [../skiss.html](../skiss.html). Talen är lästa ur koden på båda sidor. **Känn efter** = det går bara att avgöra på en dator med
+grafikkort. Avståndet, hjulet, nyp, knapparna och att en sak följer pekaren är provade i webbläsaren med simulerad mus och pekskärm.
 
 ## Snett uppifrån
 
@@ -47,3 +48,14 @@ Skissen är [../skiss.html](../skiss.html). Talen är lästa ur koden på båda 
 | Hjulet och två fingrar | Syns inte förrän man går ut | Gör ingenting | Lämnat | |
 | In i och ut ur rummet | Kameran glider | Kameran hoppar | Bara uppskrivet | En glidning kräver en övergång mellan två kameror |
 | Var figuren börjar | Där räven står, vänd från kameran | Innanför dörren, eller där den stod senast | Lämnat | Valt i #1012 |
+
+## Plattan och den valda saken
+
+| | Skissen | Rummet | Ändrat? | Varför |
+| --- | --- | --- | --- | --- |
+| Plattans storlek | Exakt sakens yta | Samma. Förut en halv meter större | Ändrat | Elias märkte att den var för stor |
+| Plattans styrka | 0,45, grön `#38c172` och röd `#e5484d` | Samma. Förut 0,8 | Ändrat | Elias märkte att den var för stark |
+| Bock och kryss | Finns inte | Finns ovanför saken | Lämnat | Färgen får aldrig vara det enda som skiljer |
+| Vald sak | Gul kontur, `#ffb400` | Samma. Förut en gul platta | Ändrat | Eget material med gul kontur. Formen, som lika saker delar, rörs inte |
+| Vald sak utan kontur | Finns inte | Gul platta i sakens storlek | Lämnat | Platta bilder och småsaker på nivån Låg har ingen kontur att färga |
+| Väggsak som flyttas | Gul kontur när den får plats, röd när den inte får det. Ingen platta | Samma kontur, och plattan bakom med bock eller kryss | Ändrat | Plattan syns för de saker som är platta bilder |

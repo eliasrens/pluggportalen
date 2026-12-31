@@ -14,6 +14,7 @@
 //   lysVid({ x, z } | null)              de tända lamporna närmast punkten får lysa. null = de första
 //   satNiva(0 | 1 | 2)                   Låg, Mellan, Hög
 //   snurra(rad), luta(rad), zooma(gånger), hem()
+//   markera(nyckel | null, färg)        konturen runt saken får färgen. → false när saken inte har någon kontur
 //   satKamera(styr | null, dold)         egen kamera: styr(kamera, dt) → true medan den rör sig. dold(nyckel) → göm saken
 //   andrat({ skugga })                   något i scenen flyttades utifrån: rita om
 //   vakna(ms)                            rita i full fart en stund
@@ -217,6 +218,13 @@ export function skapaRumScen({ T, lugnt = false, bildFor, slackta, tillReserv = 
       saker.tand(nyckel, pa);
       satLampor();
       andrat({ skugga: false });
+    },
+    markera(nyckel, farg) {
+      if (nyckel) material.vald.userData.kontur.set(farg);
+      const fonster = nyckel === "fonster";
+      fast.fonster.kropp.material = fonster ? material.vald : material.kropp;
+      smutsig = true;
+      return saker.markera(nyckel) || fonster;
     },
     lysVid(p) {
       lysMitt = p;
