@@ -1,6 +1,7 @@
 // ============================================================================
 // Gemensam grund för testen av lärarsidans byggstenar (#993): mini-DOM:en, klick
-// och tangenter. `lage.smalt = true` betyder under 1 100 px. Används av larare-ui-delar och larare-ui-detaljyta.
+// och tangenter. `lage.smalt = true` betyder under 1 100 px.
+// Används av larare-ui-delar.test.js och larare-ui-detaljyta.test.js.
 // ============================================================================
 
 import { after, beforeEach } from "node:test";
