@@ -9,7 +9,8 @@
 // Vinklar i radianer. lyft och bak = hela figurens läge i bildens mått. lut = hela figuren bakåt (−π/2 = på rygg).
 // fotV och fotH = benet uppåt i förhållande till kroppen.
 // Armen: ut = från rakt ner och utåt sidan, fram = svängd framåt. benFram = höfterna framåt, så att fötterna når ut
-// över kanten när figuren sitter. ligg = 0–1, så mycket det som bärs ligger ner (liggvinkel i handsaker.js).
+// över kanten när figuren sitter. flax = vingarna på ryggen bakåt, fall = tyget nertill, som svansen, och platt = 0–1, så
+// platt det på ryggen ligger i sängen (ligglage i ryggsaker.js). ligg = 0–1, så mycket det som bärs ligger ner (liggvinkel i handsaker.js).
 //
 // Vid t = 0 är varje rörelse en stilla ställning. Den används när inget får röra sig (lugnt, andas: false).
 // ============================================================================
@@ -58,7 +59,7 @@ const blink = (t) => { const s = t % 4.1; return s > 3.92 ? sin(((s - 3.92) / 0.
 
 const RAK = () => ({
   lyft: 0, bak: 0, lut: 0, rull: 0, bred: 1, hog: 1,
-  bal: [0, 0, 0], huvud: [0, 0, 0], armV: { ut: 0, fram: 0 }, armH: { ut: 0, fram: 0 }, benV: 0, benH: 0, fotV: 0, fotH: 0, benFram: 0, svans: [0, 0, 0], blund: 0, ligg: 0,
+  bal: [0, 0, 0], huvud: [0, 0, 0], armV: { ut: 0, fram: 0 }, armH: { ut: 0, fram: 0 }, benV: 0, benH: 0, fotV: 0, fotH: 0, benFram: 0, svans: [0, 0, 0], blund: 0, ligg: 0, platt: 0, flax: 0, fall: [0, 0, 0],
 });
 
 /** Så mycket längre ner foten når när benet är svängt vinkeln v än när det hänger rakt ner. */
@@ -78,6 +79,8 @@ const POSER = {
     p.armV.ut += 0.05 * a;
     p.armH.ut += 0.05 * a;
     p.svans = [0, 0.16 * sin(t * 1.7), 0.05 * sin(t * 1.7 + 1)];
+    p.fall = [0.02 + 0.02 * a, p.svans[1], 0];
+    p.flax = 0.05 + 0.05 * sin(t * 1.7);
   },
   ga(p, t, matt, { langd }) {
     const f = t * TAKT, s = sin(f), c = cos(f), { k, sving, mark } = steg(langd);
@@ -95,6 +98,9 @@ const POSER = {
     p.armV = { ut: matt.vila.ga * G, fram: -sving * matt.vila.sving * s };
     p.armH = { ut: matt.vila.ga * G, fram: sving * matt.vila.sving * s };
     p.svans = [0, -0.3 * sin(f), 0];
+    // Manteln vajar med svansen och lyfter mer ju fortare det går.
+    p.fall = [0.08 + 0.25 * k + 0.05 * abs(c), p.svans[1], 0];
+    p.flax = 0.06 + 0.14 * abs(s);
   },
   hoppa(p, t, { vila }, { hojd, tid, bar }) {
     const s = min(1, t / tid); // sats 0–0,25, luft 0,25–0,75, landning
@@ -109,6 +115,8 @@ const POSER = {
     p.armH.ut += ((bar ? min(upp, BARUPP * G) : upp) - p.armH.ut) * luft;
     p.huvud = [0.08 * ner - 0.1 * luft, 0, 0];
     p.svans = [-0.35 * luft, 0, 0];
+    p.fall = [0.5 * luft, 0, 0];
+    p.flax = 0.06 + 0.44 * luft;
   },
   sitta(p, t, { golv, buk, vila }, { hojd }) {
     const a = sin(t * 2);
@@ -121,6 +129,7 @@ const POSER = {
     p.armH = { ut: vila.sitt * G, fram: 0.35 };
     p.huvud = [0, 0.18 * sin(t * 0.7), 0.05 * sin(t * 0.9)];
     p.svans = [0, 0.18 * sin(t * 1.7), 0];
+    p.fall = [0, p.svans[1], 0];
   },
   sova(p, t, { rygg, vila }, { hojd }) {
     const a = sin(t * 1.3);
@@ -132,6 +141,7 @@ const POSER = {
     p.armV = { ut: vila.sova * G, fram: 0.1 };
     p.armH = { ut: vila.sova * G, fram: 0.1 };
     p.svans = [0, 0.1, 0];
+    p.platt = 1;
     p.blund = 1;
   },
   vinka(p, t, { vila }) {

@@ -23,7 +23,7 @@ export function stallbar(T, matt) {
   const bas = byggSkelett(T, matt), rum = tillMeter(matt.golv), ben = Object.fromEntries(bas.skelett.bones.map((b) => [b.name, b]));
   const vila = (led) => new T.Vector3(...rum(matt.leder[led].vid));
   return {
-    stall(p, ligger = 0) { bas.satLigger(ligger); bas.stall(p); bas.rot.updateMatrixWorld(true); },
+    stall(p, ligger = 0, lage = null) { bas.satLigger(ligger); if (lage) bas.satLage(lage); bas.stall(p); bas.rot.updateMatrixWorld(true); },
     /** Till leden `till`, eller till världen (meter) när den utelämnas. */
     flytt(fran, till) {
       const m = ben[fran].matrixWorld.clone().multiply(new T.Matrix4().makeTranslation(vila(fran).negate()));

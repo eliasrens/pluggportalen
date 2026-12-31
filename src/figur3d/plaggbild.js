@@ -15,6 +15,8 @@ import { fyll, innanfor, oval, pa } from "./nat.js";
 const RUTOR = {
   hatt: { mitt: 50, kant: 24, b: 62, h: 31.2, nere: 1 }, hals: { mitt: 50, kant: 52.8, b: 46, h: 26.4, nere: 0 },
   ansikte: { mitt: 50, kant: 34.8, b: 50, h: 19.2, nere: 0.5 }, mun: { mitt: 50, kant: 46.8, b: 50, h: 19.2, nere: 0.5 }, skagg: { mitt: 50, kant: 52.8, b: 58, h: 33.6, nere: 0.5 },
+  // Manteln och de små vingarna hänger 13 mått lägre bakifrån än framifrån i dagens bild. I 3D är det samma plagg, så rutan ligger mitt emellan.
+  rygg: { mitt: 50, kant: 40.2, b: 68, h: 64.8, nere: 0 }, smavingar: { mitt: 50, kant: 36.6, b: 68, h: 64.8, nere: 0, bred: 1.13 }, vingar: { mitt: 50, kant: 16.8, b: 100, h: 67.2, nere: 0 }, sack: { mitt: 50, kant: 21.6, b: 80, h: 72, nere: 0 },
   hand: { mitt: 81, kant: 86.4, b: 32, h: 55.2, nere: 1 },
 };
 
@@ -24,7 +26,7 @@ const RUTOR = {
  */
 export function urBild(plats, b, h) {
   const r = RUTOR[plats], s = Math.min(r.b / b, r.h / h);
-  const x = (v) => r.mitt + s * (v - b / 2), y = (v) => r.kant + s * (v - r.nere * h);
+  const x = (v) => r.mitt + s * (r.bred ?? 1) * (v - b / 2), y = (v) => r.kant + s * (v - r.nere * h);
   return {
     s, x, y,
     d(path) {

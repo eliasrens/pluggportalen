@@ -19,10 +19,10 @@ import { REGISTER, STANDARD, figurLaddare } from "../../src/figur3d/register.js"
 import { harWebGL, laddaThree } from "../../src/tre/tre-ladda.js";
 import { byggKarta } from "./karta.js";
 import { jamfor, lasDagens, lasDuk } from "./matning.js";
-import { PALL, SANG, byggSak } from "./mobler.js";
-import { TESTREGISTER } from "./testplagg.js";
+import { PALL, SANG, STOL, byggSak } from "./mobler.js";
 
 const PLATSER = { hatt: "Hatt", ansikte: "Ansikte", hals: "Hals", hand: "Hand", rygg: "Rygg" };
+const SITSAR = { pall: "Pall", stol: "Stol med ryggstöd" };
 const FORMER = { hel: "Hela formen", enkel: "Enklare form" };
 const VYER = [["Framifrån", 0], ["Från sidan", 90], ["Bakifrån", 180]];
 const G = Math.PI / 180;
@@ -33,14 +33,13 @@ const SCEN = { sova: { vrid: 50, upp: 42, zoom: 0.74, mitt: 0.575 }, annars: { v
 
 const $ = (id) => document.getElementById(id);
 const fraga = new URLSearchParams(location.search);
-const register = fraga.has("testplagg") ? TESTREGISTER : REGISTER;
 /** Allt som går att välja: figurerna, och robotens senare steg som "robot-2" och "robot-kraft". */
-const FIGURER = Object.fromEntries(Object.keys(register.figurer).map((id) => [id, { avatarId: id }]));
-for (const [id, senare] of Object.entries(register.utveckling)) for (const steg of Object.keys(senare)) {
+const FIGURER = Object.fromEntries(Object.keys(REGISTER.figurer).map((id) => [id, { avatarId: id }]));
+for (const [id, senare] of Object.entries(REGISTER.utveckling)) for (const steg of Object.keys(senare)) {
   FIGURER[`${id}-${steg}`] = { avatarId: id, evo: steg === "2" ? { stage: 2 } : { stage: 3, branch: steg } };
 }
 const figurnamn = (nyckel) => { const { avatarId, evo } = FIGURER[nyckel]; return evo ? characterSvg(avatarId, evo).match(/aria-label="([^"]*)"/)[1] : avatarName(avatarId); };
-const plats = Object.fromEntries(await Promise.all(Object.entries(register.plagg).map(async ([id, ladda]) => [id, (await ladda()).recept.plats])));
+const plats = Object.fromEntries(await Promise.all(Object.entries(REGISTER.plagg).map(async ([id, ladda]) => [id, (await ladda()).recept.plats])));
 await avatarKonstKlar(); // säsongens figurer och plagg
 
 const val = {
@@ -48,6 +47,7 @@ const val = {
   rorelse: fraga.get("rorelse") in RORELSER ? fraga.get("rorelse") : "sta",
   klader: {}, // plats → id
   form: fraga.has("enkel") ? "enkel" : "hel",
+  sits: fraga.has("stol") ? "stol" : "pall",
   vrid: Number(fraga.get("vrid") ?? 30) || 0,
   upp: Number(fraga.get("upp") ?? 0) || 0,
 };
@@ -70,6 +70,7 @@ function knappar(id, alla, vald, klick) {
 knappar("figur", Object.fromEntries(Object.keys(FIGURER).map((id) => [id, figurnamn(id)])), (n) => n === val.figur, (n) => { val.figur = n; });
 knappar("rorelse", RORELSER, (n) => n === val.rorelse, (n) => { val.rorelse = n; });
 knappar("form", FORMER, (n) => n === val.form, (n) => { val.form = n; });
+knappar("sits", SITSAR, (n) => n === val.sits, (n) => { val.sits = n; val.rorelse = "sitta"; });
 for (const [p, namn] of Object.entries(PLATSER)) {
   const etikett = document.createElement("label"), lista = document.createElement("select");
   lista.add(new Option("Inget", ""));
@@ -153,13 +154,15 @@ async function starta() {
   const himmel = new T.HemisphereLight(0xffffff, 0xe4dcd6, 2.2), sol = new T.DirectionalLight(0xfff6e6, 2);
   sol.position.set(3.5, 8, 9);
   scen.add(himmel, sol, stativ);
-  const mobler = { sitta: byggSak(T, PALL), sova: byggSak(T, SANG) };
+  const mobler = { pall: byggSak(T, PALL), stol: byggSak(T, STOL), sova: byggSak(T, SANG) };
   stativ.add(...Object.values(mobler));
+  /** Möbeln som hör till rörelsen, eller undefined. */
+  const mobelTill = (rorelse, sits = val.sits) => mobler[rorelse === "sitta" ? sits : rorelse];
   let figur = null, visad = null, bytNr = 0;
 
   /** Dagens bild har luft under fötterna: höjden där bildens fötter är, så att figurerna går att lägga på varandra. */
   async function fothojd(id) {
-    const { golv } = (await figurLaddare(FIGURER[id].avatarId, FIGURER[id].evo, register)()).recept.matt;
+    const { golv } = (await figurLaddare(FIGURER[id].avatarId, FIGURER[id].evo)()).recept.matt;
     return (BILDENS_GOLV - golv) / 80;
   }
 
@@ -175,7 +178,7 @@ async function starta() {
     if (!figur || visad !== val.figur || frusen !== null) {
       figur?.slapp();
       visad = val.figur;
-      figur = skapaFigur(T, { ...FIGURER[visad], avatarItems: burna(), rorelse: val.rorelse, enkel: val.form === "enkel", register });
+      figur = skapaFigur(T, { ...FIGURER[visad], avatarItems: burna(), rorelse: val.rorelse, enkel: val.form === "enkel" });
       const ny = figur;
       stativ.add(ny.grupp);
       ny.grupp.position.y = await fothojd(visad);
@@ -189,9 +192,9 @@ async function starta() {
     figur.satEnkel(val.form === "enkel");
     figur.satRorelse(val.rorelse);
     figur.stega(frusen ?? 0);
-    for (const [namn, sak] of Object.entries(mobler)) sak.visible = namn === val.rorelse;
+    for (const sak of Object.values(mobler)) sak.visible = sak === mobelTill(val.rorelse);
     rita(dukar);
-    const ritanrop = renderer.info.render.calls - (val.rorelse in mobler ? 1 : 0), trianglar = figur.trianglar();
+    const ritanrop = renderer.info.render.calls - (mobelTill(val.rorelse) ? 1 : 0), trianglar = figur.trianglar();
     window.prov = { ...val, klader: burna(), ritanrop, trianglar };
     $("matt").textContent = `Figuren ritas med ${ritanrop} ritanrop (högst 6) och ${trianglar.toLocaleString("sv-SE")} trianglar.`;
     window.klar = true;
@@ -224,7 +227,7 @@ async function starta() {
   }
 
   window.matSiluett = async (id, { klader = [], enkel = false } = {}) => {
-    const matt = skapaFigur(T, { ...FIGURER[id], avatarItems: klader, lugnt: true, enkel, register });
+    const matt = skapaFigur(T, { ...FIGURER[id], avatarItems: klader, lugnt: true, enkel });
     const { visas, saknas } = await matt.klar;
     if (!visas) return { id, saknas };
     matt.grupp.position.y = await fothojd(id);
@@ -252,7 +255,7 @@ async function starta() {
     return ut;
   };
   /** En bild på en figur till kartan: dagens bild, eller 3D-figuren i en rörelse vid tiden t. */
-  async function kartbild(id, { grader, dag, rorelse = "sta", t = 0, klader = [], enkel = false, upp = 0, huvudet = false, ...kamera }, b, h) {
+  async function kartbild(id, { grader, dag, rorelse = "sta", t = 0, klader = [], enkel = false, upp = 0, huvudet = false, sits, ...kamera }, b, h) {
     const duk = document.createElement("canvas");
     if (dag) {
       $("matplan").innerHTML = markup(id, klader, bakifran(grader));
@@ -263,14 +266,14 @@ async function starta() {
       $("matplan").replaceChildren();
       return duk;
     }
-    const ny = skapaFigur(T, { ...FIGURER[id], avatarItems: klader, rorelse, enkel, register });
+    const ny = skapaFigur(T, { ...FIGURER[id], avatarItems: klader, rorelse, enkel });
     const { visas } = await ny.klar;
     if (!visas) return duk;
     ny.stega(t);
     ny.grupp.position.y = await fothojd(id);
     if (huvudet) { const m = ny.huvud(); kamera.mal = [m.x, m.y + ny.grupp.position.y, m.z]; }
     const fore = stativ.children.map((o) => [o, o.visible]);
-    for (const [o] of fore) o.visible = o === mobler[rorelse];
+    for (const [o] of fore) o.visible = o === mobelTill(rorelse, sits);
     stativ.add(ny.grupp);
     ritaVy(duk, b, h, grader, upp, { ...(SCEN[rorelse] ?? SCEN.annars), ...kamera });
     ny.slapp();
