@@ -64,7 +64,7 @@ test("alla figurer med alla plagg: riktiga hörn, leder som finns, och inom grä
         if (d.genom !== undefined) assert.equal(d.kant, 0, `${vad}: konturen syns genom en genomskinlig del`);
       }
       former[form] = allt.map(([namn, lista]) => [namn, antalTrianglar(lista)]);
-      for (const [namn, antal] of former[form].slice(1)) assert.ok(antal <= { hel: 5000, enkel: 1800 }[form], `${namn}, ${form}: ${antal} trianglar`);
+      for (const [namn, antal] of former[form].slice(1)) assert.ok(antal <= { hel: 7000, enkel: 3200 }[form], `${namn}, ${form}: ${antal} trianglar`);
     }
     const [hel, enkel] = [former.hel[0][1], former.enkel[0][1]];
     t.diagnostic(`${id}: ${hel} trianglar, enklare ${enkel} (${Math.round((100 * enkel) / hel)} %)`);

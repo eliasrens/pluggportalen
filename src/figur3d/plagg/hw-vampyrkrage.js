@@ -22,10 +22,12 @@ function vampyrkrage(matt) {
   for (let j = 1; j <= nv; j++) runt.push(punkt(1, j / nv, 0.55));
   for (let i = nu - 1; i >= 0; i--) runt.push(punkt(i / nu, 1, 0.55));
   for (let j = nv - 1; j >= 0; j--) runt.push(punkt(0, j / nv, 0.55));
+  const vikt = ([x, , z]) => Math.abs(Math.atan2(x - 50, z)) < 68 * G;
   const brosch = [50, B.y(25) + dy, yta(50, B.y(25) + dy) + 2.4];
   return [
     ...lapp(`M${B.x(12)} ${B.y(21) + dy} Q50 ${B.y(29) + dy} ${B.x(36)} ${B.y(21) + dy} L${B.x(38)} ${B.y(31.5) + dy} Q50 ${B.y(39) + dy} ${B.x(10)} ${B.y(31.5) + dy} L${B.x(12)} ${B.y(21) + dy}`, [50, B.y(29.6) + dy], yta, NATT),
-    ritat("bal", { pos: utsida.pos, tri: utsida.tri.map(([a, b, c]) => [c, b, a]) }, NATT), ritat("bal", insida, LILA_MORK),
+    // Närmast öppningen är kragen vikt utåt, så att det lila syns framifrån som i bilden.
+    ...[true, false].map((lila) => ritat("bal", { pos: utsida.pos, tri: utsida.tri.filter((t) => vikt(utsida.pos[t[0]]) === lila).map(([a, b, c]) => [c, b, a]) }, lila ? LILA_MORK : NATT)), ritat("bal", insida, LILA_MORK),
     black("bal", slinga(runt, 1.25, 6)),
     del("bal", agg(brosch, [2.5, 2.5, 1.8], 14, 8), "#F7C948", { kant: 2 }),
     ritat("bal", agg([brosch[0], brosch[1], brosch[2] + 1.2], [1.2, 1.2, 1], 10, 6), "#B79BE0"),

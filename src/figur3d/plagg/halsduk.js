@@ -15,6 +15,6 @@ export const recept = {
     fram: FRAM, bak: BAK,
     kant: (vid, tjock) => [rand(vid, tjock, 0.4, 1.5, "#D95550")],
     // fransarna
-    mal: (yta, sida) => (sida > 0 ? [29, 32.5, 36] : [25, 28.6, 32]).map((x) => black("bal", pa(streck([[B.x(x), B.y(36.6)], [B.x(x), B.y(38.4)], [B.x(x), B.y(40.4)]], 1.4), (a, b) => yta(a, b) - 0.9, 0, sida))),
+    mal: (yta, sida, upp = 0) => (sida > 0 ? [29, 32.5, 36] : [25, 28.6, 32]).map((x) => black("bal", pa(streck([36.6, 38.4, 40.4].map((v) => [B.x(x), B.y(v) + upp]), 1.4), (a, b) => yta(a, b) - 0.9, 0, sida))),
   }),
 };

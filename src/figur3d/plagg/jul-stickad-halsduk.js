@@ -22,12 +22,12 @@ export const recept = {
       rand(vid, tjock, 0.5, 1.7, ROD),
       ...[-150, -120, -90, -60, -30, 0, 30, 60, 90, 120, 150, 180].map((g) => ritat("bal", ror(maska(vid, tjock)(g), 0.4, { nu: 4, nv: 4 }), "#ffffff", { glod: 0.7 })),
     ],
-    mal: (yta, sida) => {
+    mal: (yta, sida, upp = 0) => {
       const linje = (p, bredd, farg) => ritat("bal", pa(streck(p, bredd), yta, 0.25, sida), farg, { glod: 0.6 }), [v, h] = sida > 0 ? [27, 38.2] : [24.6, 35];
       return [
-        ...[22, 30].map((y) => linje([v + 0.6, (v + h) / 2, h - 0.6].map((x) => [B.x(x), B.y(y)]), 1.6, ROD)),
-        linje(bana(B.d(sida > 0 ? "M30 25.4 L31.5 26.9 L33 25.4 L34.5 26.9" : "M27 25.4 L28.5 26.9 L30 25.4 L31.5 26.9")), 0.9, "#ffffff"),
-        ...(sida > 0 ? [29, 32.5, 36] : [25, 28.6, 32]).map((x) => ritat("bal", pa(streck([[B.x(x), B.y(36.8)], [B.x(x), B.y(38.4)], [B.x(x), B.y(40.4)]], 1.5), (a, b) => yta(a, b) - 0.9, 0, sida), ROD)),
+        ...[22, 30].map((y) => linje([v + 0.6, (v + h) / 2, h - 0.6].map((x) => [B.x(x), B.y(y) + upp]), 1.6, ROD)),
+        linje(bana(B.d(sida > 0 ? "M30 25.4 L31.5 26.9 L33 25.4 L34.5 26.9" : "M27 25.4 L28.5 26.9 L30 25.4 L31.5 26.9")).map(([x, y]) => [x, y + upp]), 0.9, "#ffffff"),
+        ...(sida > 0 ? [29, 32.5, 36] : [25, 28.6, 32]).map((x) => ritat("bal", pa(streck([36.8, 38.4, 40.4].map((v) => [B.x(x), B.y(v) + upp]), 1.5), (a, b) => yta(a, b) - 0.9, 0, sida), ROD)),
       ];
     },
   }),

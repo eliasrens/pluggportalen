@@ -4,11 +4,11 @@
 //   krets(matt)     vägen runt halsen för tunna band, som pärlhalsbandet. Den hänger djupast fram
 //   krage(matt)     vägen för stora plagg: ovanför axlarna, så att armarna går fria också när de lyfts
 //   brost(matt)     ytan och nedflyttningen för det som hänger mitt på bröstet
-//   band, rand, lapp, smyckesstreck, halsduk   former
+//   hangband, band, rand, lapp, smyckesstreck, halsduk   former
 // ============================================================================
 
 import { black, del } from "./delar.js";
-import { antal, bana, innanfor, klam, rutnat, slinga, utat } from "./nat.js";
+import { antal, bana, innanfor, klam, mjuk, ror, rutnat, slinga, utat } from "./nat.js";
 
 /** Punkten på kroppen i hållet a (0 = rakt fram), `luft` utanför den. */
 export const krets = ({ kropp, hals }) => (a, luft) => {
@@ -17,20 +17,36 @@ export const krets = ({ kropp, hals }) => (a, luft) => {
 };
 
 /** Halsens halva bredd och djup. Kragen går aldrig innanför: högst upp är standardkroppen bara en spets. */
-const HALS = [10.6, 9.6];
+const HALS = [8.2, 9.4];
+/** Så mycket högre plagget sitter vid sidorna och bak på den som är bred hela vägen upp: där sitter armarna längre ut. */
+const lyft = ({ hals }) => (hals.nacke < 61 ? Math.max(-9, (hals.nacke - 61) * 2) : 0);
 /**
  * Mitten av ett tjockt plagg runt halsen. Fram ligger det på bildens höjd (`fram`), och vid sidorna och bak ovanför axlarna.
- * r = hur mycket plaggets tjocklek tar utanför kroppen.
+ * r = hur mycket plaggets tjocklek tar utanför kroppen. Vid sidorna är det tunnare, så att en arm som vinkar går fri.
  */
-export const krage = ({ kropp, hals }, { fram = 61.8, sida = 59.4 } = {}) => {
-  const ner = hals.nacke - 61, dess = hals.fram - 68.4;
+export const krage = (matt, { fram = 61.8, sida = 59.4 } = {}) => {
+  const { kropp, hals } = matt, dess = hals.fram - 68.4, bak = sida + lyft(matt), smal = 0.32 + 0.38 * mjuk(12, 18, kropp.runt(Math.PI / 2, bak)[0]);
   return (a, r) => {
-    const c = Math.max(0, Math.cos(a)) ** 1.6, bak = sida + ner, y = bak + (fram + klam(dess, 0, 1.5) - bak) * c, [x, z] = kropp.runt(a, y);
+    const c = Math.max(0, Math.cos(a)) ** 1.6, y = bak + (fram + klam(dess, 0, 1.5) - bak) * c, [x, z] = kropp.runt(a, y);
     const inne = Math.hypot(HALS[0] * Math.sin(a), HALS[1] * Math.cos(a)), k = Math.max(1, inne / (Math.hypot(x, z) || 1e-6));
     const [X, Z] = Math.hypot(x, z) < 1e-6 ? [HALS[0] * Math.sin(a), HALS[1] * Math.cos(a)] : [x * k, z * k];
-    return [50 + X + r * Math.sin(a), y, Z + r * Math.cos(a)];
+    const ut = r * (1 - smal * Math.sin(a) ** 2);
+    return [50 + X + ut * Math.sin(a), y, Z + ut * Math.cos(a)];
   };
 };
+
+/**
+ * Ett band runt nacken som möts i spetsen mitt på bröstet, i ett stycke. fram = brost(…), halv = [halva bredden, halva djupet].
+ * Strecket är ett bredare svart band bakom, för en kontur skulle sticka upp ur kroppen en bit ifrån.
+ */
+export function hangband(vid, spets, fram, [bred, djup], farg) {
+  const r = djup;
+  const p = [-180, -140, -100, -66, -44].map((g) => vid((g * Math.PI) / 180, r)), [x1, y1] = p.at(-1);
+  const ner = [0.35, 0.7].map((t) => { const [x, y] = [x1 + (50 - x1) * t, y1 + (spets[1] - y1) * t]; return [x, y, fram(x, y) + r + 0.3]; });
+  const halva = [...p, ...ner, spets];
+  const hel = [...[...halva].reverse(), ...halva.slice(1).map(([x, y, z]) => [100 - x, y, z])], remsa = (b, d) => ror(hel, 1, { nu: 8, nv: 44, platt: [b, d] });
+  return [black("bal", remsa(bred + 1, djup * 0.6)), del("bal", remsa(bred, djup), farg, { kant: 0 })];
+}
 
 /** Så mycket lägre än i bilden smycket hänger på den som har något framför bröstet (snabel, skägg). */
 export const ner = ({ hals }) => Math.max(0, hals.fram - 68.4);
@@ -38,14 +54,14 @@ export const ner = ({ hals }) => Math.max(0, hals.fram - 68.4);
 export const brost = ({ kropp }, fran, luft = 0) => (x, y) => Math.max(kropp.yta(x, y), y < fran ? kropp.yta(x, fran) : 0) + luft;
 
 /**
- * Ett tjockt band runt halsen. vid = krage(matt), halv = [halva höjden, halva tjockleken]. Strecket under bandet är en egen
- * ring, för där ligger konturen inne i kroppen.
+ * Ett tjockt band runt halsen. vid = krage(matt), halv = [halva höjden, halva tjockleken]. Strecken över och under bandet är
+ * egna ringar, för där ligger konturen inne i kroppen.
  */
-export function band(vid, [hog, tjock], farg, { nu = 34, nv = 8, kant = 2.2, ...val } = {}) {
+export function band(vid, [hog, tjock], farg, { nu = 34, nv = 8, kant = 1.7, ...val } = {}) {
   const n = antal(nu, 18), punkt = (a, b, ut = 0) => { const [x, y, z] = vid(a, tjock + (tjock + ut) * Math.cos(b)); return [x, y + (hog + ut) * Math.sin(b), z]; };
   return [
     del("bal", utat(rutnat(n, antal(nv, 5), (u, v) => punkt(u * 2 * Math.PI, v * 2 * Math.PI))), farg, { kant, ...val }),
-    black("bal", slinga(Array.from({ length: n + 1 }, (_, i) => punkt((i / n) * 2 * Math.PI, 0.9, 0.5)), 0.9, 5)),
+    ...[1.4, -1.4].map((b) => black("bal", slinga(Array.from({ length: n + 1 }, (_, i) => punkt((i / n) * 2 * Math.PI, b, 0.7)), 1.1, 5))),
   ];
 }
 /** Ett smalt streck på utsidan av bandet, på höjden dy från mitten. */
@@ -79,13 +95,15 @@ export const ryggen = ({ rygg }, luft = 0) => (x, y) => -rygg.yta(x, y) + luft;
 const TJOCK = [2.9, 2.5];
 /**
  * En halsduk: varvet runt halsen, änden som hänger fram och den som hänger på ryggen. fram och bak = [path, mitt] i figurens
- * mått. mal(yta, sida) = det som ritas på änden, och kant(vid, tjock) det som ritas på varvet.
+ * mått. mal(yta, sida, upp) = det som ritas på änden, upp = så mycket den är flyttad, och kant(vid, tjock) det som ritas på varvet.
  */
 export function halsduk(matt, farg, { fram, bak = null, mal = () => [], kant = () => [] }) {
-  const vid = krage(matt), framtill = brost(matt, 64), baktill = ryggen(matt);
+  const vid = krage(matt), framtill = brost(matt, 64), baktill = ryggen(matt), upp = lyft(matt);
+  // Änden på ryggen följer med varvet upp.
+  const flytta = ([d, [x, y]]) => [d.replace(/(-?[\d.]+) (-?[\d.]+)/g, (_, a, b) => `${a} ${+b + upp}`), [x, y + upp]];
   return [
     ...lapp(...fram, framtill, farg), ...mal(lappyta(framtill), 1),
-    ...(bak ? [...lapp(...bak, baktill, farg, { sida: -1 }), ...mal(lappyta(baktill), -1)] : []),
+    ...(bak ? [...lapp(...flytta(bak), baktill, farg, { sida: -1 }), ...mal(lappyta(baktill), -1, upp)] : []),
     ...band(vid, TJOCK, farg), ...kant(vid, TJOCK),
   ];
 }
