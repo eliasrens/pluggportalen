@@ -9,6 +9,7 @@
 //   gang.stega(dt, { niva, star, figur, hungrig, mat, framme }) → rörde sig något djur?
 //     niva = 0–2 (tre/niva.js). star(nyckel) → djuret ska stå still. figur = { x, z } | null, eleven i rummet
 //     hungrig(nyckel), mat = [{ id, x, z }]     hungriga djur går till maten. framme(nyckel, matId) när de är där
+//   gang.matFor(matId, nyckel)             maten är till det här djuret. Andra tar den bara om det inte kan eller vill
 //   gang.slappMat(matId)                   gick det inte att äta: någon får försöka igen
 //   gang.ledigVid(nyckel, undvik) → plats | null      en fri plats strax bredvid djuret
 //   gang.naraGolv(p) → plats               närmaste plats på golvet
@@ -83,6 +84,7 @@ export function vagTill(golv, fran, mal) {
 
 export function skapaDjurgang({ matten = () => ({ bredd: 0.75, gar: true }), lugnt = false, slump = Math.random } = {}) {
   const alla = new Map(); // nyckel → det vi vet om djuret, också i rummen eleven inte är i
+  const till = new Map(); // matens id → djuret som den lades fram till
   let rum = null, har = [], golven = new Map();
   let gar = true, kvar = OMGANG[2][1]; // omgången
   const mellan = ([a, b]) => a + slump() * (b - a);
@@ -165,10 +167,11 @@ export function skapaDjurgang({ matten = () => ({ bredd: 0.75, gar: true }), lug
     return false;
   }
 
-  /** Närmaste maten som ingen annan är på väg till. */
-  function gaTillMaten(d, mat) {
+  /** Närmaste maten som ingen annan är på väg till, och som inte är till någon annan. */
+  function gaTillMaten(d, mat, hungrig) {
     if (d.igen > 0) return false;
-    const lediga = mat.filter((b) => !har.some((s) => s.mat === b.id || s.ater === b.id)).sort((a, b) => bort(a, d.p) - bort(b, d.p));
+    const annans = (b) => har.some((s) => s !== d && s.nyckel === till.get(b.id) && !(s.igen > 0) && hungrig(s.nyckel));
+    const lediga = mat.filter((b) => !annans(b) && !har.some((s) => s.mat === b.id || s.ater === b.id)).sort((a, b) => bort(a, d.p) - bort(b, d.p));
     if (!lediga.length) return false;
     const golv = golvFor(d, true), nas = lugnt ? [] : naaliga(golv, d.p);
     for (const b of lediga) {
@@ -232,7 +235,7 @@ export function skapaDjurgang({ matten = () => ({ bredd: 0.75, gar: true }), lug
           d.vila = paus();
         }
         if (d.mat && !mat.some((b) => b.id === d.mat)) stanna(d); // någon tog upp den
-        if (!d.mat && mat.length && hungrig(d.nyckel)) gaTillMaten(d, mat);
+        if (!d.mat && mat.length && hungrig(d.nyckel)) gaTillMaten(d, mat, hungrig);
         if (d.vag) {
           rorde = steg(d, dt, figur) || rorde;
           if (d.vag && !d.vag.length) {
@@ -248,6 +251,7 @@ export function skapaDjurgang({ matten = () => ({ bredd: 0.75, gar: true }), lug
       }
       return rorde;
     },
+    matFor: (id, nyckel) => till.set(id, nyckel),
     slappMat(id) {
       for (const d of alla.values()) if (d.ater === id) Object.assign(d, { ater: null, igen: IGEN * 4 });
     },

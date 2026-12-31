@@ -1,5 +1,6 @@
 // Startdata för preview-rum-3d-app.html (#1011).
-//   elev1 Alva   tre rum (normalt, normalt, litet), 2D-rummen möblerade, åtta djur av alla slag, 1000 mynt.
+//   elev1 Alva   tre rum (normalt, normalt, litet), 2D-rummen möblerade, tio djur av alla slag, skörd och Mysterymat, 1000 mynt.
+//                Ett av äggen kläcks en minut efter att databasen skapades (?reset).
 //   elev2 Bilal  ett rum och få saker: "Fler rum finns i shoppen."
 //   elev3 Cleo   alla rum och alla saker som finns, för en full låda.
 import { ROOM_UPGRADE_IDS, SHOP_ITEMS, isAnimalItem, isGardenItem, isHouseItem, isMultiItem } from "../../src/shop-items.js";
@@ -28,13 +29,15 @@ export const SEED = {
       1: { paletteId: "sol", placements: { "kok-bank": { x: 33, y: 70 }, cafebord: { x: 60, y: 84 }, "mat-tarta": { x: 60, y: 78 } } },
     },
     farm: {
-      animals: [{ uid: "animal_cow#1", id: "animal_cow", name: "Rosa", trivsel: 80 }], gardenTier: 0, barnLevel: 0, inventoryHarvest: {},
-      placedAnimals: [{ petId: "hund#1", location: "room:2" }, { petId: "animal_cow#1", location: "paddock" }],
+      animals: [{ uid: "animal_cow#1", id: "animal_cow", name: "Rosa", trivsel: 80 }, { uid: "animal_horse#1", id: "animal_horse", name: null, trivsel: 40 }],
+      gardenTier: 0, barnLevel: 0, inventoryHarvest: { crop_carrot: 3, crop_clover: 2, crop_berries: 2 },
+      placedAnimals: [{ petId: "hund#1", location: "room:2" }, { petId: "animal_cow#1", location: "barn" }, { petId: "animal_horse#1", location: "paddock" }],
     },
     roomAnimals: [djur("hund#1", "hund", "Bamse"), djur("katt#1", "katt", "Misse"), djur("katt#2", "katt", null), djur("kanin#1", "kanin", null)],
     pets: [
       { id: "p1", name: "Gnistan", eggBoughtAt: 1, speciesId: "electrofox", hatchedAt: 2, stage: 2, feedCount: 12, pos: { x: 40, y: 80 } },
       { id: "p2", name: null, eggBoughtAt: Date.now(), speciesId: null, hatchedAt: null, stage: 0, feedCount: 0, pos: { x: 60, y: 80 } },
+      { id: "p3", name: null, eggBoughtAt: Date.now() - 86400000 + 60000, eggSpecies: "pumpis", speciesId: null, hatchedAt: null, stage: 0, feedCount: 0, pos: { x: 70, y: 80 } },
     ],
     brakdrake: { id: "drake-1", level: 11, name: "Bråkis", pos: { x: 40, y: 80 }, stowed: false, room: 0 },
   },

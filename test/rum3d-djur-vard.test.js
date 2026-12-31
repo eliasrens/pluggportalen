@@ -96,6 +96,31 @@ test("Mysterymat: läggs på golvet, djuret går dit och äter, och växer vid 1
   }));
 });
 
+test("två hungriga djur: maten går till det som eleven matade, och till det andra om det första ligger i lådan", async () => {
+  const bada = { p1: PLATS, p2: { x: -1, z: 0 } }, pets = [pet("p1", { name: "Gnistan" }), pet("p2", { name: "Pumpis" })];
+  const antal = (s) => s.sd().pets.map((p) => p.feedCount);
+  const s = await rigg.oppna(elev(bada, { pets, appleCount: 1 }));
+  const matad = async (t) => {
+    for (let i = 0; i < 4 && !t.rot.querySelector(".rum3d-vald").textContent.startsWith("Gnistan"); i++) await t.tangent("ArrowRight");
+    await t.knapp("Sköt om");
+    await t.knapp("Mysterymat (1)");
+  };
+  await matad(s); // Gnistan ligger på rygg just då
+  await klar(() => s.sd().floorApples.length === 1);
+  for (let i = 0; i < 40 && s.sd().floorApples.length; i++) await s.steg(0.5);
+  await klar(() => antal(s).some(Boolean));
+  assert.deepEqual(antal(s), [1, 0]);
+  await s.stang();
+  const igen = await rigg.oppna(elev(bada, { pets, appleCount: 1 }));
+  await matad(igen);
+  await klar(() => igen.sd().floorApples.length === 1);
+  await klar(() => panel(igen).querySelectorAll("button").every((b) => !b.disabled));
+  await igen.knapp("Lägg i lådan", panel(igen));
+  for (let i = 0; i < 40 && igen.sd().floorApples.length; i++) await igen.steg(0.5);
+  await klar(() => antal(igen).some(Boolean));
+  assert.deepEqual(antal(igen), [0, 1]);
+});
+
 test("maten ligger i sitt rum, är kvar efter omladdning och går att plocka upp", async () => {
   const sd = elev({ p1: PLATS }, { ownedItems: ["rum-2"], pets: [pet("p1", { feedCount: 25, stage: 3, name: "Stor" })], appleCount: 0, floorApples: [{ id: "a1", x: 20, y: 70 }, { id: "a2", x: 80, y: 90, room: 1 }, { id: "a3", x: 50, y: 80, room: 7 }] });
   const s = await rigg.oppna(structuredClone(sd));

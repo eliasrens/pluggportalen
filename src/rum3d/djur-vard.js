@@ -112,8 +112,9 @@ export function skapaVard({ meId, rummet, visa, djuret, namnet, gang, lek, bitar
 
   /** En bit Mysterymat bredvid djuret. → gick det? */
   async function laggUt(djur) {
-    const { m } = rummet(), dit = till2d(gang.ledigVid(djur.nyckel, bitar()) ?? { x: 0, z: 0 }, m.rum);
-    return (await placeApple(dit.x, dit.y, meId, newAppleId(), m.rum.index)).ok;
+    const { m } = rummet(), dit = till2d(gang.ledigVid(djur.nyckel, bitar()) ?? { x: 0, z: 0 }, m.rum), id = newAppleId();
+    gang.matFor(id, djur.nyckel);
+    return (await placeApple(dit.x, dit.y, meId, id, m.rum.index)).ok;
   }
 
   async function ge(n, id) {

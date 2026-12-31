@@ -14046,6 +14046,10 @@ html:has(.rum3d), html:has(.rum3d) body { overscroll-behavior-x: none; }
 .rum3d-djur-form label { flex: 1 0 100%; }
 .rum3d-djur-form input { flex: 1 1 130px; min-width: 0; min-height: 42px; box-sizing: border-box; padding: 4px 12px; border: 2px solid #3b3350; border-radius: 12px; background: #fff; color: inherit; font: inherit; font-size: 16px; }
 .rum3d-djur-form input:focus-visible { outline: 3px solid var(--lila, #7c5cd6); outline-offset: 1px; }
+@container (max-width: 700px) {
+  /* Som ett blad längst ner, så att djuret syns ovanför. */
+  .rum3d-djur, .rum3d-inne .rum3d-djur { left: 8px; right: 8px; top: auto; bottom: 8px; width: auto; max-height: 46%; z-index: 1; }
+}
 
 .rum3d-reserv { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 80px 24px 24px; text-align: center; font-weight: 700; }
 
@@ -14066,8 +14070,6 @@ html:has(.rum3d), html:has(.rum3d) body { overscroll-behavior-x: none; }
   .rum3d-finger .rum3d-anvand { bottom: 190px; }
   .rum3d-inne .rum3d-osparat { top: 154px; max-width: calc(100% - 16px); }
   .rum3d-besked, .rum3d-osparat { max-width: calc(100% - 16px); font-size: 14px; padding: 6px 12px; }
-  /* Som ett blad längst ner, så att djuret syns ovanför. */
-  .rum3d-djur, .rum3d-inne .rum3d-djur { left: 8px; right: 8px; top: auto; bottom: 8px; width: auto; max-height: 46%; z-index: 1; }
 }
 @media (max-width: 700px) {
   /* 2D-rummets höjd följde bredden (20-varld-ui.css). 3D-rummet och lådan behöver hela. */

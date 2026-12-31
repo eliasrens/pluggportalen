@@ -177,6 +177,9 @@ test("texterna: julklappsägg 🎁 för Jul-djuren, pumpaägg 🎃 för Hallowee
   const { kopMeddelande } = await import("../src/pages-shop-kopt.js");
   assert.equal(kopMeddelande(butikVara("jul-djur-renis"), {}), "Du köpte ett julklappsägg med Renis i! 🎁 Det ruvar nu i Mitt rum.");
   assert.equal(kopMeddelande(butikVara("hw-djur-spokis"), {}), "Du köpte ett pumpaägg med Spökis i! 🎃 Det ruvar nu i Mitt rum.");
+  // Sant i 2D och i 3D, där djuret väntar i lådan (#1018).
+  assert.equal(kopMeddelande({ id: "hund", name: "Hund", emoji: "🐶" }, {}), "Du köpte Hund! 🐶 Du hittar den i Mitt rum.");
+  assert.equal(kopMeddelande({ id: "animal_cow", name: "Ko", emoji: "🐄" }, {}), "Du köpte Ko! 🐄 Du hittar den i Mitt rum. I laggården kan du välja om den ska bo i hagen eller ladan.");
   // Rummet och panelen tar äggets emoji/namn från arten (ingen hårdkodad 🎃 kvar).
   for (const f of ["src/pages-rum-pets.js", "src/pages-rum-pet-panel.js"]) {
     assert.doesNotMatch(readFileSync(new URL("../" + f, import.meta.url), "utf8"), /🎃/, f);

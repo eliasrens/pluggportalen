@@ -183,7 +183,17 @@ test("en möbel får ställas där ett djur står, och djuret går undan", async
 
 test("namnskylten följer med djuret: namnet, pennan tills det har ett, och ruvar för ägg", async () => {
   const s = await rigg.oppna(elev({ roomAnimals: [hund(1)], room: framme({ "hund#1": { x: 0, z: 0 } }) }));
-  assert.ok(skylt(s, "djur:hund~1"), "sitter i djurets grupp");
+  const hundens = skylt(s, "djur:hund~1"), { kamera } = s.scen.tre;
+  assert.ok(hundens, "sitter i djurets grupp");
+  // Skylten är lika stor i bilden vid olika avstånd, men växer aldrig över djuret när eleven står bredvid.
+  const hojdVid = (avstand) => {
+    s.scen.tre.scen.updateMatrixWorld(true);
+    const [x, y, z] = [12, 13, 14].map((i) => hundens.matrixWorld.elements[i]);
+    hundens.onBeforeRender(null, null, { fov: kamera.fov, position: { x, y, z: z + avstand } });
+    return hundens.scale.y;
+  };
+  assert.ok(Math.abs(hojdVid(16) / hojdVid(12) - 16 / 12) < 1e-6);
+  assert.equal(hojdVid(1), 0.12);
   const { skylten } = await import("../src/rum3d/djur-data.js");
   assert.equal(skylten({ sort: "djur", namn: "Bamse" }, "Bamse"), "Bamse");
   assert.equal(skylten({ sort: "djur", namn: null }, "Hund"), "Hund ✏️");

@@ -152,15 +152,8 @@ export function skapaSaker(T, { material, bildFor, slackta = new Set(), paAndrad
     finns.delete(o.nyckel);
   }
 
-  /** Släpper former och bilder som inget i rummet använder. */
-  function stada() {
-    const ids = new Set([...finns.values()].map((o) => o.id));
-    former.stada(ids);
-    bilder.stada(ids);
-  }
-
-  return {
-    grupp, stada,
+  const saker = {
+    grupp,
     objekt: (nyckel) => finns.get(nyckel),
     alla: () => [...finns.values()],
     antal: () => ({ former: former.antal(), bilder: bilder.antal() }),
@@ -176,9 +169,15 @@ export function skapaSaker(T, { material, bildFor, slackta = new Set(), paAndrad
       }
       return andrad;
     },
+    /** Släpper former och bilder som inget i rummet använder. */
+    stada() {
+      const ids = new Set([...finns.values()].map((o) => o.id));
+      former.stada(ids);
+      bilder.stada(ids);
+    },
     byt(nyckel) {
       if (finns.has(nyckel)) taBort(finns.get(nyckel));
-      stada();
+      saker.stada();
     },
     tand(nyckel, pa) {
       if (pa) slackta.delete(nyckel);
@@ -217,4 +216,5 @@ export function skapaSaker(T, { material, bildFor, slackta = new Set(), paAndrad
       flackMat.dispose();
     },
   };
+  return saker;
 }

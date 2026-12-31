@@ -22,9 +22,10 @@ export function kopMeddelande(item, state) {
   if (item.id === APPLE_ITEM_ID) {
     return `Du köpte ett äpple! 🍎 Du har nu ${state.appleCount} st – lägg ut dem i Mitt rum så äter husdjuren.`;
   }
-  if (isAnimalItem(item.id)) return `Du köpte ${item.name}! ${item.emoji} Den promenerar nu omkring i Mitt rum.`;
+  // Sant både i 2D (djuret går på golvet) och i 3D (det väntar i lådan, hur många som än är framme) (#1018).
+  if (isAnimalItem(item.id)) return `Du köpte ${item.name}! ${item.emoji} Du hittar den i Mitt rum.`;
   if (isFarmAnimalItem(item.id)) {
-    return `Du köpte ${item.name}! ${item.emoji} Den bor i Mitt rum – välj rum, hage eller lada under 🐾 Mina djur.`;
+    return `Du köpte ${item.name}! ${item.emoji} Du hittar den i Mitt rum. I laggården kan du välja om den ska bo i hagen eller ladan.`;
   }
   if (item.farmUpgrade === "garden") {
     return `Du köpte ${item.name}! ${item.emoji} Odlingsbädden på gården är nu större – så fler grödor där.`;
