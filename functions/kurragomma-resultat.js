@@ -130,10 +130,11 @@ export async function avsluta(deps, auth, raw) {
   const s = await sessionFor(deps, sid, { farsk: true });
   const { t0, slut } = tider(s);
   if (t0 == null) throw new KsError("failed-precondition", "Matchen har inte startat.");
+  const larare = larareFor(deps.roll ? await deps.roll(auth) : null, s);
+  if (!larare) await playerFor(deps, sid, auth?.uid, s);
   if (s.result) return { result: s.result, redan: true, avslutade: false };
   const nu = deps.now();
-  if (!larareFor(deps.roll ? await deps.roll(auth) : null, s)) {
-    await playerFor(deps, sid, auth?.uid, s);
+  if (!larare) {
     const kvar = s.kgFas === "leta" ? await gomdaKvar(deps, sid) : null;
     if (s.status !== "finished" && nu < slut && kvar !== 0) throw new KsError("failed-precondition", "Matchen pågår fortfarande.");
   }

@@ -9,6 +9,9 @@
 //       → Cloud Functionen med samma namn (functions/index.js, europe-west1).
 //         Byter Auth-e-post/lösenord, students.username, klassprojektionerna
 //         och studentCredentials på servern.
+//   createStudent({ namn, username, password, avatarId }) → { uid }
+//       → Cloud Functionen adminCreateStudent (bara admin): inloggningen och
+//         elevens dokument. Anropas av data-content.upsertStudent.
 //   getStudentCredentials(ids) → Map uid → { username, password|null }
 //       ur studentCredentials/{uid} (bara lärare får läsa, se firestore.rules).
 //
@@ -22,27 +25,25 @@ import { getFunctions, httpsCallable } from "https://www.gstatic.com/firebasejs/
 
 export const FUNCTIONS_REGION = "europe-west1";
 
-let _call = null;
-function callable() {
-  if (!_call) {
-    const fns = getFunctions(app, globalThis.__PP_FUNCTIONS_URL || FUNCTIONS_REGION);
-    _call = httpsCallable(fns, "updateStudentLogin", { timeout: 30_000 });
-  }
-  return _call;
+let _fns = null;
+function callable(name) {
+  _fns ||= getFunctions(app, globalThis.__PP_FUNCTIONS_URL || FUNCTIONS_REGION);
+  return httpsCallable(_fns, name, { timeout: 30_000 });
 }
 
 /**
  * Gör ett läsbart svenskt felmeddelande av ett callable-fel. Funktionens egna
  * fel bär ett svenskt meddelande; SDK:ts egna (saknad funktion = 404/CORS,
- * nätverk) har bara koden som text ("not-found", "internal").
+ * nätverk) har bara koden som text ("not-found", "internal"). `utanSvar` ersätter
+ * texten när inget svar kom från funktionen.
  */
-export function loginErrorMessage(err) {
+export function loginErrorMessage(err, { utanSvar } = {}) {
   const code = String(err?.code || "").replace(/^functions\//, "");
   const msg = String(err?.message || "");
   if (code === "unauthenticated") return "Du är utloggad – logga in som lärare igen.";
-  if (code === "deadline-exceeded") return "Tjänsten svarade inte i tid – försök igen.";
+  if (code === "deadline-exceeded") return utanSvar || "Tjänsten svarade inte i tid – försök igen.";
   if (!msg || msg.toLowerCase().replace(/[\s_]/g, "-") === code || code === "unavailable") {
-    return "Kunde inte nå inloggningstjänsten (Cloud Functions). Försök igen senare – inget ändrades.";
+    return utanSvar || "Kunde inte nå inloggningstjänsten (Cloud Functions). Försök igen senare – inget ändrades.";
   }
   return msg;
 }
@@ -57,10 +58,34 @@ export async function updateStudentLogin({ uid, username, password }) {
   if (username) payload.username = String(username).trim().toLowerCase();
   if (password) payload.password = String(password);
   try {
-    const res = await callable()(payload);
+    const res = await callable("updateStudentLogin")(payload);
     return res.data;
   } catch (err) {
     const e = new Error(loginErrorMessage(err));
+    e.code = err?.code;
+    throw e;
+  }
+}
+
+/**
+ * Skapa ett elevkonto via Cloud Functionen adminCreateStudent. Kastar Error med
+ * ett svenskt meddelande vid fel. Kom inget svar är det oklart om kontot hann
+ * skapas – då ber meddelandet läraren titta i elevlistan först.
+ * @returns {Promise<{uid:string}>}
+ */
+export async function createStudent({ namn, username, password, avatarId }) {
+  try {
+    const res = await callable("adminCreateStudent")({
+      namn: String(namn || ""),
+      username: String(username || "").trim().toLowerCase(),
+      password: String(password || ""),
+      avatarId: avatarId || "fox",
+    });
+    return res.data;
+  } catch (err) {
+    const e = new Error(loginErrorMessage(err, {
+      utanSvar: "Kunde inte nå inloggningstjänsten (Cloud Functions). Ladda om sidan och kontrollera elevlistan innan du försöker igen.",
+    }));
     e.code = err?.code;
     throw e;
   }

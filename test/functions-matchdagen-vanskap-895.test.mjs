@@ -63,6 +63,7 @@ after(async () => {
 test("seed: Anna och Bo med Matchdagen i mv-4a, Cia utan, en lärare", async () => {
   const a = admin.auth(rig.app);
   for (const uid of [ANNA, BO, CIA, LARARE]) await a.createUser({ uid, email: email(uid), password: PW }).catch(() => {});
+  for (const uid of [ANNA, BO, CIA]) await adb.doc(`students/${uid}`).set({ namn: uid, username: uid });
   await a.setCustomUserClaims(LARARE, { teacher: true, admin: true });
   await rig.rensa();
   await rig.seed();

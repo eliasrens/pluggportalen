@@ -9,7 +9,7 @@
 import { after, before, beforeEach, describe, it } from "node:test";
 import { assertFails, assertSucceeds } from "@firebase/rules-unit-testing";
 import { arrayUnion, doc, setDoc, updateDoc } from "firebase/firestore";
-import { createRulesEnv } from "./helpers/rules-env.js";
+import { createRulesEnv, seedElever } from "./helpers/rules-env.js";
 
 let testEnv, elev, teacher;
 const SD = "studentData/elev1";
@@ -24,6 +24,7 @@ after(async () => {
 
 beforeEach(async () => {
   await testEnv.clearFirestore();
+  await seedElever({ testEnv }, { elev1: ["6a"], elev2: ["6b"] });
   await testEnv.withSecurityRulesDisabled((ctx) =>
     setDoc(doc(ctx.firestore(), SD), { coins: 900, avatarId: "fox", ownedItems: ["keps"] }));
 });

@@ -122,7 +122,7 @@ export function createClassStore({ classes, students, loadLibrary }) {
   const store = {
     classes,
     // Delad, muterbar referens – medlemshanteraren pushar/plockar elever här.
-    state: { students },
+    state: { students, classes },
     selectedId: null,
     section: null,
     // true = detaljytan visar "Skapa en ny klass" (lead-beslut D-4).

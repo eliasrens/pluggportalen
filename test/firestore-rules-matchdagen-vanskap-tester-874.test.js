@@ -15,6 +15,7 @@ import {
   collection, collectionGroup, deleteField, doc, getDoc, getDocs, query, serverTimestamp, setDoc, updateDoc, where,
 } from "firebase/firestore";
 import { createRollerEnv, seedRoller } from "./helpers/roller-env.js";
+import { seedElever } from "./helpers/rules-env.js";
 import { nyKarriar, pokalerTillDok } from "../src/matchdagen/delat/md-sasong.js";
 import { marknadTillDok } from "../src/matchdagen/delat/md-trupp.js";
 import { skapaPrng } from "../src/matchdagen/delat/md-prng.js";
@@ -36,6 +37,7 @@ after(async () => {
 beforeEach(async () => {
   await env.testEnv.clearFirestore();
   await seedRoller(env);
+  await seedElever(env, { kompis: ["4a"] });
   await env.seed(async (db) => {
     await setDoc(doc(db, "classes", "4a"), { studentIds: ["e4a", "kompis"], elevModuler: { e4a: ["matchdagen"], kompis: ["matchdagen"] } }, { merge: true });
     // e4b har Matchdagen – men i 4b, inte i 4a.

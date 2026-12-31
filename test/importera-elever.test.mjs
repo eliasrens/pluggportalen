@@ -5,7 +5,7 @@
 // Spec §5 test 1–14 (test 15 = de befintliga sviterna). Jämförelsen med ett
 // handskapat konto kör KLIENTENS riktiga kod (src/data.js: upsertClass,
 // upsertStudent, setClassStudents) som admin-lärare mot samma emulator och
-// regler, via test/helpers/firebase-emulator-loader.js.
+// regler, via test/helpers/firebase-emulator-loader.js (adminCreateStudents kärna ingår).
 //
 // Körs via:  npm run test:import
 // (firebase emulators:exec startar auth+firestore, kör detta, river dem.)

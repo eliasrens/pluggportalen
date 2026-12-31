@@ -34,9 +34,9 @@ const ram = (host, titel, stang) => {
 
 /**
  * Panelen under en elevrad för valet `typ` i menyn ⋯.
- * @param {{cls, s, students, stang, namnAndrat, saldo, borta, fel}} o  fel(html) = besked ovanför tabellen
+ * @param {{cls, s, students, klasser, stang, namnAndrat, saldo, borta, fel}} o  fel(html) = besked ovanför tabellen
  */
-export function oppnaRadpanel(host, typ, { cls, s, students, stang, namnAndrat, saldo, borta, fel }) {
+export function oppnaRadpanel(host, typ, { cls, s, students, klasser = [], stang, namnAndrat, saldo, borta, fel }) {
   const namn = esc(s.namn || s.username || s.id);
   const klass = esc(cls.name || cls.id);
   host.hidden = false;
@@ -79,6 +79,8 @@ export function oppnaRadpanel(host, typ, { cls, s, students, stang, namnAndrat, 
           fel(`Kunde inte ta bort kontot för <b>${namn}</b> (${esc(errText(err))}). Eleven är tagen ur klassen ${klass}, men kontot finns kvar – lägg till eleven igen under Lägg till elev, eller försök igen.`);
           return;
         }
+        // deleteStudent tog eleven ur alla klasser – sidans klasslistor följer med.
+        klasser.forEach((k) => (k.studentIds = (k.studentIds || []).filter((id) => id !== s.id)));
         const idx = students.findIndex((x) => x.id === s.id);
         if (idx >= 0) students.splice(idx, 1);
         borta();
