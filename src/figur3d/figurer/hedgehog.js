@@ -63,7 +63,7 @@ const krona = () => {
 
 export const recept = {
   matt: stdMatt({
-    kropp: { profil: KROPP, djup: DJUP, runt, yta: framsida }, huvud: kulHuvud(...HUVUD), mun: 50,
+    kropp: { profil: KROPP, djup: DJUP, runt, yta: framsida }, huvud: kulHuvud(...HUVUD), mun: 50, bandslut: 112,
     vila: { armV: 32, armH: 55, ga: 35 },
     leder: { armV: { vid: [35, 68, 0] }, armH: { vid: [65, 68, 0] } },
     hand: { V: [27, 83, HANDFRAM], H: [80, 79, HANDFRAM] },

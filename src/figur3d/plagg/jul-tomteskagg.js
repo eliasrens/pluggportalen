@@ -2,7 +2,7 @@
 // mustaschen ligger på nosen. Munnen syns emellan, som i bilden.
 
 import { TUNN, black, del, ritat } from "../delar.js";
-import { framsida, lins, omkrets } from "../ansikten.js";
+import { framsida, lins, tatt } from "../ansikten.js";
 import { bana, mjuk, pa, slinga, streck, strimma } from "../nat.js";
 import { urBild } from "../plaggbild.js";
 
@@ -18,7 +18,7 @@ function tomteskagg(matt) {
   // Välvt runt ansiktet, och rakt ner från hakan. En halsduk får plats bakom.
   const z = (x, y) => Math.max(djup * (ut + 0.12 * mjuk(48, 60, y)) * Math.max(0, 1 - Math.abs((x - 50) / brett) ** n) ** (1 / n), fram(x, y) + (hatt.platt ? lyft(x, y) : 1.5), utanpa(x, y), matt.kropp.yta(x, y) + 5.5 * mjuk(46, 56, y));
   const skagg = strimma(bana(B.d(UPPE), 7), bana(B.d(NERE), 7), { z, fram: 3.6, bak: eget ? 1.5 : 6, inn: KANT / 2, nu: 40, nv: 14 });
-  const lapp = omkrets(matt, [B.y(6), B.y(13)], { nos: true }), mustasch = lins(B.d(MUSTASCH), [B.x(30), B.y(9.8)], (x) => lapp.z(x) + 1.6, "#ffffff", TUNN * B.s, { tjock: 1.6, bak: hals.skagg ? 3 : 1.6, varv: 5 });
+  const lapp = tatt(matt, [B.y(3), B.y(16)]), mustasch = lins(B.d(MUSTASCH), [B.x(30), B.y(9.8)], (x, y) => lapp.yta(x, y) + 1.6, "#ffffff", TUNN * B.s, { tjock: 1.6, bak: hals.skagg ? 3 : 1.6, varv: 5 });
   // På en låda viker kinden tvärt, och utanpå figurens eget skägg är det trångt. Där går konturskalet ner i ansiktet, så
   // ett eget streck följer skäggets kant.
   const kanten = [...bana(B.d(UPPE), 7), ...bana(B.d(NERE), 7).reverse()], streckad = eget ? [black("huvud", slinga([...kanten, kanten[0]].map(([x, y]) => [x, y, z(x, y)]), KANT / 2, 6))] : [];

@@ -11,8 +11,9 @@
 //   kropp    { profil, djup, yta(x, y), runt(a, y) }     bålen. yta = z framtill. runt = [x från mitten, z] på höjden y åt
 //            hållet a (0 = rakt fram), till det som går runt kroppen också när den inte är rund: skal, låda
 //   huvud    { mitt, r, topp, bredd(y), djup(y), yta(x, y) }   utan öron och nos. topp = hjässans y, halva bredden och djupet
-//   ansikte  { yta(x, y), ogon: { y, dx, r }, mun: { y }, brattet }     yta = z längst fram, med nos eller näbb
+//   ansikte  { yta(x, y), ogon: { y, dx, r }, mun: { y }, brattet, bandslut }     yta = z längst fram, med nos eller näbb
 //            brattet = { over, under, bredd, djup } kanten på figurens egen luva, eller null. Glas och masker ligger utanpå den
+//            bandslut = graderna från rakt fram där ett band runt huvudet går in under manen eller taggarna, eller null
 //   hatt     { kant, bredd, djup, lut, platt }  hattens nederkant (y) och dess halva bredd och djup där. lut = grader bakåt,
 //            platt = huvudet är platt ovanpå
 //            luva = så mycket högre de smala hattarna står på den som har en egen luva
@@ -70,7 +71,7 @@ function barvinkel([x, y], [ax, ay], armH, sidan) {
 }
 
 /** Fyller i det som är lika för de flesta figurer. Receptet anger bara det som skiljer. */
-export function skapaMatt({ kropp, huvud, ansikte = huvud.yta, vila, leder = {}, ogon = OGON, mun = 46, brattet = null, hals = {}, svans = null, sticker = [], hatt, hand, fot, rygg, golv, buk }) {
+export function skapaMatt({ kropp, huvud, ansikte = huvud.yta, vila, leder = {}, ogon = OGON, mun = 46, brattet = null, bandslut = null, hals = {}, svans = null, sticker = [], hatt, hand, fot, rygg, golv, buk }) {
   const fotter = { ...FOT, ...fot }, hander = { ...HAND, ...hand }, bal = kropp.yta ?? kroppYta(kropp.profil, kropp.djup);
   const under = golv ?? fotter.y + fotter.r[1] + fotter.kant;
   const egna = { rot: { vid: [50, under, 0] }, handV: { vid: hander.V }, handH: { vid: hander.H }, ogon: { vid: [50, ogon.y, 12] }, blund: { vid: [50, ogon.y + 1, 12] }, ...leder };
@@ -80,7 +81,7 @@ export function skapaMatt({ kropp, huvud, ansikte = huvud.yta, vila, leder = {},
     vila: { ga: Math.min(25, vila.armV, vila.armH), sving: 1, upp: 138, lut: 0.25, sova: 22, sitt: 24, bar: barvinkel(hander.H, egna.armH?.vid ?? LEDER.armH.vid, vila.armH, runt(Math.PI / 2, hander.H[1])[0]), ...vila }, sticker, svans, huvud,
     leder: Object.fromEntries(Object.entries(LEDER).map(([namn, led]) => [namn, { ...led, ...egna[namn] }])),
     kropp: { ...kropp, runt, yta: bal },
-    ansikte: { yta: ansikte, ogon, mun: { y: mun }, brattet },
+    ansikte: { yta: ansikte, ogon, mun: { y: mun }, brattet, bandslut },
     hatt: { ...HATT, ...hatt },
     hals: { nacke: 61, fram: 68.4, axel: [62, 114], ...hals },
     hand: hander,

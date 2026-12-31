@@ -175,9 +175,13 @@ export const oronYta = (a, spets, b, djup, z) => (x, y) => {
 
 // --- Dekaler: bildens platta former, lagda på en yta z = yta(x, y) ------------
 
-export const kulYta = ([cx, cy, cz], [rx, ry, rz]) => (x, y) => cz + rz * Math.sqrt(Math.max(0, 1 - ((x - cx) / rx) ** 2 - ((y - cy) / ry) ** 2));
+/** Utanför kulan svarar ytan med mittens djup. ytan.tat svarar 0 där. */
+export function kulYta([cx, cy, cz], [rx, ry, rz]) {
+  const inne = (x, y) => 1 - ((x - cx) / rx) ** 2 - ((y - cy) / ry) ** 2, yta = (x, y) => cz + rz * Math.sqrt(Math.max(0, inne(x, y)));
+  return Object.assign(yta, { tat: (x, y) => (inne(x, y) > 0 ? yta(x, y) : 0) });
+}
 export const kroppYta = (profil, djup) => (x, y) => djup * Math.sqrt(Math.max(0, radieVid(profil, y) ** 2 - (x - 50) ** 2));
-export const hogst = (...ytor) => (x, y) => Math.max(...ytor.map((f) => f(x, y)));
+export const hogst = (...ytor) => Object.assign((x, y) => Math.max(...ytor.map((f) => f(x, y))), { tat: (x, y) => Math.max(...ytor.map((f) => (f.tat ?? f)(x, y))) });
 /** Ytan med en rund buckla ovanpå, till ögonen. */
 export const buckla = (yta, cx, cy, r, h) => (x, y) => yta(x, y) + h * Math.sqrt(Math.max(0, 1 - ((x - cx) ** 2 + (y - cy) ** 2) / r ** 2));
 
