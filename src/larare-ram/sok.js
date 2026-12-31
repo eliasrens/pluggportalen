@@ -29,7 +29,7 @@ const namnPa = (c) => c.name || c.id;
 export function sokfalt({ lage, ga, kalla = elevkalla(), ladda = () => import("./sok-traffar.js") }) {
   let motor = null; // sok-traffar.js
   let val = []; // det som går att välja i listan: { el, valj }
-  let aktiv = 0, oppen = false, valjerKlass = false;
+  let aktiv = 0, oppen = false, valjerKlass = false; // aktiv -1 = ingen: Enter gör inget förrän läraren har valt med pilarna
   let extra = []; // andra klasser som läraren har valt att söka i
   let laser = null, fel = null; // klassen som läses, och den som inte gick att läsa
   let vantar = false; // Enter trycktes innan något fanns att välja
@@ -39,7 +39,7 @@ export function sokfalt({ lage, ga, kalla = elevkalla(), ladda = () => import(".
     autocomplete: "off", autocapitalize: "off", spellcheck: "false", enterkeyhint: "go", "aria-autocomplete": "list", "aria-expanded": "false", "aria-controls": listId, "aria-keyshortcuts": MAC ? "Meta+K" : "Control+K" });
   const lista = h("div", { class: "lm-soklista", id: listId, role: "listbox", "aria-label": "Träffar" });
   const besked = h("p", { class: "lm-sokbesked", hidden: true });
-  const panel = h("div", { class: "lm-sokpanel", hidden: true }, lista, besked);
+  const panel = h("div", { class: "lm-sokpanel", hidden: true }, besked, lista);
   const sager = h("p", { class: "lm-dold", role: "status" });
   const ruta = h("div", { class: "lm-sokruta" }, ikon("search", 18), falt, h("kbd", { class: "lm-soktangent", "aria-hidden": "true" }, MAC ? "⌘ K" : "Ctrl K"), panel);
   const knapp = h("button", { type: "button", class: "lm-rad lm-sokknapp", "aria-expanded": "false", on: { click: () => fokus() } }, ikon("search"), h("span", { class: "lm-namn" }, "Sök"));
@@ -99,7 +99,8 @@ export function sokfalt({ lage, ga, kalla = elevkalla(), ladda = () => import(".
       if (andra.length === 1) rader.push(handling("users", `Sök också bland eleverna i ${namnPa(andra[0])}`, () => sokIKlass(andra[0])));
       else if (andra.length) rader.push(handling("users", "Sök elever i en annan klass…", () => { valjerKlass = true; rita(); }));
       if (laser) tom = `Läser eleverna i ${namnPa(laser)}…`;
-      else if (motor && !hittade.length) tom = `Inget hittades för "${text}". Prova ett annat ord.`;
+      else if (!motor) tom = "Söker…";
+      else if (!hittade.length) tom = `Inget hittades för "${text}". Prova ett annat ord.`;
     }
     val = rader;
     lista.replaceChildren(...val.map((v) => v.el));
@@ -108,7 +109,7 @@ export function sokfalt({ lage, ga, kalla = elevkalla(), ladda = () => import(".
     // Det läraren står på ligger kvar när eleverna kommer in i listan, om hen har flyttat sig dit.
     const kvar = val.findIndex((v) => v.traff && (till ? till(v.traff) : aktiv > 0 && v.traff.id === forr));
     visa(true);
-    satt(Math.max(0, kvar));
+    satt(kvar < 0 && !hittade.length && !valjerKlass ? -1 : Math.max(0, kvar)); // en klass läses aldrig av ett Enter för mycket
     const antal = hittade.length;
     sager.textContent = valjerKlass ? `Välj klass. ${val.length} klasser.` : tom || `${antal} ${antal === 1 ? "träff" : "träffar"}`;
     if (vantar && antal && !laser) valj(hittade[0]);
@@ -195,7 +196,7 @@ export function sokfalt({ lage, ga, kalla = elevkalla(), ladda = () => import(".
     if (steg) {
       e.preventDefault();
       if (!oppen) return sok();
-      if (val.length) satt((aktiv + steg + val.length) % val.length);
+      if (val.length) satt(aktiv < 0 && steg < 0 ? val.length - 1 : (aktiv + steg + val.length) % val.length);
     } else if (e.key === "Enter") {
       e.preventDefault();
       if (!oppen) return sok();

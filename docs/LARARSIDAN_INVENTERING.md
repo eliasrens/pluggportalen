@@ -6,6 +6,8 @@ står här riskerar att försvinna. Uppdraget: [`UTVECKLINGSUPPDRAG_LARARSIDA_NY
 **Del D är byggd** (#995): de fem sidorna under Klassen, alltså raderna märkta D i §2, §3.3–3.7 och §7.
 **Del E är byggd** (#996): Hem, Läxor, Prov, Live, Fråga klassen och Mattematchen, alltså raderna märkta E i §2, §3.2 och §3.8–3.12.
 **Del F är byggd** (#997): Material, Admin och utseendet på Hjälp och guide, alltså raderna märkta F i §2 och §3.13–3.17.
+**Del G är byggd** (#998): sökningen "Vad vill du göra?" i menyn. Den är ny och har ingen egen rad i §3. Ett test söker upp raderna
+i §3 med deras egna ord (`test/larare-sok-inventering.test.js`), så en ny funktion skrivs in både här och i `src/larare-ram/sok-funktioner.js`.
 Kolumnerna "i dag" visar läget före del C.
 Inventeringen inför #802 finns i git (`git show f3676527:docs/LARARSIDAN_INVENTERING.md`).
 
@@ -151,6 +153,25 @@ Elias har inte fått frågorna. Det som gör det lättast att hitta har valts, e
     det andra.
 60. **Hjälp och guide visar guiderna hopfällda,** en rad per guide, i stället för en rad med länkar och alla guider under varandra.
     `hjalp?guide=…` öppnar en av dem. Texterna är oförändrade.
+
+**Val från del G (#998)** (från 62)
+
+62. **"Sök klass…" ligger kvar och gör det den alltid har gjort:** den filtrerar rullgardinen under sig och byter klass på sidan man
+    står på. Den nya sökningen ligger ovanför, med förstoringsglas, texten "Vad vill du göra?" och Ctrl K, och går till en sida.
+    Skriver man en klass där kommer man till klassens Hur går det?.
+63. **En elev söks i den valda klassen.** Vill läraren söka i en annan står *Sök elever i en annan klass…* sist i listan. Där väljer
+    man en klass i taget, och bara den läses. Har läraren två klasser står den andra där direkt. Enter väljer aldrig en klass av sig
+    själv. Klasser som redan är lästa söks med utan att något läses.
+64. **En sak som gäller en viss elev, ett visst prov eller en viss match leder till sidan där man väljer den.** *Byt lösenord för en
+    elev* öppnar Elever, och lösenordet ligger i ⋯ på elevens rad.
+65. **En klass i frågan räknas:** "fokusläge 4B" går till Schema och fokus för 4B, på sidorna under Klassen och i Läxor.
+66. **Första träffen är vald från början,** så att Enter räcker. Hittas inget är inget valt. Högst åtta träffar visas, och varje
+    adress bara en gång.
+67. **"Pokal" och "mynt" leder årskurslärare till Ny match i Live.** De delar inte ut något själva, men matchens pris och pokal hör dit.
+68. **Den smala menyn (800–1 099 px) har en knapp, *Sök*,** som fäller ut fältet bredvid. På en liten skärm ligger fältet överst i menyn
+    som öppnas med ☰, och raden överst på sidan är oförändrad. Ctrl+K fungerar på alla bredder.
+69. **Esc stänger listan först, och menyn på en liten skärm först nästa gång.** Det skrivna ligger kvar tills man går till en träff.
+70. **`prov/tillfallen?oppen=avslutade` öppnar nu de avslutade proven.** Adressen stod i listan men sidan läste den inte.
 
 ## 2. Sidorna
 

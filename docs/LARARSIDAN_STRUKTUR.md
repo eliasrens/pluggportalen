@@ -9,6 +9,9 @@
 >
 > **Ändrat i #997:** Material, Admin och Hjälp och guide har det nya utseendet. Avsnitten om dem nedan är uppdaterade. Resten
 > av dokumentet beskriver delarna på sidorna och gäller fortfarande.
+>
+> **Ändrat i #998:** menyn har sökningen "Vad vill du göra?" överst (Ctrl+K). Allt den hittar står i `src/larare-ram/sok-funktioner.js`,
+> och överst i filen står hur man lägger till en rad. Valen står i inventeringen, 62–70.
 
 Så är lärarsidan byggd efter omgörningen i epic #802 (Lärarsidan – enklare struktur; spec
 [`UTVECKLINGSUPPDRAG_LARARSIDA_STRUKTUR.md`](UTVECKLINGSUPPDRAG_LARARSIDA_STRUKTUR.md)), ovanpå rollerna från epic #676

@@ -189,6 +189,19 @@ describe("fältet", () => {
     await lugn(); await lugn();
     assert.deepEqual(f.gatt, ["#/larare/klassen/elever?klass=4a&elev=alva"]);
   });
+  it("inget hittades: Enter läser ingen annan klass, först när läraren har valt den med pilarna", async () => {
+    const f = bygg({ klasser: [A, B] });
+    await f.skriv("cleo");
+    assert.equal(f.vald(), null);
+    f.tangent("Enter");
+    await lugn();
+    assert.deepEqual([f.logg, f.gatt], [["klass 4a"], []]);
+    f.tangent("ArrowUp");
+    f.tangent("Enter");
+    await lugn(); await lugn();
+    assert.deepEqual(f.logg, ["klass 4a", "klass 4b"]);
+    assert.match(f.vald().textContent, /Cleo/);
+  });
   it("Esc stänger listan, och först nästa Esc når mobilens låda", async () => {
     const f = bygg();
     let utanfor = 0;
