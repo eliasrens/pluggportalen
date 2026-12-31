@@ -103,11 +103,11 @@ test("en småsak som får stå på ett bord eller en bänk står på skivan, och
       antal++;
       // Mitten och en ring med radien 0,14: foten på en sak som är 0,28 bred.
       const punkter = [[0, 0], ...Array.from({ length: 8 }, (_, i) => [Math.cos((i * Math.PI) / 4) * 0.14, Math.sin((i * Math.PI) / 4) * 0.14])];
-      for (const [dx, dz] of punkter) nara(traff(x + dx, z + dz), hojd, `${id} vid ${x + dx}, ${z + dz}`, 0.012);
+      for (const [dx, dz] of punkter) nara(traff(x + dx, z + dz), hojd, `${id} vid ${x + dx}, ${z + dz}`, 0.005);
       // Längre ut får skivan ta slut, men inget får sticka upp.
       for (let i = 0; i < 16; i++) {
         const v = (i * Math.PI) / 8;
-        assert.ok(traff(x + Math.cos(v) * 0.24, z + Math.sin(v) * 0.24) <= hojd + 0.012, `${id}: något sticker upp vid ${x}, ${z}`);
+        assert.ok(traff(x + Math.cos(v) * 0.24, z + Math.sin(v) * 0.24) <= hojd + 0.005, `${id}: något sticker upp vid ${x}, ${z}`);
       }
     }
     assert.ok(antal >= 4, `${id}: ${antal} platser`);

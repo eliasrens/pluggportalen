@@ -5,9 +5,10 @@
 //   ...lucka(x, y, b, h, hx)           en lucka med lodrätt handtag vid x = hx
 //   ...ladfront(x, y, b, h)            en låda med vågrätt handtag
 //   ...ugnslucka(y, h, brod)           en ugn mitt på fronten: handtag, varmt fönster och det som gräddas
+//   ...stjarna(radie, farg, [x, y, z])  femuddig platt stjärna, vänd framåt
 //   prick(radie, farg, x, y, z?, val?) en platt rund prick på fronten: lampa, knapp, bubbla
 
-import { lada, kula, TRA } from "./delar.js";
+import { lada, cyl, kula, TRA } from "./delar.js";
 
 /** Alla skåp på golvet har baksidan mot väggen på samma djup, och de låga har skivan på samma höjd. */
 export const BANK = {
@@ -63,6 +64,14 @@ export const ladfront = (x, y, b, h) => [
 ];
 
 export const prick = (radie, farg, x, y, z = BANK.front + 0.03, val = {}) => kula(radie, farg, [x, y, z], { skala: [1, 1, 0.3], kant: 0, ...val });
+
+export const stjarna = (r, farg, [x, y, z]) => [
+  cyl([r * 0.5, r * 0.5, 0.012], farg, [x, y, z], { sidor: 10, vrid: [Math.PI / 2, 0, 0], kant: 0 }),
+  ...[0, 1, 2, 3, 4].map((i) => {
+    const v = (i * 2 * Math.PI) / 5;
+    return cyl([0, r * 0.36, r * 0.7], farg, [x - Math.sin(v) * r * 0.65, y + Math.cos(v) * r * 0.65, z], { sidor: 4, skala: [1, 1, 0.04 / r], vrid: [0, 0, v], kant: 0 });
+  }),
+];
 
 export const ugnslucka = (y, h, farg, brod) => [
   lada([0.8, h, 0.03], farg, [0, y, BANK.front + 0.01], { runda: 0.014, kant: 0.014 }),

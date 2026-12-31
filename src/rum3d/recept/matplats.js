@@ -1,6 +1,7 @@
 // Recept i 3D: matplatsen. Så skrivs ett recept: delar.js.
 
-import { lada, cyl, kula, ben, TRA, TRAM, TRAL, GUL, ROSA, BLA, KRAM, ROD, LILA } from "./delar.js";
+import { lada, cyl, kula, ben, TRA, TRAM, GUL, ROSA, BLA, KRAM, ROD, LILA } from "./delar.js";
+import { stjarna } from "./kok-delar.js";
 
 const VIT = "#ffffff";
 const BLAD = "#6fc66f";
@@ -23,15 +24,6 @@ const ljus = (x, y, h = 0.13) => [
   kula(0.024, GUL, [x, y + h + 0.075, 0], { skala: [0.8, 1.5, 0.8], kant: 0.008, glod: true }),
 ];
 
-/** Femuddig platt stjärna, vänd framåt. */
-const stjarna = (r, farg, [x, y, z]) => [
-  cyl([r * 0.5, r * 0.5, 0.012], farg, [x, y, z], { sidor: 10, vrid: [Math.PI / 2, 0, 0], kant: 0 }),
-  ...[0, 1, 2, 3, 4].map((i) => {
-    const v = (i * 2 * Math.PI) / 5;
-    return cyl([0, r * 0.36, r * 0.7], farg, [x - Math.sin(v) * r * 0.65, y + Math.cos(v) * r * 0.65, z], { sidor: 4, skala: [1, 1, 0.06 / r], vrid: [0, 0, v], kant: 0 });
-  }),
-];
-
 // Ljusen och vaserna på ett bord är smala och står där fyra rutor möts. Där är det fritt vad som än ställs på bordet.
 
 export const MATPLATS = {
@@ -39,15 +31,20 @@ export const MATPLATS = {
     yta: [0.5, 0.5], hojd: 0.5, sitt: [0.5, 0],
     delar: [
       ...ben(0.15, 0.15, 0.4, TRAM, 0.035),
-      cyl([0.24, 0.24, 0.09], ROD, [0, 0.43, 0]),
+      cyl([0.24, 0.24, 0.045], TRA, [0, 0.4075, 0]),
+      cyl([0.24, 0.24, 0.045], ROSA, [0, 0.4525, 0]),
     ],
   },
   matbord: {
-    yta: [2, 1.5], hojd: 0.8, bord: 0.8, rundSkiva: true,
+    yta: [2, 1.5], hojd: 0.8, bord: 0.79, rundSkiva: true,
     delar: [
       cyl([0.1, 0.14, 0.68], TRAM, [0, 0.38, 0]),
       cyl([0.42, 0.48, 0.08], TRAM, [0, 0.05, 0]),
-      cyl([0.9, 0.86, 0.1], TRAL, [0, 0.74, 0], { sidor: 32, skala: [1, 1, 0.78] }),
+      cyl([0.9, 0.86, 0.1], TRA, [0, 0.74, 0], { sidor: 32, skala: [1, 1, 0.78] }),
+      cyl([0.042, 0.034, 0.12], BLA, [0, 0.85, -0.25], { sidor: 12, kant: 0.012 }), // vasen
+      cyl([0.009, 0.009, 0.1], BLAD, [0, 0.95, -0.25], { sidor: 6, kant: 0.006 }),
+      kula(0.05, ROSA, [0, 1.03, -0.25], { kant: 0.012 }),
+      kula(0.024, GUL, [0, 1.04, -0.214], { kant: 0 }),
     ],
   },
   bordslopare: {

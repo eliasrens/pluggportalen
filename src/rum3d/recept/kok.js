@@ -3,9 +3,9 @@
 //
 // Skivan är tom på alla bänkar med `bord`, så att en mikro eller ett fat får plats överallt på den.
 
-import { lada, cyl, kula, TRA, TRAM, TRAL, GUL, ROSA, BLA, ROD, GRA, INK } from "./delar.js";
+import { lada, cyl, kula, TRA, TRAM, TRAL, GUL, ROSA, BLA, ROD, INK } from "./delar.js";
 import {
-  BANK, skiva, stomme, lucka, ladfront, ugnslucka, prick,
+  BANK, skiva, stomme, lucka, ladfront, ugnslucka, prick, stjarna,
   MINTM, LUCKA, VIT, VITM, KROM, KROMM, GLAS, MORK, ORANGE, BLAD, LJUS, MINT,
 } from "./kok-delar.js";
 
@@ -37,12 +37,15 @@ export const KOK = {
   kylskap: {
     yta: [1, 1], hojd: 1.95,
     delar: [
-      lada([0.92, 1.9, 0.82], "#e9f4f7", [0, 0.98, 0], { runda: 0.1 }),
+      lada([0.92, 1.9, 0.82], KROMM, [0, 0.98, 0], { runda: 0.1 }),
+      lada([0.74, 0.5, 0.02], KROM, [0, 1.58, 0.405], { runda: 0.009, kant: 0 }),
+      lada([0.74, 1.08, 0.02], KROM, [0, 0.67, 0.405], { runda: 0.009, kant: 0 }),
       lada([0.86, 0.03, 0.03], INK, [0, 1.28, 0.42], { runda: 0.01, kant: 0 }),
-      lada([0.05, 0.3, 0.06], GRA, [-0.33, 1.5, 0.44], { runda: 0.02, kant: 0.014 }),
-      lada([0.05, 0.45, 0.06], GRA, [-0.33, 0.98, 0.44], { runda: 0.02, kant: 0.014 }),
-      lada([0.18, 0.22, 0.02], GUL, [0.15, 1.55, 0.42], { runda: 0.008, kant: 0.012 }),
-      lada([0.16, 0.16, 0.02], ROSA, [0.2, 1, 0.42], { runda: 0.008, kant: 0.012 }),
+      lada([0.05, 0.3, 0.06], TRAM, [0.33, 1.5, 0.44], { runda: 0.02, kant: 0.014 }),
+      lada([0.05, 0.45, 0.06], TRAM, [0.33, 0.98, 0.44], { runda: 0.02, kant: 0.014 }),
+      ...stjarna(0.08, GUL, [-0.13, 1.58, 0.424]),
+      lada([0.27, 0.32, 0.02], "#fff3dc", [-0.1, 0.78, 0.42], { runda: 0.008, kant: 0.012 }), // lappen
+      ...[[-0.1, 0.86, 0.17], [-0.1, 0.78, 0.17], [-0.13, 0.7, 0.11]].map(([x, y, b]) => lada([b, 0.022, 0.012], BLA, [x, y, 0.427], { runda: 0, kant: 0 })),
     ],
   },
   "kok-hylla": {
@@ -112,7 +115,7 @@ export const KOK = {
       ...lucka(-0.445, 0.37, 0.52, 0.48, -0.25),
       kula(0.025, KROMM, [0.3, 0.68, 0.5], { kant: 0.01 }), // grytlappen på sin krok
       lada([0.2, 0.22, 0.02], ROSA, [0.3, 0.54, 0.505], { runda: 0.009, kant: 0.012 }),
-      prick(0.045, VIT, 0.3, 0.54, 0.513),
+      ...stjarna(0.05, VIT, [0.3, 0.54, 0.512]),
     ],
   },
   "kok-flakt": {
