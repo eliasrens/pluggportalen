@@ -149,7 +149,7 @@ Bilder: [1366×768 på kvällen](ga-in-1366x768.webp), [390×844 med pekskärm](
 
 ### Mätningen på Intel-kortet (#1013)
 
-Siffrorna, och vad en ny möbel får kosta, står i [MATNING.md](MATNING.md). Målen är nådda på en dator med Intel-kortet. Elevernas HP-datorer är
+Siffrorna står i [MATNING.md](MATNING.md), och vad en ny möbel får kosta i [matning-1013.md](matning-1013.md). Målen är nådda på en dator med Intel-kortet. Elevernas HP-datorer är
 inte provade.
 
 **Sådant eleven märker**
