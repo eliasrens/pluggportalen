@@ -93,8 +93,8 @@ Prova själv: [RUM-3D.md](../RUM-3D.md).
 | Går 3D inte att visa kommer en vänlig ruta med "Försök igen", inte 2D-rummet. Har datorn varit för långsam körs nästa försök med lägsta skärpan | 2D-rummet ska inte gå att nå. Två rum som ser olika ut förvirrar |
 | Flyttas en ko från gården till huset står det "Djuret väntar nu i lådan i ditt rum! 🛏️" | Eleven väljer själv var i 3D-rummet den ska stå |
 
-**Går inte att göra i rummet just nu:** Mysterymat, mata, döpa och kläcka djur, djurens promenader (Djur). Äta maten (Mat). Gå runt i
-rummet och välja kväll (C). Allt sådant är kvar i elevens data.
+**Går inte att göra i rummet just nu:** Mysterymat, mata, döpa och kläcka djur, djurens promenader (Djur). Äta maten (Mat).
+Allt sådant är kvar i elevens data.
 
 **Sådant som rör datan och koden**
 
@@ -110,3 +110,39 @@ rummet och välja kväll (C). Allt sådant är kvar i elevens data.
 | Djur räknas som 1 × 1 meter när platsen kontrolleras | De är bilder tills Djur bygger dem |
 | Rummets kontroller för gårdsdjur ligger i `src/varld-gard-djurplats.js` | Laggårdens panel lånade dem av 2D-rummet, som inte längre laddas |
 | Bootgrafen är 101 filer, förut 109 | 2D-rummets filer laddas inte längre. De ligger kvar till Bytet |
+
+### Gå in i rummet (#1012)
+
+Bilder: [1366×768 på kvällen](ga-in-1366x768.webp), [390×844 med pekskärm](ga-in-390x844.webp).
+
+**Sådant eleven märker**
+
+| Val | Varför |
+| --- | --- |
+| Dörren till nästa rum sitter på höger vägg, mitt emot dörren till rummet före | Som i 2D: vänster är bakåt, höger är framåt |
+| Hänger det redan något där när rummet köps, sitter dörren på närmaste lediga plats på väggen | Inget som eleven har hängt upp flyttas |
+| Dörren på vänster vägg i rum 1 leder ingenstans | Den är husets dörr. Den fanns redan där |
+| Eleven går genom en dörr genom att gå rakt in i den, eller med E. Baklänges räknas inte | Annars kan figuren studsa fram och tillbaka mellan rummen |
+| Knapparna Rum 1, Rum 2 … fungerar också när eleven går | En genväg för den som har många rum |
+| Är rummet helt fullt går det inte att gå in. Eleven får veta varför | Figuren har ingenstans att stå |
+| Börjar eleven på en mycket liten fläck kommer ett tips om att trycka på Möblera | Ingen ska tro att spelet har hängt sig |
+| Går eleven ut och in igen står figuren kvar på samma ställe | Man kan flytta en möbel och se den direkt |
+| Djuren är inte i vägen | De är platta bilder nu, och ska gå själva sedan (Djur) |
+| Dag eller kväll, och vilka lampor och TV-apparater som är släckta, gäller i den här fliken. Det överlever en omladdning men sparas inte på servern | Det är ett läge, inget eleven äger |
+| Lampor och TV är tända från början. Lamporna lyser upp rummet bara på kvällen | Då ser rummet ut som i möbleringen |
+| Når figuren flera saker gäller den som eleven tittar på | Annars går lampan bredvid soffan inte att tända |
+| Kameran står kvar när figuren sätter sig, och benen sjunker ner i sitsen | Då syns ansiktet. Figuren är en platt bild och kan inte böja benen |
+| Pil framåt, mellanslag eller E reser figuren. En pil som redan hölls nere gör det inte | Annars reser den sig direkt |
+| Dra fingret dit figuren ska gå. En tapp använder saken, eller hoppar om det inte finns någon | Samma styrning som i 3D-Gruvan |
+| Pilarna och Hoppa på skärmen syns bara för den som använder fingret | De är i vägen för den som har tangentbord |
+| Det som står mellan kameran och figuren blir osynligt, med det som står på det | Annars ser eleven inte sig själv |
+
+**Sådant som rör koden**
+
+| Val | Varför |
+| --- | --- |
+| Det går att sitta på allt vars recept har `sitt`, och tända allt vars recept har `lyser` | Barstolen och enkelsängen får det när deras recept byggs (F och G) |
+| Styrningen är densamma i alla rum. Bara rummet byts | Då släpps aldrig en tangent i dörren |
+| Tappar fönstret fokus, eller döljs fliken, släpps alla tangenter | Webbläsaren berättar inte att tangenten släpptes |
+| Meddelandet om att dörren är stängd gäller nu också dörren till nästa rum | Båda ska gå att nå |
+| `test/boot-graph*.test.js` finns inte i repot. `test/hopp-bootgraf.test.js` och `admin/qa-bootgraf-bfs.mjs` är körda i stället | Det är de som mäter samma sak |
