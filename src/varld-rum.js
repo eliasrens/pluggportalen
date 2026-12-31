@@ -32,7 +32,7 @@ import { mountRumVaxlare } from "./varld-rum-vaxlare.js";
 import { kopplaRumDrag, ordnaNycklar, nastaPlats, nyPlaceringsNyckel, rumSakHtml, sakVerktygHtml, kopplaVridTangenter, snappaRad, rumRam, arSmalRam, iRamen, petWalkZone, applyRam } from "./rum-promenad-golv.js";
 
 // Kartmästare-pokaler (Hitta rätt! #610): ingen ägd sak – de ritas ur
-// hittaRattMeta/ledare (src/hitta-ratt/hr-pokal-rum.js, laddas dynamiskt) och
+// hittaRattPokaler/{uid} (src/hitta-ratt/hr-pokal-rum.js, laddas dynamiskt) och
 // bara PLACERINGEN sparas här, under nyckeln "hrpokal-<packId>".
 const HR_POKAL = "hrpokal-";
 const arHrPokal = (id) => String(id).startsWith(HR_POKAL);
@@ -744,7 +744,7 @@ export function mountRumScen({ stage, petPanel, tray, trayHint, djurTray, djurHi
   renderTray();
   renderPets();
 
-  // Kartmästare-pokalerna (#610) + schackets pokaler ur sd.schack (#798): EN läsning av ledarlistan (cachad). Placeringar
+  // Kartmästare-pokalerna (#610) + schackets pokaler ur sd.schack (#798): EN läsning av pokaldokumentet (cachad). Placeringar
   // för pokaler eleven inte längre har (tappad ledning) städas bort och sparas.
   import("./hitta-ratt/hr-pokal-rum.js")
     .then(async (m) => {

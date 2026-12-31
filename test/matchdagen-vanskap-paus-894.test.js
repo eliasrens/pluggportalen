@@ -13,7 +13,7 @@ import { readFileSync } from "node:fs";
 import { VANSKAP } from "../src/matchdagen/delat/md-config.js";
 import { flikarFor } from "../src/matchdagen/md-app.js";
 
-const VANLIGA = ["match", "tabell", "trupp", "stat", "pokaler", "topplista"];
+const VANLIGA = ["match", "tabell", "trupp", "stat", "pokaler"];
 const ids = (f) => f.map(([id]) => id);
 const KLASS = { classId: "k1", kompisar: () => [], moln: async () => ({}) };
 
@@ -30,6 +30,13 @@ describe("Vänskap pausad (#894)", () => {
     assert.deepEqual(flikarFor(KLASS, false).at(-1), ["vanskap", "Vänskap"]);
     assert.deepEqual(ids(flikarFor(KLASS, false)), [...VANLIGA, "vanskap"]);
     assert.deepEqual(ids(flikarFor(null, false)), VANLIGA);
+  });
+  it("Topplista följer MELLAN_KLASSER.topplistor", (t) => {
+    t.after(() => { delete globalThis.__PP_MELLAN_KLASSER; });
+    globalThis.__PP_MELLAN_KLASSER = { topplistor: true };
+    assert.deepEqual(ids(flikarFor(KLASS, false)), [...VANLIGA, "topplista", "vanskap"]);
+    globalThis.__PP_MELLAN_KLASSER = { topplistor: false };
+    assert.deepEqual(ids(flikarFor(null)), VANLIGA);
   });
   it("appen: flik utanför listan → Match; vakten för en pågående match körs även pausad", () => {
     const src = readFileSync(new URL("../src/matchdagen/md-app.js", import.meta.url), "utf8");

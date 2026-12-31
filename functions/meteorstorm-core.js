@@ -53,7 +53,7 @@
 // ============================================================================
 
 import { KsError, yearOut } from "./kistspel-rattning.js";
-import { matchWindow } from "./kistspel-core.js";
+import { assertVisas, matchWindow } from "./kistspel-core.js";
 import { kanAgera, energiEffekt, effektPerTryck } from "./meteorstorm/ms-agera.js";
 import { ENERGI_TAK, HANDLINGAR, RENDER_FORDROJNING_MS } from "./meteorstorm/ms-balans.js";
 import {
@@ -298,6 +298,7 @@ export async function lage(deps, uid, raw) {
   const sid = parseSid(raw);
   const s = await sessionFor(deps, sid);
   await playerFor(deps, sid, uid, s);
+  await assertVisas(deps, s, uid);
   const h = await senaste(deps, sid, uid);
   if (h) minnsLank(deps, sid, uid, h);
   let status = statusUrMinnet(deps, sid, cfgFor(s), deps.now());
@@ -313,7 +314,10 @@ function larareFor(roll, s) {
   return (s.participatingClassIds || []).some((c) => (roll.classIds || []).includes(c));
 }
 
-/** msAvsluta. deps.roll(auth) = callerRole (index.js) – null för elever. → { result, redan } */
+/**
+ * msAvsluta. deps.roll(auth) = callerRole (index.js) – null för elever. → { result, redan }
+ * Eleven får en avslutad matchs resultat enligt assertVisas (tid och klass), läraren alltid.
+ */
 export async function avsluta(deps, auth, raw) {
   const { db, FieldValue, Timestamp } = deps;
   const sid = parseSid(raw);
@@ -322,9 +326,13 @@ export async function avsluta(deps, auth, raw) {
   const w = matchWindow(s);
   if (!w) throw new KsError("failed-precondition", "Matchen har inte startat.");
   const larare = larareFor(deps.roll ? await deps.roll(auth) : null, s);
-  if (!larare) await playerFor(deps, sid, auth?.uid, s);
+  if (!larare) {
+    await playerFor(deps, sid, auth?.uid, s);
+    await assertVisas(deps, s, auth?.uid);
+  }
   if (s.result) return { result: s.result, redan: true };
   if (!larare && s.status !== "finished" && deps.now() < w.end) throw new KsError("failed-precondition", "Stormen pågår fortfarande.");
+  const provas = !larare && s.status !== "finished"; // avslutas nu: eleven prövas mot den avslutade matchen
   if (s.status !== "finished") {
     const now = deps.now();
     await db.runTransaction(async (tx) => {
@@ -356,7 +364,7 @@ export async function avsluta(deps, auth, raw) {
       ...(result.lage === "en-klass" ? { stjarnor: result.stjarnor, overlevde: result.overlevde } : {}),
     },
   };
-  return db.runTransaction(async (tx) => {
+  const ut = await db.runTransaction(async (tx) => {
     const d = (await tx.get(r.sess)).data();
     if (d.result) return { result: d.result, redan: true };
     tx.update(r.sess, {
@@ -368,4 +376,6 @@ export async function avsluta(deps, auth, raw) {
     tx.set(r.status, { ...slutStatus, uppdaterad: FieldValue.serverTimestamp() });
     return { result, redan: false };
   });
+  if (provas) await assertVisas(deps, s, auth.uid);
+  return ut;
 }

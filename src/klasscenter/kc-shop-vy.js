@@ -29,6 +29,7 @@
 
 import { KC_SHOP_ITEMS, kcShopItem } from "./kc-shop-items.js";
 import { arKlassmedlem } from "./kc-behorighet.js";
+import { classmateIds } from "../klass-membership.js";
 import { donationsGrans, handlingHtml, klampaBelopp, kortHtml, matareHtml, panelHtml, skankText } from "./kc-shop-kort.js";
 import { mountKassaRad } from "./kc-kassa-vy.js";
 
@@ -72,8 +73,9 @@ async function riktigaDeps() {
       subscribeKassa: kassa.subscribeKassa,
       subscribeKassaHistorik: kassa.subscribeKassaHistorik,
       laggFranKassan: kassa.laggFranKassan,
-      // students/{uid} är läsbart för inloggade; saknas = läraren (#526).
+      // Namnet hämtas för klasskamrater; någon annan = läraren (#526).
       namnFor: async (u) => {
+        if (!classmateIds(uid, await klasser.getClasses()).includes(u)) return "läraren";
         const snap = await fs.getDoc(fs.doc(fb.db, "students", u));
         return snap.exists() ? snap.data().namn || "en elev" : "läraren";
       },

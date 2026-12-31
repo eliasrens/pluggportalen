@@ -6,6 +6,7 @@
 //
 //   test 3   lika poäng → delad plats 1 (namn + klass)
 //   test 6   sämre försök → personbästat ligger kvar
+//   konton   vem som får rätta en omgång, och att svaret bara bär det egna resultatet
 //   + coins, idempotent omförsök, annans försök, direkta skrivningar
 // Kärnan med styrd klocka: functions-hitta-ratt-core.test.mjs.
 //
@@ -102,10 +103,11 @@ test("test 3: samma poäng → delad plats 1 med namn och klass; coins = godkän
   await as("hreclara");
   const c = await submit({ attemptId: await starta("hreclara"), svar: svar(18, 40) });
   assert.equal(c.result.s, o.result.s);
-  assert.deepEqual(c.top.map((r) => [r.n, r.k, r.plats]), [["Clara", "5A", 1], ["Omar", "5E", 1]]);
+  assert.deepEqual([c.leaderboard, "top" in c, "plats" in c, "antal" in c], [false, false, false, false]);
   assert.equal((await getDoc(doc(cdb, "studentData/hreclara"))).data().coins, 20);
-  const board = (await getDoc(doc(cdb, "hittaRattBoards", PACK.id))).data();
+  const board = (await adb.doc(`hittaRattBoards/${PACK.id}`).get()).data();
   assert.deepEqual(board.leaders, ["hreclara", "hreomar"]);
+  assert.deepEqual(Object.values(board.entries).map((r) => [r.n, r.k]).sort(), [["Clara", "5A"], ["Omar", "5E"]]);
 });
 
 test("test 6 + idempotens: sämre försök ändrar inte rekordet; omförsök ger 0 nya coins", async () => {
@@ -120,6 +122,25 @@ test("test 6 + idempotens: sämre försök ändrar inte rekordet; omförsök ger
   const pb = (await getDoc(doc(cdb, "hittaRattBest/hrealma"))).data().packs[PACK.id];
   assert.deepEqual([pb.s, pb.attempts], [2000, 2]);
   assert.equal((await getDoc(doc(cdb, "studentData/hrealma"))).data().coins, 20 + samre.result.godkanda);
+});
+
+test("konton: elever med en klass som har Hitta rätt! får sitt eget resultat, övriga nekas", async () => {
+  const konton = { hrebada: ["hre5e", "hre5a"], hreutanklass: [], hregammal: null, hreutandok: undefined };
+  for (const [uid, classIds] of Object.entries(konton)) {
+    await admin.auth(adminApp).createUser({ uid, email: email(uid), password: PW }).catch(() => {});
+    if (classIds !== undefined) await adb.doc(`students/${uid}`).set({ namn: uid, ...(classIds ? { classIds } : {}) });
+    for (const id of classIds || []) await adb.doc(`classes/${id}`).update({ studentIds: admin.firestore.FieldValue.arrayUnion(uid) });
+    await adb.doc(`hittaRattAttempts/forsok-${uid}`).set({ uid, packId: PACK.id, startedAt: admin.firestore.Timestamp.now(), status: "open" });
+  }
+  const rattad = async (uid) => {
+    await as(uid);
+    return submit({ attemptId: `forsok-${uid}`, svar: svar(18, 40) });
+  };
+  for (const uid of ["hreutanklass", "hregammal", "hreutandok"]) assert.equal(await errCode(rattad(uid)), "permission-denied", uid);
+  const bada = await rattad("hrebada");
+  assert.equal(bada.leaderboard, false);
+  for (const falt of ["top", "egen", "plats", "antal"]) assert.equal(falt in bada, false, falt);
+  assert.equal(JSON.stringify(bada).includes("Clara"), false);
 });
 
 test("attacker: annans försök, skriva poäng/rekord/topplista direkt, avsluta försöket själv", async () => {

@@ -364,3 +364,20 @@ export function visibleVillageClasses(classes, meId) {
   const dolda = new Set(egna.flatMap((c) => normalizeHiddenVillages(c.hiddenVillages)));
   return lista.filter((c) => egnaIds.has(c.id) || !dolda.has(c.id));
 }
+
+/**
+ * Det som visar eller blandar uppgifter MELLAN klasser, del för del. Det enda
+ * stället i klienten: vyerna frågar visar("…").
+ *   grannbyar   skylten "Andra byar", #/elev/skolan och #/elev/grannby
+ *   besok       hus, rum och Klasscenter i en annan klass
+ *   topplistor  skolans listor i Hitta rätt och Matchdagen, Mattematchens Topp 25
+ *   utmaningar  Mattematchens Klasskamp
+ *   live        Live-matcher med fler än en klass
+ * grannbyar och besok behöver också att elevens klasslista (data-classes.js
+ * getClasses) hämtar de andra klasserna.
+ * globalThis.__PP_MELLAN_KLASSER ersätter hela listan (testerna).
+ */
+export const MELLAN_KLASSER = Object.freeze({
+  grannbyar: false, besok: false, topplistor: false, utmaningar: false, live: false,
+});
+export const visar = (del) => (globalThis.__PP_MELLAN_KLASSER ?? MELLAN_KLASSER)[del] === true;

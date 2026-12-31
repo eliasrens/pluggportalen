@@ -194,13 +194,30 @@ test("test 11: coins = godkända svar, visas efter omgången", () => {
   assert.match(html, /20 av 20 godkända svar/);
 });
 
-test("resultatskärm punkt: total/max, snitt, nytt personbästa, plats och topplista", () => {
+// Skolans topplista ritas bara när delen "topplistor" är på (MELLAN_KLASSER).
+const medTopplistor = (fn) => {
+  globalThis.__PP_MELLAN_KLASSER = { topplistor: true };
+  try { return fn(); } finally { delete globalThis.__PP_MELLAN_KLASSER; }
+};
+
+test("resultatskärm: skolans topplista visas inte när topplistorna är av, oavsett svaret", () => {
   const html = resultatHtml({ title: "Sveriges städer" }, {
+    result: { typ: "point", s: 1742, max: 2000, n: 20, godkanda: 18 },
+    pb: { typ: "point", s: 1742 }, nyttRekord: true, leaderboard: true,
+    top: [RAD(1, "Omar", { s: 1943 })], egen: null, plats: 2, antal: 3,
+  });
+  assert.match(html, /1742 \/ 2000/);
+  assert.match(html, /Nytt personbästa!/);
+  assert.doesNotMatch(html, /topplista|på skolan|Omar/i);
+});
+
+test("resultatskärm punkt: total/max, snitt, nytt personbästa, plats och topplista", () => {
+  const html = medTopplistor(() => resultatHtml({ title: "Sveriges städer" }, {
     result: { typ: "point", s: 1742, max: 2000, n: 20, godkanda: 18 },
     pb: { typ: "point", s: 1742 }, nyttRekord: true, leaderboard: true,
     top: [RAD(1, "Omar", { s: 1943 }), RAD(1, "Clara", { s: 1943 }), RAD(2, "Du", { s: 1742, jag: true })],
     egen: null, plats: 2, antal: 3,
-  });
+  }));
   assert.match(html, /Superbra jobbat!|Bra jobbat!/);
   assert.match(html, /1742 \/ 2000/);
   assert.match(html, /Snitt: <b>87 p<\/b>\/plats/);
@@ -215,11 +232,11 @@ test("resultatskärm punkt: total/max, snitt, nytt personbästa, plats och toppl
 });
 
 test("test 6: sämre försök – personbästat ligger kvar och visas, inget nytt rekord", () => {
-  const html = resultatHtml({ title: "Europas länder – 20" }, {
+  const html = medTopplistor(() => resultatHtml({ title: "Europas länder – 20" }, {
     result: { typ: "area", r: 15, t: 812, max: 20, n: 20, godkanda: 15 },
     pb: { typ: "area", r: 19, t: 990, max: 20 }, nyttRekord: false, leaderboard: true,
     top: [RAD(1, "Du", { r: 19, t: 990, jag: true })], egen: null, plats: 1, antal: 1,
-  });
+  }));
   assert.match(html, /15 \/ 20 <span>rätt/);
   assert.match(html, /Aktiv tid: <b>1:21<\/b>/);
   assert.doesNotMatch(html, /Nytt personbästa/);

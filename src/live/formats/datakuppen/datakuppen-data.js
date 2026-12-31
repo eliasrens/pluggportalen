@@ -21,7 +21,7 @@
 //   watchMySelf(sid, uid, cb, onErr) → unsub; cb(dkSelf – min kod, förslag, hackkoder | null)
 //   getQuestions(sid) · getMyAnswer(sid, attemptId)
 // API (alla deltagare)
-//   watchDkPlayers(sid, cb, onErr) · watchEvents(sid, cb, onErr, n=30) · getDkPlayers(sid)
+//   watchDkPlayers(sid, cb, onErr, onServer?) · watchEvents(sid, cb, onErr, n=30) · getDkPlayers(sid)
 // API (lärare)
 //   getAnswers(sid) · getStats(sid) → dkPrivate/stats { superservrar, virus,
 //                                 avbrutnaHack, kodlackor } (#832 §10.2) | null
@@ -31,6 +31,7 @@ import { app, db } from "../../../firebase-config.js";
 import {
   doc, getDoc, getDocs, collection, query, orderBy, limit, onSnapshot,
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { lyssnaLista } from "../../lista-lyssnare.js";
 import { getFunctions, httpsCallable } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-functions.js";
 import { DK_PUBLIC_DOC } from "./datakuppen-core.js";
 
@@ -72,8 +73,8 @@ export const guessCode = (data) => call("datakuppGuessCode", { sid: data.sid, in
 const dkCol = (sid) => collection(db, "liveSessions", sid, "dkPlayers");
 const withUid = (d) => ({ uid: d.id, ...d.data() });
 
-export function watchDkPlayers(sid, cb, onErr) {
-  return onSnapshot(dkCol(sid), (snap) => cb(snap.docs.map(withUid), { fromCache: snap.metadata.fromCache }), onErr);
+export function watchDkPlayers(sid, cb, onErr, onServer) {
+  return lyssnaLista(dkCol(sid), (snap) => cb(snap.docs.map(withUid), { fromCache: snap.metadata.fromCache }), onErr, onServer);
 }
 
 export async function getDkPlayers(sid) {

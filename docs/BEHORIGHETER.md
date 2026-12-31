@@ -95,6 +95,7 @@ tabellerna, om en rad saknar test, eller om en testfil inte körs av
 | FK | `test/firestore-rules-fragestunder.test.js` |
 | EK | `test/functions-student-create.test.mjs` |
 | KK | `test/functions-elev-konto.test.mjs` |
+| EL | `test/firestore-rules-egen-klass.test.js` |
 | KT | `test/firestore-rules-konton.test.js` |
 
 Admin-kolumnen bevisas dessutom av OG test 25 (lärare utan roll gör allt som
@@ -139,6 +140,7 @@ Elever läser det som står som "alla riktiga konton", och `subjects`, `areas`, 
 | `mathCompetitions/{c}/answers`, `liveAnswers` (#847, Live-svar som räknats in), `studentStats` | L/radera | L: dokument med `classId` i egna klasser. En lista måste filtrera på egna klasser. | SM test 1–2, LE test 17, ML |
 | `mathCompetitions/{c}/scores` | L/radera | Hämta en: som alla riktiga konton. Lista: filtrerat på egna klasser, annars högst 25 som elever. | SM test 1–2, LE test 17 |
 | `mathCompetitions/{c}/classCounters` | L/radera | L (som alla riktiga konton) | LE test 17 |
+| `mattematchKlass` (tävlingens namn, tider och läge, en kopia per klass) | L/S | L. S: aldrig. En elev läser bara sina egna klassers kopior. | EL |
 | `liveSessions` | L/S | L (som alla riktiga konton). Skapa och styra: Klassmatchen med minst en egen klass och motståndare valfri, men utan `coinPrize`. Övriga format: alla klasser egna. Klasserna får inte bytas till andras. Radera: en lobby med en egen klass. En Klassmatch får aldrig ha `rewards` (gäller även admin). | LE test 15–16, LE #682 H1 |
 | `liveSessions/{sid}/players`, `answers`, `counters`, `coinReceipts`, `sbPrivate`, `sbAnswers`, `sbScores`, `grPrivate`, `grPublic`, `dkPrivate`, `dkPublic` | L/S | Som läraren i sessionen: läsa, skapa facit, poäng och pluggmyntskvitton, och radera lobbyns dokument. Allt annat: bara admin. Ett pluggmyntskvitto (även admins) kräver en startad match och elevens egen `players/{uid}`. Rätt-mynten får vara högst `perCorrect` × serverns rätt i `grPlayers`/`dkPlayers` (minst ett svar), och i Snilleblixten högst `perCorrect` × antal frågor. | LE test 16 och 18, LE #682 H2 |
 | `liveSessions/{sid}/grPlayers`, `grEvents`, `grMeta`, `dkPlayers`, `dkEvents`, `dkMeta` | L/radera (servern skriver) | L som läraren i sessionen. S: aldrig. | RO serverdata |
@@ -154,6 +156,7 @@ Elever läser det som står som "alla riktiga konton", och `subjects`, `areas`, 
 | `classCenters/{c}/expShards`, `fund`, `trophies`, `layout`, `layoutHistory` | L/S | L (som alla riktiga konton). S: aldrig. | LE test 18, RO inredning |
 | `hittaRattAttempts`, `hittaRattBest` | L | L: egna elever (per dokument) | SM test 1–2 |
 | `hittaRattBoards`, `hittaRattMeta`, `hittaRattPacks` | L (servern skriver) | L | RO Hitta rätt! |
+| `hittaRattPokaler` (elevens egna Kartmästare-pokaler) | L (servern skriver) | L. S: aldrig. En elev läser sina egna och klasskamraternas. | EL |
 | `hittaRattBilder` | L. Skapa och radera egna bilder. | L. S: aldrig. | RO egna bilder |
 | `prov` (provet med facit, #738) | L/S | L: alla prov (kopiera kollegors). Skapa: `createdBy` = sig själv. Ändra och radera: bara egna; `createdBy` får inte bytas. Elever läser aldrig. `installningar.visaPoangForElev`/`visaKriterier` (#762) och `felKortsvarFel` (#764) bara true/false. Halvpoängen (0,5–20) och `avsnitt`-blocken prövas i klienten (`validateProv`) – reglerna kan inte gå igenom `fragor`. | PV prov/{id}, PH, PR |
 | `provTillfallen` | L/S (status bara `forberett → oppet → stangt`, `stangt → oppet`) | L/S: egna klasser. Skapa bara som `forberett` med `createdBy` = sig själv; klass och prov byts aldrig. `extraTid` en map, `elevIds` (omprov, #748) en lista med 1–100 elever som aldrig byts; `omprovAv` (skapas bara med ett ursprung med samma prov och klass som självt inte är ett omprov) byts aldrig. `helskarm` true/false och `helskarmUndantag` en lista ≤ 100 (#810). Eleven i klassen läser öppna och stängda, aldrig förberedda – även ett omprov hen inte är vald till (lyssnarens fråga kan inte filtrera på `elevIds`; inget facit i tillfället). | PV provTillfallen, PA, PO |

@@ -26,7 +26,8 @@
 //       kor(ctx, varv) kör EN transaktion och anropar sammaSomNekat(ctx,
 //       stämpel) i callbacken; returnerar callbackens resultat.
 //       Kastar: krock-felet med err.krock = true när försöken tagit slut,
-//       err.krock = false när läget var oförändrat (verkligt nekad), annat
+//       err.krock = false när läget var oförändrat eller inte gick att läsa
+//       (verkligt nekad), annat
 //       fel (unavailable …) direkt och orört.
 //   sammaSomNekat(ctx, stampel) → bool  (true = returnera SAMMA_LAGE)
 //   SAMMA_LAGE                    returneras av transaktionen utan skrivningar
@@ -66,6 +67,10 @@ export async function medKrockOmforsok(kor, { forsok, vanta = sov } = {}) {
       res = await kor(ctx, varv);
     } catch (err) {
       if (!KROCK_KODER.has(err?.code)) throw err;
+      if (err.code === "permission-denied" && ctx.lage === undefined) {
+        err.krock = false; // redan läsningen nekades
+        throw err;
+      }
       if (varv >= forsok) {
         err.krock = true;
         throw err;
