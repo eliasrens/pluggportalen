@@ -64,6 +64,8 @@ html:has(.rum3d), html:has(.rum3d) body { overscroll-behavior-x: none; }
 .rum3d-inne .rum3d-yta { cursor: default; }
 .rum3d-inne .rum3d-verktyg, .rum3d-inne .rum3d-vy > :not(.rum3d-alltid) { display: none; }
 .rum3d-vy-knapp[aria-pressed="true"] { background: #3b3350; color: #ffe08a; }
+/* På kvällen är himlen lika mörk som en intryckt knapp. */
+.varld-stage:has(.rum3d-alltid[aria-pressed="true"]) :is(.rum3d-rum, .rum3d-vy-knapp)[aria-pressed="true"] { border-color: #ffe08a; }
 .rum3d .rum3d-gain, .rum3d .rum3d-anvand { background: var(--lila, #7c5cd6); color: #fff; }
 .rum3d-mobleraknapp { position: absolute; left: 12px; top: 66px; min-height: 42px; }
 .rum3d-anvand { position: absolute; left: 50%; bottom: 22px; transform: translateX(-50%); min-height: 48px; font-size: 17px; white-space: nowrap; }
@@ -96,6 +98,8 @@ html:has(.rum3d), html:has(.rum3d) body { overscroll-behavior-x: none; }
   padding: 8px 16px; border: 2px solid #3b3350; border-radius: 14px; background: rgba(255, 255, 255, 0.95); font-weight: 700; font-size: 15px; text-align: center; pointer-events: none;
 }
 .rum3d-osparat { top: auto; bottom: calc(var(--rum3d-lada, 160px) + 64px); background: #fff1c9; }
+/* Pilarna och Hoppa är längst ner när eleven går. */
+.rum3d-inne .rum3d-osparat { left: 50%; right: auto; top: 116px; bottom: auto; transform: translateX(-50%); max-width: calc(100% - 150px); }
 
 .rum3d-reserv { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 80px 24px 24px; text-align: center; font-weight: 700; }
 
@@ -114,6 +118,7 @@ html:has(.rum3d), html:has(.rum3d) body { overscroll-behavior-x: none; }
   .rum3d-inne .rum3d-vy { left: auto; }
   .rum3d-mobleraknapp { left: 8px; top: 58px; }
   .rum3d-finger .rum3d-anvand { bottom: 190px; }
+  .rum3d-inne .rum3d-osparat { top: 154px; max-width: calc(100% - 16px); }
   .rum3d-besked, .rum3d-osparat { max-width: calc(100% - 16px); font-size: 14px; padding: 6px 12px; }
 }
 @media (max-width: 700px) {

@@ -18,7 +18,7 @@ export const DORR_NASTA = { vagg: 3, u: 2, y: 1 };
 /** Figuren i rummet: meter i sekunden, och luften till möbler och väggar. En ruta bred räcker för att komma igenom. */
 export const GANG = { fart: 2.5, luft: 0.1, vagg: 0.2 };
 /** Så långt bort når eleven det som går att använda. */
-export const RACKVIDD = 0.6;
+export const RACKVIDD = 0.65;
 
 /** Rutnätet på golvet, och steget längs och uppför väggarna. */
 export const RUTA = 0.5;

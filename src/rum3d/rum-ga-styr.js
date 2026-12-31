@@ -2,7 +2,7 @@
 // Rummet i 3D (#1012): tangenterna, fingret och knapparna när eleven går i rummet.
 //
 //   const styr = skapaGaStyr({ yta, sikte, vid: { anvand() → bool, hoppa(), ut(), slappt() } })
-//     yta     elementet som tar emot fingret: håll det på golvet så går figuren dit, som i 3D-Gruvan
+//     yta     elementet som tar emot fingret: dra det dit figuren ska gå, som i 3D-Gruvan
 //     sikte() figurens mitt på skärmen
 //   styr.dir()      { x, y }, −1..1. y < 0 = framåt
 //   styr.pekar()    kommer riktningen från fingret?

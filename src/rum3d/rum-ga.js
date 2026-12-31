@@ -24,7 +24,7 @@ const YTA = {
 };
 const TEXT = {
   tangenter: "Gå med pilarna eller WASD. Hoppa med mellanslag.",
-  finger: "Håll fingret dit du vill gå, eller använd pilarna.",
+  finger: "Dra fingret dit du vill gå, eller använd pilarna.",
   fullt: "Rummet är fullt, så det finns ingenstans att stå. Lägg en möbel i lådan först.",
   figur: "Din figur gick inte att visa. Försök igen.",
 };

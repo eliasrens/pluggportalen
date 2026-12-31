@@ -99,6 +99,19 @@ test("Tryck E visas bara vid saker som gör något, och en lampa på ett bord n�
   assert.equal(vid({ matbord: { x: 0, z: 0.25, r: 0 }, lavalampa: { pa: "matbord", x: 0, z: 0, r: 0 } }), "släck lampan");
 });
 
+test("lampan bredvid soffan: det figuren tittar på gäller", () => {
+  const saker = { soffa: { x: -0.25, z: -2.5, r: 0 }, lampa: { x: 1.25, z: -2.75, r: 0 }, sang: { x: 2.25, z: -1.75, r: 0 } };
+  const tips = (x, z, riktning) => {
+    const g = rigg.gaIn({ rum: [saker], plats: { rum: 0, x, z, riktning } }), { tips: t } = g.logg;
+    g.stang();
+    return t;
+  };
+  assert.equal(tips(1.25, -1.9, NORR), "släck lampan");
+  assert.equal(tips(0.95, -1.9, vinkel(0.3, -0.85)), "släck lampan"); // vid soffans hörn, vänd mot lampan
+  assert.equal(tips(1.25, -1.9, Math.PI), "sätt dig");
+  assert.equal(tips(0.25, -1.9, NORR), "sätt dig");
+});
+
 test("en ny del lägger till sitt i registret utan att ändra något här", () => {
   const gjort = [];
   const bort = registrera({ id: "klappa", passar: (s) => s.nyckel.startsWith("djur:"), text: () => "klappa", gor: (s, v) => { gjort.push([s.nyckel, v.rum.index]); v.sag("Voff!"); } });

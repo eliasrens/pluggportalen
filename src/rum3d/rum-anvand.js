@@ -74,7 +74,7 @@ export function narmastAnvandbar(saker, v, riktning) {
     const under = sak.pa && saker.find((s) => s.nyckel === sak.pa);
     if (Math.min(avstand(sak.ruta, v.p), under ? avstand(under.ruta, v.p) : Infinity) > RACKVIDD) continue;
     const at = Math.atan2(sak.plats.z - v.p.z, sak.plats.x - v.p.x);
-    const poang = avstand(sak.ruta, v.p) + (1 - Math.cos(at - riktning)) / 2;
+    const poang = avstand(sak.ruta, v.p) + 1 - Math.cos(at - riktning); // lampan bredvid soffan går att välja: titta på den
     if (poang >= lagst) continue;
     const rad = anvandningFor(sak, v);
     if (rad) [bast, lagst] = [rad, poang];
