@@ -2,7 +2,7 @@
 // Rummet i 3D (#1011): möbleringen. Vad som är valt, vad som hålls i, ångra och vilket rum
 // som visas. Ingen DOM och inget three: sidan (rum-sida.js) ritar det som står här.
 //
-//   const m = skapaMoblering({ spar })      spar = rumSparning(…) i rum-spara.js
+//   const m = skapaMoblering({ spar, djuren })      spar = rumSparning(…) i rum-spara.js, djuren = skapaDjurgang(…)
 //     m.rum, m.antalRum, m.bytRum(i)        rummet som visas, ur lasRum3d
 //     m.vald, m.valj(nyckel | null)         nyckel ur rummet, `djur:<id>` eller `fonster`
 //     m.taUr(id), m.lyft(nyckel)            börja hålla i en sak ur lådan, eller i en som står framme
@@ -13,6 +13,7 @@
 //     m.kanVrida, m.kanVridaHall            det valda, och det som hålls i
 //     m.golv(id), m.farg(id), m.fonster(pa)
 //     m.angra(), m.kanAngra
+//     m.punkt(nyckel)                       var saken är. Ett djur kan ha gått en bit från platsen som är sparad
 //     m.syns()                              { saker, fonster } att rita: rummet med det som hålls i på sin plats
 //
 // Allt som kan nekas svarar { ok, text? }. Rummet ändras först när något ställs ner, så att det
@@ -40,7 +41,7 @@ const JA = { ok: true };
 // Varven runt väggarna åt höger, sett inifrån rummet.
 const TILL_HOGER = [3, 0, 1, 2];
 
-export function skapaMoblering({ spar }) {
+export function skapaMoblering({ spar, djuren = null }) {
   let index = 0, vald = null, hall = null;
   let last = { sd: null, pokaler: null, alla: [] };
   const historik = [];
@@ -52,6 +53,8 @@ export function skapaMoblering({ spar }) {
     return last.alla;
   }
   const rum = () => alla()[index] ?? alla()[(index = 0)];
+  /** Rummet med djuren där de är nu. */
+  const nu = () => (djuren ? { ...rum(), djur: djuren.platser(rum()) } : rum());
   const finns = (nyckel) => !!nyckel && !!punktFor(rum(), nyckel);
 
   /** En ändring som går att ångra. `gor` svarar som funktionerna i rum-andra.js. */
@@ -84,7 +87,7 @@ export function skapaMoblering({ spar }) {
   }
 
   function satHall(nyckel, id, punkt, fran) {
-    hall = { nyckel, id, fran, ...prova(rum(), id, punkt, fran ? nyckel : null) };
+    hall = { nyckel, id, fran, ...prova(nu(), id, punkt, fran ? nyckel : null) };
     return JA;
   }
 
@@ -113,12 +116,12 @@ export function skapaMoblering({ spar }) {
       const far = plats(id);
       if (!far.ok) return far;
       vald = null;
-      const ledig = ledigPlats(rum(), id);
+      const ledig = ledigPlats(nu(), id);
       const start = ledig?.pa ? platsIRum({ ...rum().saker, prov: ledig }, "prov") : ledig;
       return satHall(id === FONSTER || arDjur(id) ? id : id + NY, id, start ?? (arVaggsak(id) ? { vagg: 0, u: 0, y: 1.5 } : { x: 0, z: 0, r: 0 }), null);
     },
     lyft(nyckel) {
-      const punkt = punktFor(rum(), nyckel);
+      const punkt = m.punkt(nyckel);
       if (!punkt) return nej(TEXT.borta);
       vald = nyckel;
       return satHall(nyckel, nyckel, punkt, punkt);
@@ -145,7 +148,10 @@ export function skapaMoblering({ spar }) {
       hall = null;
       if (!ok) return nej(fran || id === FONSTER ? TEXT.rott : TEXT.rottLada);
       const svar = andra(() => (fran ? stallNer(nyckel, dit) : taFram(id, dit)));
-      if (svar.ok) vald = svar.nyckel ?? nyckel;
+      if (svar.ok) {
+        vald = svar.nyckel ?? nyckel;
+        djuren?.stall(nyckel, index, dit);
+      }
       return svar;
     },
 
@@ -153,7 +159,7 @@ export function skapaMoblering({ spar }) {
       hall = null;
       const far = plats(id);
       if (!far.ok) return far;
-      const dit = ledigPlats(rum(), id);
+      const dit = ledigPlats(nu(), id);
       if (!dit) return nej(TEXT.fullt);
       const svar = andra(() => taFram(id, dit));
       if (svar.ok) vald = svar.nyckel ?? id;
@@ -212,8 +218,9 @@ export function skapaMoblering({ spar }) {
       return svar;
     },
 
+    punkt: (nyckel) => punktFor(nu(), nyckel),
     syns() {
-      const r = rum(), saker = { ...r.saker };
+      const r = nu(), saker = { ...r.saker };
       for (const [id, p] of Object.entries(r.djur)) saker[djurNyckel(id)] = { ...p, r: 0 };
       let fonster = fonsterPlats(r);
       if (hall?.nyckel === FONSTER) fonster = hall.plats;

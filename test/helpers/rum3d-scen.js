@@ -19,7 +19,7 @@ export function ritanrop(T, scen, kamera) {
   const synfalt = new T.Frustum().setFromProjectionMatrix(new T.Matrix4().multiplyMatrices(kamera.projectionMatrix, kamera.matrixWorldInverse));
   let antal = 0;
   scen.traverseVisible((o) => {
-    if (!o.isMesh || !o.geometry.attributes.position?.count) return;
+    if (!(o.isMesh || o.isSprite) || !o.geometry.attributes.position?.count) return;
     if (o.frustumCulled && !synfalt.intersectsObject(o)) return;
     // Three ritar baksidan och framsidan var för sig när ett genomskinligt material syns från båda håll (de platta bilderna).
     for (const m of [o.material].flat()) antal += m.transparent && m.side === T.DoubleSide && !m.forceSinglePass ? 2 : 1;

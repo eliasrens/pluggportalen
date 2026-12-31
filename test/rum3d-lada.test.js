@@ -141,11 +141,11 @@ test("pokaler: med i lådan när listan är läst, kvar framme när den inte gic
   assert.deepEqual(Object.keys(lasRum3d(sd, { pokaler }).rum[0].saker), ["hrpokal-schack-damen"], "tappad ledning; schackpokalen är elevens egen");
 });
 
-test("gårdsdjur finns i lådan bara när de bor i huset", () => {
-  const farm = { animals: [{ uid: "animal_cow#1", id: "animal_cow" }, { uid: "animal_pig#1", id: "animal_pig" }, { uid: "animal_horse#1", id: "animal_horse" }], placedAnimals: [{ petId: "animal_pig#1", location: "paddock" }, { petId: "animal_horse#1", location: "room:1" }] };
-  assert.deepEqual(ladan({ farm }).djur.map((d) => [d.id, d.sort]), [["animal_cow#1", "gard"], ["animal_horse#1", "gard"]]);
-  const { rum } = lasRum3d({ farm, room: { tre: { v: 1, djur: { "animal_pig#1": { x: 0, z: 0 }, "animal_cow#1": { x: 0, z: 0 } } } } });
-  assert.deepEqual(Object.keys(rum[0].djur), ["animal_cow#1"]);
+test("gårdsdjur finns i lådan också när de bor i hagen eller laggården, och kan stå i 3D-rummet", () => {
+  const farm = { animals: [{ uid: "animal_cow#1", id: "animal_cow" }, { uid: "animal_pig#1", id: "animal_pig" }, { uid: "animal_horse#1", id: "animal_horse" }], placedAnimals: [{ petId: "animal_pig#1", location: "paddock" }, { petId: "animal_horse#1", location: "barn" }] };
+  assert.deepEqual(ladan({ farm }).djur.map((d) => [d.id, d.sort]), [["animal_cow#1", "gard"], ["animal_pig#1", "gard"], ["animal_horse#1", "gard"]]);
+  const { rum } = lasRum3d({ farm, room: { tre: { v: 1, djur: { "animal_pig#1": { x: 0, z: 0 }, "animal_goat#1": { x: 0, z: 0 } } } } });
+  assert.deepEqual(Object.keys(rum[0].djur), ["animal_pig#1"], "den eleven inte har räknas inte");
 });
 
 test("fönstret följer 2D tills 3D har ett eget läge", () => {

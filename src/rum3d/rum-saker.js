@@ -10,6 +10,7 @@
 //   saker.alla()                 alla objekt. grupp.userData.nyckel leder tillbaka från ett klick
 //   saker.tand(nyckel, pa)       tänder eller släcker det som lyser
 //   saker.markera(nyckel | null)      saken får den valda konturen, alla andra den vanliga. → har den en kontur som syns?
+//   saker.byt(nyckel)            bilden är en annan (djuret växte eller kläcktes): nästa visa() bygger om saken
 //   saker.lampor()               platserna för de tända lamporna
 //   saker.vand(kamera, vaggar, dold)   platta bilder mot kameran, väggsaker med sin vägg. dold(nyckel) → göm saken
 // ============================================================================
@@ -137,8 +138,15 @@ export function skapaSaker(T, { material, bildFor, slackta = new Set(), paAndrad
     finns.delete(o.nyckel);
   }
 
+  /** Släpper former och bilder som inget i rummet använder. */
+  function stada() {
+    const ids = new Set([...finns.values()].map((o) => o.id));
+    former.stada(ids);
+    bilder.stada(ids);
+  }
+
   return {
-    grupp,
+    grupp, stada,
     objekt: (nyckel) => finns.get(nyckel),
     alla: () => [...finns.values()],
     antal: () => ({ former: former.antal(), bilder: bilder.antal() }),
@@ -154,11 +162,9 @@ export function skapaSaker(T, { material, bildFor, slackta = new Set(), paAndrad
       }
       return andrad;
     },
-    /** Släpper former och bilder som inget i rummet använder. */
-    stada() {
-      const ids = new Set([...finns.values()].map((o) => o.id));
-      former.stada(ids);
-      bilder.stada(ids);
+    byt(nyckel) {
+      if (finns.has(nyckel)) taBort(finns.get(nyckel));
+      stada();
     },
     tand(nyckel, pa) {
       if (pa) slackta.delete(nyckel);
