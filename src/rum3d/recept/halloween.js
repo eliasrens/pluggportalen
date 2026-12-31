@@ -63,7 +63,7 @@ const veck = (x, s) => bojtRor([[x, 0.8, 0.094], [x - s * 0.03, 0.2, 0.094], [x 
 const platt = (x, y, r, farg, z = 0.096, form = [1, 1]) => skiva(1, 0.012, farg, [x, y, z], { sidor: 16, skala: [r * form[0], 1, r * form[1]], kant: 0 });
 const oga = (x, y, r, z = 0.096) => [platt(x, y, r, INK, z), platt(x + r * 0.35, y + r * 0.35, r * 0.38, VIT, z + 0.004)];
 
-const SKALLE = { mitt: [0, 1.02, 0], r: [0.225, 0.225, 0.2] };
+const SKALLE = { mitt: [0, 0.985, 0], r: [0.25, 0.25, 0.222] };
 const KULA = { mitt: [0, 0.255, 0], r: [0.135, 0.135, 0.135] };
 const SPOKE = { mitt: [0, 1.52, 0], r: [0.205, 0.23, 0.205] };
 const KITTEL = { mitt: [0, 0.44, 0], r: [0.42, 0.3, 0.42] };
@@ -153,7 +153,7 @@ export const HALLOWEEN = {
       ...bojtRor([[-0.12, 0.57, 0], [-0.19, 0.48, 0.02], [-0.205, 0.38, 0.05]], 0.03, VIT, { kant: 0.018 }),
       ...bojtRor([[0.12, 0.57, 0], [0.19, 0.64, 0.02], [0.205, 0.75, 0.05]], 0.03, VIT, { kant: 0.018 }),
       kula(0.042, VIT, [-0.205, 0.37, 0.05], { kant: 0.016 }), kula(0.042, VIT, [0.205, 0.77, 0.05], { kant: 0.016 }),
-      kula(0.225, VIT, SKALLE.mitt, { skala: [1, 1, 0.89], kant: 0.022 }),
+      kula(0.25, VIT, SKALLE.mitt, { skala: [1, 1, 0.89], kant: 0.022 }),
       ...ogon(SKALLE, 0.4, 0.05, 0.062, { form: [1, 1.2] }).map((d) => (d.farg === INK ? { ...d, farg: NATT } : d)),
       ...prick(SKALLE, 0, -0.28, 0.03, NATT, { sidor: 3 }),
       ...mun(SKALLE, 0.42, -0.5, 0.009, { djup: 0.2 }),

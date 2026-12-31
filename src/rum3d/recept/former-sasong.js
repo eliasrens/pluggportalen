@@ -9,8 +9,10 @@
 //   ...mun(klot, a, h, radie, val)            glad mun
 //   ...ljus([x, y, z], hojd)                  stearinljus med låga
 //   ...paket([x, y, z], [b, h, d], farg, band)
+//   ...friKant(del, kant)                    en platt del som syns från båda håll: konturen är en tunnare platta mitt i
 //   ...krans(profilRadie, y, radie, farg)     rör runt en rund kropp
 //   varv(delar, a), luta(delar, v, pos)       delar som är byggda framifrån: runt lodlinjen, eller bakåt
+//   bakfram(delar)                            samma delar på baksidan
 //   glimt(storlek, farg, pos)                 fyruddig glittrande stjärna, som i 2D
 // ============================================================================
 
@@ -24,6 +26,12 @@ export const varv = (delar, a) => delar.map((d) => {
   const [x, y, z] = d.pos, [vx = 0, vy = 0, vz = 0] = d.vrid ?? [], [s, c] = [Math.sin(a), Math.cos(a)];
   if (vx) throw new Error("varv: delen lutar framåt");
   return { ...d, pos: [x * c + z * s, y, z * c - x * s], vrid: [0, vy + a, vz] };
+});
+
+/** Samma delar på baksidan: ett halvt varv runt lodlinjen. */
+export const bakfram = (delar) => delar.map((d) => {
+  const [x, y, z] = d.pos, [vx = 0, vy = 0, vz = 0] = d.vrid ?? [];
+  return { ...d, pos: [-x, y, -z], vrid: [-vx, vy + Math.PI, vz] };
 });
 
 /** Lutar delar runt den vågräta axeln genom origo och flyttar dem till `pos`. */
@@ -73,6 +81,12 @@ export const paket = ([x, y, z], [b, h, d], farg, bandet) => [
   lada([b + 0.008, h + 0.006, d * 0.18], bandet, [x, y + h / 2, z], { runda: 0, kant: 0 }),
   ...[-1, 1].map((s) => cyl([h * 0.18, h * 0.05, h * 0.36], bandet, [x + s * h * 0.17, y + h * 1.08, z], { sidor: 8, vrid: [0, 0, -s * 1.15], kant: 0.01 })),
 ];
+
+export function friKant(del, kant = 0.009) {
+  const { form, matt: [a, b, c], skala = [1, 1, 1], sidor } = del, mer = (kant * (sidor === 3 ? 2 : 1)) / a;
+  const storre = form === "lada" ? { matt: [a + 2 * kant, b + 2 * kant, c * 0.6] } : { matt: [a, b, c * 0.6], skala: [skala[0] + mer, skala[1], skala[2] + mer] };
+  return [{ ...del, ...storre, farg: INK, glod: false, kant: 0 }, { ...del, kant: 0 }];
+}
 
 export const krans = (r, y, tjock, farg, { bitar = 20, x = 0, z = 0, ...val } = {}) =>
   bojtRor(Array.from({ length: bitar + 1 }, (_, i) => {

@@ -16,7 +16,7 @@ import { KOK } from "./recept/kok.js";
 import { MAT } from "./recept/mat.js";
 import { MATPLATS } from "./recept/matplats.js";
 import { MYSTERY } from "./recept/mystery.js";
-import { POKALER } from "./recept/pokaler.js";
+import { POKALER, pokalRecept } from "./recept/pokaler.js";
 import { RUMMET } from "./recept/rummet.js";
 import { SASONG } from "./recept/sasong.js";
 import { SOVRUM } from "./recept/sovrum.js";
@@ -39,5 +39,6 @@ const uppslag = (id) => (!arPokalNyckel(id) ? id : id.startsWith("hrpokal-schack
 
 /** Har saken mått i någon gruppfil? */
 export const arKand = (id) => ALLA.has(uppslag(id));
-export const receptFor = (id) => id.startsWith("djur:") ? DJUR : ALLA.get(uppslag(id)) ?? OKAND;
+/** En pokal ser ut efter sin karta, och kan få ett nytt recept när listan över pokalerna har laddats. */
+export const receptFor = (id) => id.startsWith("djur:") ? DJUR : arPokalNyckel(id) ? pokalRecept(id) : ALLA.get(id) ?? OKAND;
 export const harRecept = (id) => !!receptFor(id).delar;

@@ -63,8 +63,9 @@
         img.src = renderer.domElement.toDataURL();
       }
 
-      /** Pokalerna har ett nummer i nyckeln när de står i ett rum: visa en av varje sort. */
-      const exempel = (id) => (id.startsWith("hrpokal") ? `${id}-exempel` : id);
+      /** Kartornas pokaler ser olika ut: visa alla. */
+      const { packs } = await (await fetch("../src/hitta-ratt/content/packs/index.json")).json();
+      const visas = (id) => (id === "hrpokal" ? packs.map((p) => `hrpokal-${p.id}`) : id === "hrpokal-schack" ? ["hrpokal-schack-damen"] : [id]);
 
       let alla = 0, med = 0;
       const saknas = [];
@@ -72,7 +73,7 @@
         const ids = Object.keys(recept);
         if (grupp !== "rummet") for (const id of ids) { alla++; harRecept(id) ? med++ : saknas.push(id); }
         if (fraga.get("grupp") && fraga.get("grupp") !== grupp) continue;
-        const visa = ids.filter((id) => fraga.get("saknas") !== "1" || !harRecept(id));
+        const visa = ids.flatMap(visas).filter((id) => fraga.get("saknas") !== "1" || !harRecept(id));
         if (!visa.length) continue;
         const rubrik = document.createElement("h2"), rutnat = document.createElement("div");
         rubrik.textContent = `${NAMN[grupp]} (${ids.filter(harRecept).length} av ${ids.length} har recept)`;
@@ -80,7 +81,7 @@
         for (const id of visa) {
           const r = receptFor(id), fig = document.createElement("figure"), img = new Image();
           fig.className = harRecept(id) ? "" : "saknar";
-          fig.innerHTML = `<div class="par"><div>${grupp === "rummet" ? "" : sakSvg(exempel(id))}</div></div><figcaption><b></b><small></small></figcaption>`;
+          fig.innerHTML = `<div class="par"><div>${grupp === "rummet" ? "" : sakSvg(id)}</div></div><figcaption><b></b><small></small></figcaption>`;
           fig.querySelector("b").textContent = getItem(id)?.name ?? id;
           fig.querySelector("small").textContent = [id, `${r.yta.join(" × ")}, hög ${r.hojd}`, r.sort, r.bord && "bord", r.lyser && "lyser", r.sitt && "sitta",
             !r.delar && "saknar recept"].filter(Boolean).join(" · ");

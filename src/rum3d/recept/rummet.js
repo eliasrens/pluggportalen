@@ -4,7 +4,7 @@
 import { lada, kula, TRA, TRAM, TRAL, GUL } from "./delar.js";
 
 /** Bågen och spröjsen är lika dag och kväll, det är utsikten som byts. */
-const fonster = (utsikt) => ({
+export const fonster = (utsikt) => ({
   yta: [1.5, 0], hojd: 1.5, sort: "vagg",
   delar: [
     lada([1.4, 1.35, 0.08], "#fff8ea", [0, 0, 0.04], { runda: 0.04 }),
@@ -15,6 +15,12 @@ const fonster = (utsikt) => ({
   ],
 });
 const stjarna = (x, y) => kula(0.022, "#fff4dd", [x, y, 0.097], { skala: [1, 1, 0.1], kant: 0, glod: true });
+/** Himlen på kvällen. Årstidernas fönster har samma (fonster-sasong.js). */
+export const manOchStjarnor = [
+  lada([1.22, 1.17, 0.02], "#3d4a8a", [0, 0, 0.085], { runda: 0.008, kant: 0, glod: true }),
+  kula(0.15, "#fdeeb0", [0.3, 0.28, 0.097], { skala: [1, 1, 0.1], kant: 0, glod: true }),
+  ...[[-0.45, 0.42], [-0.2, 0.2], [-0.4, -0.02], [0.12, 0.46], [0.48, 0]].map(([x, y]) => stjarna(x, y)),
+];
 
 export const RUMMET = {
   fonster: fonster([
@@ -23,9 +29,7 @@ export const RUMMET = {
     lada([1.22, 0.34, 0.01], "#a5da8b", [0, -0.415, 0.1], { runda: 0.004, kant: 0, glod: true }),
   ]),
   "fonster-kvall": fonster([
-    lada([1.22, 1.17, 0.02], "#3d4a8a", [0, 0, 0.085], { runda: 0.008, kant: 0, glod: true }),
-    kula(0.15, "#fdeeb0", [0.3, 0.28, 0.097], { skala: [1, 1, 0.1], kant: 0, glod: true }),
-    ...[[-0.45, 0.42], [-0.2, 0.2], [-0.4, -0.02], [0.12, 0.46], [0.48, 0]].map(([x, y]) => stjarna(x, y)),
+    ...manOchStjarnor,
     lada([1.22, 0.34, 0.01], "#47704f", [0, -0.415, 0.1], { runda: 0.004, kant: 0, glod: true }),
   ]),
   dorr: {
