@@ -93,6 +93,15 @@ export const REGISTER = {
     // Ansikte
     // Hals
     parlhalsband: () => import("./plagg/parlhalsband.js"),
+    halsduk: () => import("./plagg/halsduk.js"),
+    medalj: () => import("./plagg/medalj.js"),
+    fluga: () => import("./plagg/fluga.js"),
+    slips: () => import("./plagg/slips.js"),
+    fjaderboa: () => import("./plagg/fjaderboa.js"),
+    amulett: () => import("./plagg/amulett.js"),
+    "myst-prickscarf": () => import("./plagg/myst-prickscarf.js"),
+    "hw-vampyrkrage": () => import("./plagg/hw-vampyrkrage.js"),
+    "jul-stickad-halsduk": () => import("./plagg/jul-stickad-halsduk.js"),
     // Hand
     // Rygg
   },
