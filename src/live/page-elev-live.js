@@ -58,7 +58,7 @@ export async function pageElevLive() {
     try {
       s = await getSession(wantId);
     } catch (err) {
-      // Matchen går inte att läsa.
+      // Nekad: en annan klass match, eller en avslutad som inte längre visas.
       return err?.code === "permission-denied" ? renderNotFound() : renderReadError();
     }
     if (!s) return renderCancelled();
@@ -208,7 +208,8 @@ async function mountSession(initial, { uid, myClassIds, cleanups }) {
     if (!gone) stage?.update(st, player);
   }
 
-  // Matchen går inte längre att läsa. Ett resultat som visas ligger kvar.
+  // Eleven läser inte längre matchen: den tog slut medan eleven var frånkopplad,
+  // eller så går eleven inte i matchens klasser. Ett resultat som visas ligger kvar.
   function stangVyn() {
     if (gone || st?.result) return;
     gone = true;

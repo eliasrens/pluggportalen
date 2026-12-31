@@ -27,6 +27,7 @@ after(async () => { await env.testEnv.cleanup(); });
 const ELEVER = ["elev", "annan", "bada", "klasslos", "gammal"];
 const ALLA = [...ELEVER, "ak4", "ak5", "admin"];
 const KLASSEN = ["elev", "bada", "ak4", "admin"];
+const LARARE = ["ak4", "ak5", "admin"];
 
 const prova = (namn, las, far) => provaKonton(env, namn, las, far);
 
@@ -52,6 +53,7 @@ const DOK = {
   "classCenters/4a/kassaHistorik/t1": { typ: "in", belopp: 5 },
   "hittaRattBoards/p1": { rows: [] },
   "hittaRattMeta/egnaPack": { packs: [] },
+  "hittaRattMeta/ledare": { packs: {} },
   "hittaRattPacks/e-1": { items: [] },
   "hittaRattBilder/e-1--a": { packId: "e-1" },
   "mdTopplista/skolan": { arskurser: {} },
@@ -66,19 +68,35 @@ const seedDok = () => env.seed(async (db) => {
   for (const [stig, data] of Object.entries(DOK)) await setDoc(doc(db, stig), data);
 });
 
-test("öppna läsningar: varje elev och lärare, aldrig ett konto utan elevdokument", async () => {
+test("gemensamma läsningar: varje elev och lärare, aldrig ett konto utan elevdokument", async () => {
   await seedDok();
-  const stigar = Object.keys(DOK).filter((s) => !/^(classCenters\/4a(\/kassa.*)?|provT.*|brakresaR.*|schackK.*|mdLobby.*|laxor.*|frages.*)$/.test(s));
-  assert.equal(stigar.length, 20);
-  for (const stig of [...stigar, "classes/4a", "students/kompis"]) await prova(stig, (db) => getDoc(doc(db, stig)), ALLA);
+  for (const stig of ["subjects/so", "subjects/so/areas/o1", "hittaRattMeta/egnaPack", "hittaRattPacks/e-1", "hittaRattBilder/e-1--a"]) {
+    await prova(stig, (db) => getDoc(doc(db, stig)), ALLA);
+  }
 });
 
-test("öppna listor: klasser, elever, aktiva Live-matcher och Topp 25", async () => {
+test("klassens uppgifter: elever i klassen och alla lärare", async () => {
   await seedDok();
-  await prova("classes", (db) => getDocs(collection(db, "classes")), ALLA);
-  await prova("students", (db) => getDocs(collection(db, "students")), ALLA);
-  await prova("liveSessions", (db) => getDocs(query(collection(db, "liveSessions"), where("status", "in", ["lobby", "live"]))), ALLA);
-  await prova("scores", (db) => getDocs(query(collection(db, "mathCompetitions/c1/scores"), orderBy("correct", "desc"), limit(25))), ALLA);
+  for (const stig of ["classes/4a", "students/kompis", "classProjections/4a", "classProjects/4a",
+    "mathCompetitions/c1/scores/kompis", "mathCompetitions/c1/classCounters/4a_0", "liveSessions/s1",
+    "liveSessions/s1/grPublic/questions", "liveSessions/s1/dkPublic/questions", "classCenters/4a/expShards/0",
+    "classCenters/4a/fund/soffa", "classCenters/4a/trophies/larare-1", "classCenters/4a/layout/current",
+    "classCenters/4a/layoutHistory/0"]) {
+    await prova(stig, (db) => getDoc(doc(db, stig)), ["elev", "bada", ...LARARE]);
+  }
+});
+
+test("hela skolans uppgifter: bara lärare, även som lista", async () => {
+  await seedDok();
+  for (const stig of ["mathCompetitions/c1", "hittaRattBoards/p1", "hittaRattMeta/ledare", "mdTopplista/skolan"]) {
+    await prova(stig, (db) => getDoc(doc(db, stig)), LARARE);
+  }
+  for (const samling of ["classes", "students", "mathCompetitions", "hittaRattBoards", "hittaRattMeta", "mdTopplista",
+    "classProjections", "classProjects"]) {
+    await prova(samling, (db) => getDocs(collection(db, samling)), LARARE);
+  }
+  await prova("liveSessions", (db) => getDocs(query(collection(db, "liveSessions"), where("status", "in", ["lobby", "live"]))), LARARE);
+  await prova("scores", (db) => getDocs(query(collection(db, "mathCompetitions/c1/scores"), orderBy("correct", "desc"), limit(25))), LARARE);
 });
 
 test("klassens läsningar: elev i klassen med elevdokument, och lärare med klassen", async () => {
@@ -97,9 +115,9 @@ test("klassens listor: samma krav på frågan (classId == 4a)", async () => {
   await prova("brakresaRecommendations", (db) => fraga(db, "brakresaRecommendations"), KLASSEN);
 });
 
-test("studentData: andra elever läser när huset är olåst, årskursläraren bara sina elever", async () => {
+test("studentData: klasskamrater läser när huset är olåst, årskursläraren bara sina elever", async () => {
   await env.seed((db) => setDoc(doc(db, "studentData/kompis"), { coins: 1 }));
-  await prova("olåst", (db) => getDoc(doc(db, "studentData/kompis")), [...ELEVER, "ak4", "admin"]);
+  await prova("olåst", (db) => getDoc(doc(db, "studentData/kompis")), KLASSEN);
   await env.seed((db) => setDoc(doc(db, "studentData/kompis"), { coins: 1, husLast: true }));
   await prova("låst", (db) => getDoc(doc(db, "studentData/kompis")), ["ak4", "admin"]);
 });
@@ -136,10 +154,10 @@ test("Live: en match vars tid gått ut avslutas av ett riktigt konto", async () 
   }
 });
 
-test("ett avstängt årskurskonto läser varken öppna eller klassens uppgifter", async () => {
+test("ett avstängt årskurskonto läser varken gemensamma eller klassens uppgifter", async () => {
   await seedDok();
   await env.seed((db) => updateDoc(doc(db, "teacherAccounts/ak4"), { active: false }));
-  for (const stig of ["classes/4a", "students/kompis", "liveSessions/s1", "schackKlass/4a"]) {
+  for (const stig of ["subjects/so", "classes/4a", "students/kompis", "liveSessions/s1", "schackKlass/4a", "mdTopplista/skolan"]) {
     await assertFails(getDoc(doc(env.som("ak4"), stig)));
   }
 });

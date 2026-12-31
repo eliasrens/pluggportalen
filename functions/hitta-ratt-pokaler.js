@@ -2,8 +2,9 @@
 // Pluggporten – Hitta rätt! elevens Kartmästare-pokaler (functions/hitta-ratt-pokaler.js, #1011)
 // ----------------------------------------------------------------------------
 // hittaRattPokaler/{uid} = { packs: { [packId]: { titel, typ, scope? } }, updatedAt }
-// Kartorna där eleven leder skoltopplistan. Dokumentet läses i
-// det egna huset och hos klasskamrater.
+// Kartorna där eleven leder skoltopplistan. Eleven och klasskamraterna läser
+// dokumentet (firestore.rules); hittaRattMeta/ledare bär uid ur alla klasser och
+// läses bara av lärare.
 //
 //   pokalerFor(packs, uid)   elevens hela packs ur ledare.packs
 //   skrivPokaler(tx, deps, packId, packsFore, postEfter)

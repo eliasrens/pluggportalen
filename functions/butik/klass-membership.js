@@ -3,7 +3,7 @@
 // ----------------------------------------------------------------------------
 // Klassbyn (#/elev/by) ska visa ALLA klasskamraternas hus, inte bara elevens
 // eget. Vilka elever byn ska försöka läsa härleds ur klass-dokumentens publika
-// `studentIds`-lista (classes-kollektionen är läsbar för alla inloggade). Den
+// `studentIds`-lista (eleven läser sina egna klasser). Den
 // här modulen är den rena mattematiken kring det, utbruten så den kan
 // enhetstestas utan Firebase (jfr leveling.js):
 //

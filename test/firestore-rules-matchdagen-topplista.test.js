@@ -1,6 +1,6 @@
 // ============================================================================
 // Regel-tester: Matchdagens topplista per årskurs (#880), mdTopplista/{docId}.
-// Varje inloggad (elev, lärare) läser; ingen skriver – bara Cloud Functions (mdTopplista,
+// Lärare läser, elever inte; ingen skriver – bara Cloud Functions (mdTopplista,
 // Admin SDK förbi reglerna). Utloggad nekas. Körs av `npm run test:rules`.
 // ============================================================================
 
@@ -21,9 +21,9 @@ beforeEach(async () => {
 });
 
 describe("mdTopplista (#880)", () => {
-  it("elev och lärare läser; utloggad nekas", async () => {
-    await assertSucceeds(getDoc(doc(env.elev("alva"), "mdTopplista", "skolan")));
-    await assertSucceeds(getDoc(doc(env.elev("bilal"), "mdTopplista", "skolan")));
+  it("läraren läser; elever (även den på listan) och utloggad nekas", async () => {
+    await assertFails(getDoc(doc(env.elev("alva"), "mdTopplista", "skolan")));
+    await assertFails(getDoc(doc(env.elev("bilal"), "mdTopplista", "skolan")));
     await assertSucceeds(getDoc(doc(env.teacher(), "mdTopplista", "skolan")));
     await assertFails(getDoc(doc(env.unauth(), "mdTopplista", "skolan")));
   });

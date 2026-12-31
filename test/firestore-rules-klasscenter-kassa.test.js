@@ -94,8 +94,8 @@ beforeEach(async () => {
 
 describe("Live-sessionens mynt-pris", () => {
   const ny = (over = {}) => ({
-    name: "6A mot 6B", gameMode: "multiplication_0_10", participatingClassIds: ["6a", "6b"],
-    classNames: { "6a": "6A", "6b": "6B" }, classDivisors: { "6a": 2, "6b": 1 },
+    name: "6A", gameMode: "multiplication_0_10", participatingClassIds: ["6a"],
+    classNames: { "6a": "6A" }, classDivisors: { "6a": 2 },
     durationSeconds: 300, countdownSeconds: 4, counterShards: 10, status: "lobby",
     createdBy: "larare1", createdAt: serverTimestamp(), ...over,
   });

@@ -261,7 +261,8 @@ export function watchActiveSessions(cb, onErr) {
 }
 
 /**
- * Elevens meny och Live-sida: pågående sessioner i de egna klasserna. Utan klass ställs ingen fråga. Firestore tar
+ * Elevens meny och Live-sida: pågående sessioner i de egna klasserna. Reglerna
+ * kräver villkoret på klasserna. Utan klass ställs ingen fråga. Firestore tar
  * högst 30 kombinationer (2 lägen × 15 klasser).
  */
 export function watchMyActiveSessions(classIds, cb, onErr) {

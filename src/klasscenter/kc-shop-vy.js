@@ -73,7 +73,7 @@ async function riktigaDeps() {
       subscribeKassa: kassa.subscribeKassa,
       subscribeKassaHistorik: kassa.subscribeKassaHistorik,
       laggFranKassan: kassa.laggFranKassan,
-      // Namnet hämtas för klasskamrater; någon annan = läraren (#526).
+      // students/{uid} är läsbart för klasskamrater; någon annan = läraren (#526).
       namnFor: async (u) => {
         if (!classmateIds(uid, await klasser.getClasses()).includes(u)) return "läraren";
         const snap = await fs.getDoc(fs.doc(fb.db, "students", u));

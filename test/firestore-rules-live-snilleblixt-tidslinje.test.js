@@ -79,7 +79,7 @@ beforeEach(async () => {
   await testEnv.withSecurityRulesDisabled(async (ctx) => {
     const db = ctx.firestore();
     await setDoc(doc(db, "classes", "4b"), { name: "4B", studentIds: ["alma", "bo"] });
-    for (const u of ["alma", "bo"]) await setDoc(doc(db, "students", u), { namn: u });
+    for (const u of ["alma", "bo"]) await setDoc(doc(db, "students", u), { namn: u, classIds: ["4b"] });
   });
   await seed("tl", live(qOpen(TL)));
   await seed("val", live(qOpen(CH)));
