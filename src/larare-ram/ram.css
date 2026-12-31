@@ -40,9 +40,11 @@ body.larare-meny #larare-ram { display: block; }
 .lm-gruppknapp .lm-antal { margin-left: 0; }
 .lm-oppen .lm-gruppknapp .lm-antal { display: none; }
 
+.lm-hem { display: flex; align-items: center; gap: var(--lu-avst-12); min-height: 28px; padding: 0 var(--lu-avst-8); color: var(--lu-text-svag); font: 550 var(--lu-text-1)/1.2 var(--lu-typsnitt); text-decoration: none; }
+.lm-hem:hover { color: var(--lu-text); }
+
 /* --- Klassen --------------------------------------------------------------- */
 .lm-klass { padding-bottom: var(--lu-avst-8); border-bottom: 1px solid var(--lu-linje); }
-.lm-klassord { display: flex; align-items: center; gap: var(--lu-avst-12); padding: 0 var(--lu-avst-8) var(--lu-avst-4); color: var(--lu-text-svag); font-size: var(--lu-text-1); }
 .lm-klassknappar { display: flex; flex-wrap: wrap; max-height: 28vh; overflow: hidden auto; }
 .lm-klassknapp {
   display: inline-flex; align-items: center; gap: var(--lu-avst-4); max-width: 100%; min-height: 36px; margin: 0; padding: 0 var(--lu-avst-8); border: 0;
@@ -76,13 +78,14 @@ body.larare-meny #larare-ram { display: block; }
   .lm-meny { container-type: normal; padding-inline: var(--lu-avst-8); }
   .lm-lista { margin-inline: calc(-1 * var(--lu-avst-8)); padding-left: var(--lu-avst-8); }
   .lm-grupp { width: calc(var(--lm-bredd) - var(--lu-avst-24)); } /* rullisten får plats bredvid */
-  .lm-rad { flex-direction: column; justify-content: center; gap: 2px; min-height: 52px; padding: 0; font-size: var(--lu-text-1); text-align: center; }
+  .lm-rad { flex-direction: column; justify-content: center; gap: 2px; min-height: 52px; padding: var(--lu-avst-4) 0; font-size: var(--lu-text-1); text-align: center; }
   .lm-rad .lm-antal { margin: 0; }
-  .lm-gruppknapp { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-content: center; gap: 0; padding: 0; font-size: var(--lu-text-1); }
+  .lm-gruppknapp { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-content: center; gap: 0; width: calc(100% + 6px); padding: 0; font-size: var(--lu-text-1); }
   .lm-gruppknapp .lm-antal { grid-row: 2; }
   .lm-rad[aria-current]::before, .lm-har:not(.lm-oppen) .lm-gruppknapp::before { left: calc(-1 * var(--lu-avst-8)); }
-  .lm-klassord { padding-inline: 0; }
-  .lm-klassord .lu-ikon, .lm-klassknappar, .lm-klassfilter { display: none; }
+    .lm-hem { justify-content: center; padding: 0; }
+  .lm-hem .lu-ikon { display: none; }
+  .lm-klassknappar, .lm-klassfilter { display: none; }
   .lm-klass:not(.lm-manga) .lm-klassrulle { display: block; }
   .lm-profilknapp { justify-content: center; padding: 0; }
   .lm-profilknapp .lu-ikon { display: none; }

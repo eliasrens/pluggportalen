@@ -62,7 +62,7 @@ export function klassval({ valj }) {
   } });
   const knappar = h("div", { class: "lm-klassknappar", role: "group", "aria-label": "Välj klass" });
   const tom = h("span", { class: "lu-svag" }, "Inga klasser än");
-  const el = h("div", { class: "lm-klass" }, h("span", { class: "lm-klassord" }, ikon("users"), h("span", {}, "Klass")), falt, knappar, rulle.el, tom);
+  const el = h("div", { class: "lm-klass" }, falt, knappar, rulle.el, tom);
   const ritaRulle = () => rulle.rita({ ...lage, sok: falt.hidden ? "" : falt.value });
 
   function rita(nytt) {

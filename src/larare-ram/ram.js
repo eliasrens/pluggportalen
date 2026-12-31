@@ -2,7 +2,7 @@
 // Pluggporten – lärarsidans ram: vänstermenyn (src/larare-ram/ram.js, #994)
 // ----------------------------------------------------------------------------
 // Epic #985, enligt M2 i färgen Hav. Menyn ligger bredvid sidorna (#larare-ram i
-// body) och finns kvar när man byter sida. Uppifrån och ned: klassen, menygrupperna
+// body) och finns kvar när man byter sida. Uppifrån och ned: märket (till Hem), klassen, menygrupperna
 // (TEACHER_GROUPS och TEACHER_TABS i teacher-shared.js) och profilen. Ryms den inte
 // på höjden rullar bara grupperna.
 //   * grupper.js     – vilka grupper som är öppna
@@ -147,8 +147,9 @@ function byggRam(admin) {
     ctx.go("#/");
   } });
   const burger = h("button", { type: "button", class: "lu-ikonknapp lm-burger", "aria-label": "Meny", "aria-expanded": "false", "aria-controls": "lm-meny", on: { click: () => (rot.classList.contains("lm-ute") ? stang(true) : oppna()) } }, ikon("menu", 22));
+  const hem = h("a", { class: "lm-hem", href: TEACHER_TABS[0].hash, title: "Till Hem", on: { click: () => stang() } }, ikon("school"), h("span", {}, "Pluggporten"));
   const lista = h("div", { class: "lm-lista" }, ritade.map((g) => g.el));
-  const meny = h("nav", { class: "lm-meny", id: "lm-meny", "aria-label": "Lärarsidans meny" }, val.el, lista, prof.el);
+  const meny = h("nav", { class: "lm-meny", id: "lm-meny", "aria-label": "Lärarsidans meny" }, hem, val.el, lista, prof.el);
   const rot = h("div", { id: "larare-ram", class: "larare-ui" },
     h("div", { class: "lm-topp" }, burger, toppval.el),
     h("div", { class: "lm-sloja", on: { click: () => stang(true) } }), meny);
@@ -158,7 +159,7 @@ function byggRam(admin) {
     rot.classList.add("lm-ute");
     burger.setAttribute("aria-expanded", "true");
     if (sidan()) sidan().inert = true;
-    (rader.get(sida)?.offsetParent ? rader.get(sida) : meny.querySelector("a, button"))?.focus();
+    (rader.get(sida)?.offsetParent ? rader.get(sida) : hem)?.focus();
   }
   function stang(fokus = false) {
     prof.stang();
