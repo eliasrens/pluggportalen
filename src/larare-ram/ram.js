@@ -153,7 +153,7 @@ function byggRam(admin) {
     if (window.__ppLamnaVakt?.({ oldURL: location.href, newURL: `${location.href.split("#")[0]}#/` })) return;
     if (loggarUt) return;
     loggarUt = true;
-    prof.namn("Loggar ut…");
+    prof.sager("Loggar ut…");
     // Rättningen sparar direkt när klassen väljs, även när det är samma klass igen.
     await sparaKlart({ spara: () => saveClass(readSavedClass()), vantaPaSkrivningar: async () => firestore.waitForPendingWrites?.(db) });
     loggarUt = false;

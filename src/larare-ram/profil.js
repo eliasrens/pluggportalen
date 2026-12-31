@@ -11,7 +11,7 @@ import { h, ikon, pilfokus } from "../larare-ui/grund.js";
 const initialer = (namn) =>
   String(namn).split(/\s+/).filter((w) => /^[\p{L}\p{N}]/u.test(w)).slice(0, 2).map((w) => w[0]).join("").toUpperCase() || "?";
 
-/** Svarar { el, namn(text), stang() }. hjalp = { hash, label } ur TEACHER_TABS. */
+/** Svarar { el, namn(text), sager(text), stang() }. hjalp = { hash, label } ur TEACHER_TABS. */
 export function profil({ hjalp, loggaUt }) {
   const vem = h("small", { class: "lm-vem" });
   const val = [
@@ -47,5 +47,7 @@ export function profil({ hjalp, loggaUt }) {
     bild.textContent = initialer(n);
     vem.textContent = `Inloggad som ${n}`;
   }
-  return { el, namn, stang };
+  /** Ett kort besked på knappen, tills namn() sätts igen. */
+  const sager = (besked) => { text.textContent = besked; };
+  return { el, namn, sager, stang };
 }
