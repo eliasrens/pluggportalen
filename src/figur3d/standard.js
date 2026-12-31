@@ -29,6 +29,17 @@ export const stdMatt = ({ vila, ...val } = {}) => skapaMatt({
 export const stickerPar = (namn, [fx, fy, fz = 0], [sx, sy, sz = 0], r) =>
   par((d) => [{ namn, fot: [50 + d * (fx - 50), fy, fz], spets: [50 + d * (sx - 50), sy, sz], r }]);
 
+/**
+ * Det som sticker upp ur huvudet: horn, antenn, tofs, långa öron. Med en hatt på flyttas det ut med hatten och strecket
+ * går rent genom den, se genom.js. ut och upp = så mycket längre än på andra, i bildens mått.
+ * hattar = { plaggets id: { ut, upp, bak } } för den som ska ligga på en egen plats (hela flytten, bak = in mot nacken, over = höjden där det som är under brättet skärs bort), och
+ * false när delen inte syns i dagens bild: då ritas den inte under hatten. gommer(…) ger flera false.
+ */
+export const uppstick = (delar, val = {}) => delar.map((d) => ({ ...d, uppstick: val }));
+export const gommer = (...hattar) => Object.fromEntries(hattar.map((id) => [id, false]));
+/** Samma sak för stora öron: de syns bredvid hatten ändå och sitter kvar där de är, men strecket runt dem blir helt. */
+export const orubbat = (delar, val = {}) => uppstick(delar, { kvar: true, ...val });
+
 /** Ben, bål, mage och armar. mage: null = ingen. */
 export const stdKropp = ({ fot }, pals, mage, { fotter = pals, ben = pals, armfarg = pals, handfarg = armfarg } = {}) => [
   ...benen(fot, fotter, ben),
@@ -56,14 +67,14 @@ function skarv(yta, dir, [fran, till]) {
 
 const spetsTre = (dir) => { const x = 50 + dir * 14; return [[x - dir * 4.2, 24], [x + dir * 3.9, 5.5], [x + dir * 10, 21]]; };
 /** Spetsiga öron, pointyEar i art-style.js. */
-export const spetsoron = (farg, inne) => par((dir) => {
+export const spetsoron = (farg, inne) => orubbat(par((dir) => {
   const x = 50 + dir * 14, tre = spetsTre(dir), yta = oronYta(...tre, 5, 0);
   return [
     del("huvud", spetsora(...tre, 5, 0), farg),
     ritat("huvud", pa(mellan([[x - dir * 1.5, 19], [x + dir * 4, 8.5]], [[x + dir * 8, 17], [x + dir * 4, 8.5]], 10, 6), yta, 0.7), inne),
     ...skarv(yta, dir, [12, 62]),
   ];
-});
+}));
 export const SPETSORON = stickerPar("öra", [66.9, 22.5], [67.9, 5.5], 7);
 
 /** Ringen runt ett öra på sidan, på huvudets yta. */
@@ -124,7 +135,7 @@ export function ovaltOra([x, y], [rx, ry], farg, inne, { djup = 4, inX = x, sida
   ];
 }
 /** Runda öron på huvudet, roundEar i art-style.js. */
-export const rundaOron = (farg, inne, r = 8.5) => par((d) => ovaltOra([50 + d * 15, 17], [r, r], farg, [inne, r * 0.55, r * 0.55]));
+export const rundaOron = (farg, inne, r = 8.5, val = {}) => orubbat(par((d) => ovaltOra([50 + d * 15, 17], [r, r], farg, [inne, r * 0.55, r * 0.55])), { hattar: { strahatt: { ut: -1, upp: -2.5, over: 21.5 } }, ...val });
 export const rundaSticker = (r = 8.5) => stickerPar("öra", [65, 17], [65, 17 - r], r);
 
 // --- Ansiktet -----------------------------------------------------------------

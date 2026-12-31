@@ -11,14 +11,16 @@
 //   figur.satRorelse("sitta", { hojd: 0.5 });
 //   if (figur.stega(dt)) … rita …
 //   await figur.kla(avatarItems);        { visas, saknas }
+//   figur.hatthojd();                    meter från hjässan till hattens topp i sängen, 0 utan hatt
 //   figur.slapp();
 //
 // Hela gränssnittet står i docs/FIGURER-3D.md.
 // ============================================================================
 
-import { antalTrianglar, byggGeo, byggMaterial, byggSkugga, dela } from "./bygg.js";
+import { antalNat, antalTrianglar, byggGeo, byggMaterial, byggSkugga, dela } from "./bygg.js";
 import { PER_METER } from "./delar.js";
-import { medDetalj } from "./nat.js";
+import { medUppstick } from "./genom.js";
+import { medDetalj, normaler } from "./nat.js";
 import { REGISTER, STANDARD, figurLaddare, saknasI3d } from "./register.js";
 import { GANGFART, HOPP_TID, LUGN_DEL, RORELSER, VILA, blanda, gangKlocka, stallning } from "./rorelser.js";
 import { byggSkelett } from "./skelett.js";
@@ -71,7 +73,7 @@ export function skapaFigur(T, { avatarId, evo, avatarItems = [], rorelse = "sta"
     const svar = await Promise.allSettled([figurLaddare(id, evo, register)(), ...plagg.map((p) => register.plagg[p]())]);
     const fel = [id, ...plagg].filter((_, i) => svar[i].status === "rejected");
     if (fel.length) return { saknas: fel };
-    const [figur, ...klader] = svar.map((s) => s.value.recept);
+    const [figur, ...klader] = svar.map((s, i) => (i ? { id: plagg[i - 1], ...s.value.recept } : s.value.recept)); // figuren vet vilka hattar som gömmer dess öron
     return { saknas, figur, klader };
   }
 
@@ -121,8 +123,15 @@ export function skapaFigur(T, { avatarId, evo, avatarItems = [], rorelse = "sta"
   /** Kroppen är en geometri, kläderna en och det genomskinliga en. Med skuggan högst fyra ritanrop. */
   function byggForm({ baraKlader = !!kropp.meshar.kropp } = {}) {
     const { recept, material } = kropp, { matt } = recept, bygg = (f) => medDetalj(enkel ? ENKEL : 1, () => f(matt));
-    if (!baraKlader) satMesh("kropp", bygg(recept.delar), material.tat);
-    const { tata, genom } = dela(burna.flatMap((plagg) => bygg(plagg.delar)));
+    // Horn, öron och antenner (uppstick) ritas med hatten, där de går genom den. De ligger sist i kroppen, så att de går att hoppa över.
+    const hatt = burna.find((plagg) => plagg.plats === "hatt");
+    if (!baraKlader) {
+      const delar = bygg(recept.delar), synliga = delar.filter((d) => !d.uppstick);
+      satMesh("kropp", [...synliga, ...delar.filter((d) => d.uppstick)], material.tat);
+      kropp.synliga = 3 * antalNat(synliga);
+    }
+    kropp.meshar.kropp.geometry.setDrawRange(0, hatt ? kropp.synliga : Infinity);
+    const { tata, genom } = dela(burna.flatMap((plagg) => (plagg === hatt ? bygg((m) => medUppstick(recept, hatt, m)) : bygg(plagg.delar))));
     satMesh("klader", tata, material.tat);
     satMesh("genom", genom, material.genom);
     satStall(stallNu());
@@ -225,6 +234,22 @@ export function skapaFigur(T, { avatarId, evo, avatarItems = [], rorelse = "sta"
       const p = kropp.bas.punkt("huvud", matt.huvud.mitt);
       kropp.bas.stall(stall);
       return p;
+    },
+
+    hatthojd() {
+      const hatt = kropp && burna.find((plagg) => plagg.plats === "hatt");
+      if (!hatt) return 0;
+      const { recept: { matt }, bas } = kropp, bak = (p) => -bas.punkt("huvud", p).z;
+      bas.stall(stallning("sova", 0, matt));
+      // Hatten följer huvudet stelt, så några punkter räcker för att veta hur långt åt huvudgaveln varje hörn hamnar.
+      const mitt = [50, matt.huvud.topp, matt.huvud.mitt[2]], noll = bak(mitt), per = [0, 1, 2].map((k) => bak(mitt.map((v, i) => v + (i === k))) - noll);
+      let hojd = 0;
+      for (const { nat, kant } of hatt.delar(matt)) {
+        const n = normaler(nat);
+        nat.pos.forEach((p, i) => { hojd = Math.max(hojd, per.reduce((s, v, k) => s + v * (p[k] + n[i][k] * kant - mitt[k]), 0)); });
+      }
+      bas.stall(stall);
+      return hojd;
     },
 
     satEnkel(pa) {

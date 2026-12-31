@@ -2,9 +2,10 @@
 import test, { before } from "node:test";
 import assert from "node:assert/strict";
 import { FEM_PLAGG, TESTREGISTER } from "../preview/figurer-3d/testplagg.js";
+import { PER_METER } from "../src/figur3d/delar.js";
 import { skapaFigur } from "../src/figur3d/figur3d.js";
 import { REGISTER, saknasI3d } from "../src/figur3d/register.js";
-import { raknande, rigg, ritas } from "./helpers/figur3d-rigg.js";
+import { horn, raknande, rigg, ritas } from "./helpers/figur3d-rigg.js";
 
 let T;
 before(async () => { T = await rigg(); });
@@ -146,4 +147,21 @@ test("ett recept som inte går att ladda räknas som saknat, och nästa försök
   r.slapp("keps");
   assert.deepEqual(await igen, { visas: true, saknas: [] });
   f.slapp();
+});
+
+test("hatthojd: så långt hatten når ovanför hjässan i sängen, 0 utan hatt", async () => {
+  const f = skapaFigur(T, { avatarId: "bjorn", rorelse: "sova", lugnt: true });
+  assert.equal(f.hatthojd(), 0, "inte laddad än");
+  await f.klar;
+  const bak = () => -Math.min(...horn(T, f, ["huvud"], ["klader"]).map((p) => p.z));
+  assert.equal(f.hatthojd(), 0);
+  const { matt } = (await REGISTER.figurer.bjorn()).recept, fran = f.huvud(), hjassa = -fran.z + matt.huvud.r[1] / PER_METER;
+  for (const id of ["keps", "partyhatt", "myst-blomkrans"]) {
+    await f.kla([id]);
+    assert.ok(Math.abs(f.hatthojd() - (bak() - hjassa)) < 0.03, `${id}: ${f.hatthojd()} och ${bak() - hjassa}`);
+  }
+  await f.kla(["halsduk"]);
+  assert.equal(f.hatthojd(), 0, "halsduken är ingen hatt");
+  f.slapp();
+  assert.equal(f.hatthojd(), 0);
 });

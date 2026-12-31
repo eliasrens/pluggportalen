@@ -3,7 +3,7 @@
 import { aggHuvud, skapaMatt } from "../fasten.js";
 import { bana, fyll, kroppYta, kudde, mjuk, pa, ror, streck, svarvad } from "../nat.js";
 import { TUNN, benen, black, del, kinder, ogon, profilUr, ritat, vingarm } from "../delar.js";
-import { flack, over, par, stickerPar } from "../standard.js";
+import { flack, gommer, orubbat, over, par, stickerPar } from "../standard.js";
 
 const PALS = "#B08154", VINGE = "#96683F", LJUS = "#F2E3C4", NABB = "#F2A93B", DJUP = 0.86, OGON = { y: 34, dx: 10, r: 7.5 };
 const AGG = profilUr("M50 14 C26 14 24 42 26 68 C28 96 36 106 50 106", 16);
@@ -37,7 +37,7 @@ export const recept = {
   delar: ({ fot }) => [
     ...benen(fot, NABB, NABB, { tjock: 1.9, kant: 0, form: tar }),
     del(hals, svarvad(AGG, DJUP, 28), PALS),
-    ...par((d) => del("huvud", kudde(`M${50 + d * 20} 24 L${50 + d * 24} 6 L${50 + d * 10} 14 L${50 + d * 20} 24`, [50 + d * 18, 15.5], { fram: 4 }), PALS)),
+    ...orubbat(par((d) => del("huvud", kudde(`M${50 + d * 20} 24 L${50 + d * 24} 6 L${50 + d * 10} 14 L${50 + d * 20} 24`, [50 + d * 18, 15.5], { fram: 4 }), PALS)), { hattar: gommer("hw-kattoron") }),
     // ljus mage med fjäderbågar, och ansiktsskivan
     flack(hals, "M35 62 Q50 54 65 62 Q68 92 50 98 Q32 92 35 62", [50, 76], kropp, LJUS, { ringar: 8 }),
     ...["M40 74 Q44 79 48 74", "M52 74 Q56 79 60 74", "M44 84 Q48 89 52 84"].map((d) => black("bal", pa(streck(bana(d), TUNN), kropp, 0.8))),

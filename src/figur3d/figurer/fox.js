@@ -3,6 +3,7 @@
 import { kulHuvud, skapaMatt } from "../fasten.js";
 import { agg, bana, fyll, hogst, kroppYta, kulYta, mellan, oronYta, oval, pa, spetsora, streck, svarvad } from "../nat.js";
 import { BLACK, LINJE, STDKROPP, armar, benen, black, del, kinder, ogon, ritat, svans } from "../delar.js";
+import { orubbat } from "../standard.js";
 
 const PALS = "#F49E4C", MAGE = "#FFE9CC", VIT = "#ffffff", MORK = "#8A6242", SKUGGA = "#E08A3C";
 const HUVUD = [[50, 36, 0], [20.5, 20.5, 19.5]], NOS = [[50, 46, 8.2], [10, 6.9, 17.8]], DJUP = 0.82;
@@ -40,7 +41,7 @@ export const recept = {
     ...svans([[50, 93, -13], [58, 93, -18], [70, 89.5, -18], [79.5, 84, -18], [83, 76, -17], [79, 69, -16]],
       (t) => 3.2 + 4.6 * Math.sin(Math.min(1, t * 1.25) * Math.PI * 0.62) - 4.6 * Math.max(0, t - 0.7) ** 1.2 * 3, PALS,
       { tipp: 0.62, tippfarg: VIT, tagg: 0.04, nu: 14, nv: 16 }),
-    ...ora(-1), ...ora(1),
+    ...orubbat([...ora(-1), ...ora(1)]),
     del("huvud", agg(...HUVUD, 28, 18), PALS),
     // vitt kindfjun, nosparti, nos och mun
     ritat("huvud", pa(mellan(bana("M31.5 44 Q40 54 50 52 Q60 54 68.5 44", 10), bana("M31.5 44 Q38 57 50 57 Q62 57 68.5 44", 10), 40, 4), huvud, 0.5), MAGE, { glod: 0.7 }),

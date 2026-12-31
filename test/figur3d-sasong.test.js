@@ -10,6 +10,7 @@ import { BLACK } from "../src/figur3d/delar.js";
 import { HATT } from "../src/figur3d/fasten.js";
 import { medDetalj, normaler } from "../src/figur3d/nat.js";
 import { recept as halsband } from "../src/figur3d/plagg/parlhalsband.js";
+import { kulle } from "../src/figur3d/plagg/keps.js";
 import { REGISTER } from "../src/figur3d/register.js";
 import { RORELSER, stallning } from "../src/figur3d/rorelser.js";
 import { KOP_AVATARER } from "../src/shop-items.js";
@@ -65,7 +66,9 @@ for (const [id, { matt, delar }] of recept) {
   });
 
   test(`${id}: hatten har samma storlek och plats som på dagens bild`, () => {
-    assert.deepEqual(matt.hatt, HATT);
+    const { luva, ...hatt } = matt.hatt; // de smala hattarna står högre på en egen luva
+    assert.deepEqual(hatt, HATT);
+    assert.equal(luva, id === "jul-av-tomtenisse" ? 9.5 : undefined);
   });
 
   test(`${id}: högst 13 000 trianglar, och den enklare formen högst 4 000 och 35 %`, () => {
@@ -85,13 +88,13 @@ for (const [id, { matt, delar }] of recept) {
   });
 }
 
-/** Så långt utanför kepsens kulle når huvudets delar. Kullens form är kepsens (plagg/keps.js). */
+/** Så långt utanför kepsens kulle når huvudets delar. */
 function utanforKepsen(id, med = () => true) {
   const { matt: { hatt: { kant, bredd, djup } }, delar, matt } = recept.get(id);
   let ute = 0;
   for (const [x, y, z] of delar(matt).filter((d) => d.led === "huvud").flatMap((d) => d.nat.pos).filter(med)) {
     const h = (kant - y) / 21.5;
-    if (h > 0.02) ute = Math.max(ute, h < 1 ? bredd * (Math.hypot((x - 50) / bredd, z / djup) - (1 - h ** 2.3) ** (1 / 2.1)) : 1);
+    if (h > 0.02) ute = Math.max(ute, h < 1 ? bredd * Math.hypot((x - 50) / bredd, z / djup) - kulle(h) : 1);
   }
   return ute;
 }

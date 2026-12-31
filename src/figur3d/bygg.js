@@ -30,8 +30,8 @@ export function byggGeo(T, delar, nummer, golv) {
     const start = pos.length / 3, fram = vand ? d.fram ?? 0 : 0;
     farg.set(farghex);
     d.nat.pos.forEach(([x, y, z], i) => {
-      const [nx, ny, nz] = n[i];
-      pos.push(...rum([x + nx * ut, y + ny * ut, z + nz * ut + fram]));
+      const [nx, ny, nz] = n[i], u = vand && d.kanter ? d.kanter[i] : ut;
+      pos.push(...rum([x + nx * u, y + ny * u, z + nz * u + fram]));
       norm.push(nx, -ny, nz);
       farger.push(farg.r, farg.g, farg.b);
       if (genom) farger.push(d.genom ?? 1);
@@ -92,4 +92,6 @@ export function byggSkugga(T) {
   return skugga;
 }
 
-export const antalTrianglar = (geo) => (geo ? geo.index.count / 3 : 0);
+/** Samma antal, räknat på delarna: konturen är lika många till. */
+export const antalNat = (delar) => delar.reduce((s, d) => s + d.nat.tri.length * (d.kant ? 2 : 1), 0);
+export const antalTrianglar = (geo) => (geo ? Math.min(geo.index.count, geo.drawRange.count) / 3 : 0);

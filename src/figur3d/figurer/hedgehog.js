@@ -3,13 +3,24 @@
 
 import { kulHuvud } from "../fasten.js";
 import { tagg } from "../kantigt.js";
-import { antal, bana, fyll, kroppYta, mellan, oval, pa, radieVid, svarvad } from "../nat.js";
+import { antal, bana, fyll, kroppYta, mellan, mjuk, oval, pa, radieVid, svarvad } from "../nat.js";
 import { BLACK, HANDFRAM, LINJE, armar, benen, del, kinder, ogon, profilUr, ritat } from "../delar.js";
 import { DJUP, HUVUD, huvud, kalott, leende, linje, nos, over, par, stdHuvud, stdMatt, tat } from "../standard.js";
 
 const TAGG = "#8A6242", HUD = "#E7C9A5", MAGE = "#F3E3CE", KANT = 1.6;
 const KROPP = profilUr("M50 58.5 Q41 58.5 36 62 Q32 63 32 66 C28 86 30 104 50 104", 9);
 const kropp = kroppYta(KROPP, DJUP);
+/** Till det som sitter runt halsen: framtill går det utanpå taggkragen, som är lika vid hela vägen upp till hakan. */
+const TAGGAR = 3.4;
+const runt = (a, y) => {
+  const r = Math.max(radieVid(KROPP, y), y < 66 ? (radieVid(KROPP, 65) + TAGGAR) * Math.min(1, Math.max(0, Math.cos(a) * 2.2)) : 0);
+  return [r * Math.sin(a), r * DJUP * Math.cos(a)];
+};
+/** Framsidan för det som hänger på bröstet: utanpå taggkragen, och nedanför den mjukt in till kroppen. */
+const framsida = (x, y) => {
+  const krage = DJUP * Math.sqrt(Math.max(0, (radieVid(KROPP, 65) + TAGGAR) ** 2 - (x - 50) ** 2)), t = mjuk(65, 72, y);
+  return Math.max(kropp(x, y), krage * (1 - t) + kropp(x, y) * t);
+};
 
 /** En tagg ut från ytan: normalen dras bakåt och nedåt. */
 function pekar(led, [x, y, z], n, langd, r, [bakat, ner]) {
@@ -52,7 +63,7 @@ const krona = () => {
 
 export const recept = {
   matt: stdMatt({
-    kropp: { profil: KROPP, djup: DJUP }, huvud: kulHuvud(...HUVUD), mun: 50,
+    kropp: { profil: KROPP, djup: DJUP, runt, yta: framsida }, huvud: kulHuvud(...HUVUD), mun: 50,
     vila: { armV: 32, armH: 55, ga: 35 },
     leder: { armV: { vid: [35, 68, 0] }, armH: { vid: [65, 68, 0] } },
     hand: { V: [27, 83, HANDFRAM], H: [80, 79, HANDFRAM] },

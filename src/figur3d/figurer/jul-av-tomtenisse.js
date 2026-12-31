@@ -1,7 +1,8 @@
-// Tomtenissen i 3D. Måtten kommer ur tomtenisseArt (src/jul/jul-avatarer.js). Luvan ryms under en köpt hatt, utom spetsen
-// till höger, som i bilden.
+// Tomtenissen i 3D. Måtten kommer ur tomtenisseArt (src/jul/jul-avatarer.js). Luvan ryms under en keps, utom spetsen till
+// höger, som i bilden. De smalare hattarna står uppe på luvan.
 
 import { agg, antal, bana, fyll, hogst, kudde, langsYtan, mjuk, normaler, oval, pa, ror, rutnat, slinga, utat } from "../nat.js";
+import { HATT } from "../fasten.js";
 import { BLACK, LINJE, TUNN, black, del, ogon, ritat } from "../delar.js";
 import { drag, huvud, over, par, stdHuvud, stdKropp, stdMatt } from "../standard.js";
 import { KROPPEN, band, farglinje, harfall, remsa } from "../runtom.js";
@@ -37,7 +38,7 @@ const skaggkontur = ({ pos, tri }) => {
 const spanne = () => ritat("bal", slinga([[46.2, 86], [53.8, 86], [55, 87.2], [55, 90.8], [53.8, 92], [46.2, 92], [45, 90.8], [45, 87.2], [46.2, 86]].map(([x, y]) => [x, y, KROPPEN.djup(89) + 1.1]), 1.1), GULD, { glod: 0.6 });
 
 export const recept = {
-  matt: stdMatt({ ogon: OGON, mun: 52, hals: { fram: 70.5 }, sticker: [{ namn: "luvans spets", fot: [68, 14, 0], spets: [73.5, 17.5, 0], r: 5 }] }),
+  matt: stdMatt({ ogon: OGON, mun: 52, hals: { fram: 70.5, skagg: skagg().yta }, hatt: { ...HATT, luva: 9.5 }, sticker: [{ namn: "luvans spets", fot: [68, 14, 0], spets: [73.5, 17.5, 0], r: 5 }] }),
   delar: (matt) => {
     const skagget = skagg(), ansikte = over(hogst(huvud, skagget.yta), 1.6); // utanpå strecket
     return [
