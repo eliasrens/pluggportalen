@@ -3,6 +3,8 @@
    Knappar, fält och besked kommer från larare-undervisning/former.css (.uv-form) och
    måtten från larare-ui/tokens.css. Prefix lhr- (elevens hr- och byns kc- krockar inte).
    ========================================================================== */
+.ma-sida .uv-form.teacher-dark.lhr-sida .lhr-rad a.uv-radknapp { color: var(--lu-text); } /* raden är en länk men ser ut som de andra listorna */
+.lhr-sida > .lu-knappar { margin-bottom: var(--lu-avst-16); }
 .lhr-ingress { max-width: 720px; margin: 0 0 var(--lu-avst-16); }
 .lhr-innehall { margin: 0 0 var(--lu-avst-16); padding-left: 1.6em; columns: 2 220px; column-gap: var(--lu-avst-24); font-size: var(--lu-text-2); }
 .lhr-innehall li { break-inside: avoid; margin: var(--lu-avst-4) 0; }

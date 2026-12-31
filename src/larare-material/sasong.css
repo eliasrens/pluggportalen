@@ -7,3 +7,4 @@
 .ts-forhand { margin: 0; }
 .ts-svg svg { display: block; width: 100%; height: auto; border-radius: var(--lu-horn-2); }
 .ts-tips { margin: var(--lu-avst-8) 0 0; color: var(--lu-text-svag); }
+.ma-sida .ts-fel:not(:empty) { margin-bottom: var(--lu-avst-12); }
