@@ -135,7 +135,7 @@ export async function pageProvTillfallen(ctx) {
       del("Att rätta", "stängda prov som väntar på dig", per.ratta),
       del("Förberedda", "eleverna ser dem inte än", per.forberedda),
       per.avslutade.length > 0 && h("div", { class: "uv-del" }, fallbar({
-        rubrik: "Avslutade", info: `${per.avslutade.length} rättade prov`, niva: 2, oppen: st.avslutadeOppen ?? !nu, // finns inget nytt är det gamla framme (val 11)
+        rubrik: "Avslutade", info: `${per.avslutade.length} ${per.avslutade.length === 1 ? "rättat" : "rättade"} prov`, niva: 2, oppen: st.avslutadeOppen ?? !nu, // finns inget nytt är det gamla framme (val 11)
         innehall: rader(...per.avslutade.map(rad)), onVaxla: (ny) => { st.avslutadeOppen = ny; },
       })),
       !tillfallen.length && tomtLage({ ikon: "inbox", rubrik: "Inga provtillfällen än",
