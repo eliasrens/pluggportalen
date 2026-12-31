@@ -38,6 +38,11 @@ export const vriden = (delar, grader) => {
   const s = Math.sin((grader * Math.PI) / 180), c = Math.cos((grader * Math.PI) / 180);
   return delar.map((d) => ({ ...d, nat: { tri: d.nat.tri, pos: d.nat.pos.map(([x, y, z]) => [50 + (x - 50) * c + z * s, y, z * c - (x - 50) * s]) } }));
 };
+/** Är det svart i bilden i punkten (x, y)? Svarar med en funktion. */
+export function svartI(delar, morkt, topp) {
+  const STRECK = 9999, vem = synligt(delar, topp, () => STRECK);
+  return (x, y) => { const v = vem[Math.floor((y - topp) * DEL) * B + Math.floor((x - X0) * DEL)]; return v === STRECK || (v >= 0 && morkt(delar[v])); };
+}
 /** Så lång kant där plaggets första del möter något ljust på figuren utan streck emellan, i bildens mått. */
 export function utanStreck(plagg, kropp, morkt, topp) {
   const STRECK = 9999, delar = [...plagg, ...kropp], vem = synligt(delar, topp, () => STRECK), ljus = (v) => v >= plagg.length && v !== STRECK && !morkt(delar[v]);

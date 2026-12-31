@@ -10,7 +10,7 @@ import { HOJDER, SJUNK, stallning } from "../src/figur3d/rorelser.js";
 import { avstand } from "./helpers/figur3d-avstand.js";
 import { djupast, glest, hinder, stallbar } from "./helpers/figur3d-krock.js";
 import { rigg } from "./helpers/figur3d-rigg.js";
-import { bakifran, synligt, utanStreck, vriden, yta } from "./helpers/figur3d-synligt.js";
+import { bakifran, svartI, synligt, utanStreck, vriden, yta } from "./helpers/figur3d-synligt.js";
 
 const T = await rigg();
 const plagg = await Promise.all(Object.entries(REGISTER.plagg).map(async ([id, ladda]) => ({ id, ...(await ladda()).recept })));
@@ -85,14 +85,14 @@ test("den som bär något vinkar med den andra handen", () => {
 
 const TOPPAR = [18, 40]; // djupbufferten är 40 mått hög: ansiktet och skägget
 // Dagens baksida har inte ansiktssakerna. Mustaschens spetsar och bandagets varv når ut till huvudets kontur, och skägget är bredare än huvudet framifrån.
-const BAK = { "jul-tomteskagg": 800, "hw-mumiebandage": 95 };
+const BAK = { "jul-tomteskagg": 800, "hw-mumiebandage": 95, mustasch: 55 };
 test("ansiktssakerna syns högst som en smal kant bakifrån", () => {
   const fel = [];
   for (const { namn, matt, delar } of figurer) {
     const kropp = bakifran(delar(matt).filter((d) => d.led !== "blund"));
     for (const sak of ansiktssaker) {
       const lista = [...kropp, ...bakifran(sak.delar(matt))], syns = TOPPAR.reduce((n, y) => n + yta(synligt(lista, y), (nr) => nr >= kropp.length), 0);
-      if (syns > (BAK[sak.id] ?? 55)) fel.push(`${namn} ${sak.id}: ${syns}`);
+      if (syns > (BAK[sak.id] ?? 20)) fel.push(`${namn} ${sak.id}: ${syns}`);
     }
   }
   assert.deepEqual(fel, []);
@@ -101,12 +101,12 @@ test("ansiktssakerna syns högst som en smal kant bakifrån", () => {
 test("glasen och maskerna täcker ögonen, och genom spökmasken syns de", () => {
   const fel = [];
   for (const { namn, matt, delar } of figurer) {
-    if (Math.abs(matt.ansikte.ogon.y - 34) > 6) continue; // grodans ögon sitter ovanför, som i dagens bild. Glasen är smalare än stora ögon, och snorkelmasken mest, också i bilden
+    if (Math.abs(matt.ansikte.ogon.y - 34) > 6) continue; // grodans ögon sitter ovanför, som i dagens bild. Glasen är smalare än stora ögon, och snorkelmasken mest, också i bilden. Tomtenissens ögon sitter lägre än spökmaskens hål, så där täcker masken mer, som i bilden
     const kropp = delar(matt).filter((d) => d.led !== "blund"), oga = (nr) => kropp[nr]?.led === "ogon", utan = yta(synligt(kropp, 18), oga);
     for (const sak of ansiktssaker) {
       const kvar = yta(synligt([...kropp, ...sak.delar(matt)], 18), oga) / utan;
       if (["glasogon", "pilotglasogon", "glad-mask", "snorkelmask"].includes(sak.id) && kvar > (sak.id === "snorkelmask" ? 0.4 : 0.2)) fel.push(`${namn} ${sak.id}: ${kvar.toFixed(2)} av ögonen syns`);
-      if (["hw-spokmask", "mustasch", "jul-rosiga-kinder", "jul-tomteskagg", "hw-mumiebandage"].includes(sak.id) && kvar < 0.5) fel.push(`${namn} ${sak.id}: bara ${kvar.toFixed(2)} av ögonen syns`);
+      if (["hw-spokmask", "mustasch", "jul-rosiga-kinder", "jul-tomteskagg", "hw-mumiebandage"].includes(sak.id) && kvar < (sak.id !== "hw-spokmask" ? 0.5 : namn === "jul-av-tomtenisse" ? 0.45 : 0.7)) fel.push(`${namn} ${sak.id}: bara ${kvar.toFixed(2)} av ögonen syns`);
     }
   }
   assert.deepEqual(fel, []);
@@ -133,6 +133,40 @@ test("glas, masker och band ligger utanpå ansiktet, och utanpå tomtenissens eg
   assert.deepEqual(fel, []);
 });
 
+const arSvart = (d) => d.farg === BLACK;
+test("strecket runt näbben är smalt under den glada masken", () => {
+  const mask = ansiktssaker.find((p) => p.id === "glad-mask"), fel = [];
+  for (const namn of ["penguin", "jul-av-pingvin", "chick", "owl"]) {
+    const { matt } = figur(namn), kropp = utanBlund(figur(namn));
+    for (const g of [0, 35, -35]) {
+      const svart = svartI([...vriden(mask.delar(matt), g), ...vriden(kropp, g)], arSvart, 20), mitt = 50 + Math.sin((g * Math.PI) / 180) * matt.huvud.djup(38);
+      let breda = 0; // lodräta rader ovanför näbben med mer än 4 mått svart i följd
+      for (let x = mitt - 4; x <= mitt + 4; x++) {
+        let foljd = 0, langst = 0;
+        for (let y = 30; y < 43; y += 0.5) { foljd = svart(x, y) ? foljd + 0.5 : 0; langst = Math.max(langst, foljd); }
+        if (langst > 4) breda++;
+      }
+      if (breda > 1) fel.push(`${namn} ${g} grader: ${breda} av 9 rader`);
+    }
+  }
+  assert.deepEqual(fel, []);
+});
+
+test("spökmasken har två hela svarta ringar, runt hålen eller runt figurens egna ögon", () => {
+  const mask = ansiktssaker.find((p) => p.id === "hw-spokmask"), fel = [];
+  // Bildens hål: mitten 8,1 från näsan på y 34,1, och radien 5,5. Grodans och tomtenissens ögon sitter inte där.
+  const HAL = { y: 34.06, dx: 8.12, r: 5.54 };
+  for (const f of figurer) {
+    const egen = ["frog", "jul-av-tomtenisse"].includes(f.namn), { y, dx, r } = egen ? HAL : f.matt.ansikte.ogon;
+    const svart = svartI([...mask.delar(f.matt), ...utanBlund(f)], arSvart, 18);
+    for (const d of [-1, 1]) {
+      const antal = Array.from({ length: 72 }, (_, i) => (i * Math.PI) / 36).filter((a) => svart(50 + d * dx + r * Math.cos(a), y + r * Math.sin(a))).length;
+      if (antal < 72 * (egen ? 0.97 : 0.6)) fel.push(`${f.namn}: ${Math.round((100 * antal) / 72)} % av ringen`);
+    }
+  }
+  assert.deepEqual(fel, []);
+});
+
 test("tomteskägget är helt och har streck runt om på robotarna och tomtenissen", () => {
   const skagg = ansiktssaker.find((p) => p.id === "jul-tomteskagg"), fel = [];
   for (const namn of ["robot", "robot 2", "robot kraft", "robot vass", "robot blixt", "jul-av-tomtenisse"]) {
@@ -149,7 +183,7 @@ test("tomteskägget är helt och har streck runt om på robotarna och tomtenisse
 test("tomteskägget ligger framför halsdukarna, slipsen och kragen, också på tomtenissen", () => {
   // Boan, flugan och smyckena är tjockare eller hänger lägre och syns nedanför skägget. Snögubbens halsduk sitter högre upp.
   const skagg = ansiktssaker.find((p) => p.id === "jul-tomteskagg"), fel = [];
-  for (const namn of ["fox", "penguin", "robot", "elephant", "jul-av-tomtenisse"]) {
+  for (const namn of ["fox", "penguin", "robot", "elephant", "jul-av-tomtenisse", "jul-av-pingvin"]) {
     const { matt } = figur(namn), fram = skagg.delar(matt), bara = synligt(fram, 40);
     for (const id of ["halsduk", "jul-stickad-halsduk", "myst-prickscarf", "slips", "hw-vampyrkrage"]) {
       const vem = synligt([...fram, ...plagg.find((p) => p.id === id).delar(matt)], 40);

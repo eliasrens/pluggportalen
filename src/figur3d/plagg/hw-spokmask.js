@@ -19,10 +19,10 @@ function jamnt(p, antalet) {
   });
 }
 
-/** En halva: en ring från hålet runt ögat ut till maskens kant. Strecket går bara runt utsidan, för ögat har sin egen ring. Grodan har inget öga i hålet, och får en egen ring där. */
+/** En halva: en ring från hålet runt ögat ut till maskens kant. Strecket går bara runt utsidan, för ögat har sin egen ring. Grodan har inget öga i hålet, och tomtenissens sitter lägre än hålet. De får en egen ring på bildens plats. */
 function halva(spegel, yta, matt) {
   const { y: oy, dx, r } = matt.ansikte.ogon;
-  const kant = innanfor(bana(B.d(HALVA), 6), KANT / 2), eget = vidOgonen(matt), [cx, cy] = eget ? [50 - dx, oy] : [B.x(19), B.y(12)], hal = eget ? r + 1.5 : HAL;
+  const kant = innanfor(bana(B.d(HALVA), 6), KANT / 2), eget = Math.abs(oy - B.y(12)) < 3, [cx, cy] = eget ? [50 - dx, oy] : [B.x(19), B.y(12)], hal = eget ? r + 1.5 : HAL;
   kant.push(kant[0]);
   const runt = eget ? kant : jamnt(kant, 44); // runt ett helt hål behöver ringen lika täta punkter
   const kanter = [], nat = rutnat(runt.length - 1, 8, (_u, v, i) => {

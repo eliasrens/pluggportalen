@@ -86,10 +86,10 @@ export function omkrets(matt, [y0, y1], { nos = false } = {}) {
 
 /**
  * Ytan som masker och glas ligger på: välvd som huvudet och framför ögonen. En näbb eller nos sticker ut under eller genom
- * den; är nosen låg välver sig ytan över den.
+ * den; är nosen låg välver sig ytan över den. nos = false: formen går runt nosen, så den räknas inte.
  */
-export function skal(matt, hojder, luft = 1) {
-  const { z } = omkrets(matt, hojder), fram = framsida(matt, { max: vidOgonen(matt) ? 3 : Infinity });
+export function skal(matt, hojder, luft = 1, nos = true) {
+  const { z } = omkrets(matt, hojder), fram = framsida(matt, { nos, max: vidOgonen(matt) ? 3 : Infinity });
   return (x, y) => Math.max(z(x), fram(x, y)) + luft;
 }
 
