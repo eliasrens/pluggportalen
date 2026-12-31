@@ -8,8 +8,8 @@ import { harfall, tyg } from "../runtom.js";
 const HUD = "#E6DDF5", DRAKT = "#4C4661", MANTEL = "#5B3F8C", FODER = "#B79BE0", ROSETT = "#7E62B8", VIT = "#ffffff";
 const OGON = { y: 35, dx: 9, r: 6 };
 
-/** Mantelns djup: tätt vid axlarna och längre ut från benen nertill, så att fötterna går fria när han går. */
-const manteldjup = (x, y) => -(10.5 + 8 * mjuk(58, 74, y) + 6 * mjuk(80, 106, y)) + 0.005 * (x - 50) ** 2;
+/** Mantelns djup: tätt vid axlarna och längre ut från benen nertill, så att fötterna går fria när han går och kanten hänger bakom sitsen när han sitter. */
+const manteldjup = (x, y) => -(10.5 + 8 * mjuk(58, 74, y) + 8 * mjuk(80, 104, y)) + 0.005 * (x - 50) ** 2;
 const mantel = () => {
   const bak = kudde("M32 59.5 Q18.5 86 20.5 106.5 L79.5 106.5 Q81.5 86 68 59.5 L32 59.5", [50, 86], { z: manteldjup, fram: 1, varv: 7 });
   return [del("bal", bak, MANTEL), ritat("bal", pa(fyll(bana("M35.5 64 Q25.5 86 26 103.5 L74 103.5 Q74.5 86 64.5 64 L35.5 64", 6), [50, 86], 7), manteldjup, 1.7), FODER)];
@@ -31,7 +31,7 @@ function harkant(a) {
 export const recept = {
   matt: stdMatt({
     ogon: OGON, vila: { sving: 0.5 }, buk: 107.8, // mantelns kant, strax under magen
-    rygg: { yta: (x, y) => Math.min(-kropp(x, y), manteldjup(x, y) - 1), djup: 22.6, sjunk: 5 },
+    rygg: { yta: (x, y) => Math.min(-kropp(x, y), manteldjup(x, y) - 1), djup: 24.6, sjunk: 7 },
   }),
   delar: (matt) => [
     ...mantel(),

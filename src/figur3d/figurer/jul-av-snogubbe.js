@@ -7,7 +7,7 @@ import { kulHuvud, skapaMatt } from "../fasten.js";
 import { tagg } from "../kantigt.js";
 import { agg, antal, bana, hogst, kulYta, ror, rutnat, slinga, utat } from "../nat.js";
 import { BLACK, HANDFRAM, TUNN, arm, black, del, kinder, ogon } from "../delar.js";
-import { HUVUD, huvud, prick, stdHuvud } from "../standard.js";
+import { HUVUD, fastring, huvud, par, prick, stdHuvud } from "../standard.js";
 import { farglinje, remsa, tyg } from "../runtom.js";
 
 const SNO = "#EEF3F8", SKUGGA = "#C9D7E6", PINNE = "#B0805A", ROD = "#D94F4F", MOROT = "#F2A93B", OGON = { y: 33, dx: 9, r: 5.6 };
@@ -52,6 +52,7 @@ export const recept = {
   delar: () => [
     ...arm("armV", "M36 69.5 Q27 72 21 80", null, PINNE, 0, { tjock: 1.7, nave: 0 }), kvist("armV", [24.6, 75.6, 1], [19, 73, 1.6]),
     ...arm("armH", "M64 69.5 Q72 70 78 76", null, PINNE, 0, { tjock: 1.7, nave: 0 }), kvist("armH", [75, 73, 1], [81, 70, 1.6]),
+    ...par((d) => fastring("bal", [50 + d * 14, 69.5, 0], 2.5, [d, 0, 0], (p) => p.reduce((s, v, i) => s + ((v - OVRE[0][i]) / OVRE[1][i]) ** 2, -1), 2.6, 10)), // strecket där armarna sitter fast
     del("bal", agg(...NEDRE, 30, 16), SNO), del("bal", agg(...OVRE, 26, 12), SNO), mote(),
     farglinje("bal", bana("M36 98 Q50 106 64 98", 8), kropp, 3, SKUGGA),
     ...[[73.5, 2.4], [88, 2.6]].map(([y, r]) => prick("bal", 50, y, r, kropp, BLACK)),

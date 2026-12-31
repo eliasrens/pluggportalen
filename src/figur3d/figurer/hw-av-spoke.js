@@ -6,6 +6,7 @@
 import { aggHuvud, skapaMatt } from "../fasten.js";
 import { antal, fyll, kroppYta, mjuk, oval, pa, radieVid, rutnat, utat } from "../nat.js";
 import { HANDFRAM, arm, black, del, kinder, ogon, profilUr, ritat } from "../delar.js";
+import { fastring, par } from "../standard.js";
 import { remsa } from "../runtom.js";
 
 const TYG = "#ffffff", SKUGGA = "#E9E2F7", MUN = "#7C4A57", DJUP = 0.86, OGON = { y: 34, dx: 9, r: 6.5 };
@@ -44,6 +45,8 @@ export const recept = {
     remsa("bal", { bredd: (y) => radieVid(PROFIL, Math.min(y, 102.9)), djup: (y) => radieVid(PROFIL, Math.min(y, 102.9)) * DJUP }, (s) => 95 - 3 * s * s, (_s, a) => fall((a * Math.PI) / 180) - 0.4, SKUGGA, { nu: 60, nv: 3 }),
     ...arm("armV", "M31 66 Q23 71 22 79", [22, 80], TYG, 0, { tjock: 3.5, nave: 3.9 }),
     ...arm("armH", "M69 66 Q76 69 78 75", [79, 77], TYG, 0, { tjock: 3.5, nave: 3.9 }),
+    // strecket där armarna möter tyget, så att de har en hel kontur från sidan
+    ...par((d) => fastring("bal", [50 + d * 19, 67, 0], 4.9, [d, 0, 0], ([x, y, z]) => Math.hypot(x - 50, z / DJUP) - radieVid(PROFIL, y), 2.6)),
     black("huvud", pa(fyll(oval(50, 46, 4.3, 4.9, 18), [50, 46], 2), kropp, 0.4)),
     ritat("huvud", pa(fyll(oval(50, 46, 2.1, 2.7, 14), [50, 46], 2), kropp, 0.8), MUN),
     ...ogon(kropp, OGON), ...kinder(kropp, 43, 16.5),

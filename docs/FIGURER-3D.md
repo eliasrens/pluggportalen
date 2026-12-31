@@ -265,27 +265,27 @@ Bilder: [fram och bak bredvid dagens bild](figurer-3d/fram-och-bak-sasong.webp),
 
 | Figur | Fram | Bak | Enklare form, fram / bak | Trianglar | Enklare |
 |---|---|---|---|---|---|
-| Litet spöke (`hw-av-spoke`) | 97,3 % | 97,3 % | 96,6 / 96,5 % | 9 332 | 2 705 |
+| Litet spöke (`hw-av-spoke`) | 97,3 % | 97,3 % | 96,6 / 96,5 % | 9 612 | 2 833 |
 | Fladdermus (`hw-av-fladdermus`) | 94,9 % | 96,6 % | 93,8 / 95,2 % | 12 188 | 3 384 |
 | Pumpgubbe (`hw-av-pumpgubbe`) | 96,8 % | 97,1 % | 95,3 / 95,4 % | 9 779 | 2 889 |
 | Gullig mumie (`hw-av-mumie`) | 96,5 % | 97,2 % | 95,2 / 95,6 % | 9 384 | 2 570 |
 | Häxkatt (`hw-av-haxkatt`) | 94,0 % | 95,3 % | 93,0 / 94,2 % | 12 390 | 3 663 |
-| Liten vampyr (`hw-av-vampyr`) | 91,8 % | 95,3 % | 90,9 / 95,1 % | 10 482 | 2 986 |
-| Pepparkaksgubbe (`jul-av-pepparkaksgubbe`) | 97,1 % | 97,4 % | 95,8 / 95,9 % | 9 242 | 2 651 |
-| Snögubbe (`jul-av-snogubbe`) | 98,1 % | 98,0 % | 96,7 / 96,5 % | 8 660 | 2 828 |
+| Liten vampyr (`hw-av-vampyr`) | 91,6 % | 95,3 % | 90,7 / 95,0 % | 10 482 | 2 986 |
+| Pepparkaksgubbe (`jul-av-pepparkaksgubbe`) | 97,1 % | 97,4 % | 95,8 / 95,9 % | 9 882 | 2 875 |
+| Snögubbe (`jul-av-snogubbe`) | 98,1 % | 98,0 % | 96,7 / 96,5 % | 8 860 | 2 956 |
 | Ren (`jul-av-ren`) | 95,0 % | 95,3 % | 94,3 / 94,4 % | 12 935 | 3 840 |
 | Pingvin med halsduk (`jul-av-pingvin`) | 96,8 % | 97,0 % | 96,5 / 96,4 % | 9 380 | 2 979 |
 | Isbjörnsunge (`jul-av-isbjorn`) | 97,2 % | 97,6 % | 95,5 / 95,6 % | 11 656 | 3 178 |
-| Tomtenisse (`jul-av-tomtenisse`) | 94,1 % | 92,2 % | 93,1 / 91,4 % | 12 680 | 3 940 |
+| Tomtenisse (`jul-av-tomtenisse`) | 93,9 % | 92,0 % | 93,0 / 91,4 % | 12 408 | 3 922 |
 
 Alla ligger över 90 %, också i den enklare formen. De lägsta:
 
-- **Vampyren framifrån, 91,8 %.** Manteln hänger bakom kroppen. Den är längre bort än i den platta bilden och ser därför lite kortare ut.
-- **Tomtenissen bakifrån, 92,2 %.** Skägget når utanför huvudet och syns lite bakifrån. I dagens bild syns det inte där.
+- **Vampyren framifrån, 91,6 %.** Manteln hänger bakom kroppen. Den är längre bort än i den platta bilden och ser därför lite kortare ut.
+- **Tomtenissen bakifrån, 92,0 %.** Skägget når utanför huvudet och syns lite bakifrån. I dagens bild syns det inte där.
 
-Mätt med keps och pärlhalsband är vampyren framifrån lägst, 93,1 %.
+Mätt med keps och pärlhalsband är vampyren framifrån lägst, 92,9 %.
 
-`await bildkarta({ figurer, kolumner, spalter, bredd })` i konsolen gör en sådan karta sist på provsidan (`preview/figurer-3d/karta.js`).
+`await bildkarta({ figurer, kolumner, spalter, bredd, tom })` i konsolen gör en sådan karta sist på provsidan (`preview/figurer-3d/karta.js`). `tom: 0` visar hela rutan, så att öron och horn får plats när figurerna hoppar.
 
 ## Tester
 
@@ -370,8 +370,9 @@ Elias tyckte att armarna satt för långt fram. [Före och efter](figurer-3d/arm
 - **Glasyren på pepparkaksgubben** går runt handlederna och fötterna.
 - **Morotsnäsan** pekar framåt och åt höger, så att den syns både framifrån och från sidan.
 - **Fladdermusens vingar** sitter strax bakom ryggen, och armarna svänger hälften så långt när han går, så att de går fria. I sängen ligger vingarna på madrassen. De är 1,1 meter breda och når utanför en smal säng.
-- **Vampyrens mantel** står ut nertill, så att fötterna går fria. Armarna svänger hälften så långt.
+- **Vampyrens mantel** står ut nertill, så att fötterna går fria och kanten hänger bakom sitsen när han sitter. Armarna svänger hälften så långt.
 - **Julpingvinens högra vinge** är lyft när han står, som i bilden. I de andra rörelserna är den som pingvinens.
 - **Tomtenissens luva** går ner i nacken, som i dagens baksida. Vantarna är gröna också bakifrån. Där är de röda i dagens bild.
+- **Häxkattens måne** i pannan döljs av kepsen. Månen sitter där den sitter i dagens bild, men kepsens skärm sticker ut framåt i 3D och skymmer den. Längre ner hade månen hamnat mellan ögonen också utan keps.
 - **Häxkattens slutna ögon** är ljusa streck, för mörka syns inte på den mörka pälsen. Stjärnan på svansen sitter på baksidan, där den syns i dag.
 - **Isbjörnens is på magen** är halvt genomskinlig i bilden. I 3D har den färgen den får där.
