@@ -1,5 +1,5 @@
 // ============================================================================
-// QA (#804): Mina klasser i en riktig webbläsare mot emulator-förhandsvisningen
+// QA (#804, #994): sidorna under Klassen i en riktig webbläsare mot emulator-förhandsvisningen
 // (admin/qa-mina-klasser-preview.sh). Inga beroenden: Node 22 (global
 // WebSocket) + `chromium` i PATH.
 //
@@ -79,36 +79,38 @@ async function loggaIn(b, anvandare) {
   if (STUB) {
     const roll = anvandare === "qaarskurs4" ? "arskurs" : "admin";
     await b.cdp("Page.navigate", { url: `${BASE}/preview/preview-mina-klasser.html?roll=${roll}#/larare/hem` });
-    return b.tills(`!!document.querySelector(".teacher-nav")`, 20000);
+    return b.tills(`!!document.querySelector("#larare-ram .lm-rad")`, 20000);
   }
   await b.cdp("Page.navigate", { url: `${BASE}/#/larare` });
   await b.tills(`!!document.querySelector("#username")`, 20000);
   await b.js(`(() => { const f = (s, v) => { const e = document.querySelector(s); e.value = v; e.dispatchEvent(new Event("input", { bubbles: true })); };
     f("#username", ${JSON.stringify(anvandare)}); f("#p", "lilla123"); document.querySelector("#form").requestSubmit(); })()`);
-  return b.tills(`!!document.querySelector(".teacher-nav")`, 20000);
+  return b.tills(`!!document.querySelector("#larare-ram .lm-rad")`, 20000);
 }
 
 const ladda = (b) => b.tills(`!!document.querySelector(".mk-innehall") && !document.querySelector(".mk-innehall .spinner") && !document.querySelector(".stats-pane:not([hidden]) .spinner")`, 15000);
 const ingenSidscroll = `document.documentElement.scrollWidth <= document.documentElement.clientWidth`;
+/** Sidan man står på, ur menyn. */
+const SIDA = `document.querySelector("#larare-ram .lm-rad[aria-current]")?.getAttribute("href").split("/").pop()`;
+const tillSida = (b, key) => klick(b, `.lm-rad[href="#/larare/klassen/${key}"]`);
 const klick = (b, sel) => b.js(`(() => { const e = document.querySelector(${JSON.stringify(sel)}); if (e) e.click(); return !!e; })()`);
 
 // ---------------------------------------------------------------- Årskurslärare
 {
   const b = await webblasare("arskurs");
   kolla("årskurs: inloggning", await loggaIn(b, "qaarskurs4"));
-  await b.ga("#/larare/mina-klasser");
+  await b.ga("#/larare/klassen/hur");
   await ladda(b);
   if (!BARA_BILDER) {
-    kolla("årskurs: toppmenyn utan Admin", await b.js(`![...document.querySelectorAll(".teacher-nav-tabs .tnav")].some((a) => /Admin/.test(a.textContent))`));
-    kolla("årskurs: klassknappar 4A + 4B", (await b.js(`[...document.querySelectorAll(".mk-klassknapp-namn")].map((k) => k.textContent.trim()).join(",")`)) === "4A,4B");
-    kolla("årskurs: fyra flikar med undertext", (await b.js(`[...document.querySelectorAll(".mk-flik")].map((f) => [...f.children].map((c) => c.textContent.trim()).join(" ")).join("|")`)) ===
-      "Hur går det? Statistik|Vad eleverna ser Områden och moduler|Fokusläge Lås till en sak|Elever Inloggning och konton");
+    kolla("årskurs: menyn utan Admin", await b.js(`![...document.querySelectorAll("#larare-ram .lm-gruppknapp, #larare-ram .lm-rad")].some((a) => /Admin/.test(a.textContent))`));
+    kolla("årskurs: klassknappar 4A + 4B", (await b.js(`[...document.querySelectorAll(".lm-klassnamn")].map((k) => k.textContent.trim()).join(",")`)) === "4A,4B");
+    kolla("årskurs: fyra sidor under Klassen", (await b.js(`[...document.querySelectorAll("#lm-sidor-klassen .lm-namn")].map((n) => n.textContent).join("|")`)) === "Hur går det?|Elever|Vad eleverna ser|Schema och fokus");
   }
-  await klick(b, '.mk-klassknapp[data-klass="4b"]');
+  await klick(b, '.lm-klassknapp[data-klass="4b"]');
   await ladda(b);
   await b.tills(`!!document.querySelector(".stats-tab")`);
   if (!BARA_BILDER) {
-    kolla("4B vald → adressen har klass=4b&flik=hur", await b.js(`/klass=4b&flik=hur/.test(location.hash)`));
+    kolla("4B vald → adressen har klassen/hur?klass=4b", await b.js(`/klassen\\/hur\\?klass=4b/.test(location.hash)`));
     const av = await b.js(`Object.fromEntries([...document.querySelectorAll(".stats-tab")].map((t) => [t.dataset.tab, t.classList.contains("av") && /· av/.test(t.textContent)]))`);
     kolla("avstängda moduler nedtonade '· av' (4B: Bråkresan dold, Ekvationsresan av; Schack på)",
       av.brakresan && av.ekvationsresan && !av.schack && !av.lasresan && !av.amnen, JSON.stringify(av));
@@ -120,20 +122,20 @@ const klick = (b, sel) => b.js(`(() => { const e = document.querySelector(${JSON
     await b.bild("efter-arskurs-desktop-hur-gar-det-av");
     await klick(b, '[data-pane="ekvationsresan"] .stats-av-lank');
     await ladda(b);
-    kolla("länken öppnar Vad eleverna ser", await b.js(`document.querySelector(".mk-flik.active")?.dataset.flik === "ser" && /flik=ser/.test(location.hash)`));
+    kolla("länken öppnar Vad eleverna ser", await b.js(`${SIDA} === "ser" && /klassen\\/ser/.test(location.hash)`));
 
-    // Kommer ihåg: underfliken Läsresan → sidbyte → Mina klasser i toppmenyn → omladdning.
-    await klick(b, '.mk-flik[data-flik="hur"]');
+    // Kommer ihåg: underfliken Läsresan → sidbyte → Hur går det? i menyn → omladdning.
+    await tillSida(b, "hur");
     await ladda(b);
     await klick(b, '.stats-tab[data-tab="lasresan"]');
     await vanta(800);
     await b.ga("#/larare/innehall");
     await b.tills(`!document.querySelector(".mk-page")`);
     await vanta(800);
-    await klick(b, '.teacher-nav-tabs .tnav[data-hash="#/larare/mina-klasser"]');
+    await tillSida(b, "hur");
     await ladda(b);
-    const minns = () => b.js(`({ klass: document.querySelector('.mk-klassknapp[aria-pressed="true"]')?.dataset.klass,
-      flik: document.querySelector(".mk-flik.active")?.dataset.flik, del: document.querySelector(".stats-tab.active")?.dataset.tab, hash: location.hash })`);
+    const minns = () => b.js(`({ klass: document.querySelector('.lm-klassknapp[aria-pressed="true"]')?.dataset.klass,
+      flik: ${SIDA}, del: document.querySelector(".stats-tab.active")?.dataset.tab, hash: location.hash })`);
     let m = await minns();
     kolla("sidbyte: samma klass och underflik", m.klass === "4b" && m.flik === "hur" && m.del === "lasresan", JSON.stringify(m));
     await b.cdp("Page.reload");
@@ -144,7 +146,7 @@ const klick = (b, sel) => b.js(`(() => { const e = document.querySelector(${JSON
   }
 
   // Vad eleverna ser – hela namn, tre steg, Sparat ✓.
-  await klick(b, '.mk-flik[data-flik="ser"]');
+  await tillSida(b, "ser");
   await ladda(b);
   await b.tills(`!!document.querySelector('[data-steg="omraden"] .member-name')`);
   if (!BARA_BILDER) {
@@ -162,7 +164,7 @@ const klick = (b, sel) => b.js(`(() => { const e = document.querySelector(${JSON
   await b.bild("efter-arskurs-desktop-vad-eleverna-ser");
 
   // Elever: inga admin-kontroller.
-  await klick(b, '.mk-flik[data-flik="elever"]');
+  await tillSida(b, "elever");
   await ladda(b);
   await b.tills(`!!document.querySelector(".et-tabell")`);
   if (!BARA_BILDER) {
@@ -177,8 +179,8 @@ const klick = (b, sel) => b.js(`(() => { const e = document.querySelector(${JSON
   // Mobil.
   for (const w of [320, 375]) {
     await b.storlek(w, 780);
-    for (const f of ["hur", "ser", "fokus", "elever"]) {
-      await klick(b, `.mk-flik[data-flik="${f}"]`);
+    for (const f of ["hur", "ser", "schema", "elever"]) {
+      await tillSida(b, f);
       await ladda(b);
       await vanta(400);
       if (!BARA_BILDER) kolla(`mobil ${w} px, ${f}: ingen horisontell scroll`, await b.js(ingenSidscroll), String(await b.js("document.documentElement.scrollWidth")));
@@ -186,7 +188,7 @@ const klick = (b, sel) => b.js(`(() => { const e = document.querySelector(${JSON
     }
     if (BARA_BILDER) continue;
     // Varje underflik i Hur går det? (tabellerna scrollar i sin egen ruta, aldrig sidan).
-    await klick(b, '.mk-flik[data-flik="hur"]');
+    await tillSida(b, "hur");
     await ladda(b);
     for (const del of await b.js(`[...document.querySelectorAll(".stats-tab")].map((t) => t.dataset.tab)`)) {
       await klick(b, `.stats-tab[data-tab="${del}"]`);
@@ -204,32 +206,32 @@ const klick = (b, sel) => b.js(`(() => { const e = document.querySelector(${JSON
 {
   const b = await webblasare("admin");
   kolla("admin: inloggning", await loggaIn(b, "qaadmin"));
-  await b.ga("#/larare/mina-klasser");
+  await b.ga("#/larare/klassen/hur");
   await ladda(b);
   if (!BARA_BILDER) {
-    kolla("admin: 10 klasser → sök + rullgardin", await b.js(`!!document.querySelector(".mk-klass-select") && !document.querySelector(".mk-klassknapp") && document.querySelectorAll(".mk-klass-select option").length === 10`));
-    await b.js(`(() => { const i = document.querySelector(".mk-sok-falt"); i.value = "stud"; i.dispatchEvent(new Event("input", { bubbles: true })); })()`);
-    kolla("sökningen filtrerar rullgardinen", await b.js(`[...document.querySelectorAll(".mk-klass-select option:not([disabled])")].map((o) => o.value).join() === "studion"`));
-    await b.js(`document.querySelector(".mk-sok-falt").dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }))`);
+    kolla("admin: 10 klasser → sök + rullgardin", await b.js(`!document.querySelector(".lm-klassfilter").hidden && !document.querySelector(".lm-klassknapp") && document.querySelectorAll(".lm-meny .lm-klassrulle option").length === 10`));
+    await b.js(`(() => { const i = document.querySelector(".lm-klassfilter"); i.value = "stud"; i.dispatchEvent(new Event("input", { bubbles: true })); })()`);
+    kolla("sökningen filtrerar rullgardinen", await b.js(`[...document.querySelectorAll(".lm-meny .lm-klassrulle option:not([disabled])")].map((o) => o.value).join() === "studion"`));
+    await b.js(`document.querySelector(".lm-klassfilter").dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }))`);
     await ladda(b);
     kolla("Enter väljer träffen", await b.js(`/klass=studion/.test(location.hash) && document.querySelector(".mk-namn").textContent === "Studion"`));
     await b.ga("#/larare/klasser?klass=4b&sektion=fokus");
     await ladda(b);
-    kolla("gammal länk ?sektion=fokus → Mina klasser → Fokusläge för 4B", await b.js(`location.hash.startsWith("#/larare/mina-klasser") && document.querySelector(".mk-flik.active")?.dataset.flik === "fokus" && document.querySelector(".mk-namn").textContent === "4B"`));
+    kolla("gammal länk ?sektion=fokus → Schema och fokus för 4B", await b.js(`location.hash.startsWith("#/larare/klassen/schema") && ${SIDA} === "schema" && document.querySelector(".mk-namn").textContent === "4B"`));
     await b.ga("#/larare/statistik?klass=4a");
     await ladda(b);
-    kolla("gammal länk Statistik → Hur går det? för 4A", await b.js(`document.querySelector(".mk-flik.active")?.dataset.flik === "hur" && document.querySelector(".mk-namn").textContent === "4A"`));
+    kolla("gammal länk Statistik → Hur går det? för 4A", await b.js(`${SIDA} === "hur" && document.querySelector(".mk-namn").textContent === "4A"`));
   }
-  await b.ga("#/larare/mina-klasser?klass=4a&flik=hur&del=amnen");
+  await b.ga("#/larare/klassen/hur?klass=4a&del=amnen");
   await ladda(b);
   await b.tills(`!!document.querySelector(".class-tbl, .empty-state")`);
   await b.bild("efter-admin-desktop-hur-gar-det");
-  await b.ga("#/larare/mina-klasser?klass=4a&flik=elever");
+  await b.ga("#/larare/klassen/elever?klass=4a");
   await ladda(b);
   await b.tills(`!!document.querySelector(".et-tabell")`);
   await vanta(800);
   if (!BARA_BILDER) {
-    kolla("admin: Elever har elevkonton (mynt m.m.) och Klasscentret", await b.js(`!!document.querySelector(".mk-page .et-mynt") && /Klasscentret/.test(document.querySelector(".mk-innehall").innerText)`));
+    kolla("admin: Elever har elevkonton (mynt m.m.), och Klasscentret är en egen sida i menyn", await b.js(`!!document.querySelector(".mk-page .et-mynt") && !!document.querySelector('.lm-rad[href="#/larare/klassen/klasscentret"]')`));
     // Allt från Inloggning finns kvar för admin: inloggningskort + Byt lösenord (användarnamn + lösenord) per elev (#805: i ⋯).
     const inl = await b.js(`({ rader: document.querySelectorAll(".mk-page .et-elev").length,
       login: document.querySelectorAll('.mk-page .et-elev [data-val="losen"]').length, utskrift: !!document.querySelector(".mk-page .et-skriv-ut") })`);
@@ -245,7 +247,7 @@ const klick = (b, sel) => b.js(`(() => { const e = document.querySelector(${JSON
   }
   await b.bild("efter-admin-desktop-elever");
   await b.storlek(375, 780);
-  await b.ga("#/larare/mina-klasser?klass=4b&flik=ser");
+  await b.ga("#/larare/klassen/ser?klass=4b");
   await ladda(b);
   await vanta(800);
   if (!BARA_BILDER) kolla("admin mobil 375 px (ser): ingen horisontell scroll", await b.js(ingenSidscroll));
@@ -263,7 +265,7 @@ const klick = (b, sel) => b.js(`(() => { const e = document.querySelector(${JSON
     await klick(b, '[data-steg="synlighet"] [data-act="save-modules"]');
     kolla("steg 2: spara moduler också → 'Sparat ✓'", await b.tills(`document.querySelector('[data-steg="synlighet"] .mk-sparat').textContent === "Sparat ✓"`), await st());
   }
-  await b.ga("#/larare/mina-klasser?klass=4b&flik=hur&del=schack");
+  await b.ga("#/larare/klassen/hur?klass=4b&del=schack");
   await ladda(b);
   await vanta(1200);
   if (!BARA_BILDER) kolla("admin mobil 375 px (Schack): ingen horisontell scroll", await b.js(ingenSidscroll));
