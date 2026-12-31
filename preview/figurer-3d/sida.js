@@ -1,0 +1,258 @@
+// Förhandsvisningen av figurerna i 3D (#1032): valen, dagens bilder bredvid och ritningen. En enda WebGL-duk ritar alla
+// vyer, och varje vy får sin bild kopierad till en egen 2D-duk.
+//
+// Till skript och skärmbilder:
+//   window.klar                          true när sidan är ritad
+//   window.prov                          valen, ritanropen och trianglarna för det som visas nu
+//   await window.matSiluett(id, val)     { id, fram, bak, … } i procent. val = { klader, enkel }
+//   await window.matAlla(val)            samma för alla registrerade figurer
+
+import { avatarKonstKlar, avatarMarkup, avatarName } from "../../src/avatars.js";
+import { avatarBakMarkup } from "../../src/avatar-bak/avatar-bak.js";
+import { getItem } from "../../src/shop-items.js";
+import { RORELSER, skapaFigur } from "../../src/figur3d/figur3d.js";
+import { REGISTER, STANDARD } from "../../src/figur3d/register.js";
+import { harWebGL, laddaThree } from "../../src/tre/tre-ladda.js";
+import { jamfor, lasDagens, lasDuk } from "./matning.js";
+import { PALL, SANG, byggSak } from "./mobler.js";
+import { TESTREGISTER } from "./testplagg.js";
+
+const PLATSER = { hatt: "Hatt", ansikte: "Ansikte", hals: "Hals", hand: "Hand", rygg: "Rygg" };
+const FORMER = { hel: "Hela formen", enkel: "Enklare form" };
+const VYER = [["Framifrån", 0], ["Från sidan", 90], ["Bakifrån", 180]];
+const G = Math.PI / 180;
+// Rutan är 2,2 meter hög (176 av bildens mått), och golvet ligger 0,2 ovanför dess nederkant.
+const HOJD = 2.2, MITT = 0.9, AVSTAND = 7.75, BILDENS_GOLV = 116;
+/** Sängen är längre än rutan: visa den snett uppifrån och lite mindre. */
+const SCEN = { sova: { vrid: 50, upp: 42, zoom: 0.74, mitt: 0.575 }, annars: { vrid: 0, upp: 0, zoom: 1, mitt: MITT } };
+
+const $ = (id) => document.getElementById(id);
+const fraga = new URLSearchParams(location.search);
+const register = fraga.has("testplagg") ? TESTREGISTER : REGISTER;
+const FIGURER = Object.fromEntries(Object.keys(register.figurer).map((id) => [id, id]));
+const plats = Object.fromEntries(await Promise.all(Object.entries(register.plagg).map(async ([id, ladda]) => [id, (await ladda()).recept.plats])));
+await avatarKonstKlar(); // säsongens figurer och plagg
+
+const val = {
+  figur: fraga.get("figur") in FIGURER ? fraga.get("figur") : STANDARD,
+  rorelse: fraga.get("rorelse") in RORELSER ? fraga.get("rorelse") : "sta",
+  klader: {}, // plats → id
+  form: fraga.has("enkel") ? "enkel" : "hel",
+  vrid: Number(fraga.get("vrid") ?? 30) || 0,
+  upp: 0,
+};
+for (const id of (fraga.get("klader") || "").split(",")) if (id in plats) val.klader[plats[id]] = id;
+const frusen = fraga.has("tid") ? Number(fraga.get("tid")) : null;
+const burna = () => Object.values(val.klader).filter(Boolean);
+const namnPa = (id) => getItem(id)?.name ?? id;
+
+const vantar = [];
+function knappar(id, alla, vald, klick) {
+  for (const [nyckel, namn] of Object.entries(alla)) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.textContent = namn;
+    b.addEventListener("click", () => { klick(nyckel); visa(); });
+    $(id).append(b);
+    vantar.push(() => b.setAttribute("aria-pressed", String(vald(nyckel))));
+  }
+}
+knappar("figur", Object.fromEntries(Object.keys(FIGURER).map((id) => [id, avatarName(id)])), (n) => n === val.figur, (n) => { val.figur = n; });
+knappar("rorelse", RORELSER, (n) => n === val.rorelse, (n) => { val.rorelse = n; });
+knappar("form", FORMER, (n) => n === val.form, (n) => { val.form = n; });
+for (const [p, namn] of Object.entries(PLATSER)) {
+  const etikett = document.createElement("label"), lista = document.createElement("select");
+  lista.add(new Option("Inget", ""));
+  for (const id of Object.keys(plats)) if (plats[id] === p) lista.add(new Option(namnPa(id), id));
+  lista.disabled = lista.length === 1;
+  lista.addEventListener("change", () => { val.klader[p] = lista.value; visa(); });
+  etikett.append(namn, lista);
+  $("klader").append(etikett);
+  vantar.push(() => { lista.value = val.klader[p] ?? ""; });
+}
+
+const dukar = VYER.map(([namn, grader]) => {
+  const s = document.createElement("section");
+  s.innerHTML = `<h2>${namn}</h2><div class="par"><div><span class="titel">I dag</span><div class="ruta" data-bild="${grader}"></div></div>
+    <div><span class="titel">I 3D</span><div class="ruta"><canvas role="img" aria-label="Figuren i 3D, ${namn.toLowerCase()}"></canvas></div></div></div>
+    <small data-lik="${grader}">${grader === 90 ? "I dag finns ingen bild från sidan. Spelen visar bilden framifrån." : ""}</small>`;
+  $("vyer").append(s);
+  return { canvas: s.querySelector("canvas"), vrid: () => grader, upp: () => 0 };
+});
+dukar.unshift({ canvas: $("snurr"), vrid: () => val.vrid, upp: () => val.upp });
+
+const bakifran = (grader) => Math.cos(grader * G) < -0.01;
+const markup = (id, plagg, bak) => (bak ? avatarBakMarkup(id, plagg) : avatarMarkup(id, plagg));
+let snurrBak = null;
+/** Dagens bilder. Den stora byter till baksidan när 3D-figuren har vänt ryggen till, som i spelen. */
+function dagens(baraSnurr = false) {
+  snurrBak = bakifran(val.vrid);
+  for (const ruta of document.querySelectorAll("[data-bild]")) {
+    if (baraSnurr && ruta.dataset.bild !== "snurr") continue;
+    ruta.innerHTML = markup(val.figur, burna(), ruta.dataset.bild === "snurr" ? snurrBak : bakifran(Number(ruta.dataset.bild)));
+  }
+}
+
+let byt = () => {};
+function visa() {
+  for (const f of vantar) f();
+  dagens();
+  byt();
+}
+
+function snurra() {
+  const c = $("snurr");
+  let sist = null;
+  const luta = (v) => { val.upp = Math.min(60, Math.max(-10, val.upp + v)); };
+  c.addEventListener("pointerdown", (e) => { sist = [e.clientX, e.clientY]; c.setPointerCapture(e.pointerId); });
+  c.addEventListener("pointermove", (e) => {
+    if (!sist) return;
+    val.vrid += (e.clientX - sist[0]) * 0.6;
+    if (e.pointerType === "mouse") luta((e.clientY - sist[1]) * 0.4);
+    sist = [e.clientX, e.clientY];
+  });
+  for (const slut of ["pointerup", "pointercancel"]) c.addEventListener(slut, () => { sist = null; });
+  c.addEventListener("keydown", (e) => {
+    const steg = { ArrowLeft: [-15, 0], ArrowRight: [15, 0], ArrowUp: [0, 10], ArrowDown: [0, -10] }[e.key];
+    if (!steg) return;
+    e.preventDefault();
+    val.vrid += steg[0];
+    luta(steg[1]);
+  });
+}
+
+function felet(text) {
+  $("fel").hidden = !text;
+  $("fel").textContent = text ? `3D-figuren kan inte visas: ${text}` : "";
+}
+
+async function starta() {
+  if (!harWebGL()) throw new Error("webbläsaren saknar WebGL");
+  const T = await laddaThree();
+  const renderer = new T.WebGLRenderer({ antialias: true, alpha: true });
+  const scen = new T.Scene(), stativ = new T.Group();
+  const kamera = new T.PerspectiveCamera((2 * Math.atan(HOJD / 2 / AVSTAND)) / G, 140 / 176, 2.5, 15);
+  // Dagsljuset i 3D-rummet (rum-ljus.js), lite svagare så att pälsen får bildens färg.
+  const himmel = new T.HemisphereLight(0xffffff, 0xe4dcd6, 2.2), sol = new T.DirectionalLight(0xfff6e6, 2);
+  sol.position.set(3.5, 8, 9);
+  scen.add(himmel, sol, stativ);
+  const mobler = { sitta: byggSak(T, PALL), sova: byggSak(T, SANG) };
+  stativ.add(...Object.values(mobler));
+  let figur = null, visad = null;
+
+  /** Dagens bild har luft under fötterna: ställ figuren där bildens fötter är, så att de går att lägga på varandra. */
+  async function stallIn(ny, id) {
+    stativ.add(ny.grupp);
+    const { golv } = (await register.figurer[id]()).recept.matt;
+    ny.grupp.position.y = (BILDENS_GOLV - golv) / 80;
+  }
+
+  byt = async () => {
+    const onskat = JSON.stringify(val);
+    if (!figur || visad !== val.figur || frusen !== null) {
+      figur?.slapp();
+      visad = val.figur;
+      figur = skapaFigur(T, { avatarId: visad, avatarItems: burna(), rorelse: val.rorelse, enkel: val.form === "enkel", register });
+      await stallIn(figur, visad);
+    } else figur.kla(burna());
+    const { visas, saknas } = await figur.klar;
+    if (onskat !== JSON.stringify(val)) return; // ett nyare val är på väg
+    felet(visas ? "" : `${saknas.map(namnPa).join(", ")} saknas. Den platta bilden visas i stället.`);
+    if (!visas) return;
+    figur.satEnkel(val.form === "enkel");
+    figur.satRorelse(val.rorelse);
+    figur.stega(frusen ?? 0);
+    for (const [namn, sak] of Object.entries(mobler)) sak.visible = namn === val.rorelse;
+    rita(dukar);
+    const ritanrop = renderer.info.render.calls - (val.rorelse in mobler ? 1 : 0), trianglar = figur.trianglar();
+    window.prov = { ...val, klader: burna(), ritanrop, trianglar };
+    $("matt").textContent = `Figuren ritas med ${ritanrop} ritanrop (högst 6) och ${trianglar.toLocaleString("sv-SE")} trianglar.`;
+    window.klar = true;
+  };
+
+  function ritaVy(duk, b, h, vrid, upp, s) {
+    renderer.setSize(b, h, false);
+    stativ.rotation.y = (vrid + s.vrid) * G;
+    const vinkel = (upp + s.upp) * G;
+    kamera.zoom = s.zoom;
+    kamera.position.set(0, s.mitt + AVSTAND * Math.sin(vinkel), AVSTAND * Math.cos(vinkel));
+    kamera.lookAt(0, s.mitt, 0);
+    kamera.updateProjectionMatrix();
+    renderer.render(scen, kamera);
+    if (duk.width !== b || duk.height !== h) Object.assign(duk, { width: b, height: h });
+    const g = duk.getContext("2d");
+    g.clearRect(0, 0, b, h);
+    g.drawImage(renderer.domElement, 0, 0, b, h);
+  }
+
+  function rita(vilka) {
+    if (bakifran(val.vrid) !== snurrBak) dagens(true);
+    for (const d of vilka) {
+      const ruta = d.canvas.getBoundingClientRect(), t = Math.min(2, devicePixelRatio || 1);
+      const b = Math.round(ruta.width * t), h = Math.round(ruta.height * t);
+      if (b && h) ritaVy(d.canvas, b, h, d.vrid(), d.upp(), SCEN[val.rorelse] ?? SCEN.annars);
+    }
+  }
+
+  window.matSiluett = async (id, { klader = [], enkel = false } = {}) => {
+    const matt = skapaFigur(T, { avatarId: id, avatarItems: klader, lugnt: true, enkel, register });
+    const { visas, saknas } = await matt.klar;
+    if (!visas) return { id, saknas };
+    const ut = { id, trianglar: matt.trianglar() }, duk = document.createElement("canvas"), plan = $("matplan");
+    for (const [namn, grader] of [["fram", 0], ["bak", 180]]) {
+      plan.innerHTML = markup(id, klader, grader === 180);
+      const bild = await lasDagens(plan.firstElementChild);
+      const andra = stativ.children.filter((o) => o.visible);
+      for (const o of andra) o.visible = false;
+      await stallIn(matt, id);
+      ritaVy(duk, 280, 352, grader, 0, SCEN.annars);
+      matt.grupp.removeFromParent();
+      for (const o of andra) o.visible = true;
+      const { siluett, farg } = jamfor(lasDuk(duk), bild);
+      Object.assign(ut, { [namn]: siluett, [`farg${namn === "fram" ? "Fram" : "Bak"}`]: farg });
+    }
+    plan.replaceChildren();
+    matt.slapp();
+    return ut;
+  };
+  window.matAlla = async (o) => {
+    const ut = [];
+    for (const id of Object.keys(FIGURER)) ut.push(await window.matSiluett(id, o));
+    return ut;
+  };
+  $("mat").addEventListener("click", async () => {
+    $("mat").disabled = true;
+    const rader = await window.matAlla({ klader: burna(), enkel: val.form === "enkel" });
+    $("matsvar").replaceChildren(...rader.map((r) => {
+      const rad = document.createElement("tr");
+      for (const v of [avatarName(r.id), `${r.fram} %`, `${r.bak} %`, r.trianglar.toLocaleString("sv-SE")]) rad.insertCell().textContent = v;
+      return rad;
+    }));
+    $("mattabell").hidden = false;
+    $("mat").disabled = false;
+  });
+  $("mat").disabled = false;
+
+  const syns = new Set(dukar);
+  const titt = new IntersectionObserver((lista) => lista.forEach((e) => {
+    const d = dukar.find((q) => q.canvas === e.target);
+    e.isIntersecting ? syns.add(d) : syns.delete(d);
+  }));
+  dukar.forEach((d) => titt.observe(d.canvas));
+  snurra();
+  visa();
+  let forra = performance.now();
+  (function rulla(nu) {
+    requestAnimationFrame(rulla);
+    if (nu - forra < 30 || !figur) return; // drygt 30 bilder i sekunden räcker här
+    if (frusen === null) {
+      figur.stega((nu - forra) / 1000);
+      if (val.rorelse === "hoppa" && figur.rorelse !== "hoppa") figur.satRorelse("hoppa"); // hoppa om och om igen
+    }
+    forra = nu;
+    rita(syns);
+  })(forra);
+}
+
+visa();
+starta().catch((e) => felet(e.message));
