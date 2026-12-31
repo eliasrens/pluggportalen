@@ -95,7 +95,7 @@
 .larare-ui .lu-menylista { position: absolute; z-index: var(--z-meny); top: calc(100% + 4px); right: 0; min-width: 224px; padding: var(--lu-avst-4); border: 1px solid var(--lu-linje); border-radius: var(--lu-horn-3); background: var(--lu-yta); box-shadow: var(--lu-skugga); }
 .larare-ui .lu-menylista.lu-upp { top: auto; bottom: calc(100% + 4px); }
 .larare-ui .lu-menylista.lu-vanster { right: auto; left: 0; }
-.larare-ui .lu-menyval { display: flex; align-items: center; gap: var(--lu-avst-8); width: 100%; min-height: 40px; margin: 0; padding: 0 var(--lu-avst-12); border: 0; border-radius: var(--lu-horn-2); background: none; color: var(--lu-text); font: 400 var(--lu-text-2)/1.45 var(--lu-typsnitt); text-align: left; white-space: nowrap; cursor: pointer; }
+.larare-ui .lu-menyval { display: flex; align-items: center; gap: var(--lu-avst-8); width: 100%; min-height: 40px; margin: 0; padding: 0 var(--lu-avst-12); border: 0; border-radius: var(--lu-horn-2); background: none; color: var(--lu-text); font: 400 var(--lu-text-2)/1.45 var(--lu-typsnitt); text-align: left; white-space: nowrap; text-decoration: none; cursor: pointer; }
 .larare-ui .lu-menyval:hover { background: var(--lu-hovring); }
 .larare-ui .lu-menyval:focus-visible { border-radius: var(--lu-horn-2); outline-offset: -2px; }
 .larare-ui .lu-menyval-tabort { color: var(--lu-ta-bort); }

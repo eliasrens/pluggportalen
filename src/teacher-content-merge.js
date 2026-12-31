@@ -71,10 +71,12 @@ function mergeSummaryHtml(res) {
   const nAdded = a.texts + a.quiz + a.pairs + a.timeline + (a.readingTexts || 0);
   const s = res.skipped;
   const nSkip = s.texts + s.quiz + s.pairs + s.timeline;
-  const addTxt = nAdded ? `<b>${parts.join(", ")}</b>` : "<b>inget nytt</b> (allt fanns redan)";
+  const addTxt = `<b>${parts.join(", ")}</b>`;
   const skipTxt = nSkip ? ` ${nSkip} dubblett${nSkip > 1 ? "er" : ""} hoppades över.` : "";
   return { addTxt, skipTxt, nAdded };
 }
+
+const ingetNytt = (skipTxt) => `<div class="msg ok">Inget nytt att lägga till: allt finns redan i området.${skipTxt}</div>`;
 
 /**
  * Bygg inline-formuläret för att lägga till nytt innehåll i ett område.
@@ -166,7 +168,8 @@ export function buildMergeForm(area, slot, { subjectId, onSaved }) {
       showMergeErrors(res.errors);
       return;
     }
-    const { addTxt, skipTxt } = mergeSummaryHtml(res);
+    const { addTxt, skipTxt, nAdded } = mergeSummaryHtml(res);
+    if (!nAdded) return void (mResult.innerHTML = ingetNytt(skipTxt));
     mResult.innerHTML = `<div class="msg ok">Ser bra ut! Detta lägger till ${addTxt} i
       "${esc(area.name)}".${skipTxt} Klicka <b>Lägg till i området</b> för att spara.</div>${warningsHtml(res.warnings)}${timelineReviewHtml(
       addedTimeline(res),
@@ -190,7 +193,7 @@ export function buildMergeForm(area, slot, { subjectId, onSaved }) {
       await data.saveArea(subjectId, res.value.id, res.value);
       const { addTxt, skipTxt, nAdded } = mergeSummaryHtml(res);
       if (nAdded === 0) {
-        mResult.innerHTML = `<div class="msg ok">Inget nytt lades till – ${addTxt.replace(/<\/?b>/g, "")} fanns redan.${skipTxt}</div>`;
+        mResult.innerHTML = ingetNytt(skipTxt);
       } else {
         mResult.innerHTML = `<div class="msg ok">La till ${addTxt} i "${esc(area.name)}".${skipTxt}</div>${warningsHtml(res.warnings)}`;
         ta.value = "";

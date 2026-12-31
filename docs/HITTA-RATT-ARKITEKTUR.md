@@ -1480,7 +1480,7 @@ utan indexering blir skrivningen billigare.
     `hitta-ratt-larare.css` laddas lat, som `hitta-ratt.css`.
   - `admin/qa-bootgraf-bfs.mjs` ska fortfarande ge **107**.
 - **Design:** `teacher-page teacher-dark` (mörk lärardesign, så heter klassen i
-  koden), med de befintliga lärarkomponenterna (`teacherNav`, `teacherHead`,
+  koden), med de befintliga lärarkomponenterna (`teacherNav`,
   `emptyState`, `icon`). Kartan själv behåller sina ljusa färger.
 - **Struktur** (tre flikar i sidan, `?vy=fardiga|mina|ny`):
   1. **Färdiga områden:**

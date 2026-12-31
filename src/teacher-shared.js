@@ -182,6 +182,7 @@ export function errText(err) {
   const code = String(err?.code || "").replace(/^(functions|firestore)\//, "");
   if (code === "permission-denied" || /insufficient permissions|permission.denied/i.test(err?.message || ""))
     return ADMIN_ONLY;
+  if (code === "unavailable") return "Servern gick inte att nå. Kontrollera nätet och försök igen."; // Firebase svarar på engelska
   return String(err?.message || err || "Okänt fel");
 }
 

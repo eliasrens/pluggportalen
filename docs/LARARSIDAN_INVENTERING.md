@@ -8,6 +8,7 @@ står här riskerar att försvinna. Uppdraget: [`UTVECKLINGSUPPDRAG_LARARSIDA_NY
 **Del F är byggd** (#997): Material, Admin och utseendet på Hjälp och guide, alltså raderna märkta F i §2 och §3.13–3.17.
 **Del G är byggd** (#998): sökningen "Vad vill du göra?" i menyn. Den är ny och har ingen egen rad i §3. Ett test söker upp raderna
 i §3 med deras egna ord (`test/larare-sok-inventering.test.js`), så en ny funktion skrivs in både här och i `src/larare-ram/sok-funktioner.js`.
+**Del H är byggd** (#999): ljust läge, hjälptexterna och guiderna, alltså raden om läget i §3.1 och raderna märkta H i §3.18.
 Kolumnerna "i dag" visar läget före del C.
 Inventeringen inför #802 finns i git (`git show f3676527:docs/LARARSIDAN_INVENTERING.md`).
 
@@ -176,6 +177,18 @@ Elias har inte fått frågorna. Det som gör det lättast att hitta har valts, e
     sökning delen igen, och den är kvar när läraren kommer tillbaka från ett resultat.
 72. **Menyn tas bort när kontot loggar ut eller byts,** och byggs på nytt för nästa: klasserna, det sökta och de lästa eleverna följer
     aldrig med till en annan lärare i samma flik.
+73. **Mörkt och Ljust är två val i profilmenyn,** med en bock vid det som gäller. Läget byts direkt och menyn står kvar, så att man
+    ser skillnaden och kan byta tillbaka. Valet hör till webbläsaren, inte till kontot: det gäller skärmen man sitter vid.
+74. **Inloggningen är alltid mörk,** även när läraren har valt ljust. Säsongens bakgrund runt rutan är ritad för det.
+75. **Projektorn för läxor och ramen runt Förhandsvisa som elev behåller de gamla färgerna,** även den gröna. De ska se likadana ut
+    som förut, och har därför fasta färger som inte följer läget.
+76. **Den valda klassen sparas per konto.** Förut var den gemensam för alla som använde datorn. Första gången efter
+    uppdateringen väljer läraren klass en gång.
+77. **Går ett bekräftat val fel hamnar fokus på Avbryt,** så att Enter en gång till inte försöker igen av misstag.
+78. **De nya elevkontona får fokus när de är skapade.** Skapas en tom klass är det rubriken på Elever.
+79. **Saknas nätet står det "Servern gick inte att nå. Kontrollera nätet och försök igen."** där `errText` visar felet. Förut stod
+    Firebases engelska text.
+80. **Bråkresans gruppfärger och bakgrundsnyanser i lärarens statistik är borttagna.** De syntes inte sedan #995.
 
 ## 2. Sidorna
 
@@ -263,12 +276,12 @@ Så många rader flyttar varje del:
 | Sök klass (fler än åtta klasser) | alla | Klassknapparna överst i Mina klasser | Klassväljaren överst i vänstermenyn, gäller överallt | `mina-klasser?klass=` | `?klass=` på alla sidor under Klassen | 2 → 1 | C |
 | 🔒 på klass med fokusläge på, släcks av sig själv när tiden går ut | alla | Klassknapparna överst i Mina klasser | Klassväljaren överst i vänstermenyn, gäller överallt | `mina-klasser?klass=` | `?klass=` på alla sidor under Klassen | 1 → 0 | C |
 | 📅 på klass med aktiverat veckoschema | alla | Klassknapparna överst i Mina klasser | Klassväljaren överst i vänstermenyn, gäller överallt | `mina-klasser?klass=` | `?klass=` på alla sidor under Klassen | 1 → 0 | C |
-| Vald klass kommer ihåg till nästa gång – `pp:larare:klass` | alla | Klassknapparna överst i Mina klasser | Klassväljaren överst i vänstermenyn, gäller överallt | `mina-klasser?klass=` | `?klass=` på alla sidor under Klassen | 1 → 0 | C |
+| Vald klass kommer ihåg till nästa gång – per konto, `pp:larare:<uid>:klass`, se val 76 | alla | Klassknapparna överst i Mina klasser | Klassväljaren överst i vänstermenyn, gäller överallt | `mina-klasser?klass=` | `?klass=` på alla sidor under Klassen | 1 → 0 | C |
 | Kontots namn och "Inloggad som …" | alla | Profilmenyn uppe till höger | Profilmenyn längst ned i vänstermenyn | alla sidor | alla sidor | 1 → 1 | C |
 | Admin (genväg) | admin | Profilmenyn uppe till höger | Vänstermenyn → Admin, syns alltid för admin | alla sidor | `admin/klasser` | 2 → 1 | C |
 | Hjälp och guide | alla | Profilmenyn uppe till höger | Profilmenyn längst ned i vänstermenyn | alla sidor | alla sidor | 2 → 2 | C |
 | Logga ut | alla | Profilmenyn uppe till höger | Profilmenyn längst ned i vänstermenyn | alla sidor | alla sidor | 2 → 2 | C |
-| Mörkt eller ljust läge – nytt val, kom med i Elias beslut. Valet sparas sedan C (`pp:larare:tema`) men syns i menyn från H | alla | Profilmenyn uppe till höger | Profilmenyn längst ned i vänstermenyn | alla sidor | alla sidor | – → 2 | C |
+| Mörkt eller ljust läge – nytt val, kom med i Elias beslut. Sparas i webbläsaren (`pp:larare:tema`), se val 73 | alla | Profilmenyn uppe till höger | Profilmenyn längst ned i vänstermenyn | alla sidor | alla sidor | – → 2 |C, H |
 | Användarnamn, Lösenord, Logga in | alla | Lärarinloggningen | Lärarinloggningen, oförändrad | den sida man ville till | den sida man ville till | 1 → 1 | – |
 | ← Tillbaka | alla | Lärarinloggningen | Lärarinloggningen, oförändrad | den sida man ville till | den sida man ville till | 1 → 1 | – |
 | Rutan "Det här kan bara admin göra." | årskurs | Lärarinloggningen | Lärarinloggningen, oförändrad | den sida man ville till | den sida man ville till | 0 → 0 | – |
@@ -994,14 +1007,14 @@ Så många rader flyttar varje del:
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Innehållslistan som hoppar till guiden – rubrikerna är listan, och varje guide öppnas för sig (#997) | alla | Profilmenyn → Hjälp och guide | Profilmenyn → Hjälp och guide | `hjalp` | `hjalp` | 3 → 3 | H |
 | Guide: Kom igång med en ny klass – första steget skiljer mellan admin och årskurs | alla | Profilmenyn → Hjälp och guide | Profilmenyn → Hjälp och guide | `hjalp` | `hjalp` | 3 → 3 | H |
-| Guide: Välj vad eleverna ser | alla | Profilmenyn → Hjälp och guide | Profilmenyn → Hjälp och guide | `hjalp` | `hjalp` | 3 → 3 | H |
-| Guide: Fokusläge | alla | Profilmenyn → Hjälp och guide | Profilmenyn → Hjälp och guide | `hjalp` | `hjalp` | 3 → 3 | H |
+| Guide: Välj vad eleverna ser – Områden, Spel och delar och Dölj övningslägen | alla | Profilmenyn → Hjälp och guide | Profilmenyn → Hjälp och guide | `hjalp` | `hjalp` | 3 → 3 | H |
+| Guide: Fokusläge – längre tid med +15 min och Uppdatera låset | alla | Profilmenyn → Hjälp och guide | Profilmenyn → Hjälp och guide | `hjalp` | `hjalp` | 3 → 3 | H |
 | Guide: Veckoschema | alla | Profilmenyn → Hjälp och guide | Profilmenyn → Hjälp och guide | `hjalp` | `hjalp` | 3 → 3 | H |
-| Guide: Skapa ett område med AI | alla | Profilmenyn → Hjälp och guide | Profilmenyn → Hjälp och guide | `hjalp` | `hjalp` | 3 → 3 | H |
+| Guide: Skapa ett område med AI – stegen öppnar guiden direkt | alla | Profilmenyn → Hjälp och guide | Profilmenyn → Hjälp och guide | `hjalp` | `hjalp` | 3 → 3 | H |
 | Guide: Gör ett prov och rätta det | alla | Profilmenyn → Hjälp och guide | Profilmenyn → Hjälp och guide | `hjalp` | `hjalp` | 3 → 3 | H |
 | Guide: Starta Live – steget om Mattematchen bara för admin | alla | Profilmenyn → Hjälp och guide | Profilmenyn → Hjälp och guide | `hjalp` | `hjalp` | 3 → 3 | H |
 | Guide: Ändra elevernas nivåer – pekar på Elever och Vad eleverna ser sedan #995 | alla | Profilmenyn → Hjälp och guide | Profilmenyn → Hjälp och guide | `hjalp` | `hjalp` | 3 → 3 | H |
-| Knappen i varje steg som leder dit – ska peka på den nya adressen | alla | Profilmenyn → Hjälp och guide | Profilmenyn → Hjälp och guide | `hjalp` | `hjalp` | 3 → 3 | H |
+| Knappen i varje steg som leder dit – går direkt till den nya adressen | alla | Profilmenyn → Hjälp och guide | Profilmenyn → Hjälp och guide | `hjalp` | `hjalp` | 3 → 3 | H |
 
 ## 4. Hitta-provet
 

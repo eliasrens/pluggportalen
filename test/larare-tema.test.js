@@ -43,3 +43,9 @@ it("Ljust byter läge på allt som visas, bocken flyttar, menyn står kvar och v
   assert.equal(lista.hidden, true);
   assert.equal(loggadeUt, 0);
 });
+
+it("fel från servern står på svenska när nätet är borta", async () => {
+  const { errText } = await import("../src/teacher-shared.js");
+  assert.match(errText({ code: "unavailable", message: "Failed to get document because the client is offline." }), /^Servern gick inte att nå\./);
+  assert.equal(errText(new Error("Det finns redan en klass.")), "Det finns redan en klass.");
+});

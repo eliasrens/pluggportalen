@@ -115,6 +115,7 @@ export function renderElevTabell(ctx, { cls, state, host, admin = false, onChang
         showCreds(created);
         andrat();
         if (fel) visaKlassfel(fel);
+        else credsHost.querySelector(".cred-warn").focus(); // formuläret är borta: läs vad som blev gjort
       },
       tillagda: andrat,
     });

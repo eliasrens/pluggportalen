@@ -148,7 +148,7 @@
   border-radius: 999px;
   font-size: 0.78rem;
 }
-.cx-mode.tom { opacity: 0.55; }
+.cx-mode.tom { filter: grayscale(1); }
 .cx-mode-val { font-weight: 800; }
 
 .cx-modal-sub { margin: 2px 0 0; font-size: 0.85rem; }

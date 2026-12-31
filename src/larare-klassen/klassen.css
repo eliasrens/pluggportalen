@@ -68,7 +68,7 @@ body:has(.mk-page) .container { max-width: none; margin: 0; padding: 0; }
 .teacher-dark.larare-ui .lp-list { border-radius: 0; border-width: 1px 0; }
 .teacher-dark.larare-ui .lp-row { padding-inline: 0; }
 
-.teacher-dark.larare-ui :is(.panel, .subpanel) { padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
+.teacher-dark.larare-ui .panel { padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
 .teacher-dark.larare-ui .subhead { font-size: var(--lu-text-4); font-weight: 600; }
 .teacher-dark.larare-ui .subhead.sm { font-size: var(--lu-text-3); }
 .teacher-dark.larare-ui .subhead .t-icon { color: var(--lu-text-svag); }
@@ -119,3 +119,5 @@ body:has(.mk-page) .container { max-width: none; margin: 0; padding: 0; }
 .teacher-dark.larare-ui summary { min-height: 40px; padding: var(--lu-avst-8) 0; border: 0; color: var(--lu-text); font-size: var(--lu-text-2); font-weight: 550; cursor: pointer; }
 .teacher-dark.larare-ui summary:focus-visible { outline: 2px solid var(--lu-markering); outline-offset: 0; }
 .teacher-dark.larare-ui .spinner { padding: var(--lu-avst-8) 0; color: var(--lu-text-svag); font-size: var(--lu-text-2); text-align: left; }
+/* Beskedet om nya konton får fokus när formuläret stängs */
+.mk-page .cred-warn:focus-visible { outline: 2px solid var(--lu-markering); outline-offset: 4px; border-radius: var(--lu-horn-1); }

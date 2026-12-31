@@ -1,46 +1,99 @@
 # Lärarsidan – struktur och synlighet efter roll
 
-> **Ändrat i #994 (epic #985):** toppmenyn är ersatt av en vänstermeny (`src/larare-ram/`), klassen väljs i den, och sidorna har nya
-> adresser. Menyn och adresserna som gäller står i [`LARARSIDAN_INVENTERING.md`](LARARSIDAN_INVENTERING.md) §2 och §8.
->
-> **Ändrat i #996:** Hem och sidorna under Undervisning har det nya utseendet (`src/larare-undervisning/`, byggstenarna i
-> `src/larare-ui/`). Hem har fem snabbval i stället för fyra, och klasserna är rader i stället för kort. Avsnittet om Hem nedan
-> är uppdaterat.
->
-> **Ändrat i #997:** Material, Admin och Hjälp och guide har det nya utseendet. Avsnitten om dem nedan är uppdaterade. Resten
-> av dokumentet beskriver delarna på sidorna och gäller fortfarande.
->
-> **Ändrat i #998:** menyn har sökningen "Vad vill du göra?" överst (Ctrl+K). Allt den hittar står i `src/larare-ram/sok-funktioner.js`,
-> och överst i filen står hur man lägger till en rad. Valen står i inventeringen, 62–70.
+Så är lärarsidan byggd efter den nya designen i epic #985 (uppdraget: [`UTVECKLINGSUPPDRAG_LARARSIDA_NY_DESIGN.md`](UTVECKLINGSUPPDRAG_LARARSIDA_NY_DESIGN.md)).
+Var varje enskild funktion ligger, och valen som gjordes på vägen, står i [`LARARSIDAN_INVENTERING.md`](LARARSIDAN_INVENTERING.md).
+Hems läsningar: [`LARARSIDAN_HEM_LASNINGAR.md`](LARARSIDAN_HEM_LASNINGAR.md). Behörigheten avgörs av Firestore-reglerna och Cloud Functions
+([`BEHORIGHETER.md`](BEHORIGHETER.md)); gränssnittet döljer bara det kontot inte får använda.
 
-Så är lärarsidan byggd efter omgörningen i epic #802 (Lärarsidan – enklare struktur; spec
-[`UTVECKLINGSUPPDRAG_LARARSIDA_STRUKTUR.md`](UTVECKLINGSUPPDRAG_LARARSIDA_STRUKTUR.md)), ovanpå rollerna från epic #676
-(Lärarkonton, #679). Funktionerna är **flyttade, inte ändrade**: behörigheten avgörs av Firestore-reglerna och Cloud
-Functions (#678, [`BEHORIGHETER.md`](BEHORIGHETER.md)); gränssnittet döljer bara det kontot inte får använda.
-Var varje enskild funktion hamnade står i [`LARARSIDAN_INVENTERING.md`](LARARSIDAN_INVENTERING.md); Hems läsningar i
-[`LARARSIDAN_HEM_LASNINGAR.md`](LARARSIDAN_HEM_LASNINGAR.md).
+## Var hör en ny funktion hemma?
 
-## Toppmenyn och profilmenyn
+Ställ frågorna i ordning. Det första ja:et avgör:
 
-Fem val för alla lärare och ett för admin (`TEACHER_GROUPS` och `TEACHER_TABS` i `src/teacher-shared.js`):
+1. *Gäller det en viss klass?* → **Klassen**
+2. *Är det något jag startar eller delar ut?* → **Undervisning**
+3. *Är det något jag bygger en gång och återanvänder?* → **Material**
+4. *Gäller det hela skolan?* → **Admin**
 
-| Val | Adress | Innehåll | Admin | Årskurs |
+Ett spel kan alltså synas på flera ställen, men varje sak om spelet bara på ett. Schack: *slå på* för klassen under Klassen → Vad eleverna ser,
+*resultatet* under Klassen → Hur går det?, *prova själv* under Material → Spel och resor.
+
+Under Klassen avgör frågan **vad läraren vill**: se ett resultat (*Hur går det?*), göra något med en elev (*Elever*), bestämma vad klassen har
+(*Vad eleverna ser*), styra när (*Schema och fokus*) eller sköta klassens gemensamma rum (*Klasscentret*).
+
+**Högst ett lager flikar** på en sida. Räcker det inte: en rad som öppnar detaljytan till höger, eller en hopfälld del.
+
+### Checklista
+
+1. **En ny sida** → en rad i `TEACHER_TABS` (`src/teacher-shared.js`) med `group` = `klassen`, `undervisning`, `material` eller `admin`, och
+   `admin: true` om bara admin får se den. Sidan laddas med `import()`, aldrig statiskt i bootgrafen (#271).
+2. **En ny del av en sida:** under Klassen → `KLASS_SIDOR` (`src/teacher-mina-val.js`) och `CLASS_SECTIONS`, med modulen i `src/larare-klassen/`;
+   statistik för ett spel → `STATS_TABS` (ett val i Hur går det?); ett spel att prova → `MATERIAL_FLIKAR`.
+3. **Placeringskartan** `PLACERING` i `src/teacher-struktur.js` och en rad i [`LARARSIDAN_INVENTERING.md`](LARARSIDAN_INVENTERING.md).
+   `test/lararsida-inventering.test.js` är rött tills båda finns, rollen stämmer och delen går att nå i menyn.
+4. **Sökningen** "Vad vill du göra?": en rad i `src/larare-ram/sok-funktioner.js`, med orden läraren skulle skriva.
+   `test/larare-sok-inventering.test.js` söker upp inventeringens rader med deras egna ord.
+5. **Utseendet** ur byggstenarna i `src/larare-ui/` (nedan). Prova sidan i mörkt och ljust.
+6. **Minns modulen något** (senaste fliken, ett kvitto, ett filter)? Nollställ det i `onAuthChange` (nedan).
+7. Ersätter adressen en gammal: lägg den gamla i `TEACHER_REDIRECTS`. Länkar i koden går alltid till den nya.
+8. Behöver läraren en förklaring: en hjälptext på 1–2 meningar, och för ett återkommande arbetsflöde ett steg i en guide.
+9. Ny samling eller ändrad behörighet → [`BEHORIGHETER.md`](BEHORIGHETER.md) (kontrolltestet kräver det).
+
+## Menyn (`src/larare-ram/`)
+
+En vänstermeny där alla sidor syns. Grupperna är `TEACHER_GROUPS` och sidorna `TEACHER_TABS` i `src/teacher-shared.js`. Adresserna börjar med `#/larare/`.
+
+| Grupp | Sida | Adress | Admin | Årskurs |
 | --- | --- | --- | --- | --- |
-| **Hem** | `#/larare/hem` | Kom igång, Att göra, Snabbval, Mina klasser | ✓ | ✓ (Kom igång bara för årskurs) |
-| **Mina klasser** | `#/larare/mina-klasser` | Klassväljare + fliken Hur går det? · Vad eleverna ser · Fokusläge · Elever | ✓ alla klasser | ✓ bara egna klasser |
-| **Material** | `#/larare/material?flik=…` | Plugga-områden · Läsresan · Ekvationsresan · Bråkresan · Hitta rätt! · Schack | ✓ | ✓ utom Hitta rätt! |
-| **Prov** | `#/larare/prov` | Mina prov (med Att rätta överst) · Provtillfällen | ✓ ändrar alla prov | ✓ ändrar bara egna, kopierar andras |
-| **Live** | `#/larare/live` | Skapa Live-match, pågående matcher, historik · Mattematchen (admin) | ✓ | ✓ (Mattematchen dold) |
-| **Admin** | `#/larare/admin/klasser` | Tre sidor i menyn: Klasser (skapa, döp om, ta bort) · Lärarkonton · Säsong. Korten är borta: Hitta rätt! ligger under Material och Mattematchen under Undervisning | ✓ | dold helt |
+| – | **Hem** | `hem` | ✓ | ✓ |
+| Klassen | **Hur går det?** | `klassen/hur` | ✓ alla klasser | ✓ egna klasser |
+| Klassen | **Elever** | `klassen/elever` | ✓ | ✓ (byt lösenord, skriv ut, anpassningar) |
+| Klassen | **Vad eleverna ser** | `klassen/ser` | ✓ | ✓ |
+| Klassen | **Schema och fokus** | `klassen/schema` | ✓ | ✓ |
+| Klassen | **Klasscentret** | `klassen/klasscentret` | ✓ | dold |
+| Undervisning | **Läxor** | `laxor` | ✓ | ✓ |
+| Undervisning | **Prov** (Mina prov · Provtillfällen) | `prov`, `prov/tillfallen` | ✓ ändrar alla | ✓ ändrar egna, kopierar andras |
+| Undervisning | **Live** | `live` | ✓ | ✓ |
+| Undervisning | **Fråga klassen** | `fraga` | ✓ | ✓ |
+| Undervisning | **Mattematchen** | `mattematchen` | ✓ | dold |
+| Material | **Plugga-områden** | `material/plugga` | ✓ | ✓ ändrar egna |
+| Material | **Spel och resor** | `material/spel?flik=` | ✓ | ✓ utom Hitta rätt! |
+| Admin | **Klasser** · **Lärarkonton** · **Säsong** | `admin/klasser`, `konton`, `admin/sasong` | ✓ | gruppen finns inte |
 
-- **Profilmenyn** (kontots namn ▾ längst till höger): "Inloggad som …", **Hjälp och guide** (`#/larare/hjalp`), för admin
-  också Admin och sist **Logga ut**. På smala skärmar fäller ☰ ut samma val som toppmenyn.
-- **Märket på Prov** ("Prov 18"): antalet inlämnade prov som väntar på rättning i lärarens klasser. Samma siffror står i
-  rutan **Att rätta** överst på Prov → Mina prov och som rader under Att göra på Hem. Räknaren skrivs på provtillfället
-  (`rattStatus`, `attRatta`) och räknas ned när man rättar och lämnar tillbaka – se `LARARSIDAN_HEM_LASNINGAR.md`.
-- Inloggning landar på Hem (eller på den lärarsida man försökte öppna). Rubriken på varje sida visar sidans namn.
-- En admin-sida som öppnas direkt av ett årskurskonto visar "Det här kan bara admin göra." Nekar servern något visas
-  samma besked i stället för ett tekniskt fel (`errText` i `teacher-shared.js`).
+- **Klassen väljs bara i menyn** och gäller överallt: under Klassen, i Läxor, och som förval i en ny läxa, ett prov, en match eller en fråga.
+  Den sparas per konto i webbläsaren. 🔒 står på klasser med fokusläge på och 📅 på dem med aktiverat veckoschema.
+- **Grupperna öppnas och stängs var för sig,** flera åt gången, och valet finns kvar efter omladdning (`grupper.js`). Samma sak gäller
+  hopfällda delar inne på sidorna: att öppna en stänger inte en annan. Detaljytan till höger visar en sak i taget.
+- **Sökningen** "Vad vill du göra?" (Ctrl+K) hittar sidor, funktioner, klasser och elever.
+- **Profilmenyn** längst ned: "Inloggad som …", **Mörkt** eller **Ljust**, **Hjälp och guide** och **Logga ut**.
+- **Märket på Prov** ("18 att rätta") är inlämnade prov i lärarens klasser. Räknaren står på provtillfället (`rattStatus`, `attRatta`).
+- Under 1 100 px är menyn en smal rad med ikoner, under 800 px en låda bakom ☰. Projektorvyerna har ingen meny.
+- Inloggning landar på Hem, eller på den lärarsida man försökte öppna. En adminsida som öppnas av ett årskurskonto visar "Det här kan bara
+  admin göra.", och nekar servern något visas samma besked (`errText`).
+
+## Utseendet (`src/larare-ui/`)
+
+- **Alla färger står i `tokens.css`** (`--lu-*`), i mörkt och ljust. Ingen annan av lärarsidans CSS-filer får ha en färgkod, och det finns inga undantag
+  (`test/larare-fargkoder.test.js`). Behöver ett innehåll egna färger, som provets gränser, får de ett eget namn i samma fil.
+- **Mörkt är standard.** Valet görs i profilmenyn och sparas i webbläsaren (`tema.js`, `pp:larare:tema`). Ljust är `data-tema="ljus"` på elementet med
+  klassen `.larare-ui`. En ny ruta som läggs direkt i `body` behöver själv `larare-ui` och `data-tema` (`lasTema()`).
+- **Äldre delar** använder `.teacher-dark` och `--t-*`. De är bara andra namn på samma färger, så `.teacher-dark` måste ligga på eller i `.larare-ui`.
+- **Utanför läget:** elevsidan, projektorvyerna och Förhandsvisa som elev är alltid sig lika. Projektorn för läxor och ramen runt förhandsvisningen
+  har klassen `larare-projektor` med fasta färger. Inloggningen är alltid mörk, eftersom säsongens bakgrund är ritad för det.
+- **Byggstenarna** (`index.js`): sidhuvud, rader, tabell, detaljyta, flikar, hopfällda delar, reglage, menyn ⋯, bekräftelse och hjälpen bakom **?**.
+  Se dem i `preview/larare-ui.html`.
+- **Kontroll i webbläsaren:** `preview/larare-farger.js` går igenom alla sidor i båda lägena och listar text med för låg kontrast och det gamla gröna.
+
+## Att spara, lämna sidan och byta lärare
+
+- Reglage sparas direkt ("Sparat ✓") och hoppar tillbaka om det blir fel. Listor och formulär har Spara. Finns osparade ändringar säger sidan det och
+  stannar kvar när man försöker gå vidare.
+- Farliga val bekräftas i sidan med **Avbryt** förvalt, även efter ett fel. Aldrig `confirm()`. (Undantag: lämna Läxor mitt i en uppladdning.)
+- Esc stänger detaljytan, och fokus går tillbaka till raden. Försvinner knappen man tryckte på flyttas fokus till det som kom i stället.
+- **Klassens sparningar går i kö** (`src/larare-klassen/tur.js`). Utloggningen väntar på dem i högst tre sekunder, och webbläsaren varnar om fliken
+  stängs för tidigt. Skriv till klassen genom `iTur()`, och linda annat som sparas i `folj()`.
+- Gick det inte att spara och läraren har gått vidare säger `missat.js` vad som inte sparades. Den visas aldrig för någon annan än den som gjorde valet.
+- **Två lärare i samma flik:** menyn byggs om när kontot byts, och varje modul som minns något nollställer det i `onAuthChange` (`src/auth.js`).
+  Skriv `onAuthChange(() => (flash = null));` bredvid variabeln. Det som sparas i webbläsaren och hör till läraren har kontots uid i nyckeln.
 
 ## Hem (`src/teacher-hem.js`, #807)
 
@@ -160,60 +213,40 @@ resten i ⋯. Ett eget område öppnas till höger (`&omrade=`) med innehållet 
 - **Live** (`#/larare/live`): skapa lobby, belöningar, pågående matcher, projektorvy (`?id=`). **Mattematchen**
   (`#/larare/mattematchen`) är bara admin och är en egen rad i menyn under Undervisning.
 
-## Hjälp (`#808`)
+## Hjälp
 
-- **Hjälptexter**: varje sida under Klassen (`hjalp` / `hjalpAdmin` i `KLASS_SIDOR`, bakom ett **?**) och varje underflik i Material utom Plugga-områden (`hint` i
-  `MATERIAL_FLIKAR`; utan `hint` visas ingen text, #814) har en kort hjälptext (1–2 meningar) överst. I Material står den alltid framme (`src/teacher-material.js`, val 52 i inventeringen).
-  Under Klassen ritas rutan av `hjalpRuta` i `src/teacher-hjalptext.js`; den kan fällas ihop och valet sparas per ruta i `localStorage` (`pp:larare:hjalp:<ruta>`, i `try/catch` – utan lagring är rutan öppen).
-- **Hjälp och guide** (`#/larare/hjalp`, profilmenyn; `src/teacher-hjalp.js`): åtta korta guider med 3–5 steg (Kom igång med en
-  ny klass · Välj vad eleverna ser · Fokusläge · Veckoschema · Skapa ett område med AI · Gör ett prov och rätta det · Starta Live · Ändra
-  elevernas nivåer i Läsresan och Ekvationsresan). Guiderna är data i `src/teacher-hjalp-guider.js`; varje steg länkar direkt
-  till rätt flik (`?flik=`, `&del=`), aldrig via en gammal adress. Varje guide är hopfälld och öppnas för sig (`?guide=<key>`). Steg för admin (`roll: "admin"`) visas bara för admin.
-  Sidan gör inga läsningar.
+- **Hjälptexter** på 1–2 meningar. Under Klassen (`hjalp` och `hjalpAdmin` i `KLASS_SIDOR`) och Admin ligger de bakom ett **?** vid rubriken
+  (`src/larare-ui/hjalp.js`). På spelens sidor under Material står de alltid framme (`hint` i `MATERIAL_FLIKAR`, val 52 i inventeringen).
+- **Hjälp och guide** (`#/larare/hjalp`, profilmenyn; `src/teacher-hjalp.js`): åtta guider med 3–5 steg. De är data i `src/teacher-hjalp-guider.js`.
+  Varje steg länkar direkt till rätt sida och del, aldrig via en gammal adress. Varje guide är hopfälld och öppnas för sig (`?guide=<key>`).
+  Steg med `roll: "admin"` visas bara för admin. Sidan gör inga läsningar.
+- `test/lararsida-hjalp.test.js` kräver att varje länk går till en riktig sida och del. Byter en knapp namn: sök efter det gamla namnet i guiderna.
 
 ## Gamla adresser
 
-`TEACHER_REDIRECTS` i `src/teacher-shared.js` är EN karta; `router()` i `src/app.js` slår upp den (`location.replace`, så
-bakåtknappen inte studsar). Parametrar följer med (`?prov=`, `?klass=` …); gamla `?sektion=` väljer rätt flik.
+`TEACHER_REDIRECTS` i `src/teacher-shared.js` är EN karta; `router()` i `src/app.js` slår upp den (`location.replace`, så att bakåtknappen inte
+studsar). Andra parametrar följer med (`?prov=`, `?klass=` …). Hela listan med gamla och nya adresser: inventeringen §8.
 
 | Gammal | Ny |
 | --- | --- |
 | `#/larare`, `#/larare/oversikt` | `#/larare/hem` |
-| `#/larare/klasser` | `#/larare/mina-klasser?flik=ser` |
-| `#/larare/statistik`, `#/larare/klass` | `#/larare/mina-klasser?flik=hur` |
-| `#/larare/elever` | `#/larare/mina-klasser?flik=elever` |
-| `#/larare/admin` | `#/larare/admin/klasser`; med `?verktyg=skapa` → `#/larare/admin/klasser?vy=ny` |
-| `#/larare/admin/klasser?klass=` | `#/larare/klassen/elever?klass=` (utan `?klass=` är det sidan Klasser) |
-| `#/larare/innehall`, `#/larare/prompter` | `#/larare/material?flik=plugga` |
-| `#/larare/brakresan` | `#/larare/material?flik=brakresan` |
-| `#/larare/hitta-ratt` | `#/larare/material?flik=hitta-ratt` |
-
-Nya länkar i koden ska peka på den nya adressen direkt (`test/lararsida-lankar.test.js`, `test/lararsida-hjalp.test.js`).
-
-## Var ska en ny flik eller sektion placeras?
-
-1. **Ny sida** → en rad i `TEACHER_TABS` (`group` = Hem, Mina klasser, Material, Prov, Live eller Admin; `admin: true` om bara admin).
-   Ladda sidan med `import()` – aldrig statiskt i bootgrafen (#271).
-2. **Ny sida under Klassen** → `KLASS_SIDOR` (med `hjalp`) och en modul i `src/larare-klassen/`; **ny sektion** → `CLASS_SECTIONS`; **ny statistikflik** → `STATS_TABS`
-   (blir ett val i Hur går det?). **Ny Materialflik** → `MATERIAL_FLIKAR` (med `hint`).
-3. **Placeringskartan** `PLACERING` i `src/teacher-struktur.js` ska ha en rad för den (roll, var den ligger, vilken del som flyttade
-   den) och raden ska stå i [`LARARSIDAN_INVENTERING.md`](LARARSIDAN_INVENTERING.md). **Inventeringstestet**
-   (`test/lararsida-inventering.test.js`) blir rött utan raden, om rollen inte stämmer med registryn eller om fliken inte går
-   att nå i toppmenyn för sin roll.
-4. Har det en egen adress som ersätter en gammal: lägg den gamla i `TEACHER_REDIRECTS`.
-5. Behöver läraren en förklaring: skriv hjälptexten och, om det är ett återkommande arbetsflöde, ett steg i en guide. Testet
-   `test/lararsida-hjalp.test.js` kräver att varje länk pekar på en riktig route, flik och underflik.
-6. En ny Firestore-samling eller ändrad behörighet → uppdatera [`BEHORIGHETER.md`](BEHORIGHETER.md) (kontrolltestet kräver det).
+| `#/larare/mina-klasser?flik=hur`, `ser`, `fokus`, `elever` | `#/larare/klassen/hur`, `ser`, `schema`, `elever` |
+| `#/larare/klasser` | `#/larare/klassen/ser` |
+| `#/larare/statistik`, `#/larare/klass` | `#/larare/klassen/hur` |
+| `#/larare/elever`, `#/larare/admin/klasser?klass=` | `#/larare/klassen/elever` |
+| `#/larare/admin` | `#/larare/admin/klasser`; med `?verktyg=skapa` → `?vy=ny` |
+| `#/larare/innehall`, `#/larare/prompter`, `#/larare/material` | `#/larare/material/plugga` |
+| `#/larare/material?flik=<spel>`, `#/larare/brakresan`, `#/larare/hitta-ratt` | `#/larare/material/spel?flik=<spel>` |
 
 ## Synlighet för årskurskonton (§5.2 i spec för Lärarkonton)
 
-- Klasslistor (Hem, Mina klasser, Hur går det?) filtreras på `teacherAccounts/{uid}.classIds` (eget dokument, 20 s cache så att
+- Klasserna i menyn, på Hem och i formulären filtreras på `teacherAccounts/{uid}.classIds` (eget dokument, 20 s cache så att
   admins ändringar slår igenom utan utloggning).
 - Elever: bara Byt lösenord (användarnamnet låst) och Skriv ut inloggningskort. Namn, avatar, mynt, Ta ur klassen, Ta bort konto
   och Skapa/Lägg till elever döljs.
 - Material: "Skapat av …" under namnet. Andras material kan man använda och duplicera; Ändra, Granska/underrader, Lägg till,
   Ämnestexter och Ta bort bara på eget. Material utan `createdBy` räknas som admins. "Nytt ämne" döljs.
-- Läsresans pokalutdelning vid klassbyte körs bara för admin (pokaler = ekonomi).
+- Läsresans pokalutdelning när en klass öppnas körs bara för admin (pokaler = ekonomi).
 - **Hitta rätt!** (egna kartområden), Mattematchen, Lärarkonton, Säsong och Klasscentret är bara admin (det strängaste valet där
   specen var otydlig). **Live-formuläret** visar alla klasser (motståndare får vara vilken klass som helst); reglerna kräver att
   minst en egen klass deltar.
@@ -226,10 +259,14 @@ saknas = admins), annars får det kontots uid och visningsnamn. `data.duplicateA
 ("… (kopia)"), sist i ordningen, ägd av den som duplicerar. Radering av konto (`deleteTeacher`, #677) tar bort ägarfälten, så
 materialet blir admins.
 
-## Tester och skärmdumpar
+## Tester och förhandsvisning
 
-`test/lararsida-inventering.test.js` (placeringskartan, menyer per roll, omdirigeringar), `lararsida-lankar.test.js`,
-`lararsida-mina-klasser*.test.js`, `lararsida-elever-admin.test.js`, `lararsida-material.test.js`, `lararsida-hem.test.js` och
-`lararsida-hjalp.test.js`. Skärmdumpar: `docs/lararsidan-679/` (före omgörningen), `docs/skarmdumpar/lararsida-d/` (Material),
-`docs/qa-lararsida-807/` (Hem) och `docs/skarmdumpar/lararsida-f/` (hjälptexter och guider, #808).
-Preview med roller: `bash admin/qa-larkonton-roller-preview.sh` (qaadmin / qaarskurs4, lösenord lilla123, bara emulator).
+- Strukturen: `test/lararsida-inventering.test.js` (placeringskartan och menyn per roll), `larare-adresser.test.js` (omdirigeringar),
+  `lararsida-lankar.test.js`, `lararsida-hjalp.test.js`, `larare-sok-inventering.test.js`.
+- Utseendet: `larare-fargkoder.test.js`, `larare-ui-*.test.js` (kontrast i båda lägena, byggstenarna), `larare-tema.test.js`.
+- Sparning och kontobyte: `larare-klassen-tur.test.js`, `larare-klassen-missat.test.js`, `larare-kontobyte.test.js`, `larare-sok-konto.test.js`.
+- **Hela lärarsidan utan server:** `preview/preview-hem.html` (`?roll=admin` eller `arskurs`). Logga ut och in som `qaadmin`, `qaarskurs4` eller
+  `qaarskurs5` (valfritt lösenord) för att prova två lärare i samma flik. `__ppStub.fordrojning = 700` i konsolen ger långsamma svar, och
+  `__ppStub.vagra = /classes/` gör att skrivningar dit misslyckas.
+- Mot emulatorn: [`LARARSIDAN_EMULATORPROV.md`](LARARSIDAN_EMULATORPROV.md), alltid med `--project demo-<namn>`.
+- Bilder från före ombygget: `docs/lararsida-fore/`.

@@ -17,6 +17,7 @@ const AVATARER = ["fox", "cat", "panda", "frog", "rabbit", "owl", "bjorn"];
 export function seed(satt) {
   satt("teacherAccounts/stub-admin", { username: "qaadmin", displayName: "Elias", role: "admin", classIds: [], active: true });
   satt("teacherAccounts/stub-arskurs", { username: "qaarskurs4", displayName: "Årskurs 4", role: "arskurs", classIds: ["4a", "4b"], active: true });
+  satt("teacherAccounts/stub-arskurs5", { username: "qaarskurs5", displayName: "Årskurs 5", role: "arskurs", classIds: ["5a"], active: true });
 
   satt("subjects/so", { name: "SO", icon: "🌍", order: 1 });
   satt("subjects/sv", { name: "Svenska", icon: "✏️", order: 2 });

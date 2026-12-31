@@ -28,7 +28,7 @@ Appens egen datakod (`src/data.js`, `src/data-teacher-accounts.js`, `src/season.
 
 Kopian ligger utanför arbetskopian, så att inget kan checkas in av misstag. `KOPIA` är hela sökvägen till en mapp som **inte finns än**.
 
-Kör hela blocket på en gång, inte rad för rad. Det stannar vid första felet: om `KOPIA` är tom, om mappen redan finns, om den ligger i ett repo eller om kopieringen misslyckas. Filen `.emulatorkopia` märker kopian, och utan den byts inga projekt-id. Spärrarna är tillagda efter körningen i #997. De är provade för sig, utan `npm install` och utan bytet.
+Kör hela blocket på en gång, inte rad för rad. Det stannar vid första felet: om `KOPIA` är tom, om mappen redan finns, om den ligger i ett repo eller om kopieringen misslyckas. Bytet av projekt-id görs bara i den nya mappen. Filen `.emulatorkopia` läggs dit allra sist, när allt annat har gått bra. Blocken längre ned kräver den, så en halvfärdig kopia går inte att använda. Spärrarna är tillagda efter körningen i #997. De är provade med bytet, men utan `npm install`.
 
 ```bash
 export KOPIA=            # till exempel /hela/sökvägen/till/emulator-999
@@ -39,15 +39,15 @@ case "$KOPIA" in /*) ;; *) echo "KOPIA ska vara hela sökvägen" >&2; exit 1;; e
 if git -C "$(dirname "$KOPIA")" rev-parse --git-dir >/dev/null 2>&1; then echo "KOPIA ligger i ett repo" >&2; exit 1; fi
 mkdir "$KOPIA"                    # stannar om mappen redan finns
 git archive HEAD | tar -x -C "$KOPIA"
-touch "$KOPIA/.emulatorkopia"
 cd "$KOPIA"
 
 npm install                       # inte provat i #997
 (cd functions && npm install)     # inte provat i #997
 
-test "$PWD" -ef "$KOPIA" && test -f .emulatorkopia || { echo "Fel mapp: $PWD" >&2; exit 1; }
+test "$PWD" -ef "$KOPIA" && test ! -e .git || { echo "Fel mapp: $PWD" >&2; exit 1; }
 grep -rlIZ "pluggportalen-so-2026" . --exclude-dir=node_modules | xargs -0 sed -i "s/pluggportalen-so-2026/demo-997/g"
 if grep -rlI "pluggportalen-so-2026" . --exclude-dir=node_modules; then echo "Det riktiga id:t finns kvar i filerna ovan" >&2; exit 1; fi
+touch .emulatorkopia              # sist: en halvfärdig kopia får inget märke
 echo "Kopian är klar"
 '
 ```

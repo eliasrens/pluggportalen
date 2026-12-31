@@ -109,6 +109,7 @@ describe("bekräftelse på sidan, aldrig confirm()/prompt()/alert()", () => {
   });
   it("bekräftelserutan fokuserar Avbryt – Enter bekräftar aldrig av misstag (#805 F3)", () => {
     const b = src("teacher-bekrafta.js");
+    assert.match(b, /ja\.disabled = false;\s*if \(ruta\.isConnected\) ruta\.querySelector\("\.et-avbryt"\)\.focus\(\)/, "fokus på Avbryt även när det gick fel (#999)");
     assert.match(b, /ruta\.querySelector\("\.et-avbryt"\)\.focus\(\)/);
     assert.doesNotMatch(utanKommentarer(b), /ja\.focus\(\)/);
   });

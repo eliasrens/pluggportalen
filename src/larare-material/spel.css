@@ -14,5 +14,7 @@
 
 /* Schackvyerna är elevens och ljusa */
 .ma-sida .mat-schack .schack-rot { padding: var(--lu-avst-16); border-radius: var(--lu-horn-3); background: var(--ljus); color: var(--text); }
+/* Brädet är minst 320 px brett: på mobil får det plats med lika mycket luft på båda sidor. */
+@media (max-width: 480px) { .ma-sida .mat-schack .schack-rot { padding-inline: var(--lu-avst-4); } }
 /* "‹ Till Schack" på nivåvalet går till samma sida i provläget – dold där (i partiet leder den tillbaka till nivåvalet). */
 .ma-sida .mat-schack .schack-sida > .schack-tillbaka { display: none; }
