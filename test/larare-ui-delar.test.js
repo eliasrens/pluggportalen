@@ -6,13 +6,11 @@
 // Ren Node: node --test test/larare-ui-delar.test.js
 // ============================================================================
 
-import { before, describe, it } from "node:test";
+import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { installera, klick, lage, lugn, paSidan, tryck } from "./helpers/larare-ui-dom.js";
+import { installera, klick, lugn, paSidan, tryck } from "./helpers/larare-ui-dom.js";
 
-let ui, doc;
-installera();
-before(() => ({ ui, doc } = lage));
+const { ui, doc } = await installera();
 
 it("ihopfällbara delar: aria-expanded följer med, och att öppna en stänger aldrig en annan", () => {
   const delar = ["A", "B", "C"].map((rubrik) => ui.fallbar({ rubrik, innehall: rubrik }));

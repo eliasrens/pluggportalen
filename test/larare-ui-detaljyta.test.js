@@ -5,13 +5,11 @@
 // Ren Node: node --test test/larare-ui-detaljyta.test.js
 // ============================================================================
 
-import { before, describe, it } from "node:test";
+import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { installera, klick, lage, paSidan, tryck } from "./helpers/larare-ui-dom.js";
 
-let ui, doc;
-installera();
-before(() => ({ ui, doc } = lage));
+const { ui, doc } = await installera();
 
 describe("detaljytan", () => {
   function yta(o = {}) {
