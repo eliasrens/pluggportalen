@@ -15,7 +15,8 @@
 //   gang.stada()
 // ============================================================================
 
-import { FIGUR_BREDD, laddaFigurBilder } from "../tre/figur-bild.js";
+import { FIGUR_BREDD } from "../tre/figur-bild.js";
+import { laddaUtseende } from "./rum-figur.js";
 import { skapaGaHud } from "./rum-ga-hud.js";
 import { harPlats, skapaInne } from "./rum-inne.js";
 
@@ -32,7 +33,7 @@ const TEXT = {
 };
 const FINGER = "rum3d-finger", INNE = "rum3d-inne";
 
-export function skapaGang({ rot, yta, titel, lugnt, ljus, avatar, stangOverst, rummet, vid, laddaFigur = laddaFigurBilder }) {
+export function skapaGang({ rot, yta, titel, lugnt, ljus, avatar, stangOverst, rummet, vid, laddaFigur = laddaUtseende }) {
   let inne = null, knappar = null, figur = null, pa = null, plats = null, paVag = false;
   yta.setAttribute("aria-label", YTA.moblera);
 
@@ -40,15 +41,20 @@ export function skapaGang({ rot, yta, titel, lugnt, ljus, avatar, stangOverst, r
     const { avatarId, avatarItems } = avatar();
     return JSON.stringify([avatarId, avatarItems]);
   };
-  /** Bilderna på elevens figur, i de kläder hen har när de är klara. Byter hen under tiden hämtas de nya. */
+  /** Släpper en figur i 3D som aldrig visades. Den som syns i rummet släpper rum-inne.js. */
+  const kasta = (f) => { if (f && f !== pa) f.klar.then((u) => u.slapp?.(), () => {}); };
+  /** Elevens figur, i de kläder hen har när den är klar. Byter hen under tiden hämtas de nya. → { nyckel, klar, utseende } */
   async function hamtaFigur() {
     for (;;) {
       const nyckel = klader();
-      if (figur?.nyckel !== nyckel) figur = { nyckel, bilder: laddaFigur({ ...avatar(), bredd: FIGUR_BREDD, gransMs: FIGUR_MS }) };
+      if (figur?.nyckel !== nyckel) {
+        kasta(figur);
+        figur = { nyckel, klar: laddaFigur({ ...avatar(), T: rummet().scen?.tre.T, lugnt, bredd: FIGUR_BREDD, gransMs: FIGUR_MS }) };
+      }
       const denna = figur;
       try {
-        const bilder = await denna.bilder;
-        if (klader() === nyckel) return bilder;
+        denna.utseende = await denna.klar;
+        if (figur === denna && klader() === nyckel) return denna;
       } catch (err) {
         if (figur === denna) figur = null; // nästa gång görs ett nytt försök
         if (klader() === nyckel) throw err;
@@ -62,16 +68,16 @@ export function skapaGang({ rot, yta, titel, lugnt, ljus, avatar, stangOverst, r
     if (!harPlats(m.rum)) return hud.sag(TEXT.fullt);
     spar.nu();
     paVag = true;
-    let bilder = null;
+    let ny = null;
     try {
-      bilder = await hamtaFigur();
+      ny = await hamtaFigur();
     } catch (err) {
       console.warn("Rummet i 3D: figuren gick inte att rita", err);
     } finally {
       paVag = false;
     }
     if (rummet().scen !== scen || m.hall) return; // rummet stängdes, eller eleven tog upp en möbel under tiden
-    if (!bilder) return hud.sag(TEXT.figur);
+    if (!ny) return hud.sag(TEXT.figur);
     if (!harPlats(m.rum)) return hud.sag(TEXT.fullt);
 
     m.valj(null);
@@ -81,9 +87,9 @@ export function skapaGang({ rot, yta, titel, lugnt, ljus, avatar, stangOverst, r
     knappar = skapaGaHud({ vid: { ut: gaUt, anvand: () => inne?.anvand(), hoppa: () => inne?.hoppa(), knapp: (dir) => inne?.styr.knapp(dir) } });
     rot.append(...knappar.delar);
     hud.sag(rot.classList.contains(FINGER) ? TEXT.finger : TEXT.tangenter);
-    pa = bilder;
+    pa = ny;
     inne = skapaInne({
-      scen, bilder, lugnt, yta, rum: m.rum, plats,
+      scen, utseende: ny.utseende, lugnt, yta, rum: m.rum, plats,
       vid: {
         tips: (text) => knappar.tips(text), sag: hud.sag, gaTill: vid.bytRum, visa: vid.visa, losa: vid.losa, slappt: () => knappar?.slapp(),
         ut: () => { if (!stangOverst()) gaUt(); }, // Escape
@@ -105,6 +111,9 @@ export function skapaGang({ rot, yta, titel, lugnt, ljus, avatar, stangOverst, r
     inne.stada();
     knappar.stada();
     inne = knappar = null;
+    // Figuren i 3D är släppt, och en reserv ska inte bli kvar: nästa gång laddas figuren på nytt.
+    if (figur === pa && (pa.utseende.figur3d || pa.utseende.reserv)) figur = null;
+    pa = null;
     rot.classList.remove(INNE);
     yta.setAttribute("aria-label", YTA.moblera);
   }
@@ -144,13 +153,15 @@ export function skapaGang({ rot, yta, titel, lugnt, ljus, avatar, stangOverst, r
     },
     async nyaKlader() {
       if (!inne) return; // annars ritas de när eleven går in
-      const bilder = await hamtaFigur().catch(() => null);
-      if (!bilder || !inne || bilder === pa) return;
-      pa = bilder;
-      inne.byt(bilder);
+      const ny = await hamtaFigur().catch(() => null);
+      if (!ny || !inne || ny === pa) return;
+      pa = ny;
+      inne.byt(ny.utseende);
     },
     stada() {
       avsluta();
+      kasta(figur);
+      figur = null;
       rot.removeEventListener("pointerdown", vidPekare, true);
       for (const el of [rot, titel]) el.removeEventListener("click", vidKlick);
     },

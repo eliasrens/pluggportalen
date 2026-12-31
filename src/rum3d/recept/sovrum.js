@@ -24,7 +24,8 @@ const LJUS = { [GRONT]: "#c9f0dc", [ROSA]: "#ffd3e2" };
 
 export const SOVRUM = {
   sang: {
-    yta: [1.5, 2.5], hojd: 1.1, sitt: [0.66, 0.3],
+    yta: [1.5, 2.5], hojd: 1.1,
+    sov: { hojd: 0.72, huvud: -0.8, fran: -1.08, till: 1.08, bredd: 1.38, tacke: [BLA, "#ddf0fb"] },
     delar: [
       ...ben(0.6, 1.05, 0.2, TRAM, 0.07),
       lada([1.45, 0.26, 2.35], TRA, [0, 0.3, 0]),
@@ -41,7 +42,8 @@ export const SOVRUM = {
     ],
   },
   enkelsang: {
-    yta: [1, 2], hojd: 1, sitt: [0.62, 0.3],
+    yta: [1, 2], hojd: 1,
+    sov: { hojd: 0.66, huvud: -0.6, fran: -0.83, till: 0.84, bredd: 0.94, tacke: [GRONT, LJUS[GRONT]] },
     delar: [
       ...ben(0.38, 0.86, 0.2, TRAM, 0.06),
       lada([0.9, 0.2, 1.84], TRA, [0, 0.28, 0]),
@@ -53,8 +55,9 @@ export const SOVRUM = {
     ],
   },
   vaningsang: {
-    // Eleven sitter i den övre sängen. I den undre hade huvudet gått igenom den övre.
-    yta: [1.5, 2.5], hojd: 2.2, sitt: [1.76, 0.2],
+    // Eleven sover i den övre sängen. Den undre syns knappt under den.
+    yta: [1.5, 2.5], hojd: 2.2,
+    sov: { hojd: 1.8, huvud: -0.78, fran: -1.06, till: 1, bredd: 1.24, tacke: [ROSA, LJUS[ROSA]] },
     delar: [
       ...[[-0.66, -1.12], [0.66, -1.12], [-0.66, 1.06], [0.66, 1.06]].map(([x, z]) => lada([0.12, 2.16, 0.12], TRA, [x, 1.08, z], { runda: 0.04 })),
       ...[[0.5, GRONT, GUL], [1.6, ROSA, BLA]].flatMap(([y, farg, kudde]) => [
@@ -70,7 +73,8 @@ export const SOVRUM = {
     ],
   },
   hangmatta: {
-    yta: [2, 1], hojd: 1.4, sitt: [0.48, 0.05],
+    yta: [2, 1], hojd: 1.4,
+    sov: { hojd: 0.62, huvud: -0.38, fran: -0.8, till: 0.62, bredd: 0.8, tacke: ["#f49e4c", "#fde9a8"], langs: "x" },
     delar: [
       ...[-1, 1].flatMap((s) => [
         ror([s * 0.93, 0, -0.4], [s * 0.8, 1.32, 0], 0.045, TRA),
@@ -87,7 +91,8 @@ export const SOVRUM = {
     ],
   },
   golvmadrass: {
-    yta: [1, 2], hojd: 0.35, sitt: [0.26, 0.3],
+    yta: [1, 2], hojd: 0.35,
+    sov: { hojd: 0.3, huvud: -0.66, fran: -0.98, till: 0.92, bredd: 0.96, tacke: [ROD, "#ffb1b8"] },
     delar: [
       lada([0.9, 0.2, 1.9], KRAM, [0, 0.13, 0], { runda: 0.09 }),
       ...[-0.7, -0.4].flatMap((z) => [-0.45, 0.45].map((x) => kula(0.022, TRAM, [x, 0.13, z], { kant: 0 }))),

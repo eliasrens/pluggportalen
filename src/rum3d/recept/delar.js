@@ -10,12 +10,19 @@
 //     bord: 0.8,          småsaker får stå på den, på den höjden
 //     rundSkiva: true,    skivan är rund eller oval: ingen småsak får ställas i ytans hörn, där det är luft
 //     lyser: 1.55,        en lampa: så högt upp sitter ljuset
-//     sitt: [0.62, 0.1],  går att sitta på: höjden, och hur långt fram från mitten
+//     sitt: [0.62, 0.1],  går att sitta på: höjden, och hur långt fram från mitten. Fötterna ska nå ut över sitsens kant: 0,36 meter
+//     sov: {              en säng: går att sova i, och har då inget `sitt`
+//       hojd: 0.72,         figurens rygg, lite över madrassen så att huvudet vilar på kudden
+//       huvud: -0.8,        kuddens mitt längs sängen, från mitten. Huvudet ligger åt −z
+//       fran: -1.08, till: 1.08   gaveln och fotändan: där emellan ska figuren och täcket få plats
+//       bredd: 1.38, tacke: [färg, vikens färg],   täcket som läggs över figuren
+//       langs: "x",         huvudet åt −x i stället (hängmattan)
+//     },
 //     delar: [ lada(…), cyl(…), kula(…), ...ben(…) ],
 //   }
 //
 // Saknas `delar` saknar saken recept och visas som en platt bild av 2D-konsten (rum-bild.js).
-// Fyll då i delar, och sitt och lyser enligt docs/rum-3d/INVENTERING-SAKER.md. Måtten får ändras.
+// Fyll då i delar, och sitt, sov och lyser enligt docs/rum-3d/INVENTERING-SAKER.md. Måtten får ändras.
 //
 // En sak på golvet står på y = 0 med framsidan mot +z. En väggsak har mitten i origo och
 // baksidan mot väggen på z = 0.
