@@ -276,3 +276,13 @@ describe("Läsresans milstolpar (val 15)", () => {
     }
   });
 });
+
+describe("Ekvationsresan: elevens detaljer", () => {
+  it("nivåkurvan ritas när eleven har minst två uppgifter", async () => {
+    const { curveHtml } = await import("../src/teacher-ekvationsresan-elev.js");
+    const forsok = [3, 2, 1].map((i) => ({ taskId: `t${i}`, level: i, stars: 3, solved: true, completedAt: i * 1000 }));
+    const html = curveHtml(forsok);
+    assert.match(html, /<svg/);
+    assert.match(html, /från 1 till 3/);
+  });
+});

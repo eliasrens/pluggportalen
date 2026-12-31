@@ -194,8 +194,8 @@
 .mk-page .provl-st-linje-p { stroke: var(--lu-bakgrund); }
 .mk-page .live-class-stats .live-table { margin-bottom: var(--lu-avst-24); }
 .mk-page .live-class-stats .live-win th { color: var(--lu-text); }
-.mk-page .mdl-kallor { gap: 0 var(--lu-avst-12); }
-.mk-page .mdl-kalla { padding: 0; background: none; font-size: var(--lu-text-1); }
+.mk-page .mdl-kallor { display: table-cell; }
+.mk-page .mdl-kalla { margin-right: var(--lu-avst-12); padding: 0; background: none; font-size: var(--lu-text-1); }
 .mk-page .mdl-elev { padding: 0; border: 0; background: none; }
 .mk-page .mdl-topp { display: grid; gap: var(--lu-avst-16); margin-bottom: var(--lu-avst-24); }
 .mk-page .mdl-lagnamn { font-size: var(--lu-text-3); font-weight: 600; }
@@ -243,6 +243,11 @@
 /* Breda tabeller rullar för sig i den smala ytan */
 .mk-page .kl-statdetalj .table-scroll { overflow-x: auto; }
 .mk-page .kl-statdetalj :is(.tbl, .ekt-ind) :is(th, td) { height: 36px; }
+/* Färdigheterna på två rader: namn, värde och läge – under dem stapeln och antalet */
+.mk-page .kl-statdetalj .ekt-ind tr { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 2px var(--lu-avst-12); align-items: center; padding: var(--lu-avst-8) 0; border-bottom: 1px solid var(--lu-linje); }
+.mk-page .kl-statdetalj .ekt-ind :is(th, td) { width: auto; height: auto; padding: 0; border: 0 !important; }
+.mk-page .kl-statdetalj .ekt-ind .ekt-ind-bar { grid-area: 2 / 1; }
+.mk-page .kl-statdetalj .ekt-ind .lrt-of { grid-area: 2 / 2 / auto / span 2; text-align: right; }
 .mk-page .kl-statdetalj :is(.brl-omg-rad, .brl-u-rad, .ekt-att):hover > *, .mk-page .kl-statdetalj .brl-u-rad[aria-expanded="true"] > * { background: var(--lu-hovring); }
 .mk-page .kl-statdetalj .ekt-att.is-vald td { background: var(--lu-hovring); }
 .mk-page .kl-statdetalj :is(.brl-omg-rad, .brl-u-rad, .ekt-att):focus-visible { outline: 2px solid var(--lu-markering); outline-offset: -2px; }

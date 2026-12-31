@@ -18,7 +18,7 @@ import { avatarEmoji } from "./avatars.js";
 import { el, esc, icon } from "./teacher-shared.js";
 import { visaDetalj } from "./teacher-detalj.js";
 import { LEVEL_MAX } from "./ekvationsresan/config.js";
-import { TREND, dragText, forsokRader, hjalpText, ms, nivaKurva, nivaNamn, rakneGang, svarRader } from "./ekvationsresan/larare.js";
+import { NIVAER, TREND, dragText, forsokRader, hjalpText, ms, nivaKurva, nivaNamn, rakneGang, svarRader } from "./ekvationsresan/larare.js";
 import { rowsHtml } from "./ekvationsresan/min-losning.js";
 
 /** Så många senaste uppgifter läses och visas. */
