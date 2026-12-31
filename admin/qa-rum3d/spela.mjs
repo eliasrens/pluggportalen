@@ -1,0 +1,100 @@
+// Öppnar 3D-rummet i den riktiga appen (preview-rum-3d-app.html, databas i minnet) och spelar det som ska mätas (#1013).
+//   const s = await oppna({ rot, kort })     en webbläsare och en filserver
+//   await s.rum({ antal, litet, niva, … })   en ny flik i samma webbläsare med det rummet, i helskärm 1366 × 768
+//   await s.mat(namn, "snurra(8000)")        spelar in medan sida.js gör det. → rad
+import { execFileSync } from "node:child_process";
+import { readFileSync } from "node:fs";
+import { cpus } from "node:os";
+import { join } from "node:path";
+import { kortval, starta } from "../../docs/qa-skarpa/skript/chrome.mjs";
+import { serva } from "../../docs/qa-skarpa/skript/server.mjs";
+import { lager } from "./matrum.mjs";
+
+export const BREDD = 1366, HOJD = 768;
+const SIDA = readFileSync(new URL("./sida.js", import.meta.url), "utf8");
+const vanta = (ms) => new Promise((r) => { setTimeout(r, ms); });
+
+/** Datorns last just nu: andra avläsningen i top (den första är ett snitt sedan starten). */
+export function last() {
+  const ut = execFileSync("top", ["-b", "-d", "3", "-n", "2", "-w", "200"], { encoding: "utf8", env: { ...process.env, LC_ALL: "C" } });
+  const sista = ut.slice(ut.lastIndexOf("\ntop - ")), ledig = Number(/([\d.]+)\s*id/.exec(sista)?.[1]);
+  const mest = sista.split("\n").map((r) => r.trim().split(/\s+/)).filter((f) => /^\d+$/.test(f[0]) && Number(f[8]) >= 10).map((f) => `${f[11]} ${f[8]} %`);
+  return { upptaget: Number((100 - ledig).toFixed(1)), karnor: cpus().length, mest: mest.slice(0, 4) };
+}
+
+export async function oppna({ rot, kort }) {
+  const [flaggor, env] = kortval(kort), srv = await serva(rot);
+  const c = await starta([...flaggor, `--window-size=${BREDD},${HOJD}`], env);
+  const { cdp, js } = c;
+  await cdp("Emulation.setDeviceMetricsOverride", { width: BREDD, height: HOJD, deviceScaleFactor: 1, mobile: false });
+  await cdp("Performance.enable");
+  let skript = null, nr = 0;
+
+  const tills = async (uttryck, vad, ms = 20000) => {
+    for (const slut = Date.now() + ms; Date.now() < slut; await vanta(100)) if (await js(uttryck)) return;
+    throw new Error(`${vad} hände inte på ${ms / 1000} s. Läge: ${JSON.stringify(await js("__m.lage()"))}`);
+  };
+  /** Ett riktigt musklick: helskärm kräver det. */
+  async function klick(valjare) {
+    const { x, y } = await js(`(() => { const r = document.querySelector(${JSON.stringify(valjare)}).getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 }; })()`);
+    for (const type of ["mouseMoved", "mousePressed", "mouseReleased"]) await cdp("Input.dispatchMouseEvent", { type, x, y, button: type === "mouseMoved" ? "none" : "left", clickCount: 1 });
+  }
+
+  const s = {
+    js, tills, klick,
+    lage: () => js("__m.lage()"),
+    fel: () => c.logg,
+    /** niva: 0, 1 eller 2 från start. Utan den startar rummet som hos en ny elev. */
+    async rum({ niva = null, rum = 1, antal = 40, litet = false } = {}) {
+      if (skript) await cdp("Page.removeScriptToEvaluateOnNewDocument", { identifier: skript });
+      const nyckel = `fall${++nr}`, fs = JSON.stringify(JSON.stringify(lager({ antal, litet, rum })));
+      const minne = `if (sessionStorage.getItem("matning") !== "${nyckel}") { sessionStorage.clear(); localStorage.clear(); sessionStorage.setItem("matning", "${nyckel}"); localStorage.setItem("pv1011.fs", ${fs}); ${niva === null ? "" : `sessionStorage.setItem("pp:rum3d:niva", "${niva}");`} }`;
+      ({ identifier: skript } = await cdp("Page.addScriptToEvaluateOnNewDocument", { source: `if (location.protocol === "http:") { try { ${minne} } catch {}\n${SIDA} }` }));
+      await cdp("Page.navigate", { url: "about:blank" });
+      await cdp("Page.navigate", { url: `http://127.0.0.1:${srv.port}/preview/preview-rum-3d-app.html?som=elev1` });
+      await tills("!!window.__m?.scen && !!document.querySelector('.rum3d-lada')", "rummet öppnas", 30000);
+      await klick(".rum3d-vy > :last-child");
+      await tills(`document.querySelector(".rum3d-yta").clientWidth === ${BREDD} && document.querySelector(".rum3d-yta").clientHeight === ${HOJD}`, "helskärm");
+      if (litet) {
+        await klick(".rum3d-rum:nth-of-type(2)");
+        await tills(`__m.lage().saker === ${antal}`, "det lilla rummet");
+      }
+      const l = await s.lage();
+      if (l.saker !== antal || l.djur !== 5) throw new Error(`rummet har ${l.saker} saker och ${l.djur} djur`);
+      return l;
+    },
+    async mat(namn, spel) {
+      await js("__m.start()");
+      const svar = await js(`__m.${spel}`), tal = await js("__m.stopp()");
+      return { namn, svar, ...tal, lage: await s.lage() };
+    },
+    kostar: async () => { await js("__m.start()"); const k = await js("__m.kostar()"); await js("__m.stopp()"); return k; },
+    async gaIn() {
+      await klick(".rum3d-gain");
+      await tills("!!document.querySelector('.rum3d-inne')", "eleven går in");
+      await vanta(600);
+    },
+    async kvall() {
+      await klick(".rum3d-vy [aria-label='Kväll']");
+      await vanta(600);
+    },
+    /** MB i sidans minne efter städning, och hur stor del av en kärna sidan använder. */
+    async minne() {
+      await cdp("HeapProfiler.collectGarbage");
+      const { metrics } = await cdp("Performance.getMetrics");
+      return metrics.find((x) => x.name === "JSHeapUsedSize").value / 1e6;
+    },
+    async arbetstid() {
+      const { metrics } = await cdp("Performance.getMetrics");
+      return metrics.find((x) => x.name === "TaskDuration").value;
+    },
+    async bild(fil) {
+      const { data } = await cdp("Page.captureScreenshot", { format: "webp", quality: 80 });
+      (await import("node:fs")).writeFileSync(fil, Buffer.from(data, "base64"));
+    },
+    vanta,
+    async stang() { await c.stang(); srv.stang(); },
+  };
+  return s;
+}
+export const ROT = join(new URL("../..", import.meta.url).pathname);
