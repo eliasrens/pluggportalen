@@ -1,6 +1,6 @@
 # Rummet i 3D: val på vägen
 
-Uppdraget: [UTVECKLINGSUPPDRAG_RUM_3D.md](../UTVECKLINGSUPPDRAG_RUM_3D.md). Varje del lägger till sina val här.
+Uppdraget: [UTVECKLINGSUPPDRAG_RUM_3D.md](../UTVECKLINGSUPPDRAG_RUM_3D.md). Varje del lägger till sina val här. Gården som göms: [val/garden.md](val/garden.md).
 
 ## Val vi gjorde åt dig
 

@@ -101,6 +101,8 @@ registreraMat({
 
 `ge` anropar appens egen datafunktion. Raderna och valen: [rum-3d/val/djur.md](rum-3d/val/djur.md).
 
+Gården är gömd med `GARDEN_SYNS` i `src/gard-syns.js` (#1027). Då äter hästen, kon och grisen hö: [rum-3d/val/garden.md](rum-3d/val/garden.md).
+
 ## Sparningen
 
 `rum-spara.js` är den enda filen i `src/rum3d/` som skriver rummet. Mat, namn, gåvor och kläckning skrivs av appens egna funktioner, från
