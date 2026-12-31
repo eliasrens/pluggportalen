@@ -14,12 +14,18 @@ Bocka av med commit eller prov. Filerna och raderna gäller den gren där felet 
   vid datorn, och för Matchdagen och "Ta ur klassen" står elevens namn i den. `src/larare-klassen/missat.js:21` och `:36`.
   Förslag: visa ingen ruta när ingen lärare är inloggad.
 - [ ] **Inget meddelande** när "Lås klassen" eller en elevs nivå inte går att spara sedan läraren har lämnat sidan (#995).
+  `src/teacher-class-lock.js:170` (`gor()`), `src/larare-klassen/nivaer.js:68` och `direktval.js`. Anropa `sagMissat()` när
+  knappen inte längre visas. Kolla också "Ta bort konto" i `teacher-elever-atgarder.js`; där är det inte bekräftat.
 
 - [ ] **Ostadigt test `laxor-lank-982`:** `test/helpers/laxlank-rig.mjs:190` väntar 150 ms på adress och vy, men inte på
   sidomenyn. Med 25 % processor föll det 8 av 8 gånger, med full processor 0 av 8 (#997). Vänta på menyn, med ett tak.
 
 ## Måste provas
 
+- [ ] De fyra första punkterna ovan går att återskapa så här: låt svaren ta 700 ms, slå om fyra reglage snabbt och logga ut
+  eller ladda om. Räkna hur många som kom fram (#995).
+- [ ] Ungefär 20 av raderna märkta D i inventeringen är inte klickade hela vägen, och D-genomgången är inte gjord om efter
+  de sista rättningarna (#995).
 - [ ] Elevens vy under pågående Meteorstorm och Kurragömma är oförändrad (#996 jämförde bara lobbyn).
 - [ ] "Förhandsvisa som elev" på 1280 px låg 7,5 px i sidled, troligen för rullningslisten (#996).
 - [ ] Rättning som årskurslärare, med nekad utbetalning, mot reglerna i emulatorn (#996).
