@@ -64,7 +64,7 @@ export async function skapaSidRigg() {
         });
       };
       const sida = oppnaRumSida({
-        lager, titel, laddaScen: async () => (o) => (scen = skapaRumScen({ T: scenen.T, skapaRenderare, ...o, fastNiva: niva })),
+        lager, titel, avatar: () => ({ avatarId: sd.avatarId, avatarItems: sd.avatarItems }), laddaScen: async () => (o) => (scen = skapaRumScen({ T: scenen.T, skapaRenderare, ...o, fastNiva: niva })),
       });
       const rot = lager.children[0];
       const s = {

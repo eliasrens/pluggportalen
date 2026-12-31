@@ -40,7 +40,7 @@ export const VARDAGSRUM = {
     ],
   },
   sittpuff: {
-    yta: [1, 1], hojd: 0.6, sitt: [0.58, 0.05],
+    yta: [1, 1], hojd: 0.6, sitt: [0.58, 0.12],
     delar: [
       kula(0.48, GRON, [0, 0.3, 0], { skala: [1, 0.68, 1] }),
       kula(0.3, "#7fd6bf", [0, 0.52, 0.02], { skala: [1, 0.3, 1], kant: 0 }),

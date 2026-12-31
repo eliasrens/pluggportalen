@@ -222,3 +222,19 @@ test("den platta figuren ligger på rygg med huvudet på kudden, och framsidan s
     g.stang();
   }
 });
+
+test("den som sover eller sitter kostar högst ett ritanrop mer än den som står, och högst fem", async () => {
+  const kostar = (rot) => {
+    let antal = 0;
+    rot.traverseVisible((o) => { if (o.isMesh && o.geometry.attributes.position.count) antal += (o.material.side === T.DoubleSide ? 2 : 1) + (o.castShadow ? 1 : 0); });
+    return antal;
+  };
+  for (const id of ["sang", "soffa"]) for (const utseende of [await i3d("fox", ["keps"]), platt()]) {
+    const g = vid(id, 0, { utseende }), star = kostar(g.scen.varld);
+    g.tryck("e");
+    g.steg(25);
+    const vilar = kostar(g.scen.varld);
+    assert.ok(vilar <= star + 1 && vilar <= 5, `${id}: ${star} → ${vilar}`);
+    g.stang();
+  }
+});
