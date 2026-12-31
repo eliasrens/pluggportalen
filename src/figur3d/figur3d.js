@@ -20,6 +20,7 @@
 import { antalNat, antalTrianglar, byggGeo, byggMaterial, byggSkugga, dela } from "./bygg.js";
 import { PER_METER } from "./delar.js";
 import { medUppstick } from "./genom.js";
+import { liggvinkel } from "./handsaker.js";
 import { medDetalj, normaler } from "./nat.js";
 import { REGISTER, STANDARD, figurLaddare, saknasI3d } from "./register.js";
 import { GANGFART, HOPP_TID, LUGN_DEL, RORELSER, VILA, blanda, gangKlocka, stallning } from "./rorelser.js";
@@ -120,6 +121,9 @@ export function skapaFigur(T, { avatarId, evo, avatarItems = [], rorelse = "sta"
     inre.add(mesh);
   }
 
+  /** Har figuren något i handen? */
+  const bar = () => burna.some((plagg) => plagg.plats === "hand");
+
   /** Kroppen är en geometri, kläderna en och det genomskinliga en. Med skuggan högst fyra ritanrop. */
   function byggForm({ baraKlader = !!kropp.meshar.kropp } = {}) {
     const { recept, material } = kropp, { matt } = recept, bygg = (f) => medDetalj(enkel ? ENKEL : 1, () => f(matt));
@@ -134,6 +138,8 @@ export function skapaFigur(T, { avatarId, evo, avatarItems = [], rorelse = "sta"
     const { tata, genom } = dela(burna.flatMap((plagg) => (plagg === hatt ? bygg((m) => medUppstick(recept, hatt, m)) : bygg(plagg.delar))));
     satMesh("klader", tata, material.tat);
     satMesh("genom", genom, material.genom);
+    const sak = burna.find((plagg) => plagg.plats === "hand");
+    kropp.bas.satLigger(sak ? liggvinkel(sak, matt) : 0);
     satStall(stallNu());
   }
 
@@ -145,12 +151,12 @@ export function skapaFigur(T, { avatarId, evo, avatarItems = [], rorelse = "sta"
 
   /** Ställningen nu, med övergången från den förra rörelsen. */
   function stallNu() {
-    const { matt } = kropp.recept, val = { tid: nu.tid, langd };
+    const { matt } = kropp.recept, val = { tid: nu.tid, langd, bar: bar() };
     if (nu.hojd !== undefined) val.hojd = nu.hojd * PER_METER;
     if (lugnt && hoppar()) {
       // Bara upp och ner, i ställningen figuren hade.
       const lyft = stallning("hoppa", t, matt, val).lyft / LUGN_DEL;
-      return { ...stallning("sta", 0, matt), lyft };
+      return { ...stallning("sta", 0, matt, { bar: bar() }), lyft };
     }
     const mal = stallning(lugnt && nu.namn === "ga" ? "sta" : nu.namn, stilla() ? 0 : t, matt, val);
     if (!fran) return mal;
@@ -230,7 +236,7 @@ export function skapaFigur(T, { avatarId, evo, avatarItems = [], rorelse = "sta"
     huvud() {
       if (!kropp) return null;
       const { matt } = kropp.recept, mal = hoppar() ? sedan : nu;
-      kropp.bas.stall(stallning(mal.namn, 0, matt, mal.hojd === undefined ? {} : { hojd: mal.hojd * PER_METER }));
+      kropp.bas.stall(stallning(mal.namn, 0, matt, { bar: bar(), ...(mal.hojd === undefined ? {} : { hojd: mal.hojd * PER_METER }) }));
       const p = kropp.bas.punkt("huvud", matt.huvud.mitt);
       kropp.bas.stall(stall);
       return p;

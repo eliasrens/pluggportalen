@@ -7,14 +7,12 @@
 import { ladHuvud, ladKropp, ladYta, lada, ladaUr, tagg } from "../kantigt.js";
 import { skapaMatt } from "../fasten.js";
 import { agg, bana, ror } from "../nat.js";
+import { rekt } from "../plaggbild.js";
 import { BLACK, HANDFRAM, LINJE, TUNN, arm, benen, black, del, kinder, ogon, ritat } from "../delar.js";
 import { drag, flack, form, gommer, linje, over, par, prick, stickerPar, tat, uppstick } from "../standard.js";
 
 const METALL = "#A9C2DE", MORK = "#7E97B8", GUL = "#F2A93B", ROD = "#EF6F6C", GRON = "#6FC66F", VIT = "#ffffff";
 
-/** <rect> som path. */
-const rekt = (x, y, b, h, r) =>
-  `M${x + r} ${y} L${x + b - r} ${y} Q${x + b} ${y} ${x + b} ${y + r} L${x + b} ${y + h - r} Q${x + b} ${y + h} ${x + b - r} ${y + h} L${x + r} ${y + h} Q${x} ${y + h} ${x} ${y + h - r} L${x} ${y + r} Q${x} ${y} ${x + r} ${y}`;
 const lock = (led, [x, y, b, h, r], yta, farg, val) => flack(led, rekt(x, y, b, h, r), [x + b / 2, y + h / 2], yta, farg, { steg: 5, ringar: 3, ...val });
 /** <line> eller <path> i luften: ett runt streck. */
 const trad = (led, punkter, bredd = LINJE, nv = 6) => black(led, ror(punkter, bredd / 2, { nu: 8, nv }));

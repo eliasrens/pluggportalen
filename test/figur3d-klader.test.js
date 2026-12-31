@@ -50,12 +50,12 @@ test("två snabba klädbyten där det äldre laddas klart sist: det sista valet 
   const r = styrt(TESTREGISTER), f = skapaFigur(T, { avatarId: "fox", register: r });
   r.slapp("fox");
   await f.klar;
-  const forst = f.kla(["keps"]), sedan = f.kla(["ballong"]);
+  const forst = f.kla(["keps"]), sedan = f.kla(["jul-rosiga-kinder"]);
   r.slapp("fox"); // figurens recept frågas efter varje gång, och svarar direkt i verkligheten
-  r.slapp("ballong");
+  r.slapp("jul-rosiga-kinder");
   assert.deepEqual(await sedan, { visas: true, saknas: [] });
   const ratt = trianglar(f, "klader");
-  assert.ok(trianglar(f, "genom") > 0, "ballongen syns");
+  assert.ok(trianglar(f, "genom") > 0, "kinderna syns");
   r.slapp("keps");
   assert.deepEqual(await forst, { visas: true, saknas: [] }, "det äldre löftet svarar för det som visas");
   await lugna();
@@ -70,10 +70,10 @@ test("nytt klädval medan figuren själv laddas: bara det sista syns, och figure
   const start = f.klar;
   f.kla(["cape"]);
   f.kla([]);
-  const sist = f.kla(["ballong"]);
+  const sist = f.kla(["jul-rosiga-kinder"]);
   assert.equal(f.klar, sist);
   assert.equal(f.stega(0.1), false, "inget att rita än");
-  for (const id of ["ballong", "cape", "keps", "cat"]) { r.slapp(id); await lugna(); }
+  for (const id of ["jul-rosiga-kinder", "cape", "keps", "cat"]) { r.slapp(id); await lugna(); }
   for (const lofte of [start, sist]) assert.deepEqual(await lofte, { visas: true, saknas: [] });
   assert.deepEqual(ritas(f), ["genom", "klader", "kropp", "skugga"]);
   const antal = kvar();

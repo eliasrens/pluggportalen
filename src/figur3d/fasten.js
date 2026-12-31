@@ -6,6 +6,7 @@
 //            ga = när figuren går, mer för den som har ull, skal eller taggar som armen ska svänga förbi
 //            sving = hur långt fram och bak armen svänger, 1 = som de andra. upp = när figuren vinkar, mindre för den
 //            som har ett brett huvud. lut = så mycket framåt, i radianer. sova = i sängen, sitt = när den sitter
+//            bar = höger arm när den bär något: så långt ut att saken går fri från kroppen, också på en vinge
 //   leder    alla leder            { i, vid } ur LEDER, med receptets egna ändringar
 //   kropp    { profil, djup, yta(x, y), runt(a, y) }     bålen. yta = z framtill. runt = [x från mitten, z] på höjden y åt
 //            hållet a (0 = rakt fram), till det som går runt kroppen också när den inte är rund: skal, låda
@@ -58,16 +59,25 @@ export function aggHuvud(profil, djup, till) {
   };
 }
 
+/** Vinkeln där höger hand är så långt utanför kroppen att det den bär går fritt. Bara vingar och breda robotar behöver lyfta armen för det. */
+function barvinkel([x, y], [ax, ay], armH, sidan) {
+  const ut = 50 + sidan + LINJE / 2 + 10;
+  if (x > ut) return armH;
+  const langd = Math.hypot(x - ax, y - ay), grader = (v) => (v * 180) / Math.PI;
+  return armH + grader(Math.asin(Math.min(0.9, (ut - ax) / langd))) - grader(Math.atan2(x - ax, y - ay));
+}
+
 /** Fyller i det som är lika för de flesta figurer. Receptet anger bara det som skiljer. */
 export function skapaMatt({ kropp, huvud, ansikte = huvud.yta, vila, leder = {}, ogon = OGON, mun = 46, hals = {}, svans = null, sticker = [], hatt, hand, fot, rygg, golv, buk }) {
   const fotter = { ...FOT, ...fot }, hander = { ...HAND, ...hand }, bal = kropp.yta ?? kroppYta(kropp.profil, kropp.djup);
   const under = golv ?? fotter.y + fotter.r[1] + fotter.kant;
   const egna = { rot: { vid: [50, under, 0] }, handV: { vid: hander.V }, handH: { vid: hander.H }, ogon: { vid: [50, ogon.y, 12] }, blund: { vid: [50, ogon.y + 1, 12] }, ...leder };
   const djup = Math.max(...kropp.profil.map(([r]) => r)) * kropp.djup;
+  const runt = kropp.runt ?? ((a, y) => { const r = radieVid(kropp.profil, y); return [r * Math.sin(a), r * kropp.djup * Math.cos(a)]; });
   return {
-    vila: { ga: Math.min(25, vila.armV, vila.armH), sving: 1, upp: 138, lut: 0.25, sova: 22, sitt: 24, ...vila }, sticker, svans, huvud,
+    vila: { ga: Math.min(25, vila.armV, vila.armH), sving: 1, upp: 138, lut: 0.25, sova: 22, sitt: 24, bar: barvinkel(hander.H, egna.armH?.vid ?? LEDER.armH.vid, vila.armH, runt(Math.PI / 2, hander.H[1])[0]), ...vila }, sticker, svans, huvud,
     leder: Object.fromEntries(Object.entries(LEDER).map(([namn, led]) => [namn, { ...led, ...egna[namn] }])),
-    kropp: { runt: (a, y) => { const r = radieVid(kropp.profil, y); return [r * Math.sin(a), r * kropp.djup * Math.cos(a)]; }, ...kropp, yta: bal },
+    kropp: { ...kropp, runt, yta: bal },
     ansikte: { yta: ansikte, ogon, mun: { y: mun } },
     hatt: { ...HATT, ...hatt },
     hals: { nacke: 61, fram: 68.4, axel: [62, 114], ...hals },
