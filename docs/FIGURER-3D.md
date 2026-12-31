@@ -1,8 +1,10 @@
 # Figurerna i 3D
 
-Elevens figur med kläder i 3D: `src/figur3d/` (#1032, epic #1031). Alla 42 figurer finns: provets tre, de 21 på standardkroppen (#1033), ugglan, fåret, igelkotten, sköldpaddan, biet och roboten (#1034), och de tolv köpbara från Halloween och jul (#1035). Roboten har också sina fyra senare utseenden. Alla plagg finns också: de sista, ryggsakerna, kom med #1038. Modulen är inte inkopplad i appen än. Provet som ledde hit finns i [FIGURER-3D-PROV.md](FIGURER-3D-PROV.md).
+Elevens figur med kläder i 3D: `src/figur3d/` (#1032, epic #1031). Alla 42 figurer, robotens fyra senare utseenden och alla 70 plagg finns. Slutkontrollen gjordes i #1039. Modulen är inte inkopplad i den här grenen, se [Koppla in modulen](#koppla-in-modulen). Provet som ledde hit finns i [FIGURER-3D-PROV.md](FIGURER-3D-PROV.md).
 
-Titta själv: `preview/preview-figurer-3d.html`.
+Titta själv: `preview/preview-figurer-3d.html`. Bilder: [alla figurer fram och bak bredvid dagens bild](figurer-3d/alla-figurer.webp), [alla plagg fram och bak bredvid dagens bild](figurer-3d/alla-plagg.webp), [14 slumpade klädval i alla rörelser](figurer-3d/stickprov.webp).
+
+Innehåll: [Gränssnittet](#gränssnittet) · [Koppla in modulen](#koppla-in-modulen) · [Lägg till en figur](#lägg-till-en-figur) · [Lägg till ett plagg](#lägg-till-ett-plagg) · [Provsidan och mätningen](#provsidan-och-mätningen) · [Tester](#tester) · [Kända skillnader mot dagens bild](#kända-skillnader-mot-dagens-bild) · [Valen](#valen)
 
 ## Gränssnittet
 
@@ -113,15 +115,32 @@ Samma recept med färre steg i varje form, mellan en fjärdedel och en tredjedel
 
 | | Hel | Enklare | Hel, fem plagg | Enklare, fem plagg |
 |---|---|---|---|---|
-| Räven | 12 486 | 3 334 (27 %) | 24 140 | 7 148 |
-| Katten | 12 084 | 3 284 (27 %) | 23 738 | 7 098 |
-| Pingvinen | 8 516 | 2 547 (30 %) | 20 570 | 6 505 |
+| Räven | 12 822 | 3 378 (26 %) | 30 330 | 9 344 |
+| Katten | 12 084 | 3 284 (27 %) | 29 328 | 9 146 |
+| Pingvinen | 8 516 | 2 547 (30 %) | 25 166 | 8 173 |
 
-Gränser i testet: 13 000 och 4 000 trianglar för en figur, 7 000 och 3 200 för ett plagg. Tyngst är fjäderboan (6 472) och luciakronan (6 268, i den enklare formen 3 056). Strecken där öron och horn går genom hatten kommer till, högst 3 936 (koalan i stråhatten) och 1 104. Öronen själva räknas till figuren: de ritas en gång, med kroppen eller med hatten.
+De fem plaggen är keps, runda glasögon, pärlhalsband, ballong och hjältemantel.
+
+Gränser i testet: 13 000 och 4 000 trianglar för en figur, 7 000 och 3 200 för ett plagg. Tyngst på varje plats, hel och enklare form: luciakronan (6 268 / 3 056), tomteskägget (4 636 / 1 536), fjäderboan (6 472 / 1 656), blomman (3 212 / 742) och hjältemanteln (5 136 / 1 816). Strecken där öron och horn går genom hatten kommer till, högst 3 936 (koalan i stråhatten) och 1 104. Öronen själva räknas till figuren: de ritas en gång, med kroppen eller med hatten.
 
 ### Ritanrop
 
 Högst fyra, hur många plagg figuren än bär: kroppen, alla kläder, det genomskinliga i kläderna, och skuggan. Mätt med `renderer.info` på provsidan.
+
+## Koppla in modulen
+
+För den som visar figuren i ett rum eller ett spel. 3D-rummet på grenen `epic/mitt-rum-i-3d-m-blera-g-in-och-flera-rum-230d4f` är redan inkopplat, på en tidigare version av modulen. Läs `src/rum3d/rum-figur.js` och `rum-figur-3d.js` där som förebild. Ändringarna från #1037 och framåt är inte prövade i rummet.
+
+1. **Välj en gång, innan något visas.** Ladda `register.js` med `import()` och fråga `saknasI3d(avatarId, avatarItems)`. Är listan tom laddas `figur3d.js`, `skapaFigur` anropas och `klar` väntas in. Annars visas dagens platta figur (`byggFigur` i `src/tre/figur.js`), med alla kläder.
+2. **Ha en reserv.** Svarar `klar` med `visas: false`, går en `import()` fel eller tar det för lång tid (rummet väntar högst 4 sekunder), ska den platta figuren visas. Kalla `slapp()` på 3D-figuren då, också om den blir klar för sent. Figuren får aldrig saknas eller sakna ett plagg.
+3. **Skalan:** 1 enhet = 1 meter, som i rummet. Figuren ska inte skalas. Den platta bilden är också 1,5 meter hög, så de två går att byta rakt av.
+4. **Hållet:** framåt är +z. Rummets riktning är 0 längs +x och växer medurs uppifrån: `grupp.rotation.y = Math.PI / 2 - riktning`. Den platta figuren vänds mot kameran i stället. Det ska 3D-figuren inte göra.
+5. **Gången:** flytta gruppen själv och skicka farten, `satRorelse("ga", { tempo: fart / GANGFART })`. Minus är baklänges.
+6. **Sittandet:** ställ gruppen mitt i sitsen med y = 0 på golvet och skicka sitsens höjd, `satRorelse("sitta", { hojd })`. Med ryggsak behövs upp till 0,54 meter bakåt till ryggstödet, se [tabellen](#ryggsakerna-1038).
+7. **Sömnen:** `satRorelse("sova", { hojd })` med madrassens höjd. Fråga sedan `huvud()` och flytta gruppen så att huvudet hamnar på kudden. `hatthojd()` säger hur mycket plats hatten behöver till gaveln.
+8. **Ritslingan:** `andas: false` när figuren skapas och `satAndas(true)` när den sover. Rita när `stega(dt)` svarar `true` eller när gruppen eller kameran har flyttats. Annars ritar rummet hela tiden.
+9. **Klädbyte:** `kla(avatarItems)`, eller en ny figur. Fråga `saknasI3d` först också här. **Figurbyte** är alltid en ny `skapaFigur`.
+10. **När rummet stängs:** `slapp()`. Den tar inte bort något som andra figurer använder.
 
 ## Lägg till en figur
 
@@ -137,7 +156,7 @@ export const recept = {
 };
 ```
 
-Mått och punkter tas rakt ur SVG-konsten: x åt höger, y nedåt, 100 × 120. z är framåt. Formerna finns i `nat.js`. **Bygg alla former inne i `delar()`**, inte på modulnivå, annars får den enklare formen lika många trianglar. `standard.js` har standardkroppen, huvudet, öronen, nospartiet, munnarna och svansen ur `art-style.js`. `form()` gör en kudde av en sluten path i bilden: horn, man, vingar, skägg. `kantigt.js` har lådor med runda hörn och taggar.
+Mått och punkter tas rakt ur SVG-konsten: x åt höger, y nedåt, 100 × 120. z är framåt. Grundformerna (kulor, kroppar, rör) finns i `nat.js`, och de som tas ur bildens banor och ligger på en yta (streck, fyllningar, kuddar, remsor) i `bildform.js`. **Bygg alla former inne i `delar()`**, inte på modulnivå, annars får den enklare formen lika många trianglar. `standard.js` har standardkroppen, huvudet, öronen, nospartiet, munnarna och svansen ur `art-style.js`. `form()` gör en kudde av en sluten path i bilden: horn, man, vingar, skägg. `kantigt.js` har lådor med runda hörn och taggar.
 
 Det som går runt kroppen, huvudet eller en arm finns i `runtom.js`: remsor, band, ringar, hår, knappar och tyg med eget streck. `pingvin.js` har pingvinkroppen, som två figurer delar.
 
@@ -199,107 +218,101 @@ await matAlla({ klader: ["keps"], enkel: true }) // alla registrerade figurer
 
 Metoden är provets: 3D-figuren och dagens bild ritas i 280 × 352 bildpunkter, och siluetten är det båda täcker delat med det någon av dem täcker. Färgtalet är medelskillnaden per färgkanal, 0–255.
 
-| | Fram | Bak | Enklare form | Provet, samma mätning |
-|---|---|---|---|---|
-| Räven | 94,8 % | 85,3 % | 94,0 / 84,4 % | 94,9 / 85,3 % |
-| Katten | 93,7 % | 96,5 % | 92,8 / 95,1 % | 94,0 / 96,6 % |
-| Pingvinen | 98,4 % | 98,6 % | 97,9 / 97,8 % | 98,6 / 98,9 % |
+| Figur | Fram | Bak | Enklare, fram | Enklare, bak | Trianglar | Enklare |
+|---|---|---|---|---|---|---|
+| Räv (`fox`) | 94,7 % | 85,3 % | 94,2 % | 83,8 % | 12 822 | 3 378 |
+| Katt (`cat`) | 93,7 % | 96,5 % | 92,8 % | 95,1 % | 12 084 | 3 284 |
+| Pingvin (`penguin`) | 98,4 % | 98,6 % | 97,9 % | 97,8 % | 8 516 | 2 547 |
+| Hund (`dog`) | 95,8 % | 97,4 % | 94,2 % | 95,7 % | 11 437 | 3 112 |
+| Panda (`panda`) | 97,2 % | 97,6 % | 95,5 % | 95,6 % | 11 240 | 2 958 |
+| Groda (`frog`) | 96,4 % | 96,9 % | 95,5 % | 95,2 % | 10 648 | 2 742 |
+| Enhörning (`unicorn`) | 94,8 % | 96,6 % | 93,7 % | 95,5 % | 12 464 | 3 500 |
+| Drake (`dragon`) | 91,9 % | 95,3 % | 90,4 % | 93,6 % | 11 197 | 3 116 |
+| Lejon (`lion`) | 92,7 % | 95,2 % | 91,9 % | 94,8 % | 11 924 | 3 264 |
+| Koala (`koala`) | 97,3 % | 97,6 % | 95,3 % | 95,3 % | 11 120 | 2 946 |
+| Björn (`bjorn`) | 97,3 % | 97,6 % | 95,6 % | 95,6 % | 11 120 | 2 946 |
+| Tiger (`tiger`) | 95,2 % | 91,6 % | 93,4 % | 89,1 % | 12 692 | 3 528 |
+| Kanin (`rabbit`) | 96,7 % | 97,5 % | 95,0 % | 95,6 % | 10 478 | 2 752 |
+| Gris (`pig`) | 95,4 % | 96,5 % | 94,3 % | 95,2 % | 9 580 | 2 610 |
+| Ko (`cow`) | 94,8 % | 96,8 % | 93,1 % | 95,3 % | 12 776 | 3 410 |
+| Apa (`monkey`) | 95,0 % | 97,2 % | 93,3 % | 95,7 % | 12 200 | 3 206 |
+| Hamster (`hamster`) | 96,9 % | 96,1 % | 95,7 % | 94,7 % | 12 272 | 3 202 |
+| Mus (`mouse`) | 95,4 % | 96,6 % | 93,2 % | 94,3 % | 11 624 | 3 216 |
+| Kyckling (`chick`) | 96,4 % | 96,9 % | 95,2 % | 95,4 % | 8 268 | 2 282 |
+| Varg (`wolf`) | 94,3 % | 96,2 % | 93,2 % | 95,4 % | 12 164 | 3 296 |
+| Rådjur (`deer`) | 96,5 % | 96,9 % | 95,1 % | 95,1 % | 12 088 | 3 306 |
+| Tvättbjörn (`raccoon`) | 94,4 % | 96,2 % | 93,2 % | 95,4 % | 12 908 | 3 460 |
+| Elefant (`elephant`) | 97,5 % | 97,8 % | 95,2 % | 95,2 % | 10 868 | 2 870 |
+| Get (`goat`) | 97,1 % | 97,4 % | 95,6 % | 95,6 % | 11 596 | 3 094 |
+| Uggla (`owl`) | 96,5 % | 96,8 % | 96,4 % | 96,7 % | 8 424 | 2 685 |
+| Får (`sheep`) | 96,0 % | 97,3 % | 94,5 % | 95,5 % | 12 512 | 3 744 |
+| Igelkott (`hedgehog`) | 96,0 % | 95,3 % | 95,2 % | 94,7 % | 12 342 | 3 992 |
+| Sköldpadda (`turtle`) | 97,0 % | 97,3 % | 95,8 % | 95,9 % | 12 300 | 3 858 |
+| Bi (`bee`) | 96,2 % | 96,6 % | 94,2 % | 95,4 % | 10 412 | 2 774 |
+| Robot (`robot`) | 98,1 % | 98,7 % | 96,5 % | 96,8 % | 10 064 | 3 090 |
+| Litet spöke (`hw-av-spoke`) | 97,3 % | 97,3 % | 96,6 % | 96,5 % | 9 612 | 2 833 |
+| Fladdermus (`hw-av-fladdermus`) | 94,9 % | 96,6 % | 93,8 % | 95,2 % | 12 188 | 3 384 |
+| Pumpgubbe (`hw-av-pumpgubbe`) | 96,8 % | 97,1 % | 95,3 % | 95,4 % | 9 779 | 2 889 |
+| Gullig mumie (`hw-av-mumie`) | 96,5 % | 97,2 % | 95,2 % | 95,6 % | 9 384 | 2 570 |
+| Häxkatt (`hw-av-haxkatt`) | 94,0 % | 95,3 % | 93,0 % | 94,2 % | 12 390 | 3 663 |
+| Liten vampyr (`hw-av-vampyr`) | 91,6 % | 95,3 % | 90,7 % | 95,0 % | 10 482 | 2 986 |
+| Pepparkaksgubbe (`jul-av-pepparkaksgubbe`) | 97,1 % | 97,4 % | 95,8 % | 95,9 % | 9 882 | 2 875 |
+| Snögubbe (`jul-av-snogubbe`) | 98,1 % | 98,0 % | 96,7 % | 96,5 % | 8 860 | 2 956 |
+| Ren (`jul-av-ren`) | 95,0 % | 95,3 % | 94,3 % | 94,4 % | 12 935 | 3 840 |
+| Pingvin med halsduk (`jul-av-pingvin`) | 96,8 % | 97,0 % | 96,5 % | 96,4 % | 9 380 | 2 979 |
+| Isbjörnsunge (`jul-av-isbjorn`) | 97,2 % | 97,6 % | 95,5 % | 95,6 % | 11 656 | 3 178 |
+| Tomtenisse (`jul-av-tomtenisse`) | 93,9 % | 92,0 % | 93,0 % | 91,4 % | 12 408 | 3 922 |
+| Megarobot (`robot-2`) | 97,7 % | ingen bild | 96,6 % | ingen bild | 11 378 | 3 604 |
+| Kraftrobot (`robot-kraft`) | 98,3 % | ingen bild | 97,7 % | ingen bild | 10 148 | 3 282 |
+| Taggrobot (`robot-vass`) | 96,3 % | ingen bild | 95,8 % | ingen bild | 8 600 | 2 962 |
+| Blixtrobot (`robot-blixt`) | 96,5 % | ingen bild | 95,5 % | ingen bild | 11 264 | 3 814 |
 
-Räven bakifrån är den enda siffran under 90 % i hela formen. Baksidan i dagens bild har en bredare svans än framsidan, och 3D-figurens enda svans följer framsidan.
+Alla är mätta i samma körning, utan kläder, efter den sista ändringen (#1039). Robotens senare steg har ingen bild bakifrån i appen. **Två siffror ligger under 90 %**, och de har samma orsak:
 
-Alla siffror är mätta efter att armarna flyttades (#1034). Flytten kostade ungefär en halv procentenhet på de flesta figurer.
+- **Räven bakifrån, 85,3 %** (83,8 i den enklare formen). Baksidan i dagens bild är en egen teckning med en bredare och lägre svans än framsidan har. 3D-figuren har en enda svans, och den följer framsidan.
+- **Tigern bakifrån i den enklare formen, 89,1 %** (91,6 i den hela). Svansen är längre i dagens baksida än i framsidan.
 
-### De 21 på standardkroppen (#1033)
-
-Bilder: [fram och bak bredvid dagens bild](figurer-3d/fram-och-bak.webp), [från sidan och i rörelse](figurer-3d/rorelser-21.webp) (rutan klipper toppen när figuren sitter eller hoppar), [horn, öron och antenner genom hatten, bredvid dagens bild](figurer-3d/hattar-horn-oron.webp). Armarna i alla sex rörelser, snett framifrån med halsband: [hund till koala](figurer-3d/rorelser-21-armar-1.webp), [björn till hamster](figurer-3d/rorelser-21-armar-2.webp), [mus till get](figurer-3d/rorelser-21-armar-3.webp). När de vinkar skymmer huvudet handen från det hållet, så den rörelsen visas också från andra sidan.
-
-| Figur | Fram | Bak | Enklare form, fram / bak | Trianglar | Enklare |
-|---|---|---|---|---|---|
-| Hund (`dog`) | 95,8 % | 97,4 % | 94,2 / 95,7 % | 11 437 | 3 112 |
-| Panda (`panda`) | 97,2 % | 97,6 % | 95,5 / 95,6 % | 11 240 | 2 958 |
-| Groda (`frog`) | 96,4 % | 96,9 % | 95,5 / 95,2 % | 10 648 | 2 742 |
-| Enhörning (`unicorn`) | 94,8 % | 96,6 % | 93,7 / 95,5 % | 12 464 | 3 500 |
-| Drake (`dragon`) | 91,9 % | 95,3 % | 90,5 / 93,7 % | 11 197 | 3 116 |
-| Lejon (`lion`) | 92,7 % | 95,2 % | 91,9 / 94,8 % | 11 924 | 3 264 |
-| Koala (`koala`) | 97,3 % | 97,6 % | 95,3 / 95,3 % | 11 120 | 2 946 |
-| Björn (`bjorn`) | 97,3 % | 97,6 % | 95,6 / 95,6 % | 11 120 | 2 946 |
-| Tiger (`tiger`) | 95,2 % | 91,6 % | 93,4 / 89,1 % | 12 692 | 3 528 |
-| Kanin (`rabbit`) | 96,8 % | 97,5 % | 95,0 / 95,6 % | 10 478 | 2 752 |
-| Gris (`pig`) | 95,4 % | 96,5 % | 94,0 / 94,8 % | 9 580 | 2 610 |
-| Ko (`cow`) | 94,8 % | 96,8 % | 93,1 / 95,3 % | 12 776 | 3 410 |
-| Apa (`monkey`) | 95,0 % | 97,2 % | 93,3 / 95,7 % | 12 200 | 3 206 |
-| Hamster (`hamster`) | 96,9 % | 96,1 % | 95,7 / 94,7 % | 12 272 | 3 202 |
-| Mus (`mouse`) | 95,4 % | 96,6 % | 93,2 / 94,3 % | 11 624 | 3 216 |
-| Kyckling (`chick`) | 96,4 % | 96,9 % | 95,2 / 95,4 % | 8 268 | 2 282 |
-| Varg (`wolf`) | 94,3 % | 96,2 % | 93,2 / 95,4 % | 12 164 | 3 296 |
-| Rådjur (`deer`) | 96,5 % | 96,9 % | 95,3 / 95,4 % | 12 088 | 3 306 |
-| Tvättbjörn (`raccoon`) | 94,4 % | 96,2 % | 93,2 / 95,4 % | 12 908 | 3 460 |
-| Elefant (`elephant`) | 97,5 % | 97,8 % | 95,2 / 95,2 % | 10 868 | 2 870 |
-| Get (`goat`) | 97,1 % | 97,4 % | 95,6 / 95,6 % | 11 596 | 3 094 |
-
-Alla ligger över 90 % i hela formen. De lägsta:
-
-- **Tigern bakifrån, 91,6 %** (89,1 % i den enklare formen). Tigerns baksida är handritad med en längre svans än framsidan har. 3D-figuren har bara en svans, och den följer framsidan. Ränderna och den mörka tippen kommer från baksidan och syns därför också framifrån.
-- **Draken framifrån, 91,9 %, och lejonet, 92,7 %.** Hornens, spadsvansens och manens spetsar är lite kortare och smalare än i bilden, för konturen i 3D rundar av dem.
-
-Mätt med keps och pärlhalsband ligger alla på 91 % eller mer. Tigern bakifrån är lägst, 91,2 %, och grodan framifrån har 91,8 %. (Mätt om efter att hatten fick rätt storlek, #1036.)
-
-### De sex med egen form, och robotens steg (#1034)
-
-Bilder: [fram och bak bredvid dagens bild](figurer-3d/fram-och-bak-egna.webp), [från sidan och i rörelse](figurer-3d/rorelser-egna.webp).
-
-| Figur | Fram | Bak | Enklare form, fram / bak | Trianglar | Enklare |
-|---|---|---|---|---|---|
-| Uggla (`owl`) | 96,5 % | 96,8 % | 96,4 / 96,7 % | 8 424 | 2 685 |
-| Får (`sheep`) | 96,0 % | 97,3 % | 94,5 / 95,6 % | 12 512 | 3 744 |
-| Igelkott (`hedgehog`) | 96,0 % | 95,3 % | 95,2 / 94,7 % | 12 342 | 3 992 |
-| Sköldpadda (`turtle`) | 97,0 % | 97,3 % | 95,8 / 95,9 % | 12 300 | 3 858 |
-| Bi (`bee`) | 96,2 % | 96,6 % | 94,2 / 95,4 % | 10 412 | 2 774 |
-| Robot (`robot`) | 98,1 % | 98,7 % | 96,5 / 96,8 % | 10 064 | 3 090 |
-| Megarobot (`robot-2`) | 97,7 % | ingen bild | 96,6 % | 11 378 | 3 604 |
-| Kraftrobot (`robot-kraft`) | 98,3 % | ingen bild | 97,7 % | 10 148 | 3 282 |
-| Taggrobot (`robot-vass`) | 96,3 % | ingen bild | 95,8 % | 8 600 | 2 962 |
-| Blixtrobot (`robot-blixt`) | 96,5 % | ingen bild | 95,5 % | 11 264 | 3 814 |
-
-Alla ligger över 94 %, också i den enklare formen. Mätt med keps och pärlhalsband är Blixtroboten lägst, 91,8 %, för hatten sitter högre än i bilden. Robotens senare steg har ingen bild bakifrån i appen, så där finns inget att mäta mot.
-
-### De tolv köpbara från Halloween och jul (#1035)
-
-Bilder: [fram och bak bredvid dagens bild](figurer-3d/fram-och-bak-sasong.webp), [i rörelse](figurer-3d/rorelser-sasong.webp), [med keps och pärlhalsband](figurer-3d/klader-sasong.webp).
-
-| Figur | Fram | Bak | Enklare form, fram / bak | Trianglar | Enklare |
-|---|---|---|---|---|---|
-| Litet spöke (`hw-av-spoke`) | 97,3 % | 97,3 % | 96,6 / 96,5 % | 9 612 | 2 833 |
-| Fladdermus (`hw-av-fladdermus`) | 94,9 % | 96,6 % | 93,8 / 95,2 % | 12 188 | 3 384 |
-| Pumpgubbe (`hw-av-pumpgubbe`) | 96,8 % | 97,1 % | 95,3 / 95,4 % | 9 779 | 2 889 |
-| Gullig mumie (`hw-av-mumie`) | 96,5 % | 97,2 % | 95,2 / 95,6 % | 9 384 | 2 570 |
-| Häxkatt (`hw-av-haxkatt`) | 94,0 % | 95,3 % | 93,0 / 94,2 % | 12 390 | 3 663 |
-| Liten vampyr (`hw-av-vampyr`) | 91,6 % | 95,3 % | 90,7 / 95,0 % | 10 482 | 2 986 |
-| Pepparkaksgubbe (`jul-av-pepparkaksgubbe`) | 97,1 % | 97,4 % | 95,8 / 95,9 % | 9 882 | 2 875 |
-| Snögubbe (`jul-av-snogubbe`) | 98,1 % | 98,0 % | 96,7 / 96,5 % | 8 860 | 2 956 |
-| Ren (`jul-av-ren`) | 95,0 % | 95,3 % | 94,3 / 94,4 % | 12 935 | 3 840 |
-| Pingvin med halsduk (`jul-av-pingvin`) | 96,8 % | 97,0 % | 96,5 / 96,4 % | 9 380 | 2 979 |
-| Isbjörnsunge (`jul-av-isbjorn`) | 97,2 % | 97,6 % | 95,5 / 95,6 % | 11 656 | 3 178 |
-| Tomtenisse (`jul-av-tomtenisse`) | 93,9 % | 92,0 % | 93,0 / 91,4 % | 12 408 | 3 922 |
-
-Alla ligger över 90 %, också i den enklare formen. De lägsta:
+De lägsta därefter:
 
 - **Vampyren framifrån, 91,6 %.** Manteln hänger bakom kroppen. Den är längre bort än i den platta bilden och ser därför lite kortare ut.
+- **Draken framifrån, 91,9 %, och lejonet, 92,7 %.** Hornens, spadsvansens och manens spetsar är lite kortare och smalare än i bilden, för konturen i 3D rundar av dem.
 - **Tomtenissen bakifrån, 92,0 %.** Skägget når utanför huvudet och syns lite bakifrån. I dagens bild syns det inte där.
 
-Mätt med keps och pärlhalsband är vampyren framifrån lägst, 93,3 %.
+Med keps och pärlhalsband ligger alla över 91 % utom räven bakifrån (85,8 %). Tigern bakifrån har 91,2 %, och grodan och Blixtroboten framifrån 91,8 %, för deras hattar sitter högre än i bilden.
+
+### Stickprovet, ritanropen och minnet (#1039)
+
+- **14 slumpade klädval**, en figur med ett plagg på varje plats, granskade i alla sex rörelser: [bilden](figurer-3d/stickprov.webp). Inga synliga fel. Högst 4 ritanrop, gränsen är 6. Valen är desamma varje gång: `blandning(1)` till `blandning(14)`.
+- **50 figurer skapade och borttagna i rad**, var och en med fem plagg: `renderer.info.memory` är 2 geometrier och 2 bilder före, högst 6 och 4 medan en figur finns, och 2 och 2 efteråt. Inget ligger kvar i scenen.
+- **I rörelse:** mantlarna och vingarna är granskade i gång, hopp, sömn, vinkning och sittande, också i den enklare formen, och mätta i 60 bilder per sekund genom alla övergångar. Inget hoppar eller fastnar.
+
+```js
+await matFart({ antal: 10, enkel: true, klader: "tunga" }) // tid per bild, ritanrop, trianglar, tid att skapa
+await matMinne(50)                                         // geometrier och bilder före, som mest och efter
+grafikkort()                                               // vilket kort som ritar. SwiftShader = processorn
+blandning(3)                                               // figur och fem plagg, samma för samma nummer
+```
+
+De finns i `preview/figurer-3d/fart.js`.
+
+### Bildkartorna
+
+- Alla figurer: [fram och bak bredvid dagens bild](figurer-3d/alla-figurer.webp). Alla plagg: [fram och bak bredvid dagens bild](figurer-3d/alla-plagg.webp).
+- De 21 på standardkroppen (#1033): [från sidan och i rörelse](figurer-3d/rorelser-21.webp) (rutan klipper toppen när figuren sitter eller hoppar). Armarna i alla sex rörelser, snett framifrån med halsband: [hund till koala](figurer-3d/rorelser-21-armar-1.webp), [björn till hamster](figurer-3d/rorelser-21-armar-2.webp), [mus till get](figurer-3d/rorelser-21-armar-3.webp). När de vinkar skymmer huvudet handen från det hållet, så den rörelsen visas också från andra sidan.
+- De sex med egen form och robotens steg (#1034): [från sidan och i rörelse](figurer-3d/rorelser-egna.webp).
+- De tolv från Halloween och jul (#1035): [i rörelse](figurer-3d/rorelser-sasong.webp), [med keps och pärlhalsband](figurer-3d/klader-sasong.webp).
 
 `await bildkarta({ figurer, kolumner, spalter, bredd, tom })` i konsolen gör en sådan karta sist på provsidan (`preview/figurer-3d/karta.js`). `tom: 0` visar hela rutan, så att öron och horn får plats när figurerna hoppar.
 
 ### Hattarna och halssakerna (#1036)
 
-Bilder: [alla 23 hattar bredvid dagens bild](figurer-3d/hattar.webp), [alla 10 halssaker på räven och pingvinen](figurer-3d/halssaker.webp), [på 21 figurer i rörelse, några med två klädval](figurer-3d/hattar-halssaker-figurer.webp) (rutan klipper toppen när figuren sitter eller hoppar), [öron, horn och antenner i hattarna, från 0 till 90 grader](figurer-3d/hattar-horn-oron.webp).
+Bilder: [alla hattar bredvid dagens bild](figurer-3d/hattar.webp), [alla 10 halssaker på räven och pingvinen](figurer-3d/halssaker.webp), [på 21 figurer i rörelse, några med två klädval](figurer-3d/hattar-halssaker-figurer.webp) (rutan klipper toppen när figuren sitter eller hoppar), [öron, horn och antenner i hattarna, från 0 till 90 grader](figurer-3d/hattar-horn-oron.webp).
 
 ### Hand- och ansiktssakerna (#1037)
 
 Bilder: [alla 13 ansiktssaker på räven och pingvinen](figurer-3d/ansiktssaker.webp), [alla 15 handsaker fram och bak](figurer-3d/handsaker.webp), [handsakerna i alla sex rörelser](figurer-3d/handsaker-rorelser.webp), [ansiktssakerna på svåra ansikten och med hatt och halssak](figurer-3d/ansiktssaker-figurer.webp).
 
-Tyngst är tomteskägget med 3 668 trianglar, 1 072 i den enklare formen. På robotarna och tomtenissen är det 4 364 och 1 344, för där har det ett eget streck. En räv med något på alla fem platser ritas med 4 ritanrop, också när ett plagg är genomskinligt.
+Tyngst är tomteskägget med 4 636 trianglar, 1 536 i den enklare formen. Bandaget har 4 080 och 2 532. En räv med något på alla fem platser ritas med 4 ritanrop, också när ett plagg är genomskinligt.
 
 ### Ryggsakerna (#1038)
 
@@ -325,7 +338,78 @@ Ett ryggstöd som står närmare än så går igenom saken. Provsidans stol har 
 
 ## Tester
 
-`test/figur3d-rum.test.js` (det rummet räknar med), `test/figur3d-klader.test.js` (ritanrop, klädval, frigöring) och `test/figur3d-register.test.js` (katalogerna, recepten, laddningen). `test/figur3d-figurer.test.js` jämför de 21 med dagens konst: färgerna, att ingen del är lös och att fästena stämmer. `test/figur3d-halsband.test.js` prövar lyfta armar på alla utseenden: varje pärla är hel utanför armen eller helt dold, handen går inte in i huvudet, och armarna går fria från svansen genom hela steget. `test/figur3d-egna.test.js` gör samma sak som testet för de 21 för de sex och robotens steg, och prövar valet av steg, hattens storlek, halsbandet och armarnas plats på alla. `test/figur3d-plagg-hatt-hals.test.js` prövar att armarna går fria från alla halssaker på alla figurer i alla rörelser, att varje hatt når ner i huvudet, och att öron, horn och antenner som syns bredvid hatten i dagens bild syns i 3D med ett helt streck, och att det som inte syns där är borta. `test/figur3d-sasong.test.js` prövar de tolv på samma sätt, att det egna plagget ryms under ett köpt, och att en säsongsfigur inte laddar säsongens konst. `test/figur3d-plagg-hand-ansikte.test.js` prövar att handen håller i saken i alla rörelser, att saken går fri från kroppen, madrassen och golvet, att ansiktssakerna högst syns som en smal kant bakifrån, att glasen täcker ögonen och att tomteskägget ligger framför halsdukarna, slipsen och vampyrkragen. `test/figur3d-plagg-rygg.test.js` prövar på alla figurer att ryggsakerna går fria från kroppen, huvudet, svansen och armarna i alla rörelser, från pallen och golvet, att de ligger platt på madrassen, och att de syns helt bakifrån utanpå figurens egna vingar, skal och mantel och utanpå halssakerna. Det mäter också att de små vingarna syns på båda sidor framifrån, att en kant av saken syns i sängen på alla figurer, att mantlarna når in till halsen, att remmen ligger nära kroppen, och att tabellen med räckvidden stämmer medan svansen svänger. Listan över det som saknar 3D ska stämma exakt: testet blir rött både när ett id saknas i listan och när ett står kvar för länge.
+`test/figur3d-rum.test.js` (det rummet räknar med), `test/figur3d-klader.test.js` (ritanrop, klädval, frigöring) och `test/figur3d-register.test.js` (katalogerna, recepten, laddningen). `test/figur3d-figurer.test.js` jämför de 21 med dagens konst: färgerna, att ingen del är lös och att fästena stämmer. `test/figur3d-halsband.test.js` prövar lyfta armar på alla utseenden: varje pärla är hel utanför armen eller helt dold, handen går inte in i huvudet, och armarna går fria från svansen genom hela steget. `test/figur3d-egna.test.js` gör samma sak som testet för de 21 för de sex och robotens steg, och prövar valet av steg, hattens storlek, halsbandet och armarnas plats på alla. `test/figur3d-plagg-hatt-hals.test.js` prövar att armarna går fria från alla halssaker på alla figurer i alla rörelser, att varje hatt når ner i huvudet, och att öron, horn och antenner som syns bredvid hatten i dagens bild syns i 3D med ett helt streck, och att det som inte syns där är borta. `test/figur3d-sasong.test.js` prövar de tolv på samma sätt, att det egna plagget ryms under ett köpt, och att en säsongsfigur inte laddar säsongens konst. `test/figur3d-plagg-hand-ansikte.test.js` prövar att handen håller i saken i alla rörelser, att saken går fri från kroppen, madrassen och golvet, att bandaget och ögonlappens band syns runt hela huvudet, att de andra ansiktssakerna högst syns som en smal kant bakifrån, att glasen täcker ögonen och att tomteskägget ligger framför halsdukarna, slipsen och vampyrkragen. `test/figur3d-plagg-rygg.test.js` prövar på alla figurer att ryggsakerna går fria från kroppen, huvudet, svansen och armarna i alla rörelser, från pallen och golvet, att de ligger platt på madrassen, och att de syns helt bakifrån utanpå figurens egna vingar, skal och mantel och utanpå halssakerna. Det mäter också att de små vingarna syns på båda sidor framifrån, att en kant av saken syns i sängen på alla figurer, att mantlarna når in till halsen, att remmen ligger nära kroppen, och att tabellen med räckvidden stämmer medan svansen svänger. Listan över det som saknar 3D ska stämma exakt: testet blir rött både när ett id saknas i listan och när ett står kvar för länge.
+
+## Kända skillnader mot dagens bild
+
+Allt som skiljer mot dagens platta bild och får vara kvar. Varför står i [Valen](#valen).
+
+**Alla figurer**
+
+- Nos, näbb, magens djup, öronens tjocklek och allt annat från sidan är valt. Dagens bild har ingen sida.
+- Armarna sitter vid sidan av kroppen. Axelns böjda streck över magen är nästan borta.
+- Fötterna står på golvet på alla. I bilden svävar en del 2 mått högre än andra.
+- Figuren har en svans, och den följer framsidan. Rävens och tigerns svans är bredare eller längre i dagens baksida.
+- Spetsar på horn, öron och man är lite kortare och rundare, för konturen rundar av dem.
+- Räven och katten saknar strecket mellan huvudet och örat.
+
+**Enskilda figurer**
+
+- Ko, rådjur, gris, drake och de andra med horn eller små öron: det som inte syns bredvid hatten i bilden göms helt ([tabellen](#hattarna-och-halssakerna-1036-1)).
+- Elefanten: halsbandets smycke hänger under snabeln, inte ovanpå.
+- Fåret: fler ullpuffar bakifrån.
+- Igelkotten: taggar på ryggen, där bilden är slät. Sköldpaddan: rutor på skalet, där bilden är slät.
+- Biet: vingarna är täckande, inte genomskinliga.
+- Roboten: hatten sitter 4–9 mått högre och lutar bakåt. Ryggen i de senare stegen är vald, för den finns inte i dagens bilder.
+- Grodan: hatten sitter 6 mått högre och lutar bakåt.
+- Mumien och pumpan: lindorna och räfflorna går runt hela figuren. I bilden är ryggen slät.
+- Pepparkaksgubben: glasyren går runt handlederna och fötterna.
+- Snögubben: morotsnäsan pekar framåt och åt höger, och sticker fram genom mustasch, skägg, glasögon och masker.
+- Fladdermusen: vingarna sitter strax bakom ryggen. De är 1,1 meter breda och når utanför en smal säng.
+- Vampyren: manteln står ut nertill, så att fötterna går fria.
+- Julpingvinen: högra vingen är lyft bara när han står.
+- Tomtenissen: vantarna är gröna också bakifrån, där de är röda i bilden. Skägget syns lite bakifrån. Smala hattar står uppe på luvan.
+- Häxkatten: kepsen skymmer månen i pannan. De slutna ögonen är ljusa streck, för mörka syns inte på pälsen.
+- Isbjörnen: isen på magen är täckande, i den färg den får i bilden.
+
+**Hattar**
+
+- Hattar som är smalare än huvudet står på hjässan och når inte lika långt ner i pannan. Blomkransen ligger lägre, så öronen syns mer.
+- Kronorna och luciakronan har uddar och ljus också bak. Pumpans ansikte finns bara fram.
+- Stjärnkronans stjärnor är större. Blomkransens kronblad saknar streck.
+- Öronmuffarna sitter lite lägre.
+- Kycklingens tofs och getens horn syns mer i blomkransen än i bilden, drakens horn mer i pumpan och luciakronan, rådjurets i pumpan och stråhatten, getens i cowboyhatten och Megarobotens antenner i kockmössan.
+- Små fel på nära håll: en mörk klump under grisens cowboyhatt snett framifrån, en ljus prick ovanför hamsterns och musens öra i kockmössan, en svart ring runt Megarobotens antenn i kepsen, och hårfina streck där delarna möts på julrenen i kattöron och kockmössa och på Taggroboten i kattöron.
+
+**Ansiktssaker**
+
+- Bandaget och ögonlappens band går runt hela huvudet. Mustaschens spetsar och skäggets kanter syns lite bakifrån. Dagens baksida har inga ansiktssaker.
+- Skägget hänger framför halsduken. I bilden ligger det som tas på sist överst.
+- Elefantens snabel hänger ner nedanför mustaschen och skägget, där bilden täcker den.
+- De rosiga kinderna sitter 1–2 mått längre in på runda huvuden.
+- Den glada masken har en urringning för pingvinernas näbb.
+- Snett framifrån syns ögats vita bredvid ögonlappen och snorkelmasken.
+
+**Halssaker**
+
+- Smycken, fluga och slips syns bara framifrån, och bandet bakifrån. Dagens baksida visar hela saken en gång till.
+- På pingvinerna, ugglan och spöket går varvet runt hela kroppen.
+- Slipsens knut sitter under hakan, inte ovanpå.
+- Under stora vingar syns ingen halssak bakifrån.
+
+**Handsaker**
+
+- Saken följer handen, och hamnar därför olika på vingar, grenar och breda kroppar. Några hålls 1–4 mått längre ut, och fiskespöet 5,5.
+- Rävens svans täcker paketet och delar av boken, gitarren och godispåsen bakifrån.
+
+**Ryggsaker**
+
+- Mantlarna och de små vingarna sitter mellan framsidans och baksidans höjd i dagens bild. De små vingarna är 13 % bredare.
+- Med svans är hjältemanteln 6 mått kortare och vampyrmanteln 9.
+- De stora vingarna är en aning smalare framifrån. Drakvingarna syns bara som en spets framifrån, och kanten på biet är smal.
+- Févingarna är täckande. Stjärnorna på fé- och änglavingarna är gulare.
+- Säckens rem går längs nacken i stället för över bakhuvudet.
+- På pingvinen syns halsduken och fjäderboan bakifrån ovanför små vingar och vampyrmanteln.
 
 ## Valen
 
@@ -353,7 +437,7 @@ Ett ryggstöd som står närmare än så går igenom saken. Provsidans stol har 
 
 ### Figurerna mot bilden (#1033)
 
-- **Svansen börjar mitt på ryggen** och går ut åt sidan bakom kroppen. Framifrån och bakifrån syns den där bilden har den. Kaninens svans sitter vid sidan, som i bilden.
+- **Svansen börjar mitt på ryggen** och går ut åt sidan bakom kroppen. Framifrån och bakifrån syns den där bilden har den. Kaninens svans sitter vid sidan, som i bilden. I sängen pekar svansen ner mot fötterna, så att tippen ligger under täcket (#1039).
 - **Det som saknar kontur i bilden saknar den i 3D också:** rådjurets horn, enhörningens svans, grisens och musens svansstreck.
 - **Från sidan finns ingen bild.** Nosarnas längd, manens djup bakåt och öronens tjocklek är valda.
 - **Strecket där huvudet möter örat** är ritat på örat, fram och bak. Räven och katten från provet har inte det strecket.
@@ -374,7 +458,7 @@ Elias tyckte att armarna satt för långt fram. [Före och efter](figurer-3d/arm
 
 - **Biets vingar sitter tätt mot ryggen, innanför manteln.** Framifrån syns de med mantel på, och bakifrån täcker manteln insidan av dem, som i dagens bilder. De är täckande, inte genomskinliga som i bilden, för en genomskinlig del får ingen kontur.
 - **Sköldpaddan** har magens rutmönster framtill och skalet baktill, med en kant där de möts. I dagens bild är skalet slätt bakifrån. I 3D har det rutor, så att man ser att det är ett skal.
-- **Fårets ull** är puffar på sidorna och ryggen, bakom armarna. Halsbandet går fritt ovanför dem. Bakifrån syns fler puffar än i bilden. Hjässan är mörk framifrån och bakhuvudet vitt, som i bilderna, och gränsen går strax bakom öronen. Där sidopuffarna möter kroppen syns fortfarande ett tunt extra streck på nära håll, rakt framifrån och på det bortre benet snett framifrån. Enstaka mörka bildpunkter på magen finns på alla ljusa figurer, också pandan. De finns kvar. Bilderna är ritade utan grafikkort, och det är inte prövat om de syns på en vanlig skärm.
+- **Fårets ull** är puffar på sidorna och ryggen, bakom armarna. Halsbandet går fritt ovanför dem. Hjässan är mörk framifrån och bakhuvudet vitt, som i bilderna, och gränsen går strax bakom öronen.
 - **Igelkottens taggar** ligger över ryggen, hjässan och nacken och pekar bakåt och nedåt. I dagens bild är ryggen slät. Taggarna i nacken börjar under kepsens kant, och en krage av taggar sitter under hakan.
 - **Ugglans och pingvinens halsband** går runt kroppen ovanför vingarna, för de har ingen hals. Vingarna lyfts till vågrätt, inte högre, så att de går fria från bandet. När de går hålls vingarna lite ut och svänger hälften så långt, annars går vingens kant in i kroppen. När de vinkar lutar vingen inte framåt som en arm, för då syntes undersidan som ett extra streck.
 - **I sängen** sjunker skalet, taggarna och raketerna ner i madrassen. Blixtrobotens raketer sticker ut vid sidan av täcket på provsidan. Provsidans täcke har fast form och är breddat för robotens senare steg.
@@ -402,18 +486,12 @@ Elias tyckte att armarna satt för långt fram. [Före och efter](figurer-3d/arm
 
 **Hatten** har samma storlek som i dagens bild på alla tolv, och samma plats utom på tomtenissen. Pumpans stjälk och blad döljs av den. Fladdermusens, häxkattens och isbjörnens öron och renens horn sticker ut, som i bilden.
 
-**Det som skiljer från bilden:**
+**Val för enskilda figurer**
 
-- **Mumiens lindor och pumpans räfflor går runt hela figuren.** I dagens bild är ryggen slät. I 3D hade de annars slutat tvärt vid sidan.
-- **Glasyren på pepparkaksgubben** går runt handlederna och fötterna.
-- **Morotsnäsan** pekar framåt och åt höger, så att den syns både framifrån och från sidan.
-- **Fladdermusens vingar** sitter strax bakom ryggen, och armarna svänger hälften så långt när han går, så att de går fria. I sängen ligger vingarna på madrassen. De är 1,1 meter breda och når utanför en smal säng.
-- **Vampyrens mantel** står ut nertill, så att fötterna går fria och kanten hänger bakom sitsen när han sitter. Armarna svänger hälften så långt.
-- **Julpingvinens högra vinge** är lyft när han står, som i bilden. I de andra rörelserna är den som pingvinens.
-- **Tomtenissens luva** går ner i nacken, som i dagens baksida. Vantarna är gröna också bakifrån. Där är de röda i dagens bild.
-- **Häxkattens måne** i pannan döljs av kepsen. Månen sitter där den sitter i dagens bild, men kepsens skärm sticker ut framåt i 3D och skymmer den. Längre ner hade månen hamnat mellan ögonen också utan keps.
-- **Häxkattens slutna ögon** är ljusa streck, för mörka syns inte på den mörka pälsen. Stjärnan på svansen sitter på baksidan, där den syns i dag.
-- **Isbjörnens is på magen** är halvt genomskinlig i bilden. I 3D har den färgen den får där.
+- **Fladdermusens och vampyrens armar** svänger hälften så långt när de går, så att de går fria från vingarna och manteln.
+- **Vampyrens mantel** hänger bakom sitsen när han sitter.
+- **Tomtenissens luva** går ner i nacken, som i dagens baksida.
+- **Häxkattens måne** sitter där den sitter i dagens bild, men kepsens skärm sticker ut framåt i 3D och skymmer den. Längre ner hade månen hamnat mellan ögonen också utan keps. Stjärnan på svansen sitter på baksidan, där den syns i dag.
 
 ### Hattarna och halssakerna (#1036)
 
@@ -425,7 +503,8 @@ Elias tyckte att armarna satt för långt fram. [Före och efter](figurer-3d/arm
 - **Pumpan och riddarhjälmen** är små och sitter på hjässan. Ansiktet syns helt.
 - **Öronmuffarna** sitter vid sidan av huvudet, lite lägre än i bilden. Bygeln går i en båge över hjässan. Mellanrummet under den finns i bilden också.
 - **Luciakronans lågor** är stilla, med ett mjukt sken. Tre av de åtta ljusen står bak, så att kronan är hel från alla håll.
-- **Blommorna i kransen** har inget eget streck. Med streck blev de svarta klumpar i 3D.
+- **Blommorna i kransen** är platta och lika stora som i bilden, med mörk ring och gul mitt. Kronbladen har inget eget streck. Med streck blev de svarta klumpar i 3D.
+- **Kockmössan** har ett gräddvitt band, och stjärnkronans stjärnor är större än i bilden. Annars täckte strecket nästan hela stjärnan.
 - **Öron, horn, antenner och tofsar som syns tydligt i bilden syns i 3D också**, och går rakt ut genom hatten med ett streck runt där de möter den (`genom.js`). Hatten är rund i 3D och når längre ut än i den platta bilden. Därför flyttas delen lika mycket: utåt på en tät hatt, uppåt på en krona, så att den syns mellan uddarna. Så långt står i hattens recept (`stick`) och foten sitter kvar i huvudet. Utan hatt ser figuren ut som förut. Testet jämför med ytan som syns i dagens bild (`test/helpers/figur3d-bildytor.js`), minst 60 procent av den.
 - **Från sidan** ser man delen komma ut genom hattens sida. I dagens platta bild finns ingen sådan vy. Delen skärs av precis vid hattens yta, och ett jämnt streck följer snittet runt om.
 - **Några delar har en egen plats i en viss hatt** (`hattar` i figurens `uppstick`). Julrenens horn går bakom vikinghjälmens horn och bakom öronmuffarnas bygel, annars skär de genom varandra. De runda öronen (björn, tiger, panda, koala, isbjörn) sitter lägre i stråhatten och slutar vid brättet. Taggrobotens sidotaggar göms bakom öronen och hornen på de tre bandplaggen, och mittaggen syns emellan.
@@ -447,14 +526,6 @@ Elias tyckte att armarna satt för långt fram. [Före och efter](figurer-3d/arm
 | Enhörningen (hornet, inte öronen) | partyhatt, kockmössa, pumpa |
 | Megaroboten (antennerna) | vikinghjälm, djuröron, kattöron |
 | Taggroboten (taggarna) | keps, krona, stjärnkrona, vikinghjälm. Mittaggen göms också i partyhatten |
-
-- **Kända skillnader** som får vara kvar:
-  - Kycklingens tofs och getens horn syns ungefär dubbelt så mycket i blomkransen som i bilden.
-  - Drakens horn syns mer än i bilden i pumpan och luciakronan, och rådjurets i pumpan.
-  - Grisen i cowboyhatten har en liten mörk klump under brättet snett framifrån.
-  - Hamstern och musen i kockmössan kan ha en enstaka ljus prick ovanför örat från sidan. Den syns bara på nära håll.
-  - Megaroboten i keps har en svart ring på kepsens sida, där antennen går ut.
-  - Julrenen i kattöron och kockmössa, och Taggroboten i kattöron, har små fel där delarna möts, som hårfina streck.
 
 - **Häxkattens måne** syns under de smala hattarna. Bara kepsen skymmer den.
 - **Robotens bygel** (djuröron, kattöron, monsterhorn, renhorn) syns bara mitt på det platta huvudet. Ändarna går in i det.
@@ -489,9 +560,9 @@ Så långt når hatten ovanför hjässan när figuren sover, i meter. Hattarna h
 | `vikinghjalm` | **0,38** | 0,27 | 0,38 | 0,34 | 0,33 | 0,29 |
 | `riddarhjalm` | **0,42** | 0,30 | 0,42 | 0,38 | 0,34 | 0,33 |
 | `djuroron` | **0,39** | 0,28 | 0,39 | 0,35 | 0,27 | 0,30 |
-| `myst-blomkrans` | **0,22** | 0,10 | 0,22 | 0,17 | 0,11 | 0,13 |
+| `myst-blomkrans` | **0,25** | 0,13 | 0,25 | 0,20 | 0,14 | 0,15 |
 | `myst-manhatt` | **0,35** | 0,24 | 0,35 | 0,31 | 0,27 | 0,26 |
-| `myst-stjarnkrona` | **0,40** | 0,29 | 0,40 | 0,36 | 0,34 | 0,31 |
+| `myst-stjarnkrona` | **0,43** | 0,31 | 0,43 | 0,38 | 0,36 | 0,33 |
 | `hw-kattoron` | **0,40** | 0,29 | 0,40 | 0,36 | 0,28 | 0,31 |
 | `hw-monsterhorn` | **0,39** | 0,27 | 0,39 | 0,35 | 0,27 | 0,30 |
 | `hw-haxhatt` | **0,39** | 0,27 | 0,39 | 0,35 | 0,31 | 0,30 |
@@ -525,16 +596,16 @@ Så långt når hatten ovanför hjässan när figuren sover, i meter. Hattarna h
 - **Höjden är bildens** på alla figurer. Djupet följer figurens eget ansikte: glas och masker välver sig som huvudet och ligger framför ögonen.
 - **Glasen är täckande**, som i dagens bild. Därför syns inte ögonen blinka bakom dem. Genom spökmaskens hål syns ögonen, och de blinkar som vanligt.
 - **Bara de rosiga kinderna är genomskinliga** (0,85, som i bilden). De kostar ett ritanrop till.
-- **Bakifrån** har dagens bild inga ansiktssaker. Skalmar och band går därför in i huvudet vid sidan. Bandagets varv och mustaschens spetsar syns som en smal kant bakifrån. Tomteskägget är bredare än huvudet framifrån, som i bilden, och därför syns dess kanter bakifrån också.
+- **Bakifrån** har dagens bild inga ansiktssaker. Skalmarna går därför in i huvudet vid sidan. **Bandaget och ögonlappens band går runt hela huvudet** (#1039), annars slutar de tvärt när figuren vänder sig om. På lejonet och igelkotten går de in under manen och taggarna (`bandslut`). Mustaschens spetsar syns som en smal kant bakifrån. Tomteskägget är bredare än huvudet framifrån, som i bilden, och därför syns dess kanter bakifrån också.
 - **Konturen är flyttad 2,6 mått framåt** (`KANTFRAM` i `ansikten.js`), annars går den ner i ansiktet på platta ytor som robotens. Spökmasken har den inte, för där hade den täckt ögonen.
 - **Spökmaskens hål** följer figurens egna ögon. Grodans ögon sitter ovanför masken, så där syns ansiktet genom två hela runda hål, som i bilden. Hålen har en egen ring som streck, och maskens nederkant viker undan för den. Tomtenissens ögon sitter 4 mått lägre än hålen, så han har samma ringar på bildens plats, och ögonen syns delvis genom dem och delvis under masken, som i bilden.
 - **Ögonlappens band** går snett över ansiktet, också över det andra ögat, som i bilden.
 - **De rosiga kinderna** sitter 1–2 mått längre in än i bilden på runda huvuden. Annars hänger de utanför ansiktet snett framifrån.
 - **Tomteskägget** hänger framför halsdukarna, slipsen och vampyrkragen, framför tomtenissens eget skägg och framför julpingvinens egen halsduk (`hals.haka`). I dagens bild ligger det som tas på sist överst, så där kan halsduken ligga på skägget. Fjäderboan, flugan och smyckena sticker fram nedanför skägget. Snögubbens halsduk sitter högre upp och täcker skäggets nederkant.
-- **På robotarna och tomtenissen** följer ett eget streck skäggets kant. Robotens kind viker så tvärt, och tomtenissens eget skägg ligger så nära, att den vanliga konturen gick ner i ansiktet. Skägget går också fritt från taggarna i Taggrobotens krage (`hals.haka`).
+- **Mustaschen och skägget ligger tätt mot ansiktet** (#1039), och skägget tätt mot bröstet när figuren inte har något om halsen. Då går den vanliga konturen ner i ansiktet, så ett eget streck följer kanten på alla figurer. Skägget går också fritt från taggarna i Taggrobotens krage (`hals.haka`).
 - **Tomtenissens egen luva** har en vit kant som når ner till ögonen. Glas, masker och band ligger utanpå den (`ansikte.brattet`), som i bilden. Från sidan står mustaschen ut en bit, för den ligger utanpå hans näsa.
 - **Den glada masken på pingvinen och julpingvinen** har en urringning för näbben, som sitter högre än på kycklingen och ugglan. I bilden ligger masken platt över näbbens överkant. Där följer ett eget streck maskens kant, för den vanliga konturen blev en svart kil i urringningen.
-- **Elefantens snabel och snögubbens morot** sticker fram genom mustaschen och skägget. I den platta bilden täcks de. Moroten sticker också fram framför den glada masken, glasögonen och spökmasken.
+- **Elefantens snabel** börjar bakom mustaschen och skägget och hänger ner nedanför mustaschen. **Snögubbens morot** sticker fram genom dem. I den platta bilden täcks båda. Moroten sticker också fram framför den glada masken, glasögonen och spökmasken.
 - **Rävens svans** täcker bakifrån nästan hela paketet och delar av boken, gitarren och godispåsen när räven står. I dagens bild ligger saken ovanpå svansen.
 - **Pärlhalsbandet under tomteskägget på pingvinen:** de flesta pärlorna är dolda, och några syns som halva prickar längs skäggets kant. Bara hänget syns helt nedanför.
 - **Snett framifrån** syns ögats vita bredvid ögonlappen och snorkelmasken, för de är smalare än ögonen.
