@@ -226,7 +226,7 @@ Metoden är provets: 3D-figuren och dagens bild ritas i 280 × 352 bildpunkter, 
 | Hund (`dog`) | 95,8 % | 97,4 % | 94,2 % | 95,7 % | 11 437 | 3 112 |
 | Panda (`panda`) | 97,2 % | 97,6 % | 95,5 % | 95,6 % | 11 240 | 2 958 |
 | Groda (`frog`) | 96,4 % | 96,9 % | 95,5 % | 95,2 % | 10 648 | 2 742 |
-| Enhörning (`unicorn`) | 94,8 % | 96,6 % | 93,7 % | 95,5 % | 12 464 | 3 500 |
+| Enhörning (`unicorn`) | 94,8 % | 96,5 % | 93,6 % | 95,4 % | 12 656 | 3 628 |
 | Drake (`dragon`) | 91,9 % | 95,3 % | 90,4 % | 93,6 % | 11 197 | 3 116 |
 | Lejon (`lion`) | 92,7 % | 95,2 % | 91,9 % | 94,8 % | 11 924 | 3 264 |
 | Koala (`koala`) | 97,3 % | 97,6 % | 95,3 % | 95,3 % | 11 120 | 2 946 |
@@ -267,7 +267,7 @@ Metoden är provets: 3D-figuren och dagens bild ritas i 280 × 352 bildpunkter, 
 | Taggrobot (`robot-vass`) | 96,3 % | ingen bild | 95,8 % | ingen bild | 8 600 | 2 962 |
 | Blixtrobot (`robot-blixt`) | 96,5 % | ingen bild | 95,5 % | ingen bild | 11 264 | 3 814 |
 
-Alla är mätta i samma körning, utan kläder, efter den sista ändringen (#1039). Robotens senare steg har ingen bild bakifrån i appen. **Två siffror ligger under 90 %**, och de har samma orsak:
+Alla är mätta i samma körning, utan kläder (#1039). Enhörningen är mätt om efter en sista rättning av manen. Robotens senare steg har ingen bild bakifrån i appen. **Två siffror ligger under 90 %**, och de har samma orsak:
 
 - **Räven bakifrån, 85,3 %** (83,8 i den enklare formen). Baksidan i dagens bild är en egen teckning med en bredare och lägre svans än framsidan har. 3D-figuren har en enda svans, och den följer framsidan.
 - **Tigern bakifrån i den enklare formen, 89,1 %** (91,6 i den hela). Svansen är längre i dagens baksida än i framsidan.
@@ -294,6 +294,23 @@ blandning(3)                                               // figur och fem plag
 ```
 
 De finns i `preview/figurer-3d/fart.js`.
+
+### Nedladdningen (#1039)
+
+Källfilerna som de ligger i `src/`, komprimerade med gzip fil för fil. Allt laddas först när en figur ska visas i 3D.
+
+| | Filer | Storlek | Komprimerat |
+|---|---|---|---|
+| Modulen, samma för alla figurer | 15 | 137 kB | 53 kB |
+| Räven utan kläder, utöver modulen | 2 | 15 kB | 6 kB |
+| Räven med fem tunga plagg, utöver modulen | 11 | 50 kB | 22 kB |
+| Alla figurer och plagg, utöver modulen | 119 | 247 kB | 123 kB |
+
+En elev med fem plagg hämtar alltså ungefär 75 kB. three.js är 171 kB till, men det har rummet och spelen i 3D redan laddat.
+
+### Mörka prickar på ljusa figurer (#1039)
+
+Bildkartorna är ritade utan grafikkort (SwiftShader). Där syns enstaka mörka bildpunkter på magen på fåret, pandan och kon. Samma vyer på ett inbyggt Intel-kort har inga sådana prickar på magen, så de kommer från programvaruritningen och är inget fel i figurerna. Jämförelsen visade ett verkligt fel, avbrutna hårstreck där enhörningens man möter huvudet, och det är rättat.
 
 ### Bildkartorna
 
@@ -437,6 +454,7 @@ Allt som skiljer mot dagens platta bild och får vara kvar. Varför står i [Val
 
 ### Figurerna mot bilden (#1033)
 
+- **Enhörningens man** har ett eget streck där den går in i huvudet (#1039). Den vanliga konturen smalnar av där, annars blir den avbrutna hårstreck.
 - **Svansen börjar mitt på ryggen** och går ut åt sidan bakom kroppen. Framifrån och bakifrån syns den där bilden har den. Kaninens svans sitter vid sidan, som i bilden. I sängen pekar svansen ner mot fötterna, så att tippen ligger under täcket (#1039).
 - **Det som saknar kontur i bilden saknar den i 3D också:** rådjurets horn, enhörningens svans, grisens och musens svansstreck.
 - **Från sidan finns ingen bild.** Nosarnas längd, manens djup bakåt och öronens tjocklek är valda.

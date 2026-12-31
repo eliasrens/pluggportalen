@@ -1,6 +1,6 @@
 // Fartprovet och minnesprovet (#1039), på provsidans egen WebGL-duk. Resultatet står i docs/FIGURER-3D.md.
 //
-//   await window.matFart({ antal, figur, enkel, klader, bilder })   klader = "tunga", "blandat" eller en lista. Är figurerna flera väljs de som i blandning()
+//   await window.matFart({ antal, figur, enkel, klader, sekunder })   klader = "tunga", "blandat" eller en lista. Är figurerna flera väljs de som i blandning()
 //   await window.matMinne(50)                                skapar och tar bort figurer i rad
 //   window.grafikkort()                                      kortet, eller SwiftShader när processorn ritar
 //   window.blandning(nr)                                     en figur med fem plagg, samma för samma nummer
@@ -33,8 +33,8 @@ export function byggProv({ T, renderer, scen, skapaFigur, FIGURER, plats }) {
     return i ? gl.getParameter(i.UNMASKED_RENDERER_WEBGL) : "okänt";
   }
 
-  /** Alla figurer går samtidigt, i rader. Bildens tid är processorns arbete och kortets, uppmätt utan skärmens takt. */
-  async function matFart({ antal = 1, figur = "fox", enkel = false, klader = "tunga", bilder = 120, bredd = 1280, hojd = 720 } = {}) {
+  /** Alla figurer går samtidigt, i rader. Bildens tid är processorns arbete och kortets, uppmätt utan skärmens takt. `samstaSekunden` = medeltiden under den sämsta sekunden. */
+  async function matFart({ antal = 1, figur = "fox", enkel = false, klader = "tunga", sekunder = 2, bredd = 1280, hojd = 720 } = {}) {
     const varld = new T.Scene(), sida = Math.ceil(Math.sqrt(antal)), kamera = new T.PerspectiveCamera(35, bredd / hojd, 0.5, 60);
     varld.add(...scen.children.filter((o) => o.isLight).map((l) => l.clone()));
     kamera.position.set(0, 1.4 + sida * 0.7, 3.2 + sida * 1.7);
@@ -51,19 +51,29 @@ export function byggProv({ T, renderer, scen, skapaFigur, FIGURER, plats }) {
       figurer.push(f);
     }
     renderer.setSize(bredd, hojd, false);
-    const hela = [], processor = [];
-    for (let i = -10; i < bilder; i++) { // de tio första värmer upp
+    const hela = [], processor = [], perSekund = [];
+    for (let i = -10, sekund = [], tid = 0; perSekund.length < sekunder; i++) { // de tio första värmer upp
       if (i % 20 === 0) await ram();
       const start = nu();
       for (const f of figurer) f.stega(1 / 60);
       renderer.render(varld, kamera);
       const skickat = nu();
       vanta();
-      if (i >= 0) { hela.push(nu() - start); processor.push(skickat - start); }
+      if (i < 0) continue;
+      const ms = nu() - start;
+      hela.push(ms);
+      processor.push(skickat - start);
+      sekund.push(ms);
+      tid += ms;
+      if (tid < 1000) continue;
+      perSekund.push(tid / sekund.length);
+      sekund = [];
+      tid = 0;
     }
     const { calls, triangles } = renderer.info.render;
     const ut = {
-      antal, enkel, ms: andel(hela, 0.5), ms95: andel(hela, 0.95), processor: andel(processor, 0.5), ritanrop: calls, trianglar: triangles,
+      antal, enkel, bilder: hela.length, medel: Number((hela.reduce((a, b) => a + b) / hela.length).toFixed(2)), samstaSekunden: andel(perSekund, 1),
+      ms: andel(hela, 0.5), ms95: andel(hela, 0.95), processor: andel(processor, 0.5), ritanrop: calls, trianglar: triangles,
       skapaForsta: andel(skapa.slice(0, 1), 0), skapa: antal > 1 ? andel(skapa.slice(1), 0.5) : null,
     };
     for (const f of figurer) f.slapp();
