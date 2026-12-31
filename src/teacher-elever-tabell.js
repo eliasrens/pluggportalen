@@ -198,7 +198,7 @@ export function renderElevTabell(ctx, { cls, state, host, admin = false, onChang
       stangMeny(true);
       if (b.dataset.val === "losen") return bytLosen(s, rad);
       oppnaRadpanel(rad.querySelector(".et-panel"), b.dataset.val, {
-        cls, s, students,
+        cls, s, students, klasser: state.classes,
         stang: () => stangPanel(rad),
         namnAndrat: () => {
           rad.querySelector(".et-namn-txt").textContent = s.namn || s.username || s.id;

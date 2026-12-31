@@ -2,9 +2,8 @@
 // Förhandsvisnings-STUB av firebase-auth 10.12.2 (preview/preview-larare-klasser.html, #440)
 // ----------------------------------------------------------------------------
 // En LÄRARE (claim teacher:true) är inloggad direkt. Varje Firebase-app får sin
-// egen auth – kontoskapandet (createStudentAuthAccount) kör på en sekundär app
-// och dess signOut får inte logga ut läraren. Nya elevkonton får uid
-// "stub-<användarnamn>"; upptaget namn → auth/email-already-in-use.
+// egen auth. Elevkonton skapas av Cloud Functionen adminCreateStudent, som inte
+// finns i förhandsvisningen.
 // ============================================================================
 
 const anv = (uid, teacher) => ({
@@ -13,7 +12,6 @@ const anv = (uid, teacher) => ({
   getIdTokenResult: async () => ({ claims: teacher ? { teacher: true } : {} }),
 });
 const auths = new Map();
-const tagna = new Set();
 
 export const browserLocalPersistence = { type: "LOCAL" };
 export const indexedDBLocalPersistence = { type: "LOCAL" };
@@ -35,14 +33,6 @@ export function onAuthStateChanged(a, cb) {
 export async function signInWithEmailAndPassword(a) {
   a.currentUser = anv("stub-larare", true);
   meddela(a);
-  return { user: a.currentUser };
-}
-export async function createUserWithEmailAndPassword(a, email) {
-  await new Promise((r) => setTimeout(r, 120));
-  const namn = String(email).split("@")[0];
-  if (tagna.has(namn)) throw Object.assign(new Error("taken"), { code: "auth/email-already-in-use" });
-  tagna.add(namn);
-  a.currentUser = anv(`stub-${namn}`, false);
   return { user: a.currentUser };
 }
 export async function signOut(a) {

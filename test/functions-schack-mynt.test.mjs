@@ -96,6 +96,7 @@ after(async () => {
 test("seed: Anna i en klass med schack, Bo i en klass utan, en lärare", async () => {
   const a = admin.auth(adminApp);
   for (const uid of [ANNA, BO, LARARE]) await a.createUser({ uid, email: email(uid), password: PW }).catch(() => {});
+  for (const uid of [ANNA, BO]) await adb.doc(`students/${uid}`).set({ namn: uid, username: uid });
   await a.setCustomUserClaims(LARARE, { teacher: true, admin: true });
   await adb.doc(`classes/${KLASS}`).set({ name: "4A", studentIds: [ANNA], enabledModules: ["schack"] });
   await adb.doc("classes/smy-5a").set({ name: "5A", studentIds: [BO], enabledModules: [] });
@@ -105,7 +106,7 @@ test("seed: Anna i en klass med schack, Bo i en klass utan, en lärare", async (
   }
 });
 
-test("utloggad → unauthenticated; utan schack, lärare, fokusläge → failed-precondition; skräp → invalid-argument", async () => {
+test("utloggad → unauthenticated; lärare → permission-denied; utan schack, fokusläge → failed-precondition; skräp → invalid-argument", async () => {
   await signOut(auth).catch(() => {});
   for (const n of ["schackDatorVinst", "schackLektionMynt", "schackPusselMynt"]) {
     assert.equal(await errCode(call(n, {})), "unauthenticated", n);
@@ -113,7 +114,7 @@ test("utloggad → unauthenticated; utan schack, lärare, fokusläge → failed-
   await as(BO);
   assert.equal(await errCode(call("schackDatorVinst", BONDEN)), "failed-precondition", "klassen har inte schack");
   await as(LARARE);
-  assert.equal(await errCode(call("schackDatorVinst", BONDEN)), "failed-precondition", "läraren går inte i en klass");
+  assert.equal(await errCode(call("schackDatorVinst", BONDEN)), "permission-denied", "läraren är inte en elev");
   await as(ANNA);
   await adb.doc(`classes/${KLASS}`).update({ lock: { mal: { typ: "lasresan" }, till: Date.now() + 600_000 } });
   assert.equal(await errCode(call("schackDatorVinst", BONDEN)), "failed-precondition", "fokusläge");

@@ -16,7 +16,7 @@ import { after, before, beforeEach, describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { assertFails, assertSucceeds } from "@firebase/rules-unit-testing";
 import { doc, getDoc, setDoc, writeBatch, runTransaction, serverTimestamp } from "firebase/firestore";
-import { createRulesEnv } from "./helpers/rules-env.js";
+import { createRulesEnv, seedElever } from "./helpers/rules-env.js";
 import { korSparning, planSaveWrites, KC_POKAL_MAX } from "../src/klasscenter/kc-layout-plan.js";
 import { KC_SHOP_ITEMS } from "../src/klasscenter/kc-shop-items.js";
 
@@ -51,6 +51,7 @@ after(async () => {
 });
 beforeEach(async () => {
   await testEnv.clearFirestore();
+  await seedElever({ testEnv }, { elev1: ["6a"], elev3: ["6a"] });
   await seed(async (db) => {
     await setDoc(doc(db, "classes", "6a"), { name: "6A", studentIds: ["elev1", "elev3"] });
     await setDoc(doc(db, "classCenters", "6a"), { inredningSparr: ["elev3"] });

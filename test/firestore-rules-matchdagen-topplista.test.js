@@ -7,7 +7,7 @@
 import { after, before, beforeEach, describe, it } from "node:test";
 import { assertFails, assertSucceeds } from "@firebase/rules-unit-testing";
 import { deleteDoc, doc, getDoc, setDoc, updateDoc } from "firebase/firestore";
-import { createRulesEnv } from "./helpers/rules-env.js";
+import { createRulesEnv, seedElever } from "./helpers/rules-env.js";
 
 let env;
 const LISTA = { version: 1, arskurser: { 4: [{ uid: "alva", n: "Alva", lag: "Blixtarna IF", f: "#2f6fe8", k: "4A", d: 2, ls: 0, v: 9, gm: 20, im: 5, m: 12, plats: 1 }] }, antal: { 4: 1 } };
@@ -16,6 +16,7 @@ before(async () => { env = await createRulesEnv("demo-md-topplista-880"); });
 after(async () => { await env.testEnv.cleanup(); });
 beforeEach(async () => {
   await env.testEnv.clearFirestore();
+  await seedElever(env, { alva: ["5a"], bilal: ["5a"] });
   await env.testEnv.withSecurityRulesDisabled((c) => setDoc(doc(c.firestore(), "mdTopplista", "skolan"), LISTA));
 });
 

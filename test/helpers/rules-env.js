@@ -14,6 +14,7 @@
 
 import { readFileSync } from "node:fs";
 import { initializeTestEnvironment } from "@firebase/rules-unit-testing";
+import { doc, setDoc } from "firebase/firestore";
 
 /**
  * Skapa en regel-testrigg mot firestore.rules.
@@ -33,4 +34,18 @@ export async function createRulesEnv(projectId) {
     elev: (uid) => testEnv.authenticatedContext(uid).firestore(),
     teacher: () => testEnv.authenticatedContext("larare1", { teacher: true, admin: true }).firestore(),
   };
+}
+
+/**
+ * Elevkonton: students/{uid} för testets elever. Ett konto utan elevdokument är
+ * inte en elev i reglerna (riktigElev). Anropas i beforeEach efter clearFirestore.
+ * @param {{testEnv: object}} env riggen från createRulesEnv
+ * @param {Record<string, string[]>} elever { uid: [klass-id, …] }
+ */
+export async function seedElever(env, elever) {
+  await env.testEnv.withSecurityRulesDisabled(async (ctx) => {
+    for (const [uid, classIds] of Object.entries(elever)) {
+      await setDoc(doc(ctx.firestore(), "students", uid), { namn: uid, username: uid, classIds });
+    }
+  });
 }

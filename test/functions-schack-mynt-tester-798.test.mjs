@@ -72,7 +72,10 @@ after(async () => {
 
 test("seed", async () => {
   const a = admin.auth(adminApp);
-  for (const uid of [ANNA, EVA]) await a.createUser({ uid, email: email(uid), password: PW }).catch(() => {});
+  for (const uid of [ANNA, EVA]) {
+    await a.createUser({ uid, email: email(uid), password: PW }).catch(() => {});
+    await adb.doc(`students/${uid}`).set({ namn: uid, username: uid });
+  }
   await adb.doc("classes/smt-4a").set({ name: "4A", studentIds: [ANNA, EVA], enabledModules: ["schack"] });
   for (const uid of [ANNA, EVA]) { await adb.doc(`studentData/${uid}`).set({ coins: 0 }); await adb.doc(`schackMynt/${uid}`).delete(); }
 });

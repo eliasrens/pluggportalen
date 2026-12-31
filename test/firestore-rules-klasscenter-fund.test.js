@@ -20,7 +20,7 @@ import { assertFails, assertSucceeds } from "@firebase/rules-unit-testing";
 import {
   doc, getDoc, getDocFromServer, getDocs, setDoc, collection, writeBatch, increment, serverTimestamp,
 } from "firebase/firestore";
-import { createRulesEnv } from "./helpers/rules-env.js";
+import { createRulesEnv, seedElever } from "./helpers/rules-env.js";
 import { korDonation, planDonation, planDonationWrites } from "../src/klasscenter/kc-fund-plan.js";
 import { kcShopItem } from "../src/klasscenter/kc-shop-items.js";
 
@@ -61,6 +61,7 @@ after(async () => {
 });
 beforeEach(async () => {
   await testEnv.clearFirestore();
+  await seedElever({ testEnv }, { elev1: ["6a"], elev3: ["6a"], elev2: ["6b"] });
   await seed(async (db) => {
     await setDoc(doc(db, "classes", "6a"), { name: "6A", studentIds: ["elev1", "elev3"] });
     await setDoc(doc(db, "classes", "6b"), { name: "6B", studentIds: ["elev2"] });
@@ -209,6 +210,7 @@ describe("Crowdfunding: samtidighet", () => {
   // #493 (QA F1): 5–10 samtidiga gav permission-denied efter 4 försök.
   const MANGA = Array.from({ length: 12 }, (_, i) => `m${String(i + 1).padStart(2, "0")}`);
   async function mangaElever() {
+    await seedElever({ testEnv }, Object.fromEntries(MANGA.map((uid) => [uid, ["6a"]])));
     await seed(async (db) => {
       await setDoc(doc(db, "classes", "6a"), { name: "6A", studentIds: ["elev1", "elev3", ...MANGA] });
       for (const uid of MANGA) await setDoc(doc(db, "studentData", uid), { coins: 1000 });

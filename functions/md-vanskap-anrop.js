@@ -12,13 +12,14 @@
 // svar | tick | geUpp | varm (varm: inget – lobbyn väcker instansen när fliken öppnas). Sex egna
 // tjänster var sex kallstarter (~3 s var i drift) – en tjänst hålls varm av hela matchen.
 // De sex gamla namnen finns kvar för webben som redan är ute (deploy-glappet) – tas bort senare.
-// Bara inloggade elever. Logiken: md-vanskap-lobby.js och md-vanskap-spel.js (+ -state, -fragor).
+// Bara elevkonton (elev-konto.js). Logiken: md-vanskap-lobby.js och md-vanskap-spel.js (+ -state, -fragor).
 // Slumpen ur node:crypto (ctx). ⚠️ DEPLOY: rules → functions → webben.
 // ============================================================================
 
 import { onCall, HttpsError } from "firebase-functions/v2/https";
 import { logger } from "firebase-functions";
 import { getFirestore, FieldValue } from "firebase-admin/firestore";
+import { kravElev } from "./elev-konto.js";
 import { MdFel } from "./md-vanskap-state.js";
 import { utmana, svara } from "./md-vanskap-lobby.js";
 import { fraga, svar, tick, geUpp } from "./md-vanskap-spel.js";
@@ -27,11 +28,9 @@ const MD_OPTS = { region: "europe-west1", memory: "256MiB", cpu: 1, concurrency:
 const deps = () => ({ db: getFirestore(), FieldValue, now: Date.now });
 
 async function kor(name, core, request) {
-  const uid = request.auth?.uid;
-  if (!uid) throw new HttpsError("unauthenticated", "Logga in först.");
-  if (request.auth.token?.teacher === true) throw new HttpsError("permission-denied", "Vänskapsmatcher spelas av elever.");
   try {
-    return await core(deps(), uid, request.data || {});
+    await kravElev(getFirestore(), request.auth, MdFel, { larare: "Vänskapsmatcher spelas av elever." });
+    return await core(deps(), request.auth.uid, request.data || {});
   } catch (err) {
     if (err instanceof MdFel) throw new HttpsError(err.code, err.message);
     logger.error(`${name} oväntat fel`, err);

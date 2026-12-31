@@ -42,6 +42,15 @@ describe("utloggad elev på en läxlänk", () => {
     assert.equal(r.bilder[1].vy, "avatarval");
     assert.deepEqual(r.sist, LAXAN);
   });
+  it("ett konto som inte är klart får beskedet på porten, och nästa elev kommer till läxan", async () => {
+    const r = await kor({ hash: LANK, steg: [["login", "utandokument"]] });
+    assert.deepEqual(r.bilder, [PORTEN, PORTEN]);
+    assert.equal(r.besked, "Kontot är inte klart. Säg till din lärare.");
+    assert.equal(r.lager.local["pluggportalen.session"], undefined, "utloggad igen");
+    const sen = await kor({ hash: LANK, steg: [["login", "utandokument"], ["login", "alva"]] });
+    assert.deepEqual(sen.bilder, [PORTEN, PORTEN, LAXAN]);
+    assert.ok(!sen.spar.includes("finns inte"));
+  });
   it("läxlistan utan id går samma väg", async () => {
     const r = await kor({ hash: "#/elev/laxor", steg: [["login", "alva"]] });
     assert.deepEqual(r.bilder, [PORTEN, { hash: "#/elev/laxor", vy: "läxlistan" }]);

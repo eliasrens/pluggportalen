@@ -10,7 +10,7 @@
 import { after, before, beforeEach, describe, it } from "node:test";
 import { assertFails, assertSucceeds } from "@firebase/rules-unit-testing";
 import { doc, getDoc, getDocs, collection, setDoc, updateDoc, deleteDoc } from "firebase/firestore";
-import { createRulesEnv } from "./helpers/rules-env.js";
+import { createRulesEnv, seedElever } from "./helpers/rules-env.js";
 import assert from "node:assert/strict";
 import { defaultProgress, buildAttempt, normalizeProgress, teacherSetLevel } from "../src/ekvationsresan/framsteg.js";
 import { generateTask, seededRng } from "../src/ekvationsresan/generator.js";
@@ -46,6 +46,7 @@ after(async () => {
 
 beforeEach(async () => {
   await testEnv.clearFirestore();
+  await seedElever({ testEnv }, { elev1: ["6a"], elev2: ["6b"] });
   await testEnv.withSecurityRulesDisabled(async (ctx) => {
     const db = ctx.firestore();
     await setDoc(doc(db, "studentData", "elev1"), { coins: 10 });

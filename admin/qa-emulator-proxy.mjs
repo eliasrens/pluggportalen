@@ -35,7 +35,7 @@ const AUTH = (process.env.FIREBASE_AUTH_EMULATOR_HOST || "127.0.0.1:9099").split
 const FN = (process.env.FUNCTIONS_EMULATOR_HOST || "127.0.0.1:5001").split(":");
 const STORAGE = process.env.FIREBASE_STORAGE_EMULATOR_HOST ? process.env.FIREBASE_STORAGE_EMULATOR_HOST.split(":") : null;
 const FN_BASE = `/${process.env.GCLOUD_PROJECT || "pluggportalen-so-2026"}/europe-west1`;
-const FN_NAMES = new Set(["/updateStudentLogin", "/guldrushAnswer", "/guldrushOpenChest", "/guldrushChooseVictim", "/hittaRattSubmit",
+const FN_NAMES = new Set(["/updateStudentLogin", "/adminCreateStudent", "/guldrushAnswer", "/guldrushOpenChest", "/guldrushChooseVictim", "/hittaRattSubmit",
   "/hittaRattSparaPack", "/hittaRattRaderaPack", "/hittaRattSattTopplista",
   "/datakuppAnswer", "/datakuppOpenFile", "/datakuppPickCode", "/datakuppChooseTarget", "/datakuppGuessCode",
   "/adminCreateTeacher", "/adminUpdateTeacher", "/adminSetTeacherPassword", "/adminSetTeacherActive", "/adminDeleteTeacher",
