@@ -22,7 +22,7 @@ import { timelineReviewHtml } from "./teacher-timeline-mini.js";
 /** Rita valideringsfel (kompositörens showErrors). */
 export function renderErrors(box, errors) {
   box.innerHTML = `<div class="msg error">
-    <div style="margin-bottom:6px">Något ser inte klart ut ännu – rätta det här:</div>
+    <div>Något ser inte klart ut ännu – rätta det här:</div>
     <ul class="error-list">${errors.map((e) => `<li>${esc(e)}</li>`).join("")}</ul>
   </div>`;
 }
@@ -42,7 +42,7 @@ export function renderSummary(box, value, tail, warnings = []) {
     ...bits,
   ];
   box.innerHTML = `<div class="msg ok">
-    ✓ <b>Ser bra ut!</b> Det här skapas: <b>${esc(value.name)}</b>${parts.length ? " – " + parts.join(", ") : ""}.
+    <b>Ser bra ut!</b> Det här skapas: <b>${esc(value.name)}</b>${parts.length ? " – " + parts.join(", ") : ""}.
     ${tail}
   </div>${warningsHtml(warnings)}${timelineReviewHtml(value.timeline, value.timelineSpan)}`;
 }
@@ -54,19 +54,19 @@ export function renderSummary(box, value, tail, warnings = []) {
  */
 export function createStep3(wz) {
   const root = el(`<section class="wz-step" data-step="3" aria-labelledby="wz-h3">
-    <h3 class="wz-step-title" id="wz-h3">AI-verkstaden</h3>
+    <h2 class="wz-step-title" id="wz-h3" tabindex="-1">AI-verkstaden</h2>
 
     <div class="wz-prompt" id="wz-prompt">
-      <button type="button" class="btn gron wz-copy" id="copy-area-prompt">${icon("copy", 22)}<span>Kopiera AI-prompt för valda typer</span></button>
-      <p class="wz-instr">🤖 Klistra in prompten i Claude (eller annan AI) tillsammans med din
+      <button type="button" class="btn wz-copy" id="copy-area-prompt">${icon("copy", 18)}<span>Kopiera AI-prompt för valda typer</span></button>
+      <p class="hint wz-instr">Klistra in prompten i Claude (eller annan AI) tillsammans med din
         PDF/lektionstext. Klistra sedan in AI:ns svar i rutan nedan.</p>
-      <p class="hint wz-bildpar" id="wz-bildpar" hidden>🖼️ <b>Bildpar:</b> ett par kan visa en färdig
+      <p class="hint wz-bildpar" id="wz-bildpar" hidden><b>Bildpar:</b> ett par kan visa en färdig
         bild i stället för text – sätt <code>termImage</code>/<code>defImage</code> till en bildnyckel:
         ${listPairImageKeys().map((k) => `<code>${esc(k.key)}</code> (${esc(k.name)})`).join(", ")}.</p>
     </div>
 
     <div class="wz-generator" id="wz-generator" hidden>
-      <label class="wz-sub">🔢 Räknegenerator</label>
+      <h3 class="wz-sub">Räknegenerator</h3>
       <p class="hint">Låt området <b>generera</b> räkneuppgifter automatiskt – välj ett eller flera
         räknesätt och deras varianter. Inget material behöver klistras in; området tänder <b>räkna-läget</b>.</p>
       <div id="generator-config"></div>
@@ -75,8 +75,8 @@ export function createStep3(wz) {
     <div class="wz-material">
       <div class="wz-material-head">
         <label class="wz-sub" for="json">Klistra in / ladda upp material från AI här</label>
-        <div class="row-inline">
-          <label class="btn ghost file-btn">${icon("upload")} Ladda upp fil
+        <div class="lu-knappar">
+          <label class="btn ghost om-fil">${icon("upload", 16)}<span>Ladda upp fil</span>
             <input type="file" id="file" accept=".json,application/json" hidden />
           </label>
           <button type="button" class="btn ghost" id="example">Infoga exempel</button>
@@ -84,13 +84,13 @@ export function createStep3(wz) {
         </div>
       </div>
       <p class="hint wz-material-gen" hidden>Rent räkneområde? Då kan rutan lämnas tom.</p>
-      <textarea id="json" class="json-input wz-json" spellcheck="false"
+      <textarea id="json" class="om-json wz-json" spellcheck="false"
         placeholder='Klistra in AI:ns svar här, t.ex. { "name": "Vikingatiden", "quiz": [ ... ] }'></textarea>
     </div>
 
     <div class="wz-check-row">
-      <button type="button" class="btn ghost" id="check">${icon("check")}<span>Kontrollera</span></button>
-      <div id="result" class="composer-result wz-result" aria-live="polite"></div>
+      <button type="button" class="btn ghost" id="check">${icon("check", 16)}<span>Kontrollera</span></button>
+      <div id="result" class="wz-result" aria-live="polite"></div>
     </div>
   </section>`);
 

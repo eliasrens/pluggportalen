@@ -9,12 +9,13 @@
 
 import * as data from "./data.js";
 import { slugify } from "./validate.js";
+import { egetFormular } from "./larare-material/vakt.js";
 import { el, esc } from "./teacher-shared.js";
 
 /**
  * Koppla "Nytt ämne"-knappen till sitt formulär.
  * @param {{
- *   toggleBtn: HTMLElement,   // knappen som visar/döljer formuläret
+ *   toggleBtn: HTMLElement,   // knappen som visar formuläret
  *   formEl: HTMLElement,      // behållaren formuläret ritas i
  *   subjects: Array,          // ämneslistan (muteras med det nya ämnet)
  *   onCreated: (id: string) => void  // körs efter lyckad skapning (välj + ladda om)
@@ -22,20 +23,28 @@ import { el, esc } from "./teacher-shared.js";
  */
 export function wireNewSubjectForm({ toggleBtn, formEl, subjects, onCreated }) {
   toggleBtn.addEventListener("click", () => {
-    if (formEl.firstChild) {
-      formEl.innerHTML = "";
-      return;
-    }
-    const f = el(`<div class="subpanel">
-      <div class="grid-2">
-        <div class="field"><label>Id (kort, t.ex. "ma")</label><input id="ns-id" placeholder="ma" /></div>
-        <div class="field"><label>Namn</label><input id="ns-name" placeholder="Matematik" /></div>
-        <div class="field"><label>Ikon (emoji)</label><input id="ns-icon" placeholder="➗" /></div>
-        <div class="field"><label>Beskrivning</label><input id="ns-desc" placeholder="Kort beskrivning" /></div>
+    if (formEl.firstChild) return void formEl.querySelector("input").focus();
+    const f = el(`<form class="ma-falt uv-smal om-nyttamne" novalidate aria-label="Nytt ämne">
+      <div class="field"><label for="ns-name">Namn</label><input id="ns-name" placeholder="Matematik" autocomplete="off" /></div>
+      <div class="field"><label for="ns-id">Id (kort, t.ex. "ma")</label><input id="ns-id" placeholder="ma" autocomplete="off" /></div>
+      <div class="field"><label for="ns-icon">Ikon (emoji)</label><input id="ns-icon" placeholder="➗" autocomplete="off" /></div>
+      <div class="field"><label for="ns-desc">Beskrivning</label><input id="ns-desc" placeholder="Kort beskrivning" autocomplete="off" /></div>
+      <div id="ns-msg" role="alert"></div>
+      <div class="lu-knappar">
+        <button type="submit" class="btn uv-huvud" id="ns-save">Skapa ämne</button>
+        <button type="button" class="btn ghost" id="ns-avbryt">Avbryt</button>
       </div>
-      <div id="ns-msg"></div>
-      <button class="btn gron" id="ns-save">Skapa ämne</button>
-    </div>`);
+    </form>`);
+    const falt = [...f.querySelectorAll("input")];
+    let klar = false;
+    const koll = egetFormular(f, { osparat: () => !klar && falt.some((i) => i.value.trim()), text: "Skapa ämnet eller avbryt innan du går vidare.", knapp: f.querySelector("#ns-save") });
+    const stang = () => {
+      klar = true;
+      koll();
+      formEl.replaceChildren();
+      toggleBtn.focus();
+    };
+    f.querySelector("#ns-avbryt").addEventListener("click", stang);
     f.querySelector("#ns-name").addEventListener("input", (e) => {
       const idInput = f.querySelector("#ns-id");
       if (!idInput.dataset.touched) idInput.value = slugify(e.target.value);
@@ -43,7 +52,8 @@ export function wireNewSubjectForm({ toggleBtn, formEl, subjects, onCreated }) {
     f.querySelector("#ns-id").addEventListener("input", (e) => {
       e.target.dataset.touched = "1";
     });
-    f.querySelector("#ns-save").addEventListener("click", async () => {
+    f.addEventListener("submit", async (e) => {
+      e.preventDefault();
       const id = slugify(f.querySelector("#ns-id").value || f.querySelector("#ns-name").value);
       const name = f.querySelector("#ns-name").value.trim();
       const msg = f.querySelector("#ns-msg");
@@ -64,12 +74,13 @@ export function wireNewSubjectForm({ toggleBtn, formEl, subjects, onCreated }) {
           description: f.querySelector("#ns-desc").value.trim() || "",
         });
         subjects.push({ id, name, order });
-        formEl.innerHTML = "";
+        stang();
         onCreated(id);
       } catch (err) {
         msg.innerHTML = `<div class="msg error">Kunde inte spara: ${esc(err.message)}</div>`;
       }
     });
     formEl.replaceChildren(f);
+    f.querySelector("#ns-name").focus();
   });
 }

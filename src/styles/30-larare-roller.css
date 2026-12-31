@@ -1,7 +1,7 @@
 /* ==========================================================================
    Lärarsidan: ny struktur + synlighet efter roll (#679)
-   Flikarna överst på en sida som har flera (Prov; menyn: larare-ram/ram.css),
-   Översikt/Hem (#/larare/hem) och "Skapat av …" i materiallistan.
+   Flikarna överst på en sida som har flera (Prov; menyn: larare-ram/ram.css)
+   och Översikt/Hem (#/larare/hem).
    Allt scopat under .teacher-dark (mörk stil, linje-ikoner).
    ========================================================================== */
 
@@ -72,9 +72,3 @@
   border: 1px solid var(--t-border);
 }
 .teacher-dark .ov-live-item .hint { margin-left: 8px; }
-
-/* --- Material: "Skapat av …" ------------------------------------------------ */
-.teacher-dark .area-tbl-name-txt { display: inline-flex; flex-direction: column; vertical-align: middle; }
-.teacher-dark .area-tbl-owner { color: var(--t-muted); font-weight: 500; font-size: 0.8rem; }
-.teacher-dark .area-tbl-row.readonly { cursor: default; }
-.teacher-dark .area-act.area-act-txt { width: auto; gap: 6px; padding: 0 10px; font-weight: 600; font-size: 0.84rem; }

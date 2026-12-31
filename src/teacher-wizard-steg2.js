@@ -14,7 +14,7 @@
 import { EXERCISE_TYPES } from "./exercise-types.js";
 import { toggleType } from "./teacher-wizard-state.js";
 import { TIMELINE_COUNTS, normalizeTimelineCount } from "./validate-timeline.js";
-import { el, esc } from "./teacher-shared.js";
+import { el, esc, icon } from "./teacher-shared.js";
 
 // Kortens rubriker (kortare än katalogens etiketter). Okända typer faller
 // tillbaka på katalogens label, så en ny typ i EXERCISE_TYPES får ett kort direkt.
@@ -33,14 +33,13 @@ const CARD_TITLES = {
  */
 export function createStep2(wz) {
   const root = el(`<section class="wz-step" data-step="2" aria-labelledby="wz-h2">
-    <h3 class="wz-step-title" id="wz-h2">Vad ska området innehålla?</h3>
+    <h2 class="wz-step-title" id="wz-h2" tabindex="-1">Vad ska området innehålla?</h2>
     <p class="hint">Klicka på korten för att välja – du kan välja flera. Bara de valda typerna
       kommer med i AI-prompten.</p>
     <div class="wz-cards" id="ex-types" role="group" aria-label="Övningstyper på området">
       ${EXERCISE_TYPES.map(
         (t) => `<button type="button" class="wz-card" data-type="${esc(t.id)}" aria-pressed="false">
-          <span class="wz-card-check" aria-hidden="true">✓</span>
-          <span class="wz-card-emoji" aria-hidden="true">${esc(t.emoji)}</span>
+          <span class="wz-card-check" aria-hidden="true">${icon("check", 16)}</span>
           <span class="wz-card-title">${esc(CARD_TITLES[t.id] || t.label)}</span>
           <span class="wz-card-hint">${esc(t.hint)}</span>
         </button>`
@@ -48,7 +47,7 @@ export function createStep2(wz) {
     </div>
     <p class="hint wz-cards-empty" hidden>Inget kort valt – då innehåller prompten både quiz och par.</p>
     <div class="field wz-tl-count" hidden>
-      <label for="area-tl-count">⏳ Antal händelser till Tidsjakten</label>
+      <label for="area-tl-count">Antal händelser till Tidsjakten</label>
       <select id="area-tl-count" class="select">
         <option value="">Låt AI:n välja efter materialet</option>
         ${TIMELINE_COUNTS.map((n) => `<option value="${n}">${n} händelser</option>`).join("")}
@@ -56,8 +55,8 @@ export function createStep2(wz) {
       <p class="hint">Historiska händelser med årtal – eleven drar en markör till rätt år. Samma
         händelser kan också dyka upp i Quiz och Live.</p>
     </div>
-    <div class="field" style="margin-top:16px">
-      <label for="area-onskemal">✍️ Eget önskemål till AI:n (valfritt)</label>
+    <div class="field">
+      <label for="area-onskemal">Eget önskemål till AI:n (valfritt)</label>
       <textarea id="area-onskemal" class="wz-onskemal" rows="3"
         placeholder="T.ex. ämne, tema eller omfattning – vävs in i prompten"></textarea>
       <p class="hint">Har du ingen PDF/text? Beskriv ämne och ev. omfattning här, så vävs det

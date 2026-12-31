@@ -17,6 +17,7 @@
 import * as data from "./data.js";
 import { parseAndMergeArea } from "./merge-area.js";
 import { buildMorePrompt } from "./prompts.js";
+import { egetFormular } from "./larare-material/vakt.js";
 import { el, esc, icon, copyText, warningsHtml } from "./teacher-shared.js";
 import { areaExerciseTypes } from "./exercise-types.js";
 import { TIMELINE_COUNTS, normalizeTimelineCount } from "./validate-timeline.js";
@@ -78,55 +79,53 @@ function mergeSummaryHtml(res) {
  * Bygg inline-formuläret för att lägga till nytt innehåll i ett område.
  * @param {object} area   områdesdokumentet från listan (med texts/quiz/pairs)
  * @param {HTMLElement} slot  behållaren formuläret ligger i (för "Stäng")
- * @param {{ subjectId: string, onSaved: () => void }} deps
+ * @param {{ subjectId: string, onSaved: (besked:string, varningar?:string[]) => void }} deps
  * @returns {HTMLElement}
  */
 export function buildMergeForm(area, slot, { subjectId, onSaved }) {
   const hasTimeline = areaExerciseTypes(area).includes("tidsjakt");
-  const f = el(`<div class="subpanel merge-panel">
-    <div class="merge-ai">
-      <div class="merge-ai-row">
-        <label class="merge-wish">
+  const f = el(`<div class="ma-falt om-merge" role="group" aria-label="Lägg till innehåll">
+    <h3>Lägg till innehåll</h3>
+        <label class="field">
           <span>Eget önskemål (valfritt)</span>
           <input type="text" data-act="m-wish" autocomplete="off"
             placeholder="t.ex. fler svåra frågor om handel" />
         </label>
-        ${hasTimeline ? `<label class="merge-wish merge-tl-count">
-          <span>⏳ Nya händelser</span>
-          <select class="select" data-act="m-tl-count">
+        ${hasTimeline ? `<label class="field">
+          <span>Nya händelser</span>
+          <select data-act="m-tl-count">
             <option value="">AI:n väljer</option>
             ${TIMELINE_COUNTS.map((n) => `<option value="${n}">${n}</option>`).join("")}
           </select>
         </label>` : ""}
-        <button type="button" class="btn gron merge-copy" data-act="m-copy">${icon("copy")}<span>Kopiera AI-prompt för mer innehåll</span></button>
-      </div>
-      <p class="merge-instr">Klistra in prompten i Claude, och klistra sedan in svaret nedan.
-        Det läggs till utan dubbletter.</p>
-    </div>
+    <div><button type="button" class="btn" data-act="m-copy">${icon("copy", 16)}<span>Kopiera AI-prompt för mer innehåll</span></button></div>
+    <p class="hint">Klistra in prompten i Claude, och klistra sedan in svaret nedan.
+      Det läggs till utan dubbletter.</p>
     <p class="hint">Klistra in <b>bara det nya</b> innehållet att lägga till i
       "${esc(area.name)}" – t.ex. fler <code>quiz</code>-frågor${hasTimeline ? ", <code>pairs</code> eller <code>timeline</code>-händelser" : " eller <code>pairs</code>"}.
       Befintligt innehåll behålls och dubbletter hoppas över – du behöver alltså
       inte skriva om hela JSON:en.</p>
-    <div class="row-inline" style="margin-bottom:10px">
-      <label class="btn ghost small file-btn">📂 Ladda upp .json
+    <div class="lu-knappar">
+      <label class="btn ghost om-fil">${icon("upload", 16)}<span>Ladda upp .json</span>
         <input type="file" accept=".json,application/json" hidden /></label>
-      <button class="btn ghost small" data-act="m-example">Visa exempel</button>
+      <button type="button" class="btn ghost" data-act="m-example">Visa exempel</button>
     </div>
-    <textarea class="json-input" spellcheck="false"
+    <textarea class="om-json" spellcheck="false" aria-label="Det nya innehållet"
       placeholder='{ "quiz": [ { "question": "…", "options": ["…","…"], "answerIndex": 0 } ] }'></textarea>
-    <div class="row-inline" style="margin-top:12px">
-      <button class="btn" data-act="m-check">Kontrollera</button>
-      <button class="btn gron" data-act="m-save">Lägg till i området</button>
-      <button class="btn ghost" data-act="m-cancel">Stäng</button>
+    <div class="lu-knappar">
+      <button type="button" class="btn uv-huvud" data-act="m-save">Lägg till i området</button>
+      <button type="button" class="btn ghost" data-act="m-check">${icon("check", 16)}<span>Kontrollera</span></button>
+      <button type="button" class="btn ghost" data-act="m-cancel">Stäng</button>
     </div>
-    <div class="m-result" style="margin-top:12px"></div>
+    <div class="m-result" aria-live="polite"></div>
   </div>`);
 
   const ta = f.querySelector("textarea");
   const mResult = f.querySelector(".m-result");
+  const koll = egetFormular(f, { osparat: () => ta.value.trim() !== "", text: "Lägg till innehållet, eller tryck Stäng, innan du går vidare.", knapp: f.querySelector('[data-act="m-save"]') });
   const showMergeErrors = (errors) => {
     mResult.innerHTML = `<div class="msg error">
-      <div style="margin-bottom:6px">Det nya innehållet kunde inte läggas till. Rätta det här:</div>
+      <div>Det nya innehållet kunde inte läggas till. Rätta det här:</div>
       <ul class="error-list">${errors.map((e) => `<li>${esc(e)}</li>`).join("")}</ul>
     </div>`;
   };
@@ -141,6 +140,7 @@ export function buildMergeForm(area, slot, { subjectId, onSaved }) {
 
   f.querySelector('[data-act="m-example"]').addEventListener("click", () => {
     ta.value = hasTimeline ? MERGE_EXAMPLE_TIMELINE : MERGE_EXAMPLE;
+    koll();
   });
 
   f.querySelector('input[type="file"]').addEventListener("change", (e) => {
@@ -149,6 +149,7 @@ export function buildMergeForm(area, slot, { subjectId, onSaved }) {
     const reader = new FileReader();
     reader.onload = () => {
       ta.value = String(reader.result || "");
+      koll();
       mResult.innerHTML = `<div class="msg ok">Laddade filen "${esc(file.name)}". Klicka Kontrollera eller Lägg till.</div>`;
     };
     reader.onerror = () => {
@@ -165,7 +166,7 @@ export function buildMergeForm(area, slot, { subjectId, onSaved }) {
       return;
     }
     const { addTxt, skipTxt } = mergeSummaryHtml(res);
-    mResult.innerHTML = `<div class="msg ok">✓ Ser bra ut! Detta lägger till ${addTxt} i
+    mResult.innerHTML = `<div class="msg ok">Ser bra ut! Detta lägger till ${addTxt} i
       "${esc(area.name)}".${skipTxt} Klicka <b>Lägg till i området</b> för att spara.</div>${warningsHtml(res.warnings)}${timelineReviewHtml(
       addedTimeline(res),
       res.value.timelineSpan
@@ -190,11 +191,12 @@ export function buildMergeForm(area, slot, { subjectId, onSaved }) {
       if (nAdded === 0) {
         mResult.innerHTML = `<div class="msg ok">Inget nytt lades till – ${addTxt.replace(/<\/?b>/g, "")} fanns redan.${skipTxt}</div>`;
       } else {
-        mResult.innerHTML = `<div class="msg ok">✓ La till ${addTxt} i "${esc(area.name)}".${skipTxt}</div>${warningsHtml(res.warnings)}`;
+        mResult.innerHTML = `<div class="msg ok">La till ${addTxt} i "${esc(area.name)}".${skipTxt}</div>${warningsHtml(res.warnings)}`;
         ta.value = "";
+        koll();
       }
-      // Uppdatera listans räknare. Byggs om helt, så slotten stängs automatiskt.
-      onSaved();
+      // Uppdatera listans räknare. Detaljerna byggs om, så formuläret stängs: beskedet tar med varningarna.
+      if (nAdded) onSaved(`La till ${addTxt.replace(/<\/?b>/g, "")} i "${area.name}".${skipTxt}`, res.warnings);
     } catch (err) {
       mResult.innerHTML = `<div class="msg error">Kunde inte spara till databasen: ${esc(err.message)}</div>`;
     } finally {
@@ -205,7 +207,7 @@ export function buildMergeForm(area, slot, { subjectId, onSaved }) {
 
   f.querySelector('[data-act="m-cancel"]').addEventListener("click", () => {
     slot.hidden = true;
-    slot.innerHTML = "";
+    slot.replaceChildren();
   });
 
   return f;

@@ -52,10 +52,9 @@ export function createModeVisibility(modeBox) {
     modeBox.innerHTML = modes
       .map((gm) => {
         const checked = prev.has(gm.id) ? prev.get(gm.id) : !isModeHidden(area, gm.id);
-        return `<label class="member-row">
+        return `<label class="ma-val om-lage">
           <input type="checkbox" value="${esc(gm.id)}"${checked ? " checked" : ""} />
-          <span class="member-avatar">${esc(gm.emoji)}</span>
-          <span class="member-name">${esc(gm.name)}<br><span class="hint">${esc(gm.sub)}</span></span>
+          <span>${esc(gm.name)}<br><span class="hint">${esc(gm.sub)}</span></span>
         </label>`;
       })
       .join("");

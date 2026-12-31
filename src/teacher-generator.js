@@ -37,21 +37,21 @@ import { esc } from "./teacher-shared.js";
 function topicBlockHtml(topic) {
   const variants = listVariants(topic)
     .map(
-      (v) => `<label class="member-row gen-chip">
+      (v) => `<label class="ma-val">
         <input type="checkbox" value="${esc(v)}" checked />
-        <span class="member-name">${esc(variantLabel(v))}</span>
+        <span>${esc(variantLabel(v))}</span>
       </label>`
     )
     .join("");
   const bildstod = topicSupportsBildstod(topic)
-    ? `<label class="gen-inline"><input type="checkbox" data-gen="bildstod" />
-        🖼️ Bildstöd (prickar/grupper)</label>`
+    ? `<label class="ma-val"><input type="checkbox" data-gen="bildstod" />
+        <span>Bildstöd (prickar/grupper)</span></label>`
     : "";
   return `<fieldset class="gen-block" data-topic="${esc(topic)}" hidden>
     <legend>${esc(topicLabel(topic))}</legend>
-    <div class="gen-chips" data-gen="variants">${variants}</div>
+    <div class="ma-valrad" data-gen="variants">${variants}</div>
     <p class="gen-warn" hidden>Kryssa i minst en variant – annars tas räknesättet inte med.</p>
-    <div class="gen-settings">
+    <div class="ma-radform">
       <label class="gen-inline">Talstorlek
         <select class="select" data-gen="talstorlek">
           <option value="">Standard (följ årskurs)</option>
@@ -73,21 +73,21 @@ export function createGeneratorControl(box, onChange = () => {}) {
   const topics = listTopics();
 
   box.innerHTML = `
-    <div class="field" style="margin:0">
-      <label>Räknesätt</label>
+    <fieldset>
+      <legend>Räknesätt</legend>
       <p class="hint">Kryssa i ett eller flera räknesätt – uppgifterna genereras automatiskt och
         <b>blandas jämnt</b> mellan dem. Inga kryss = ingen räknegenerator.</p>
-      <div class="gen-chips gen-topics">
+      <div class="ma-valrad gen-topics">
         ${topics
           .map(
-            (t) => `<label class="member-row gen-chip">
+            (t) => `<label class="ma-val">
               <input type="checkbox" value="${esc(t)}" />
-              <span class="member-name">${esc(topicLabel(t))}</span>
+              <span>${esc(topicLabel(t))}</span>
             </label>`
           )
           .join("")}
       </div>
-    </div>
+    </fieldset>
     <div class="gen-blocks">${topics.map(topicBlockHtml).join("")}</div>`;
 
   const topicBox = box.querySelector(".gen-topics");

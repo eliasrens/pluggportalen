@@ -69,6 +69,24 @@ export function farLamna(rot) {
   return false;
 }
 
+/** Vad som står i formuläret just nu, att jämföra med senare. */
+export const innehallI = (form) => JSON.stringify([...new FormData(form)].map(([namn, v]) => [namn, String(v)]));
+
+/**
+ * Ett formulär i taget i `rot`. byt(stang) stänger det förra och svarar true, eller visar vad som är
+ * osparat och svarar false: då ska det nya inte öppnas.
+ */
+export function ettFormular(rot) {
+  let forra = null;
+  return (stang) => {
+    if (forra === stang) return true;
+    if (!farLamna(rot)) return false;
+    forra?.();
+    forra = stang;
+    return true;
+  };
+}
+
 /**
  * Vakta sidan tills den svarade städaren körs. Adressen har redan bytts när routern frågar. Blir svarat
  * nej går webbläsaren tillbaka till sidans eget steg i historiken, så att stegen före och efter ligger

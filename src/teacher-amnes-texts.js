@@ -1,18 +1,18 @@
 // ============================================================================
-// Pluggporten – lärarsidan: fliken "📖 Ämnesläsning" i områdets underrad
+// Pluggporten – lärarsidan: delen Ämnesläsning i områdets detaljer
 // (teacher-amnes-texts.js, issue #673, spec §6.3)
 // ----------------------------------------------------------------------------
 // Områdets ämnestexter (area.readingTexts) grupperade per nivå, med antal per
 // nivå och en varning när en nivå saknar texter (eller har för få). Per text:
-//   👁 förhandsgranska i Läsresans läsvy (teacher-amnes-preview.js)
-//   ✏️ redigera titel, nivå, typ, text, frågor, alternativ, rätt svar, kategori
-//   🗑 ta bort (bekräftas inne i sidan, två steg)
-// Överst knappen "📖 Skapa ämnestexter" som fäller ut panelen
+//   förhandsgranska i Läsresans läsvy (teacher-amnes-preview.js)
+//   redigera titel, nivå, typ, text, frågor, alternativ, rätt svar, kategori
+//   ta bort (bekräftas inne i sidan)
+// Överst knappen "Skapa ämnestexter" som fäller ut panelen
 // (teacher-amnes-create.js).
 //
 // SPARNING (samma kontrakt som teacher-area-items.js): färsk kopia → ENBART
 // ändringen (src/amneslasning/content.js) → validateArea som grind → saveArea
-// med hela dokumentet → onSaved(notis) laddar om tabellen tyst.
+// med hela dokumentet → onSaved(notis) läser om listan tyst.
 // Laddas BARA via import() (#271) – aldrig i den statiska bootgrafen.
 // ============================================================================
 
@@ -32,6 +32,8 @@ import {
 import { AMNES_QUESTIONS_BY_LEVEL, AMNES_WORD_RANGES, CATEGORY_LABELS } from "./lasresan/config.js";
 import { buildAmnesCreatePanel } from "./teacher-amnes-create.js";
 import { openReaderPreview, textMetaHtml } from "./teacher-amnes-preview.js";
+import { bekrafta } from "./larare-ui/index.js";
+import { egetFormular, innehallI } from "./larare-material/vakt.js";
 import { el, esc, icon } from "./teacher-shared.js";
 
 let uid = 0;
@@ -45,7 +47,7 @@ function wordHint(body, level) {
   const r = AMNES_WORD_RANGES[level];
   if (!r) return `${n} ord`;
   const out = n < r[0] || n > r[1];
-  return `${n} ord (riktlinje nivå ${level}: ${r[0]}–${r[1]})${out ? " ⚠️" : ""}`;
+  return `${n} ord (riktlinje nivå ${level}: ${r[0]}–${r[1]})${out ? " – utanför riktlinjen" : ""}`;
 }
 
 /** Ett frågeblock i redigeringsformuläret. */
@@ -54,7 +56,7 @@ function questionHtml(q, nr) {
   const opts = Array.from({ length: OPTIONS_PER_QUESTION }, (_, i) => String(q.options?.[i] ?? ""));
   return `<fieldset class="amn-q" data-qid="${esc(q.id)}">
     <legend>Fråga ${nr}</legend>
-    <button type="button" class="area-act danger amn-q-del" title="Ta bort frågan" aria-label="Ta bort fråga ${nr}">${icon("trash", 15)}</button>
+    <button type="button" class="btn danger amn-q-del" title="Ta bort frågan" aria-label="Ta bort fråga ${nr}">${icon("trash", 16)}</button>
     <div class="ai-field"><label for="${g}-q">Frågan</label>
       <input id="${g}-q" type="text" name="question" autocomplete="off" value="${esc(q.question)}" /></div>
     <div class="ai-field"><span class="amn-sub">Alternativ – markera det rätta</span>
@@ -66,7 +68,7 @@ function questionHtml(q, nr) {
       </div>`).join("")}
     </div>
     <div class="ai-field"><label for="${g}-c">Kategori</label>
-      <select id="${g}-c" name="category" class="select">
+      <select id="${g}-c" name="category">
         ${CATEGORIES.map((c) => `<option value="${c}"${c === q.category ? " selected" : ""}>${esc(CATEGORY_LABELS[c] || c)}</option>`).join("")}
         ${q.category && !CATEGORIES.includes(q.category) ? `<option value="${esc(q.category)}" selected>${esc(q.category)} (okänd)</option>` : ""}
       </select></div>
@@ -79,17 +81,17 @@ function questionHtml(q, nr) {
 function buildEditForm(text, { onSubmit, onCancel }) {
   const g = nextUid();
   const f = el(`<form class="ai-form amn-edit" novalidate>
-    <div class="ai-form-title">Redigera ämnestext</div>
+    <h4>Redigera ämnestext</h4>
     <div class="ai-form-grid">
       <div class="ai-field"><label for="${g}-t">Rubrik</label>
         <input id="${g}-t" type="text" name="title" autocomplete="off" value="${esc(text.title)}" /></div>
       <div class="ai-form-2col">
         <div class="ai-field"><label for="${g}-l">Nivå</label>
-          <select id="${g}-l" name="level" class="select">
+          <select id="${g}-l" name="level">
             ${AMNES_LEVELS.map((l) => `<option value="${l}"${l === text.level ? " selected" : ""}>Nivå ${l}</option>`).join("")}
           </select></div>
         <div class="ai-field"><label for="${g}-y">Typ av text</label>
-          <select id="${g}-y" name="textType" class="select">
+          <select id="${g}-y" name="textType">
             <option value="fact"${text.textType !== "story" ? " selected" : ""}>Faktatext</option>
             <option value="story"${text.textType === "story" ? " selected" : ""}>Berättelse</option>
           </select></div>
@@ -99,12 +101,12 @@ function buildEditForm(text, { onSubmit, onCancel }) {
         <span class="ai-hint">Stycken separeras med en tom rad.</span></div>
       <div class="amn-qs-head"><span class="amn-sub">Frågor <span class="amn-qcount"></span></span></div>
       <div class="amn-qs">${(text.questions || []).map((q, i) => questionHtml(q, i + 1)).join("")}</div>
-      <button type="button" class="ai-add amn-q-add">${icon("plus", 14)}<span>Lägg till fråga</span></button>
+      <button type="button" class="btn amn-q-add">${icon("plus", 16)}<span>Lägg till fråga</span></button>
     </div>
     <div class="ai-form-errors" role="alert" aria-live="polite"></div>
-    <div class="ai-form-actions">
-      <button type="submit" class="btn gron small ai-save">${icon("save", 15)}<span>Spara</span></button>
-      <button type="button" class="btn ghost small ai-cancel">Avbryt</button>
+    <div class="lu-knappar">
+      <button type="submit" class="btn uv-huvud ai-save">Spara</button>
+      <button type="button" class="btn ghost ai-cancel">Avbryt</button>
     </div>
   </form>`);
   const qs = f.querySelector(".amn-qs");
@@ -113,7 +115,7 @@ function buildEditForm(text, { onSubmit, onCancel }) {
     f.querySelector(".amn-words").textContent = `– ${wordHint(f.elements.body.value, levelOf())}`;
     const n = qs.children.length;
     const [lo, hi] = AMNES_QUESTIONS_BY_LEVEL[levelOf()] || [0, 99];
-    f.querySelector(".amn-qcount").textContent = `(${n}, riktlinje ${lo}–${hi}${n < lo || n > hi ? " ⚠️" : ""})`;
+    f.querySelector(".amn-qcount").textContent = `(${n}, riktlinje ${lo}–${hi}${n < lo || n > hi ? " – utanför riktlinjen" : ""})`;
     [...qs.children].forEach((fs, i) => (fs.querySelector("legend").textContent = `Fråga ${i + 1}`));
   };
   f.elements.body.addEventListener("input", refresh);
@@ -122,6 +124,8 @@ function buildEditForm(text, { onSubmit, onCancel }) {
     if (!e.target.closest(".amn-q-del")) return;
     e.target.closest(".amn-q").remove();
     refresh();
+    koll();
+    f.querySelector(".amn-q-add").focus();
   });
   f.querySelector(".amn-q-add").addEventListener("click", () => {
     const used = new Set([...qs.children].map((x) => x.dataset.qid));
@@ -132,6 +136,9 @@ function buildEditForm(text, { onSubmit, onCancel }) {
     qs.lastElementChild.querySelector('input[name="question"]').focus();
   });
   refresh();
+  const forst = innehallI(f);
+  let klar = false; // sparat, tills detaljerna ritas om
+  const koll = egetFormular(f, { osparat: () => !klar && innehallI(f) !== forst, text: "Spara eller avbryt innan du går vidare.", knapp: f.querySelector(".ai-save") });
 
   const collect = () => ({
     title: f.elements.title.value,
@@ -157,7 +164,9 @@ function buildEditForm(text, { onSubmit, onCancel }) {
     saveBtn.disabled = true;
     try {
       const res = await onSubmit(collect());
-      if (!res?.ok && f.isConnected) errBox.innerHTML = errList("Kunde inte spara. Rätta det här:", res?.errors || ["Okänt fel."]);
+      klar = !!res?.ok;
+      koll();
+      if (!klar && f.isConnected) errBox.innerHTML = errList("Kunde inte spara. Rätta det här:", res?.errors || ["Okänt fel."]);
     } finally {
       if (f.isConnected) saveBtn.disabled = false;
     }
@@ -174,37 +183,29 @@ function buildEditForm(text, { onSubmit, onCancel }) {
 }
 
 /**
- * Fliken Ämnesläsning.
+ * Delen Ämnesläsning. byt = ett formulär åt gången (ettFormular i larare-material/vakt.js).
  * @param {object} area
- * @param {{ subjectId:string, subjectName?:string, onSaved:(notice:string)=>void }} deps
+ * @param {{ subjectId:string, subjectName?:string, byt:(stang:()=>void)=>boolean, onSaved:(notice:string)=>void }} deps
  * @returns {HTMLElement & { openCreate:()=>void }}
  */
-export function buildAmnesSection(area, { subjectId, subjectName, onSaved }) {
+export function buildAmnesSection(area, { subjectId, subjectName, byt, onSaved }) {
   const texts = readingTextsOf(area);
   const sec = el(`<section class="ai-section amn-section">
-    <div class="amn-top">
-      <p class="ai-tabnote">📖 Läsförståelsetexter om området på ${AMNES_LEVELS.length} nivåer. Eleven får texter på sin egen läsnivå.</p>
-      <button type="button" class="btn gron small amn-open-create" aria-expanded="false">📖 <span>Skapa ämnestexter</span></button>
-    </div>
+    <p class="hint">Läsförståelsetexter om området på ${AMNES_LEVELS.length} nivåer. Eleven får texter på sin egen läsnivå.</p>
+    <div><button type="button" class="btn amn-open-create" aria-expanded="false">${icon("plus", 16)}<span>Skapa ämnestexter</span></button></div>
     <div class="amn-create-slot" hidden></div>
     <div class="amn-gaps"></div>
-    <div class="ai-scroll amn-scroll" tabindex="0" role="group" aria-label="Ämnestexter per nivå"></div>
+    <div class="amn-nivaer"></div>
   </section>`);
   const createBtn = sec.querySelector(".amn-open-create");
   const createSlot = sec.querySelector(".amn-create-slot");
-  const scroll = sec.querySelector(".amn-scroll");
+  const nivaer = sec.querySelector(".amn-nivaer");
 
   const gaps = levelGaps(texts);
   if (gaps.length) {
-    sec.querySelector(".amn-gaps").innerHTML = `<div class="msg warn amn-gap-msg" role="status">
-      <ul class="error-list">${gaps.map((g) => `<li>⚠️ ${esc(g.message)}</li>`).join("")}</ul></div>`;
+    sec.querySelector(".amn-gaps").innerHTML = `<div class="msg warn" role="status">
+      <ul class="error-list">${gaps.map((g) => `<li>${esc(g.message)}</li>`).join("")}</ul></div>`;
   }
-
-  let closeActive = null;
-  const setActive = (close) => {
-    if (closeActive && closeActive !== close) closeActive();
-    closeActive = close;
-  };
 
   async function commit(change, notice) {
     try {
@@ -230,26 +231,24 @@ export function buildAmnesSection(area, { subjectId, subjectName, onSaved }) {
           <div class="ai-sub">${textMetaHtml(t)}</div>
         </div>
         <div class="ai-acts">
-          <button type="button" class="area-act" data-a="preview" title="Förhandsgranska som eleven ser den"
-            aria-label="Förhandsgranska ${esc(t.title)}">${icon("eye", 15)}</button>
-          <button type="button" class="area-act" data-a="edit" title="Redigera" aria-label="Redigera ${esc(t.title)}">${icon("pencil", 15)}</button>
-          <button type="button" class="area-act danger" data-a="del" title="Ta bort" aria-label="Ta bort ${esc(t.title)}">${icon("trash", 15)}</button>
+          <button type="button" class="btn" data-a="preview" title="Förhandsgranska som eleven ser den"
+            aria-label="Förhandsgranska ${esc(t.title)}">${icon("eye", 16)}</button>
+          <button type="button" class="btn" data-a="edit" title="Redigera" aria-label="Redigera ${esc(t.title)}">${icon("pencil", 16)}</button>
+          <button type="button" class="btn danger" data-a="del" title="Ta bort" aria-label="Ta bort ${esc(t.title)}">${icon("trash", 16)}</button>
         </div>
       </div>
-      <div class="ai-slot" hidden></div>
+      <div class="ai-slot"></div>
     </li>`);
     const view = li.querySelector(".ai-view");
     const slot = li.querySelector(".ai-slot");
     const close = () => {
-      slot.hidden = true;
       slot.replaceChildren();
       view.hidden = false;
-      li.classList.remove("editing", "confirming");
     };
     const btn = (a) => li.querySelector(`[data-a="${a}"]`);
     btn("preview").addEventListener("click", (e) => openReaderPreview(t, { returnFocus: e.currentTarget }));
     btn("edit").addEventListener("click", () => {
-      setActive(close);
+      if (!byt(close)) return;
       const cancel = () => {
         close();
         btn("edit").focus();
@@ -257,40 +256,15 @@ export function buildAmnesSection(area, { subjectId, subjectName, onSaved }) {
       const submit = (fields) => commit((fresh) => updateReadingText(fresh, t.id, fields), `Texten "${fields.title || t.title}" sparades.`);
       slot.replaceChildren(buildEditForm(t, { onSubmit: submit, onCancel: cancel }));
       view.hidden = true;
-      slot.hidden = false;
-      li.classList.add("editing");
       requestAnimationFrame(() => slot.isConnected && slot.scrollIntoView({ block: "nearest" }));
     });
     btn("del").addEventListener("click", () => {
-      setActive(close);
-      const box = el(`<div class="ai-confirm" role="alertdialog" aria-label="Bekräfta borttagning">
-        <span class="ai-confirm-q">Ta bort "${esc(t.title)}"?</span>
-        ${texts.filter((x) => x.level === t.level).length === 1 ? `<span class="ai-warn">Nivå ${t.level} har då inga texter kvar.</span>` : ""}
-        <div class="ai-confirm-acts">
-          <button type="button" class="btn small ai-confirm-yes">${icon("trash", 14)}<span>Ta bort</span></button>
-          <button type="button" class="btn ghost small ai-confirm-no">Ångra</button>
-        </div>
-        <div class="ai-form-errors" role="alert"></div>
-      </div>`);
-      const no = box.querySelector(".ai-confirm-no");
-      const yes = box.querySelector(".ai-confirm-yes");
-      no.addEventListener("click", () => {
-        close();
-        btn("del").focus();
-      });
-      yes.addEventListener("click", async () => {
-        yes.disabled = true;
+      if (!byt(close)) return;
+      const sista = texts.filter((x) => x.level === t.level).length === 1;
+      bekrafta(slot, { text: `Ta bort "${t.title}"?${sista ? ` Nivå ${t.level} har då inga texter kvar.` : ""}`, knapp: "Ta bort", onJa: async () => {
         const res = await commit((fresh) => removeReadingText(fresh, t.id), `Texten "${t.title}" togs bort.`);
-        if (!res.ok && box.isConnected) {
-          yes.disabled = false;
-          box.querySelector(".ai-form-errors").innerHTML = errList("Kunde inte ta bort:", res.errors);
-        }
-      });
-      box.addEventListener("keydown", (e) => e.key === "Escape" && no.click());
-      slot.replaceChildren(box);
-      slot.hidden = false;
-      li.classList.add("confirming");
-      no.focus({ preventScroll: true });
+        if (!res.ok) throw new Error(res.errors.join(" "));
+      } }).scrollIntoView({ block: "nearest" });
     });
     return li;
   }
@@ -298,16 +272,16 @@ export function buildAmnesSection(area, { subjectId, subjectName, onSaved }) {
   for (const level of AMNES_LEVELS) {
     const list = texts.filter((t) => t.level === level);
     const group = el(`<div class="amn-group">
-      <h5 class="amn-level-h">Nivå ${level} <span class="amn-level-n${list.length ? "" : " none"}">${list.length} text${list.length === 1 ? "" : "er"}</span></h5>
+      <h4>Nivå ${level} <span class="hint">${list.length} text${list.length === 1 ? "" : "er"}</span></h4>
     </div>`);
     if (list.length) {
       const ol = el(`<ol class="ai-list"></ol>`);
       list.forEach((t, i) => ol.append(row(t, i + 1)));
       group.append(ol);
     } else {
-      group.append(el(`<p class="ai-empty">Inga texter på nivå ${level} ännu.</p>`));
+      group.append(el(`<p class="hint">Inga texter på nivå ${level} ännu.</p>`));
     }
-    scroll.append(group);
+    nivaer.append(group);
   }
 
   const closeCreate = () => {
@@ -320,7 +294,7 @@ export function buildAmnesSection(area, { subjectId, subjectName, onSaved }) {
       createSlot.scrollIntoView({ block: "nearest" });
       return;
     }
-    setActive(closeCreate);
+    if (!byt(closeCreate)) return;
     createSlot.replaceChildren(
       buildAmnesCreatePanel(area, {
         subjectId,

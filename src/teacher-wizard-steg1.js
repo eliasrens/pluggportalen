@@ -17,8 +17,8 @@ import { el, esc } from "./teacher-shared.js";
  */
 export function createStep1(wz) {
   const root = el(`<section class="wz-step" data-step="1" aria-labelledby="wz-h1">
-    <h3 class="wz-step-title" id="wz-h1">Grundinställningar</h3>
-    <div class="wz-basics">
+    <h2 class="wz-step-title" id="wz-h1" tabindex="-1">Grundinställningar</h2>
+    <div class="wz-falt">
       <div class="field">
         <label for="area-name">Namn på området</label>
         <input id="area-name" class="wz-name" placeholder="T.ex. Vikingatiden eller Multiplikationsträning" />
@@ -33,24 +33,24 @@ export function createStep1(wz) {
           filtrera biblioteket per årskurs. Lämna <b>Ospecificerad</b> om området passar
           flera årskurser.</p>
       </div>
-    </div>
     <div class="field">
       <label for="area-emoji">Symbol (emoji)</label>
       <p class="hint">Visas i biblioteket och på elevernas områdeskort. Klicka en emoji eller
         skriv in en egen. Lämna tomt för standard 📖.</p>
-      <div class="emoji-picker">
-        <div class="emoji-grid" id="area-emoji-grid" role="listbox" aria-label="Välj symbol för området">
+      <div class="om-emoji">
+        <div class="om-emojival" id="area-emoji-grid" role="listbox" aria-label="Välj symbol för området">
           ${COVER_EMOJI_CHOICES.map(
-            (e) => `<button type="button" class="emoji-choice" data-emoji="${esc(e)}"
+            (e) => `<button type="button" class="om-emojiknapp" data-emoji="${esc(e)}"
               role="option" aria-label="Välj ${esc(e)}">${esc(e)}</button>`
           ).join("")}
         </div>
-        <div class="row-inline emoji-custom">
-          <span class="emoji-preview" id="area-emoji-preview" aria-hidden="true">📖</span>
-          <input id="area-emoji" class="emoji-input" maxlength="8"
+        <div class="ma-radform">
+          <span class="om-emojivald" id="area-emoji-preview" aria-hidden="true">📖</span>
+          <input id="area-emoji" class="om-emojifalt" maxlength="8"
             placeholder="Egen emoji, t.ex. 🛶" aria-label="Egen emoji" />
         </div>
       </div>
+    </div>
     </div>
   </section>`);
 
@@ -63,7 +63,7 @@ export function createStep1(wz) {
   function refreshEmojiPicker() {
     const cur = emojiEl.value.trim();
     emojiPreview.textContent = cur || "📖";
-    emojiGrid.querySelectorAll(".emoji-choice").forEach((b) => {
+    emojiGrid.querySelectorAll(".om-emojiknapp").forEach((b) => {
       const on = b.dataset.emoji === cur;
       b.classList.toggle("active", on);
       b.setAttribute("aria-selected", String(on));
@@ -82,7 +82,7 @@ export function createStep1(wz) {
     wz.state.emoji = emojiEl.value.trim();
     refreshEmojiPicker();
   });
-  emojiGrid.querySelectorAll(".emoji-choice").forEach((b) =>
+  emojiGrid.querySelectorAll(".om-emojiknapp").forEach((b) =>
     b.addEventListener("click", () => {
       emojiEl.value = b.dataset.emoji;
       wz.state.emoji = b.dataset.emoji;
