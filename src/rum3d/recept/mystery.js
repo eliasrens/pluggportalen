@@ -10,6 +10,8 @@ const REGNBAGE = [[0.41, ROD], [0.325, GUL], [0.24, "#6fc66f"], [0.155, BLA]];
 const runt = (antal, fn, start = 0) => Array.from({ length: antal }, (_, i) => fn(start + (i * 2 * Math.PI) / antal, i)).flat();
 
 const GLOB = { mitt: [0, 0.38, 0], r: [0.205, 0.205, 0.205] };
+/** Det ljusa i mitten följer klotet, så att det inte sticker ut från sidan. */
+const LJUST = [cyl([0.05, 0.11, 0.03], LJUSLILA, [0, 0.38, 0.194], { sidor: 24, vrid: [Math.PI / 2, 0, 0], kant: 0, glod: true })];
 const HATT = { mitt: [0, 0.57, 0], r: [0.25, 0.185, 0.25] };
 
 /** Ena sidan av portalen: ringarna, virveln och stjärnorna. */
@@ -43,8 +45,7 @@ export const MYSTERY = {
     delar: [
       lada([0.17, 0.17, 0.17], TRA, [0, 0.087, 0], { runda: 0.045, kant: TUNN }),
       kula(0.205, LILA, GLOB.mitt, { kant: 0.022, glod: true }),
-      // Det ljusa i mitten, fram och bak.
-      ...[1, -1].map((s) => skiva(0.105, 0.036, LJUSLILA, [0, 0.38, s * 0.192], { sidor: 24, kant: 0, glod: true })),
+      ...LJUST, ...bakfram(LJUST),
       ...runt(2, (v) => prick(GLOB, v - 0.45, 0.5, 0.034, VIT, { glod: true })),
       ...stjarna(0.07, VIT, [0, 0.38, 0.226], { tjock: 0.012, kant: 0.011, glod: true }),
       ...bakfram(stjarna(0.07, VIT, [0, 0.38, 0.226], { tjock: 0.012, kant: 0.011, glod: true })),
