@@ -91,8 +91,8 @@ export function oppnaRumSida({ lager, titel, vidFarg = () => {}, laddaScen = lad
     visa();
   };
 
-  function overLadan(x, y) {
-    const r = lada.el.getBoundingClientRect(), over = y >= r.top && y <= r.bottom && x >= r.left && x <= r.right;
+  function overLadan(y) {
+    const over = lada.over(y);
     lada.markera(over ? "hit" : null);
     return over;
   }

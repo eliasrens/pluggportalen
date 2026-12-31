@@ -4,7 +4,7 @@
 //   const styr = skapaStyr({ yta, scen, m, vid });
 //     yta   elementet som tar emot pekaren och tangenterna (canvasen ligger i det)
 //     m     skapaMoblering(…)
-//     vid   { andrat(), svar(svar), overLadan(x, y) → bool, klar({ avbrots }) }
+//     vid   { andrat(), svar(svar), overLadan(y) → bool, klar({ avbrots }) }
 //   styr.draUr(id, e)     fortsätt ett drag som började i lådan (e = pointermove)
 //   styr.tagUr(id)        tangentbordet: håll i saken och flytta den med pilarna
 //   styr.tangent(e)       → true när tangenten användes
@@ -173,7 +173,7 @@ export function skapaStyr({ yta, scen, m, vid }) {
       return;
     }
     flytta(e.clientX, e.clientY);
-    vid.overLadan(e.clientX, e.clientY);
+    vid.overLadan(e.clientY);
   }
 
   function upp(e) {
@@ -181,7 +181,7 @@ export function skapaStyr({ yta, scen, m, vid }) {
     const { typ, nyckel } = drag, avbruten = e.type !== "pointerup";
     if (typ === "sak") {
       if (avbruten) m.avbryt();
-      else if (vid.overLadan(e.clientX, e.clientY)) vid.svar(m.iLadan());
+      else if (vid.overLadan(e.clientY)) vid.svar(m.iLadan());
       else vid.svar(m.slapp());
     } else if (!typ && !avbruten) m.valj(nyckel);
     avslutaDrag(avbruten);

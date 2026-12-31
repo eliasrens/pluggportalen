@@ -18,9 +18,10 @@ afterEach(() => rigg.stangAlla());
 after(() => rigg.stada());
 
 const { bredd, hojd, lada } = YTOR.dator;
+const LADRUTA = { left: 0, right: bredd, top: hojd - lada, bottom: hojd - 20 }; // med sidans marginal under
 const ILADAN = [600, hojd - lada / 2];
 
-function starta(saker, tre = {}) {
+function starta(saker, tre = {}, over = (y) => y > hojd - lada) {
   const spar = {
     sd: { ownedItems: Object.keys(saker), ownedCounts: saker, room: { tre: { v: 1, saker: tre } } }, pokaler: null,
     andra(fn, vad) {
@@ -37,7 +38,7 @@ function starta(saker, tre = {}) {
     addEventListener: (typ, fn) => { lyssnar[typ] = fn; }, removeEventListener() {}, setPointerCapture() {},
   };
   const visa = () => { scen.visaSaker(m.syns().saker); scen.ruta(0, 0); scen.tre.kamera.updateMatrixWorld(); scen.tre.scen.updateMatrixWorld(); };
-  const styr = skapaStyr({ yta, scen, m, vid: { andrat: visa, svar: (s) => svar.push(s), overLadan: (x, y) => y > hojd - lada, klar: visa } });
+  const styr = skapaStyr({ yta, scen, m, vid: { andrat: visa, svar: (s) => svar.push(s), overLadan: (y) => over(y), klar: visa } });
   visa();
   const pekare = (type, [x, y], id = 1) => lyssnar[type]({ type, pointerId: id, clientX: x, clientY: y, button: 0 });
   const px = (x, y, z) => {
@@ -113,8 +114,9 @@ function medLada(o, { bredd = 2000, rullad = 600 } = {}) {
   hylla.scrollLeft = rullad;
   hylla.dispatchEvent(new Handelse("scroll", { bubbles: false }));
   const knapp = vy.el.querySelector("[data-sak]"), { doc } = rigg.rig;
+  vy.el.getBoundingClientRect = () => LADRUTA;
   return {
-    hylla,
+    hylla, over: vy.over,
     finger(typ, x, y, pointerType = "touch") {
       for (const mal of [knapp, doc]) mal.dispatchEvent(new Handelse(typ, { pointerId: 9, pointerType, button: 0, clientX: x, clientY: y })); // bubblar
     },
@@ -155,6 +157,31 @@ test("ett finger i sidled bläddrar bara åt ett håll där det finns mer i låd
     assert.equal(hylla.classList.contains(vag < 0 ? "rum3d-framat" : "rum3d-bakat"), bladdrar, vad);
     finger("pointercancel", 0, 0);
   }
+});
+
+test("släppt bredvid eller under lådan ligger saken i lådan, släppt ovanför den står den i rummet", () => {
+  let over;
+  const { left, right, top, bottom } = LADRUTA, mitt = (top + bottom) / 2;
+  for (const [vad, till, iLadan] of [
+    ["till vänster", [left - 15, mitt], true], ["till höger", [right + 15, mitt], true], ["under", [300, bottom + 10], true],
+    ["i lådan", [300, mitt], true], ["strax ovanför", [700, top - 1], false],
+  ]) {
+    const o = starta({ soffa: 1 }, {}, (y) => over(y));
+    const l = medLada(o, { bredd: 800, rullad: 0 });
+    ({ over } = l);
+    l.finger("pointerdown", 300, mitt);
+    l.finger("pointermove", 260, mitt);
+    assert.equal(o.m.hall?.id, "soffa", vad);
+    o.pekare("pointermove", till, 9);
+    o.pekare("pointerup", till, 9);
+    assert.equal(!o.m.rum.saker.soffa, iLadan, vad);
+  }
+  // En sak som redan står framme läggs också i lådan där, och går att ångra tillbaka.
+  const o = starta({ soffa: 1 }, { soffa: { x: 0, z: 0, r: 0 } }, (y) => over(y));
+  o.dra(o.px(0, 0.4, 0), [left - 15, top - 30], [left - 15, mitt]);
+  assert.equal(o.m.rum.saker.soffa, undefined);
+  o.m.angra();
+  assert.deepEqual({ ...o.m.rum.saker.soffa }, { x: 0, z: 0, r: 0 });
 });
 
 test("webbläsaren tar över fingret mitt i ett drag ur lådan: saken släpps, och nästa finger väljer som vanligt", () => {

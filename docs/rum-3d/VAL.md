@@ -80,7 +80,7 @@ Prova själv: [RUM-3D.md](../RUM-3D.md).
 | Vrids en möbel intill en vägg flyttar den sig lite, högst 1,5 meter. Går inte det: "Det är för trångt att vrida den här." | Annars går en soffa längs väggen aldrig att vrida |
 | Väggsaker och djur går inte att vrida | De är platta bilder |
 | Fönstret tas ner och sätts upp i fliken Fönster, och dras längs väggarna | Det ligger inte i lådan, men det ska gå att flytta |
-| Släpps saken över lådan läggs den i lådan | Det är dit eleven drar den |
+| Släpps saken över lådan läggs den i lådan. Det gäller allt i höjd med lådan och nedanför, också bredvid den | Det är dit eleven drar den. Ett finger som dras i sidled ur lådan hamnar lätt bredvid |
 | Enter på rött släpper inte saken. Med musen går den tillbaka | Med tangentbordet vill man flytta ett steg till, inte börja om |
 | R och Delete gäller den valda saken också när lådan har fokus | Annars händer inget när eleven just dragit ut något |
 | Ett finger som rör sig mest i sidled över lådan bläddrar, om det finns mer åt det hållet. Annars tar det ut saken, precis som uppåt | Ett snabbt svep ska inte plocka ut något av misstag, men den första saken ska gå att dra snett till rummets mitt |

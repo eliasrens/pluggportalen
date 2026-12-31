@@ -5,6 +5,7 @@
 //     vid { laggUt(id), tagUr(id), draUr(id, e), farg(id), golv(id), fonster(pa) }
 //   vy.el, vy.rita(), vy.fokus(id)      rita() bygger bara om när innehållet är ett annat
 //   vy.markera("hit" | null)           en sak hålls över lådan
+//   vy.over(y)                         släpps saken här läggs den i lådan
 //   vy.matt()                          lådan har fått en annan bredd
 //
 // Ett klick ställer saken på en ledig plats. Drag tar ut den under pekaren. Med tangentbordet
@@ -170,6 +171,8 @@ export function skapaLadaVy({ m, spar, bilder, vid }) {
       const sak = [...hylla.querySelectorAll("[data-sak]")].find((k) => k.dataset.sak === id) ?? hylla.querySelector("button, a");
       sak?.focus();
     },
+    /** Allt i höjd med lådan och nedanför: ett finger som dras i sidled ur den hamnar ofta bredvid. */
+    over: (y) => y >= el.getBoundingClientRect().top,
     markera(vad) { el.classList.toggle("rum3d-hit", vad === "hit"); },
   };
   return vy;
