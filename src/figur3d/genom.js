@@ -55,7 +55,14 @@ function traff(p, q, [a, b, c]) {
   return v >= -1e-9 && w >= -1e-9 && v + w <= 1 + 1e-9 ? x : null;
 }
 
-/** Linjerna där två nät skär varandra, som listor av punkter. */
+/** Dit strecket ska: bort från den första triangeln längs den andra, och rakt ut från den andra. */
+function utat(a, b) {
+  const [na, nb] = [a, b].map(([p, q, r]) => { const n = kryss(minus(q, p), minus(r, p)), l = Math.hypot(...n) || 1; return n.map((v) => v / l); });
+  const over = prick(na, nb), d = na.map((v, k) => v - over * nb[k]), l = Math.hypot(...d);
+  return [l > 0.05 ? d.map((v) => v / l) : [0, 0, 0], nb];
+}
+
+/** Linjerna där två nät skär varandra: { linje: punkterna, hall: bort från a längs b och rakt ut från b, bit för bit }. */
 export function skarningar(a, b) {
   const A = trianglar(a), B = trianglar(b), min = [0, 1, 2].map((k) => Math.min(...A.map((t) => t.min[k]))), max = [0, 1, 2].map((k) => Math.max(...A.map((t) => t.max[k])));
   const nara = B.filter((t) => t.min.every((v, k) => v <= max[k]) && t.max.every((v, k) => v >= min[k])), bitar = [];
@@ -66,10 +73,10 @@ export function skarningar(a, b) {
     if (p.length < 2) continue;
     let langst = [p[0], p[1], -1];
     for (const u of p) for (const v of p) { const l = Math.hypot(...minus(u, v)); if (l > langst[2]) langst = [u, v, l]; }
-    if (langst[2] > 1e-4) bitar.push(langst);
+    if (langst[2] > 1e-4) bitar.push([langst[0], langst[1], utat(s.h, t.h)]);
   }
   // Bitarna läggs ihop till linjer: närmaste lösa ände först.
-  const linjer = [];
+  const linjer = [], hall = bitar.map(([u, v, ut]) => ({ mitt: u.map((x, k) => (x + v[k]) / 2), langs: ut[0], rakt: ut[1] }));
   while (bitar.length) {
     const [p, q] = bitar.pop(), linje = [p, q];
     for (const lagg of ["push", "unshift"]) for (;;) {
@@ -79,13 +86,13 @@ export function skarningar(a, b) {
       const [[u, v]] = bitar.splice(i, 1);
       linje[lagg](Math.hypot(...minus(u, ande)) < 1e-3 ? v : u);
     }
-    linjer.push(linje);
+    linjer.push({ linje, hall });
   }
   return linjer;
 }
 
 /** Ett streck längs linjen, med jämna steg och utan nätens hörn. Det når lika långt utanför delen som dess kontur. */
-function streck(linje, kant) {
+function streck({ linje, hall }, kant) {
   const vag = [0];
   for (let i = 1; i < linje.length; i++) vag.push(vag[i - 1] + Math.hypot(...minus(linje[i], linje[i - 1])));
   const r = kant ? Math.max(1.1, kant / 2 + 0.15) : 0.9, ut = Math.max(0.5, r - 0.15);
@@ -96,9 +103,11 @@ function streck(linje, kant) {
     return linje[j].map((v, k) => linje[j - 1][k] + (v - linje[j - 1][k]) * t);
   });
   if (Math.hypot(...minus(punkter[0], punkter[n])) < 0.01) {
-    const varv = (i) => punkter[(i + n) % n], mitt = [0, 1, 2].map((k) => punkter.slice(1).reduce((s, p) => s + p[k], 0) / n);
-    const jamn = Array.from({ length: n }, (_, i) => varv(i).map((v, k) => v / 2 + (varv(i - 1)[k] + varv(i + 1)[k]) / 4));
-    punkter = [...jamn, jamn[0]].map((p) => { const u = minus(p, mitt), l = Math.hypot(...u) || 1; return p.map((v, k) => v + (ut * u[k]) / l); });
+    const varv = (lista, i) => lista[(i + n) % n], jamna = (lista) => Array.from({ length: n }, (_, i) => varv(lista, i).map((v, k) => v / 2 + (varv(lista, i - 1)[k] + varv(lista, i + 1)[k]) / 4));
+    const narmast = (p) => hall.reduce((b, h) => { const l = Math.hypot(...minus(h.mitt, p)); return l < b.l ? { l, h } : b; }, { l: Infinity }).h;
+    // Utjämningen drar in strecket i en rund hatt, så det flyttas också ut lite.
+    const nara = punkter.slice(0, n).map(narmast), [langs, rakt] = ["langs", "rakt"].map((v) => jamna(jamna(nara.map((h) => h[v])))), rena = jamna(punkter);
+    punkter = [...rena.keys(), 0].map((i) => { const l = Math.hypot(...langs[i]) || 1; return rena[i].map((v, k) => v + (ut * langs[i][k]) / l + 0.6 * rakt[i][k]); });
   }
   return black("huvud", ror(punkter, r, { nu: antal(6, 4), nv: n }));
 }
