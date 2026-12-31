@@ -8,18 +8,7 @@
 .om-urval label { display: inline-flex; align-items: center; gap: var(--lu-avst-8); font-size: var(--lu-text-2); }
 .om-urval select { min-height: 40px; padding: 0 var(--lu-avst-4); border: 0; border-bottom: 1px solid var(--lu-kant); background: var(--lu-bakgrund); color: var(--lu-text); font: 400 var(--lu-text-2)/1.45 var(--lu-typsnitt); }
 .om-urval select:focus-visible { outline: 2px solid var(--lu-markering); outline-offset: 3px; }
-/* Områdets symbol tar mindre plats än dagen i läxlistan, som kolumnen är gjord för */
 .om-sida { --uv-atgard: 217px; } /* Använd, Duplicera och ⋯, så att rader utan ⋯ ligger i linje */
-.om-sida .om-rad .uv-medforst { grid-template-columns: 32px minmax(0, 1fr) 18px; }
-.om-sida .om-rad .uv-radfast.uv-medforst { grid-template-columns: 32px minmax(0, 1fr); column-gap: var(--lu-avst-12); }
-.om-sida .om-rad .uv-lage { grid-column: 2; }
-@container uv-lista (min-width: 860px) {
-  .om-sida .lu-yta:not(.lu-delad) .om-rad .uv-medforst, .om-sida .lu-yta:not(.lu-delad) .om-rad .uv-radfast.uv-medforst { grid-template-columns: 32px minmax(0, 1fr) 264px 18px; }
-  .om-sida .om-rad .uv-lage { grid-column: -3; }
-}
-@container uv-lista (max-width: 700px) {
-  .om-sida .lu-yta:not(.lu-delad) .om-rad .uv-medforst + .uv-atgard { padding-left: calc(32px + var(--lu-avst-12)); }
-}
 .om-nyttamne { padding: var(--lu-avst-16) 0 var(--lu-avst-24); }
 
 /* Beskedet får inte hamna under detaljernas rubrik, som ligger kvar överst */

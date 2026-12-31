@@ -76,7 +76,7 @@ const egnaVal = (a, svar, gor) => [
 export function omradesrad(a, { role, gor }) {
   const eget = canEditArea(a, role), svar = plats();
   return listrad({
-    id: a.id, forst: a.coverEmoji || "📖", namn: a.name, cls: "om-rad", fast: !eget, plats: svar,
+    id: a.id, forst: a.coverEmoji || "📖", namn: a.name, cls: "om-rad ma-bildrad", fast: !eget, plats: svar,
     under: rad(typer(a), `Skapat av ${createdByLabel(a)}${eget ? "" : ", bara använda"}`), lage: rad(arskurs(a), mangd(a)),
     direkt: [direktknapp("Använd", `${a.name} i en klass`, () => gor.anvand(a)), direktknapp("Duplicera", `${a.name} till en egen kopia`, () => gor.duplicera(a, svar))],
     val: eget ? egnaVal(a, svar, gor) : [],

@@ -30,7 +30,7 @@ const START = { filer: 42, farger: 983 };
 const UNDANTAG = {
   "brakresan/larare/larare.css": 79,
   "ekvationsresan/larare.css": 41,
-  "hitta-ratt/larare/hitta-ratt-larare.css": 13,
+  "hitta-ratt/larare/hitta-ratt-larare.css": 2,
   "klasscenter/kc-larare-pokal.css": 13,
   "live/formats/snilleblixt/snilleblixt-studio.css": 75, // projektorns studio, inte lärarsidan (#996)
   "prov/larare/prov-larare.css": 1,

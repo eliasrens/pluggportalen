@@ -41,3 +41,15 @@
 .ma-sida .uv-form > .lu-brod:first-child, .ma-sida .uv-besked { margin-top: var(--lu-avst-12); }
 .ma-sida .lu-detalj .uv-besked { margin: 0; }
 .ma-sida .lu-detalj .uv-form legend { font-size: var(--lu-text-2); }
+
+/* Rader med områdets symbol först: den tar mindre plats än dagen i läxlistan, som kolumnen är gjord för */
+.ma-sida .ma-bildrad .uv-medforst { grid-template-columns: 32px minmax(0, 1fr) 18px; }
+.ma-sida .ma-bildrad .uv-radfast.uv-medforst { grid-template-columns: 32px minmax(0, 1fr); column-gap: var(--lu-avst-12); }
+.ma-sida .ma-bildrad .uv-lage { grid-column: 2; }
+@container uv-lista (min-width: 860px) {
+  .ma-sida .lu-yta:not(.lu-delad) .ma-bildrad .uv-medforst, .ma-sida .lu-yta:not(.lu-delad) .ma-bildrad .uv-radfast.uv-medforst { grid-template-columns: 32px minmax(0, 1fr) 264px 18px; }
+  .ma-sida .ma-bildrad .uv-lage { grid-column: -3; }
+}
+@container uv-lista (max-width: 700px) {
+  .ma-sida .lu-yta:not(.lu-delad) .ma-bildrad .uv-medforst + .uv-atgard { padding-left: calc(32px + var(--lu-avst-12)); }
+}

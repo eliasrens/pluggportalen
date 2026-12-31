@@ -4,7 +4,7 @@
 // Frågelistan från C (arkitektur §11.10). Kartvalet från E (lhr-kartval.js,
 // platssökning + kartklick) läggs in under rubriken; namnlistan för områden
 // finns kvar (§11.7, tangentbord och små länder).
-//   punkt:  namn, frågetext, "📍 Flytta på kartan" och lat/lon under "Avancerat"
+//   punkt:  namn, frågetext, "Flytta på kartan" och lat/lon under "Avancerat"
 //   område: sökbar namnlista ur <geo>.namn.json → en fråga per område
 //   båda:   frivillig bild per fråga (lhr-bilder.js, #637)
 //
@@ -35,20 +35,20 @@ function punktRad(it, i, kartval) {
   return `<li class="lhr-fraga" data-i="${i}">
     <span class="lhr-fraga-nr">${i + 1}</span>
     <div class="lhr-fraga-falt">
-      <label class="lhr-mini">Namn<input type="text" data-f="name" maxlength="${GRANS.namn}" value="${esc(it.name)}" placeholder="t.ex. Gävle" /></label>
+      <label class="lhr-mini"><span>Namn</span><input type="text" data-f="name" maxlength="${GRANS.namn}" value="${esc(it.name)}" placeholder="t.ex. Gävle" /></label>
       <label class="lhr-mini"><span>Frågetext <span class="hint">(valfri)</span></span><input type="text" data-f="prompt" maxlength="${GRANS.prompt}" value="${esc(it.prompt)}" placeholder="${esc(`Var ligger ${it.name || "…"}?`)}" /></label>
-      ${kartval ? `<button type="button" class="btn small ghost lhr-pa-kartan" data-act="karta">📍 <span>${plats ? "Flytta på kartan" : "Välj på kartan"}</span></button>` : ""}
+      ${kartval ? `<button type="button" class="btn ghost lhr-pa-kartan" data-act="karta">${icon("pin", 16)}<span>${plats ? "Flytta på kartan" : "Välj på kartan"}</span></button>` : ""}
       <details class="lhr-avancerat"${plats || kartval ? "" : " open"}>
-        <summary>Avancerat <span class="lhr-plats ${plats ? "" : "saknas"}" data-v="plats">${plats ? `📍 ${esc(plats)}` : "Plats saknas"}</span></summary>
+        <summary>Avancerat <span class="lhr-plats ${plats ? "" : "saknas"}" data-v="plats">${plats ? esc(plats) : "Plats saknas"}</span></summary>
         <div class="lhr-latlon">
-          <label class="lhr-mini">Latitud (N)<input type="text" inputmode="decimal" data-f="lat" value="${esc(it.lat)}" placeholder="60,6749" /></label>
-          <label class="lhr-mini">Longitud (E)<input type="text" inputmode="decimal" data-f="lon" value="${esc(it.lon)}" placeholder="17,1413" /></label>
+          <label class="lhr-mini"><span>Latitud (N)</span><input type="text" inputmode="decimal" data-f="lat" value="${esc(it.lat)}" placeholder="60,6749" /></label>
+          <label class="lhr-mini"><span>Longitud (E)</span><input type="text" inputmode="decimal" data-f="lon" value="${esc(it.lon)}" placeholder="17,1413" /></label>
         </div>
         <p class="hint">Decimalgrader. Väst och syd skrivs med minus. Kopiera t.ex. från Wikipedia eller en kartsajt.</p>
       </details>
       ${bildHtml(it)}
     </div>
-    <button type="button" class="btn ghost small lhr-ta-bort" data-act="bort" title="Ta bort frågan" aria-label="Ta bort fråga ${i + 1}">${icon("x", 16)}</button>
+    <button type="button" class="btn danger lhr-ta-bort" data-act="bort" title="Ta bort frågan" aria-label="Ta bort fråga ${i + 1}">${icon("trash", 16)}</button>
   </li>`;
 }
 
@@ -56,12 +56,12 @@ function omradeRad(it, i, namnFor) {
   return `<li class="lhr-fraga" data-i="${i}">
     <span class="lhr-fraga-nr">${i + 1}</span>
     <div class="lhr-fraga-falt">
-      <p class="lhr-omrade-namn">🗺️ ${esc(namnFor(it))}</p>
-      <label class="lhr-mini">Namn i frågan<input type="text" data-f="name" maxlength="${GRANS.namn}" value="${esc(it.name)}" /></label>
+      <p class="lhr-omrade-namn">${esc(namnFor(it))}</p>
+      <label class="lhr-mini"><span>Namn i frågan</span><input type="text" data-f="name" maxlength="${GRANS.namn}" value="${esc(it.name)}" /></label>
       <label class="lhr-mini"><span>Frågetext <span class="hint">(valfri)</span></span><input type="text" data-f="prompt" maxlength="${GRANS.prompt}" value="${esc(it.prompt)}" placeholder="${esc(`Hitta ${it.name || "…"}`)}" /></label>
       ${bildHtml(it)}
     </div>
-    <button type="button" class="btn ghost small lhr-ta-bort" data-act="bort" title="Ta bort frågan" aria-label="Ta bort fråga ${i + 1}">${icon("x", 16)}</button>
+    <button type="button" class="btn danger lhr-ta-bort" data-act="bort" title="Ta bort frågan" aria-label="Ta bort fråga ${i + 1}">${icon("trash", 16)}</button>
   </li>`;
 }
 
@@ -72,17 +72,17 @@ export function ritaFragor(host, st, { omraden = null, andrad = () => {}, kartva
 
   const vy = el(`<div class="lhr-fragor">
     <div class="lhr-fragor-topp">
-      <h3 class="subhead">Frågor</h3>
+      <h3>Frågor</h3>
       <span class="hint" data-v="antal">${st.f.items.length} av ${GRANS.items}</span>
     </div>
     ${area ? `<div class="lhr-sok">
-      <label class="lhr-mini">Lägg till område
+      <label class="lhr-mini"><span>Lägg till område</span>
         <input type="search" data-v="sok" placeholder="Sök ett namn, t.ex. ${esc(omraden?.lista[0]?.namn || "")}" autocomplete="off" ${fullt ? "disabled" : ""} /></label>
       <div class="lhr-sok-traffar" role="listbox" aria-label="Områden att lägga till"></div>
     </div>` : ""}
     ${st.f.items.length ? `<ol class="lhr-fraga-lista">${st.f.items.map((it, i) => (area ? omradeRad(it, i, namnFor) : punktRad(it, i, kartval))).join("")}</ol>`
       : `<p class="hint lhr-inga-fragor">${area ? "Inga områden ännu – klicka på kartan eller sök i listan ovan." : kartval ? "Inga frågor ännu – sök en plats eller klicka på kartan." : "Inga frågor ännu."}</p>`}
-    ${area ? "" : `<button type="button" class="btn small" data-act="ny" ${fullt ? "disabled" : ""}>${icon("plus", 16)}<span>Lägg till fråga</span></button>`}
+    ${area ? "" : `<button type="button" class="btn" data-act="ny" ${fullt ? "disabled" : ""}>${icon("plus", 16)}<span>Lägg till fråga</span></button>`}
   </div>`);
 
   if (kartvalHost) vy.querySelector(".lhr-fragor-topp").after(kartvalHost);
@@ -104,7 +104,7 @@ export function ritaFragor(host, st, { omraden = null, andrad = () => {}, kartva
         const pl = rad.querySelector('[data-v="plats"]');
         if (pl) {
           const p = platsText(it);
-          pl.textContent = p ? `📍 ${p}` : "Plats saknas";
+          pl.textContent = p || "Plats saknas";
           pl.classList.toggle("saknas", !p);
         }
         andrad();
@@ -135,7 +135,7 @@ export function ritaFragor(host, st, { omraden = null, andrad = () => {}, kartva
       const q = sok.value;
       lista = q.trim() ? sokOmraden(omraden.lista, q, st.f.items.map((it) => it.omrade)).slice(0, MAX_TRAFFAR) : [];
       traffar.replaceChildren(...lista.map((o) => {
-        const b = el(`<button type="button" class="lhr-traff" role="option">${icon("plus", 14)}<span>${esc(o.namn)}</span></button>`);
+        const b = el(`<button type="button" class="btn lhr-traff" role="option">${icon("plus", 16)}<span>${esc(o.namn)}</span></button>`);
         b.addEventListener("click", () => valj(o));
         return b;
       }));
