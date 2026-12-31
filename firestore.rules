@@ -2031,9 +2031,11 @@ service cloud.firestore {
         return s.status != 'finished' || s.participatingClassIds.size() == 1 ||
           request.time < s.get('finishedAt', timestamp.value(0)) + duration.value(1, 'h');
       }
-      // Formatens gemensamma dokument: deltagarna inom tiden, och läraren.
+      // Formatens gemensamma dokument: deltagarna som går i någon av matchens
+      // klasser, inom tiden, och läraren. Samma villkor i functions (assertVisas).
       function liveDeltagare() {
-        return (signedIn() && exists(livePath('players', request.auth.uid)) && liveInomTiden(session())) || liveTeacher();
+        return (signedIn() && exists(livePath('players', request.auth.uid)) &&
+          minaKlasser(session().participatingClassIds) && liveInomTiden(session())) || liveTeacher();
       }
 
       // --- Pluggmynt efter matchen (#557) ---

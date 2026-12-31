@@ -181,15 +181,18 @@ test("liveSessions: en avslutad match mellan klasser läses i en timme, en med e
   await prova("en klass", las("egen"), ["elev", "bada", ...LARARE]);
 });
 
-test("Live: formatens gemensamma dokument följer matchens tidsgräns för deltagarna", async () => {
+test("Live: formatens gemensamma dokument läses av deltagare i matchens klasser, inom tidsgränsen", async () => {
   const samlingar = ["sbScores", "grPlayers", "grEvents", "grMeta", "dkPlayers", "dkEvents", "dkMeta", "msPublic", "kgPublic"];
-  const deltagare = ["elev", "annan", "klasslos"];
+  // Alla var med i matchen för 4a; "annan" går nu i 5a, och de tre sista saknar klass eller elevdokument.
+  const deltagare = ["elev", "bada", "annan", "klasslos", "gammal", "utan"];
+  const iBada = ["elev", "bada", "annan"];
   const matcher = {
-    pagar: [match(), deltagare],
-    nyss: [match({ status: "finished", finishedAt: minuter(50) }), deltagare],
+    pagar: [match(), iBada],
+    nyss: [match({ status: "finished", finishedAt: minuter(50) }), iBada],
     forr: [match({ status: "finished", finishedAt: minuter(61) }), []],
     utanTid: [match({ status: "finished" }), []],
-    enKlass: [match({ status: "finished", finishedAt: minuter(9000), participatingClassIds: ["4a"] }), deltagare],
+    enKlass: [match({ status: "finished", finishedAt: minuter(9000), participatingClassIds: ["4a"] }), ["elev", "bada"]],
+    enKlassPagar: [match({ participatingClassIds: ["4a"] }), ["elev", "bada"]],
   };
   await env.seed(async (db) => {
     for (const [sid, [data]] of Object.entries(matcher)) {

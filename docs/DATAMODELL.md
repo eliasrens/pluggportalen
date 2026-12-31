@@ -1371,7 +1371,9 @@ klassens shards; **Klasskamp = rätt / `classes/{classId}.studentIds.length`**
   namn ur alla klasser i matchen. Samma gräns gäller formatens gemensamma dokument
   (`sbScores`, `gr*`, `dk*`, `msPublic`; `liveDeltagare` i reglerna) och Meteorstormens
   funktioner för läget och resultatet (`assertVisas`). Utan `finishedAt` räknas matchen
-  som utgången. En match med en klass har ingen gräns. `grPublic` och `dkPublic` (bara
+  som utgången. En match med en klass har ingen gräns. För dokumenten krävs också att
+  eleven går i någon av matchens klasser (`students.classIds`), i funktionerna när matchen
+  är avslutad. `grPublic` och `dkPublic` (bara
   frågetexter) följer klassen.
 - **En klass per ny match (#1011):** reglerna kräver exakt en klass vid skapandet, och
   formuläret följer `MELLAN_KLASSER.live` (`src/gamemode-visibility.js`). En match med

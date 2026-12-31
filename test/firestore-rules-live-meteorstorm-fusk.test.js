@@ -64,7 +64,7 @@ beforeEach(async () => {
     await setDoc(doc(db, "classes", "4b"), { name: "4B", studentIds: ["alma", "bo"] });
     await setDoc(doc(db, "classes", "4d"), { name: "4D", studentIds: ["omar"] });
     await setDoc(doc(db, "classes", "9x"), { name: "9X", studentIds: ["zed"] });
-    for (const u of ["alma", "bo", "omar", "zed"]) await setDoc(doc(db, "students", u), { namn: u });
+    for (const u of ["alma", "bo", "omar", "zed"]) await setDoc(doc(db, "students", u), { namn: u, classIds: [{ omar: "4d", zed: "9x" }[u] || "4b"] });
     await setDoc(doc(db, "studentData", "alma"), { coins: 10 });
     await setDoc(doc(db, "teacherAccounts", "ak9x"), { active: true, role: "arskurs", classIds: ["9x"] });
     await setDoc(doc(db, "teacherAccounts", "ak4d"), { active: true, role: "arskurs", classIds: ["4d"] });
