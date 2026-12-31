@@ -5,7 +5,7 @@
 // ============================================================================
 
 import { aggHuvud, skapaMatt } from "./fasten.js";
-import { bana, fyll, kroppYta, mjuk, pa, rutnat, svarvad, utat } from "./nat.js";
+import { bana, fyll, hogst, kroppYta, kulYta, mjuk, pa, rutnat, svarvad, utat } from "./nat.js";
 import { TUNN, benen, black, del, kinder, ogon, profilUr, ritat, vingarm } from "./delar.js";
 
 const NABB = "#F2A93B";
@@ -27,12 +27,12 @@ function nabb() {
 }
 
 /** Näbbens yta ungefär, för det som ska sitta på eller ovanför den. */
-const nabbYta = (x, y) => kropp(50, 44) + 8.5 * Math.sqrt(Math.max(0, 1 - ((x - 50) / 6) ** 2 - ((y - 43.4) / 4.5) ** 2));
+const nabbYta = kulYta([50, 43.4, kropp(50, 44)], [6, 4.5, 8.5]);
 
 export const pingvinMatt = ({ kropp: egen, vila, hand, ...val } = {}) => skapaMatt({
   kropp: { profil: AGG, djup: DJUP, ...egen },
   huvud: aggHuvud(AGG, DJUP, 68), // huvudet är äggets övre del
-  ansikte: (x, y) => Math.max(kropp(x, y), nabbYta(x, y)),
+  ansikte: hogst(kropp, nabbYta),
   vila: { armV: 9, armH: 9, ga: 16, sving: 0.5, upp: 90, lut: -0.1, ...vila },
   leder: { armV: { vid: [30, 61, 0] }, armH: { vid: [70, 61, 0] } },
   hals: { nacke: 47, axel: null }, // ovanför vingarna också när de är lyfta

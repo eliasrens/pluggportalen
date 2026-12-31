@@ -11,7 +11,7 @@
 // ============================================================================
 
 import { black, del, ritat } from "./delar.js";
-import { antal, klam, kudde, mjuk, ror, rutnat, utat } from "./nat.js";
+import { antal, klam, kudde, mjuk, ror, rutnat, slinga, utat } from "./nat.js";
 
 const G = Math.PI / 180;
 /** Så långt fram ögat når utanför huvudet: buckla och lager i ogon() (delar.js). */
@@ -94,20 +94,21 @@ export function omkrets(matt, hojder, { nos = false } = {}) {
 
 /**
  * Tätt mot ansiktet mellan två höjder: upp på nosen eller näbben och ner längs dess sidor till kinderna. Svarar som varv(), och
- * med yta(x, y) för det som ska följa ansiktet också uppifrån och ner. brant = hur brant det får gå från nosen ner mot kinden.
+ * med yta(x, y, lyft) för det som ska följa ansiktet också uppifrån och ner. lyft = så långt utanför, rakt ut från ytan. brant = hur brant det får gå från nosen ner mot kinden.
  */
 export function tatt(matt, [y0, y1], { brant = 1.6 } = {}) {
   const runt = runtHuvudet(matt), fram = framsida(matt, { tat: true }), N = 8, ys = Array.from({ length: N + 1 }, (_, j) => y0 + ((y1 - y0) * j) / N);
   const xs = Array.from({ length: 89 }, (_, i) => i / 2 - 22);
   const rader = ys.map((y) => { const z = xs.map((x) => fram(50 + x, y)); return xs.map((x) => [x, Math.max(...xs.map((q, k) => z[k] - brant * Math.abs(x - q)))]); });
   const linje = xs.map((x, i) => [x, Math.max(...rader.map((rad) => rad[i][1]))]), framfor = linje.filter(([, z]) => z > 0);
+  const hojd = (x, y) => {
+    const s = klam((y - y0) / (y1 - y0)) * N, j = Math.min(N - 1, Math.floor(s)), [a, b] = [rader[j], rader[j + 1]].map((rad) => vidX(rad, x - 50));
+    return a + (b - a) * (s - j);
+  };
   return {
     ...varv((a) => Math.max(...ys.map((y) => Math.hypot(...runt(a, y))), Math.abs(a) < 90 ? motLinjen(framfor, a) : 0)),
     z: (x) => vidX(linje, x - 50),
-    yta(x, y) {
-      const s = klam((y - y0) / (y1 - y0)) * N, j = Math.min(N - 1, Math.floor(s)), [a, b] = [rader[j], rader[j + 1]].map((rad) => vidX(rad, x - 50));
-      return a + (b - a) * (s - j);
-    },
+    yta: (x, y, lyft = 0) => hojd(x, y) + lyft * Math.min(2, Math.hypot(1, hojd(x + 0.5, y) - hojd(x - 0.5, y))),
   };
 }
 
@@ -125,6 +126,9 @@ export function lins(d, mitt, yta, farg, kant, { tjock = 0.9, ...val } = {}) {
   const nat = kudde(d, mitt, { z: yta, fram: tjock, bak: tjock, inn: kant / 2, varv: 5, ...val });
   return { del: del("huvud", nat, farg, { kant, fram: KANTFRAM }), yta: nat.yta };
 }
+
+/** Ett eget streck längs en sluten kant [[x, y] …] på höjden z(x, y), där en vanlig kontur hade gått ner i ansiktet. */
+export const kantstreck = (kant, z, bredd) => black("huvud", slinga([...kant, kant[0]].map(([x, y]) => [x, y, z(x, y)]), bredd / 2, 6));
 
 /** Skalmarna: från glasets kant (x från mitten) bakåt längs huvudet, till bakom örat. */
 export function skalmar(matt, { x, y, ner = y, yta, r, farg }) {
