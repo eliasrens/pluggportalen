@@ -2,7 +2,8 @@
 // Preview-stub för firebase-firestore.js (#1011, kopia av preview/sma-rum-926/): en Firestore
 // i MINNET, sparad i localStorage ("pv1011.fs"). ?reset i adressen börjar om från seed.js.
 // Nytt här: servern går att stänga av (window.__fakeFs.server = "svarar" | "nekar" | "tyst"),
-// och en elev får bara skriva i sitt eget studentData, som i firestore.rules.
+// och en elev får bara skriva i sitt eget studentData, som i firestore.rules. Som i SDK:n visar
+// getDoc också egna updateDoc som servern inte har svarat på.
 // ============================================================================
 import { getAuth } from "./fb-auth.js";
 import { SEED } from "./seed.js";
@@ -16,6 +17,11 @@ try {
 } catch { /* ingen localStorage */ }
 const store = new Map(Object.entries(structuredClone(start)));
 const persistera = () => { try { localStorage.setItem(LS, JSON.stringify(Object.fromEntries(store))); } catch { /* ignore */ } };
+for (const m of ["set", "delete"]) { // sparat när vi svarar: en omladdning direkt efteråt tappar inget
+  const andra = store[m].bind(store);
+  store[m] = (...a) => { const ut = andra(...a); persistera(); return ut; };
+}
+const paVag = new Set(); // { ref, falt }: updateDoc utan svar
 const stat = { reads: 0, writes: 0, logg: [] };
 try { window.__fakeFs = { stat, store, server: "svarar" }; } catch { /* ingen window */ }
 
@@ -69,7 +75,9 @@ function snap(ref, data) {
 export async function getDoc(ref) {
   stat.reads++;
   stat.logg.push(`get ${ref.path}`);
-  return snap(ref, store.get(ref.path));
+  let data = store.get(ref.path);
+  for (const rad of paVag) if (data && rad.ref.path === ref.path) data = medFalt(data, rad.falt);
+  return snap(ref, data);
 }
 
 export async function getDocs(q) {
@@ -144,6 +152,9 @@ function skrivSet(ref, data, opt) {
 function skrivUpdate(ref, falt) {
   const gammal = store.get(ref.path);
   if (gammal === undefined) throw Object.assign(new Error(`No document to update: ${ref.path}`), { code: "not-found" });
+  store.set(ref.path, medFalt(gammal, falt));
+}
+function medFalt(gammal, falt) {
   const d = klon(gammal);
   for (const [nyckel, varde] of Object.entries(falt)) {
     const delar = nyckel.split(".");
@@ -153,7 +164,7 @@ function skrivUpdate(ref, falt) {
     if (varde && typeof varde === "object" && varde[SENT] === "del") delete o[sist];
     else o[sist] = los(varde, o[sist]);
   }
-  store.set(ref.path, d);
+  return d;
 }
 const parFalt = (a) => (typeof a[0] === "string" ? Object.fromEntries(a.reduce((acc, x, i) => (i % 2 ? acc : [...acc, [x, a[i + 1]]]), [])) : a[0]);
 
@@ -165,9 +176,17 @@ async function grind(ref) {
     throw Object.assign(new Error("Missing or insufficient permissions."), { code: "permission-denied" });
   }
 }
-const skriv = (typ, ref) => { stat.writes++; stat.logg.push(`${typ} ${ref.path}`); setTimeout(persistera, 0); };
+const skriv = (typ, ref) => { stat.writes++; stat.logg.push(`${typ} ${ref.path}`); };
 export async function setDoc(ref, data, opt) { await grind(ref); skriv("set", ref); skrivSet(ref, data, opt); }
-export async function updateDoc(ref, ...a) { await grind(ref); skriv("update", ref); skrivUpdate(ref, parFalt(a)); }
+export async function updateDoc(ref, ...a) {
+  const rad = { ref, falt: parFalt(a) };
+  paVag.add(rad);
+  try {
+    await grind(ref);
+    skriv("update", ref);
+    skrivUpdate(ref, rad.falt);
+  } finally { paVag.delete(rad); }
+}
 export async function deleteDoc(ref) { skriv("delete", ref); store.delete(ref.path); }
 
 function skrivKo() {

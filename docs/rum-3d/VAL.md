@@ -83,6 +83,7 @@ Prova själv: [RUM-3D.md](../RUM-3D.md).
 | Släpps saken över lådan läggs den i lådan | Det är dit eleven drar den |
 | Enter på rött släpper inte saken. Med musen går den tillbaka | Med tangentbordet vill man flytta ett steg till, inte börja om |
 | R och Delete gäller den valda saken också när lådan har fokus | Annars händer inget när eleven just dragit ut något |
+| Ett finger som rör sig mest i sidled över lådan bläddrar. Ett som rör sig uppåt tar ut saken | Ett snabbt svep ska inte plocka ut något av misstag |
 | Ångra gäller också väggfärg och golv, och går till rummet där ändringen gjordes. Det börjar om när rummet stängs | Eleven ser vad som ångras |
 | Välkomstraden står kvar så länge alla rum är tomma | Den som inte hunnit börja ska få den igen |
 | "Måla om" på framsidan målar huset och rum 1, som i dag. Inne i rummet väljs färgen i lådan | Husets färg är rum 1:s färg |
@@ -100,6 +101,9 @@ rummet och välja kväll (C). Allt sådant är kvar i elevens data.
 | --- | --- |
 | En misslyckad sparning rullas inte tillbaka. Den ligger kvar, provas igen och finns i webbläsaren tills servern svarat | Eleven ska inte se möbler hoppa tillbaka. Det ändrar #1009, som backade |
 | Det osparade görs bara om när servern har kvar värdet från före ändringen | Annars kan en gammal dator skriva över nyare möblering |
+| Varje elev har en enda kö till servern så länge fliken är öppen. Öppnas rummet igen medan nätet är segt fortsätter det på samma kö | Annars kan en gammal ändring komma fram efter en nyare |
+| Målas huset om medan rummet sparas går färgen sist i samma kö | Den sista färgen eleven valde ska gälla |
+| Möblerar eleven på två datorer samtidigt kan två saker hamna på samma plats. Inget försvinner, och det går att flytta isär dem | Varje sak sparas för sig. Att stoppa det kräver att hela rummet läses före varje sparning |
 | En nekad tugga görs inte om | Reglerna tar ett steg i taget. Två försök kan bli två tuggor |
 | Djur räknas som 1 × 1 meter när platsen kontrolleras | De är bilder tills Djur bygger dem |
 | Rummets kontroller för gårdsdjur ligger i `src/varld-gard-djurplats.js` | Laggårdens panel lånade dem av 2D-rummet, som inte längre laddas |

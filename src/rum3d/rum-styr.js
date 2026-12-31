@@ -262,6 +262,9 @@ export function skapaStyr({ yta, scen, m, vid }) {
 
   const lyssnar = { pointerdown: ner, pointermove: ror, pointerup: upp, pointercancel: upp, wheel: hjul };
   for (const [typ, fn] of Object.entries(lyssnar)) yta.addEventListener(typ, fn, { passive: false });
+  // Tar webbläsaren över ett finger som började i lådan säger den det till lådans knapp, inte till rummet.
+  const SLUT = ["pointerup", "pointercancel"];
+  for (const typ of SLUT) document.addEventListener(typ, upp);
 
   return {
     tangent,
@@ -286,6 +289,7 @@ export function skapaStyr({ yta, scen, m, vid }) {
     },
     stada() {
       for (const [typ, fn] of Object.entries(lyssnar)) yta.removeEventListener(typ, fn);
+      for (const typ of SLUT) document.removeEventListener(typ, upp);
     },
   };
 }

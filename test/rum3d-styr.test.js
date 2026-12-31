@@ -3,13 +3,15 @@ import { after, afterEach, before, test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import { YTOR, skapaRumRigg } from "./helpers/rum3d-scen.js";
+import { Handelse } from "./helpers/prov-mini-dom.js";
 import { installeraFirebaseStubbe } from "./helpers/firebase-stub-loader.js";
 
 installeraFirebaseStubbe();
-let rigg, skapaStyr, skapaMoblering;
+let rigg, skapaStyr, skapaMoblering, skapaLadaVy;
 before(async () => {
   rigg = await skapaRumRigg();
   ({ skapaStyr } = await import("../src/rum3d/rum-styr.js"));
+  ({ skapaLadaVy } = await import("../src/rum3d/rum-lada-vy.js"));
   ({ skapaMoblering } = await import("../src/rum3d/rum-mobler.js"));
 });
 afterEach(() => rigg.stangAlla());
@@ -48,7 +50,7 @@ function starta(saker, tre = {}) {
     pekare("pointerup", till.at(-1));
   };
   const tryck = (...keys) => keys.map((key) => styr.tangent({ key }));
-  return { m, scen, styr, svar, pekare, px, dra, tryck, visa };
+  return { m, spar, scen, styr, svar, pekare, px, dra, tryck, visa };
 }
 
 test("musen flyttar en möbel, och det som står på den följer med", () => {
@@ -95,6 +97,52 @@ test("ett andra finger avbryter draget och saken står kvar", () => {
   pekare("pointerdown", [200, 200], 2);
   assert.equal(m.hall, null);
   assert.deepEqual({ ...m.rum.saker.soffa }, { x: 0, z: 0, r: 0 });
+});
+
+/** Lådan med Vardagsrum framme. finger(typ, x, y) på soffan, som ett finger eller med musen. */
+function medLada(o) {
+  const vy = skapaLadaVy({ m: o.m, spar: o.spar, bilder: { iScenen: () => null, namn: () => "", iLadan: () => "" },
+    vid: { draUr: (id, e) => o.styr.draUr(id, e) } });
+  rigg.rig.doc.body.replaceChildren(vy.el);
+  vy.rita();
+  const knapp = vy.el.querySelector("[data-sak]"), { doc } = rigg.rig;
+  return {
+    finger(typ, x, y, pointerType = "touch") {
+      for (const mal of [knapp, doc]) mal.dispatchEvent(new Handelse(typ, { pointerId: 9, pointerType, button: 0, clientX: x, clientY: y })); // bubblar
+    },
+  };
+}
+
+test("ett finger i sidled bläddrar i lådan, uppåt tar det ut saken, och musen drar åt alla håll", () => {
+  const o = starta({ soffa: 1 }), { finger } = medLada(o);
+  finger("pointerdown", 300, 700);
+  finger("pointermove", 240, 698);
+  assert.equal(o.m.hall, null, "ett snabbt svep");
+  finger("pointercancel", 0, 0);
+  finger("pointerdown", 300, 700);
+  finger("pointermove", 305, 660);
+  assert.equal(o.m.hall?.id, "soffa");
+  o.m.avbryt();
+  finger("pointerdown", 300, 700, "mouse");
+  finger("pointermove", 240, 698, "mouse");
+  assert.equal(o.m.hall?.id, "soffa");
+});
+
+test("webbläsaren tar över fingret mitt i ett drag ur lådan: saken släpps, och nästa finger väljer som vanligt", () => {
+  const lyssnar = () => ["pointermove", "pointerup", "pointercancel"].map((typ) => rigg.rig.doc._ls[typ]?.length ?? 0).join();
+  const fore = lyssnar();
+  const o = starta({ soffa: 1, tv: 1 }, { tv: { x: 0, z: 0, r: 0 } }), { finger } = medLada(o);
+  finger("pointerdown", 300, 700);
+  finger("pointermove", 302, 640);
+  assert.ok(o.m.hall);
+  finger("pointercancel", 0, 0); // kommer till knappen i lådan, aldrig till rummet
+  assert.equal(o.m.hall, null);
+  assert.equal(o.styr.drar, false);
+  o.pekare("pointerdown", o.px(0, 0.3, 0), 10);
+  o.pekare("pointerup", o.px(0, 0.3, 0), 10);
+  assert.equal(o.m.vald, "tv");
+  o.styr.stada();
+  assert.equal(lyssnar(), fore, "inget lyssnar kvar på dokumentet");
 });
 
 test("pilarna följer skärmen hur rummet än är snurrat", () => {

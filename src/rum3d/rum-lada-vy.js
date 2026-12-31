@@ -118,7 +118,9 @@ export function skapaLadaVy({ m, spar, bilder, vid }) {
     for (const [typ, fn] of Object.entries(lyssnar)) document.removeEventListener(typ, fn);
   }
   function ror(e) {
-    if (nere.pekare !== e.pointerId || Math.hypot(e.clientX - nere.x, e.clientY - nere.y) < DRAG_PX) return;
+    const dx = Math.abs(e.clientX - nere.x), dy = Math.abs(e.clientY - nere.y);
+    if (nere.pekare !== e.pointerId || Math.hypot(dx, dy) < DRAG_PX) return;
+    if (e.pointerType === "touch" && dx > dy) return; // fingret bläddrar
     const { id } = nere;
     slappt();
     drogs = true;

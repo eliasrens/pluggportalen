@@ -38,7 +38,7 @@ Allt ligger i `src/rum3d/` och laddas med `import()` från `pages-varld.js`, ald
 | `rum-styr.js` | Mus, finger och tangenter |
 | `rum-lada-vy.js`, `rum-hud.js`, `rum-markor.js` | Lådan, knapparna och raderna, den gröna och röda plattan |
 | `rum-djurbild.js` | Bilder och namn på elevens egna djur |
-| `rum-spara.js`, `rum-kvar.js` | Sparningen, se nedan |
+| `rum-spara.js`, `rum-ko.js`, `rum-kvar.js` | Sparningen, se nedan |
 | `rum-andra.js`, `rum-data.js`, `rum-lada.js`, `rum-agda.js` | Reglerna för datan (#1009) |
 | `rum-scen.js` med `rum-kamera.js`, `rum-saker.js`, `recept/` med flera | Scenen (#1010) |
 
@@ -52,11 +52,14 @@ Rutnätet är 0,5 meter. Saker utan recept visas som platta bilder.
   före utloggning (samma krok som läxorna, `src/laxor/elev/lxe-lamna.js`).
 - **Rätt elev:** allt sparas på eleven som var inloggad när rummet öppnades. Loggar någon annan in på samma dator kan den inte
   ändra i rummet, och det som väntar skrivs inte medan den andra är inloggad.
+- **I ordning:** varje elev har en kö (`rum-ko.js`) som skickar en skrivning i taget. Den hör till fliken, inte till rummet, så
+  stängs rummet och öppnas igen medan servern dröjer fortsätter samma kö. Målas huset om under tiden går färgen sist i kön.
 - **När det inte går:** ändringen ligger kvar i en kö och provas igen efter 2, 5, 15, 30 och sedan 60 sekunder, när nätet kommer
   tillbaka och vid nästa ändring. Eleven ser "Rummet gick inte att spara just nu. Inget försvinner. Vi försöker igen."
 - **Om sidan stängs under tiden:** det osparade ligger i webbläsaren under `pp:rum3d:kvar:<uid>` och görs om nästa gång samma elev
-  öppnar rummet där. En ändring görs bara om när servern har kvar värdet från före ändringen, så nyare möblering från en annan
-  dator skrivs aldrig över.
+  öppnar rummet där. Det tas bort först när servern har svarat: läser man rummet innan dess visar Firestore redan den egna
+  ändringen, så det räcker inte att värdet ser rätt ut. En ändring görs bara om när servern har kvar värdet från före ändringen,
+  så nyare möblering från en annan dator skrivs aldrig över.
 
 ## Tester
 
@@ -65,4 +68,5 @@ systemd-run --user --scope -q -p MemoryMax=3G -p MemorySwapMax=0 timeout 600 nod
 ```
 
 `rum3d-mobler.test.js` gör 500 slumpade drag, vridningar och ångra och kontrollerar efter varje steg att inget krockar och att
-varje sak finns precis en gång. `rum3d-spara-fel.test.js` prövar nekade och uteblivna svar och delad dator.
+varje sak finns precis en gång. `rum3d-spara-fel.test.js` prövar nekade svar och delad dator,
+`rum3d-spara-ko.test.js` att rummet stängs och öppnas igen medan servern inte svarar.
