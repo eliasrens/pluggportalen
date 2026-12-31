@@ -16,10 +16,10 @@ import { antal, kroppYta, ror, rutnat, slinga, svarvad, utat } from "./nat.js";
 export const STRECK = 2.4;
 
 /**
+ * Alla hattar utom kepsen, som är så vid att den går utanpå också en egen luva. hatt.luva = så mycket högre de andra står på en sådan.
  * tacker = hatten är så tät att horn, öron och antenner som är märkta `doljs` inte ritas under den. "allt" = inget syns, som i
  * bilden. "spetsar" = figurens `spetsar` ritas i stället: hela bitar som går rent genom hatten.
  */
-/** Alla hattar utom kepsen, som är så vid att den går utanpå också en egen luva. hatt.luva = så mycket högre de andra står på en sådan. */
 export const hattrecept = (bygg, vila, tacker) => ({ plats: "hatt", ...(tacker && { tacker }), delar: ({ hatt }) => passaHatt(bygg(hatt), { ...hatt, kant: hatt.kant - (hatt.luva ?? 0) }, vila) });
 
 /** Hattens undersida: en skiva på höjden y, vänd neråt. Utan den syns hattens insida som svarta fläckar. */

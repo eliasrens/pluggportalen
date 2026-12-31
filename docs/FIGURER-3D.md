@@ -171,7 +171,7 @@ export const recept = hattrecept(partyhatt, 18.6); // 18.6 = höjden där hatten
 
 | Plats | Led | Mått att läsa |
 |---|---|---|
-| hatt | `huvud` | `hatt`, `sticker`. Rita hatten för standardhuvudet, med formerna i `hattar.js`, och låt `hattrecept` flytta den |
+| hatt | `huvud` | `hatt`, `sticker`. En tät hatt anger `tacker`, se `hattar.js`. Rita hatten för standardhuvudet, med formerna i `hattar.js`, och låt `hattrecept` flytta den |
 | ansikte | `huvud` | `ansikte.yta`, `ansikte.ogon`, `ansikte.mun`, `huvud.bredd(y)` för skalmar |
 | hals | `bal` | `kropp.runt`, `hals`. Vägen runt halsen finns i `halsar.js`: `krets` för tunna band, `krage` för tjocka plagg |
 | hand | `handH` | `hand.H`. Leden hålls upprätt när armen svänger |
@@ -291,7 +291,7 @@ Mätt med keps och pärlhalsband är vampyren framifrån lägst, 93,3 %.
 
 ### Hattarna och halssakerna (#1036)
 
-Bilder: [alla 23 hattar bredvid dagens bild](figurer-3d/hattar.webp), [alla 10 halssaker på räven och pingvinen](figurer-3d/halssaker.webp), [på 18 figurer i rörelse](figurer-3d/hattar-halssaker-figurer.webp) (rutan klipper toppen när figuren sitter eller hoppar).
+Bilder: [alla 23 hattar bredvid dagens bild](figurer-3d/hattar.webp), [alla 10 halssaker på räven och pingvinen](figurer-3d/halssaker.webp), [på 21 figurer i rörelse, några med två klädval](figurer-3d/hattar-halssaker-figurer.webp) (rutan klipper toppen när figuren sitter eller hoppar).
 
 ## Tester
 
@@ -314,9 +314,9 @@ Bilder: [alla 23 hattar bredvid dagens bild](figurer-3d/hattar.webp), [alla 10 h
 - **Enhörningens horn** döljs av kepsen, som i bilden. Det står rakt upp från hjässan och finns i `sticker`, så en lägre hatt får hornet genom sig.
 - **Rådjurets och drakens horn** döljs också av kepsen, som i bilden. Hatten har samma storlek som på alla andra (#1036). Hornens spetsar är en dryg enhet kortare än i bilden, så att de ryms.
 - **Grisens och hamsterns öron** sticker ut lite genom kepsen vid sidan, som i bilden (#1036). Grisens öronspets är en enhet längre, för konturen rundar av den i 3D.
-- **Kepsens kulle** är fyrkantigare än förut, som i bilden (#1036). Skärmen slutar inne i kullen vid sidorna.
+- **Kepsens kulle** är fyrkantigare än förut, som i bilden (#1036). Skärmen slutar inne i kullen vid sidorna, och ett streck längs kanten stänger glipan mellan dem.
 - **Lejonets man** är 2 mått tunnare i nacken (#1036), så att den går under kepsen och inte genom den.
-- **Grodans hatt** sitter 6 mått högre än i bilden och lutar 15 grader bakåt (`hatt.lut`). Framtill går den fri från ögonen och baktill når den ner på huvudet. Undersidan syns mellan ögonen, i hattens mörka färg, och en mörk söm följer kanten där hatten möter huvudet. Robotarnas hattar har samma. På bildens plats hade den täckt ögonen.
+- **Grodans hatt** sitter 6 mått högre än i bilden och lutar 15 grader bakåt (`hatt.lut`). Framtill går den fri från ögonen och baktill når den ner på huvudet. Undersidan syns mellan ögonen, i hattens mörka färg, och en mörk söm följer kanten där hatten möter huvudet. Rakt framifrån syns ögonkullarnas kontur som två små mörka spetsar mot undersidan. Robotarnas hattar har samma. På bildens plats hade den täckt ögonen.
 - **Grodans `ansikte.ogon`** är där ögonen sitter, uppe på hjässan (y 17). Dagens glasögon sitter längre ner, på y 34, under ögonen. I 3D hamnar de framför ögonen.
 - **Drakens vingar** står i `rygg.vingar`. En mantel hänger mellan dem.
 - **Lejonets man** står i `sticker` och sticker ut runt hatten, som i bilden.
@@ -396,16 +396,19 @@ Elias tyckte att armarna satt för långt fram. [Före och efter](figurer-3d/arm
 - **Öronmuffarna** sitter vid sidan av huvudet, lite lägre än i bilden. Bygeln går i en båge över hjässan. Mellanrummet under den finns i bilden också.
 - **Luciakronans lågor** är stilla, med ett mjukt sken. Tre av de åtta ljusen står bak, så att kronan är hel från alla håll.
 - **Blommorna i kransen** har inget eget streck. Med streck blev de svarta klumpar i 3D.
-- **Öron, horn och antenner** går genom de smala hattarna eller syns bredvid dem, som i bilden. Från sidan syns rådjurets grenspetsar som två prickar på tomtemössan och vintermössan.
+- **Öron, horn och antenner** går genom de smala hattarna eller syns bredvid dem, som i bilden. I tomtemössan, vintermössan, stråhatten, kockmössan, vikingahjälmen och kepsen går bara spetsen ut, och en avskuren spets blir en lös prick från sidan. Därför ritas inte det som är märkt `doljs` i figurens recept under dem (`tacker`). Under de tre första ritas figurens `spetsar` i stället: hela bitar med kontur. Rådjuret, draken och Megaroboten har sådana.
+- **Syns inte fast de skymtar i bilden:** biets antennknoppar i tomtemössan, vintermössan och stråhatten (knoppen är svart och blir en lös prick från sidan), kaninens öron i tomtemössan och stråhatten (hatten är rund och når utanför öronen), och rådjurets, drakens och Megarobotens spetsar i kockmössan (den är bredare än spetsarna).
 - **Häxkattens måne** syns under de smala hattarna. Bara kepsen skymmer den.
 - **Robotens bygel** (djuröron, kattöron, monsterhorn, renhorn) syns bara mitt på det platta huvudet. Ändarna går in i det.
 
 **Halssakerna**
 
 - **Varvet är smalare vid sidorna** än fram och bak, så att en arm som vinkar går fri. Fram ligger det på bildens höjd.
-- **Pingvinen, julpingvinen, ugglan och spöket har ingen hals.** Där går varvet runt hela kroppen, ovanför vingarna eller armarna, och blir längre än i bilden. Spökets arm rör vid fjäderboans tofsar när det vinkar.
+- **Pingvinen, julpingvinen, ugglan och spöket har ingen hals.** Där går varvet runt hela kroppen, ovanför vingarna eller armarna, och blir längre än i bilden. Spöket lyfter armen lite mindre än andra när det vinkar, så att den går fri från fjäderboan.
 - **Flugan och slipsen** har ett band runt halsen, som syns bakifrån. I dagens bild syns själva flugan och slipsen bakifrån också.
 - **Slipsens knut** sitter under hakan. I bilden ligger den ovanpå hakan.
 - **Halsduken och den stickade** har en ände på ryggen också, som i dagens baksida.
 - **Vampyrkragen** är öppen fram och vikt utåt närmast öppningen, så att det lila syns framifrån. Bakifrån är den en låg mörk krage.
-- **Igelkottens taggkrage** under hakan ligger innanför halsduken. De andra taggarna sticker upp bredvid den.
+- **Kraftrobotens axelplattor** ligger under det tjocka, medaljen och amuletten, som går runt plattorna (`platar` i receptet). Pärlhalsbandet går under dem. En lyft arm vrids lite längre ut än på de andra robotarna, så att den inte går igenom plagget. I bilden ligger halsdukarna under plattorna.
+- **Vampyrkragen** följer med plattan ner på elefanten. På tomtenissen ligger spetsarna utanpå skägget (`hals.skagg`), så de sitter högre än i bilden.
+- **Igelkottens taggkrage** under hakan ligger innanför halsduken, medaljen och amuletten. De andra taggarna sticker upp bredvid den.
