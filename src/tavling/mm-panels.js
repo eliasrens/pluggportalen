@@ -6,14 +6,15 @@
 //
 // API (båda returnerar { close() }):
 //   openTopplista({ competition, classId, uid, myPoints, onClose })
-//     flikar: Individuellt (exakt Topp 25) · Klasskamp (alla deltagande
-//     klasser, rätt / elevantal med 1 decimal och svensk komma)
+//     "Din klass" (klassens Topp 25). Med MELLAN_KLASSER.topplistor på:
+//     Individuellt (exakt Topp 25 av alla). Med MELLAN_KLASSER.utmaningar på
+//     visas också fliken Klasskamp (alla deltagande klasser, rätt / elevantal
+//     med 1 decimal och svensk komma) – gamemode-visibility.js.
 //     Klasskampen har ett årskursfilter (#845): Alla · Åk 3 · Åk 4 … – bara
 //     årskurser som finns i matchen, elevens egen (classId) förvald. Filtret
 //     görs i klienten på de redan lästa klassräknarna: raderna och klass-
 //     listan hålls i panelen, ett filterbyte ritar bara om – inga läsningar.
-//     Topp 25 är oförändrad (alla deltagande klasser) och startar sin
-//     läsning direkt, parallellt med klasslistan.
+//     Topp 25 startar sin läsning direkt, parallellt med klasslistan.
 //   openStatistik({ competition, uid, onClose })
 //     rätt, fel, totalt, % rätt, % fel + per tabell 0–10. Bara egen data.
 // Stäng: ✕, Esc eller klick utanför kortet.
@@ -21,7 +22,8 @@
 
 import { el, escHtml } from "../ui.js";
 import { getClasses } from "../data-classes.js";
-import { loadTop25, loadClassFight, loadMyStats } from "./mm-data.js";
+import { visar } from "../gamemode-visibility.js";
+import { loadTop25, loadKlassTopp, loadClassFight, loadMyStats } from "./mm-data.js";
 import { formatScore, formatPct, TOP_N } from "./mm-core.js";
 import { ALLA, arskursAvKlass, arskursLabel, arskurserIMatch, filtreraArskurs } from "./arskurs.js";
 import { skapaArskursFilter } from "./mm-arskurs-ui.js";
@@ -65,7 +67,7 @@ function panelSkal(titel, innehall, onClose) {
 const laddar = `<p class="mm-laddar">Laddar…</p>`;
 const felRad = `<p class="mm-laddar">Kunde inte hämta listan just nu. Prova igen om en stund.</p>`;
 
-/** Topp 25. raderP = loadTop25-löftet (startat före klasslistan, parallellt). */
+/** Topp 25. raderP = läsningens löfte (startat före klasslistan, parallellt). */
 async function ritaIndividuellt(box, { uid, myPoints, klassNamn, raderP, giltig = () => true }) {
   box.innerHTML = laddar;
   try {
@@ -107,21 +109,28 @@ function ritaKlassrader(box, rader, { myClassIds, ak }) {
     <p class="mm-not">Poäng = klassens rätt ÷ antal elever i klassen</p>`;
 }
 
-/** 🏆 Topplistor med två flikar; Klasskampen har årskursfiltret. */
+/** Topp 25: klassens egen, eller alla klassers när topplistor mellan klasser visas. */
+const laddaTopp = ({ id, participatingClassIds }) =>
+  (visar("topplistor") ? loadTop25(id) : loadKlassTopp(id, participatingClassIds));
+
+/** 🏆 Topplistan, och Klasskampen med årskursfiltret när den visas. */
 export function openTopplista(ctx) {
-  const { lager, close } = panelSkal("🏆 Topplistor", `
-    <div class="mm-flikar" role="tablist">
-      <button type="button" role="tab" class="mm-flik" data-flik="ind" aria-selected="true">Individuellt</button>
+  const kamp = visar("utmaningar");
+  const egna = ctx.competition.participatingClassIds.length > 1 ? "Dina klasser" : "Din klass";
+  const topp = visar("topplistor") ? "Individuellt" : egna;
+  const { lager, close } = panelSkal(kamp ? "🏆 Topplistor" : `🏆 ${topp}`, `
+    ${kamp ? `<div class="mm-flikar" role="tablist">
+      <button type="button" role="tab" class="mm-flik" data-flik="ind" aria-selected="true">${topp}</button>
       <button type="button" role="tab" class="mm-flik" data-flik="klass" aria-selected="false">Klasskamp</button>
-    </div>
+    </div>` : ""}
     <div class="mm-ak-host"></div>
-    <div class="mm-flik-yta" role="tabpanel">${laddar}</div>`, ctx.onClose);
+    <div class="mm-flik-yta"${kamp ? ` role="tabpanel"` : ""}>${laddar}</div>`, ctx.onClose);
   const yta = lager.querySelector(".mm-flik-yta");
   // Klasslistan (TTL-cachad) ger namn → årskurser i matchen + elevens klasser.
   const klasserP = getClasses().catch(() => []);
   // Topp 25 startar REDAN VID ÖPPNING, parallellt med klasslistan (oavsett
   // vilken flik som ritas först) – används av första Individuellt-ritningen.
-  let toppP = loadTop25(ctx.competition.id);
+  let toppP = laddaTopp(ctx.competition);
   toppP.catch(() => {}); // felet hanteras i ritaIndividuellt
   let klasser = null; // klasslistan när den kommit – läses aldrig om i panelen
   let klassRader = null; // Klasskampens rader – läses EN gång per panel, filtret ritar bara om
@@ -131,10 +140,10 @@ export function openTopplista(ctx) {
   async function rita() {
     const egen = ++stund;
     const giltig = () => egen === stund;
-    // Individuellt: första gången löftet från öppningen, sedan loadTop25 (20 s-cachen).
+    // Individuellt: första gången löftet från öppningen, sedan laddaTopp (20 s-cachen).
     let raderP = null;
     if (flik === "ind") {
-      raderP = toppP || loadTop25(ctx.competition.id);
+      raderP = toppP || laddaTopp(ctx.competition);
       raderP.catch(() => {}); // felet hanteras i ritaIndividuellt (om den ritningen fortfarande gäller)
       toppP = null;
     }
