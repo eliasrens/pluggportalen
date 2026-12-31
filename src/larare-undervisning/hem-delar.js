@@ -9,15 +9,12 @@
 // ============================================================================
 
 import { fakta, h, ikon, knapp, knapprad, meny } from "../larare-ui/index.js";
+import { stapel } from "./stapel.js";
 
 export const klassSida = (sida, classId) => `#/larare/${sida}?${new URLSearchParams({ klass: classId })}`;
 
 export const snabbval = (val, ga) => h("div", { class: "lu-knappar hem-snabbval", role: "group", "aria-label": "Snabbval" },
   val.map((s) => knapp({ text: s.titel, ikon: s.icon, onClick: () => ga(s.hash) })));
-
-/** En stapel: hur stor del av klassen. Talet står alltid som text bredvid. */
-export const stapel = (n, av) => h("span", { class: "uv-stapel", "aria-hidden": "true" },
-  h("span", { style: `width:${av ? Math.round((100 * n) / av) : 0}%` }));
 
 export function komIgang(steg, { ga, dolj }) {
   const klara = steg.filter((s) => s.klar).length;
@@ -53,9 +50,8 @@ export const jobbarMed = (k) => (k.omraden.length ? k.omraden.join(", ") : "Alla
 /** k = klassKort() + { dold }. `vaxla` finns bara för admin: dölj eller visa klassen på Hem. */
 export const klassRad = (k, { ga, vaxla }) => listrad(`klass:${k.id}`, k.namn, [
   h("span", { class: "hem-vad" }, k.ovat && stapel(k.ovat.ovat, k.ovat.av), h("span", { class: "lu-tal" }, ovatText(k)),
-    k.fokus && h("span", { class: "hem-fokus" }, ikon("lock", 14), `Fokusläge till ${k.fokus.sluttid}`),
     k.dold && h("span", { class: "lu-svag" }, "Dold")),
-  h("span", { class: "lu-svag hem-extra" }, k.omraden.length ? `Jobbar med: ${jobbarMed(k)}` : jobbarMed(k)),
+  h("span", { class: "lu-svag hem-extra" }, k.fokus && [h("span", { class: "hem-fokus" }, ikon("lock", 14), `Fokusläge till ${k.fokus.sluttid}`), " · "], k.omraden.length ? `Jobbar med: ${jobbarMed(k)}` : jobbarMed(k)),
 ], h("span", { class: "hem-atgard" },
   knapp({ text: "Hur går det?", namn: `Hur går det för ${k.namn}?`, onClick: () => ga(k.hash) }),
   vaxla && meny({ namn: `Fler val för ${k.namn}`, val: [{ text: k.dold ? "Visa igen" : "Dölj den här", ikon: k.dold ? "eye" : "x", onClick: () => vaxla(k.id) }] })),
