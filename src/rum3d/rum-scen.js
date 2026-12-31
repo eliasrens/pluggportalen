@@ -47,7 +47,7 @@ const VILA_MS = 500; // mellan bilderna när inget rör sig
 const START_MS = 16000; // så lång tid tar det att höja skärpan stegvis (skarpa.js)
 // Vakten dömer Låg efter tre långsamma sekunder, och sedan var femte. Så många i rad ska det vara innan rummet tas bort.
 const DOMAR = 4;
-const I_RAD_MS = 8000;
+const I_RAD_MS = 15000;
 
 /** @param {(canvas:HTMLCanvasElement)=>object} [o.skapaRenderare]  byts ut i testerna */
 export function skapaRumScen({ T, lugnt = false, bildFor, slackta, tillReserv = () => {}, fastNiva = null, skapaRenderare }) {

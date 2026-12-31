@@ -43,13 +43,18 @@ async function mat(fall, moment, spel, { mal = false } = {}) {
   return r;
 }
 
-/** Möblera och gå, dag och kväll. */
+/** Möblera och gå, dag och kväll. ga = 0: rummet är så fullt att appen inte låter eleven gå in. */
 async function runda(fall, o, { mal, ga = 12000 }) {
   await s.rum(o);
   await mat(fall, "öppnar, snurrar", "snurra(16000)", { mal });
   await mat(fall, "snurrar", "snurra(6000)", { mal });
   await mat(fall, "drar en sak", "dra(6000)", { mal });
   const kostar = await s.kostar();
+  if (!ga) {
+    await s.kvall();
+    const kvall = await mat(fall, "snurrar, kväll", "snurra(6000)", { mal });
+    return void Object.assign(kvall, { kostarDag: kostar, kostarKvall: await s.kostar() });
+  }
   await s.gaIn();
   await mat(fall, "går, dag", `ga(${ga})`, { mal });
   await s.kvall();
@@ -89,7 +94,7 @@ const FALL = {
   },
   60: () => runda("60 saker", { antal: 60 }, { mal: false }),
   litet: () => runda("litet rum, 40 saker", { litet: true }, { mal: true }),
-  litet60: () => runda("litet rum, 60 saker", { litet: true, antal: 60 }, { mal: false }),
+  litet60: () => runda("litet rum, 60 saker", { litet: true, antal: 60 }, { mal: false, ga: 0 }),
   lag: () => runda("Låg, 40 saker", { niva: 0 }, { mal: true }),
   hog: () => runda("Hög, 40 saker", { niva: 2 }, { mal: true }),
   /** Bara en fingervisning: en långsammare processor, men samma grafikkort. */
@@ -128,13 +133,19 @@ const FALL = {
 
 const valda = val.fall ? val.fall.split(",") : ["40", "vakt", "stilla", "60", "litet", "litet60", "lag", "hog", "seg", "minne"];
 const laster = [];
-/** Läses av före varje fall, medan sidan är tom: allt som syns är något annat än mätningen. */
+const HOG_LAST = 15; // procent
+/** Läses av före varje fall, medan sidan är tom: allt som syns är något annat än mätningen. Är det mycket väntar vi, högst fem minuter. */
 async function lasLast(fall) {
   await s.tomSida();
-  const l = last();
+  await s.vanta(1000);
+  let l = last();
+  for (let i = 0; i < 12 && l.upptaget > HOG_LAST; i++) {
+    await s.vanta(22000);
+    l = last();
+  }
   laster.push({ fall, ...l });
 }
-const visaLast = (l) => `${tal(l.upptaget, 1)} % av ${l.karnor} kärnor${l.mest.length ? ` (${l.mest.join(", ")})` : ""}`;
+const visaLast = (l) => `${tal(l.upptaget, 1)} % av ${l.karnor} kärnor${l.mest.length ? ` (${l.mest.join(", ")})` : ""}${l.upptaget > HOG_LAST ? " HÖG LAST" : ""}`;
 let kod = "";
 try { kod = execFileSync("git", ["-C", rot, "describe", "--always", "--dirty"], { encoding: "utf8" }).trim(); } catch { /* ingen git */ }
 s = await oppna({ rot, kort });
@@ -159,7 +170,7 @@ try {
 console.log("\nDatorns last precis före varje fall, enligt top:");
 for (const l of laster) console.log(`- ${l.fall}: ${visaLast(l)}`);
 console.log("\nTid att rita en bild, vänta på kortet:");
-for (const r of rader) if (r.kostarDag) console.log(`- ${r.fall}: ${tal(r.kostarDag, 1)} ms i möbleringen på dagen, ${tal(r.kostarKvall, 1)} ms i rummet på kvällen`);
+for (const r of rader) if (r.kostarDag) console.log(`- ${r.fall}: ${tal(r.kostarDag, 1)} ms i möbleringen på dagen, ${tal(r.kostarKvall, 1)} ms på kvällen`);
 const stilla = rader.find((r) => r.moment === "stilla");
 if (stilla) console.log(`Stilla: ${tal(stilla.ritade, 1)} bilder ritas per sekund, sidan arbetar ${tal(stilla.arbete * 100, 1)} % av tiden`);
 if (minne.sista) {
