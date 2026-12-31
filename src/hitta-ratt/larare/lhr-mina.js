@@ -37,7 +37,7 @@ export async function renderMina(ctx, host, { meddelande = "" } = {}) {
     const svar = plats(), id = encodeURIComponent(p.id), klass = klassText(p.classIds, klasser);
     return listrad({
       namn: p.title, forst: p.ikon || "🗺️", cls: "lhr-rad ma-bildrad", hash: `${HASH}&vy=ny&id=${id}`, plats: svar,
-      under: [p.description, `${geoNamn(p.geo)} · ${(TYPER[p.type] || TYPER.point).namn} · ${p.antal} frågor`].filter(Boolean).join(" · "),
+      under: [p.description, `${geoNamn(p.geo)} · ${(TYPER[p.type] || TYPER.point).namn} · ${p.antal} ${p.antal === 1 ? "fråga" : "frågor"}`].filter(Boolean).join(" · "),
       lage: `${klass || "Inte delad"} · Topplista ${p.leaderboard ? "på" : "av"}`,
       direkt: [direktknapp("Provspela", p.title, () => go(`prov=${id}&fran=mina`))],
       val: [

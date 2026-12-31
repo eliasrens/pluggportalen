@@ -27,7 +27,7 @@ export function omradesdel(ctx, p, { info, fran, kopiaText, hamta }) {
   const lista = h("div", {});
   let laddad = false;
   return fallbar({
-    rubrik: p.title, info: [info, `${Number(p.antal) || 0} frågor`, (TYPER[p.type] || TYPER.point).namn, geoNamn(p.geo)].filter(Boolean).join(" · "),
+    rubrik: p.title, info: [info, `${Number(p.antal) || 0} ${Number(p.antal) === 1 ? "fråga" : "frågor"}`, (TYPER[p.type] || TYPER.point).namn, geoNamn(p.geo)].filter(Boolean).join(" · "),
     innehall: [
       p.description && h("p", { class: "lu-svag" }, p.description), lista,
       knapprad(

@@ -46,15 +46,15 @@ function typer(a) {
 function mangd(a) {
   if (hasGeneratorContent(a)) {
     const g = generatorSummary(a.generator);
-    return `${g.topics} · genererat · oändligt (${g.variants} varianter)`;
+    return `${g.topics} · genererat · oändligt (${g.variants} ${g.variants === 1 ? "variant" : "varianter"})`;
   }
   const parts = [];
   if (a.quiz?.length) parts.push(`${a.quiz.length} ${a.quiz.length === 1 ? "fråga" : "frågor"}`);
   if (a.pairs?.length) parts.push(`${a.pairs.length} par`);
   if (a.timeline?.length) parts.push(`${a.timeline.length} ${a.timeline.length === 1 ? "händelse" : "händelser"}`);
   const amnes = (a.readingTexts || []).filter((t) => Array.isArray(t?.questions)).length;
-  if (amnes) parts.push(`${amnes} ämnestexter`);
-  if (a.texts?.length) parts.push(`${a.texts.length} texter`);
+  if (amnes) parts.push(`${amnes} ${amnes === 1 ? "ämnestext" : "ämnestexter"}`);
+  if (a.texts?.length) parts.push(`${a.texts.length} ${a.texts.length === 1 ? "text" : "texter"}`);
   return parts.length ? parts.join(" · ") : "Tomt – inget innehåll ännu";
 }
 
