@@ -34,6 +34,12 @@ function setByPath(obj, path, value) {
   cur[parts[parts.length - 1]] = value;
 }
 
+/** Frågevillkoren som lagret använder (array-contains). */
+function uppfyller(data, { falt, op, varde }) {
+  if (op !== "array-contains") throw new Error(`fejkdatabasen saknar villkoret ${op}`);
+  return Array.isArray(data[falt]) && data[falt].includes(varde);
+}
+
 /**
  * Bygg en fejk-Firestore med räknare.
  * @param {object} seed { students, studentData, classes, classProjections } –
@@ -55,6 +61,8 @@ export function makeFakeDb(seed = {}) {
     now: () => clock,
     doc: (_db, coll, id) => ({ kind: "doc", coll, id, path: `${coll}/${id}` }),
     collection: (_db, coll) => ({ kind: "collection", coll }),
+    where: (falt, op, varde) => ({ falt, op, varde }),
+    query: (ref, ...villkor) => ({ ...ref, villkor }),
     getDoc: async (ref) => {
       counts.getDoc++;
       const data = store.get(ref.path);
@@ -69,7 +77,7 @@ export function makeFakeDb(seed = {}) {
       const prefix = `${ref.coll}/`;
       const docs = [];
       for (const [key, data] of store.entries()) {
-        if (key.startsWith(prefix)) {
+        if (key.startsWith(prefix) && (ref.villkor || []).every((v) => uppfyller(data, v))) {
           const id = key.slice(prefix.length);
           docs.push({ id, data: () => JSON.parse(JSON.stringify(data)) });
         }

@@ -14,8 +14,10 @@
 // nekande behöver inte vara taket. Inga avatarbelöningar.
 //
 // Läsningar (bara när eleven öppnar 🏆/📊, aldrig per svar):
-//   • Topp 25: scores orderBy(correct desc) limit(25) – reglerna tillåter
-//     elever att lista högst 25 (aldrig scanna alla svar).
+//   • Klassens Topp 25 (loadKlassTopp): scores i en klass, orderBy(correct desc)
+//     limit(25) – en fråga per egen klass som är med (aldrig scanna alla svar).
+//   • Topp 25 för alla klasser (loadTop25): lärarens resultat, och elevens när
+//     MELLAN_KLASSER.topplistor är på (gamemode-visibility.js).
 //   • Klasskamp: classCounters-shards (≤ klasser × shards små dokument)
 //     + klasslistan (TTL-cachad) för elevantal/namn. Årskursfiltret (#845)
 //     görs i klienten på de lästa raderna – inga extra läsningar.
@@ -27,7 +29,7 @@
 
 import { db } from "../firebase-config.js";
 import {
-  collection, doc, getDoc, getDocs, query, orderBy, limit,
+  collection, doc, getDoc, getDocs, query, where, orderBy, limit,
   writeBatch, increment, serverTimestamp,
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import { getClasses } from "../data-classes.js";
@@ -100,6 +102,16 @@ export function loadTop25(cid, { fresh = false } = {}) {
     const q = query(collection(db, "mathCompetitions", cid, "scores"), orderBy("correct", "desc"), limit(TOP_N));
     const snap = await getDocs(q);
     return topList(snap.docs.map((d) => ({ id: d.id, ...d.data() })), TOP_N);
+  });
+}
+
+/** Klassens Topp 25: de högst 25 bästa i klasserna (elevens egna) tillsammans. */
+export function loadKlassTopp(cid, classIds) {
+  return cached(`klasstopp:${cid}:${[...classIds].sort()}`, async () => {
+    const scores = collection(db, "mathCompetitions", cid, "scores");
+    const svar = await Promise.all(classIds.map((id) =>
+      getDocs(query(scores, where("classId", "==", id), orderBy("correct", "desc"), limit(TOP_N)))));
+    return topList(svar.flatMap((s) => s.docs.map((d) => ({ id: d.id, ...d.data() }))), TOP_N);
   });
 }
 

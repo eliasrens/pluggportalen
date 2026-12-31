@@ -19,7 +19,8 @@
 //      (battre – ett sämre försök ökar bara attempts) · topplistans entry för
 //      ANROPAREN (namn ur students/{uid}.namn, klass ur classes/{id}.name –
 //      aldrig ur anropet) · leaders räknas om ur alla entries och
-//      hittaRattMeta/ledare uppdateras om de ändrats · studentData.coins +=
+//      hittaRattMeta/ledare uppdateras om de ändrats, ihop med de berörda
+//      elevernas hittaRattPokaler (hitta-ratt-pokaler.js) · studentData.coins +=
 //      godkända svar (§26).
 //   5. Omförsök med samma attemptId (nätfel, dubbelklick) → samma svar,
 //      coins: 0. Idempotent.
@@ -33,24 +34,25 @@
 // klass = elevens klass bland packens classIds; ledarna får packens scope.
 //
 // taBortElev(deps, uid) – admin/delete-student.mjs: tar bort elevens entry ur
-// alla topplistor, räknar om ledarna, raderar personbästa och försök.
+// alla topplistor, räknar om ledarna, raderar pokaler, personbästa och försök.
 //
 // stangTopplista(deps, packId) – topplistan och packens ledare tas bort i EN
 // transaktion → Kartmästare-pokalen försvinner ur alla hus vid nästa
-// rendering (huset ritar bara pack som finns i hittaRattMeta/ledare).
+// rendering (huset ritar bara pack som finns i elevens hittaRattPokaler).
 // Idempotent. stangTopplistaTx(tx, deps, packId) är samma sak inne i en
 // annan transaktion – hittaRattSattTopplista AV (hitta-ratt-egna.js, #635).
 //
 // API (deps = { db, FieldValue, Timestamp, now?(), packs? })
-//   submit → { packId, leaderboard, result, pb, nyttRekord, coins,
-//              top, egen, plats, antal }   (rader: { plats, n, k, s | r,t, jag })
+//   submit → { packId, leaderboard: false, result, pb, nyttRekord, coins }
+//     Svaret bär elevens eget resultat, varken rader eller plats (#1011).
 //   HrFel(code, message) – code = HttpsError-kod, message på svenska
 // ============================================================================
 
 import { PACKS } from "./hitta-ratt/packs.js";
 import { raknaOmgang, HrFel } from "./hitta-ratt/omgang.js";
-import { battre, matt, topplista, ledare } from "./hitta-ratt/rank.js";
+import { battre, matt, ledare } from "./hitta-ratt/rank.js";
 import { arEget, lasEgetPack } from "./hitta-ratt-egna.js";
+import { skrivPokaler } from "./hitta-ratt-pokaler.js";
 
 export { HrFel };
 
@@ -93,23 +95,6 @@ export async function elevInfo(db, uid) {
   };
 }
 
-/** Rader för klienten: utan uid och tidsstämpel, med jag-flagga. */
-function rad(r, uid, typ) {
-  return { plats: r.plats, n: r.n, k: r.k, ...matt(r, typ), ...(r.uid === uid ? { jag: true } : {}) };
-}
-
-function svarMedLista(base, entries, typ, uid, leaderboard) {
-  if (!leaderboard) return { ...base, top: [], egen: null, plats: null, antal: 0 };
-  const t = topplista(entries, typ, uid);
-  return {
-    ...base,
-    top: t.top.map((r) => rad(r, uid, typ)),
-    egen: t.egen ? rad(t.egen, uid, typ) : null,
-    plats: t.plats,
-    antal: t.antal,
-  };
-}
-
 const sammaLista = (a, b) => Array.isArray(a) && a.length === b.length && a.every((v, i) => v === b[i]);
 
 export async function submit(deps, uid, data) {
@@ -148,8 +133,7 @@ export async function submit(deps, uid, data) {
 
     if (a.status === "done") {
       // Omförsök: samma resultat, inga nya coins (idempotent).
-      const base = { packId: pack.id, leaderboard: lb, result: a.result, pb: bestNu, nyttRekord: !!a.nyttRekord, coins: 0 };
-      return svarMedLista(base, entries, pack.typ, uid, lb);
+      return { packId: pack.id, leaderboard: false, result: a.result, pb: bestNu, nyttRekord: !!a.nyttRekord, coins: 0 };
     }
     if (a.status !== "open") throw new HrFel("failed-precondition", "Omgången är redan avslutad.");
     const startMs = a.startedAt?.toMillis?.();
@@ -178,13 +162,11 @@ export async function submit(deps, uid, data) {
         const lista = { packId: pack.id, typ: pack.typ, titel: pack.titel, max: res.max, ...vEgen, leaders, updatedAt: FieldValue.serverTimestamp() };
         if (inaktuell) tx.set(r.board, { ...lista, entries });
         else tx.set(r.board, { ...lista, entries: { [uid]: entry } }, { merge: true });
-        const metaNu = metaSnap.exists ? metaSnap.data().packs?.[pack.id]?.uids : null;
-        if (!sammaLista(metaNu, leaders) || !sammaLista(boardData.leaders, leaders)) {
-          tx.set(
-            r.meta,
-            { packs: { [pack.id]: { uids: leaders, titel: pack.titel, typ: pack.typ, ...(pack.scope ? { scope: pack.scope } : {}) } }, updatedAt: FieldValue.serverTimestamp() },
-            { merge: true }
-          );
+        const packsFore = (metaSnap.exists && metaSnap.data().packs) || {};
+        if (!sammaLista(packsFore[pack.id]?.uids, leaders) || !sammaLista(boardData.leaders, leaders)) {
+          const post = { uids: leaders, titel: pack.titel, typ: pack.typ, ...(pack.scope ? { scope: pack.scope } : {}) };
+          tx.set(r.meta, { packs: { [pack.id]: post }, updatedAt: FieldValue.serverTimestamp() }, { merge: true });
+          skrivPokaler(tx, deps, pack.id, packsFore, { ...packsFore[pack.id], ...post });
         }
       }
     }
@@ -195,33 +177,33 @@ export async function submit(deps, uid, data) {
     const result = { typ: res.typ, max: res.max, n: res.n, godkanda: res.godkanda, ...matt(res, pack.typ), fragor: res.fragor };
     tx.update(aRef, { status: "done", result, nyttRekord: nytt, coins, finishedAt: FieldValue.serverTimestamp() });
 
-    return svarMedLista({ packId: pack.id, leaderboard: lb, result, pb, nyttRekord: nytt, coins }, entries, pack.typ, uid, lb);
+    return { packId: pack.id, leaderboard: false, result, pb, nyttRekord: nytt, coins };
   });
 }
 
 /**
  * Ta bort en elev ur Hitta rätt! (admin/delete-student.mjs, arkitektur §4.3):
- * entry ur alla topplistor + omräknade ledare, personbästa och försök.
+ * entry ur alla topplistor + omräknade ledare, pokaler, personbästa och försök.
  * @returns {Promise<{ boards: string[], attempts: number }>}
  */
 export async function taBortElev(deps, uid) {
   const { db, FieldValue } = deps;
   const boards = await db.collection("hittaRattBoards").get();
+  const meta = db.collection("hittaRattMeta").doc("ledare");
   const andrade = [];
   for (const b of boards.docs) {
     if (!b.data().entries?.[uid]) continue;
     await db.runTransaction(async (tx) => {
-      const snap = await tx.get(b.ref);
+      const [snap, metaSnap] = await Promise.all([tx.get(b.ref), tx.get(meta)]);
       const d = snap.data() || {};
       const entries = { ...(d.entries || {}) };
       delete entries[uid];
       const leaders = ledare(entries, d.typ);
       tx.set(b.ref, { ...d, entries, leaders, updatedAt: FieldValue.serverTimestamp() });
-      tx.set(
-        db.collection("hittaRattMeta").doc("ledare"),
-        { packs: { [b.id]: { uids: leaders, titel: d.titel || b.id, typ: d.typ } }, updatedAt: FieldValue.serverTimestamp() },
-        { merge: true }
-      );
+      const packsFore = (metaSnap.exists && metaSnap.data().packs) || {};
+      const post = { uids: leaders, titel: d.titel || b.id, typ: d.typ };
+      tx.set(meta, { packs: { [b.id]: post }, updatedAt: FieldValue.serverTimestamp() }, { merge: true });
+      skrivPokaler(tx, deps, b.id, packsFore, { ...packsFore[b.id], ...post });
     });
     andrade.push(b.id);
   }
@@ -229,6 +211,7 @@ export async function taBortElev(deps, uid) {
   const batch = db.batch();
   forsok.docs.forEach((d) => batch.delete(d.ref));
   batch.delete(db.collection("hittaRattBest").doc(uid));
+  batch.delete(db.collection("hittaRattPokaler").doc(uid));
   await batch.commit();
   return { boards: andrade, attempts: forsok.size };
 }
@@ -246,7 +229,10 @@ export async function stangTopplistaTx(tx, deps, packId) {
   const [b, m] = await Promise.all([tx.get(board), tx.get(meta)]);
   const iMeta = m.exists && !!m.data().packs?.[packId];
   if (b.exists) tx.delete(board);
-  if (iMeta) tx.set(meta, { packs: { [packId]: FieldValue.delete() }, updatedAt: FieldValue.serverTimestamp() }, { merge: true });
+  if (iMeta) {
+    tx.set(meta, { packs: { [packId]: FieldValue.delete() }, updatedAt: FieldValue.serverTimestamp() }, { merge: true });
+    skrivPokaler(tx, deps, packId, m.data().packs, null);
+  }
   return b.exists || iMeta;
 }
 

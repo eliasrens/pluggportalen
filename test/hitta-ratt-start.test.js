@@ -41,7 +41,11 @@ test("personbästa: punkt = poäng, område = rätt + tid", () => {
   assert.match(h, /Ditt bästa: <b>1500 p<\/b>/);
 });
 
-test("startsidan har 🏆-knappen men inga topplistor, och inget är låst", () => {
+test("startsidan: 🏆-knappen följer MELLAN_KLASSER.topplistor, inga topplistor på sidan och inget är låst", (t) => {
+  t.after(() => { delete globalThis.__PP_MELLAN_KLASSER; });
+  globalThis.__PP_MELLAN_KLASSER = { topplistor: false };
+  assert.doesNotMatch(startsidaHtml(index, {}), /[Tt]opplist/);
+  globalThis.__PP_MELLAN_KLASSER = { topplistor: true };
   const h = startsidaHtml(index, {});
   assert.match(h, /🏆 Topplistor/);
   assert.doesNotMatch(h, /Top 15|låst|disabled/i);

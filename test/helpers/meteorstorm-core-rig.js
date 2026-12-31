@@ -9,6 +9,7 @@
 //   db, ctl { clock }, T0 (stormen börjar), END, START
 //   deps(minne?)           → deps med styrd klocka, sleep = 0, roll ur auth.teacher
 //   makeSession(over?, players?) → sid (live, Klass mot klass 4b mot 4d, 10 min)
+//   klassFor(uid, ...classIds)   elevens students.classIds (makeSession sätter KLASSER)
 //   makeQuiz(over?)        → sid med quiz (msPublic/msPrivate, 4 frågor)
 //   events(sid) · ev(sid, id) · msPlayer(sid, uid) · status(sid) · session(sid)
 //   att() · code(promise) → "ok" | felkod
@@ -56,6 +57,9 @@ export const session = async (s) => (await db.doc(`liveSessions/${s}`).get()).da
 
 export const KLASSER = { alma: "4b", bo: "4b", cleo: "4b", omar: "4d", dina: "4d" };
 
+/** Elevens klasser (students.classIds) – avgör vem som ser en avslutad match. */
+export const klassFor = (uid, ...classIds) => db.doc(`students/${uid}`).set({ classIds }, { merge: true });
+
 export async function makeSession(over = {}, players = Object.keys(KLASSER)) {
   const id = newSid();
   await db.doc(`liveSessions/${id}`).set({
@@ -65,6 +69,7 @@ export async function makeSession(over = {}, players = Object.keys(KLASSER)) {
     showNames: true, startedAt: Timestamp.fromMillis(START), ...over,
   });
   for (const uid of players) {
+    await klassFor(uid, KLASSER[uid]);
     await col(id, "players").doc(uid).set({
       uid, classId: KLASSER[uid], name: name(uid), correct: 0, incorrect: 0, joinedAt: Timestamp.fromMillis(START - 10_000),
     });
