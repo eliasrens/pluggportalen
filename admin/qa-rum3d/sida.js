@@ -2,6 +2,8 @@
 // Scenen hittas genom att three säger till före varje bild (Scene.onBeforeRender).
 //   __m.start(), __m.stopp()       spela in, och svaret i siffror
 //   __m.snurra(ms) dra(ms, var) ryck(ms, var) ga(ms) trippa(ms) tappa() dorrar(n, stopp) hacka(n, ms) vila(ms)   Promise. Ett steg per bildruta
+//   __m.gaIn(ms) kvall(spel, ms)   trycker på knappen medan rummet rör sig, så att hacket kommer med
+//   __m.rutt                       vägen figuren går i ga (rutt.mjs)
 //   __m.lage()                     kort, nivå, dukens storlek, reservrutan, saker, minne
 //   __m.kostar()                   ms per bild: rita och vänta på grafikkortet
 (() => {
@@ -75,22 +77,9 @@
   });
   m.start = () => { rutor = []; };
   m.stopp = () => {
-    const alla = rutor.slice(1), tider = alla.map((r) => r.t), ritat = alla.flatMap((r) => r.bilder);
+    const svar = window.__rakna(rutor.slice(1));
     rutor = null;
-    const slut = tider.at(-1), ms = slut - tider[0], storst = (tal) => tal.reduce((a, b) => Math.max(a, b), 0);
-    // Sämsta sekund: den sekund, var den än börjar, som har minst antal bildrutor.
-    let samst = Infinity, j = 0;
-    for (let i = 0; i < tider.length && tider[i] + 1000 <= slut + 1; i++) {
-      while (j < tider.length && tider[j] < tider[i] + 999.5) j++;
-      samst = Math.min(samst, j - i);
-    }
-    const luckor = tider.slice(1).map((t, i) => t - tider[i]);
-    return {
-      sek: ms / 1000, medel: ((tider.length - 1) * 1000) / ms, samst: samst === Infinity ? null : samst, langst: storst(luckor),
-      over40: luckor.filter((l) => l > 40).length, ritade: (alla.filter((r) => r.bilder.length).length * 1000) / ms,
-      anrop: storst(ritat.map((b) => b[0])), totalt: storst(ritat.map((b) => b[0] + b[1])),
-      kod: alla.reduce((summa, r) => summa + r.arbete, 0) / alla.length, kodMax: storst(alla.map((r) => r.arbete)),
-    };
+    return svar;
   };
 
   // --- Läget
@@ -148,9 +137,10 @@
   }
   const slapp = () => { for (const k of [...tangenter]) tangent(k, false); };
 
-  m.snurra = async (ms) => {
+  /** Snurrar kameran tills tiden är ute, eller tills `klar()`. */
+  m.snurra = async (ms, klar = () => false) => {
     pekare("pointerdown", 20, 120); // himlen uppe till vänster
-    await varjeRuta(ms, (t) => { pekare("pointermove", 20 + t * 0.12, 120 + 40 * Math.sin(t / 900)); });
+    await varjeRuta(ms, (t) => { pekare("pointermove", 20 + t * 0.12, 120 + 40 * Math.sin(t / 900)); return !klar(); });
     pekare("pointerup", 20, 120);
   };
 
@@ -217,31 +207,41 @@
     return p;
   }
 
-  /** Går runt hela tiden: framåt, en sväng då och då, och runt när något är i vägen. Stannar i rummet. */
-  m.ga = async (ms) => {
-    let forra = null, senast = 0, svang = 0, sida = "ArrowLeft", stracka = 0, motDorr = false;
+  /** Håller ner pilarna så som guiden säger, en bildruta i taget. Slutar när `medan()` blir falskt. */
+  async function folj(guide, ms, medan = () => true) {
+    const figur = figuren();
+    let forra = null;
     await varjeRuta(ms, (t) => {
-      if (t - senast > (motDorr ? 100 : 250)) {
-        const p = figuren(), nu = { x: p.x, z: p.z }, langd = forra ? Math.hypot(nu.x - forra.x, nu.z - forra.z) : 1;
-        stracka += forra ? langd : 0;
-        [forra, senast] = [nu, t];
-        // Vänder i god tid före en dörr: annars mäts ett annat rum.
-        motDorr = ["dorr", "dorr-nasta"].some((n) => {
-          const d = saker().get(n)?.position, bort = d ? Math.hypot(d.x - p.x, d.z - p.z) : Infinity;
-          return d?.lengthSq() > 0 && bort < 2 && Math.cos(Math.atan2(d.z - p.z, d.x - p.x) - hall()) > 0.2;
-        });
-        if (langd < 0.2 || motDorr) svang = t + 700;
-        else if (Math.floor(t / 250) % 11 === 0) {
-          svang = t + 350;
-          sida = sida === "ArrowLeft" ? "ArrowRight" : "ArrowLeft";
-        }
-      }
-      tangent("ArrowUp", !motDorr);
-      tangent(sida, t < svang);
-      tangent(sida === "ArrowLeft" ? "ArrowRight" : "ArrowLeft", false);
+      if (!medan()) return false;
+      const { upp, sida } = guide.steg(figur, hall(), forra === null ? 0 : Math.min(0.1, (t - forra) / 1000));
+      forra = t;
+      tangent("ArrowUp", upp);
+      tangent("ArrowRight", sida > 0);
+      tangent("ArrowLeft", sida < 0);
     });
     slapp();
-    return Math.round(stracka);
+  }
+
+  /** Går rutten runt, och fortsätter där den slutade förra gången. @returns {{meter, framme, fast}} */
+  let rutten = null;
+  m.ga = async (ms) => {
+    rutten ??= window.__guide(m.rutt);
+    rutten.borja();
+    await folj(rutten, ms);
+    const { meter, framme, fast } = rutten;
+    return { meter, framme, fast };
+  };
+
+  /** Går in i rummet medan kameran snurrar, och går sedan `ms`. Allt från klicket är med. */
+  m.gaIn = async (ms) => {
+    setTimeout(() => document.querySelector(".rum3d-gain").click(), 700);
+    await m.snurra(20000, () => !!document.querySelector(".rum3d-inne"));
+    return m.ga(ms);
+  };
+  /** Trycker på Kväll efter en sekund, medan rummet rör sig. */
+  m.kvall = (spel, ms) => {
+    setTimeout(() => document.querySelector(".rum3d-vy [aria-label='Kväll']").click(), 1000);
+    return m[spel](ms);
   };
 
   /** Webbläsaren tappar WebGL. @returns {boolean} går eleven i samma rum igen inom fem sekunder? */
@@ -261,31 +261,20 @@
 
   const rummet = () => [...document.querySelectorAll(".rum3d-rum")].findIndex((k) => k.getAttribute("aria-pressed") === "true");
 
-  /** Går genom dörren `antal` gånger, fram och tillbaka mellan rum 1 och rum 2. `stopp` = ms som datorn hänger sig i varje byte. */
+  /**
+   * Går genom dörren `antal` gånger, fram och tillbaka mellan rum 1 och rum 2. `stopp` = ms som datorn hänger sig i varje
+   * byte. Figuren vänder eller går hela tiden, så det finns inga pauser och samma gränser gäller som i de andra momenten.
+   */
   m.dorrar = async (antal, stopp = 0) => {
     let gjorda = 0;
     if (rummet() === 0) document.querySelectorAll(".rum3d-rum")[1].click(); // in i rum 2, precis innanför dörren mellan rummen
-    await varjeRuta(500, () => {});
+    await varjeRuta(100, () => {});
     for (; gjorda < antal; gjorda++) {
-      const fran = rummet(), namn = fran === 0 ? "dorr-nasta" : "dorr";
-      for (let forsok = 0; rummet() === fran; forsok++) {
-        if (forsok > 12 || document.querySelector(".rum3d-reserv")) return gjorda;
-        const dorr = saker().get(namn).position, p = figuren();
-        const fel = Math.atan2(dorr.z - p.z, dorr.x - p.x) - hall(), snett = Math.atan2(Math.sin(fel), Math.cos(fel));
-        if (Math.abs(snett) > 0.12) {
-          const k = snett > 0 ? "ArrowRight" : "ArrowLeft";
-          tangent(k, true);
-          await varjeRuta((Math.abs(snett) / 2.4) * 1000, () => {});
-          tangent(k, false);
-          await varjeRuta(750, () => {}); // kameran hinner ikapp
-          continue;
-        }
-        tangent("ArrowUp", true);
-        await varjeRuta(1500, () => rummet() === fran);
-        slapp();
-        if (stopp && rummet() !== fran) hack(stopp);
-      }
-      await varjeRuta(200, () => {});
+      const fran = rummet(), { x, z } = saker().get(fran === 0 ? "dorr-nasta" : "dorr").position;
+      await folj(window.__guide([{ x, z }]), 15000, () => rummet() === fran);
+      if (rummet() === fran || document.querySelector(".rum3d-reserv")) return gjorda;
+      await varjeRuta(17, () => {}); // tangenterna är uppe en bildruta: annars räknar rummet dem som samma steg genom dörren
+      if (stopp) hack(stopp);
     }
     return gjorda;
   };

@@ -5,17 +5,24 @@
 //   node admin/qa-rum3d-matning.mjs --rot=/annan/mapp  en annan utcheckning, för att jämföra före och efter
 //   node admin/qa-rum3d-matning.mjs --json=fil.json    sparar alla tal
 //
-// Avslutas med 0 när målen är uppfyllda, 1 när något missas och 2 när det inte är Intel-kortet som ritar.
+// Avslutas med 0 när allt är mätt och målen är nådda, 1 när något missas, 2 när det inte är Intel-kortet som ritar och 3 när
+// mätningen är ofullständig. Ett fall där något annat på datorn tog mer än HOG_LAST procent räknas inte, åt något håll.
 // Målen: docs/UTVECKLINGSUPPDRAG_RUM_3D.md §6. Resultatet: docs/rum-3d/MATNING.md. Kör inget annat tungt samtidigt.
 import { execFileSync } from "node:child_process";
 import { writeFileSync } from "node:fs";
-import { BREDD, HOJD, ROT, last, oppna } from "./qa-rum3d/spela.mjs";
+import { BREDD, HOJD, ROT, andrasLast, last, oppna } from "./qa-rum3d/spela.mjs";
+import { ALLA, HOG_LAST, MAL, rapport, tal } from "./qa-rum3d/rapport.mjs";
 
-const MAL = { medel: 40, samst: 25, anrop: 120 };
+// syns = så stor del av möbleringens ritanrop ska gången komma upp i, annars såg figuren bara en vägg.
+// gang = meter i sekunden. I det lilla rummet med 40 saker finns bara 0,8 kvadratmeter golv att gå på, så där är det lägre.
+const GANG = { syns: 0.7, vanlig: 1.2, litet: 0.35 };
+const RITAR = 3; // bilder/s: mindre än så i ett moment som rör sig är ett rum som har slutat rita (stilla är 2)
 const val = Object.fromEntries(process.argv.slice(2).map((a) => a.replace(/^--/, "").split("=")));
 const rot = val.rot ?? ROT, kort = val.kort ?? "intel";
 const NIVAER = ["Låg", "Mellan", "Hög"];
-const rader = [], brister = [], minne = {};
+const rader = [], brister = [], minne = [], laster = [];
+let nu = null; // fallet som mäts
+const brist = (text) => brister.push({ nyckel: nu, text });
 let s;
 
 function avbryt(text) {
@@ -25,49 +32,57 @@ function avbryt(text) {
 const kollaKort = async ({ kort: namn }) => {
   if (!/intel/i.test(namn ?? "") || /swiftshader|llvmpipe|softpipe/i.test(namn)) await avbryt(`FEL: det är inte Intel-kortet som ritar, utan: ${namn}`);
 };
-const tal = (v, d = 0) => (v == null ? "–" : v.toFixed(d).replace(".", ","));
 
-/** Spelar in ett moment och skriver raden. `mal` = räknas mot målen (40 saker, något rör sig). */
-async function mat(fall, moment, spel, { mal = false } = {}) {
-  const r = { fall, moment, mal, ...(await s.mat(moment, spel)) };
+/**
+ * Spelar in ett moment och skriver raden. `mal` = räknas mot målen (40 saker, något rör sig).
+ * niva = den nivå rummet ska ligga på hela tiden. ror = false: rummet ska stå stilla.
+ */
+async function mat(fall, moment, spel, { mal = false, niva = 1, ror = true, gang = null } = {}) {
+  const r = { nyckel: nu, fall, moment, mal, ...(await s.mat(moment, spel)) };
   await kollaKort(r.lage);
   rader.push(r);
-  const { lage: l } = r;
-  console.log(`| ${fall} | ${moment} | ${tal(r.medel, 1)} | ${tal(r.samst)} | ${tal(r.langst)} | ${tal(r.ritade, 1)} | ${r.anrop} | ${r.totalt} | ${tal(r.kod, 1)} | ${NIVAER[l.niva]} | ${l.duk?.join(" × ") ?? "–"} |`);
-  if (l.reserv) brister.push(`${fall}, ${moment}: rutan i stället för rummet visades (${l.reservNu})`);
-  if (l.fel.length) brister.push(`${fall}, ${moment}: fel i sidan: ${l.fel.join("; ")}`);
+  const { lage: l } = r, vad = `${fall}, ${moment}`;
+  console.log(`| ${fall} | ${moment} | ${tal(r.medel, 1)} | ${tal(r.samst)} | ${tal(r.langst)} | ${r.over40} | ${r.anrop} | ${r.totalt} | ${tal(r.svar?.meter)} | ${tal(r.kod, 1)} | ${NIVAER[l.niva]} | ${l.duk?.join(" × ") ?? "–"} |`);
+  if (l.reserv) brist(`${vad}: rutan i stället för rummet visades (${l.reservNu})`);
+  if (l.fel.length) brist(`${vad}: fel i sidan: ${l.fel.join("; ")}`);
+  if (ror && r.medel < RITAR) brist(`${vad}: rummet ritade bara ${tal(r.medel, 1)} bilder/s, det har slutat rita`);
+  if (r.svar?.meter < gang * r.sek) brist(`${vad}: figuren gick bara ${tal(r.svar.meter, 1)} m, det ska vara minst ${tal(gang * r.sek)}`);
+  if (r.svar?.fast) brist(`${vad}: figuren fastnade ${r.svar.fast} gånger`);
   if (!mal) return r;
-  if (r.medel < MAL.medel) brister.push(`${fall}, ${moment}: medel ${tal(r.medel, 1)} bilder/s, målet är minst ${MAL.medel}`);
-  if (r.samst < MAL.samst) brister.push(`${fall}, ${moment}: sämsta sekund ${r.samst} bilder/s, målet är minst ${MAL.samst}`);
-  if (r.totalt > MAL.anrop) brister.push(`${fall}, ${moment}: ${r.totalt} ritanrop med skuggan, målet är högst ${MAL.anrop}`);
+  if (r.medel < MAL.medel) brist(`${vad}: medel ${tal(r.medel, 1)} bilder/s, målet är minst ${MAL.medel}`);
+  if (r.samst < MAL.samst) brist(`${vad}: sämsta sekund ${r.samst} bilder/s, målet är minst ${MAL.samst}`);
+  if (r.totalt > MAL.anrop) brist(`${vad}: ${r.totalt} ritanrop med skuggan, målet är högst ${MAL.anrop}`);
+  if (l.niva !== niva || l.nivabyten.length) brist(`${vad}: rummet skulle ligga på ${NIVAER[niva]} men är på ${NIVAER[l.niva]}${l.nivabyten.length ? ", och nivån byttes" : ""}`);
+  if (niva > 0 && l.duk?.join() !== `${BREDD},${HOJD}`) brist(`${vad}: duken är ${l.duk?.join(" × ")}, den ska vara ${BREDD} × ${HOJD}`);
   return r;
 }
 
 /** Möblera och gå, dag och kväll. ga = 0: rummet är så fullt att appen inte låter eleven gå in. */
 async function runda(fall, o, { mal, ga = 12000 }) {
+  const niva = o.niva ?? 1, mob = { mal, niva }, gar = { ...mob, gang: o.litet ? GANG.litet : GANG.vanlig };
   await s.rum(o);
-  await mat(fall, "öppnar, snurrar", "snurra(16000)", { mal });
-  await mat(fall, "snurrar", "snurra(6000)", { mal });
-  await mat(fall, "drar en sak", "dra(6000)", { mal });
-  const kostar = await s.kostar();
+  await mat(fall, "öppnar, snurrar", "snurra(16000)", mob);
+  const hela = await mat(fall, "snurrar", "snurra(6000)", mob);
+  await mat(fall, "drar en sak", "dra(6000)", mob);
+  const kostarDag = await s.kostar();
   if (!ga) {
-    await s.kvall();
-    const kvall = await mat(fall, "snurrar, kväll", "snurra(6000)", { mal });
-    return void Object.assign(kvall, { kostarDag: kostar, kostarKvall: await s.kostar() });
+    const kvall = await mat(fall, "blir kväll, snurrar", "kvall('snurra', 7000)", mob);
+    return void Object.assign(kvall, { kostarDag, kostarKvall: await s.kostar() });
   }
-  await s.gaIn();
-  await mat(fall, "går, dag", `ga(${ga})`, { mal });
-  await s.kvall();
-  const kvall = await mat(fall, "går, kväll", `ga(${ga})`, { mal });
-  if (kvall.lage.ljus !== 3) brister.push(`${fall}: ${kvall.lage.ljus} lampor lyste på kvällen, det skulle vara 3`);
-  Object.assign(kvall, { kostarDag: kostar, kostarKvall: await s.kostar() });
+  await mat(fall, "går in", "gaIn(3000)", mob);
+  const dag = await mat(fall, "går, dag", `ga(${ga})`, gar);
+  await mat(fall, "blir kväll, går", "kvall('ga', 4000)", mob);
+  const kvall = await mat(fall, "går, kväll", `ga(${ga})`, gar);
+  for (const r of [dag, kvall]) if (r.anrop < GANG.syns * hela.anrop) brist(`${fall}, ${r.moment}: bara ${r.anrop} ritanrop, figuren såg för lite av rummet`);
+  if (kvall.lage.ljus !== 3) brist(`${fall}: ${kvall.lage.ljus} lampor lyste på kvällen, det skulle vara 3`);
+  Object.assign(kvall, { kostarDag, kostarKvall: await s.kostar() });
 }
 
 const FALL = {
   async 40() {
     await runda("40 saker", { rum: 2 }, { mal: true, ga: 60000 });
     const byten = await mat("40 saker", "20 rumsbyten", "dorrar(20)", { mal: true });
-    if (byten.svar !== 20) brister.push(`bara ${byten.svar} av 20 rumsbyten gick`);
+    if (byten.svar !== 20) brist(`bara ${byten.svar} av 20 rumsbyten gick`);
   },
   /**
    * Tar en kort hackning, eller en elev som rör sig lite i taget, bort rummet eller skärpan? Datorn orkar, så inget
@@ -79,7 +94,7 @@ const FALL = {
       await s.js("__m.snurra(17000)");
       if (inne) await s.gaIn();
       const r = await mat("vakten", moment, spel);
-      if (r.lage.niva !== 1) brister.push(`vakten, ${moment}: nivån sänktes till ${NIVAER[r.lage.niva]} fast datorn orkar`);
+      if (r.lage.niva !== 1) brist(`vakten, ${moment}: nivån sänktes till ${NIVAER[r.lage.niva]} fast datorn orkar`);
       return r;
     };
     await prov("drar i små ryck", "dra(25000, 220)");
@@ -88,9 +103,9 @@ const FALL = {
     await prov("hänger sig 1 s, tre gånger", "hacka(3, 1000)");
     // Webbläsaren tappar grafiken: rummet ska byggas upp igen av sig självt, med eleven kvar i det.
     const tappat = await prov("tappar grafiken en gång", "tappa()", true);
-    if (!tappat.svar) brister.push("vakten: rummet kom inte tillbaka när webbläsaren tappade grafiken");
+    if (!tappat.svar) brist("vakten: rummet kom inte tillbaka när webbläsaren tappade grafiken");
     const byten = await prov("20 rumsbyten, hänger sig 0,7 s i varje", "dorrar(20, 700)", true);
-    if (byten.svar !== 20) brister.push(`vakten: bara ${byten.svar} av 20 rumsbyten gick`);
+    if (byten.svar !== 20) brist(`vakten: bara ${byten.svar} av 20 rumsbyten gick`);
   },
   60: () => runda("60 saker", { antal: 60 }, { mal: false }),
   litet: () => runda("litet rum, 40 saker", { litet: true }, { mal: true }),
@@ -109,33 +124,33 @@ const FALL = {
   async stilla() {
     await s.rum({});
     await s.vanta(18000); // de första 16 sekunderna ritas allt
-    const fran = await s.arbetstid(), r = await mat("40 saker", "stilla", "vila(10000)");
+    const fran = await s.arbetstid(), r = await mat("40 saker", "stilla", "vila(10000)", { ror: false });
     r.arbete = ((await s.arbetstid()) - fran) / r.sek;
   },
   async minne() {
     await s.rum({});
-    const matt = [];
     for (let i = 1; i <= 11; i++) {
       if (i > 1) {
+        // Väntar tills gården är framme. Vänder eleven tidigare hinner kameran inte med, och då mäts något annat.
         await s.js(`location.hash = "#/elev/gard"`);
-        await s.tills("!document.querySelector('.rum3d')", "rummet stängs");
-        await s.js(`__m.scen = null, location.hash = "#/elev/rum"`);
-        await s.tills("!!__m.scen && !!document.querySelector('.rum3d-lada')", "rummet öppnas igen");
+        await s.tills("!document.querySelector('.rum3d') && document.querySelector('.varld-stage').dataset.niva === 'gard'", "rummet stängs");
+        await s.vanta(1200);
+        await s.js(`__m.scen = __m.r = null, location.hash = "#/elev/rum"`);
       }
+      const framme = "(() => { const l = __m.lage(); return l.saker === 40 && l.oppnaKort === 1 && l.former > 0; })()";
+      await s.tills(framme, `öppning ${i}: 40 saker och en WebGL-yta`);
       await s.vanta(1200);
-      const { former, bilder, oppnaKort } = await s.lage();
-      matt.push({ former, bilder, oppnaKort, mb: await s.minne() });
+      const { saker, former, bilder, oppnaKort } = await s.lage();
+      minne.push({ saker, former, bilder, oppnaKort, mb: await s.minne() });
+      if (saker !== 40 || oppnaKort !== 1) brist(`minnet, öppning ${i}: ${saker} saker och ${oppnaKort} WebGL-ytor, det ska vara 40 och 1`);
     }
-    Object.assign(minne, { forsta: matt[0], andra: matt[1], sista: matt[10] });
-    for (const n of ["former", "bilder", "oppnaKort"]) if (matt[10][n] > matt[0][n]) brister.push(`minnet: ${n} växte från ${matt[0][n]} till ${matt[10][n]} på tio öppningar`);
+    for (const n of ["former", "bilder"]) if (minne[10][n] > minne[0][n]) brist(`minnet: ${n} växte från ${minne[0][n]} till ${minne[10][n]} på tio öppningar`);
   },
 };
 
-const valda = val.fall ? val.fall.split(",") : ["40", "vakt", "stilla", "60", "litet", "litet60", "lag", "hog", "seg", "minne"];
-const laster = [];
-const HOG_LAST = 15; // procent
+const valda = val.fall ? val.fall.split(",") : ALLA;
 /** Läses av före varje fall, medan sidan är tom: allt som syns är något annat än mätningen. Är det mycket väntar vi, högst fem minuter. */
-async function lasLast(fall) {
+async function lasLast(nyckel) {
   await s.tomSida();
   await s.vanta(1000);
   let l = last();
@@ -143,9 +158,32 @@ async function lasLast(fall) {
     await s.vanta(22000);
     l = last();
   }
-  laster.push({ fall, ...l });
+  const rad = { nyckel, ...l, under: 0, minuter: 0, klar: false };
+  laster.push(rad);
+  return rad;
 }
-const visaLast = (l) => `${tal(l.upptaget, 1)} % av ${l.karnor} kärnor${l.mest.length ? ` (${l.mest.join(", ")})` : ""}${l.upptaget > HOG_LAST ? " HÖG LAST" : ""}`;
+/** Kör fallet och läser av vad andra program använder under tiden, var femtonde sekund. */
+async function korFall(nyckel) {
+  nu = nyckel;
+  const rad = await lasLast(nyckel), fran = Date.now();
+  let pagar = true;
+  const vakt = (async () => {
+    while (pagar) {
+      rad.under = Math.max(rad.under, await andrasLast());
+      for (let i = 0; i < 24 && pagar; i++) await s.vanta(500);
+    }
+  })();
+  try {
+    await FALL[nyckel]();
+    rad.klar = true;
+  } finally {
+    pagar = false;
+    await vakt.catch((err) => brist(`lasten gick inte att läsa: ${err.message}`));
+    rad.minuter = (Date.now() - fran) / 60000;
+  }
+}
+
+for (const f of valda) if (!FALL[f]) { console.error(`okänt fall: ${f}. Finns: ${ALLA.join(", ")}`); process.exit(1); }
 let kod = "";
 try { kod = execFileSync("git", ["-C", rot, "describe", "--always", "--dirty"], { encoding: "utf8" }).trim(); } catch { /* ingen git */ }
 s = await oppna({ rot, kort });
@@ -154,39 +192,16 @@ try {
   await kollaKort(l);
   console.log(`Kort: ${l.kort}, kantutjämning ${l.prov} prov\nKod: ${kod || rot}\nYta: ${BREDD} × ${HOJD}, täthet 1\n`);
   await s.forbiStoppet();
-  console.log("| Fall | Moment | Medel, bilder/s | Sämsta sekund | Längsta bildruta, ms | Ritade per s | Ritanrop | … med skuggan | Kod per bildruta, ms | Nivå | Duk |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |");
-  for (const f of valda) {
-    if (!FALL[f]) throw new Error(`okänt fall: ${f}. Finns: ${Object.keys(FALL).join(", ")}`);
-    await lasLast(f);
-    await FALL[f]();
-  }
-  if (s.fel().length) brister.push(`fel i konsolen: ${s.fel().join("; ")}`);
+  console.log("Bilder/s är bilder som rummet ritade. Webbläsaren visar högst 60.\n\n| Fall | Moment | Medel, bilder/s | Sämsta sekund | Längsta uppehåll, ms | Uppehåll över 40 ms | Ritanrop | … med skuggan | Gick, m | Kod per bildruta, ms | Nivå | Duk |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |");
+  for (const f of valda) await korFall(f);
 } catch (err) {
-  brister.push(`mätningen avbröts: ${err.message}`);
+  brist(`mätningen avbröts: ${err.message}`);
 } finally {
+  if (s.fel().length) brist(`fel i konsolen: ${s.fel().join("; ")}`);
   await s.stang();
 }
 
-console.log("\nDatorns last precis före varje fall, enligt top:");
-for (const l of laster) console.log(`- ${l.fall}: ${visaLast(l)}`);
-console.log("\nTid att rita en bild, vänta på kortet:");
-for (const r of rader) if (r.kostarDag) console.log(`- ${r.fall}: ${tal(r.kostarDag, 1)} ms i möbleringen på dagen, ${tal(r.kostarKvall, 1)} ms på kvällen`);
-const stilla = rader.find((r) => r.moment === "stilla");
-if (stilla) console.log(`Stilla: ${tal(stilla.ritade, 1)} bilder ritas per sekund, sidan arbetar ${tal(stilla.arbete * 100, 1)} % av tiden`);
-if (minne.sista) {
-  const m = (x) => `${x.former} former, ${x.bilder} bilder, ${x.oppnaKort} WebGL-ytor, ${tal(x.mb, 1)} MB`;
-  console.log(`Minne: första öppningen ${m(minne.forsta)}. Efter en till ${m(minne.andra)}. Efter tio till ${m(minne.sista)}`);
-}
-const mal = rader.filter((r) => r.mal);
-if (mal.length) {
-  const minst = (n) => mal.reduce((a, b) => (b[n] < a[n] ? b : a)), mest = (n) => mal.reduce((a, b) => (b[n] > a[n] ? b : a));
-  const rad = (text, r, v, ok) => console.log(`- ${ok ? "KLARAT" : "MISSAT"}: ${text}: ${v} (${r.fall}, ${r.moment})`);
-  console.log("\nMålen med 40 saker, sämsta värdet av alla moment:");
-  rad(`medel minst ${MAL.medel} bilder/s`, minst("medel"), tal(minst("medel").medel, 1), minst("medel").medel >= MAL.medel);
-  rad(`aldrig under ${MAL.samst}, sämsta sekund`, minst("samst"), minst("samst").samst, minst("samst").samst >= MAL.samst);
-  rad(`högst ${MAL.anrop} ritanrop, med skuggan`, mest("totalt"), mest("totalt").totalt, mest("totalt").totalt <= MAL.anrop);
-  console.log(`- Längsta bildruta: ${tal(mest("langst").langst)} ms (${mest("langst").fall}, ${mest("langst").moment})`);
-}
-console.log(brister.length ? `\nBRISTER:\n- ${brister.join("\n- ")}` : "\nInga brister.");
+const { text, kod: slut } = rapport({ laster, rader, minne, brister });
+console.log(text);
 if (val.json) writeFileSync(val.json, JSON.stringify({ kod, laster, rader, minne, brister }, null, 1));
-process.exit(brister.length ? 1 : 0);
+process.exit(slut);

@@ -3,6 +3,7 @@
 // Samma rum används av mätningen (admin/qa-rum3d-matning.mjs) och av testet som bevakar ritanropen.
 //
 //   matRum({ antal, litet, djur })   ett rum ur lasRum3d, för tester
+//   husetsRum({ antal, litet, rum })   alla rum i huset
 //   lager({ antal, litet, rum })     databasen i webbläsarens minne: en elev som har `rum` stycken sådana rum
 import { SEED } from "../../preview/rum-3d-app/seed.js";
 import { loadCollectionArt } from "../../src/art-items.js";
@@ -60,16 +61,21 @@ export function matRum({ antal = 40, litet = false, djur = 5 } = {}) {
 
 export const utanRecept = (rum) => Object.keys(rum.saker).filter((n) => !harRecept(itemIdFromKey(n))).length;
 
-/** Ett litet rum är alltid rum 2 eller senare, så då finns ett tomt rum 1 före. */
-export function lager({ antal = 40, litet = false, rum: antalRum = 1 } = {}) {
-  const ut = structuredClone(SEED), elev = ut["studentData/elev1"], raknare = {};
-  const kop = litet ? ["rum-litet-1"] : ["rum-2", "rum-3"].slice(0, antalRum - 1), totalt = kop.length + 1;
+/** Alla rum i elevens hus. Ett litet rum är alltid rum 2 eller senare, så då finns ett tomt rum 1 före. */
+export function husetsRum({ antal = 40, litet = false, rum: antalRum = 1 } = {}) {
+  const raknare = {}, totalt = litet ? 2 : antalRum;
   const rummen = Array.from({ length: totalt }, (_, i) => tomt(litet && i > 0, i, totalt));
   rummen.forEach((rum, i) => {
     if (litet && i === 0) return;
     moblera(rum, antal, raknare);
     stallDjur(rum, DJUR[litet ? 0 : i] ?? []);
   });
+  return { rummen, raknare };
+}
+
+export function lager(o = {}) {
+  const ut = structuredClone(SEED), elev = ut["studentData/elev1"], { rummen, raknare } = husetsRum(o);
+  const kop = o.litet ? ["rum-litet-1"] : ["rum-2", "rum-3"].slice(0, rummen.length - 1);
   const tre = ({ saker, djur, golv }) => ({ v: 1, saker, djur, golv });
   Object.assign(elev, {
     ownedItems: [...kop, ...Object.keys(raknare)], ownedCounts: raknare,

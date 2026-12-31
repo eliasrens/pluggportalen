@@ -2,16 +2,18 @@
 //   const s = await oppna({ rot, kort })     en webbläsare och en filserver
 //   await s.rum({ antal, litet, niva, … })   en ny flik i samma webbläsare med det rummet, i helskärm 1366 × 768
 //   await s.mat(namn, "snurra(8000)")        spelar in medan sida.js gör det. → rad
-import { execFileSync } from "node:child_process";
+import { execFile, execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { cpus } from "node:os";
 import { join } from "node:path";
+import { promisify } from "node:util";
 import { kortval, starta } from "../../docs/qa-skarpa/skript/chrome.mjs";
 import { serva } from "../../docs/qa-skarpa/skript/server.mjs";
-import { lager } from "./matrum.mjs";
+import { husetsRum, lager } from "./matrum.mjs";
+import { rutt } from "./rutt.mjs";
 
 export const BREDD = 1366, HOJD = 768;
-const SIDA = readFileSync(new URL("./sida.js", import.meta.url), "utf8");
+const SIDA = ["guide.js", "rakna.js", "sida.js"].map((f) => readFileSync(new URL(f, import.meta.url), "utf8")).join("\n");
 const vanta = (ms) => new Promise((r) => { setTimeout(r, ms); });
 
 /** Datorns last just nu: andra avläsningen i top (den första är ett snitt sedan starten). */
@@ -20,6 +22,17 @@ export function last() {
   const sista = ut.slice(ut.lastIndexOf("\ntop - ")), ledig = Number(/([\d.]+)\s*id/.exec(sista)?.[1]);
   const mest = sista.split("\n").map((r) => r.trim().split(/\s+/)).filter((f) => /^\d+$/.test(f[0]) && Number(f[8]) >= 10).map((f) => `${f[11]} ${f[8]} %`);
   return { upptaget: Number((100 - ledig).toFixed(1)), karnor: cpus().length, mest: mest.slice(0, 4) };
+}
+
+/** Vad allt annat än mätningen och dess Chrome använder, medan den pågår. Procent av hela datorn. */
+export async function andrasLast() {
+  const kor = promisify(execFile), env = { ...process.env, LC_ALL: "C" };
+  const { stdout: ut } = await kor("top", ["-b", "-d", "3", "-n", "2", "-w", "200"], { env, maxBuffer: 1e7 });
+  const { stdout: slakt } = await kor("ps", ["-eo", "pid=,ppid="], { env });
+  const foralder = new Map(slakt.trim().split("\n").map((r) => r.trim().split(/\s+/)));
+  const egen = (pid) => { for (; pid && pid !== "0"; pid = foralder.get(pid)) if (pid === String(process.pid)) return true; return false; };
+  const andra = ut.slice(ut.lastIndexOf("\ntop - ")).split("\n").map((r) => r.trim().split(/\s+/)).filter((f) => /^\d+$/.test(f[0]) && f[11] !== "top" && !egen(f[0]));
+  return Number((andra.reduce((summa, f) => summa + Number(f[8]), 0) / cpus().length).toFixed(1));
 }
 
 /**
@@ -54,9 +67,10 @@ export async function oppna({ rot, kort }) {
     /** niva: 0, 1 eller 2 från start. Utan den startar rummet som hos en ny elev. */
     async rum({ niva = null, rum = 1, antal = 40, litet = false } = {}) {
       if (skript) await cdp("Page.removeScriptToEvaluateOnNewDocument", { identifier: skript });
+      const vag = JSON.stringify(rutt(husetsRum({ antal, litet, rum }).rummen[litet ? 1 : 0]));
       const nyckel = `fall${++nr}`, fs = JSON.stringify(JSON.stringify(lager({ antal, litet, rum })));
       const minne = `if (sessionStorage.getItem("matning") !== "${nyckel}") { sessionStorage.clear(); localStorage.clear(); sessionStorage.setItem("matning", "${nyckel}"); localStorage.setItem("pv1011.fs", ${fs}); ${niva === null ? "" : `sessionStorage.setItem("pp:rum3d:niva", "${niva}");`} }`;
-      ({ identifier: skript } = await cdp("Page.addScriptToEvaluateOnNewDocument", { source: `if (location.protocol === "http:") { try { ${minne} } catch {}\n${SIDA} }` }));
+      ({ identifier: skript } = await cdp("Page.addScriptToEvaluateOnNewDocument", { source: `if (location.protocol === "http:") { try { ${minne} } catch {}\n${SIDA}\n__m.rutt = ${vag}; }` }));
       await cdp("Page.navigate", { url: "about:blank" });
       await cdp("Page.navigate", { url: `http://127.0.0.1:${srv.port}/preview/preview-rum-3d-app.html?som=elev1` });
       await tills("!!window.__m?.scen && !!document.querySelector('.rum3d-lada')", "rummet öppnas", 30000);
