@@ -62,7 +62,12 @@ async function dop(s, namn) {
 /** Panelens knappar är låsta medan servern svarar. */
 const ledig = (s) => klar(() => panel(s).querySelectorAll("button").every((b) => !b.disabled), "upplåsningen");
 const flik = (s) => s.knapp("Djur", s.rot.querySelector(".rum3d-flikar"));
-const hjartan = (s, nyckel) => s.objekt(nyckel).grupp.children.filter((c) => c.isSprite && c.visible).length - 1; // utan namnskylten
+/** Så många hjärtan som stiger från djuret. De sitter på dess namnskylt, som ska synas. */
+function hjartan(s, namn) {
+  const skyltar = s.rot.querySelectorAll(".rum3d-skylt").filter((e) => e.children[0].textContent.includes(namn));
+  assert.equal(skyltar.length, 1, `en skylt med ${namn}`);
+  return skyltar[0].hidden ? 0 : skyltar[0].querySelectorAll(".rum3d-hjartan").reduce((n, e) => n + e.children.length, 0);
+}
 
 test("0, 5, 6 och 30 djur: ut, mata, döp, gåva, kläck, byt rum, i lådan och ladda om. 2D-platserna är identiska", async () => {
   for (const n of [0, 5, 6, 30]) {
@@ -137,22 +142,22 @@ test("det värsta fallet: 40 saker, fem olika djur med hjärtan samtidigt, mat, 
   const s = await rigg.oppna(sd);
   assert.equal(s.scen.tre.saker.alla().length, 45);
   const skuggor = () => { let n = 0; s.scen.tre.scen.traverseVisible((o) => { if (o.isMesh && o.castShadow) n++; }); return n; };
-  let flest = 0;
-  const DJUREN = ["animal_horse~1", "animal_cow~1", "p1", "hund~1", "katt~1"];
+  const DJUREN = ["Häst", "Ko", "Electrofox", "Hund", "Katt"];
   const matt = async (varv) => {
     let mest = 0;
     for (let i = 0; i < varv; i++) {
-      if (i % 4 === 0) for (const namn of ["Häst", "Ko", "Electrofox", "Hund", "Katt"]) await skot(s, namn);
+      const klappas = i % 20 === 0; // var femte sekund: då har mysterydjuret rest sig igen
+      if (klappas) for (const namn of DJUREN) await skot(s, namn);
       await s.steg(0.25);
-      flest = Math.max(flest, DJUREN.reduce((n, d) => n + hjartan(s, `djur:${d}`), 0));
+      if (klappas) assert.deepEqual(DJUREN.map((namn) => hjartan(s, namn)), [3, 3, 3, 3, 3], "alla fem har hjärtan samtidigt");
       s.scen.snurra(0.3);
       mest = Math.max(mest, s.ritanrop());
     }
     return [mest, mest + skuggor()];
   };
-  const dag = await matt(24);
+  const dag = await matt(40);
   await s.knapp("Kväll");
-  const kvall = await matt(12);
+  const kvall = await matt(20);
   await s.gaIn();
   let inne = 0;
   for (let i = 0; i < 24; i++) {
@@ -160,8 +165,8 @@ test("det värsta fallet: 40 saker, fem olika djur med hjärtan samtidigt, mat, 
     inne = Math.max(inne, s.ritanrop());
   }
   const alla = { dag, kvall, inne: [inne, inne + skuggor()] };
-  t.diagnostic(`ritanrop [utan skugga, med]: ${JSON.stringify(alla)}, flest hjärtan samtidigt: ${flest}`);
-  for (const [vad, [, med]] of Object.entries(alla)) assert.ok(med <= 120, `${vad}: ${med} ritanrop`);
+  t.diagnostic(`ritanrop [utan skugga, med]: ${JSON.stringify(alla)}`);
+  for (const [vad, [, med]] of Object.entries(alla)) assert.ok(med <= 112, `${vad}: ${med} ritanrop`);
 });
 
 test("glädjen syns för varje slags djur, också med minskad rörelse", async () => {
@@ -169,16 +174,16 @@ test("glädjen syns för varje slags djur, också med minskad rörelse", async (
     const hund = `hund#${stilla ? "b" : "a"}`; // ett djur tuggar i åtta sekunder, också i nästa rum
     const s = await rigg.oppna({ ownedItems: [], ownedCounts: {}, coins: 1, appleCount: 1, floorApples: [], farm: structuredClone(gard), pets: [pet("p1")], roomAnimals: [djur(hund, "hund")],
       room: { placements: {}, tre: { v: 1, saker: {}, djur: { "animal_horse#1": { x: -2, z: 0 }, p1: { x: 0, z: 0 }, [hund]: { x: 2, z: 0 } } } } }, { stilla });
-    for (const [namn, nyckel, mat] of [["Häst", "djur:animal_horse~1", "Morot"], ["Electrofox", "djur:p1", "Magiskt bär"], ["Hund", `djur:${hund.replace("#", "~")}`, "Morot"]]) {
+    for (const [namn, mat] of [["Häst", "Morot"], ["Electrofox", "Magiskt bär"], ["Hund", "Morot"]]) {
       await skot(s, namn);
       await s.steg(0.3);
-      assert.ok(hjartan(s, nyckel) >= 1, `${namn} klappad, stilla=${stilla}`);
+      assert.ok(hjartan(s, namn) === (stilla ? 1 : 3), `${namn} klappad, stilla=${stilla}`);
       await s.steg(5);
-      assert.equal(hjartan(s, nyckel), 0);
+      assert.equal(hjartan(s, namn), 0);
       await s.knapp(mat);
       await ledig(s);
       await s.steg(0.3);
-      assert.ok(hjartan(s, nyckel) >= 1, `${namn} matad, stilla=${stilla}: ${besked(s)}`);
+      assert.ok(hjartan(s, namn) === (stilla ? 1 : 3), `${namn} matad, stilla=${stilla}: ${besked(s)}`);
     }
     await s.stang();
   }
