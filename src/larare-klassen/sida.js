@@ -139,6 +139,16 @@ export function fallMedAdress(vy, nyckel, { rubrik, info, niva, rita }) {
   };
 }
 
+/** Kör gor() en gång, när `sidan` inte längre ligger i `app` – vart läraren än gick, och hur. */
+export function narBorta(sidan, app, gor) {
+  const vakt = new MutationObserver(() => {
+    if (sidan.isConnected) return;
+    vakt.disconnect();
+    gor();
+  });
+  vakt.observe(app, { childList: true });
+}
+
 /** Rubriken för en del i detaljytan. */
 export const del = (rubrik, ...barn) => h("section", { class: "kl-del" }, h("h3", { class: "lu-underrubrik" }, rubrik), ...barn);
 

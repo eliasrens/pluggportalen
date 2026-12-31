@@ -28,6 +28,7 @@ import { credentialsPanel } from "./teacher-login-cards.js";
 import { byNamn } from "./teacher-class-accounts.js";
 import { KLASSKNAPPAR, matcharSok, menyFor } from "./teacher-elever-val.js";
 import { oppnaKlasspanel, oppnaRadpanel } from "./teacher-elever-atgarder.js";
+import { farLamna } from "./larare-klassen/vakt.js";
 
 /**
  * Rita elevtabellen för klassen `cls` i `host`.
@@ -96,7 +97,9 @@ export function renderElevTabell(ctx, { cls, state, host, admin = false, onChang
     if (!b || !admin) return;
     const typ = b.dataset.klass;
     const redanOppen = klasspanel.dataset.typ === typ && !klasspanel.hidden;
+    if (!farLamna(wrap)) return; // nya konton, ett belopp eller ett namn är inte sparat
     stangKlasspanel();
+    lista.querySelectorAll(".et-elev").forEach(stangPanel); // ett formulär i taget: raderna ritas om när elever läggs till
     if (redanOppen) return;
     b.setAttribute("aria-expanded", "true");
     klasspanel.dataset.typ = typ;
@@ -208,7 +211,6 @@ export function renderElevTabell(ctx, { cls, state, host, admin = false, onChang
       if (!b) return;
       stangMeny(true);
       gorVal(s, b.dataset.val, rad.querySelector(".et-panel"), () => stangPanel(rad));
-      lista.querySelectorAll(".et-elev").forEach((r) => r !== rad && stangPanel(r));
     });
     return rad;
   }
@@ -222,6 +224,9 @@ export function renderElevTabell(ctx, { cls, state, host, admin = false, onChang
   /** Ett val i menyn ⋯, på raden eller i elevens detaljer. Formuläret öppnas i `plats`. */
   function gorVal(s, val, plats, stang) {
     if (val === "losen") return bytLosen(s);
+    if (!farLamna(wrap) || !farLamna(plats)) return;
+    if (wrap.contains(plats)) stangKlasspanel();
+    lista.querySelectorAll(".et-elev").forEach((r) => r.contains(plats) || stangPanel(r));
     oppnaRadpanel(plats, val, {
       cls, s, students, klasser: state.classes, stang,
       namnAndrat: () => {

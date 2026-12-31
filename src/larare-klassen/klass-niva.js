@@ -16,6 +16,7 @@ import { classStartLevelFields } from "../lasresan/level-scale.js";
 import { NIVAER, klassBekraftelse, klassResultat } from "../ekvationsresan/larare.js";
 import { direktval } from "./direktval.js";
 import { del } from "./sida.js";
+import { egetFormular } from "./vakt.js";
 
 const klassNamn = (cls) => cls.name || cls.id;
 const lasresanApi = async () => (await import("../teacher-lasresan-niva.js")).DEFAULT_LEVEL_API;
@@ -73,8 +74,14 @@ export function klassniva(cls, elever, spel) {
     const fraga = s.bekraftelse({ className, count: ids.length, level });
     bekrafta(plats, { text: fraga.body, knapp: fraga.confirm, tabort: false, onJa: async () => {
       const { ok, lines } = s.resultat(await s.spara(ids, level), className, namn);
+      andrad = String(level);
+      koll();
       svar.replaceChildren(...lines.map((rad) => h("p", { class: ok ? "lu-hjalp" : "lu-fel" }, rad)));
     } });
   } });
-  return del("Nivå för hela klassen", h("div", { class: "kl-valrad" }, h("span", { class: "lu-vaxer" }, "Ny nivå"), val, andra), h("p", { class: "lu-hjalp" }, s.hjalp), plats, svar);
+  let andrad = val.value;
+  const angra = knapp({ text: "Ångra", typ: "tyst", onClick: () => { val.value = andrad; plats.replaceChildren(); koll(); val.focus(); } });
+  const ut = del("Nivå för hela klassen", h("div", { class: "kl-valrad" }, h("span", { class: "lu-vaxer" }, "Ny nivå"), val, andra, angra), h("p", { class: "lu-hjalp" }, s.hjalp), plats, svar);
+  const koll = egetFormular(ut, { osparat: () => val.value !== andrad, knapp: andra, rensa: angra, text: "Tryck på Ändra nivå eller Ångra innan du går vidare." });
+  return ut;
 }

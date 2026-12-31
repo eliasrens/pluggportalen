@@ -1,6 +1,6 @@
 // ============================================================================
-// Sidorna under Klassen (#995): adressen till en öppen detalj, varningen för osparade
-// ändringar, och val som sparas direkt. Körs i mini-DOM:en; hela sidorna:
+// Sidorna under Klassen (#995): adressen till en öppen detalj och val som sparas direkt
+// (varningen för osparade ändringar: larare-klassen-vakt.test.js). Körs i mini-DOM:en; hela sidorna:
 // preview/preview-hem.html.
 // Ren Node: node --test test/larare-klassen.test.js
 // ============================================================================
@@ -15,7 +15,6 @@ const { ui, doc } = await installera();
 doc.getElementById = () => null; // skalets element (ui-grund.js) finns inte i mini-DOM:en
 const { klassHash, startVal } = await import("../src/teacher-mina-val.js");
 const { adressPaPlats } = await import("../src/larare-ram/klassadress.js");
-const { farLamna, harOsparat, vaktaSidan } = await import("../src/larare-klassen/vakt.js");
 const { direktval } = await import("../src/larare-klassen/direktval.js");
 const { stickerUt } = await import("../src/larare-klassen/oversikt.js");
 const { modulPa, nyaModuler } = await import("../src/larare-klassen/moduler.js");
@@ -39,62 +38,6 @@ describe("adressen till en öppen detalj", () => {
   it("detaljen följer inte med till en annan klass", () => {
     assert.equal(adressPaPlats("#/larare/klassen/elever?klass=4a&elev=e1", "4b"), "#/larare/klassen/elever?klass=4b");
     assert.equal(adressPaPlats("#/larare/klassen/ser?klass=4a&del=spel&oppen=schack", "4b"), "#/larare/klassen/ser?klass=4b&del=spel");
-  });
-});
-
-describe("varningen för osparade ändringar", () => {
-  const formular = () => {
-    const rad = ui.osparat({ onSpara() {}, onAngra() {} });
-    return { rad, rot: paSidan(ui.h("div", {}, rad.el)) };
-  };
-  const fonster = () => {
-    const ls = {}, win = { location: { hash: "#/b" }, history: { state: 7, replaceState: (...a) => (win.bytt = a) }, addEventListener: (t, f) => (ls[t] = f), removeEventListener: (t) => delete ls[t], ls };
-    return win;
-  };
-  it("sparat: fritt fram. Osparat: stanna, och raden säger varför", () => {
-    const { rad, rot } = formular();
-    assert.equal(farLamna(rot), true);
-    rad.andrat(true);
-    assert.equal(harOsparat(rot), true);
-    assert.equal(farLamna(rot), false);
-    assert.match(rot.textContent, /Spara eller ångra ändringarna innan du går vidare/);
-    assert.match(document.activeElement.textContent, /Spara/);
-    rad.andrat(false);
-    assert.equal(farLamna(rot), true);
-  });
-  it("nya elevkonton stoppar tills de skapas eller avbryts, men inte när allt redan har gått fel", () => {
-    const flash = ui.h("span", { class: "ae-flash" }), avbryt = ui.h("button", { class: "ae-cancel" });
-    const rot = paSidan(ui.h("div", {}, ui.h("div", { class: "acct-editor" }, ui.h("button", { class: "ae-create" }), avbryt, flash)));
-    avbryt.disabled = false;
-    assert.equal(farLamna(rot), false);
-    avbryt.disabled = true; // kontona skapas
-    flash.replaceChildren("Skapar konton… 1/2");
-    assert.equal(farLamna(rot), false);
-    assert.equal(flash.textContent, "Skapar konton… 1/2");
-    flash.replaceChildren(ui.h("span", { class: "gc-err" }, "Ett fel uppstod")); // Skapa och Avbryt är låsta
-    assert.equal(farLamna(rot), true);
-  });
-  it("routern frågar: adressen läggs tillbaka, och en sida som är borta vaktar inget", () => {
-    const { rad, rot } = formular(), win = fonster();
-    vaktaSidan(rot, win);
-    const e = { oldURL: "http://x/#/a", newURL: "http://x/#/b" };
-    assert.equal(win.__ppLamnaVakt(e), false);
-    rad.andrat(true);
-    assert.equal(win.__ppLamnaVakt(e), true);
-    assert.deepEqual(win.bytt, [7, "", "#/a"]);
-    paSidan(ui.h("div"));
-    assert.equal(win.__ppLamnaVakt(e), false);
-  });
-  it("att stänga fliken varnar bara när något är osparat", () => {
-    const { rad, rot } = formular(), win = fonster();
-    vaktaSidan(rot, win);
-    let hindrad = 0;
-    const e = { preventDefault: () => hindrad++ };
-    win.ls.beforeunload(e);
-    assert.equal(hindrad, 0);
-    rad.andrat(true);
-    win.ls.beforeunload(e);
-    assert.equal(hindrad, 1);
   });
 });
 

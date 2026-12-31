@@ -19,6 +19,7 @@ import { el, errText, esc, icon } from "./teacher-shared.js";
 import { coinIcon } from "./icons.js";
 import { renderAccountEditor, credentialsPanel } from "./teacher-login-cards.js";
 import { fordelaMynt } from "./teacher-elever-val.js";
+import { egetFormular } from "./larare-klassen/vakt.js";
 // credentialsPanel bor i teacher-login-cards.js (fil-cap, #440) – exportnamnet
 // behålls här för befintliga importörer (preview/preview-larare.html).
 export { credentialsPanel };
@@ -112,18 +113,24 @@ export const giveCoinsHtml = () => `<div class="give-coins">
   <div class="gc-flash" aria-live="polite"></div>
 </div>`;
 
+/** +10 och +50, och varningen när ett belopp är ifyllt men inte givet. Svarar given(antal). */
+export function vaktaMynt(ruta, amountEl, knapp) {
+  let klart = amountEl.value;
+  const koll = egetFormular(ruta, { osparat: () => amountEl.value && Number(amountEl.value) !== Number(klart), knapp, text: "Ge mynten eller stäng rutan innan du går vidare." });
+  ruta.querySelectorAll(".gc-quick").forEach((b) => b.addEventListener("click", () => {
+    amountEl.value = b.dataset.add;
+    koll();
+    amountEl.focus();
+  }));
+  return (antal) => { klart = antal; koll(); };
+}
+
 /** Koppla Ge mynt-rutan i `row` för en elev. onGiven(nyttSaldo) efter lyckad gåva. */
 export function wireGiveCoins(row, student, onGiven) {
   const amountEl = row.querySelector(".gc-amount");
   const giveBtn = row.querySelector(".gc-give");
   const flashEl = row.querySelector(".gc-flash");
-
-  row.querySelectorAll(".gc-quick").forEach((b) =>
-    b.addEventListener("click", () => {
-      amountEl.value = b.dataset.add;
-      amountEl.focus();
-    })
-  );
+  const given = vaktaMynt(row, amountEl, giveBtn);
   giveBtn.addEventListener("click", async () => {
     // Samma gräns som Ge hela klassen mynt (#805 F3): heltal 1–1000.
     const { antal: amount, fel } = fordelaMynt(amountEl.value);
@@ -138,6 +145,7 @@ export function wireGiveCoins(row, student, onGiven) {
       await data.addCoins(amount, student.id);
       const nytt = await data.getCoins(student.id);
       const namn = student.namn || student.username || "eleven";
+      given(amount);
       flashEl.innerHTML = `<span class="gc-ok">✓ ${esc(namn)} fick ${amount} ${coinIcon("1em")} – nytt saldo: ${nytt} ${coinIcon("1em")}</span>`;
       if (onGiven) onGiven(nytt);
     } catch (err) {
@@ -168,6 +176,9 @@ export function renderNameEditor(host, s, onSaved) {
     <span class="mm-save-flash" aria-live="polite"></span>
   </div>`));
   const saveFlash = host.querySelector(".mm-save-flash");
+  const ifyllt = () => JSON.stringify([host.querySelector(".mm-namn").value.trim(), host.querySelector(".avatar-sel").value]);
+  let sparat = ifyllt();
+  const koll = egetFormular(host.querySelector(".et-namnruta"), { knapp: host.querySelector(".mm-save"), text: "Spara eller stäng rutan innan du går vidare.", osparat: () => ifyllt() !== sparat });
   host.querySelector(".mm-namn").focus();
   host.querySelector(".mm-save").addEventListener("click", async (e) => {
     const btn = e.currentTarget;
@@ -179,6 +190,8 @@ export function renderNameEditor(host, s, onSaved) {
       await data.upsertStudent(s.id, { namn, avatarId });
       s.namn = namn;
       s.avatarId = avatarId;
+      sparat = JSON.stringify([namn, avatarId]);
+      koll();
       saveFlash.innerHTML = `<span class="gc-ok">✓ Sparat</span>`;
       if (onSaved) onSaved();
     } catch (err) {
@@ -262,6 +275,8 @@ export function renderAddExisting(host, { cls, students, onAdded }) {
       <span class="mm-link-flash" aria-live="polite"></span>
     </div>
   </div>`);
+  egetFormular(box, { osparat: () => [...box.querySelectorAll('input[type="checkbox"]')].some((c) => c.checked), knapp: box.querySelector(".mm-link"),
+    text: "Lägg till eleverna du har valt, eller bocka ur dem, innan du går vidare." });
   box.querySelector(".mm-link").addEventListener("click", async (e) => {
     const btn = e.currentTarget;
     const picked = [...box.querySelectorAll('input[type="checkbox"]:checked')].map((c) => c.value);

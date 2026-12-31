@@ -21,6 +21,7 @@ import { narText } from "./klasscenter/kc-rum-historik.js";
 import { avsnitt, h, knapp, sparat } from "./larare-ui/index.js";
 import { kryssform } from "./larare-klassen/kryss.js";
 import { hamtaTill } from "./larare-klassen/sida.js";
+import { egetFormular } from "./larare-klassen/vakt.js";
 
 const tal = (n) => Math.max(0, Math.floor(Number(n) || 0)).toLocaleString("sv-SE");
 
@@ -73,11 +74,16 @@ export function klassensKassa(cls, elever, namnFor) {
     const namn = kcShopItem(itemId)?.namn || itemId;
     if (r.ok) {
       belopp.value = "";
+      koll();
       kvitto.visa(r.isUnlocked ? `${namn} är köpt! ${tal(r.amount)} mynt ur kassan` : `${tal(r.amount)} mynt lades på ${namn}${r.cappat ? ", mer behövdes inte" : ""}`);
     } else fel.textContent = r.error || "Det gick inte.";
     ritaVal();
   } });
   ritaVal();
+  const rensa = knapp({ text: "Rensa", typ: "tyst", onClick: () => { belopp.value = ""; koll(); belopp.focus(); } });
+  const kassan = h("section", {}, avsnitt("Klasskassan"), saldot, h("div", { class: "kl-falt" }, foremal, belopp, lagg, rensa, kvitto.el), fel);
+  const koll = egetFormular(kassan, { osparat: () => belopp.value || belopp.validity?.badInput, knapp: lagg, rensa, fel,
+    text: "Lägg mynten från klasskassan eller rensa beloppet innan du går vidare." });
 
   const handelser = h("div", {}, h("p", { class: "lu-svag" }, "Laddar historiken…"));
   const sluta = [
@@ -108,7 +114,7 @@ export function klassensKassa(cls, elever, namnFor) {
 
   return {
     el: h("div", {},
-      h("section", {}, avsnitt("Klasskassan"), saldot, h("div", { class: "kl-falt" }, foremal, belopp, lagg, kvitto.el), fel),
+      kassan,
       h("section", {}, avsnitt("Klasskassörer"), h("p", { class: "lu-svag" }, "Klassen röstar fram dem på klassrådet. Bara de och du kan lägga mynt från kassan."), kassorer),
       h("section", {}, avsnitt("Kassans historik"), handelser)),
     funds: (f) => { funds = f; ritaVal(); },

@@ -15,12 +15,12 @@
 // ============================================================================
 
 import * as data from "./data.js";
-import { el, errText, esc, teacherNav, wireHashLinks } from "./teacher-shared.js";
+import { el, errText, esc, isTeacher, teacherNav, wireHashLinks } from "./teacher-shared.js";
 import { createClassStore, klasserAndrade, loadLibraryFrom, onKlass, readSavedClass, saveClass } from "./teacher-classes-store.js";
 import { filterClasses, myRole, studentsInClasses } from "./teacher-role.js";
 import { lastStatsTab } from "./teacher-stats-av.js";
 import { KLASSEN_BASE, klassHash, klassSida, laddningar, sidHjalp, sidSektioner, startVal } from "./teacher-mina-val.js";
-import { enkelSida, laddaStil } from "./larare-klassen/sida.js";
+import { enkelSida, laddaStil, narBorta } from "./larare-klassen/sida.js";
 import { farLamna, vaktaSidan } from "./larare-klassen/vakt.js";
 import { lasTema } from "./larare-ui/tema.js";
 
@@ -91,7 +91,10 @@ export async function mountKlassen(ctx) {
     const till = { elev: null, oppen: null, ...detalj };
     if (nu.elev === till.elev && nu.oppen === till.oppen) return;
     Object.assign(nu, till);
-    if (!detalj && history.state?.ppDetalj === adress()) return history.back();
+    if (!detalj && history.state?.ppDetalj === adress()) {
+      vakt.slapp(); // något annat på sidan kan vara osparat, och det ligger kvar
+      return history.back();
+    }
     persist({ steg: !!detalj && !fran });
     if (detalj && !fran) history.replaceState({ ...history.state, ppDetalj: klassHash(store.selectedId, nu.sida, { del: nu.del }) }, "");
   }
@@ -165,8 +168,17 @@ export async function mountKlassen(ctx) {
   });
   store.subscribe(update);
   ctx.app.replaceChildren(page);
-  vaktaSidan(page);
+  const vakt = vaktaSidan(page, window, isTeacher);
   monterad = { page, visa };
+  // Läraren lämnar Klassen: någon annan sida har tagit platsen. Då stängs det som lyssnar.
+  narBorta(page, ctx.app, () => {
+    ritar++; // en sida som fortfarande laddas får städa efter sig
+    oppnadSida?.stada?.();
+    oppnadSida = null;
+    sluta();
+    vakt.stada();
+    if (monterad?.page === page) monterad = null;
+  });
   visa();
 }
 

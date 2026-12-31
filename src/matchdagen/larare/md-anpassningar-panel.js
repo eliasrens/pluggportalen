@@ -254,7 +254,13 @@ export async function renderPanel(ctx, o) {
     synka();
   };
   const sparaFragor = async () => {
-    await spara(las());
+    const falt = [...box.querySelectorAll(".mda-fragor input")].filter((f) => !f.disabled);
+    falt.forEach((f) => (f.disabled = true)); // det som sparas är det som syns
+    try {
+      await spara(las());
+    } finally {
+      falt.forEach((f) => (f.disabled = false));
+    }
     resultat.textContent = `Nu: ${sammanfattning(i)}${harKallor(anvands(i)) ? "" : ` – välj frågor, annars kan ${vem} inte spela`}`;
     synka();
   };
