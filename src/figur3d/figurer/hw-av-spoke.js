@@ -37,7 +37,7 @@ export const recept = {
     hand: { V: [22, 80, HANDFRAM], H: [79, 77, HANDFRAM], r: 3.9 },
     hals: { nacke: 58 },
     rygg: { sjunk: 5 },
-    golv: 116, buk: 108,
+    golv: 116, buk: 107.1,
   }),
   delar: () => [
     del(hals, tyget(), TYG, { glod: 0.6 }),

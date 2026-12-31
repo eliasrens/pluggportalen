@@ -30,7 +30,7 @@ function harkant(a) {
 
 export const recept = {
   matt: stdMatt({
-    ogon: OGON, vila: { sving: 0.5 }, buk: 109.5, // sitter på mantelns kant
+    ogon: OGON, vila: { sving: 0.5 }, buk: 107.8, // mantelns kant, strax under magen
     rygg: { yta: (x, y) => Math.min(-kropp(x, y), manteldjup(x, y) - 1), djup: 22.6, sjunk: 5 },
   }),
   delar: (matt) => [
