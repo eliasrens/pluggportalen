@@ -66,11 +66,14 @@ export const vulst = (r, y, [hog, tjock], farg, { nu = 32, nv = 8, kant = STRECK
 export function krona(r, nere, uppe, farg, { uddar = 6, tjock = 1.1, ut = 1 } = {}) {
   const per = 8, n = antal(uddar * per);
   const kant = Array.from({ length: n + 1 }, (_, i) => { const w = ((i / n) * uddar) % 1, a = (i / n) * 2 * Math.PI, R = r + ut - tjock / 2; return [50 + R * Math.sin(a), uppe(Math.min(1, 2 * Math.min(w, 1 - w))), R * Math.cos(a)]; });
-  // Uddarna är tunna, så konturen når inte upp över spetsen. Strecket längs kanten gör dem spetsiga från alla håll.
-  return [del("huvud", utat(rutnat(n, 4, (u, _v, _i, j) => {
+  // Uddarna är tunna, och en vanlig kontur blir platt i spetsen. Strecket längs kanten gör dem spetsiga från alla håll, och
+  // konturen smalnar av till ingenting dit upp.
+  const vagg = del("huvud", utat(rutnat(n, 4, (u, _v, _i, j) => {
     const a = u * 2 * Math.PI, w = (u * uddar) % 1, t = Math.min(1, 2 * Math.min(w, 1 - w) + 1e-9), topp = j === 1 || j === 2, R = r + (topp ? ut : 0) - (j === 2 || j === 3 ? tjock : 0);
     return [50 + R * Math.sin(a), topp ? uppe(t) : nere, R * Math.cos(a)];
-  })), farg, { kant: STRECK }), black("huvud", slinga(kant, 1.15, 6))];
+  })), farg, { kant: STRECK });
+  vagg.kanter = vagg.nat.pos.map(([, y]) => (y < nere - 0.01 ? 0 : STRECK));
+  return [vagg, black("huvud", slinga(kant, 1.15, 6))];
 }
 
 /**

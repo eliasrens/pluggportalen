@@ -3,6 +3,7 @@
 import { kulHuvud, skapaMatt } from "../fasten.js";
 import { agg, bana, fyll, hogst, kroppYta, kulYta, mellan, oronYta, oval, pa, ror, spetsora, streck, svarvad } from "../nat.js";
 import { STDKROPP, TUNN, armar, benen, black, del, kinder, ogon, ritat, svans } from "../delar.js";
+import { orubbat } from "../standard.js";
 
 const PALS = "#A8BAD1", MAGE = "#E8EFF9", ROSA = "#F5C1CB", NOSFARG = "#E88A9C";
 const HUVUD = [[50, 36, 0], [20.5, 20.5, 19.5]], NOS = [[50, 45, 9], [8.5, 6, 13]], DJUP = 0.82;
@@ -39,7 +40,7 @@ export const recept = {
     ...armar(PALS),
     // svans som ringlar
     ...svans([[50, 95, -13], [60, 98, -18], [72, 98.5, -18], [81, 94, -17], [83.5, 85, -16], [80.5, 79, -15], [74, 78, -14]], 3.5, PALS, { kant: 2.25, nu: 10, nv: 18 }),
-    ...ora(-1), ...ora(1),
+    ...orubbat([...ora(-1), ...ora(1)]),
     del("huvud", agg(...HUVUD, 28, 18), PALS),
     del("huvud", agg(...NOS, 18, 12), PALS, { kant: 2.2 }),
     del("huvud", agg([50, 41.5, 20.6], [3.2, 2.5, 2.4], 12, 8), NOSFARG, { kant: 0 }),

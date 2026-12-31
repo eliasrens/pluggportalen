@@ -33,6 +33,8 @@ export const stickerPar = (namn, [fx, fy, fz = 0], [sx, sy, sz = 0], r) =>
  * mer = { ut, upp } i bildens mått: så mycket längre än på andra, för en bred eller låg del har längre väg ut.
  * krona = samma sak på en krona, där delen syns mellan uddarna. */
 export const uppstick = (delar, mer = {}) => delar.map((d) => ({ ...d, uppstick: mer }));
+/** Samma sak för stora öron: de syns bredvid hatten ändå och sitter kvar där de är, men strecket runt dem blir helt. */
+export const orubbat = (delar) => uppstick(delar, { kvar: true });
 
 /** Ben, bål, mage och armar. mage: null = ingen. */
 export const stdKropp = ({ fot }, pals, mage, { fotter = pals, ben = pals, armfarg = pals, handfarg = armfarg } = {}) => [
@@ -61,14 +63,14 @@ function skarv(yta, dir, [fran, till]) {
 
 const spetsTre = (dir) => { const x = 50 + dir * 14; return [[x - dir * 4.2, 24], [x + dir * 3.9, 5.5], [x + dir * 10, 21]]; };
 /** Spetsiga öron, pointyEar i art-style.js. */
-export const spetsoron = (farg, inne) => par((dir) => {
+export const spetsoron = (farg, inne) => orubbat(par((dir) => {
   const x = 50 + dir * 14, tre = spetsTre(dir), yta = oronYta(...tre, 5, 0);
   return [
     del("huvud", spetsora(...tre, 5, 0), farg),
     ritat("huvud", pa(mellan([[x - dir * 1.5, 19], [x + dir * 4, 8.5]], [[x + dir * 8, 17], [x + dir * 4, 8.5]], 10, 6), yta, 0.7), inne),
     ...skarv(yta, dir, [12, 62]),
   ];
-});
+}));
 export const SPETSORON = stickerPar("öra", [66.9, 22.5], [67.9, 5.5], 7);
 
 /** Ringen runt ett öra på sidan, på huvudets yta. */
@@ -129,7 +131,7 @@ export function ovaltOra([x, y], [rx, ry], farg, inne, { djup = 4, inX = x, sida
   ];
 }
 /** Runda öron på huvudet, roundEar i art-style.js. */
-export const rundaOron = (farg, inne, r = 8.5) => par((d) => ovaltOra([50 + d * 15, 17], [r, r], farg, [inne, r * 0.55, r * 0.55]));
+export const rundaOron = (farg, inne, r = 8.5) => orubbat(par((d) => ovaltOra([50 + d * 15, 17], [r, r], farg, [inne, r * 0.55, r * 0.55])));
 export const rundaSticker = (r = 8.5) => stickerPar("öra", [65, 17], [65, 17 - r], r);
 
 // --- Ansiktet -----------------------------------------------------------------

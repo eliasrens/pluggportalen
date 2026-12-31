@@ -2,7 +2,7 @@
 
 import { hogst, kulYta, ror } from "../nat.js";
 import { BLACK, TUNN, kinder, ogon, ritat } from "../delar.js";
-import { SPETSORON, SVANS, form, huvud, leende, nosmatt, nosparti, par, prick, spetsoron, stdHuvud, stdKropp, stdMatt, svansBana } from "../standard.js";
+import { SPETSORON, SVANS, form, huvud, leende, nosmatt, nosparti, orubbat, par, prick, spetsoron, stdHuvud, stdKropp, stdMatt, svansBana } from "../standard.js";
 
 const VIT = "#ffffff", LJUS = "#FDEBF2", ROSA = "#F5C1CB", GULD = "#F7C948", MAN = ["#F890B7", "#B79BE0", "#7FC7E8"];
 const NOS = nosmatt(46, 9, 6.2, 23), ansikte = hogst(huvud, kulYta(...NOS));
@@ -18,7 +18,7 @@ export const recept = {
     ritat("svans", ror(svansBana("M64 94 Q82 96 84 82"), 4.5, { nu: 10, nv: 14 }), MAN[0], { glod: 0.6 }),
     ritat("svans", ror(svansBana("M66 90 Q78 90 80 80"), 2.6, { nu: 8, nv: 14, platt: [1, 1.9] }), MAN[2], { glod: 0.6 }),
     ...spetsoron(VIT, ROSA),
-    form("huvud", "M50 -1 L46.5 16 L53.5 16 L50 -1", [50, 12], GULD, { z: 2, fram: 3 }),
+    ...orubbat([form("huvud", "M50 -1 L46.5 16 L53.5 16 L50 -1", [50, 12], GULD, { z: 2, fram: 3 })]),
     stdHuvud(VIT),
     // man i tre färger längs ena sidan
     form("huvud", "M30 18 Q24 26 28 36 Q34 30 36 22 L30 18", [30.5, 27], MAN[0], { fram: 9, kant: TUNN }),

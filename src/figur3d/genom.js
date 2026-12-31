@@ -9,13 +9,14 @@
 // hatten har vuxit. stick = { ut, upp } i bildens mått står i hattens recept.
 // ============================================================================
 
-import { black } from "./delar.js";
+import { BLACK, black } from "./delar.js";
 import { HATT } from "./fasten.js";
-import { antal, klam, ror } from "./nat.js";
+import { antal, klam, normaler, ror } from "./nat.js";
 
 const FOT = 5; // så långt ovanför delens nederkant är hela flytten gjord: foten sitter kvar i huvudet
 
 function flytta({ nat, uppstick }, stick, fot) {
+  if (uppstick.kvar) return nat.pos;
   const mer = (!stick.ut && stick.upp && uppstick.krona) || uppstick, ut = stick.ut + (mer.ut ?? 0), upp = stick.upp + (mer.upp ?? 0);
   return nat.pos.map(([x, y, z]) => {
     const k = klam((fot - y) / FOT), d = x - 50;
@@ -78,13 +79,13 @@ export function skarningar(a, b) {
 function streck(linje) {
   const vag = [0];
   for (let i = 1; i < linje.length; i++) vag.push(vag[i - 1] + Math.hypot(...minus(linje[i], linje[i - 1])));
-  const hel = vag.at(-1), n = Math.max(4, Math.min(antal(24, 10), Math.round(hel / 1.1)));
+  const hel = vag.at(-1), n = Math.max(4, Math.min(antal(24, 10), Math.round(hel / 1.5)));
   if (hel < 1.5) return null;
   const punkter = Array.from({ length: n + 1 }, (_, i) => {
     const s = (hel * i) / n, j = Math.max(1, vag.findIndex((v) => v >= s - 1e-9)), t = (s - vag[j - 1]) / (vag[j] - vag[j - 1] || 1);
     return linje[j].map((v, k) => linje[j - 1][k] + (v - linje[j - 1][k]) * t);
   });
-  return black("huvud", ror(punkter, 0.95, { nu: 5, nv: n }));
+  return black("huvud", ror(punkter, 0.95, { nu: antal(5, 3), nv: n }));
 }
 
 /** Är punkten inne i nätet? Räknar hur många gånger en linje rakt ut åt sidan går igenom det. */
@@ -98,11 +99,14 @@ function inne([x, y, z], nat) {
 export function genomHatten(delar, hatten, stick) {
   const fot = Math.max(...delar.flatMap((d) => d.nat.pos.map((p) => p[1])));
   const flyttade = delar.map((d) => ({ ...d, nat: { tri: d.nat.tri, pos: flytta(d, stick, fot) } }));
-  // Det som är målat på delen har inget eget streck, och på hatten räcker formerna som har kontur.
-  const former = flyttade.filter((d) => d.glod !== 0.5), hinder = hatten.filter((d) => d.kant > 0 && d.led === "huvud");
+  // Det som är målat på delen har inget eget streck, det svarta behöver inget, och på hatten räcker formerna som har kontur.
+  const former = flyttade.filter((d) => d.glod !== 0.5 && d.farg !== BLACK), hinder = hatten.filter((d) => d.kant > 0 && d.led === "huvud");
   // Konturen är större än delen. Den dras in där delen är inne i hatten, annars skymtar den runt strecket.
   const nat = hinder.map((h) => trianglar(h.nat));
-  for (const d of former) if (d.kant) d.kanter = d.nat.pos.map((p) => (nat.some((h) => inne(p, h)) ? 0 : d.kant));
+  for (const d of former) if (d.kant) {
+    const n = normaler(d.nat), dold = (p) => nat.some((h) => inne(p, h));
+    d.kanter = d.nat.pos.map((p, i) => (dold(p) || dold(p.map((v, k) => v + n[i][k] * d.kant)) ? 0 : d.kant));
+  }
   return [...flyttade, ...former.flatMap((d) => hinder.flatMap((h) => skarningar(d.nat, h.nat))).map(streck).filter(Boolean)];
 }
 

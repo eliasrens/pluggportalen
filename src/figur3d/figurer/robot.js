@@ -33,11 +33,11 @@ function robot({ metall = METALL, mork = MORK, huvud, kropp, fot, ora, ogon: oga
   const val = { tjock: armbredd / 2, nave: hander.r ? hander.r - handkant / 2 : 0, handfarg: mork, handkant };
   return {
     matt: skapaMatt({
-      kropp: utanpaPlatar(ladKropp(K), platar), huvud: ladHuvud(H), ogon: oga, mun, vila: { upp: 115, sova: 12, ...vila },
+      kropp: ladKropp(K), huvud: ladHuvud(H), ogon: oga, mun, vila: { upp: 115, sova: 12, ...vila },
       leder: { armV: { vid: [...start(armar.V), 0] }, armH: { vid: [...start(armar.H), 0] }, ...leder },
       hand: { V, H: HO, r: (hander.r || 5) - 1 },
       fot: { x: F.c[0] - 50, y: F.c[1], z: 3, r: F.halv, horn: Math.min(F.r, F.halv[1]) },
-      hals: { nacke: K.c[1] - K.halv[1] + 3, fram: K.c[1] - K.halv[1] + 8, ...hals },
+      hals: { nacke: K.c[1] - K.halv[1] + 3, fram: K.c[1] - K.halv[1] + 8, ...(platar ? forbiPlatar(ladKropp(K), platar) : {}), ...hals },
       // Hatten är lika stor som i bilden, men sitter uppe på det platta huvudet i stället för runt det. Den lutar bakåt så
       // att skärmen går fri från lådans kant fram.
       hatt: { kant: H.c[1] - H.halv[1] + 0.5, lut: 12, platt: true },
@@ -101,7 +101,8 @@ const megarobot = robot({
   huvud: [24, 13, 52, 45, 14, 19], kropp: [29, 58, 42, 48, 11, 14], fot: [54, 102, 20, 11, 5.5, 9.5], ora: [74, 28, 6, 14],
   ogon: { y: 34, dx: 10, r: 6.5 }, mun: 47, kind: [45, 16], vila: { armV: 26, armH: 50 },
   armar: { V: "M32 64 Q23 72 23 82", H: "M68 64 Q78 68 80 77" }, hander: { V: [23, 83], H: [81, 79], r: 6 }, armbredd: 8.5,
-  sticker: stickerPar("antenn", [60, 13], [62, 0.7], 3), hals: { nacke: 65.5 }, // under axelplattorna
+  sticker: stickerPar("antenn", [60, 13], [62, 0.7], 3), hals: { nacke: 65.5 }, platar: { ute: [25.5, 14.5], under: 63.5, lyft: -4 },
+  leder: { armV: { vid: [29, 69, 0] }, armH: { vid: [71, 69, 0] } }, // en lyft arm går utanför boan
   ansikte: (yta) => [drag("M41 47 Q50 53 59 47", yta)],
   extra: (r) => [
     // lite rakare än i bilden, så att de ryms under en hatt
@@ -113,14 +114,17 @@ const megarobot = robot({
     ...baksida(r, [38, 67, 24, 26, 4]),
   ],
 });
-/** Det som går runt halsen ligger utanpå axelplattorna. platar = [halva bredden, halva djupet, underkanten] */
-function utanpaPlatar(kropp, platar) {
-  if (!platar) return kropp;
-  const [bredd, djup, under] = platar;
-  return { ...kropp, runt(a, y) {
-    const s = Math.sin(a), c = Math.cos(a), R = (Math.abs(s / bredd) ** 8 + Math.abs(c / djup) ** 8) ** -0.125, inre = kropp.runt(a, y);
-    return y > under || R < Math.hypot(...inre) ? inre : [R * s, R * c];
-  } };
+/**
+ * Vägarna runt halsen förbi axelplattorna, till krage (halsar.js): utanpå dem, och mellan dem in bakom plattans inre kant.
+ * ute = [halva bredden, halva djupet], under = plattornas underkant, lyft = hur mycket högre plagget sitter vid sidorna och bak
+ */
+function forbiPlatar(kropp, { ute, under, lyft, mellan }) {
+  const ring = ([bredd, djup], n) => (a) => { const s = Math.sin(a), c = Math.cos(a), R = (Math.abs(s / bredd) ** n + Math.abs(c / djup) ** n) ** (-1 / n); return [R * s, R * c]; };
+  const utanfor = ring(ute, 8), inre = mellan && ring(mellan, 4);
+  return {
+    utanpa: { lyft, runt: (a, y) => { const p = kropp.runt(a, y), q = utanfor(a); return y > under || Math.hypot(...q) < Math.hypot(...p) ? p : q; } },
+    ...(inre ? { mellan: { runt: inre } } : {}),
+  };
 }
 /** Axelplattor: <rect> till höger i bilden. */
 function axlar([x, y, b, h, r], djup, farg) {
@@ -143,7 +147,7 @@ const kraftrobot = robot({
   ...STOR, ...K, fot: storFot(K.mork), ogon: { y: 33, dx: 11, r: 7 }, mun: 46, kind: [45, 18],
   armar: { V: "M28.5 64 Q18 72 17 84", H: "M71.5 64 Q82 72 83 84" }, hander: { V: [17, 86], H: [83, 86], r: 8 }, handkant: LINJE, armbredd: 10,
   sticker: [{ namn: "antenn", fot: [50, 10, 0], spets: [50, -1.4, 0], r: 3.2 }],
-  rygg: { djup: 16.2 }, hals: { nacke: 65, lyft: -6 }, platar: [29, 18.2, 63], // tunna band bakom och under axelplattorna, tjocka utanpå
+  rygg: { djup: 16.2 }, hals: { nacke: 65 }, platar: { ute: [29, 18.2], under: 63, lyft: -6, mellan: [13, 15.5] },
   leder: { armV: { vid: [26, 70, 0] }, armH: { vid: [74, 70, 0] } }, // en lyft arm går utanför det som ligger på plattorna
   ansikte: (yta) => [drag("M39 46 Q50 54 61 46", yta)],
   extra: (r) => [

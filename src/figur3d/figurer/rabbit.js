@@ -20,7 +20,7 @@ export const recept = {
   delar: (matt) => [
     ...stdKropp(matt, PALS, LJUS),
     del("svans", agg([65.5, 96, -9], [4.7, 4.7, 4.7], 14, 10), VIT), // ludden svans
-    ...uppstick(par(ora)),
+    ...uppstick(par(ora), { ut: -0.8, krona: {} }),
     stdHuvud(PALS),
     nosparti(NOS, PALS, { glod: 0 }), nos(ansikte, 43, "#E88A9C"),
     form("huvud", "M47.6 47.5 L52.4 47.5 L52.4 52.4 L47.6 52.4 L47.6 47.5", [50, 50], VIT, { z: 17.5, fram: 1.6, kant: TUNN, ut: 2.2, glod: 0.8 }), // framtänder

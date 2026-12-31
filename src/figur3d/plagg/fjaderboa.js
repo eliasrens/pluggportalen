@@ -7,7 +7,7 @@ import { agg } from "../nat.js";
 const ROSA = "#F890B7", LJUS = "#FFB1B8", ANTAL = 14;
 
 function fjaderboa(matt) {
-  const vid = krage(matt, { fram: 66.6, sida: 58.6 });
+  const vid = krage(matt, { fram: 66.6, sida: 58.6, utanpa: true });
   return [
     ...band(vid, [1.7, 1.5], ROSA, { kant: 1.6 }),
     ...Array.from({ length: ANTAL }, (_, i) => {
