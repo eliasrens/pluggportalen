@@ -98,7 +98,7 @@ export async function tick(deps, auth, raw) {
   let s = await redo(deps, sid);
   if (!larareFor(deps.roll ? await deps.roll(auth) : null, s)) {
     await playerFor(deps, sid, auth?.uid, s);
-    assertVisas(s, deps.now());
+    await assertVisas(deps, s, auth?.uid);
   }
   const nu = deps.now();
   if (s.status !== "live") return { fas: s.kgFas, klart: true, result: s.result || null, avslutade: false };

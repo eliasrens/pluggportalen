@@ -90,9 +90,17 @@ export function matchUtgangen(s, now) {
   return now >= (toMs(s.finishedAt) ?? 0) + UTGANGEN_MS;
 }
 
-/** Nekar eleven matchens läge och resultat när tidsgränsen har gått ut. */
-export function assertVisas(s, now) {
-  if (matchUtgangen(s, now)) throw new KsError("permission-denied", "Matchen visas inte längre.");
+/**
+ * Eleven ser en avslutad matchs läge och resultat inom tidsgränsen, och bara när
+ * hen går i någon av matchens klasser (students.classIds, som liveDeltagare i
+ * firestore.rules). En pågående match läser inget här.
+ */
+export async function assertVisas(deps, s, uid) {
+  if (s?.status !== "finished") return;
+  const nekad = () => new KsError("permission-denied", "Matchen visas inte längre.");
+  if (!uid || matchUtgangen(s, deps.now())) throw nekad();
+  const egna = (await deps.db.doc(`students/${uid}`).get()).data()?.classIds;
+  if (!Array.isArray(egna) || !(s.participatingClassIds || []).some((c) => egna.includes(c))) throw nekad();
 }
 
 function parseSid(raw) {

@@ -134,7 +134,7 @@ export async function avsluta(deps, auth, raw) {
   const larare = larareFor(deps.roll ? await deps.roll(auth) : null, s);
   if (!larare) {
     await playerFor(deps, sid, auth?.uid, s);
-    assertVisas(s, deps.now());
+    await assertVisas(deps, s, auth?.uid);
   }
   if (s.result) return { result: s.result, redan: true, avslutade: false };
   const nu = deps.now();

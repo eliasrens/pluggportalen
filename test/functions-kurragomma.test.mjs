@@ -90,7 +90,7 @@ async function session(sid, { sedan = 2000, gomtid = 60 } = {}) {
 test("seed: elever i klassen, en lärare och en match i letfasen", async () => {
   for (const uid of ELEVER) {
     await admin.auth(adminApp).createUser({ uid, email: email(uid), password: PW }).catch(() => {});
-    await adb.doc(`students/${uid}`).set({ namn: uid });
+    await adb.doc(`students/${uid}`).set({ namn: uid, classIds: ["kg4b"] });
   }
   await admin.auth(adminApp).createUser({ uid: "kglarare", email: email("kglarare"), password: PW }).catch(() => {});
   await admin.auth(adminApp).setCustomUserClaims("kglarare", { teacher: true, admin: true });
