@@ -256,6 +256,43 @@ const klick = (b, sel) => b.js(`(() => { const e = document.querySelector(${JSON
     await b.ga("#/larare/klassen/hur?klass=4b&del=matchdagen");
     kolla("del=matchdagen utan Matchdagen → Ämnen, och adressen säger samma sak", await b.tills(`${VALT} === "Ämnen" && /del=amnen/.test(location.hash)`, 3000), await b.js("location.hash"));
   }
+  if (!BARA_BILDER && STUB) {
+    // #995: lyssnarna stängs när läraren lämnar Klassen, och bakåt som stoppas lämnar historiken orörd.
+    const oppna = `window.__ppStub.lyssnare.filter((x) => /^(classCenters|schackKlass)/.test(x))`; // Hem har en egen lyssnare
+    const skriv = (sel, v) => b.js(`(() => { const e = document.querySelector(${JSON.stringify(sel)}); e.value = ${JSON.stringify(v)}; e.dispatchEvent(new Event("input", { bubbles: true })); })()`);
+    const kc = "#/larare/klassen/klasscentret?klass=4a";
+    await b.ga("#/larare/hem");
+    await b.ga(kc);
+    await b.tills(`${oppna}.length > 0`);
+    await b.ga(`${kc}&del=kassa`);
+    kolla("Klasscentret lyssnar på pokaler, saldo, historik och insamling", await b.tills(`new Set(${oppna}).size === 4`), JSON.stringify(await b.js(oppna)));
+    await b.ga("#/larare/hem");
+    kolla("till Hem → inget under Klassen lyssnar", await b.tills(`!${oppna}.length`, 3000), JSON.stringify(await b.js(oppna)));
+    await b.ga("#/larare/klassen/ser?klass=4b&del=spel&oppen=schack");
+    await b.tills(`${oppna}.length > 0`);
+    await b.ga("#/larare/hem");
+    kolla("schackets partier: också stängda på Hem", await b.tills(`!${oppna}.length`, 3000), JSON.stringify(await b.js(oppna)));
+
+    await b.ga("#/larare/klassen/hur?klass=4a");
+    await ladda(b);
+    await b.ga(kc);
+    await b.tills(`!!document.querySelector(".kclp-form")`);
+    await skriv(".kclp-form [name=titel]", "Bästa klassen");
+    await b.js(`history.back()`);
+    await vanta(600);
+    kolla("bakåt med en ifylld pokal: stannar, och titeln är kvar", await b.js(`/klasscentret/.test(location.hash) && document.querySelector(".kclp-form [name=titel]")?.value === "Bästa klassen"`), await b.js("location.hash"));
+    await b.js(`document.querySelector(".kclp-form [type=reset]").click()`);
+    await vanta(200);
+    await b.js(`history.back()`);
+    kolla("efter Rensa går bakåt till Hur går det?, inte förbi den", await b.tills(`/klassen\\/hur/.test(location.hash)`, 3000), await b.js("location.hash"));
+
+    await b.ga(`${kc}&del=kassa`);
+    await b.tills(`!!document.querySelector(".kl-belopp")`);
+    await skriv(".kl-belopp", "25");
+    await b.ga("#/larare/hem");
+    kolla("ett ifyllt belopp stoppar, och sidan säger varför", await b.js(`/klasscentret/.test(location.hash) && /rensa beloppet/.test(document.querySelector(".mk-page").innerText)`));
+    await skriv(".kl-belopp", "");
+  }
   await b.ga("#/larare/klassen/hur?klass=4a&del=amnen");
   await ladda(b);
   await b.tills(`!!document.querySelector(".class-tbl, .empty-state")`);
