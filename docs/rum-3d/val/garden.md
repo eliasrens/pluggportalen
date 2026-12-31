@@ -9,7 +9,7 @@ Inget på gården raderas. Inga nya priser, inga nya sätt att tjäna mynt, och 
 | Val | Varför |
 | --- | --- |
 | Hästen, kon och grisen äter hö 🌾. Det är gratis och tar aldrig slut | Utan odling får nya elever ingen skörd. Höet följer samma regler som moroten: +25 trivsel en gång om dagen, sedan bara hjärtan. Gåvan och dagstaket är som förut |
-| De tre djuren får bara hö, också när eleven har morötter eller klöver | Höet ger samma sak. Då ligger skörden kvar tills gården visas igen |
+| De tre djuren får bara hö, också när eleven har morötter eller klöver | Höet ger samma sak. Skörden ligger kvar orörd. Det blir ingen gård i 3D: den förblir gömd, och uppgifterna raderas inte |
 | Magiska bär går att använda som förut: ett klick tar ett bär | De är det enda som kan minska skörden, och bara när eleven klickar. Gratis bär vore ett nytt sätt att få djuren att växa |
 | Den som saknar bär ger Mysterymat | Bären kan bara växa i odlingsbädden på gården, inte på framsidan |
 | Hunden, katten och de andra vanliga djuren bjuds på skörden som förut, och inget dras. Utan skörd finns ingen rad om mat | De behöver ingen mat. Klappa finns alltid |
@@ -17,8 +17,8 @@ Inget på gården raderas. Inga nya priser, inga nya sätt att tjäna mynt, och 
 | Gamla länkar till gården och laggården öppnar huset | Adressen byts ut. Bakåtknappen går till där eleven var |
 | Öppnas en gammal länk när eleven redan står vid huset behövs ett extra tryck på bakåt | Webbläsaren har då huset två gånger i rad. Knappen fastnar inte |
 | Trädgårdssaker som står på gården ligger som lediga i lådan på framsidan | Annars vore de inlåsta. Finns det ett exemplar som inte står någonstans används det först |
-| En sak som eleven ställer ut på framsidan står kvar där när gården visas igen | Eleven valde den platsen sist. Resten står kvar på gården |
-| Grödorna står still. De växer vidare när gården visas igen | Uppdraget säger att `farm.gardenSlots` ska vara orörd |
+| En sak som eleven ställer ut på framsidan står kvar där | Eleven valde den platsen sist. Resten ligger kvar i gårdens uppgifter, som inte raderas |
+| Grödorna står still och raderas inte | Uppdraget säger att `farm.gardenSlots` ska vara orörd |
 | Lärarens text om fokusläget nämner inte gården | Den ska stämma med det eleven ser |
 
 ## Två delar av uppdraget sa olika saker

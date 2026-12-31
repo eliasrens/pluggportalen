@@ -147,7 +147,7 @@ De 37 plaggen:
 - Det riktiga Firebase-projektet.
 - Ljudet när eleven äter: ingen har lyssnat på det.
 - En riktig lektion med många elever samtidigt.
-@@INTEPROVAT@@
+- Att skicka draken på guldjakt från 3D-rummet i appen. Serverns del är provad i testerna.
 
 ## 2. Provrundan
 
@@ -179,7 +179,17 @@ Provappen, 1366 × 768, om inget annat står. Allt i tabellen är godkänt.
 | Efterliknad pekskärm | Dra ut en soffa, nypa, gå med plattan, och knappen "Sätt dig" |
 | Namnskyltar på mobil | Går att läsa på nivåerna Mellan och Hög |
 
-**Uppgifterna i databasen:** en hel runda med möblering, gång, besök, resor och omladdning. Alla 572 uppgifter som fanns före var lika efteråt. Av dem hör 85 till
+**Appen mot emulatorn**, med de riktiga reglerna, serverns kod och riktiga inloggningar, på `9d32e4ab`:
+
+| Prov | Vad som hände |
+| --- | --- |
+| Elev med 2D-rum loggar in | Tomt 3D-rum. Soffa, säng, hund och drake ställdes ut och sparades. 2D-möblerna låg kvar som förut |
+| Bråkdraken | Panelen visar rätt nivå och stjärnor. Nytt namn sparades av servern, och skylten i rummet och Bråkresan visade det direkt |
+| Shoppen | En fåtölj kostade 150 mynt och låg i lådan. Extra rum kostade 250, och knappen Rum 2 fanns direkt |
+| Lärare och elev i var sitt fönster | Läraren slog på Rumstid, och elevens klocka började utan omladdning. Av igen: klockan försvann |
+| Elevens gamla uppgifter efteråt | Bara mynten och drakens namn var ändrade, för att eleven köpte och döpte om |
+
+**Uppgifterna i databasen:** en hel runda i provappen med möblering, gång, besök, resor och omladdning. Alla 572 uppgifter som fanns före var lika efteråt. Av dem hör 85 till
 2D-rummet och 28 till gården. Hö, gåvor, bär, namn och kläder provades för sig. De ändrade bara det eleven själv gjorde.
 
 | Dator | Mobil |
@@ -238,11 +248,13 @@ Ingen testfil från `main` är borttagen. Reglerna för 3D-rummet (`firestore-ru
 
 **Bra att veta:**
 
-- **Functions-testerna klarar inte att köras i ett svep med 3 GB.** Emulatorn startar en process per funktion och behåller dem. Minnet tog slut två gånger, efter 28 filer och sedan efter sex. Inget test blev rött av det, och filen som var igång kördes om. @@FUNKTIONSOMGANGAR@@
-- `admin/qa-matchdagen-marginal.test.js` mäter marginalen i Matchdagens regler och ställer inga krav. Grön betyder bara att mätningen kom till slutet. Den blev inte klar i ett svep på någon sida. @@MARGINALREST@@
+- **Functions-testerna klarar inte att köras i ett svep med 3 GB.** Emulatorn startar en process per funktion och behåller dem. Minnet tog slut två gånger, efter 28 filer och sedan efter sex. Inget test blev rött av det, och filen som var igång kördes om. Sedan kördes de med tre filer i taget.
+- `admin/qa-matchdagen-marginal.test.js` mäter marginalen i Matchdagens regler och ställer inga krav. Den kördes i två delar, för den blev inte klar i ett svep på någon sida: på grenen tog emulatorns minne slut, på `main` tiden.
+  Alla 18 mätningar är klara, och talen är lika på grenen och `main`. En av dem, `lagerMatch`, får nej direkt på båda sidor och ger därför inget mått.
 - `test/elevkonto-klient.test.mjs` har ett rött test när den körs direkt efter `importera-elever.test.mjs`, som lämnar kvar klasser i emulatorn. Det är likadant på `main`. Ensam är den grön på båda sidor.
 - `laxor-lank-982.test.js` har varit röd ibland på en upptagen dator, också utan våra ändringar. Den här gången var den grön på båda sidor.
-@@TESTNOTER@@
+- När läraren loggar in skrivs ett fel i webbläsarens logg (`Failed to construct 'URL'`, `pages-varld.js`). Inloggningen fungerar ändå, och läraren ser inget. Det är likadant på `main`.
+- I provappen visar drakens panel ett ägg med 0 stjärnor fast draken är stor. Det beror på låtsasdatan: mot emulatorn visar panelen rätt.
 
 ## 6. Gården
 
