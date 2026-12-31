@@ -213,7 +213,7 @@ describe("hittaRattSubmit för egna pack", () => {
     assert.equal(r.leaderboard, false);
     assert.equal(r.result.s, 400);
     assert.equal(r.coins, 4);
-    assert.deepEqual(r.top, []);
+    assert.equal("top" in r, false);
     const pb = (await hamta(db.doc("hittaRattBest/hrg-omar"))).packs[ID];
     assert.equal(pb.v, 1);
     assert.equal(pb.s, 400);
@@ -226,9 +226,9 @@ describe("hittaRattSubmit för egna pack", () => {
     await spara("hrg-larare1", punktPack());
     await slaPaTopplista();
     const r = await spela("hrg-omar");
-    assert.equal(r.leaderboard, true);
-    assert.equal(r.top[0].k, "5E");
+    assert.deepEqual([r.leaderboard, "top" in r], [false, false]);
     const board = await hamta(db.doc(`hittaRattBoards/${ID}`));
+    assert.equal(board.entries["hrg-omar"].k, "5E");
     assert.equal(board.v, 1);
     assert.equal(board.entries["hrg-omar"].k, "5E");
     assert.deepEqual((await hamta(LEDARE)).packs[ID], { uids: ["hrg-omar"], titel: "Gästrikland runt", typ: "point", scope: "sverige" });

@@ -51,7 +51,7 @@ export const DK_CSS = ["src/live/formats/datakuppen/datakuppen-elev.css", "src/l
 // Läge i mitten → delen som syns.
 const PART_OF = { laddar: "vanta", fraga: "svar", filer: "filer", offer: "offer", kod: "kod", slut: null };
 
-export function createDkStage({ view, host, uid, classId, session, mode, answerKind }, { api, now, roster: rosterIn, onCoins = () => {}, css = DK_CSS }) {
+export function createDkStage({ view, host, uid, classId, session, mode, answerKind, nekad }, { api, now, roster: rosterIn, onCoins = () => {}, css = DK_CSS }) {
   ensureLiveCss(css);
   view.classList.add("dk-elev-vy");
   const sid = session.id;
@@ -103,7 +103,7 @@ export function createDkStage({ view, host, uid, classId, session, mode, answerK
   let dkPlayers = [];
   let mine = null; // mitt dkPlayers-dokument
   let self = null; // mitt dkSelf (kod, förslag, pågående hackkoder)
-  let gotPlayers = false;
+  let gotPlayers = false, last = false; // last: listan har kommit från servern
   let gotSelf = false;
   let unsubPlayers = null;
   let unsubSelf = null;
@@ -299,10 +299,10 @@ export function createDkStage({ view, host, uid, classId, session, mode, answerK
   }
 
   function startWatch() {
-    if (!player || destroyed) return;
+    if (!player || destroyed || stageAction(st?.phase) === "slut") return; // slutskärmen använder bara result
     const retry = () => { clearTimeout(retryT); retryT = setTimeout(startWatch, 3000); };
     // Läsreglerna kräver spelardokumentet – försök igen om en stund.
-    unsubPlayers ||= api.watchDkPlayers(sid, onPlayers, () => { unsubPlayers = null; retry(); });
+    unsubPlayers ||= api.watchDkPlayers(sid, onPlayers, (e) => { if (last && e?.code === "permission-denied") return nekad?.(); unsubPlayers = null; retry(); }, () => { last = true; });
     unsubSelf ||= api.watchMySelf(sid, uid, onSelf, () => { unsubSelf = null; gotSelf = true; retry(); });
   }
 

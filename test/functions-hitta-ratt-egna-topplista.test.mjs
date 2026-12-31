@@ -123,8 +123,7 @@ describe("sattTopplista PÅ", () => {
 
     // Nästa omgång efter påslaget går rakt in i topplistan.
     const ny = await spela("hrt-omar");
-    assert.equal(ny.leaderboard, true);
-    assert.equal(ny.top[0].n, "Omar");
+    assert.deepEqual([ny.leaderboard, "top" in ny], [false, false]);
     assert.deepEqual((await hamta(LEDARE)).packs[ID].uids, ["hrt-omar"]);
   });
 

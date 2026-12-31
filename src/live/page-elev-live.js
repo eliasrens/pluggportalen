@@ -22,7 +22,7 @@ import { app, el, go, renderTopbar, loading, getParams, escHtml } from "../ui.js
 import * as data from "../data.js";
 import { requireGameMode } from "./modes/index.js";
 import { hasAnswerComponent, loadAnswerComponent } from "./answer-kinds.js";
-import { watchActiveSessions, watchMyPlayer, joinLiveSession, heartbeat, submitLiveAnswer, getSession } from "./live-data.js";
+import { watchMyActiveSessions, watchMyPlayer, joinLiveSession, heartbeat, submitLiveAnswer, getSession } from "./live-data.js";
 import { subscribeLiveSession } from "./live-feed.js";
 import { serverNow, syncLiveClock } from "./live-clock.js";
 import { sessionTimes } from "./live-core.js";
@@ -53,17 +53,22 @@ export async function pageElevLive() {
 
   const wantId = getParams().id;
   if (wantId) {
-    const s = await getSession(wantId).catch(() => null);
-    if (!s) return renderCancelled();
-    if (!s.participatingClassIds?.some((id) => myClassIds.includes(id))) {
-      return renderMessage("🤔", "Den här Live-matchen hittades inte", "Din klass är inte med i den matchen.");
+    if (!myClassIds.length) return renderNotFound();
+    let s;
+    try {
+      s = await getSession(wantId);
+    } catch (err) {
+      // Matchen går inte att läsa.
+      return err?.code === "permission-denied" ? renderNotFound() : renderReadError();
     }
+    if (!s) return renderCancelled();
+    if (!s.participatingClassIds?.some((id) => myClassIds.includes(id))) return renderNotFound();
     return mountSession(s, { uid, myClassIds, cleanups });
   }
 
   // Ingen vald: välj automatiskt om det bara finns en för elevens klasser.
   let chosen = false;
-  const unsub = watchActiveSessions((all) => {
+  const unsub = watchMyActiveSessions(myClassIds, (all) => {
     if (chosen) return;
     const mine = relevantSessions(all, myClassIds, serverNow());
     if (mine.length === 1) {
@@ -73,7 +78,7 @@ export async function pageElevLive() {
     }
     if (!mine.length) return renderMessage("⚡", "Ingen Live-match just nu", "När din lärare startar en Live-match dyker den upp här.");
     renderList(mine);
-  }, () => renderMessage("😕", "Kunde inte läsa Live-matcher", "Prova att ladda om sidan."));
+  }, renderReadError);
   cleanups.push(() => unsub());
 }
 
@@ -83,6 +88,9 @@ function renderMessage(emoji, title, text) {
     <button class="btn" id="live-hem">Till Hem</button></div>`));
   app.querySelector("#live-hem").addEventListener("click", () => go("#/elev/hus"));
 }
+
+const renderReadError = () => renderMessage("😕", "Kunde inte läsa Live-matcher", "Prova att ladda om sidan.");
+const renderNotFound = () => renderMessage("🤔", "Den här Live-matchen hittades inte", "Den går inte att öppna nu. Nya matcher i din klass visas under Live.");
 
 // Läraren raderade matchen innan den startade (#543).
 function renderCancelled() {
@@ -145,7 +153,7 @@ async function mountSession(initial, { uid, myClassIds, cleanups }) {
     </div></div>`);
   app.replaceChildren(view);
   const $ = (s) => view.querySelector(s);
-  const stage = fv.createStage?.({ view, host: $(".live-elev-play"), uid, classId, session: initial, mode, answerKind }) || null;
+  const stage = fv.createStage?.({ view, host: $(".live-elev-play"), uid, classId, session: initial, mode, answerKind, nekad: () => stangVyn() }) || null;
   if (stage) cleanups.push(() => stage.destroy());
 
   let player = null;
@@ -200,6 +208,15 @@ async function mountSession(initial, { uid, myClassIds, cleanups }) {
     if (!gone) stage?.update(st, player);
   }
 
+  // Matchen går inte längre att läsa. Ett resultat som visas ligger kvar.
+  function stangVyn() {
+    if (gone || st?.result) return;
+    gone = true;
+    cleanups.splice(0).forEach((fn) => fn());
+    if (data.currentStudentId() !== uid) return;
+    renderMessage("⏰", "Matchen visas inte längre", "Nya matcher i din klass visas under Live.");
+  }
+
   function renderPart() {
     const s = st.session;
     if (!s) {
@@ -210,6 +227,7 @@ async function mountSession(initial, { uid, myClassIds, cleanups }) {
       clearInterval(hb);
       return renderCancelled();
     }
+    if (st.stangd && !st.result) return stangVyn();
     if (!stage) $(".live-elev-me").textContent = player && st.phase !== "lobby" ? `${player.correct || 0} rätt` : "";
     // Sen anslutning: matchen har startat → gå med automatiskt.
     if (!player && (st.phase === "countdown" || st.phase === "live")) join();

@@ -52,10 +52,10 @@ describe("msAvsluta försöks igen (testaren #825)", () => {
     assert.deepEqual(anrop, [["avsluta", "s1"], ["avsluta", "s1"], ["settle", "s1", "finished", RES]]);
   });
 
-  it("elevskärmen försöker igen (högst 3 anrop, var 15:e s, bara medan result saknas)", () => {
+  it("elevskärmen försöker igen (högst 3 anrop, var 15:e s, bara medan result saknas och eleven inte nekas)", () => {
     const vy = readFileSync(new URL("../src/live/formats/meteorstorm/ms-elev-vy.js", import.meta.url), "utf8");
     assert.match(vy, /const AVSLUTA_IGEN_MS = 15_000;/);
-    assert.match(vy, /if \(destroyed \|\| st\?\.result \|\| !player\) return;\s*\n\s*api\.avsluta\(sid\)\.catch\(\(\) => \{ if \(kvar > 0\) avslutaT = setTimeout\(\(\) => forsok\(kvar - 1\), AVSLUTA_IGEN_MS\); \}\);/);
+    assert.match(vy, /if \(destroyed \|\| st\?\.result \|\| !player\) return;\s*\n\s*api\.avsluta\(sid\)\.catch\(\(e\) => \{ if \(kvar > 0 && e\?\.code !== "permission-denied"\) avslutaT = setTimeout\(\(\) => forsok\(kvar - 1\), AVSLUTA_IGEN_MS\); \}\);/);
     assert.match(vy, /avslutaT = setTimeout\(\(\) => forsok\(2\), a \+ Math\.random\(\) \* \(b - a\)\);/);
   });
 });

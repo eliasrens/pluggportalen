@@ -82,7 +82,7 @@ async function session(sid, over = {}) {
 test("seed: elever i egna klasser, en lärare, en pågående och en slut storm", async () => {
   for (const uid of Object.keys(ELEVER)) {
     await admin.auth(adminApp).createUser({ uid, email: email(uid), password: PW }).catch(() => {});
-    await adb.doc(`students/${uid}`).set({ namn: uid });
+    await adb.doc(`students/${uid}`).set({ namn: uid, classIds: [ELEVER[uid]] });
   }
   await admin.auth(adminApp).createUser({ uid: "mslarare", email: email("mslarare"), password: PW }).catch(() => {});
   await admin.auth(adminApp).setCustomUserClaims("mslarare", { teacher: true, admin: true });

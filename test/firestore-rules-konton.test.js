@@ -14,7 +14,7 @@ import { assertFails, assertSucceeds } from "@firebase/rules-unit-testing";
 import {
   Timestamp, collection, doc, getDoc, getDocs, limit, orderBy, query, serverTimestamp, setDoc, updateDoc, where,
 } from "firebase/firestore";
-import { KONTON, createKontonEnv, seedKonton } from "./helpers/konton-env.js";
+import { KONTON, createKontonEnv, provaKonton, seedKonton } from "./helpers/konton-env.js";
 
 let env;
 before(async () => { env = await createKontonEnv("pluggportalen-rules-konton"); });
@@ -24,19 +24,11 @@ beforeEach(async () => {
 });
 after(async () => { await env.testEnv.cleanup(); });
 
-const ELEVER = ["elev", "annan", "bada"];
+const ELEVER = ["elev", "annan", "bada", "klasslos", "gammal"];
 const ALLA = [...ELEVER, "ak4", "ak5", "admin"];
 const KLASSEN = ["elev", "bada", "ak4", "admin"];
 
-/** Läs med varje konto: `far` går igenom, resten nekas. Alla avvikelser i samma fel. */
-async function prova(namn, las, far) {
-  const fel = [];
-  for (const konto of KONTON) {
-    await (far.includes(konto) ? assertSucceeds : assertFails)(las(env.som(konto), konto))
-      .catch((e) => fel.push(`${konto} ${far.includes(konto) ? "ska få" : "ska nekas"}: ${e.message}`));
-  }
-  assert.deepEqual(fel, [], namn);
-}
+const prova = (namn, las, far) => provaKonton(env, namn, las, far);
 
 const FORR = Timestamp.fromMillis(Date.now() - 3_600_000);
 const DOK = {

@@ -6,6 +6,8 @@
 //   finishCompetition  → status "finished" + result (historik-ögonblicksbild)
 //   archiveIfEnded     → tävling vars tid tog slut utan "Avsluta": spara result
 //                        (båda delar sedan ut Klasscentrets pokal, #495)
+//   Varje ändring av tävlingen skriver klassernas kopior i SAMMA skrivning
+//   (mattematchKlass, mm-klasskopia.js) – det är dem eleverna läser.
 //   resetCompetition   → radera answers, liveAnswers (#847), studentStats, scores, classCounters
 //                        (i omgångar om ≤ 400) + ta bort result
 // Läsningar (KVOT, incident #114 – aldrig svar per elev i tabeller):
@@ -25,14 +27,15 @@
 
 import { db, auth } from "../firebase-config.js";
 import {
-  collection, collectionGroup, doc, getDoc, getDocs, addDoc, updateDoc, query, where, limit,
-  documentId, writeBatch, deleteField, serverTimestamp, Timestamp, getCountFromServer,
+  collection, collectionGroup, doc, getDoc, getDocs, updateDoc, query, where, limit,
+  documentId, writeBatch, runTransaction, deleteField, serverTimestamp, Timestamp, getCountFromServer,
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import { getClasses } from "../data-classes.js";
 import { getStudentsByIds } from "../data.js";
 import { isAdmin } from "../auth.js";
 import { buildResult, COUNTER_SHARDS } from "./mm-teacher-core.js";
 import { competitionPhase } from "./mm-core.js";
+import { KOPIOR, kopiaId, klasskopia } from "./mm-klasskopia.js";
 
 const COL = "mathCompetitions";
 const SUBS = ["answers", "liveAnswers", "studentStats", "scores", "classCounters"]; // liveAnswers: Live-svar som räknats in (#847)
@@ -58,9 +61,31 @@ export async function competitionsForClass(classId) {
   return (await getDocs(q)).docs.map(withId);
 }
 
+const kopiaRef = (cid, classId) => doc(db, KOPIOR, kopiaId(cid, classId));
+
+/**
+ * Ändra tävlingen och skriv klassernas kopior i samma transaktion: hela kopian
+ * för varje klass som är med, och kopian tas bort för en klass som inte är det längre.
+ */
+function andraTavling(cid, falt) {
+  const ref = doc(db, COL, cid);
+  return runTransaction(db, async (t) => {
+    const snap = await t.get(ref);
+    if (!snap.exists()) throw new Error("Tävlingen finns inte längre.");
+    const fore = snap.data();
+    const efter = { ...fore, ...falt };
+    t.update(ref, falt);
+    for (const id of efter.participatingClassIds) t.set(kopiaRef(cid, id), klasskopia(cid, efter, id));
+    for (const id of fore.participatingClassIds) {
+      if (!efter.participatingClassIds.includes(id)) t.delete(kopiaRef(cid, id));
+    }
+  });
+}
+
 /** Ny tävling. fields = validateCompetition().fields; tider i ms. */
 export async function createCompetition({ name, participatingClassIds, startMs, endMs }) {
-  const ref = await addDoc(collection(db, COL), {
+  const ref = doc(collection(db, COL));
+  const comp = {
     name,
     participatingClassIds,
     startAt: Timestamp.fromMillis(startMs),
@@ -69,13 +94,17 @@ export async function createCompetition({ name, participatingClassIds, startMs, 
     counterShards: COUNTER_SHARDS,
     createdBy: auth.currentUser?.uid || "larare",
     createdAt: serverTimestamp(),
-  });
+  };
+  const b = writeBatch(db);
+  b.set(ref, comp);
+  for (const id of participatingClassIds) b.set(kopiaRef(ref.id, id), klasskopia(ref.id, comp, id));
+  await b.commit();
   return ref.id;
 }
 
 /** Ändra namn/klasser/tider (status rörs inte). */
 export function updateCompetition(cid, { name, participatingClassIds, startMs, endMs }) {
-  return updateDoc(doc(db, COL, cid), {
+  return andraTavling(cid, {
     name,
     participatingClassIds,
     startAt: Timestamp.fromMillis(startMs),
@@ -85,17 +114,17 @@ export function updateCompetition(cid, { name, participatingClassIds, startMs, e
 
 /** "Starta nu": perioden börjar direkt (serverns tid) – bara för kommande. */
 export function startNow(cid) {
-  return updateDoc(doc(db, COL, cid), { status: "active", startAt: serverTimestamp() });
+  return andraTavling(cid, { status: "active", startAt: serverTimestamp() });
 }
 
 /** "Stoppa": svar nekas och eleverna ser inte tävlingen förrän den fortsätter. */
 export function stopCompetition(cid) {
-  return updateDoc(doc(db, COL, cid), { status: "stopped" });
+  return andraTavling(cid, { status: "stopped" });
 }
 
 /** "Fortsätt" efter stopp. */
 export function resumeCompetition(cid) {
-  return updateDoc(doc(db, COL, cid), { status: "active" });
+  return andraTavling(cid, { status: "active" });
 }
 
 /** Läs allt historiken behöver (en gång, vid avslut) och bygg ögonblicksbilden. */
@@ -132,7 +161,7 @@ function delaUtPokaler(comp, result) {
 /** "Avsluta": tävlingen stängs och resultatet sparas i historiken. */
 export async function finishCompetition(comp) {
   const result = await snapshotResult(comp);
-  await updateDoc(doc(db, COL, comp.id), { status: "finished", finishedAt: serverTimestamp(), result });
+  await andraTavling(comp.id, { status: "finished", finishedAt: serverTimestamp(), result });
   delaUtPokaler(comp, result);
   return result;
 }
@@ -146,7 +175,7 @@ export async function archiveIfEnded(comp, now = Date.now()) {
   // Bara admin arkiverar (#678) – ett årskurskonto ser tävlingen utan resultat.
   if (!isAdmin()) return null;
   const result = await snapshotResult(comp);
-  await updateDoc(doc(db, COL, comp.id), { status: "finished", result });
+  await andraTavling(comp.id, { status: "finished", result });
   delaUtPokaler(comp, result);
   return result;
 }

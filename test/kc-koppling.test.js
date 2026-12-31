@@ -196,7 +196,7 @@ test("pokaler: MM-avsluten delar ut EFTER att result skrivits (dynamiskt, utan a
   assert.match(mm, /import\("\.\.\/klasscenter\/kc-koppling\.js"\)\s*\.then\(\(m\) => m\.pokalerEfterAvslut\("mattematchen", comp\.id, kalla\)\)\s*\.catch/);
   for (const fn of ["finishCompetition", "archiveIfEnded"]) {
     const kropp = mm.slice(mm.indexOf(`export async function ${fn}`)).split("\n}\n")[0];
-    assert.match(kropp, /await updateDoc\([^;]*result \}\);\s*delaUtPokaler\(comp, result\);/, fn);
+    assert.match(kropp, /await andraTavling\([^;]*result \}\);\s*delaUtPokaler\(comp, result\);/, fn);
   }
   assert.doesNotMatch(mm, /^import .*kc-(koppling|pokal)/m, "aldrig statiskt");
   assert.doesNotMatch(las("live/live-data.js"), /^import .*kc-(koppling|pokal)/m, "aldrig statiskt");
