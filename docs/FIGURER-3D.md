@@ -312,7 +312,7 @@ Bilder: [alla 23 hattar bredvid dagens bild](figurer-3d/hattar.webp), [alla 10 h
 ### Figurerna mot kläderna (#1033)
 
 - **Elefantens snabel** hänger framför halsbandet. Bandet hänger lägre än på andra (`hals.fram` 73), så att smycket syns under snabeln. I dagens bild ligger smycket ovanpå snabeln.
-- **Enhörningens horn** döljs av kepsen, som i bilden. Det står rakt upp från hjässan och finns i `sticker`, så en lägre hatt får hornet genom sig.
+- **Enhörningens horn** döljs av kepsen, som i bilden. I partyhatten, kockmössan och pumpan ritas det inte alls (#1036), annars gick spetsen ut genom hatten.
 - **Rådjurets och drakens horn** döljs också av kepsen, som i bilden. Hatten har samma storlek som på alla andra (#1036). Hornens spetsar är en dryg enhet kortare än i bilden, så att de ryms.
 - **Grisens och hamsterns öron** göms under kepsen (#1036). I bilden syns bara spetsarna. Grisens öronspets är en enhet längre, för konturen rundar av den i 3D.
 - **Kepsens kulle** är fyrkantigare än förut, som i bilden (#1036). Skärmen slutar inne i kullen vid sidorna, och ett streck längs kanten stänger glipan mellan dem.
@@ -408,14 +408,24 @@ Elias tyckte att armarna satt för långt fram. [Före och efter](figurer-3d/arm
 | Grisen (öronen) | keps, krona, stjärnkrona, stråhatt |
 | Draken (hornen) | keps, krona, stjärnkrona, kockmössa, vikinghjälm |
 | Kaninen (öronen) | keps, tomtemössa, vintermössa, stråhatt, kockmössa, vikinghjälm |
-| Geten (hornen) | keps, tomtemössa, vintermössa, stråhatt, kockmössa, vikinghjälm, tomteluva |
+| Geten (hornen) | keps, tomtemössa, vintermössa, stråhatt, kockmössa, vikinghjälm, tomteluva, pumpa |
 | Kon (hornen) | keps, krona, stjärnkrona, tomtemössa, vintermössa, stråhatt, cowboyhatt, kockmössa, vikinghjälm, blomkrans, pumpa, tomteluva, luciakrona |
 | Rådjuret (hornen) | keps, kockmössa, vikinghjälm |
 | Biet (antennerna) | keps, vintermössa, kockmössa, vikinghjälm, pumpa |
 | Kycklingen (tofsen) | keps, krona, stjärnkrona, tomtemössa, vintermössa, stråhatt, cowboyhatt, kockmössa, vikinghjälm, riddarhjälm, månhatt, pumpa, tomteluva |
 | Hamstern (öronen) | keps, krona, stjärnkrona, stråhatt |
+| Ugglan (örontofsarna) | kattöron |
+| Enhörningen (hornet, inte öronen) | partyhatt, kockmössa, pumpa |
 | Megaroboten (antennerna) | vikinghjälm, djuröron, kattöron |
 | Taggroboten (taggarna) | keps, krona, stjärnkrona, vikinghjälm. Mittaggen göms också i partyhatten |
+
+- **Kända skillnader** som får vara kvar:
+  - Kycklingens tofs och getens horn syns ungefär dubbelt så mycket i blomkransen som i bilden.
+  - Drakens horn syns mer än i bilden i pumpan och luciakronan, och rådjurets i pumpan.
+  - Grisen i cowboyhatten har en liten mörk klump under brättet snett framifrån.
+  - Hamstern och musen i kockmössan kan ha en enstaka ljus prick ovanför örat från sidan. Den syns bara på nära håll.
+  - Megaroboten i keps har en svart ring på kepsens sida, där antennen går ut.
+  - Julrenen i kattöron och kockmössa, och Taggroboten i kattöron, har små fel där delarna möts, som hårfina streck.
 
 - **Häxkattens måne** syns under de smala hattarna. Bara kepsen skymmer den.
 - **Robotens bygel** (djuröron, kattöron, monsterhorn, renhorn) syns bara mitt på det platta huvudet. Ändarna går in i det.

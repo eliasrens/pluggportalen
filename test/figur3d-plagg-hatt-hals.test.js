@@ -147,6 +147,9 @@ test("det som inte syns i dagens bild är borta under hatten, från alla håll",
     const f = figur(namn), h = hattar.find((x) => x.id === id);
     assert.equal(medUppstick(f, h, f.matt).length, h.delar(f.matt).length, `${namn} ${id}`);
   }
+  // Enhörningens horn är borta där hatten täcker det. Öronen är kvar.
+  const enhorning = figur("unicorn"), horn = (id) => medUppstick(enhorning, hattar.find((h) => h.id === id), enhorning.matt).filter((d) => d.uppstick && d.farg === "#F7C948").length;
+  assert.deepEqual(["partyhatt", "kockmossa", "hw-pumpahuvud", "hw-kattoron"].map(horn), [0, 0, 0, 1]);
   // Taggrobotens mittagg syntes som en prick under partyhattens boll. Sidotaggarna är kvar.
   const vass = figur("robot vass"), taggar = medUppstick(vass, hattar.find((h) => h.id === "partyhatt"), vass.matt).filter((d) => d.uppstick);
   assert.equal(taggar.length, 2);
