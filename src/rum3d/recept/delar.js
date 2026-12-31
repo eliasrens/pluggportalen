@@ -8,6 +8,7 @@
 //     hojd: 1.1,
 //     sort: "matta" | "vagg" | "smasak"   utelämnad = står på golvet
 //     bord: 0.8,          småsaker får stå på den, på den höjden
+//     rundSkiva: true,    skivan är rund eller oval: ingen småsak får ställas i ytans hörn, där det är luft
 //     lyser: 1.55,        en lampa: så högt upp sitter ljuset
 //     sitt: [0.62, 0.1],  går att sitta på: höjden, och hur långt fram från mitten
 //     delar: [ lada(…), cyl(…), kula(…), ...ben(…) ],
