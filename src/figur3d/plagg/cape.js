@@ -20,7 +20,7 @@ function cape(matt, sallskap) {
   // Kragen ligger utanpå tyget och viker sig runt sidorna, in mot halsen. Oket går hela vägen in.
   const nacke = nacken(matt), mitt = Array.from({ length: 9 }, (_, i) => { const u = i / 4 - 1, x = 50 + u * 18.5; return [x, B.y(11.6) - 2.6 * u * u, -bak(x, B.y(11.6)) - 6 + 3 * u ** 4]; });
   const inat = (u, t) => mitt[u < 0 ? 0 : 8].map((v, k) => v + (nacke(u)[k] - v) * t + (k ? 0 : 5 * u * t * (1 - t)));
-  const krage = [inat(-1, 0.55), inat(-1, 0.3), ...mitt, inat(1, 0.3), inat(1, 0.55)], bredd = (t) => { const d = Math.abs(2 * t - 1); return [4.6 - 2.6 * mjuk(0.68, 1, d), 1.5 - 0.6 * mjuk(0.68, 1, d)]; };
+  const krage = [inat(-1, 0.45), inat(-1, 0.25), ...mitt, inat(1, 0.25), inat(1, 0.45)], bredd = (t) => { const d = Math.abs(2 * t - 1); return [4.6 - 2.6 * mjuk(0.68, 1, d), 1.5 - 0.6 * mjuk(0.68, 1, d)]; };
   return [
     tyg(led, punkt, djup, ROD, { kant: KANT }),
     ...veck.flatMap((p) => [ritat(led, pa(streck(p, 2.6 * B.s), (x, y) => djup(x, y) + 0.8, 0.9, -1), ROD_MORK), black(led, pa(streck(p, 2.2), (x, y) => -djup(x, y) + 0.8, 0.9))]),
@@ -28,4 +28,4 @@ function cape(matt, sallskap) {
   ];
 }
 
-export const recept = { plats: "rygg", sover: { bred: [1.55, 1.24] }, delar: cape };
+export const recept = { plats: "rygg", sover: { bred: [1.52, 1.2] }, delar: cape };

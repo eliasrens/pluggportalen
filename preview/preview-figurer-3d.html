@@ -50,7 +50,7 @@
   <body>
     <!-- Dagens figurer bredvid samma figurer i 3D (#1032). Modulen är src/figur3d/, se docs/FIGURER-3D.md. Alla figurer och
          plagg i registret visas av sig själva.
-         ?figur=fox &rorelse=sta|ga|hoppa|sitta|sova|vinka &klader=keps,parlhalsband &vrid=grader &tid=sekunder &enkel=1 
+         ?figur=fox &rorelse=sta|ga|hoppa|sitta|sova|vinka &klader=keps,parlhalsband &vrid=grader &tid=sekunder &enkel=1 &stol=1
          tid fryser rörelsen, till skärmbilder.
          Skript: window.klar, window.prov, await matSiluett("fox"), await matAlla() – se figurer-3d/sida.js. -->
     <main>
@@ -59,6 +59,7 @@
       <div class="val">
         <fieldset><legend>Figur</legend><div class="knappar" id="figur"></div></fieldset>
         <fieldset><legend>Rörelse</legend><div class="knappar" id="rorelse"></div></fieldset>
+        <fieldset><legend>Sitter på</legend><div class="knappar" id="sits"></div></fieldset>
         <fieldset><legend>Form</legend><div class="knappar" id="form"></div></fieldset>
         <fieldset><legend>Kläder</legend><div class="knappar" id="klader"></div></fieldset>
       </div>

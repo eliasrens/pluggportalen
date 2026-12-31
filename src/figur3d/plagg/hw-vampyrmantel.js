@@ -28,4 +28,4 @@ function vampyrmantel(matt, sallskap) {
     del("rygg", { pos: spets.pos, tri: spets.tri }, LILA_MORK, { kant: KANT }), del("rygg", hoger, LILA_MORK, { kant: KANT }),
   ];
 }
-export const recept = { plats: "rygg", sover: { bred: [1.16, 1.3] }, delar: vampyrmantel };
+export const recept = { plats: "rygg", sover: { bred: [1.13, 1.3] }, delar: vampyrmantel };

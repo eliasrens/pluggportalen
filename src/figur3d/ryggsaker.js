@@ -152,7 +152,7 @@ export function oket(nacke, kant, farg, { tjock = 0.8, streck = LINJE / 2 } = {}
   return del("rygg", utat(rutnat(antal(10, 6), antal(14, 6) + 2, (s, _v, _i, j) => {
     const N = antal(14, 6), u = 2 * klam((j - 1) / N) - 1, a = s * 2 * Math.PI, inne = j === 0 || j === N + 2, t = inne ? 0.5 : (1 - Math.cos(a)) / 2, p = nacke(u), q = kant(u);
     return p.map((v, k) => v + (q[k] - v) * t + (k === 1 ? (inne ? 0 : tjock * Math.sin(a)) + 1.2 * Math.sin(t * Math.PI) : 0));
-  })), farg, { kant: streck });
+  })), farg, { kant: streck, faste: true });
 }
 /** Ett platt band genom punkterna, på högkant. halv(t) = [halva höjden, halva tjockleken]. */
 export function hogkant(led, punkter, halv, farg, { kant = LINJE, nv = 26 } = {}) {

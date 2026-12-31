@@ -1,8 +1,8 @@
 // Bildkartan (#1033): många figurer bredvid varandra på en duk, sist på sidan. Till docs/figurer-3d/ och för att granska.
 //
 //   await window.bildkarta({ figurer, kolumner, spalter, bredd })
-//     kolumner  [{ namn, grader, dag, rorelse, t, klader, enkel, upp, zoom, mitt, huvudet }]   dag = dagens bild i stället för 3D
-//               upp = grader uppifrån, zoom och mitt = kamerans, som SCEN i sida.js. huvudet = kameran riktas mot huvudet
+//     kolumner  [{ namn, grader, dag, rorelse, t, klader, enkel, upp, zoom, mitt, huvudet, sits }]   dag = dagens bild i stället för 3D
+//               upp = grader uppifrån, zoom och mitt = kamerans, som SCEN i sida.js. huvudet = kameran riktas mot huvudet, sits = pall eller stol
 //     spalter   antal figurer bredvid varandra, bredd = en bilds bredd i bildpunkter
 //     tom       så mycket av rutans topp som skärs bort. 0 när figurerna hoppar, så att öron och horn får plats
 //     utsnitt   [x, y, bredd, höjd] av rutans 140 × 176 mått, till närbilder. Går före tom

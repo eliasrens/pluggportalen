@@ -12,7 +12,7 @@ const FJADRAR = ["M44 44 Q30 30 9 15", "M44 46 Q28 38 8 26", "M45 48 Q30 44 15 3
 const kors = (x, y, r, n) => Array.from({ length: n }, (_, i) => { const v = (i * Math.PI) / n, [dx, dy] = [r * Math.cos(v), r * Math.sin(v)]; return [[B.x(x - dx), B.y(y - dy)], [B.x(x + dx), B.y(y + dy)]]; });
 
 export const recept = {
-  plats: "rygg", sover: { lut: 16, vik: 27 },
+  plats: "rygg", sover: { lut: 16, vik: 29 },
   delar: (matt, sallskap) => vingar(ryggkarta(matt, sallskap), VINGE, [B.x(26), B.y(31)], "#EEF3F8", {
     varv: 5, glod: 0.6, faste: B.y(46),
     mal: (led, yta, sida) => [

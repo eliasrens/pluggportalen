@@ -2,6 +2,8 @@
 // pallen, madrassen och golvet, och syns i alla rörelser. Likheten med dagens bild granskas på provsidan.
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { RYGGSTOD, SANG } from "../preview/figurer-3d/mobler.js";
 import { LINJE } from "../src/figur3d/delar.js";
 import { normaler } from "../src/figur3d/nat.js";
 import { REGISTER } from "../src/figur3d/register.js";
@@ -9,8 +11,9 @@ import { HOJDER, SJUNK, stallning } from "../src/figur3d/rorelser.js";
 import { ligglage } from "../src/figur3d/ryggsaker.js";
 import { avstand } from "./helpers/figur3d-avstand.js";
 import { stallbar } from "./helpers/figur3d-krock.js";
+import { lagda, rackvidd } from "./helpers/figur3d-rackvidd.js";
 import { rigg } from "./helpers/figur3d-rigg.js";
-import { bakifran, synligt } from "./helpers/figur3d-synligt.js";
+import { bakifran, synligt, yta } from "./helpers/figur3d-synligt.js";
 
 const T = await rigg();
 const plagg = await Promise.all(Object.entries(REGISTER.plagg).map(async ([id, ladda]) => ({ id, ...(await ladda()).recept })));
@@ -19,6 +22,13 @@ const alla = Object.entries(REGISTER.figurer);
 for (const [id, senare] of Object.entries(REGISTER.utveckling)) for (const [namn, ladda] of Object.entries(senare)) alla.push([`${id} ${namn}`, ladda]);
 const figurer = await Promise.all(alla.map(async ([namn, ladda]) => ({ namn, ...(await ladda()).recept })));
 const TIDER = { sta: [0, 1], ga: [0.1, 0.21, 0.42, 0.63], hoppa: [0.35, 0.65], sitta: [0, 1], vinka: [0.17] };
+
+/** Minst så här stor yta ska synas, i bildens mått i kvadrat: framifrån på var sida, och i sängen. Så långt från kroppen får mantelns fäste och remmen vara. */
+const MINST = {
+  fram: { "myst-fevingar": 30, "myst-fjarilsvingar": 45, "myst-drakvingar": 4, "myst-anglavingar": 12 },
+  sova: { cape: 110, "hw-vampyrmantel": 75, "myst-fevingar": 90, "myst-fjarilsvingar": 85, "myst-drakvingar": 25, "myst-anglavingar": 40, "hw-fladdervingar": 45, "jul-snoangelvingar": 75, "jul-tomtesack": 150 },
+};
+const HALS = 2.5, REM = 10;
 
 const ledFor = (d) => (typeof d.led === "function" ? d.led : () => [[d.led, 1]]);
 /** Hörnen i sin led, med konturen. Fästet mellan ryggen och vingarna ska gå in i kroppen och är inte med. */
@@ -87,7 +97,7 @@ test("i sängen ligger ryggsakerna platt på madrassen, under figuren, och ryms 
   for (const figur of figurer) {
     const { namn, matt } = figur, s = stallbar(T, matt);
     for (const sak of ryggsaker) {
-      const delar = sak.delar(matt, { figur }), h = hornen(delar);
+      const delar = sak.delar(matt, { figur }), h = hornen(delar.filter((d) => d.led !== "bal")); // säckens rem ligger mot kroppen, som trycks ner i kudden
       s.stall(stallning("sova", 0, matt), 0, ligglage(sak, delar, matt));
       const flytta = lagen(s), p = h.map((q) => flytta(q, q.ytterst)), y = p.map((v) => v[1]), bred = Math.max(...p.map(([x]) => Math.abs(x)));
       // Figurens rygg trycks själv ner i madrassen. Det som ligger under täcket får sjunka lika mycket.
@@ -138,4 +148,76 @@ test("manteln vajar när figuren går och lyfter i hoppet, och är stilla i den 
   assert.ok(fall("ga", 0.1) !== fall("ga", 0.2) && fall("ga", 0.1, { langd: 3.2 }) > fall("ga", 0.1));
   assert.ok(fall("hoppa", 0.65) > 0.3);
   assert.equal(stallning("sitta", 0, matt).flax, 0);
+});
+
+/** Provsidans kamera: 620 mått bort, 72 över golvet. Det som är bakom figuren ser lite mindre ut. */
+const genomKameran = (delar, golv) => delar.map((d) => ({ ...d, nat: { tri: d.nat.tri, pos: d.nat.pos.map(([x, y, z]) => { const f = 620 / (620 - z), oga = golv - 72; return [50 + (x - 50) * f, oga + (y - oga) * f, z]; }) } }));
+const SMA = ["myst-fevingar", "myst-fjarilsvingar", "myst-drakvingar", "myst-anglavingar"];
+test("de små vingarna sticker ut på båda sidor framifrån, också på de runda kropparna och biet", () => {
+  const fel = [];
+  for (const figur of figurer) for (const id of SMA) {
+    const sak = saken(id).delar(figur.matt, { figur }).filter((d) => !d.faste), allt = genomKameran([...sak, ...figur.delar(figur.matt).filter((d) => d.led !== "blund")], figur.matt.golv), vem = synligt(allt, 34);
+    for (const led of ["ryggV", "ryggH"]) {
+      const syns = yta(vem, (nr) => nr < sak.length && sak[nr].led === led);
+      if (syns < MINST.fram[id]) fel.push(`${figur.namn} ${id} ${led}: ${syns.toFixed(1)}`);
+    }
+  }
+  assert.deepEqual(fel, []);
+});
+
+test("i sängen syns en kant av saken bredvid alla figurer", () => {
+  const V = (50 * Math.PI) / 180, U = (42 * Math.PI) / 180, fel = [];
+  /** Som provsidan visar sängen: vriden 50 grader och 42 grader uppifrån. */
+  const vy = (delar) => delar.map((d) => ({ ...d, nat: { tri: d.nat.tri, pos: d.nat.pos.map(([x, y, z]) => {
+    const djup = z * Math.cos(V) - x * Math.sin(V);
+    return [75 + x * Math.cos(V) + z * Math.sin(V), y * Math.cos(U) + djup * Math.sin(U), djup * Math.cos(U) - y * Math.sin(U)];
+  }) } }));
+  const sang = vy(SANG.map((d) => ({ ...d, nat: { tri: d.nat.tri, pos: d.nat.pos.map(([x, y, z]) => [x - 50, y - 116, z]) } })));
+  for (const figur of figurer) {
+    const { namn, matt } = figur, s = stallbar(T, matt);
+    s.stall(stallning("sova", 0, matt));
+    const kropp = vy(lagda(s, figur.delar(matt).filter((d) => d.led !== "ogon")));
+    for (const sak of ryggsaker) {
+      const delar = sak.delar(matt, { figur });
+      s.stall(stallning("sova", 0, matt), 0, ligglage(sak, delar, matt));
+      const syns = yta(synligt([...vy(lagda(s, delar.filter((d) => !d.faste))), ...kropp, ...sang], -56), (nr) => nr < delar.length);
+      if (syns < MINST.sova[sak.id]) fel.push(`${namn} ${sak.id}: ${syns.toFixed(1)}`);
+    }
+  }
+  assert.deepEqual(fel, []);
+});
+
+/** Avståndet från en punkt till det närmaste av näten. */
+const tillKroppen = (p, delar) => Math.min(...delar.map((d) => avstand(p, d.nat)));
+const kroppen = ({ matt, delar }) => delar(matt).filter((d) => d.kant && ["bal", "huvud"].includes(typeof d.led === "function" ? "bal" : d.led) && d.nat.tri.length > 20);
+test("mantlarna sitter fast vid halsen på båda sidor, och säckens rem ligger nära figuren", () => {
+  const fel = [];
+  for (const figur of figurer) {
+    const fast = kroppen(figur), { namn, matt } = figur;
+    for (const id of ["cape", "hw-vampyrmantel"]) {
+      const p = saken(id).delar(matt, { figur }).filter((d) => d.kant && d.led === "rygg").flatMap((d) => d.nat.pos).filter(([, y]) => y < 66);
+      for (const sida of [-1, 1]) {
+        const nara = p.filter(([x]) => (x - 50) * sida > 4).sort((a, b) => b[2] - a[2]).slice(0, 12), glapp = Math.min(...nara.map((q) => tillKroppen(q, fast)));
+        if (glapp > HALS) fel.push(`${namn} ${id} ${sida}: ${glapp.toFixed(1)} från halsen`);
+      }
+    }
+    const rem = saken("jul-tomtesack").delar(matt, { figur }).filter((d) => d.led === "bal").flatMap((d) => d.nat.pos).filter(([x]) => x > 45);
+    const ut = Math.max(...rem.filter((_, i) => i % 5 === 0).map((q) => tillKroppen(q, fast)));
+    if (!rem.length || ut > REM) fel.push(`${namn} remmen: ${ut.toFixed(1)} från kroppen`);
+  }
+  assert.deepEqual(fel, []);
+});
+
+test("tabellen i dokumentationen stämmer över tiden, och inget når ryggstödet eller utanför sängen", () => {
+  const text = readFileSync(new URL("../docs/FIGURER-3D.md", import.meta.url), "utf8"), RADER = { cape: "Manteln", "hw-vampyrmantel": "Vampyrmanteln", "myst-fevingar": "Févingarna", "myst-fjarilsvingar": "Fjärilsvingarna", "myst-drakvingar": "Drakvingarna", "myst-anglavingar": "Änglavingarna", "hw-fladdervingar": "Fladdermusvingarna", "jul-snoangelvingar": "Snöängelvingarna", "jul-tomtesack": "Tomtesäcken" };
+  const fel = [];
+  for (const sak of ryggsaker) {
+    const alla = figurer.map((figur) => rackvidd(T, figur, sak)), storst = (k) => Math.max(...alla.map((r) => r[k]));
+    const matt = [storst("bak"), storst("sida"), Math.min(...alla.map((r) => r.under)), storst("sovSida"), storst("sovUpp")];
+    const rad = text.match(new RegExp(`^\\| ${RADER[sak.id]} \\|(.*)\\|$`, "m"))?.[1].split("|").map((v) => Number(v.trim().replace(",", ".")));
+    if (!rad || matt.some((v, i) => !(Math.abs(v - rad[i]) <= 0.0101))) fel.push(`${sak.id}: ${matt.map((v) => v.toFixed(3)).join(" ")} mot ${rad}`);
+    if (matt[0] * 80 > RYGGSTOD) fel.push(`${sak.id} går ${(matt[0] * 80 - RYGGSTOD).toFixed(1)} in i ryggstödet`);
+    if (matt[3] > 0.45) fel.push(`${sak.id} når ${matt[3].toFixed(3)} åt sidan i sängen`);
+  }
+  assert.deepEqual(fel, []);
 });
