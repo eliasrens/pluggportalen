@@ -17,3 +17,10 @@ test("knappen för E har kvar sin text i smala fönster, och bara det den gör m
   assert.ok(synlig > dold, "reglerna väger lika, så raden som visar texten måste komma sist");
   assert.ok(plats(/^\.rum3d-finger \.rum3d-tryck \{ display: none; \}/m) >= 0, "med finger ska \"Tryck E: \" vara dold");
 });
+
+test("knappen för E centreras utan transform: .varld-knapp:hover byter transform, och då hoppar knappen undan för musen", () => {
+  assert.match(css, /\.varld-knapp:hover \{ transform:/);
+  const [regel] = css.match(/^\.rum3d-anvand \{[^}]*\}/m);
+  assert.doesNotMatch(regel, /transform/);
+  assert.match(regel, /max-width: calc\(100% - 16px\)/, "ett djur med ett långt namn gör knappen bredare än skärmen");
+});
