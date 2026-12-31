@@ -25,6 +25,8 @@ import { kontoDetalj } from "./teacher-accounts-manage.js";
 const HASH = "#/larare/konton";
 const HJALP = `Admin kan allt. Ett <b>årskurskonto</b> delas av lärarna i en årskurs och arbetar bara med klasserna du ger det:
   statistik, material, vad klassen ser, fokusläge, elevlösenord och Live.`;
+/** Varför listan inte gick att läsa. Tjänstens "Försök igen – inget ändrades" gäller en ändring och får inte stå här. */
+const lasfel = (err) => (/försök igen|inget ändrades/i.test(errText(err)) ? "Kontotjänsten svarar inte." : errText(err));
 let nyss = null; // inloggningen till kontot som just skapats, till listan
 
 /** Route-handler (TEACHER_TABS). */
@@ -48,7 +50,7 @@ export async function pageLarareKonton(ctx) {
     const me = (await import("./firebase-config.js")).auth.currentUser?.uid || "";
     await visaLista(ctx, rot, api, { me, oppen: q.get("konto") });
   } catch (err) {
-    if (rot.isConnected) fel(`Kunde inte ladda lärarkontona: ${errText(err)}`);
+    if (rot.isConnected) fel(`Kunde inte ladda lärarkontona: ${lasfel(err)} Ladda om sidan om en stund.`);
   }
 }
 
@@ -82,7 +84,7 @@ export async function visaLista(ctx, rot, api, { me, oppen }) {
     try {
       [konton, klasser] = await las();
     } catch (err) {
-      return kvitto.visa(text, [`Ändringen är gjord, men listan kunde inte läsas om: ${errText(err)} Ladda om sidan om något annat ser gammalt ut.`]);
+      return kvitto.visa(text, [`Ändringen är gjord, men listan kunde inte läsas om: ${lasfel(err)} Ladda om sidan om något annat ser gammalt ut.`]);
     }
     // Har läraren hunnit skriva något eller fått en fråga ritas detaljerna inte om under händerna.
     if (rot.isConnected && JSON.stringify([konton, klasser]) !== visas && !harOsparat(yta.el) && !yta.el.querySelector(".lu-bekrafta")) rita();

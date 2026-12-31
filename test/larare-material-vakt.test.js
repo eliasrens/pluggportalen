@@ -19,6 +19,7 @@ const { egetFormular, farLamna } = await import("../src/larare-material/vakt.js"
 const { bytbarVy } = await import("../src/larare-material/sida.js");
 const { sasongsform } = await import("../src/teacher-season.js");
 const { visaLista } = await import("../src/teacher-accounts.js");
+const { accountErrorMessage } = await import("../src/data-teacher-accounts.js");
 
 const fokus = () => doc.activeElement?.textContent;
 const skicka = (el, typ) => el.dispatchEvent(new Handelse(typ));
@@ -97,11 +98,11 @@ describe("Säsong", () => {
 describe("Lärarkonton: ändringen är gjord även när listan inte går att läsa om", () => {
   const KONTO = { uid: "u4", displayName: "Årskurs 4", username: "arskurs4", role: "arskurs", classIds: [], active: true };
   /** Listan går att läsa första gången och aldrig mer. */
-  async function oppna(api) {
+  async function oppna(api, fel = new Error("Nätet är borta.")) {
     let forsta = true;
     const rot = paSidan(ui.h("div", {}));
     await visaLista({ go() {} }, rot, { ...api, listTeacherAccounts: async () => {
-      if (!forsta) throw new Error("Nätet är borta.");
+      if (!forsta) throw fel;
       forsta = false;
       return [{ ...KONTO }];
     } }, { me: "jag", oppen: "u4" });
@@ -118,6 +119,17 @@ describe("Lärarkonton: ändringen är gjord även när listan inte går att lä
     assert.deepEqual(byten, [["u4", "tiger-panda-482"]]);
     assert.match(kvitto(rot), /Nytt lösenord för arskurs4: tiger-panda-482/);
     assert.match(kvitto(rot), /Ändringen är gjord, men listan kunde inte läsas om: Nätet är borta/);
+  });
+  it("tjänstens \"Försök igen – inget ändrades\" sägs aldrig om listan: ändringen är ju gjord", async () => {
+    for (const code of ["unavailable", "deadline-exceeded"]) {
+      const rot = await oppna({ setTeacherPassword: async () => {} }, new Error(accountErrorMessage({ code })));
+      const falt = rot.querySelector("#tah-pw");
+      falt.value = "tiger-panda-482";
+      skicka(falt.closest("form"), "submit");
+      await lugn();
+      assert.match(kvitto(rot), /Ändringen är gjord, men listan kunde inte läsas om: Kontotjänsten svarar inte\./, code);
+      assert.doesNotMatch(kvitto(rot), /inget ändrades|försök igen/i, code);
+    }
   });
   it("lösenordet visas innan listan har lästs om", async () => {
     let gang = 0;
