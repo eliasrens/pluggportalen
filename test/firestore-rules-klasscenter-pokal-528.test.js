@@ -212,8 +212,9 @@ describe("Lärarens pokal", () => {
     assert.equal(d.titel, "Bästa samarbetet i oktober!");
     assert.equal(d.detalj, "Ni hjälpte varandra.");
     assert.equal(d.motiv, "stjarna");
-    // Läsbar för alla inloggade (gästläget).
-    await assertSucceeds(getDoc(doc(elev("elev2"), "classCenters", "6a", "trophies", id)));
+    // Läsbar för klassen.
+    await assertSucceeds(getDoc(doc(elev("elev1"), "classCenters", "6a", "trophies", id)));
+    await assertFails(getDoc(doc(elev("elev2"), "classCenters", "6a", "trophies", id)));
   });
 
   it("elev och utloggad kan inte skapa pokaler", async () => {

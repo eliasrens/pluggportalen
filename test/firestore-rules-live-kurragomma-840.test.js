@@ -44,7 +44,7 @@ beforeEach(async () => {
     const db = ctx.firestore();
     await setDoc(doc(db, "classes", "4b"), { name: "4B", studentIds: ["alma", "bo", "cleo", "dina"] });
     for (const u of ["alma", "bo", "cleo", "dina"]) {
-      await setDoc(doc(db, "students", u), { namn: u });
+      await setDoc(doc(db, "students", u), { namn: u, classIds: ["4b"] });
       await setDoc(doc(db, "studentData", u), { coins: 10 });
     }
   });

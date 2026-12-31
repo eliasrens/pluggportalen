@@ -2,7 +2,8 @@
 // Mattematchen – klassens kopia av tävlingen (#1011), ren logik
 // ----------------------------------------------------------------------------
 // mattematchKlass/{tävling}_{klass-id} = { tavlingId, classId, name, startAt, endAt,
-// status, counterShards }. Eleven läser kopian. Hela kopian skrivs varje gång,
+// status, counterShards }. Eleven läser kopian i stället för mathCompetitions, som
+// bär alla klassers id och efter avslut resultatet. Hela kopian skrivs varje gång,
 // i samma skrivning som tävlingen (mm-teacher-data.js), så en kopia som saknas
 // eller är gammal blir rätt vid nästa ändring.
 //

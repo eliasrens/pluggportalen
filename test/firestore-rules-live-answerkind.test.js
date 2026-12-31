@@ -30,17 +30,17 @@ const ts = (ms) => Timestamp.fromMillis(Date.now() + ms);
 let seq = 0;
 const aid = () => `ak${Date.now().toString(36)}x${(seq++).toString(36)}`;
 
-const sessionDoc = (over = {}) => ({
+const sessionDoc = (over = {}, classIds = ["4b", "5e"]) => ({
   ...buildSessionDoc({
-    name: "4B mot 5E", gameMode: "multiplication_0_10", classIds: ["4b", "5e"],
+    name: "4B mot 5E", gameMode: "multiplication_0_10", classIds,
     classNames: { "4b": "4B", "5e": "5E" }, durationMin: 20, divisors: { "4b": 17, "5e": 22 },
   }, { uid: "larare1" }),
   createdAt: ts(-2 * H),
   ...over,
 });
 // Före #551: inget answerKind-fält.
-const gammal = (over = {}) => {
-  const { answerKind, ...utan } = sessionDoc(over);
+const gammal = (over = {}, classIds) => {
+  const { answerKind, ...utan } = sessionDoc(over, classIds);
   return utan;
 };
 const pagar = { status: "live", startedAt: ts(-60 * 1000) };
@@ -95,14 +95,14 @@ const create = (data) => setDoc(doc(teacher(), "liveSessions", "ny"), { ...data,
 describe("Live-svarssätt: sessionen", () => {
   it("nya sessioner sparar answerKind (Klassmatchen = \"free\"); free/choice/saknas godtas", async () => {
     assert.equal(sessionDoc().answerKind, "free");
-    await assertSucceeds(create(sessionDoc()));
-    await assertSucceeds(create(sessionDoc({ answerKind: "choice" })));
-    await assertSucceeds(create(gammal()));
+    await assertSucceeds(create(sessionDoc({}, ["4b"])));
+    await assertSucceeds(create(sessionDoc({ answerKind: "choice" }, ["4b"])));
+    await assertSucceeds(create(gammal({}, ["4b"])));
   });
 
   it("okänt svarssätt, fel typ och null nekas", async () => {
     for (const answerKind of ["fritext", "", "FREE", 0, null, ["free"]]) {
-      await assertFails(create(sessionDoc({ answerKind })));
+      await assertFails(create(sessionDoc({ answerKind }, ["4b"])));
     }
   });
 

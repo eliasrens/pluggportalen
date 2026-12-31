@@ -85,16 +85,19 @@ test("seed: skapa lärare, elever och data i emulatorn", async () => {
   await adminAuth.createUser({ uid: "elev1", email: usernameToEmail("elev1"), password: ELEV1_PW });
   await adminAuth.createUser({ uid: "elev2", email: usernameToEmail("elev2"), password: "hejsan7" });
 
-  await adminDb.doc("students/elev1").set({ namn: "Astrid", username: "elev1", avatarId: "fox" });
-  await adminDb.doc("students/elev2").set({ namn: "Björn", username: "elev2", avatarId: "owl" });
+  await adminDb.doc("students/elev1").set({ namn: "Astrid", username: "elev1", avatarId: "fox", classIds: ["6a"] });
+  await adminDb.doc("students/elev2").set({ namn: "Björn", username: "elev2", avatarId: "owl", classIds: ["6a"] });
+  await adminDb.doc("students/elev4").set({ namn: "Dina", username: "elev4", classIds: ["6a"] });
+  await adminDb.doc("students/elev5").set({ namn: "Elis", username: "elev5", classIds: ["6b"] });
+  await adminDb.doc("studentData/elev5").set({ coins: 5, progress: {} });
   await adminDb.doc("studentData/elev1").set({ coins: 300, progress: {} });
   await adminDb.doc("studentData/elev2").set({ coins: 50, progress: {} });
-  // Låst hus (#33): andra elever nekas läsning på servern.
+  // Låst hus (#33): klasskamrater nekas läsning på servern.
   await adminDb.doc("studentData/elev4").set({ coins: 10, progress: {}, husLast: true });
   await adminDb.doc("subjects/so").set({ name: "SO", order: 1 });
 });
 
-test("elev1 loggar in (användarnamn→e-post), läser olåst data men INTE husLast-låst", async () => {
+test("elev1 loggar in (användarnamn→e-post), läser klasskamratens olåsta data men INTE husLast-låst eller annan klass", async () => {
   const cred = await signInWithEmailAndPassword(clientAuth, usernameToEmail("elev1"), ELEV1_PW);
   assert.equal(cred.user.uid, "elev1", "uid ska vara det gamla doc-id:t");
 
@@ -109,8 +112,8 @@ test("elev1 loggar in (användarnamn→e-post), läser olåst data men INTE husL
   const subj = await getDoc(doc(clientDb, "subjects", "so"));
   assert.ok(subj.exists());
 
-  // Byn/grannbyn/kompisrummet (#114): inloggade LÄSER andras olåsta data
-  // (avsiktlig regel `signedIn() && husLast != true`) – skrivning nekas i nästa test.
+  // Byn/kompisrummet: klasskamrater LÄSER varandras olåsta data – skrivning nekas
+  // i nästa test.
   const other = await getDoc(doc(clientDb, "studentData", "elev2"));
   assert.ok(other.exists(), "elev1 ska kunna läsa elev2:s olåsta studentData (byn)");
   const otherStudent = await getDoc(doc(clientDb, "students", "elev2"));
@@ -122,6 +125,15 @@ test("elev1 loggar in (användarnamn→e-post), läser olåst data men INTE husL
     /permission-denied|PERMISSION_DENIED|Missing or insufficient/i,
     "elev1 ska INTE kunna läsa en husLast-låst elevs studentData"
   );
+
+  // En annan klass nekas.
+  for (const samling of ["students", "studentData"]) {
+    await assert.rejects(
+      () => getDoc(doc(clientDb, samling, "elev5")),
+      /permission-denied|PERMISSION_DENIED|Missing or insufficient/i,
+      `elev1 ska INTE kunna läsa ${samling} för en elev i en annan klass`
+    );
+  }
 });
 
 test("elev1 kan skriva sin egen studentData men INTE elev2:s (fusk nekas)", async () => {

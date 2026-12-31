@@ -21,6 +21,8 @@ const input = (over = {}) => ({
   classNames: { "4b": "4B", "5e": "5E" }, durationMin: 20, divisors: { "4b": 17, "5e": 22 }, ...over,
 });
 const sessionDoc = (over = {}, inp = {}) => ({ ...buildSessionDoc(input(inp), { uid: "larare1" }), createdAt: ts(-2 * H), ...over });
+const EN = { classIds: ["4b"], divisors: { "4b": 17 } };
+const TRE = { classIds: ["4b", "5e", "3a"], divisors: { "4b": 1, "5e": 1, "3a": 1 } };
 const create = (data) => setDoc(doc(teacher(), "liveSessions", "ny"), { ...data, createdAt: serverTimestamp() });
 
 before(async () => {
@@ -39,31 +41,39 @@ beforeEach(async () => {
   });
 });
 
+// En match mellan klasser som redan finns.
+const seedLobby = (data) => testEnv.withSecurityRulesDisabled((ctx) => setDoc(doc(ctx.firestore(), "liveSessions", "x"), data));
+
 describe("Trollkarlsduellen: wizards i liveSessions", () => {
-  it("skapa med default-val (buildSessionDoc) och med bytt val godtas", async () => {
+  it("en ny match har en klass och inga trollkarlar", async () => {
     assert(buildSessionDoc(input(), { uid: "x" }).wizards);
-    await assertSucceeds(create(sessionDoc({ createdBy: "larare1" })));
-    await assertSucceeds(create(sessionDoc({ createdBy: "larare1" }, { wizards: { "4b": "elias", "5e": "rasmus" } })));
+    const en = sessionDoc({ createdBy: "larare1" }, EN);
+    assert(!("wizards" in en));
+    await assertFails(create({ ...en, wizards: { "4b": "rasmus" } }));
+    await assertFails(create(sessionDoc({ createdBy: "larare1" })));
+    await assertSucceeds(create(en));
   });
 
-  it("utan wizards (äldre klienter, 3 klasser) godtas fortfarande", async () => {
-    const { wizards, ...utan } = sessionDoc({ createdBy: "larare1" });
+  it("en lobby utan wizards (äldre klienter, 3 klasser) kan ändras och startas", async () => {
+    const { wizards, ...utan } = sessionDoc();
     assert(wizards);
-    await assertSucceeds(create(utan));
-    const tre = sessionDoc({ createdBy: "larare1" }, { classIds: ["4b", "5e", "3a"], divisors: { "4b": 1, "5e": 1, "3a": 1 } });
-    await assertSucceeds(create(tre));
+    for (const data of [utan, sessionDoc({}, TRE)]) {
+      await seedLobby(data);
+      await assertSucceeds(updateDoc(doc(teacher(), "liveSessions", "x"), { name: "Nytt namn" }));
+      await assertSucceeds(updateDoc(doc(teacher(), "liveSessions", "x"), { status: "live", startedAt: serverTimestamp() }));
+    }
   });
 
   it("ogiltiga val nekas: samma på båda, okänd trollkarl, fel klass, tre klasser", async () => {
-    const base = sessionDoc({ createdBy: "larare1" });
-    await assertFails(create({ ...base, wizards: { "4b": "rasmus", "5e": "rasmus" } }));
-    await assertFails(create({ ...base, wizards: { "4b": "merlin", "5e": "elias" } }));
-    await assertFails(create({ ...base, wizards: { "4b": "rasmus", "3a": "elias" } }));
-    await assertFails(create({ ...base, wizards: { "4b": "rasmus" } }));
-    await assertFails(create({ ...base, wizards: { "4b": "rasmus", "5e": "elias", "3a": "rasmus" } }));
-    await assertFails(create({ ...base, wizards: "rasmus" }));
-    const tre = sessionDoc({ createdBy: "larare1" }, { classIds: ["4b", "5e", "3a"], divisors: { "4b": 1, "5e": 1, "3a": 1 } });
-    await assertFails(create({ ...tre, wizards: { "4b": "rasmus", "5e": "elias" } }));
+    const valj = (wizards) => updateDoc(doc(teacher(), "liveSessions", "x"), { wizards });
+    await seedLobby(sessionDoc());
+    for (const wizards of [
+      { "4b": "rasmus", "5e": "rasmus" }, { "4b": "merlin", "5e": "elias" }, { "4b": "rasmus", "3a": "elias" },
+      { "4b": "rasmus" }, { "4b": "rasmus", "5e": "elias", "3a": "rasmus" }, "rasmus",
+    ]) await assertFails(valj(wizards));
+    await assertSucceeds(valj({ "4b": "elias", "5e": "rasmus" }));
+    await seedLobby(sessionDoc({}, TRE));
+    await assertFails(valj({ "4b": "rasmus", "5e": "elias" }));
   });
 
   it("läraren byter i lobbyn; elev kan inte", async () => {
@@ -79,11 +89,8 @@ describe("Trollkarlsduellen: wizards i liveSessions", () => {
     await assertSucceeds(updateDoc(doc(teacher(), "liveSessions", "pagar"), { "classDivisors.4b": 16 }));
   });
 
-  it("#818 Emre: skapa och byta i lobbyn med Emre på endera sidan; aldrig Emre på båda", async () => {
-    const base = sessionDoc({ createdBy: "larare1" });
-    await assertSucceeds(create({ ...base, wizards: { "4b": "emre", "5e": "elias" } }));
-    await assertSucceeds(create({ ...base, wizards: { "4b": "rasmus", "5e": "emre" } }));
-    await assertFails(create({ ...base, wizards: { "4b": "emre", "5e": "emre" } }));
+  it("#818 Emre: byta i lobbyn med Emre på endera sidan; aldrig Emre på båda", async () => {
+    await assertSucceeds(updateDoc(doc(teacher(), "liveSessions", "lobby"), { wizards: { "4b": "rasmus", "5e": "emre" } }));
     await assertSucceeds(updateDoc(doc(teacher(), "liveSessions", "lobby"), { wizards: { "4b": "emre", "5e": "elias" } }));
     await assertSucceeds(updateDoc(doc(teacher(), "liveSessions", "lobby"), { wizards: { "4b": "emre", "5e": "rasmus" } }));
     await assertFails(updateDoc(doc(teacher(), "liveSessions", "lobby"), { wizards: { "4b": "emre", "5e": "emre" } }));

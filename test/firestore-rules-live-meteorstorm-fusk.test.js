@@ -64,7 +64,7 @@ beforeEach(async () => {
     await setDoc(doc(db, "classes", "4b"), { name: "4B", studentIds: ["alma", "bo"] });
     await setDoc(doc(db, "classes", "4d"), { name: "4D", studentIds: ["omar"] });
     await setDoc(doc(db, "classes", "9x"), { name: "9X", studentIds: ["zed"] });
-    for (const u of ["alma", "bo", "omar", "zed"]) await setDoc(doc(db, "students", u), { namn: u });
+    for (const u of ["alma", "bo", "omar", "zed"]) await setDoc(doc(db, "students", u), { namn: u, classIds: [{ omar: "4d", zed: "9x" }[u] || "4b"] });
     await setDoc(doc(db, "studentData", "alma"), { coins: 10 });
     await setDoc(doc(db, "teacherAccounts", "ak9x"), { active: true, role: "arskurs", classIds: ["9x"] });
     await setDoc(doc(db, "teacherAccounts", "ak4d"), { active: true, role: "arskurs", classIds: ["4d"] });
@@ -138,9 +138,13 @@ describe("Meteorstormen fusk: sessionen", () => {
   });
   it("skapa med result, med status live eller med msStationer nekas", async () => {
     const t = teacher();
-    await assertFails(setDoc(sess(t, "n1"), sessionDoc({ result: { winner: "4b", rewards: {} } })));
-    await assertFails(setDoc(sess(t, "n2"), sessionDoc({ status: "live", startedAt: serverTimestamp() })));
-    await assertFails(setDoc(sess(t, "n3"), sessionDoc({ msStationer: [{ classId: "4b", aktiva: 30 }, { classId: "4d", aktiva: 1 }] })));
+    const ny = (over = {}) => sessionDoc({
+      participatingClassIds: ["4b"], classNames: { "4b": "4B" }, msInstallningar: { lage: "en-klass", attacker: "milda" }, ...over,
+    });
+    await assertSucceeds(setDoc(sess(t, "n0"), ny()));
+    await assertFails(setDoc(sess(t, "n1"), ny({ result: { winner: "4b", rewards: {} } })));
+    await assertFails(setDoc(sess(t, "n2"), ny({ status: "live", startedAt: serverTimestamp() })));
+    await assertFails(setDoc(sess(t, "n3"), ny({ msStationer: [{ classId: "4b", aktiva: 30 }] })));
   });
   it("under matchen: klasser, frö, läge, speltid, startedAt och status tillbaka till live nekas", async () => {
     const t = teacher();

@@ -185,10 +185,10 @@ describe("Pokaler: nekas", () => {
 });
 
 describe("Pokaler: läsning", () => {
-  it("alla inloggade (även annan klass) läser, utloggad nekas", async () => {
+  it("klassen läser, annan klass och utloggad nekas", async () => {
     await dela(teacher(), "6a", "mm-klasskamp", "mm1");
     await assertSucceeds(getDocs(collection(elev("elev1"), "classCenters", "6a", "trophies")));
-    await assertSucceeds(getDocs(collection(elev("elev2"), "classCenters", "6a", "trophies")));
+    await assertFails(getDocs(collection(elev("elev2"), "classCenters", "6a", "trophies")));
     await assertFails(getDocs(collection(unauth(), "classCenters", "6a", "trophies")));
   });
 });
