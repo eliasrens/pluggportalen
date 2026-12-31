@@ -1,7 +1,7 @@
 // Recept i 3D: dekor, och värmelampan. Så skrivs ett recept: delar.js.
 
 import { lada, cyl, kula, TRA, TRAM, GRON, GUL, ROSA, BLA, KRAM, ROD, LILA, INK } from "./delar.js";
-import { bojtRor, medKant, plus, remsa, ror, skiva, stjarna } from "./former-hem.js";
+import { bojtRor, lutad, medKant, plus, remsa, ror, skiva, stjarna } from "./former-hem.js";
 
 /** Mörk platta mot väggen, bakom en ram. Den vanliga konturen hamnar i väggen på den sida som är närmast. */
 const vid = (b, h) => lada([b, h, 0.03], INK, [0, 0, 0.016], { runda: 0.014, kant: 0 });
@@ -26,7 +26,7 @@ const speglar = (r, [x, y, z]) => [-0.96, -0.48, 0, 0.48, 0.96].flatMap((hojd, r
   return Array.from({ length: antal }, (_, i) => {
     const a = (i * 2 * Math.PI) / antal, [s, c, sh, ch] = [Math.sin(a), Math.cos(a), Math.sin(hojd), Math.cos(hojd)];
     return lada([0.068, 0.068, 0.02], (i + rad) % 3 ? "#c9eefb" : "#ffffff", [x + s * ch * ut, y + sh * ut, z + c * ch * ut],
-      { runda: 0, kant: 0, glod: true, vrid: [Math.atan2(-sh, c * ch), Math.asin(s * ch), Math.atan2(s * sh, c)] });
+      { runda: 0, kant: 0, glod: true, vrid: lutad(a, -hojd) });
   });
 });
 
@@ -50,13 +50,9 @@ export const DEKOR = {
       ...[0, 1, 2, 3, 4, 5, 6, 7].map((i) => (i * Math.PI) / 4).map((v) => ror([Math.sin(v) * 0.15, 0.05, Math.cos(v) * 0.15], [Math.sin(v) * 0.186, 0.25, Math.cos(v) * 0.186], 0.014, "#ffe9cc", { sidor: 6, kant: 0 })),
       ror([0, 0.33, 0], [0, 0.8, 0], 0.03, "#4e9b5e"),
       cyl([0.17, 0.17, 0.02], "#6b4a35", [0, 0.34, 0], { kant: 0 }),
-      kula(0.17, "#6fc66f", [0, 0.6, 0.15], { vrid: [0.45, 0, 0], skala: [0.6, 1.25, 0.35] }),
-      kula(0.17, GRON, [0.1175, 0.73, 0.0932], { vrid: [0.45, 0.9, 0], skala: [0.6, 1.25, 0.35] }),
-      kula(0.17, "#6fc66f", [0.1461, 0.86, -0.0341], { vrid: [0.45, 1.8, 0], skala: [0.6, 1.25, 0.35] }),
-      kula(0.17, GRON, [0.0641, 0.99, -0.1356], { vrid: [0.45, 2.7, 0], skala: [0.6, 1.25, 0.35] }),
-      kula(0.17, "#6fc66f", [-0.0664, 0.6, -0.1345], { vrid: [0.45, 3.6, 0], skala: [0.6, 1.25, 0.35] }),
-      kula(0.17, GRON, [-0.1466, 0.73, -0.0316], { vrid: [0.45, 4.5, 0], skala: [0.6, 1.25, 0.35] }),
-      kula(0.17, "#6fc66f", [-0.1159, 0.86, 0.0952], { vrid: [0.45, 5.4, 0], skala: [0.6, 1.25, 0.35] }),
+      // Sju blad runt stjälken. De lutar utåt, annars ser växten ut som kaktusen.
+      ...[0.62, 0.72, 0.84, 0.97, 0.6, 0.74, 0.86].map((y, i) => [y, i * 0.9]).map(([y, v], i) =>
+        kula(0.17, i % 2 ? GRON : "#6fc66f", [Math.sin(v) * 0.13, y, Math.cos(v) * 0.13], { vrid: lutad(v, 0.7), skala: [0.62, 1.2, 0.2] })),
     ],
   },
   "poster-varld": {
@@ -89,7 +85,7 @@ export const DEKOR = {
     ],
   },
   stjarnor: {
-    yta: [1.5, 0], hojd: 1, sort: "vagg", lyser: 0.05,
+    yta: [1.5, 0], hojd: 1, sort: "vagg", lyser: 0.12, // bakom den stora stjärnan, så att skenet på väggen inte blir en fläck
     delar: [
       ...stjarna(0.4, GUL, [-0.26, 0.04, 0.04], { tjock: 0.05, glod: true }),
       ...stjarna(0.22, ROSA, [0.4, 0.22, 0.04], { tjock: 0.05, glod: true }),

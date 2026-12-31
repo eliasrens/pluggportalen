@@ -8,6 +8,7 @@
 //   skiva(radie, tjock, farg, pos)    rund platta med framsidan mot +z
 //   stjarna(radie, farg, pos, val)    femuddig stjärna mot +z. val: tjock, kant, glod, ligger (platt, sedd uppifrån)
 //   medKant(del, kant, bak)           en platt del på en annan, med jämn kontur runt om. bak = så långt bakom framsidan
+//   lutad(v, ut)                      `vrid` för en del som är vänd åt v runt lodlinjen och lutar `ut` radianer åt det hållet
 //   plus(storlek, farg, pos)          litet kors som lyser
 // ============================================================================
 
@@ -66,6 +67,12 @@ export function medKant(del, kant = 0.012, bak = 0.004) {
   const mer = (kant * (sidor === 3 ? 2 : 1)) / b; // en trekants sidor ligger halva radien från mitten
   const storre = form === "lada" ? { matt: [b + 2 * kant, h + 2 * kant, d] } : { skala: [skala[0] + mer, skala[1], skala[2] + mer] };
   return [{ ...del, ...storre, farg: INK, glod: false, kant: 0, pos: ligger ? [x, y - bak, z] : [x, y, z - bak] }, { ...del, kant: 0 }];
+}
+
+/** Först lutningen framåt, sedan varvet runt. Delarnas `vrid` tar axlarna i en annan ordning. */
+export function lutad(v, ut) {
+  const [s, c, su, cu] = [Math.sin(v), Math.cos(v), Math.sin(ut), Math.cos(ut)];
+  return [Math.atan2(su, c * cu), Math.asin(s * cu), Math.atan2(-s * su, c)];
 }
 
 export const plus = (storlek, farg, pos) => [[storlek, storlek / 4, 0.01], [storlek / 4, storlek, 0.01]]
