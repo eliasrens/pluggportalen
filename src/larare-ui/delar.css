@@ -1,0 +1,150 @@
+/* ==========================================================================
+   Lärarsidan – byggstenarna: sidhuvud, listor, tabell, detaljyta, flikar,
+   meny, ihopfällbar del, tomt läge, spararad och bekräftelse (#993)
+   --------------------------------------------------------------------------
+   Samma regler som i grund.css: bara tokens och bara .lu-klasser. De små
+   z-index-talen nedan ordnar delar inuti samma yta (docs/DESIGNSYSTEM.md).
+   ========================================================================== */
+
+/* --- Sidhuvud: klassens namn är aldrig större än raderna i listan ------------ */
+.larare-ui .lu-huvud { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--lu-avst-8) var(--lu-avst-24); min-height: 46px; margin: 0; }
+.larare-ui .lu-sidrubrik { margin: 0; color: var(--lu-text); font-size: var(--lu-text-6); font-weight: 600; line-height: 1.1; letter-spacing: -0.025em; text-wrap: balance; }
+.larare-ui .lu-sidklass { margin-left: var(--lu-avst-4); color: var(--lu-text-svag); font-size: var(--lu-text-2); font-weight: 550; letter-spacing: 0; white-space: nowrap; }
+
+/* --- Listan ------------------------------------------------------------------ */
+.larare-ui .lu-rader { margin: 0; padding: 0; list-style: none; }
+.larare-ui .lu-rad { position: relative; display: flex; flex-wrap: wrap; align-items: center; column-gap: var(--lu-avst-12); min-height: var(--lu-rad); }
+.larare-ui .lu-rad + .lu-rad { border-top: 1px solid var(--lu-linje); }
+.larare-ui .lu-radknapp {
+  flex: 1; display: flex; align-items: center; align-self: stretch; gap: var(--lu-avst-12); min-width: 0; min-height: var(--lu-rad); margin: 0; padding: 0;
+  border: 0; background: none; color: var(--lu-text); font: 400 var(--lu-text-3)/1.45 var(--lu-typsnitt); text-align: left; cursor: pointer;
+}
+.larare-ui .lu-radknapp:focus-visible { outline-offset: 0; }
+.larare-ui .lu-radnamn { font-weight: 550; }
+.larare-ui .lu-radtext { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: var(--lu-avst-12); }
+.larare-ui .lu-radikon { display: inline-grid; place-items: center; flex: none; width: 24px; font-size: var(--lu-text-4); line-height: 1; }
+.larare-ui :is(.lu-radknapp, .lu-cellknapp):hover .lu-radnamn { text-decoration: underline 1px; text-underline-offset: 5px; }
+.larare-ui .lu-pil { flex: none; color: var(--lu-text-svag); transform: rotate(-90deg); }
+.larare-ui .lu-rad > .lu-sparat { position: absolute; right: 56px; padding-left: var(--lu-avst-8); background: var(--lu-bakgrund); }
+.larare-ui .lu-rad > .lu-sparat:empty { padding: 0; }
+.larare-ui .lu-rad > .lu-fel { padding-bottom: var(--lu-avst-8); }
+/* Den valda raden: en linje till vänster och namnet i markeringens färg */
+.larare-ui .lu-rad.lu-vald::before { content: ""; position: absolute; top: 8px; bottom: 8px; left: calc(-1 * var(--lu-avst-16)); width: 3px; background: var(--lu-markering); }
+.larare-ui .lu-vald .lu-radnamn { color: var(--lu-markering); font-weight: 700; }
+.larare-ui .lu-vald .lu-pil { color: var(--lu-markering); }
+
+.larare-ui .lu-spalter { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 var(--lu-avst-48); }
+.larare-ui .lu-fakta { margin: 0; font-size: var(--lu-text-2); }
+.larare-ui .lu-faktarad { display: flex; align-items: baseline; justify-content: space-between; gap: var(--lu-avst-24); padding: var(--lu-avst-4) 0; }
+.larare-ui .lu-faktanamn { flex: none; color: var(--lu-text-svag); }
+.larare-ui .lu-faktavarde { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
+
+/* --- Tabell: fast rubrikrad och siffror med samma bredd ------------------------ */
+.larare-ui .lu-tabell { width: 100%; border-collapse: collapse; color: var(--lu-text); font-size: var(--lu-text-2); font-variant-numeric: tabular-nums; }
+.larare-ui .lu-cell { height: 44px; padding: 0 var(--lu-avst-12) 0 0; border: 0; border-bottom: 1px solid var(--lu-linje); background: none; color: var(--lu-text); font-size: var(--lu-text-2); font-weight: 400; text-align: left; vertical-align: middle; }
+.larare-ui .lu-cell:last-child { padding-right: 0; }
+.larare-ui .lu-kolumn { position: sticky; top: 0; z-index: 2; background: var(--lu-bakgrund); color: var(--lu-text-svag); font-size: var(--lu-text-1); font-weight: 500; }
+.larare-ui .lu-cell-tal { text-align: right; }
+.larare-ui .lu-sortera { display: inline-flex; align-items: center; gap: var(--lu-avst-4); min-height: 32px; margin: 0; padding: 0; border: 0; background: none; color: inherit; font: 500 var(--lu-text-1)/1.45 var(--lu-typsnitt); cursor: pointer; }
+.larare-ui .lu-sortera:hover { color: var(--lu-text); }
+.larare-ui .lu-sortera .lu-ikon { visibility: hidden; }
+.larare-ui [aria-sort] > .lu-sortera { color: var(--lu-text); }
+.larare-ui [aria-sort] > .lu-sortera .lu-ikon { visibility: visible; }
+.larare-ui [aria-sort="ascending"] > .lu-sortera .lu-ikon { transform: rotate(180deg); }
+.larare-ui .lu-cellknapp { min-height: 32px; margin: 0; padding: 0; border: 0; background: none; color: inherit; font: 400 var(--lu-text-2)/1.45 var(--lu-typsnitt); text-align: left; cursor: pointer; }
+
+/* --- Listan och detaljytan ------------------------------------------------------
+   Stängd har listan hela bredden. Öppen ligger detaljerna till höger, och raderna
+   är lika höga i båda lägena. Får .lu-yta en höjd av sidan rullar listan och
+   detaljerna var för sig. */
+.larare-ui .lu-yta { display: grid; grid-template-columns: minmax(0, 1fr); height: 100%; min-height: 0; }
+.larare-ui .lu-yta.lu-delad { grid-template-columns: minmax(0, 1fr) var(--lu-detaljbredd); }
+.larare-ui :is(.lu-lista, .lu-detalj) { min-width: 0; min-height: 0; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--lu-kant) transparent; }
+.larare-ui .lu-lista { padding: var(--lu-avst-32) calc(var(--lu-avst-48) + var(--lu-avst-16)) var(--lu-avst-24); }
+.larare-ui .lu-delad > .lu-lista { padding-right: var(--lu-avst-32); }
+.larare-ui .lu-detalj { padding: 0 var(--lu-avst-32) var(--lu-avst-24); border-left: 1px solid var(--lu-linje); font-size: var(--lu-text-2); }
+.larare-ui .lu-detalj > * { max-width: 520px; }
+/* Rubriken ligger kvar överst när detaljerna rullar, så att Stäng alltid syns */
+.larare-ui .lu-detaljtopp { position: sticky; top: 0; z-index: 3; display: flex; align-items: flex-start; gap: var(--lu-avst-8); padding: var(--lu-avst-32) 0 var(--lu-avst-8); background: var(--lu-bakgrund); }
+.larare-ui .lu-detaljrubrik { margin: 0; color: var(--lu-text); font-size: var(--lu-text-5); font-weight: 600; line-height: 1.2; letter-spacing: -0.01em; text-wrap: balance; overflow-wrap: anywhere; }
+.larare-ui .lu-detaljunder { margin: var(--lu-avst-4) 0 0; }
+.larare-ui .lu-stang, .larare-ui .lu-tillbaka { flex: none; color: var(--lu-markering); }
+.larare-ui :is(.lu-stang, .lu-tillbaka) .lu-ikon { color: inherit; }
+.larare-ui :is(.lu-stang, .lu-tillbaka) .lu-knapp-text { text-decoration: none; }
+.larare-ui :is(.lu-stang, .lu-tillbaka):hover .lu-knapp-text { text-decoration: underline 1px; }
+.larare-ui .lu-tillbaka { display: none; min-height: 44px; margin-bottom: var(--lu-avst-8); }
+.larare-ui .lu-tillbaka .lu-ikon { transform: rotate(90deg); }
+.larare-ui .lu-lista .lu-kolumn { top: calc(-1 * var(--lu-avst-32)); }
+
+/* --- Flikar: högst ett lager per sida -------------------------------------------- */
+.larare-ui .lu-flikar { display: flex; flex-wrap: wrap; gap: 0 var(--lu-avst-32); margin: var(--lu-avst-8) 0 var(--lu-avst-16); }
+.larare-ui .lu-flik { min-height: 40px; margin: 0; padding: 0; border: 0; border-bottom: 2px solid transparent; background: none; color: var(--lu-text-svag); font: 550 var(--lu-text-3)/1.45 var(--lu-typsnitt); cursor: pointer; }
+.larare-ui .lu-flik:hover { color: var(--lu-text); }
+.larare-ui .lu-flik[aria-selected="true"] { border-color: var(--lu-markering); color: var(--lu-text); }
+
+/* --- Menyn ⋯ ---------------------------------------------------------------------- */
+.larare-ui .lu-meny { position: relative; display: inline-flex; flex: none; }
+.larare-ui .lu-menylista { position: absolute; z-index: var(--z-meny); top: calc(100% + 4px); right: 0; min-width: 224px; padding: var(--lu-avst-4); border: 1px solid var(--lu-linje); border-radius: var(--lu-horn-3); background: var(--lu-yta); box-shadow: var(--lu-skugga); }
+.larare-ui .lu-menylista.lu-upp { top: auto; bottom: calc(100% + 4px); }
+.larare-ui .lu-menylista.lu-vanster { right: auto; left: 0; }
+.larare-ui .lu-menyval { display: flex; align-items: center; gap: var(--lu-avst-8); width: 100%; min-height: 40px; margin: 0; padding: 0 var(--lu-avst-12); border: 0; border-radius: var(--lu-horn-2); background: none; color: var(--lu-text); font: 400 var(--lu-text-2)/1.45 var(--lu-typsnitt); text-align: left; white-space: nowrap; cursor: pointer; }
+.larare-ui .lu-menyval:hover { background: var(--lu-hovring); }
+.larare-ui .lu-menyval:focus-visible { border-radius: var(--lu-horn-2); outline-offset: -2px; }
+.larare-ui .lu-menyval-tabort { color: var(--lu-ta-bort); }
+
+/* --- Ihopfällbar del ----------------------------------------------------------------- */
+.larare-ui .lu-fallbar { border-top: 1px solid var(--lu-linje); }
+.larare-ui .lu-fallbar:last-child { border-bottom: 1px solid var(--lu-linje); }
+.larare-ui .lu-fallrubrik { margin: 0; font-size: var(--lu-text-3); }
+.larare-ui .lu-fallknapp { display: flex; align-items: center; gap: var(--lu-avst-12); width: 100%; min-height: var(--lu-rad); margin: 0; padding: 0; border: 0; background: none; color: var(--lu-text); font: 550 var(--lu-text-3)/1.45 var(--lu-typsnitt); text-align: left; cursor: pointer; }
+.larare-ui .lu-fallknapp:hover .lu-fallnamn { text-decoration: underline 1px; text-underline-offset: 5px; }
+.larare-ui .lu-fallknapp:focus-visible { outline-offset: 0; }
+.larare-ui .lu-fallknapp .lu-ikon { color: var(--lu-text-svag); }
+.larare-ui .lu-fallknapp[aria-expanded="true"] .lu-ikon { transform: rotate(180deg); }
+.larare-ui .lu-fallinnehall { padding: var(--lu-avst-4) 0 var(--lu-avst-16); }
+
+/* --- Tomt läge -------------------------------------------------------------------------- */
+.larare-ui .lu-tomt { display: grid; justify-items: start; gap: var(--lu-avst-8); max-width: 520px; padding: var(--lu-avst-32) 0; }
+.larare-ui .lu-tomt > .lu-ikon { color: var(--lu-text-svag); }
+.larare-ui .lu-tomtrubrik { margin: 0; color: var(--lu-text); font-size: var(--lu-text-4); font-weight: 600; }
+.larare-ui .lu-tomt > .lu-svag { margin: 0; }
+
+/* --- Osparade ändringar och bekräftelse ---------------------------------------------------- */
+.larare-ui .lu-spararad { position: sticky; bottom: 0; z-index: 2; }
+.larare-ui .lu-spararad > .lu-sparat:focus { outline: none; }
+.larare-ui .lu-osparat { display: flex; flex-wrap: wrap; align-items: center; gap: var(--lu-avst-8) var(--lu-avst-24); margin-top: var(--lu-avst-16); padding: var(--lu-avst-16) 0; border-top: 1px solid var(--lu-uppmarksamhet); background: var(--lu-bakgrund); font-size: var(--lu-text-2); }
+.larare-ui .lu-osparat-text { flex: 1; min-width: 200px; color: var(--lu-uppmarksamhet); }
+.larare-ui .lu-bekrafta { display: grid; gap: var(--lu-avst-12); max-width: 520px; margin: var(--lu-avst-12) 0; padding: var(--lu-avst-4) 0 var(--lu-avst-4) var(--lu-avst-16); border-left: 3px solid var(--lu-linje); font-size: var(--lu-text-2); }
+.larare-ui .lu-bekrafta-tabort { border-left-color: var(--lu-ta-bort); }
+
+/* --- Bred skärm: mer luft --- */
+@media (min-width: 1500px) {
+  .larare-ui .lu-lista { padding-inline: calc(var(--lu-avst-48) * 2); }
+  .larare-ui .lu-delad > .lu-lista { padding-right: var(--lu-avst-48); }
+  .larare-ui .lu-detalj { padding-inline: var(--lu-avst-48); }
+  .larare-ui .lu-spalter { column-gap: calc(var(--lu-avst-48) * 2); }
+}
+/* --- Låg skärm, till exempel 1366 × 768: lite tätare --- */
+@media (min-width: 1100px) and (max-height: 767px) {
+  .larare-ui .lu-lista { padding-block: var(--lu-avst-24) var(--lu-avst-16); }
+  .larare-ui .lu-lista .lu-kolumn { top: calc(-1 * var(--lu-avst-24)); }
+  .larare-ui .lu-detaljtopp { padding-top: var(--lu-avst-24); }
+}
+/* --- Under 1 100 px: detaljerna visas i stället för listan, och sidan rullar --- */
+@media (max-width: 1099px) {
+  .larare-ui .lu-yta, .larare-ui .lu-yta.lu-delad { grid-template-columns: minmax(0, 1fr); height: auto; }
+  .larare-ui .lu-delad > .lu-lista, .larare-ui .lu-stang { display: none; }
+  .larare-ui :is(.lu-lista, .lu-detalj), .larare-ui .lu-delad > .lu-lista { overflow: visible; padding: var(--lu-avst-32) var(--lu-avst-48) var(--lu-avst-48); }
+  .larare-ui .lu-detalj { padding-top: var(--lu-avst-16); border-left: 0; }
+  .larare-ui .lu-detalj > * { max-width: 640px; }
+  .larare-ui .lu-detaljtopp { position: static; padding: 0; }
+  .larare-ui .lu-tillbaka { display: inline-flex; }
+  .larare-ui .lu-lista .lu-kolumn { top: 0; }
+}
+@media (max-width: 799px) {
+  .larare-ui .lu-sidrubrik { font-size: var(--lu-text-5); }
+  .larare-ui :is(.lu-lista, .lu-detalj), .larare-ui .lu-delad > .lu-lista { padding: var(--lu-avst-24) var(--lu-avst-16) var(--lu-avst-48); }
+  .larare-ui .lu-detalj { padding-top: var(--lu-avst-8); }
+  .larare-ui .lu-spalter { grid-template-columns: minmax(0, 1fr); }
+  .larare-ui .lu-dolj-smal { display: none; }
+}

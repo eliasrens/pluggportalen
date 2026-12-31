@@ -1,0 +1,91 @@
+/* ==========================================================================
+   Lärarsidan – alla färger, textstorlekar, avstånd, hörn och skuggor (#993)
+   --------------------------------------------------------------------------
+   Den enda filen på lärarsidan som får innehålla färgkoder. Värdena är Hav ur
+   preview/larare-forslag-m/farger.css, och test/larare-ui-tokens.test.js håller
+   dem lika, räknar kontrasten (WCAG AA) och vaktar gränserna: 6 textstorlekar,
+   3 hörn och avstånden 4–48.
+   Allt gäller bara inuti .larare-ui. Mörkt är standard; ljust är
+   data-tema="ljus" på samma element. Prefixet --lu- krockar inte med elevsidans
+   variabler (--text, --bla …). Namnen säger vad färgen är till för.
+   ========================================================================== */
+
+.larare-ui {
+  color-scheme: dark;
+
+  /* Ytor och text */
+  --lu-bakgrund: #10141B;
+  --lu-yta: #181E28;            /* menyer som ligger ovanpå sidan */
+  --lu-linje: #2B3442;          /* tunna linjer mellan rader */
+  --lu-text: #EEF2F8;
+  --lu-text-svag: #A3AEBF;
+
+  /* Det man kan trycka på och det som är valt */
+  --lu-markering: #7DB2FF;      /* länkar, vald rad, fokusring, staplar */
+  --lu-knapp: #7DB2FF;          /* sidans huvudknapp och reglage som är på */
+  --lu-knapp-text: #0B1524;
+  --lu-hovring: #1B2B45;        /* raden under pekaren i en meny */
+
+  /* Gult betyder "kräver uppmärksamhet" och rött "ta bort". Används aldrig till annat. */
+  --lu-uppmarksamhet: #F5C451;
+  --lu-ta-bort: #FF9A8B;
+
+  --lu-skugga: 0 12px 32px color-mix(in srgb, var(--lu-bakgrund) 85%, transparent);
+
+  /* Räknas fram ur färgerna ovan, så att de följer med i båda lägena */
+  --lu-kant: color-mix(in srgb, var(--lu-text-svag) 75%, var(--lu-bakgrund)); /* fält och reglage: minst 3:1 */
+  --lu-knapp-hovring: color-mix(in srgb, var(--lu-knapp), var(--lu-text) 14%);
+
+  /* Text: sex storlekar */
+  --lu-typsnitt: system-ui, sans-serif;
+  --lu-text-1: 0.8125rem;       /* tabellhuvud, små förklaringar */
+  --lu-text-2: 0.9375rem;       /* knappar, detaljer, menyer */
+  --lu-text-3: 1.0625rem;       /* rader och löptext */
+  --lu-text-4: 1.3125rem;       /* avsnittsrubrik */
+  --lu-text-5: 1.75rem;         /* detaljytans rubrik, sidrubrik på mobil */
+  --lu-text-6: 2.625rem;        /* sidrubrik */
+
+  /* Avstånd */
+  --lu-avst-4: 4px;
+  --lu-avst-8: 8px;
+  --lu-avst-12: 12px;
+  --lu-avst-16: 16px;
+  --lu-avst-24: 24px;
+  --lu-avst-32: 32px;
+  --lu-avst-48: 48px;
+
+  /* Hörn */
+  --lu-horn-1: 4px;             /* kryssruta, fokusring runt text */
+  --lu-horn-2: 8px;             /* knapp, rad i en meny */
+  --lu-horn-3: 12px;            /* meny, reglage */
+
+  /* Mått som följer skärmen */
+  --lu-rad: clamp(40px, 5.7vh, 56px);
+  --lu-detaljbredd: clamp(360px, 31vw, 424px);
+}
+
+.larare-ui[data-tema="ljus"] {
+  color-scheme: light;
+  --lu-bakgrund: #FAFBFD;
+  --lu-yta: #F0F4FA;
+  --lu-linje: #D5DDE9;
+  --lu-text: #141B26;
+  --lu-text-svag: #4F5C70;
+  --lu-markering: #1D5FC4;
+  --lu-knapp: #1D5FC4;
+  --lu-knapp-text: #FFFFFF;
+  --lu-hovring: #DFEAFB;
+  --lu-uppmarksamhet: #805500;
+  --lu-ta-bort: #B3261E;
+  --lu-skugga: 0 12px 32px color-mix(in srgb, var(--lu-text) 18%, transparent);
+}
+
+@media (min-width: 1500px) {
+  .larare-ui { --lu-detaljbredd: 528px; }
+}
+@media (min-width: 1100px) and (max-height: 767px) {
+  .larare-ui { --lu-rad: clamp(38px, 5.4vh, 56px); }
+}
+@media (max-width: 1099px) {
+  .larare-ui { --lu-rad: 52px; }
+}
