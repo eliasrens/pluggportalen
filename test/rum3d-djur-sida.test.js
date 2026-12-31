@@ -2,6 +2,7 @@
 // Kör: node --test test/rum3d-djur-sida.test.js
 import { after, afterEach, before, test } from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { lager, matRum } from "../admin/qa-rum3d/matrum.mjs";
 import { djurFalt, slump, utan3d } from "./helpers/rum3d-elev.js";
 import { skapaSidRigg } from "./helpers/rum3d-sida.js";
@@ -230,6 +231,28 @@ test("namnskylten följer med djuret: namnet, pennan tills det har ett, och ruva
   assert.equal(skylten({ sort: "djur", namn: "Bamse" }, "Bamse"), "Bamse");
   assert.equal(skylten({ sort: "djur", namn: null }, "Hund"), "Hund ✏️");
   assert.equal(skylten({ sort: "agg", namn: null }, "Ägg"), "ruvar…");
+});
+
+test("skyltarna: namnet är text och aldrig HTML, de tar inga klick, och de försvinner med djuret, rummet och sidan", async () => {
+  const elak = '<img src=x onerror="alert(1)">';
+  const s = await rigg.oppna(elev({ ownedItems: ["soffa", "rum-2"], farm: { ...GARD, animals: [{ ...GARD.animals[0], name: elak }] }, roomAnimals: [hund(1), hund(2)],
+    room: framme({ "animal_horse#1": { x: 0, z: 0 }, "hund#1": { x: 2, z: 0 } }), extraRooms: { 0: framme({ "hund#2": { x: 0, z: 0 } }) } }), { stilla: true });
+  const namnen = () => skyltar(s).map((e) => e.textContent);
+  assert.ok(namnen()[0].includes(elak) && !s.rot.querySelectorAll(".rum3d-skylt").some((e) => e.querySelector("img")), namnen()[0]);
+  const css = readFileSync(new URL("../src/styles/65-rum-3d.css", import.meta.url), "utf8");
+  assert.match(css, /\.rum3d-skyltar \{[^}]*pointer-events: none/);
+  assert.doesNotMatch(css, /\.rum3d-(skylt|hjartan)\b[^{]*\{[^}]*pointer-events/);
+  await s.steg(20);
+  assert.ok(await s.steg(10) <= 21, "rummet vilar med skyltarna framme");
+  s.yta.focus();
+  while (s.rot.querySelector(".rum3d-vald").textContent !== "Hund 1") await s.tangent("ArrowRight");
+  await s.knapp("Lägg i lådan");
+  assert.equal(namnen().length, 1);
+  await s.knapp("2", s.titel);
+  assert.deepEqual(namnen(), ["Hund 2"]);
+  const { rot } = s;
+  await s.stang();
+  assert.equal(rot.querySelectorAll(".rum3d-skylt").length, 0);
 });
 
 test("två rum: djur som är framme i ett annat rum finns i lådan med sitt rum, och ett klick flyttar hit dem", async () => {
