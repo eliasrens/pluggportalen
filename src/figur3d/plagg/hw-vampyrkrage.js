@@ -1,8 +1,8 @@
 // Vampyrkragen i 3D. Måtten kommer ur hw-art-kostymer.js: en hög krage som är öppen fram, med lila insida och en brosch.
 
 import { TUNN, black, del, ritat } from "../delar.js";
-import { brost, krage, lapp, ner } from "../halsar.js";
-import { agg, antal, mjuk, rutnat, slinga } from "../nat.js";
+import { brost, krage, lapp, ner, smyckesstreck } from "../halsar.js";
+import { agg, antal, mjuk, oval, rutnat, slinga } from "../nat.js";
 import { urBild } from "../plaggbild.js";
 
 const B = urBild("hals", 48, 42), NATT = "#4C4661", LILA_MORK = "#7E62B8", G = Math.PI / 180;
@@ -25,11 +25,11 @@ function vampyrkrage(matt) {
   const vikt = ([x, , z]) => Math.abs(Math.atan2(x - 50, z)) < 68 * G;
   const brosch = [50, B.y(25) + dy, yta(50, B.y(25) + dy) + 2.4];
   return [
-    ...lapp(`M${B.x(12)} ${B.y(21) + dy} Q50 ${B.y(29) + dy} ${B.x(36)} ${B.y(21) + dy} L${B.x(38)} ${B.y(31.5) + dy} Q50 ${B.y(39) + dy} ${B.x(10)} ${B.y(31.5) + dy} L${B.x(12)} ${B.y(21) + dy}`, [50, B.y(29.6) + dy], yta, NATT),
+    ...lapp(`M${B.x(12)} ${B.y(19) + dy} Q50 ${B.y(23) + dy} ${B.x(36)} ${B.y(19) + dy} L${B.x(38)} ${B.y(31.5) + dy} Q50 ${B.y(39) + dy} ${B.x(10)} ${B.y(31.5) + dy} L${B.x(12)} ${B.y(19) + dy}`, [50, B.y(27.6) + dy], yta, NATT),
     // Närmast öppningen är kragen vikt utåt, så att det lila syns framifrån som i bilden.
     ...[true, false].map((lila) => ritat("bal", { pos: utsida.pos, tri: utsida.tri.filter((t) => vikt(utsida.pos[t[0]]) === lila).map(([a, b, c]) => [c, b, a]) }, lila ? LILA_MORK : NATT)), ritat("bal", insida, LILA_MORK),
     black("bal", slinga(runt, 1.25, 6)),
-    del("bal", agg(brosch, [2.5, 2.5, 1.8], 14, 8), "#F7C948", { kant: 2 }),
+    del("bal", agg(brosch, [2.5, 2.5, 1.8], 14, 8), "#F7C948", { kant: 0 }), smyckesstreck(oval(brosch[0], brosch[1], 2.9, 2.9, 14), brosch[2], 1),
     ritat("bal", agg([brosch[0], brosch[1], brosch[2] + 1.2], [1.2, 1.2, 1], 10, 6), "#B79BE0"),
   ];
 }

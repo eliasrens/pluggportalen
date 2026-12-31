@@ -28,10 +28,9 @@ export const krage = (matt, { fram = 61.8, sida = 59.4 } = {}) => {
   const { kropp, hals } = matt, dess = hals.fram - 68.4, bak = sida + lyft(matt), smal = 0.32 + 0.38 * mjuk(12, 18, kropp.runt(Math.PI / 2, bak)[0]);
   return (a, r) => {
     const c = Math.max(0, Math.cos(a)) ** 1.6, y = bak + (fram + klam(dess, 0, 1.5) - bak) * c, [x, z] = kropp.runt(a, y);
-    const inne = Math.hypot(HALS[0] * Math.sin(a), HALS[1] * Math.cos(a)), k = Math.max(1, inne / (Math.hypot(x, z) || 1e-6));
-    const [X, Z] = Math.hypot(x, z) < 1e-6 ? [HALS[0] * Math.sin(a), HALS[1] * Math.cos(a)] : [x * k, z * k];
-    const ut = r * (1 - smal * Math.sin(a) ** 2);
-    return [50 + X + ut * Math.sin(a), y, Z + ut * Math.cos(a)];
+    const s = Math.sin(a), k = Math.cos(a), X = Math.sign(s) * Math.max(Math.abs(x), HALS[0] * Math.abs(s)), Z = Math.sign(k) * Math.max(Math.abs(z), HALS[1] * Math.abs(k));
+    const ut = r * (1 - smal * s * s);
+    return [50 + X + ut * s, y, Z + ut * k];
   };
 };
 

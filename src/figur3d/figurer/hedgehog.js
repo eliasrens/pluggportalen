@@ -10,6 +10,11 @@ import { DJUP, HUVUD, huvud, kalott, leende, linje, nos, over, par, stdHuvud, st
 const TAGG = "#8A6242", HUD = "#E7C9A5", MAGE = "#F3E3CE", KANT = 1.6;
 const KROPP = profilUr("M50 58.5 Q41 58.5 36 62 Q32 63 32 66 C28 86 30 104 50 104", 9);
 const kropp = kroppYta(KROPP, DJUP);
+/** Till det som sitter runt halsen: framtill går det utanpå taggkragen, som är lika vid hela vägen upp till hakan. */
+const runt = (a, y) => {
+  const r = Math.max(radieVid(KROPP, y), y < 66 ? (radieVid(KROPP, 65) + 1.6) * Math.min(1, Math.max(0, Math.cos(a) * 2)) : 0);
+  return [r * Math.sin(a), r * DJUP * Math.cos(a)];
+};
 
 /** En tagg ut från ytan: normalen dras bakåt och nedåt. */
 function pekar(led, [x, y, z], n, langd, r, [bakat, ner]) {
@@ -52,7 +57,7 @@ const krona = () => {
 
 export const recept = {
   matt: stdMatt({
-    kropp: { profil: KROPP, djup: DJUP }, huvud: kulHuvud(...HUVUD), mun: 50,
+    kropp: { profil: KROPP, djup: DJUP, runt }, huvud: kulHuvud(...HUVUD), mun: 50,
     vila: { armV: 32, armH: 55, ga: 35 },
     leder: { armV: { vid: [35, 68, 0] }, armH: { vid: [65, 68, 0] } },
     hand: { V: [27, 83, HANDFRAM], H: [80, 79, HANDFRAM] },
