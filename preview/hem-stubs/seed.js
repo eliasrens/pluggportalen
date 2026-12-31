@@ -8,9 +8,11 @@
 //     elever som övat i veckan och elever som inte övat på över 2 veckor
 //   * en Live-match som pågår med 4B; 4A har fokusläge (ur #804-sådden)
 //   * 4A har tilldelade områden (Kom igång steg 2 klart för årskurskontot)
+//   * läxor, frågestunder och avslutade Live-matcher: undervisning.js (#996)
 // ============================================================================
 
 import { seed as minaKlasser } from "../mina-klasser-stubs/seed.js";
+import { seed as undervisning } from "./undervisning.js";
 
 const dag = (n) => {
   const d = new Date();
@@ -83,4 +85,5 @@ export function seed(satt) {
     name: "Klassmatch: 4B mot 4A", status: "live", gameMode: "quiz", participatingClassIds: ["4b", "4a"],
     createdBy: "stub-admin", createdByName: "Elias", createdAt: ts(5 * 6e4),
   });
+  undervisning(satt);
 }

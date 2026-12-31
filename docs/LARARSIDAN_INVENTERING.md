@@ -1142,6 +1142,7 @@ Alla ligger i [`lararsida-fore/`](lararsida-fore/), 1 280 px breda, med påhitta
 | Läxor, Live, Fråga klassen, Mattematchen | `admin-laxor`, `-laxor-ny`, `-live`, `-fraga`, `-fraga-ny`, `-fraga-resultat`, `-mattematchen`, `-mattematchen-tavling`, `arskurs-live` |
 | Admin och hjälp | `admin-admin-skapa`, `-admin-dopom`, `-admin-tabort`, `-konton`, `-sasong`, `-hjalp` |
 | Projektorvyerna | `projektor-live`, `projektor-laxa`, `projektor-fraga` |
+| Före #996, mörkt och ljust (samma sådd som förhandsvisningen) | `996-projektor-laxa`, `996-projektor-fraga`, `996-projektor-live` och `996-forhandsvisa-som-elev`, alla med `-mork` och `-ljus`. Bilderna är tagna före ombygget. De tre utan rörelse är lika punkt för punkt i mörkt och ljust, eftersom läget inte påverkar vyerna |
 | Elevsidan, öva | `elev-plugga`, `-omrade`, `-spela-quiz`, `-lasresan`, `-ekvationsresan`, `-brakresan`, `-hitta-ratt`, `-schack`, `-matchdagen`, `-prov` |
 | Elevsidan, övrigt | `elev-logga-in`, `-hem`, `-by`, `-rum`, `-gard`, `-laggard`, `-skolan`, `-shoppen`, `-profil`, `-laxor`, `-live`, `-fraga` |
 
