@@ -123,8 +123,6 @@ body.larare-lage .container {
 .teacher-dark input:not([type]),
 .teacher-dark select,
 .teacher-dark textarea,
-.teacher-dark .new-class #new-name,
-.teacher-dark .new-class #new-count,
 .teacher-dark .cell {
   background: var(--t-surface-2);
   border: 1.5px solid var(--t-border-strong);
@@ -140,8 +138,6 @@ body.larare-lage .container {
 .teacher-dark input:focus,
 .teacher-dark select:focus,
 .teacher-dark textarea:focus,
-.teacher-dark .new-class #new-name:focus,
-.teacher-dark .new-class #new-count:focus,
 .teacher-dark .cell:focus {
   outline: none;
   border-color: var(--t-accent);

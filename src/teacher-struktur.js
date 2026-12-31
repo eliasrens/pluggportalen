@@ -35,12 +35,12 @@ export const PLACERING = {
     live: { roll: "alla", efter: "Undervisning → Live (Ny match, Pågår, Historik; och Starta Live på Hem)", del: "–" },
     // #931 (epic #929 Fråga klassen).
     fraga: { roll: "alla", efter: "Undervisning → Fråga klassen (och Ny fråga på Hem)", del: "–" },
-    mattematchen: { roll: "admin", efter: "Undervisning → Mattematchen (och kort på Admin → Klasser)", del: "–" },
+    mattematchen: { roll: "admin", efter: "Undervisning → Mattematchen", del: "–" },
     // #994: Material (#/larare/material) blev två sidor.
     plugga: { roll: "alla", efter: "Material → Plugga-områden", del: "–" },
     spel: { roll: "alla", efter: "Material → Spel och resor (flikarna nedan)", del: "–" },
     // #994: förr Admin → Översikt (#/larare/admin).
-    klasser: { roll: "admin", efter: "Admin → Klasser → kort: Skapa klass · Döp om klass · Ta bort klass · Lärarkonton · Säsong · Hitta rätt! · Mattematchen", del: "F" },
+    klasser: { roll: "admin", efter: "Admin → Klasser → en rad per klass (⋯ Döp om, Ta bort) och Skapa klass på en egen sida", del: "–" },
     konton: { roll: "admin", efter: "Admin → Lärarkonton", del: "–" },
     sasong: { roll: "admin", efter: "Admin → Säsong", del: "–" },
     hjalp: { roll: "alla", efter: "Profilmenyn → Hjälp och guide (guider med direktlänkar; hjälptexter överst på sidorna under Klassen och Material)", del: "–" },
@@ -51,7 +51,7 @@ export const PLACERING = {
     lasresan: { roll: "alla", efter: "Material → Spel och resor → Läsresan (förklaring + länk till nivåerna)", del: "–" },
     ekvationsresan: { roll: "alla", efter: "Material → Spel och resor → Ekvationsresan (prova som lärare)", del: "–" },
     brakresan: { roll: "alla", efter: "Material → Spel och resor → Bråkresan (testläge)", del: "–" },
-    "hitta-ratt": { roll: "admin", efter: "Material → Spel och resor → Hitta rätt! (och kort på Admin → Klasser)", del: "–" },
+    "hitta-ratt": { roll: "admin", efter: "Material → Spel och resor → Hitta rätt!", del: "–" },
     schack: { roll: "alla", efter: "Material → Spel och resor → Schack (prova mot datorn)", del: "–" },
   },
   sektioner: {

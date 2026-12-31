@@ -53,3 +53,9 @@
 @container uv-lista (max-width: 700px) {
   .ma-sida .lu-yta:not(.lu-delad) .ma-bildrad .uv-medforst + .uv-atgard { padding-left: calc(32px + var(--lu-avst-12)); }
 }
+
+/* Hjälp och guide: stegen i en guide */
+.hj-sida .uv-del { max-width: 860px; }
+.hj-sida .hj-steg { display: grid; gap: var(--lu-avst-12); margin: 0; padding-left: var(--lu-avst-24); }
+.hj-sida .hj-steg li::marker { color: var(--lu-text-svag); font-variant-numeric: tabular-nums; }
+.hj-sida .hj-steg a { color: var(--lu-markering); text-underline-offset: 4px; }

@@ -13,19 +13,6 @@
    medlemshantering (teacher-classes.js / teacher-class-accounts.js).
    ========================================================================== */
 
-/* Antal-fältet i "Skapa ny klass"-formuläret. */
-.new-class #new-count {
-  flex: 0 0 96px;
-  width: 96px;
-  padding: 10px 12px;
-  border: 2px solid #dbe6f5;
-  border-radius: 12px;
-  font: inherit;
-  color: var(--text);
-  background: #fff;
-}
-.new-class #new-count:focus { outline: none; border-color: var(--bla); }
-
 /* Panel med genererade inloggningsuppgifter (visas en gång vid skapande). */
 .cred-panel {
   margin-top: 12px;

@@ -28,7 +28,7 @@ const FRAN = { "live/live.css": "/* --- Lärare: Live-fliken" };
 /** Läget 2026-12-31, när listan skrevs. Höj aldrig de här talen. */
 const START = { filer: 42, farger: 983 };
 const UNDANTAG = {
-  "brakresan/larare/larare.css": 79,
+  "brakresan/larare/larare.css": 75,
   "ekvationsresan/larare.css": 41,
   "hitta-ratt/larare/hitta-ratt-larare.css": 2,
   "klasscenter/kc-larare-pokal.css": 13,

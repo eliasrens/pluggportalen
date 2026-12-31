@@ -157,19 +157,6 @@
 .brr-kommentar { margin: 4px 0 0; font-style: italic; }
 
 /* --- testläget --------------------------------------------------------------- */
-.brl-testbanner {
-  display: flex; align-items: center; gap: 10px; margin: 0 0 12px; padding: 10px 14px; border-radius: 12px;
-  border: 2px dashed #ffd34d; background: rgba(255, 211, 77, 0.08); color: var(--t-text, #e7edf3);
-}
-.brl-test-grupp h3 { margin: 16px 0 6px; }
-.brl-test-lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
-.brl-test-rad { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 8px 0; border-bottom: 1px solid var(--t-border, rgba(255, 255, 255, 0.09)); }
-.brl-test-namn { flex: 1 1 260px; }
-.brl-test-huvud { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; }
-.brl-test-huvud h3 { margin: 0; display: flex; align-items: center; gap: 8px; }
-.brl-test-huvud .brl-delar { margin: 0; }
-.brl-seed { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-left: auto; }
-.brl-seed .input { width: 200px; }
 .brl-ljus { margin-top: 10px; display: grid; gap: 16px; }
 .brl-ljus > .brl-test-uppg { background: #fff; box-shadow: 0 4px 14px rgba(31, 45, 74, 0.08); display: grid; gap: 10px; }
 .brl-test-knappar { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -178,7 +165,7 @@
 .brl-facit p { margin: 2px 0; }
 
 /* Textfälten (kommentar, variant) – samma höjd som knapparna. */
-.teacher-dark .brr-komm, .teacher-dark .brl-seed .input {
+.teacher-dark .brr-komm {
   min-height: 40px; padding: 6px 10px; border-radius: 10px; font: inherit;
   background: var(--t-raised, #202a36); color: var(--t-text, #e7edf3); border: 1px solid var(--t-border-strong, #3a4656);
 }
