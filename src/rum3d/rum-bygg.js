@@ -107,25 +107,31 @@ export function skuggaUtanKontur(mesh) {
 
 const SLACKT = 0.7; // så ljus är en släckt lampskärm mot en tänd
 
-/** Vanligt matt material där hörn med glod = 1 lyser själva, och konturen alltid. styrka 0 = släckt. */
-export function glodMaterial(T, { styrka = 1, ...val } = {}) {
+/** Vanligt matt material där hörn med glod = 1 lyser själva, och konturen alltid. styrka 0 = släckt. kontur = dess T.Color. */
+export function glodMaterial(T, { styrka = 1, kontur = new T.Color(tal(INK)), ...val } = {}) {
   const mat = new T.MeshLambertMaterial({ vertexColors: true, ...val });
   mat.onBeforeCompile = (program) => {
     program.uniforms.glodStyrka = { value: styrka };
+    program.uniforms.konturFarg = { value: kontur };
     program.vertexShader = program.vertexShader
       .replace("#include <common>", "#include <common>\nattribute float glod;\nvarying float vGlod;")
       .replace("#include <begin_vertex>", "#include <begin_vertex>\nvGlod = glod;");
     program.fragmentShader = program.fragmentShader
-      .replace("#include <common>", "#include <common>\nuniform float glodStyrka;\nvarying float vGlod;")
+      .replace("#include <common>", "#include <common>\nuniform float glodStyrka;\nuniform vec3 konturFarg;\nvarying float vGlod;")
       .replace("#include <emissivemap_fragment>", `float glod = min( vGlod, 1.0 ), tand = vGlod > 1.5 ? 1.0 : glodStyrka;
+        if ( vGlod > 1.5 ) diffuseColor.rgb = konturFarg;
         totalEmissiveRadiance += diffuseColor.rgb * glod * tand;
         diffuseColor.rgb *= 1.0 - glod * mix( ${(1 - SLACKT).toFixed(2)}, 1.0, tand );`);
   };
   return mat;
 }
 
+/** vald och valdSlackt är för den enda sak som är vald eller flyttas. De delar konturfärg: vald.userData.kontur (T.Color). */
 export function byggMaterial(T) {
+  const kontur = new T.Color();
   return {
+    vald: Object.assign(glodMaterial(T, { kontur }), { userData: { kontur } }),
+    valdSlackt: glodMaterial(T, { styrka: 0, kontur }),
     kropp: glodMaterial(T),
     slackt: glodMaterial(T, { styrka: 0 }),
     kant: new T.MeshBasicMaterial({ color: tal(INK), side: T.BackSide }),

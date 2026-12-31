@@ -37,7 +37,7 @@ Allt ligger i `src/rum3d/` och laddas med `import()` från `pages-varld.js`, ald
 | `rum-mobler.js` | Möbleringen: vad som är valt, vad eleven håller i, ångra (40 steg). Ingen DOM |
 | `rum-ledigt.js` | Får saken plats, var finns en ledig plats, går det att gå från dörren |
 | `rum-styr.js` | Mus, finger och tangenter |
-| `rum-lada-vy.js`, `rum-hud.js`, `rum-markor.js` | Lådan, knapparna och raderna, den gröna och röda plattan |
+| `rum-lada-vy.js`, `rum-hud.js`, `rum-markor.js` | Lådan, knapparna och raderna, den gröna och röda plattan, konturen runt den valda saken |
 | `rum-djurbild.js` | Bilder och namn på elevens egna djur |
 | `rum-spara.js`, `rum-ko.js`, `rum-kvar.js` | Sparningen, se nedan |
 | `rum-andra.js`, `rum-data.js`, `rum-lada.js`, `rum-agda.js` | Reglerna för datan (#1009) |

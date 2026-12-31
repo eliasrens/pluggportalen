@@ -31,7 +31,7 @@ import { platsIRum } from "./rum-plats.js";
 import { skapaSkymt } from "./rum-skymt.js";
 import { GANG } from "./rum-tal.js";
 
-const KAMERA = { bakom: 3.4, upp: 2.2, blick: 0.8, fram: 1.2 };
+const KAMERA = { bakom: 2.9, upp: 1.95, blick: 0.85, fram: 1.2, svang: 7 }; // skissens tal
 const SYNFALT = 55, SMALAST = 38, STORST = 74; // grader: på höjden, minst på bredden, och mest på höjden
 const LUTNING = 0.05; // kameran sitter lågt, så bilden behöver knappt luta
 const NER = -0.08; // figur.js ställer figuren en bit över marken, för Gruvans räls
