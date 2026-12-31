@@ -8,13 +8,14 @@
 //
 // API
 //   startaForsok(packId)        → attemptId  (hittaRattAttempts/{id}, startedAt = serverns tid)
-//   skickaOmgang(attemptId, svar) → { result, pb, nyttRekord, coins, top, egen,
-//                                    plats, antal, leaderboard }
+//   skickaOmgang(attemptId, svar) → { packId, result, pb, nyttRekord, coins,
+//                                    leaderboard: false }
 //     svar: punkt [{ itemId, lon, lat }] · område [{ itemId, omrade, ms }]
 //     Kastar HittaRattFel { code, message }. Nätfel → anropa igen med SAMMA
 //     attemptId (idempotent: samma svar, inga dubbla coins).
 //   hamtaTopplista(packId, uid?) → { typ, titel, max, top, egen, plats, antal }
 //     EN läsning (hittaRattBoards/{packId}) – inga läsningar per elev (#231).
+//     Bara när MELLAN_KLASSER.topplistor är på (gamemode-visibility.js).
 // ============================================================================
 
 import { app, db } from "../firebase-config.js";
@@ -24,7 +25,7 @@ import {
 import { getFunctions, httpsCallable } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-functions.js";
 import { currentStudentId, invalidateStudentData } from "../data.js";
 import { topplista } from "./delat/rank.js";
-import { invalideraLedare } from "./hr-pokal-rum.js";
+import { invalideraPokaler } from "./hr-pokal-rum.js";
 import { invalideraKatalog } from "./hr-egna-data.js";
 
 const REGION = "europe-west1";
@@ -59,7 +60,7 @@ export async function skickaOmgang(attemptId, svar) {
     // tappat svar ger coins 0 men krediteringen har ändå skett (#608).
     if (res?.coins > 0 || res?.result?.godkanda > 0) invalidateStudentData(currentStudentId());
     // Ledarna kan ha bytts (#610) – huset läser om pokalerna vid nästa besök.
-    invalideraLedare();
+    invalideraPokaler();
     invalideraKatalog(); // egna pack: ny version/topplista syns direkt (#633)
     return res;
   } catch (err) {
