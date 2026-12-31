@@ -10,6 +10,7 @@
 //   await window.matSiluett(id, val)     { id, fram, bak, … } i procent. val = { klader, enkel }
 //   await window.matAlla(val)            samma för alla registrerade figurer
 //   await window.bildkarta(val)          lägger en karta över många figurer sist på sidan, se karta.js
+//   await window.matFart(val), matMinne(50)   farten och minnet, se fart.js
 
 import { avatarKonstKlar, avatarMarkup, avatarName, avatarSvg, characterSvg } from "../../src/avatars.js";
 import { avatarBakMarkup } from "../../src/avatar-bak/avatar-bak.js";
@@ -17,6 +18,7 @@ import { getItem } from "../../src/shop-items.js";
 import { RORELSER, skapaFigur } from "../../src/figur3d/figur3d.js";
 import { REGISTER, STANDARD, figurLaddare } from "../../src/figur3d/register.js";
 import { harWebGL, laddaThree } from "../../src/tre/tre-ladda.js";
+import { byggProv } from "./fart.js";
 import { byggKarta } from "./karta.js";
 import { jamfor, lasDagens, lasDuk } from "./matning.js";
 import { PALL, SANG, STOL, byggSak } from "./mobler.js";
@@ -276,11 +278,13 @@ async function starta() {
     for (const [o] of fore) o.visible = o === mobelTill(rorelse, sits);
     stativ.add(ny.grupp);
     ritaVy(duk, b, h, grader, upp, { ...(SCEN[rorelse] ?? SCEN.annars), ...kamera });
+    duk.ritanrop = renderer.info.render.calls - (mobelTill(rorelse, sits) ? 1 : 0);
     ny.slapp();
     for (const [o, syns] of fore) o.visible = syns;
     return duk;
   }
   window.bildkarta = (o) => byggKarta(kartbild, { figurer: Object.keys(FIGURER), namnPaFigur: figurnamn, ...o });
+  Object.assign(window, byggProv({ T, renderer, scen, skapaFigur, FIGURER, plats }));
   $("mat").addEventListener("click", async () => {
     $("mat").disabled = true;
     const rader = await window.matAlla({ klader: burna(), enkel: val.form === "enkel" });
