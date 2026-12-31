@@ -9,12 +9,13 @@ const B = urBild("hals", 48, 42), NATT = "#4C4661", LILA_MORK = "#7E62B8", G = M
 const OPPEN = 14; // grader från rakt fram till kragens kant
 
 function vampyrkrage(matt) {
-  const vid = krage(matt, { fram: 64.5 }), dy = ner(matt), yta = brost(matt, 62);
+  const vid = krage(matt, { fram: 64.5, folj: 6 }), dy = ner(matt), yta = brost(matt, 62), { skagg } = matt.hals;
   /** Kragen i hållet a: från halsen upp och ut. Spetsarna är högst snett fram, som i bilden. v = 0 nere, 1 uppe. */
   const punkt = (u, v, ut) => {
     const grader = OPPEN + (360 - 2 * OPPEN) * u, a = grader * G, g = Math.min(grader, 360 - grader);
     const hog = 13 * mjuk(OPPEN - 6, 56, g) - 4.6 * mjuk(62, 130, g), [x, y, z] = vid(a, 0.6 + ut + 4.6 * v ** 1.4 * mjuk(OPPEN, 50, g));
-    return [x, y - hog * v, z];
+    const Y = y - hog * v;
+    return [x, Y, g < 90 && skagg ? Math.max(z, skagg(x, Y) + 1.2 + ut) : z]; // utanpå skägget
   };
   const nu = antal(44, 26), nv = antal(5, 3), sida = (ut) => rutnat(nu, nv, (u, v) => punkt(u, v, ut));
   const utsida = sida(1.1), insida = sida(0), runt = [];

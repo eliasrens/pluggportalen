@@ -92,4 +92,6 @@ export function byggSkugga(T) {
   return skugga;
 }
 
+/** Samma antal, räknat på delarna: konturen är lika många till. */
+export const antalNat = (delar) => delar.reduce((s, d) => s + d.nat.tri.length * (d.kant ? 2 : 1), 0);
 export const antalTrianglar = (geo) => (geo ? geo.index.count / 3 : 0);

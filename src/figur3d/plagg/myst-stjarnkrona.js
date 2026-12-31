@@ -19,7 +19,7 @@ function stjarnan(grader, R0) {
 }
 
 const stjarnkrona = () => [
-  krona(R, 20.5, (t) => B.y(5) + (B.y(21) - B.y(5)) * t, "#F7C948"),
+  ...krona(R, 20.5, (t) => B.y(5) + (B.y(21) - B.y(5)) * t, "#F7C948"),
   vulst(R - 0.3, 20, [1.9, 1.1], "#F2A93B"),
   insida(R - 0.4, 21.6, "#C9862A"),
   fotstreck(15.6),

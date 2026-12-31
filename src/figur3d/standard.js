@@ -29,6 +29,9 @@ export const stdMatt = ({ vila, ...val } = {}) => skapaMatt({
 export const stickerPar = (namn, [fx, fy, fz = 0], [sx, sy, sz = 0], r) =>
   par((d) => [{ namn, fot: [50 + d * (fx - 50), fy, fz], spets: [50 + d * (sx - 50), sy, sz], r }]);
 
+/** Det som en tät hatt döljer: horn, öron och antenner som är smalare än hatten. Se `tacker` i hattar.js. */
+export const doljs = (delar) => delar.map((d) => ({ ...d, doljs: true }));
+
 /** Ben, bål, mage och armar. mage: null = ingen. */
 export const stdKropp = ({ fot }, pals, mage, { fotter = pals, ben = pals, armfarg = pals, handfarg = armfarg } = {}) => [
   ...benen(fot, fotter, ben),

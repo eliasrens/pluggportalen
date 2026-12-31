@@ -18,16 +18,18 @@ export const krets = ({ kropp, hals }) => (a, luft) => {
 
 /** Halsens halva bredd och djup. Kragen går aldrig innanför: högst upp är standardkroppen bara en spets. */
 const HALS = [8.2, 9.4];
-/** Så mycket högre plagget sitter vid sidorna och bak på den som är bred hela vägen upp: där sitter armarna längre ut. */
-const lyft = ({ hals }) => (hals.nacke < 61 ? Math.max(-9, (hals.nacke - 61) * 2) : 0);
+/** Så mycket högre plagget sitter vid sidorna och bak på den som är bred hela vägen upp: där sitter armarna längre ut. hals.lyft anges när
+ * det är något annat i vägen. */
+export const lyft = ({ hals }) => hals.lyft ?? (hals.nacke < 61 ? Math.max(-9, (hals.nacke - 61) * 2) : 0);
 /**
  * Mitten av ett tjockt plagg runt halsen. Fram ligger det på bildens höjd (`fram`), och vid sidorna och bak ovanför axlarna.
+ * folj = så långt det högst följer med ner på den som har något framför bröstet.
  * r = hur mycket plaggets tjocklek tar utanför kroppen. Vid sidorna är det tunnare, så att en arm som vinkar går fri.
  */
-export const krage = (matt, { fram = 61.8, sida = 59.4 } = {}) => {
+export const krage = (matt, { fram = 61.8, sida = 59.4, folj = 1.5 } = {}) => {
   const { kropp, hals } = matt, dess = hals.fram - 68.4, bak = sida + lyft(matt), smal = 0.32 + 0.38 * mjuk(12, 18, kropp.runt(Math.PI / 2, bak)[0]);
   return (a, r) => {
-    const c = Math.max(0, Math.cos(a)) ** 1.6, y = bak + (fram + klam(dess, 0, 1.5) - bak) * c, [x, z] = kropp.runt(a, y);
+    const c = Math.max(0, Math.cos(a)) ** 1.6, y = bak + (fram + klam(dess, 0, folj) - bak) * c, [x, z] = kropp.runt(a, y);
     const s = Math.sin(a), k = Math.cos(a), X = Math.sign(s) * Math.max(Math.abs(x), HALS[0] * Math.abs(s)), Z = Math.sign(k) * Math.max(Math.abs(z), HALS[1] * Math.abs(k));
     const ut = r * (1 - smal * s * s);
     return [50 + X + ut * s, y, Z + ut * k];

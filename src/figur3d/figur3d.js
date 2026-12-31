@@ -16,7 +16,7 @@
 // Hela gränssnittet står i docs/FIGURER-3D.md.
 // ============================================================================
 
-import { antalTrianglar, byggGeo, byggMaterial, byggSkugga, dela } from "./bygg.js";
+import { antalNat, antalTrianglar, byggGeo, byggMaterial, byggSkugga, dela } from "./bygg.js";
 import { PER_METER } from "./delar.js";
 import { medDetalj } from "./nat.js";
 import { REGISTER, STANDARD, figurLaddare, saknasI3d } from "./register.js";
@@ -121,8 +121,16 @@ export function skapaFigur(T, { avatarId, evo, avatarItems = [], rorelse = "sta"
   /** Kroppen är en geometri, kläderna en och det genomskinliga en. Med skuggan högst fyra ritanrop. */
   function byggForm({ baraKlader = !!kropp.meshar.kropp } = {}) {
     const { recept, material } = kropp, { matt } = recept, bygg = (f) => medDetalj(enkel ? ENKEL : 1, () => f(matt));
-    if (!baraKlader) satMesh("kropp", bygg(recept.delar), material.tat);
-    const { tata, genom } = dela(burna.flatMap((plagg) => bygg(plagg.delar)));
+    // En tät hatt döljer hornen och antennerna under sig (doljs). De ligger sist i kroppen, så att de går att hoppa över.
+    const tacker = burna.find((plagg) => plagg.tacker)?.tacker;
+    if (!baraKlader) {
+      const delar = bygg(recept.delar), synliga = delar.filter((d) => !d.doljs);
+      satMesh("kropp", [...synliga, ...delar.filter((d) => d.doljs)], material.tat);
+      kropp.synliga = 3 * antalNat(synliga);
+    }
+    kropp.meshar.kropp.geometry.setDrawRange(0, tacker ? kropp.synliga : Infinity);
+    const spetsar = tacker === "spetsar" && recept.spetsar ? bygg(recept.spetsar) : [];
+    const { tata, genom } = dela([...burna.flatMap((plagg) => bygg(plagg.delar)), ...spetsar]);
     satMesh("klader", tata, material.tat);
     satMesh("genom", genom, material.genom);
     satStall(stallNu());

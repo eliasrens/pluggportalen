@@ -33,7 +33,7 @@ export const recept = {
   matt: skapaMatt({
     kropp: { profil: PROFIL, djup: DJUP },
     huvud: aggHuvud(PROFIL, DJUP, 60), ogon: OGON, mun: 46,
-    vila: { armV: 33, armH: 42, ga: 33, sova: 32, sitt: 33 },
+    vila: { armV: 33, armH: 42, ga: 33, sova: 32, sitt: 33, upp: 112 },
     leder: { armV: { vid: [31, 66, 0] }, armH: { vid: [69, 66, 0] } },
     hand: { V: [22, 80, HANDFRAM], H: [79, 77, HANDFRAM], r: 3.9 },
     hals: { nacke: 58 },

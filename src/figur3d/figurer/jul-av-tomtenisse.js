@@ -38,7 +38,7 @@ const skaggkontur = ({ pos, tri }) => {
 const spanne = () => ritat("bal", slinga([[46.2, 86], [53.8, 86], [55, 87.2], [55, 90.8], [53.8, 92], [46.2, 92], [45, 90.8], [45, 87.2], [46.2, 86]].map(([x, y]) => [x, y, KROPPEN.djup(89) + 1.1]), 1.1), GULD, { glod: 0.6 });
 
 export const recept = {
-  matt: stdMatt({ ogon: OGON, mun: 52, hals: { fram: 70.5 }, hatt: { ...HATT, luva: 9.5 }, sticker: [{ namn: "luvans spets", fot: [68, 14, 0], spets: [73.5, 17.5, 0], r: 5 }] }),
+  matt: stdMatt({ ogon: OGON, mun: 52, hals: { fram: 70.5, skagg: skagg().yta }, hatt: { ...HATT, luva: 9.5 }, sticker: [{ namn: "luvans spets", fot: [68, 14, 0], spets: [73.5, 17.5, 0], r: 5 }] }),
   delar: (matt) => {
     const skagget = skagg(), ansikte = over(hogst(huvud, skagget.yta), 1.6); // utanpå strecket
     return [

@@ -1,7 +1,7 @@
 // ============================================================================
 // Figurerna i 3D (#1036): det som hattarna delar. En hatt ritas för standardhuvudet, och passaHatt (fasten.js) flyttar den.
 //
-//   hattrecept(bygg, vila)   receptet. vila = höjden där hatten möter hjässan, till figurer med platt huvud
+//   hattrecept(bygg, vila, tacker)   receptet. vila = höjden där hatten möter hjässan, till figurer med platt huvud
 //   insida, fotstreck, bratte, vulst, kupa, krona, bygel   formerna
 //
 // Huvudet är en kula. En hatt som är smalare än huvudet når därför inte lika långt ner i pannan som i den platta bilden:
@@ -15,8 +15,12 @@ import { antal, kroppYta, ror, rutnat, slinga, svarvad, utat } from "./nat.js";
 /** Konturens tjocklek på hattar: bildens streck blir lite smalare, för hattens bild är förminskad. */
 export const STRECK = 2.4;
 
+/**
+ * tacker = hatten är så tät att horn, öron och antenner som är märkta `doljs` inte ritas under den. "allt" = inget syns, som i
+ * bilden. "spetsar" = figurens `spetsar` ritas i stället: hela bitar som går rent genom hatten.
+ */
 /** Alla hattar utom kepsen, som är så vid att den går utanpå också en egen luva. hatt.luva = så mycket högre de andra står på en sådan. */
-export const hattrecept = (bygg, vila) => ({ plats: "hatt", delar: ({ hatt }) => passaHatt(bygg(hatt), { ...hatt, kant: hatt.kant - (hatt.luva ?? 0) }, vila) });
+export const hattrecept = (bygg, vila, tacker) => ({ plats: "hatt", ...(tacker && { tacker }), delar: ({ hatt }) => passaHatt(bygg(hatt), { ...hatt, kant: hatt.kant - (hatt.luva ?? 0) }, vila) });
 
 /** Hattens undersida: en skiva på höjden y, vänd neråt. Utan den syns hattens insida som svarta fläckar. */
 export const insida = (r, y, farg) => ritat("huvud", rutnat(antal(24, 12), 2, (u, v) => {
@@ -60,11 +64,13 @@ export const vulst = (r, y, [hog, tjock], farg, { nu = 32, nv = 8, kant = STRECK
 
 /** En kunglig krona: en vägg med lika många uddar runt om. uppe(t) = väggens överkant, t = 0 mitt på en udde och 1 mellan två. */
 export function krona(r, nere, uppe, farg, { uddar = 6, tjock = 1.1, ut = 1 } = {}) {
-  const per = 8;
-  return del("huvud", utat(rutnat(antal(uddar * per), 4, (u, _v, _i, j) => {
+  const per = 8, n = antal(uddar * per);
+  const kant = Array.from({ length: n + 1 }, (_, i) => { const w = ((i / n) * uddar) % 1, a = (i / n) * 2 * Math.PI, R = r + ut - tjock / 2; return [50 + R * Math.sin(a), uppe(Math.min(1, 2 * Math.min(w, 1 - w))), R * Math.cos(a)]; });
+  // Uddarna är tunna, så konturen når inte upp över spetsen. Strecket längs kanten gör dem spetsiga från alla håll.
+  return [del("huvud", utat(rutnat(n, 4, (u, _v, _i, j) => {
     const a = u * 2 * Math.PI, w = (u * uddar) % 1, t = Math.min(1, 2 * Math.min(w, 1 - w) + 1e-9), topp = j === 1 || j === 2, R = r + (topp ? ut : 0) - (j === 2 || j === 3 ? tjock : 0);
     return [50 + R * Math.sin(a), topp ? uppe(t) : nere, R * Math.cos(a)];
-  })), farg, { kant: STRECK });
+  })), farg, { kant: STRECK }), black("huvud", slinga(kant, 1.15, 6))];
 }
 
 /**

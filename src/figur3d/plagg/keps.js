@@ -24,7 +24,7 @@ function keps(lutar) {
   const mote = Array.from({ length: 25 }, (_, i) => { const a = (i / 24) * 2 * Math.PI; return [50 + (BRED + 0.2) * Math.sin(a), KANT_Y + 1, (BRED + 0.2) * Math.cos(a)]; });
   // Skärmen: en böjd platta framåt, tunnast ytterst. Den böjer sig ner vid sidorna och slutar inne i kullen, utom på en hatt som lutar: där hade
   // sidorna gått ner i huvudet.
-  const ner = lutar ? 0 : 5;
+  const ner = lutar ? 0 : 2;
   const skarm = rutnat(antal(18, 8), antal(10, 6), (u, v) => {
     const a = (Math.PI / 2) * Math.sin((u - 0.5) * Math.PI), b = v * 2 * Math.PI, ut = 1 - (0.5 - 0.5 * Math.cos(b)), upp = Math.sin(b) * 1.1;
     const inre = BRED - 2.5, langd = 13.5 * Math.cos(a) ** 0.7 + 2.2, r = inre + langd * ut;
@@ -47,4 +47,4 @@ function keps(lutar) {
   ];
 }
 
-export const recept = { plats: "hatt", delar: ({ hatt }) => passaHatt(keps(!!hatt.lut), hatt) };
+export const recept = { plats: "hatt", tacker: "allt", delar: ({ hatt }) => passaHatt(keps(!!hatt.lut), hatt) };
