@@ -156,10 +156,11 @@ satt("fetch", async (url, init) => {
 process.on("unhandledRejection", (e) => { if (process.env.RIGG_FEL) process.stderr.write(`${e?.stack || e}\n`); });
 for (const k of ["log", "warn", "error"]) console[k] = (...a) => { if (process.env.RIGG_FEL) process.stderr.write(`${a.map((x) => x?.stack || x).join(" ")}\n`); };
 
+const vantarPaLaxan = () => nu.startsWith("#/elev/laxor") && ["laddar", auth.currentUser && "inloggning"].includes(vyAv(app.allt));
 /**
  * Vänta tills adress och vy stått stilla i 150 ms (högst 5 s). En läxsida som ännu
- * visar "laddar" är inte klar: på en belastad dator tar den längre än så. Fastnar den
- * där blir bilden "laddar" efter 5 s och testet rött. (Huset ritas aldrig här.)
+ * visar "laddar", eller inloggningen fast eleven är inloggad, är inte klar: på en belastad
+ * dator tar den längre än så. Fastnar den där blir det bilden efter 5 s och testet rött. (Huset ritas aldrig här.)
  */
 async function lugnt() {
   let forra = "", sedan = Date.now();
@@ -167,7 +168,7 @@ async function lugnt() {
     await new Promise((r) => setTimeout(r, 15));
     const n = `${nu}|${spar.length}`;
     if (n !== forra) { forra = n; sedan = Date.now(); }
-    else if (Date.now() - sedan > 150 && !(nu.startsWith("#/elev/laxor") && vyAv(app.allt) === "laddar")) return;
+    else if (Date.now() - sedan > 150 && !vantarPaLaxan()) return;
   }
 }
 const bilder = [];
