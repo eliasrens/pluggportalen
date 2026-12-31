@@ -5,6 +5,7 @@ import { LINJE, TUNN, black, del, ritat } from "../delar.js";
 import { lada } from "../kantigt.js";
 import { bana, kudde, pa, ror, streck } from "../nat.js";
 import { malad, urBild } from "../plaggbild.js";
+import { krage } from "../halsar.js";
 import { fall, ryggkarta } from "../ryggsaker.js";
 
 const B = urBild("sack", 52, 44), SACK = "#B98A5E", SACK_MORK = "#8F6640", JULROD = "#D94F4F", GRAN = "#3F8C6B", GULD = "#F7C948";
@@ -15,8 +16,10 @@ function tomtesack(matt, sallskap) {
   const TJOCK = 6.5, z = (x, y) => -hang(x, y) - TJOCK, sack = kudde(FORM, MITT, { z, fram: TJOCK - 0.5, bak: TJOCK, inn: (LINJE * B.s) / 2, steg: 8, varv: 5 });
   const bakyta = (x, y) => -2 * z(x, y) + sack.yta(x, y) + 0.5, ytor = [[sack.yta, 1], [bakyta, -1]];
   const px = B.x(11), pz = z(B.x(11), B.y(10)), paket = lada({ c: [px, B.y(10.5), pz], halv: [5 * B.s - 1.2, 1.5 * B.s, 1.6], r: 1 }, 2);
-  const [rx, rz] = matt.kropp.runt(Math.PI / 2, 63); // axeln där remmen slutar
-  const rem = [...[[21, 12], [28, 12.6], [35, 15], [39.5, 19]].map(([x, y]) => [B.x(x), B.y(y), -Math.max(karta(B.x(x), B.y(y)) + 2.2, 9)]), [50 + rx + 2.5, 57, rz - 7], [50 + rx - 2, 64, rz - 4]];
+  // Remmen ligger mot nacken och går över den andra axeln. Den sitter på kroppen, så att den ligger kvar där i sängen.
+  const vid = krage(matt), over = [[-13, 47.5], [-5, 48.3], [3, 49.8], [10, 52.6]].map(([d, y]) => [50 + d, y, -karta(50 + d, y) - 1.7]);
+  const axel = [128, 100].map((g) => vid((g * Math.PI) / 180, 2.4)), [ax, ay, az] = vid(1.3, -1);
+  const rem = [[B.x(19), 47.5, z(B.x(19), 47.5) + TJOCK], ...over, ...axel, [ax, ay + 3, az]];
   return [
     del("rygg", paket, GRAN, { kant: TUNN * 0.6 }), ritat("rygg", lada({ c: [px, B.y(10.5), pz], halv: [1.5 * B.s, 1.5 * B.s + 0.3, 1.9], r: 0.6 }, 2), GULD, { glod: 0.5 }),
     ...["M11 9 Q4 2 6 8 L11 9", "M11 9 Q18 2 16 8 L11 9"].map((d) => black("rygg", ror(bana(B.d(d), 6).map(([x, y]) => [x, y, pz]), (TUNN * B.s) / 2, { nu: 6, nv: 12 }))),
@@ -26,7 +29,7 @@ function tomtesack(matt, sallskap) {
       ...["M7 20 Q9 28 8 35", "M15 19 Q18 27 16 35"].map((d) => ritat("rygg", pa(streck(bana(B.d(d), 6), 1.8 * B.s), yta, 0.5, sida), SACK_MORK, { glod: 0.5 })),
       ...malad("rygg", bana(B.d("M7 27 Q10 24 13 27 Q10 30 7 27"), 5), [B.x(10), B.y(27)], yta, JULROD, { sida, lyft: 0.7 }),
     ]),
-    del("rygg", ror(rem, 1.4 * B.s, { nu: 8, nv: 18 }), SACK_MORK, { kant: 0 }),
+    ritat("bal", ror(rem, 1.4 * B.s, { nu: 8, nv: 24 }), SACK_MORK),
   ];
 }
 

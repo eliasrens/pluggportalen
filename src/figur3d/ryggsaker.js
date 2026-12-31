@@ -11,8 +11,9 @@
 // Allt är i bildens mått. Avstånd bakåt är positiva: z = −bak.
 // ============================================================================
 
-import { LINJE, del } from "./delar.js";
-import { bana, klam, kudde, medDetalj, normaler, ror, rutnat, antal, utat } from "./nat.js";
+import { LINJE, black, del } from "./delar.js";
+import { krage } from "./halsar.js";
+import { bana, klam, kudde, kurva, medDetalj, minus, normaler, ror, rutnat, antal, utat } from "./nat.js";
 import { SJUNK } from "./rorelser.js";
 
 const B = 101, H = 118, TOMT = -40, LUFT = 2; // kartans storlek, inget där, och så brett runt varje punkt kartan räknar
@@ -139,6 +140,31 @@ export function tyg(led, punkt, bak, farg, { tjock = 0.8, kant = LINJE / 2, nu =
   })), farg, { kant });
 }
 
+/** Nacken bakom en mantel: nacke(u) = punkten på halsen eller kroppen, u från −1 till 1. Halva bredden är aldrig mer än `bred`. */
+export function nacken(matt, bred = 17) {
+  const vid = krage(matt), punkt = (a) => vid(Math.PI - a, -1);
+  let slut = 1.35;
+  while (slut > 0.3 && punkt(slut)[0] - 50 > bred) slut -= 0.05;
+  return (u) => punkt(u * slut);
+}
+/** Oket: tyget från nacken ut till mantelns överkant, så att den inte hänger löst. kant(u) = mitten av överkanten, som nacke(u). */
+export function oket(nacke, kant, farg, { tjock = 0.8, streck = LINJE / 2 } = {}) {
+  return del("rygg", utat(rutnat(antal(10, 6), antal(14, 6) + 2, (s, _v, _i, j) => {
+    const N = antal(14, 6), u = 2 * klam((j - 1) / N) - 1, a = s * 2 * Math.PI, inne = j === 0 || j === N + 2, t = inne ? 0.5 : (1 - Math.cos(a)) / 2, p = nacke(u), q = kant(u);
+    return p.map((v, k) => v + (q[k] - v) * t + (k === 1 ? (inne ? 0 : tjock * Math.sin(a)) + 1.2 * Math.sin(t * Math.PI) : 0));
+  })), farg, { kant: streck });
+}
+/** Ett platt band genom punkterna, på högkant. halv(t) = [halva höjden, halva tjockleken]. */
+export function hogkant(led, punkter, halv, farg, { kant = LINJE, nv = 26 } = {}) {
+  const n = antal(nv, 12);
+  return del(led, utat(rutnat(antal(10, 6), n + 2, (s, _v, _i, j) => {
+    const t = klam((j - 1) / n), a = s * 2 * Math.PI, [h, d] = j === 0 || j === n + 2 ? [0, 0] : halv(t), p = kurva(punkter, t);
+    const [fx, , fz] = minus(kurva(punkter, Math.min(1, t + 0.02)), kurva(punkter, Math.max(0, t - 0.02))), l = Math.hypot(fx, fz) || 1;
+    const c = Math.cos(a), k = Math.sin(a), runt = (v) => Math.sign(v) * Math.abs(v) ** 0.7;
+    return [p[0] + (d * runt(c) * -fz) / l, p[1] + h * runt(k), p[2] + (d * runt(c) * fx) / l];
+  })), farg, { kant });
+}
+
 export const spegla = (nat) => ({ pos: nat.pos.map(([x, y, z]) => [100 - x, y, z]), tri: nat.tri.map(([a, b, c]) => [c, b, a]) });
 
 /**
@@ -150,8 +176,8 @@ export function vingar(bak, d, mitt, farg, { tjock = 1.5, streck = LINJE, steg =
   const ytor = [[nat.yta, 1], [(x, y) => nat.yta(x, y) + 2 * z(x), -1]]; // baksidan är framsidan speglad i vingens mitt
   const vanster = [del("ryggV", { pos: nat.pos, tri: nat.tri }, farg, { kant, glod }), ...ytor.flatMap(([yta, sida]) => mal("ryggV", yta, sida))];
   const hoger = vanster.map((v) => ({ ...v, led: "ryggH", nat: spegla(v.nat) }));
-  // Fästet mellan ryggen och vingarna syns bara från sidan.
-  return [...vanster, ...hoger, ...(faste === null ? [] : [del("rygg", ror([[50, faste + 6, -8], [50, faste + 3, -(8 + z(50)) / 2 - 1], [50, faste, 3.4 - z(50)]], 2.2, { nu: 8, nv: 3 }), farg, { kant, glod, faste: true })])];
+  // Fästet mellan ryggen och vingarna syns bara från sidan. Det är svart som strecket mellan vingarna, så att det inte lyser igenom där.
+  return [...vanster, ...hoger, ...(faste === null ? [] : [{ ...black("rygg", ror([[50, faste + 6, -8], [50, faste + 3, -(8 + z(50)) / 2 - 1], [50, faste, tjock + 0.6 - z(50)]], 2, { nu: 8, nv: 3 })), faste: true }])];
 }
 
 /**

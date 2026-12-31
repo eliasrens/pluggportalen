@@ -5,7 +5,7 @@ import { bana, kudde, pa, streck } from "../nat.js";
 import { path, stjarna, urBild } from "../plaggbild.js";
 import { ryggkarta, vingar, vingyta } from "../ryggsaker.js";
 
-const B = urBild("rygg", 56, 46);
+const B = urBild("smavingar", 56, 46);
 const VINGE = B.d("M28 10 Q12 4 6 14 Q2 22 12 22 Q4 28 14 30 Q8 36 20 36 Q26 28 28 16 Z"), PENNA = B.d("M14 16 Q20 20 22 26");
 
 export const recept = {

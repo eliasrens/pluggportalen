@@ -3,7 +3,7 @@
 import { LINJE, del, ritat } from "../delar.js";
 import { kudde, mellan, mjuk, pa, streck } from "../nat.js";
 import { urBild } from "../plaggbild.js";
-import { fall, ryggkarta, spegla, tyg } from "../ryggsaker.js";
+import { fall, nacken, oket, ryggkarta, spegla, tyg } from "../ryggsaker.js";
 
 const B = urBild("rygg", 52, 44), NATT = "#4C4661", LILA_MORK = "#7E62B8", VECK = "#5E5679", KANT = LINJE * 0.85;
 const TOPP = B.y(9.5), NER = B.y(41.5);
@@ -23,6 +23,7 @@ function vampyrmantel(matt, sallskap) {
   const kanten = [1, -1].map((sida) => ritat(led, pa(mellan(over, under, 22, 1), (x, y) => -sida * bak(x, y) + 0.8, 0.5, sida), LILA_MORK, { glod: 0.4 }));
   return [
     tyg(led, punkt, bak, NATT, { kant: KANT }), ...kanten,
+    oket(nacken(matt), (u) => { const x = 50 + u * halv(TOPP) * 0.97; return [x, TOPP + 1, -bak(x, TOPP + 1)]; }, NATT),
     ...veck.flatMap((p) => [1, -1].map((sida) => ritat(led, pa(streck(p, 1.6 * B.s), (x, y) => -sida * bak(x, y) + 0.8, 0.8, sida), VECK, { glod: 0.5 }))),
     del("rygg", { pos: spets.pos, tri: spets.tri }, LILA_MORK, { kant: KANT }), del("rygg", hoger, LILA_MORK, { kant: KANT }),
   ];

@@ -4,7 +4,7 @@ import { LINJE } from "../delar.js";
 import { rund, urBild } from "../plaggbild.js";
 import { ryggkarta, vingar } from "../ryggsaker.js";
 
-const B = urBild("rygg", 56, 46), VINGE = B.d("M28 12 Q10 0 4 12 Q0 22 14 24 Q10 34 22 38 Q28 30 28 20 Z");
+const B = urBild("smavingar", 56, 46), VINGE = B.d("M28 12 Q10 0 4 12 Q0 22 14 24 Q10 34 22 38 Q28 30 28 20 Z");
 
 export const recept = {
   plats: "rygg", sover: { lut: 14 },

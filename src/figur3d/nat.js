@@ -262,7 +262,7 @@ export function innanfor(kant, inn) {
 
 /** I trånga hörn viker sig kanten när den flyttas inåt, och då vänds trianglarna. Här blir den det innersta som syns från mitten, åt varje håll. */
 function utanVeck(p, mitt) {
-  const hall = p.map((q) => Math.atan2(q[1] - mitt[1], q[0] - mitt[0])).sort((a, b) => a - b).filter((v, i, alla) => !i || v - alla[i - 1] > 0.02);
+  const hall = p.map((q) => Math.atan2(q[1] - mitt[1], q[0] - mitt[0])).sort((a, b) => a - b).filter((v, i, alla) => !i || v - alla[i - 1] > 0.05);
   const kant = p.map((q, i) => [minus(q, mitt), minus(p[(i + 1) % p.length], q)]);
   return hall.map((v) => {
     const c = Math.cos(v), s = Math.sin(v);
