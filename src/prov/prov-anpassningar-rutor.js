@@ -4,7 +4,7 @@
 //                                   för bara de elever läraren väljer (elevIds)
 //                                   – förvalda är de som inte skrev provet
 //   extraTidRuta(tf, elever, klar)  extra tid per elev medan provet pågår
-// Rutorna och tidsgränsfältet kommer från prov-tillfalle-rutor.js. Ett omprov
+// Tidsgränsfältet kommer från prov-tillfalle-rutor.js. Ett omprov
 // låser aldrig klassen (fokusläget gäller hela klassen).
 // ============================================================================
 
@@ -15,7 +15,8 @@ import { OMPROV_MAX, arOmprov, omprovForval, rensaExtraTid, tillfalleNamn } from
 import { elevLista } from "./prov-anpassningar-falt.js";
 import { STATUS } from "./prov-modell.js";
 import { hamtaSvar, oppnaTillfalle, sparaExtraTid, skapaTillfalle } from "./prov-tillfalle-data.js";
-import { TIDSGRANS_FEL, elevNamn, kopplaTidsgrans, ruta, tidsgransFalt, tidsgransVal } from "./prov-tillfalle-rutor.js";
+import { ruta } from "../larare-undervisning/ruta.js";
+import { TIDSGRANS_FEL, elevNamn, kopplaTidsgrans, tidsgransFalt, tidsgransVal } from "./prov-tillfalle-rutor.js";
 
 const fel = (box, text) => {
   const f = box.querySelector(".provl-tf-fel");
@@ -62,7 +63,7 @@ export async function omprovRuta(tf, onKlar) {
     <p class="hint">Fokusläget låser hela klassen och används inte för omprov.</p>
     <p class="provl-tf-fel msg error" role="alert" hidden></p>
     <div class="provl-tf-knappar">
-      <button class="btn gron" data-act="nu">Öppna nu</button>
+      <button class="btn uv-huvud" data-act="nu">Öppna nu</button>
       <button class="btn ghost" data-act="senare">Spara och öppna senare</button>
       <button class="btn ghost" data-avbryt>Avbryt</button>
     </div>`, { etikett: `Omprov: ${tf.provNamn}` });
@@ -132,7 +133,7 @@ export function extraTidRuta(tf, elever, klar) {
     <div data-plats="elever"></div>
     <p class="provl-tf-fel msg error" role="alert" hidden></p>
     <div class="provl-tf-knappar">
-      <button class="btn gron" data-act="spara">Spara</button>
+      <button class="btn uv-huvud" data-act="spara">Spara</button>
       <button class="btn ghost" data-avbryt>Avbryt</button>
     </div>`, { etikett: "Extra tid" });
   const lista = elevLista({ elever, extraTid: tf.extraTid });

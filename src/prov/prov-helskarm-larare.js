@@ -14,7 +14,7 @@ import { arPausad, helskarmPa, pausRadText, SLAPP_IN_EXTRA_MIN } from "./prov-he
 import { helskarmFalt } from "./prov-helskarm-falt.js";
 import { lyssnaPausade, slappIn, sparaHelskarm } from "./prov-tillfalle-data.js";
 import { tillMs } from "./prov-tillfalle-logik.js";
-import { ruta } from "./prov-tillfalle-rutor.js";
+import { ruta } from "../larare-undervisning/ruta.js";
 import { h } from "./prov-vy.js";
 
 const VAL_NYCKEL = "pp:prov:helskarm:val";
@@ -64,7 +64,7 @@ export function pausPanel({ tf, elever, onAndrat = () => {} }) {
   const lista = h("ul", { class: "provl-hs-lista" });
   const fel = h("p", { class: "msg error provl-hs-fel", role: "alert", hidden: true });
   const plusAlla = h("input", { type: "checkbox" });
-  const allaKnapp = h("button", { class: "btn gron small", type: "button", text: "Släpp in alla" });
+  const allaKnapp = h("button", { class: "btn small", type: "button", text: "Släpp in alla" });
   const alla = h("div", { class: "provl-hs-alla" }, allaKnapp,
     tf.tidsgransMin ? h("label", { class: "provl-kryss" }, plusAlla, ` +${SLAPP_IN_EXTRA_MIN} min till alla`) : null);
   const kryss = (k, text) => {
@@ -118,7 +118,7 @@ export function pausPanel({ tf, elever, onAndrat = () => {} }) {
     el.hidden = !rader.length;
     alla.hidden = rader.length < 2;
     lista.replaceChildren(...rader.map((d) => {
-      const slappKnapp = h("button", { class: "btn gron small", type: "button", text: "Släpp in" });
+      const slappKnapp = h("button", { class: "btn small", type: "button", text: "Släpp in" });
       slappKnapp.addEventListener("click", () => slapp([d.id], false, slappKnapp));
       const plus = tf.tidsgransMin ? h("button", { class: "btn ghost small", type: "button", text: `Släpp in +${SLAPP_IN_EXTRA_MIN} min` }) : null;
       plus?.addEventListener("click", () => slapp([d.id], true, plus));
@@ -162,7 +162,7 @@ export function helskarmRuta(tf, elever, klar) {
     <p class="hint">Ändringen gäller när eleven startar provet eller släpps in nästa gång. Pausade elever behöver fortfarande släppas in.</p>
     <p class="provl-tf-fel msg error" role="alert" hidden></p>
     <div class="provl-tf-knappar">
-      <button class="btn gron" data-act="spara">Spara</button>
+      <button class="btn uv-huvud" data-act="spara">Spara</button>
       <button class="btn ghost" data-avbryt>Avbryt</button>
     </div>`, { etikett: "Helskärmsläge" });
   const hs = helskarmFalt({ hamta: async () => elever, helskarm: { pa: helskarmPa(tf), undantag: tf.helskarmUndantag } });

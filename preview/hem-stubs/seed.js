@@ -9,9 +9,11 @@
 //   * en Live-match som pågår med 4B; 4A har fokusläge (ur #804-sådden)
 //   * 4A har tilldelade områden (Kom igång steg 2 klart för årskurskontot)
 //   * läxor, frågestunder och avslutade Live-matcher: undervisning.js (#996)
+//   * prov med alla frågetyper och elevernas svar: prov.js (#996)
 // ============================================================================
 
 import { seed as minaKlasser } from "../mina-klasser-stubs/seed.js";
+import { ENKLA, seed as prov } from "./prov.js";
 import { seed as undervisning } from "./undervisning.js";
 
 const dag = (n) => {
@@ -68,11 +70,11 @@ export function seed(satt) {
   });
   satt("provTillfallen/t-brak-4a", {
     provId: "p-brak", provNamn: "Bråk – diagnos", classId: "4a", createdBy: "stub-admin", createdByName: "Elias",
-    status: "oppet", fragor, installningar: {}, tidsgransMin: null, skapad: ts(20 * 6e4), oppnad: ts(20 * 6e4), fokus: { pa: true, doljOvrigt: true },
+    status: "oppet", fragor: ENKLA, installningar: { poang: true }, tidsgransMin: 40, helskarm: true, extraTid: { "stub-dante": 15 }, skapad: ts(20 * 6e4), oppnad: ts(20 * 6e4), fokus: { pa: true, doljOvrigt: true },
   });
   satt("provTillfallen/t-vik-4a", {
     provId: "p-vikingar", provNamn: "Vikingatiden – avstämning", classId: "4a", createdBy: "stub-admin", createdByName: "Elias",
-    status: "stangt", fragor, installningar: {}, tidsgransMin: 40, skapad: ts(9 * 864e5), oppnad: ts(9 * 864e5),
+    status: "stangt", fragor: ENKLA, installningar: { poang: true }, tidsgransMin: 40, skapad: ts(9 * 864e5), oppnad: ts(9 * 864e5),
     fokus: { pa: false, doljOvrigt: true }, rattStatus: { antal: 7, rattade: 7, tillbaka: 7 }, attRatta: false,
   });
   satt("provTillfallen/t-omprov-5a", {
@@ -86,4 +88,5 @@ export function seed(satt) {
     createdBy: "stub-admin", createdByName: "Elias", createdAt: ts(5 * 6e4),
   });
   undervisning(satt);
+  prov(satt);
 }

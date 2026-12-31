@@ -32,7 +32,7 @@ import { elevStatVy, oversiktVy } from "./prov-stat-vy.js";
 import { granserFor } from "./prov-statistik.js";
 import { granserKontroll } from "./prov-granser-kontroll.js";
 import { sparaGranser } from "./prov-rattning-data.js";
-import { ruta } from "./prov-tillfalle-rutor.js";
+import { ruta } from "../larare-undervisning/ruta.js";
 import { harMynt, myntRegelText } from "./prov-mynt.js";
 import { gallerElev, tillfalleNamn } from "./prov-anpassningar.js";
 import { lamnadeText } from "./prov-helskarm.js";
@@ -299,7 +299,7 @@ function rattningsVy(ctx, body, data, elever, q) {
       <label class="provl-kryss"><input type="checkbox" data-f="facit" ${tf.installningar?.visaFacit !== false ? "checked" : ""} /> Visa facit för ${en ? "eleven" : "eleverna"}</label>
       <p class="hint">Förvalt enligt provets inställning. Du kan ångra tillbakalämningen för en elev i taget under Per elev.</p>
       <div class="provl-tf-knappar">
-        <button class="btn gron" data-act="ok">Lämna tillbaka</button>
+        <button class="btn uv-huvud" data-act="ok">Lämna tillbaka</button>
         <button class="btn ghost" data-avbryt>Avbryt</button>
       </div>
       <p class="msg error provl-tf-fel" hidden></p>`, { etikett: "Lämna tillbaka" });

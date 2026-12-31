@@ -9769,45 +9769,6 @@ body.larare-meny { --lm-bredd: 256px; --lm-topp: 0px; padding-left: var(--lm-bre
   .teacher-dark .adm-panel { padding: 14px 12px 18px; }
 }
 
-/* ── src/styles/46-larare-hem.css ── */
-/* ==========================================================================
-   === "Att rätta" överst på Mina prov (#807, epic #802 DEL 5) ===
-   --------------------------------------------------------------------------
-   Samma rader som Hem hade före #996. Hem har sin egen stil nu:
-   src/larare-undervisning/hem.css. Allt scopat under .teacher-dark.
-   ========================================================================== */
-.teacher-dark .hem-h { display: flex; align-items: center; gap: 8px; margin: 0 0 12px; }
-.teacher-dark .hem-lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
-.teacher-dark .hem-rad {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 10px 12px;
-  border-radius: 12px;
-  border: 1px solid var(--t-border);
-  background: rgba(255, 255, 255, 0.03);
-  flex-wrap: wrap;
-}
-.teacher-dark .hem-rad-ic {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex: 0 0 34px;
-  width: 34px;
-  height: 34px;
-  border-radius: 10px;
-  background: var(--t-accent-soft);
-  color: var(--t-accent);
-}
-.teacher-dark .hem-rad-ic.gul { background: rgba(242, 201, 76, 0.14); color: #f2c94c; }
-.teacher-dark .hem-rad-txt { display: flex; flex-direction: column; gap: 2px; flex: 1 1 160px; min-width: 0; overflow-wrap: anywhere; }
-.teacher-dark .hem-rad-txt .hint { margin: 0; }
-.teacher-dark .hem-rad .btn { margin-left: auto; }
-
-/* --- Prov → Mina prov: "Att rätta" överst (DEL 5) ------------------------------- */
-.teacher-dark .provl-att-ratta:empty { display: none; }
-.teacher-dark .hem-att-ratta { margin: 0 0 18px; }
-
 /* ── src/styles/47-larare-hjalp.css ── */
 /* ==========================================================================
    === Lärarsidan: hjälptexter och Hjälp och guide (#808, epic #802 DEL 8) ===

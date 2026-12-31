@@ -6,7 +6,7 @@
 // felet. Laddas med import() från sidorna, aldrig i bootgrafen (#271).
 // ============================================================================
 
-import { h, laddaLarareUi, lasTema } from "../larare-ui/index.js";
+import { h, ikon, laddaLarareUi, lasTema } from "../larare-ui/index.js";
 
 const laddade = new Map();
 /** Hämta en stilfil ur den här mappen en gång. Väntar högst en kort stund: går det fel visas sidan ändå. */
@@ -19,6 +19,9 @@ export function laddaStil(fil) {
   }
   return laddade.get(fil);
 }
+
+/** Attributet för ljust eller mörkt läge, för ytor som ligger utanför sidans rot (rutorna). */
+export const temaAttribut = () => (lasTema() === "ljus" ? 'data-tema="ljus"' : "");
 
 /** Sidans rot: allt ligger i .larare-ui i det valda läget. */
 export const larareRot = (cls = "", ...barn) =>
@@ -37,6 +40,9 @@ export async function oppnaYta(ctx, { cls, laddar = "Laddar…", stilar = [] } =
 
 /** En sida utan detaljyta: samma luft och bredd som listorna har. */
 export const enkelYta = (...barn) => h("div", { class: "lu-yta" }, h("div", { class: "lu-lista" }, ...barn));
+
+/** Vägen tillbaka överst på en undersida: "‹ Provtillfällen". */
+export const tillbaka = (text, hash) => h("a", { class: "lu-knapp lu-knapp-lank uv-tillbaka", href: hash }, ikon("chev", 16), h("span", { class: "lu-knapp-text" }, text));
 
 /** Felet när sidan inte kan läsas in. */
 export const felText = (text) => h("p", { class: "lu-fel", role: "alert" }, text);

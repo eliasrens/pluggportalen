@@ -11,9 +11,10 @@
 import { filterClasses, myRole } from "../../teacher-role.js";
 import { getClasses } from "../../data-classes.js";
 import { gallandeKlass, saveClass } from "../../teacher-classes-store.js";
-import { avsnitt, bekrafta, detaljyta, fakta, fallbar, h, ikon, knapp, knapprad, meny, rader, reglagerad, sidhuvud, tomtLage } from "../../larare-ui/index.js";
+import { avsnitt, bekrafta, detaljyta, fakta, fallbar, h, knapp, rader, reglagerad, sidhuvud, tomtLage } from "../../larare-ui/index.js";
 import { fokusNara, harFokus } from "../../larare-ui/grund.js";
 import { besked, enkelYta, felText as felRad } from "../../larare-undervisning/vy.js";
+import { detaljknappar, direktknapp, listrad, plats } from "../../larare-undervisning/rad.js";
 import { bilagetyp } from "../bilagetyper.js";
 import { VECKODAGAR, datumKort, perVecka, tillMs, tillText } from "../veckans-laxor.js";
 import { delaVeckor, larareStatus, synligText, veckoIntervall, veckoRelativ } from "./laxl-ops.js";
@@ -98,7 +99,7 @@ export async function renderLista(ctx, host, { klass = "", meddelande = null } =
   // --- Vad knapparna gör ------------------------------------------------------------
   const redigera = (l) => go(`vy=ny&id=${encodeURIComponent(l.id)}`);
   const visaPaTavlan = (l) => ctx.go(`#/larare/laxor/visa?id=${encodeURIComponent(l.id)}`);
-  async function arkivera(l, plats) {
+  async function arkivera(l, svar) {
     try {
       const ny = l.arkiverad !== true;
       await sattArkiverad(l.id, ny);
@@ -106,45 +107,42 @@ export async function renderLista(ctx, host, { klass = "", meddelande = null } =
       kvitto.visa(`"${l.titel}" är ${ny ? "arkiverad – eleverna ser den inte längre" : "återställd"}.`);
       rita();
     } catch (err) {
-      plats.replaceChildren(felRad(felText(err, "Läxan kunde inte arkiveras")));
+      svar.replaceChildren(felRad(felText(err, "Läxan kunde inte arkiveras")));
     }
   }
-  const radera = (l, plats) => fragaRadera(plats, l, () => {
+  const radera = (l, svar) => fragaRadera(svar, l, () => {
     st.laxor.splice(st.laxor.indexOf(l), 1);
     kvitto.visa(`"${l.titel}" är raderad.`);
     rita();
   });
-  const merMeny = (l, plats) => meny({ namn: `Fler val för ${l.titel}`, val: [
+  const val = (l, svar) => [
     { text: "Kopiera till annan klass", ikon: "copy", onClick: () => go(`vy=ny&kopia=${encodeURIComponent(l.id)}`) },
-    { text: l.arkiverad === true ? "Återställ" : "Arkivera", ikon: "inbox", onClick: () => arkivera(l, plats) },
-    { text: "Radera", ikon: "trash", tabort: true, onClick: () => radera(l, plats) },
-  ] });
+    { text: l.arkiverad === true ? "Återställ" : "Arkivera", ikon: "inbox", onClick: () => arkivera(l, svar) },
+    { text: "Radera", ikon: "trash", tabort: true, onClick: () => radera(l, svar) },
+  ];
 
   // --- Raden och detaljerna ------------------------------------------------------------
   function laxrad(l, nu) {
-    const status = larareStatus(l, nu), plats = h("div", { class: "lxl-plats" });
+    const status = larareStatus(l, nu), svar = plats();
     const lage = status === "arkiverad" ? "Arkiverad" : status === "schemalagd" ? synligText(l) : "";
-    return h("li", { class: `lu-rad lxl-rad ${status === "arkiverad" ? "lxl-arkiv" : ""}`.trim(), "data-laxa": l.id },
-      h("button", { type: "button", class: "lu-radknapp lxl-radknapp", "data-lu-valj": l.id },
-        h("span", { class: "lu-svag lu-tal lxl-dag" }, dagKort(l.klarTill)),
-        h("span", { class: "lxl-vad" }, h("span", { class: "lu-radnamn" }, l.titel),
-          h("span", { class: "lu-svag" }, [l.amne, bilagorText(l)].filter(Boolean).join(" · "))),
-        h("span", { class: "lu-svag lu-tal lxl-lage" }, lage, h("span", { class: "lxl-klara" })), ikon("chev", 18, "lu-pil")),
-      h("span", { class: "lxl-atgard" },
-        knapp({ text: "Redigera", namn: `Redigera ${l.titel}`, cls: "lxl-direkt", onClick: () => redigera(l) }),
-        knapp({ text: "Visa på tavlan", namn: `Visa ${l.titel} på tavlan`, cls: "lxl-direkt", onClick: () => visaPaTavlan(l) }),
-        merMeny(l, plats)), plats);
+    return listrad({
+      id: l.id, namn: l.titel, forst: dagKort(l.klarTill), under: [l.amne, bilagorText(l)].filter(Boolean).join(" · "),
+      lage: h("span", { class: "lxl-lage" }, lage, h("span", { class: "lxl-klara" })),
+      direkt: [direktknapp("Redigera", l.titel, () => redigera(l)), direktknapp("Visa på tavlan", l.titel, () => visaPaTavlan(l))],
+      val: val(l, svar), plats: svar, cls: status === "arkiverad" ? "lxl-arkiv" : "", data: { "data-laxa": l.id },
+    });
   }
 
   function detalj(l) {
-    const status = larareStatus(l, Date.now()), plats = h("div", { class: "lxl-plats" });
+    const status = larareStatus(l, Date.now()), svar = plats();
     return {
       rubrik: l.titel,
       under: [l.amne, tillText(l.klarTill)].filter(Boolean).join(" · "),
       innehall: [
-        h("div", {}, h("div", { class: "lxl-detaljknappar" }, knapprad(
+        h("div", {}, detaljknappar([
           knapp({ text: "Redigera", ikon: "pencil", onClick: () => redigera(l) }),
-          knapp({ text: "Visa på tavlan", ikon: "eye", onClick: () => visaPaTavlan(l) })), merMeny(l, plats)), plats),
+          knapp({ text: "Visa på tavlan", ikon: "eye", onClick: () => visaPaTavlan(l) }),
+        ], val(l, svar), l.titel), svar),
         fakta([bilagorText(l) && ["Bilagor", bilagorText(l)], status === "schemalagd" && ["Eleverna ser läxan", synligText(l)], status === "arkiverad" && ["Arkiverad", "Eleverna ser den inte"]].filter(Boolean)),
         l.beskrivning && h("p", { class: "lu-brod lxl-beskrivning" }, l.beskrivning),
         klara?.detalj(l),

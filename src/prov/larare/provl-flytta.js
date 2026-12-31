@@ -67,7 +67,7 @@ export function kopplaFlytt(li, { i, fragor, lista, onFlytta }) {
     const ruta = el(`<div class="provl-flytta-till" role="group" aria-label="Flytta till plats">
       <label>Till plats <input type="number" inputmode="numeric" min="1" max="${max}" step="1" data-flytta-nr /></label>
       <span class="hint">(${hint})</span>
-      <button type="button" class="btn small gron" data-flytta-ok>Flytta</button>
+      <button type="button" class="btn small" data-flytta-ok>Flytta</button>
       <button type="button" class="btn small ghost" data-flytta-avbryt>Avbryt</button>
       <span class="provl-flytta-fel" role="alert"></span>
     </div>`);

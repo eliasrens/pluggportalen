@@ -8,7 +8,7 @@
 // Helskärmsläget (#810): av/på + undantag i Kör i klass och Öppna (prov-helskarm-falt.js).
 // ============================================================================
 
-import { el, errText, esc } from "../teacher-shared.js";
+import { errText, esc } from "../teacher-shared.js";
 import { getClasses } from "../data-classes.js";
 import { getStudentsByIds } from "../data-content.js";
 import {
@@ -17,6 +17,7 @@ import {
 import { serverNow, syncServerClock } from "../data-class-lock.js";
 import { filterClasses, myRole } from "../teacher-role.js";
 import { gallandeKlass } from "../teacher-classes-store.js";
+import { ruta } from "../larare-undervisning/ruta.js";
 import { arFraga } from "./prov-fragetyper.js";
 import { STATUS } from "./prov-modell.js";
 import { arOmprov, rensaExtraTid, tillfalleNamn } from "./prov-anpassningar.js";
@@ -26,7 +27,6 @@ import { helskarmPa } from "./prov-helskarm.js";
 import { hamtaProv, oppnaTillfalle, raderaTillfalle, sparaExtraTid, sparaHelskarm, skapaTillfalle, stangTillfalle } from "./prov-tillfalle-data.js";
 import { standardLasMinuter, tillbakaVarning } from "./prov-tillfalle-logik.js";
 import { TIDSGRANS_MAX, TIDSGRANS_MIN, tolkaTidsgrans } from "./prov-validera.js";
-import { laddaCss } from "./prov-vy.js";
 
 const antalFragor = (fragor) => (fragor || []).filter(arFraga).length;
 
@@ -62,25 +62,6 @@ function klockslagOm(min) {
   const d = new Date(serverNow() + min * 60_000);
   d.setMinutes(Math.ceil(d.getMinutes() / 5) * 5, 0, 0);
   return formatKlockslag(d.getTime());
-}
-
-/** En ruta över sidan. Returnerar { box, stang }. Esc och "Avbryt" stänger. */
-export function ruta(html, { etikett }) {
-  const bakgrund = el(`<div class="provl-bakgrund teacher-dark"><div class="provl-ruta panel" role="dialog" aria-modal="true" aria-label="${esc(etikett)}">${html}</div></div>`);
-  const box = bakgrund.firstElementChild;
-  const fore = document.activeElement;
-  const stang = () => {
-    bakgrund.remove();
-    document.removeEventListener("keydown", esc_);
-    fore?.focus?.();
-  };
-  const esc_ = (e) => { if (e.key === "Escape") stang(); };
-  document.addEventListener("keydown", esc_);
-  bakgrund.addEventListener("click", (e) => { if (e.target === bakgrund) stang(); });
-  box.querySelectorAll("[data-avbryt]").forEach((b) => b.addEventListener("click", stang));
-  document.body.append(bakgrund);
-  (box.querySelector("[autofocus]") || box.querySelector("select, input, button"))?.focus();
-  return { box, stang };
 }
 
 // "Efter inlämning får eleven:" (#788) – lägena i class-lock.js (EFTER).
@@ -149,7 +130,6 @@ function kopplaLas(box) {
  * @param {{ onKlar?: (tillfalleId: string, oppnat: boolean) => void }} [o]
  */
 export async function korIKlass(ctx, provEllerId, { onKlar } = {}) {
-  laddaCss("prov-tillfalle.css");
   await syncServerClock();
   // B (#739) anropar med provets id – läs då provet (en läsning).
   const prov = typeof provEllerId === "string" ? await hamtaProv(provEllerId).catch(() => null) : provEllerId;
@@ -175,7 +155,7 @@ export async function korIKlass(ctx, provEllerId, { onKlar } = {}) {
     ${lasFalt(standardLasMinuter(std))}
     <p class="provl-tf-fel msg error" role="alert" hidden></p>
     <div class="provl-tf-knappar">
-      <button class="btn gron" data-act="nu" ${mina.length ? "" : "disabled"}>Öppna nu</button>
+      <button class="btn uv-huvud" data-act="nu" ${mina.length ? "" : "disabled"}>Öppna nu</button>
       <button class="btn ghost" data-act="senare" ${mina.length ? "" : "disabled"}>Spara och öppna senare</button>
       <button class="btn ghost" data-avbryt>Avbryt</button>
     </div>`, { etikett: `Kör i klass: ${prov.namn}` });
@@ -250,7 +230,7 @@ export function oppnaRuta(tf, klar) {
       : lasFalt(std, { pa: igen ? false : tf.fokus?.pa !== false, doljOvrigt: tf.fokus?.doljOvrigt !== false, efter: tf.fokus?.efter })}
     <p class="provl-tf-fel msg error" role="alert" hidden></p>
     <div class="provl-tf-knappar">
-      <button class="btn gron" data-act="oppna" autofocus>${igen ? "Öppna igen" : "Öppna nu"}</button>
+      <button class="btn uv-huvud" data-act="oppna" autofocus>${igen ? "Öppna igen" : "Öppna nu"}</button>
       <button class="btn ghost" data-avbryt>Avbryt</button>
     </div>`, { etikett: `Öppna ${tf.provNamn}` });
   if (!omprov) kopplaLas(box);

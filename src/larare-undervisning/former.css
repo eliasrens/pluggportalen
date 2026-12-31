@@ -2,7 +2,8 @@
    Formulär och äldre delar under Undervisning (#996). Koden i läxorna, proven, Live,
    Fråga klassen och Mattematchen har kvar sina klasser (.btn, .panel, .hint …). Här får
    de skissen M2:s utseende: tunna linjer i stället för rutor, knappar som text och EN
-   ifylld knapp (.uv-huvud). Gäller bara i <div class="teacher-dark uv-form"> i ytan.
+   ifylld knapp (.uv-huvud). Gäller bara i <div class="teacher-dark uv-form"> i ytan
+   (.uv-sida) och i rutorna över sidan (.uv-ruta).
    Elevvyn i proven (.provv-rot) rörs aldrig. Alla värden kommer från tokens.css.
    ========================================================================== */
 
@@ -22,80 +23,91 @@
   color: var(--lu-text);
 }
 .uv-form :where(button, input, select, textarea, summary, label):not(.provv-rot *) { font-family: var(--lu-typsnitt); }
-.uv-sida .uv-form.uv-smal { max-width: 860px; }
+:is(.uv-sida, .uv-ruta) .uv-form.uv-smal { max-width: 860px; }
 
 /* --- Text ------------------------------------------------------------------ */
-.uv-sida .uv-form.teacher-dark :is(.subhead, h2, h3):not([class*="lu-"], .provv-rot *) { margin: 0 0 var(--lu-avst-8); color: var(--lu-text); font-size: var(--lu-text-4); font-weight: 600; line-height: 1.35; letter-spacing: -0.01em; }
-.uv-sida .uv-form.teacher-dark :is(h4, h5):not(.provv-rot *) { color: var(--lu-text); font-size: var(--lu-text-3); font-weight: 600; }
-.uv-sida .uv-form.teacher-dark .subhead .t-icon { display: none; }
-.uv-sida .uv-form.teacher-dark :is(.hint, small):not(.provv-rot *) { color: var(--lu-text-svag); font-size: var(--lu-text-2); font-weight: 400; }
-.uv-sida .uv-form.teacher-dark a:not(.btn, .provv-rot *) { color: var(--lu-markering); }
+:is(.uv-sida, .uv-ruta) .uv-form.teacher-dark :is(.subhead, h2, h3):not([class*="lu-"], .provv-rot *) { margin: 0 0 var(--lu-avst-8); color: var(--lu-text); font-size: var(--lu-text-4); font-weight: 600; line-height: 1.35; letter-spacing: -0.01em; }
+:is(.uv-sida, .uv-ruta) .uv-form.teacher-dark :is(h4, h5):not(.provv-rot *) { color: var(--lu-text); font-size: var(--lu-text-3); font-weight: 600; }
+:is(.uv-sida, .uv-ruta) .uv-form.teacher-dark .subhead .t-icon { display: none; }
+:is(.uv-sida, .uv-ruta) .uv-form.teacher-dark :is(.hint, small):not(.provv-rot *) { color: var(--lu-text-svag); font-size: var(--lu-text-2); font-weight: 400; }
+:is(.uv-sida, .uv-ruta) .uv-form.teacher-dark a:not(.btn, .provv-rot *) { color: var(--lu-markering); }
 
 /* --- Delar: en tunn linje i stället för en ruta, aldrig en ruta i en ruta ----- */
-.uv-sida .uv-form.teacher-dark :is(.panel, .subpanel):not(.provv-rot *) { margin: 0; padding: var(--lu-avst-24) 0; border: 0; border-top: 1px solid var(--lu-linje); border-radius: 0; background: none; box-shadow: none; }
-.uv-sida .uv-form.teacher-dark .empty-state { padding: var(--lu-avst-24) 0; border: 0; background: none; text-align: left; justify-items: start; align-items: flex-start; }
-.uv-sida .uv-form.teacher-dark .empty-state-icon { color: var(--lu-text-svag); }
+:is(.uv-sida, .uv-ruta) .uv-form.teacher-dark :is(.panel, .subpanel):not(.provv-rot *) { margin: 0; padding: var(--lu-avst-24) 0; border: 0; border-top: 1px solid var(--lu-linje); border-radius: 0; background: none; box-shadow: none; }
+:is(.uv-sida, .uv-ruta) .uv-form.teacher-dark .empty-state { padding: var(--lu-avst-24) 0; border: 0; background: none; text-align: left; justify-items: start; align-items: flex-start; }
+:is(.uv-sida, .uv-ruta) .uv-form.teacher-dark .empty-state-icon { color: var(--lu-text-svag); }
 
 /* --- Knappar ------------------------------------------------------------------ */
-.uv-sida .uv-form.teacher-dark .btn:not(.uv-huvud, .provv-rot *) {
+:is(.uv-sida, .uv-ruta) .uv-form.teacher-dark .btn:not(.uv-huvud, .provv-rot *) {
   display: inline-flex; align-items: center; justify-content: flex-start; gap: var(--lu-avst-8); width: auto; min-width: 0; min-height: 40px; margin: 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none;
   color: var(--lu-text); font-size: var(--lu-text-2); font-weight: 550; text-align: left; text-decoration: underline 1px var(--lu-kant); text-underline-offset: 6px; filter: none; transform: none;
 }
-.uv-sida .uv-form.teacher-dark .btn[hidden] { display: none; }
-.uv-sida .uv-form.teacher-dark .btn:not(.uv-huvud, .provv-rot *):hover { text-decoration-color: currentColor; }
-.uv-sida .uv-form.teacher-dark .btn:not(.uv-huvud, .provv-rot *) .t-icon { color: var(--lu-text-svag); }
-.uv-sida .uv-form.teacher-dark .btn.danger:not(.uv-huvud, .provv-rot *), .uv-sida .uv-form.teacher-dark .btn.danger:not(.uv-huvud, .provv-rot *) .t-icon { color: var(--lu-ta-bort); }
-.uv-sida .uv-form.teacher-dark .btn:not(.uv-huvud, .provv-rot *):disabled { color: var(--lu-text-svag); opacity: 1; text-decoration: none; cursor: default; }
-.uv-sida .uv-form.teacher-dark .btn.uv-huvud {
+:is(.uv-sida, .uv-ruta) .uv-form.teacher-dark .btn[hidden] { display: none; }
+:is(.uv-sida, .uv-ruta) .uv-form.teacher-dark .btn:not(.uv-huvud, .provv-rot *):hover { text-decoration-color: currentColor; }
+:is(.uv-sida, .uv-ruta) .uv-form.teacher-dark .btn:not(.uv-huvud, .provv-rot *) .t-icon { color: var(--lu-text-svag); }
+:is(.uv-sida, .uv-ruta) .uv-form.teacher-dark .btn.danger:not(.uv-huvud, .provv-rot *), :is(.uv-sida, .uv-ruta) .uv-form.teacher-dark .btn.danger:not(.uv-huvud, .provv-rot *) .t-icon { color: var(--lu-ta-bort); }
+:is(.uv-sida, .uv-ruta) .uv-form.teacher-dark .btn:not(.uv-huvud, .provv-rot *):disabled { color: var(--lu-text-svag); opacity: 1; text-decoration: none; cursor: default; }
+:is(.uv-sida, .uv-ruta) .uv-form.teacher-dark .btn.uv-huvud {
   display: inline-flex; align-items: center; justify-content: center; gap: var(--lu-avst-8); width: auto; min-height: 44px; margin: 0; padding: 0 var(--lu-avst-24); border: 0; border-radius: var(--lu-horn-2); background: var(--lu-knapp); box-shadow: none;
   color: var(--lu-knapp-text); font-size: var(--lu-text-2); font-weight: 600; filter: none; transform: none;
 }
-.uv-sida .uv-form.teacher-dark .btn.uv-huvud .t-icon { color: inherit; }
-.uv-sida .uv-form.teacher-dark .btn.uv-huvud:hover { background: var(--lu-knapp-hovring); }
-.uv-sida .uv-form.teacher-dark .btn.uv-huvud:disabled { background: none; box-shadow: inset 0 0 0 1px var(--lu-linje); color: var(--lu-text-svag); opacity: 1; cursor: default; }
+:is(.uv-sida, .uv-ruta) .uv-form.teacher-dark .btn.uv-huvud .t-icon { color: inherit; }
+:is(.uv-sida, .uv-ruta) .uv-form.teacher-dark .btn.uv-huvud:hover { background: var(--lu-knapp-hovring); }
+:is(.uv-sida, .uv-ruta) .uv-form.teacher-dark .btn.uv-huvud:disabled { background: none; box-shadow: inset 0 0 0 1px var(--lu-linje); color: var(--lu-text-svag); opacity: 1; cursor: default; }
 
 /* Bara en ikon eller en pil: lika stor yta som menyn ⋯ */
-.uv-sida .uv-form.teacher-dark .btn[aria-label]:not(.uv-huvud, :has(> span:not(.sr-only)), .provv-rot *) { justify-content: center; min-width: 40px; text-decoration: none; }
-.uv-sida .uv-form.teacher-dark .btn[aria-label]:not(.uv-huvud, :has(> span:not(.sr-only)), .provv-rot *):hover { color: var(--lu-markering); }
+:is(.uv-sida, .uv-ruta) .uv-form.teacher-dark .btn[aria-label]:not(.uv-huvud, :has(> span:not(.sr-only)), .provv-rot *) { justify-content: center; min-width: 40px; text-decoration: none; }
+:is(.uv-sida, .uv-ruta) .uv-form.teacher-dark .btn[aria-label]:not(.uv-huvud, :has(> span:not(.sr-only)), .provv-rot *):hover { color: var(--lu-markering); }
 
 /* --- Fält ------------------------------------------------------------------------ */
-.uv-sida .uv-form.teacher-dark :is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="color"]), select):not(.provv-rot *) {
-  min-height: 40px; padding-inline: var(--lu-avst-4); border: 0; border-bottom: 1px solid var(--lu-kant); border-radius: 0; background: var(--lu-bakgrund); box-shadow: none; color: var(--lu-text); color-scheme: inherit; font-size: var(--lu-text-3); font-weight: 400;
+:is(.uv-sida, .uv-ruta) .uv-form.teacher-dark :is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="color"]), select):not(.provv-rot *) {
+  height: auto; min-height: 40px; padding: 0 var(--lu-avst-4); border: 0; border-bottom: 1px solid var(--lu-kant); border-radius: 0; background: var(--lu-bakgrund); box-shadow: none; color: var(--lu-text); color-scheme: inherit; font-size: var(--lu-text-3); font-weight: 400;
 }
-.uv-sida .uv-form.teacher-dark textarea:not(.provv-rot *) { padding: var(--lu-avst-8) var(--lu-avst-12); border: 1px solid var(--lu-kant); border-radius: var(--lu-horn-1); background: var(--lu-bakgrund); box-shadow: none; color: var(--lu-text); font-size: var(--lu-text-3); font-weight: 400; }
-.uv-sida .uv-form.teacher-dark :is(input, textarea):not(.provv-rot *)::placeholder { color: var(--lu-text-svag); opacity: 1; }
-.uv-sida .uv-form.teacher-dark :is(input[type="checkbox"], input[type="radio"]):not(.provv-rot *) {
+:is(.uv-sida, .uv-ruta) .uv-form.teacher-dark textarea:not(.provv-rot *) { padding: var(--lu-avst-8) var(--lu-avst-12); border: 1px solid var(--lu-kant); border-radius: var(--lu-horn-1); background: var(--lu-bakgrund); box-shadow: none; color: var(--lu-text); font-size: var(--lu-text-3); font-weight: 400; }
+:is(.uv-sida, .uv-ruta) .uv-form.teacher-dark :is(input, textarea):not(.provv-rot *)::placeholder { color: var(--lu-text-svag); opacity: 1; }
+:is(.uv-sida, .uv-ruta) .uv-form.teacher-dark :is(input[type="checkbox"], input[type="radio"]):not(.provv-rot *) {
   appearance: none; display: grid; place-items: center; flex: none; width: 22px; height: 22px; min-height: 0; margin: 0; padding: 0; border: 1.5px solid var(--lu-kant); border-radius: var(--lu-horn-1); background: var(--lu-bakgrund); box-shadow: none; cursor: pointer;
 }
-.uv-sida .uv-form.teacher-dark input[type="radio"]:not(.provv-rot *) { border-radius: 50%; }
-.uv-sida .uv-form.teacher-dark :is(input[type="checkbox"], input[type="radio"]):not(.provv-rot *):checked { border-color: var(--lu-knapp); background: var(--lu-knapp); }
-.uv-sida .uv-form.teacher-dark input[type="checkbox"]:not(.provv-rot *):checked::after { content: ""; width: 7px; height: 12px; border: solid var(--lu-knapp-text); border-width: 0 2.5px 2.5px 0; transform: translateY(-1.5px) rotate(45deg); }
-.uv-sida .uv-form.teacher-dark input[type="radio"]:not(.provv-rot *):checked::after { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--lu-knapp-text); }
-.uv-sida .uv-form.teacher-dark :is(input[type="checkbox"], input[type="radio"]):not(.provv-rot *):disabled { border-color: var(--lu-linje); cursor: default; }
-.uv-sida .uv-form.teacher-dark :is(input[type="checkbox"], input[type="radio"]):not(.provv-rot *):checked:disabled { background: var(--lu-kant); }
-.uv-sida .uv-form.teacher-dark input[type="range"] { accent-color: var(--lu-knapp); }
-.uv-sida .uv-form.teacher-dark :is(input, select, textarea):not(.provv-rot *):disabled { color: var(--lu-text-svag); opacity: 1; }
-.uv-sida .uv-form.teacher-dark :is(a, button, input, select, textarea, summary, [tabindex]):not(.provv-rot *):focus-visible { outline: 2px solid var(--lu-markering); outline-offset: 3px; box-shadow: none; }
+:is(.uv-sida, .uv-ruta) .uv-form.teacher-dark input[type="radio"]:not(.provv-rot *) { border-radius: 50%; }
+:is(.uv-sida, .uv-ruta) .uv-form.teacher-dark :is(input[type="checkbox"], input[type="radio"]):not(.provv-rot *):checked { border-color: var(--lu-knapp); background: var(--lu-knapp); }
+:is(.uv-sida, .uv-ruta) .uv-form.teacher-dark input[type="checkbox"]:not(.provv-rot *):checked::after { content: ""; width: 7px; height: 12px; border: solid var(--lu-knapp-text); border-width: 0 2.5px 2.5px 0; transform: translateY(-1.5px) rotate(45deg); }
+:is(.uv-sida, .uv-ruta) .uv-form.teacher-dark input[type="radio"]:not(.provv-rot *):checked::after { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--lu-knapp-text); }
+:is(.uv-sida, .uv-ruta) .uv-form.teacher-dark :is(input[type="checkbox"], input[type="radio"]):not(.provv-rot *):disabled { border-color: var(--lu-linje); cursor: default; }
+:is(.uv-sida, .uv-ruta) .uv-form.teacher-dark :is(input[type="checkbox"], input[type="radio"]):not(.provv-rot *):checked:disabled { background: var(--lu-kant); }
+:is(.uv-sida, .uv-ruta) .uv-form.teacher-dark input[type="range"] { accent-color: var(--lu-knapp); }
+:is(.uv-sida, .uv-ruta) .uv-form.teacher-dark :is(input, select, textarea):not(.provv-rot *):disabled { color: var(--lu-text-svag); opacity: 1; }
+:is(.uv-sida, .uv-ruta) .uv-form.teacher-dark :is(a, button, input, select, textarea, summary, [tabindex]):not(.provv-rot *):focus-visible { outline: 2px solid var(--lu-markering); outline-offset: 3px; box-shadow: none; }
 
 /* --- Besked: gult kräver uppmärksamhet, rött är bara att ta bort --------------------- */
-.uv-sida .uv-form.teacher-dark .msg:not(.provv-rot *) { margin: var(--lu-avst-8) 0; padding: var(--lu-avst-4) 0 var(--lu-avst-4) var(--lu-avst-16); border: 0; border-left: 3px solid var(--lu-linje); border-radius: 0; background: none; color: var(--lu-text); font-size: var(--lu-text-2); font-weight: 400; }
-.uv-sida .uv-form.teacher-dark .msg.ok { border-left-color: var(--lu-markering); }
-.uv-sida .uv-form.teacher-dark .msg:is(.warn, .error) { border-left-color: var(--lu-uppmarksamhet); }
-.uv-sida .uv-form.teacher-dark :is(.msg.error, .err-inline) { color: var(--lu-uppmarksamhet); }
+:is(.uv-sida, .uv-ruta) .uv-form.teacher-dark .msg:not(.provv-rot *) { margin: var(--lu-avst-8) 0; padding: var(--lu-avst-4) 0 var(--lu-avst-4) var(--lu-avst-16); border: 0; border-left: 3px solid var(--lu-linje); border-radius: 0; background: none; color: var(--lu-text); font-size: var(--lu-text-2); font-weight: 400; }
+:is(.uv-sida, .uv-ruta) .uv-form.teacher-dark .msg.ok { border-left-color: var(--lu-markering); }
+:is(.uv-sida, .uv-ruta) .uv-form.teacher-dark .msg:is(.warn, .error) { border-left-color: var(--lu-uppmarksamhet); }
+:is(.uv-sida, .uv-ruta) .uv-form.teacher-dark :is(.msg.error, .err-inline) { color: var(--lu-uppmarksamhet); }
 
 /* --- Hopfällda delar ------------------------------------------------------------------ */
-.uv-sida .uv-form.teacher-dark summary:not(.provv-rot *) { min-height: 40px; padding: var(--lu-avst-8) 0; color: var(--lu-text); font-size: var(--lu-text-3); font-weight: 550; cursor: pointer; }
+:is(.uv-sida, .uv-ruta) .uv-form.teacher-dark summary:not(.provv-rot *) { min-height: 40px; padding: var(--lu-avst-8) 0; color: var(--lu-text); font-size: var(--lu-text-3); font-weight: 550; cursor: pointer; }
+
+/* --- Rutor över sidan: <div class="larare-ui uv-ruta"> eller <dialog class="larare-ui uv-ruta"> --- */
+div.larare-ui.uv-ruta { position: fixed; inset: 0; z-index: var(--z-modal, 1000); display: grid; place-items: center; padding: var(--lu-avst-16); background: color-mix(in srgb, var(--lu-bakgrund) 78%, transparent); }
+.larare-ui.uv-ruta > .uv-rutinnehall { box-sizing: border-box; width: min(560px, 100%); max-height: calc(100vh - 32px); overflow: auto; padding: var(--lu-avst-24) var(--lu-avst-32); border: 1px solid var(--lu-linje); border-radius: var(--lu-horn-3); background: var(--lu-bakgrund); box-shadow: var(--lu-skugga); font-size: var(--lu-text-2); }
+dialog.larare-ui.uv-ruta { box-sizing: border-box; max-height: calc(100vh - 32px); padding: 0; border: 1px solid var(--lu-linje); border-radius: var(--lu-horn-3); box-shadow: var(--lu-skugga); }
+dialog.larare-ui.uv-ruta::backdrop { background: color-mix(in srgb, Canvas 78%, transparent); }
+dialog.larare-ui.uv-ruta > .uv-form { padding: var(--lu-avst-24) var(--lu-avst-32); }
+@media (max-width: 560px) {
+  div.larare-ui.uv-ruta { place-items: end center; padding: var(--lu-avst-8); }
+  .larare-ui.uv-ruta > .uv-rutinnehall, dialog.larare-ui.uv-ruta > .uv-form { padding: var(--lu-avst-16); }
+}
 
 /* --- Spararaden: alltid nära, och säger till när något inte är sparat ------------------- */
-.uv-sida .uv-form .uv-spararad { position: sticky; bottom: 0; z-index: 3; display: flex; flex-wrap: wrap; align-items: center; gap: var(--lu-avst-4) var(--lu-avst-24); margin: 0; padding: var(--lu-avst-12) 0; border-top: 1px solid var(--lu-linje); background: var(--lu-bakgrund); }
-.uv-sida .uv-form .uv-osparat { flex-basis: 100%; color: var(--lu-uppmarksamhet); font-size: var(--lu-text-2); }
-.uv-sida .uv-form .uv-osparat:empty { display: none; }
-.uv-sida .uv-form .uv-spararad:has(.uv-osparat:not(:empty)) { border-top-color: var(--lu-uppmarksamhet); }
+:is(.uv-sida, .uv-ruta) .uv-form .uv-spararad { position: sticky; bottom: 0; z-index: 3; display: flex; flex-wrap: wrap; align-items: center; gap: var(--lu-avst-4) var(--lu-avst-24); margin: 0; padding: var(--lu-avst-12) 0; border-top: 1px solid var(--lu-linje); background: var(--lu-bakgrund); }
+:is(.uv-sida, .uv-ruta) .uv-form .uv-osparat { flex-basis: 100%; color: var(--lu-uppmarksamhet); font-size: var(--lu-text-2); }
+:is(.uv-sida, .uv-ruta) .uv-form .uv-osparat:empty { display: none; }
+:is(.uv-sida, .uv-ruta) .uv-form .uv-spararad:has(.uv-osparat:not(:empty)) { border-top-color: var(--lu-uppmarksamhet); }
 
 /* På en dator rullar listan i en egen ruta med luft längst ned: raden täcker den också */
 @media (min-width: 1100px) {
-  .uv-sida .uv-form .uv-spararad { bottom: calc(-1 * var(--lu-avst-24)); padding-bottom: var(--lu-avst-24); }
+  :is(.uv-sida, .uv-ruta) .uv-form .uv-spararad { bottom: calc(-1 * var(--lu-avst-24)); padding-bottom: var(--lu-avst-24); }
 }
 @media (max-width: 1099px) {
-  .uv-sida .uv-form.uv-smal { max-width: none; }
+  :is(.uv-sida, .uv-ruta) .uv-form.uv-smal { max-width: none; }
 }

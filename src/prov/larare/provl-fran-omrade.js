@@ -10,6 +10,7 @@
 // ============================================================================
 
 import { el, esc, icon } from "../../teacher-shared.js";
+import { temaAttribut } from "../../larare-undervisning/vy.js";
 import { getAreas, getSubjects } from "../../data-content.js";
 import { gradeLabel } from "../../grades.js";
 import { createdByLabel } from "../../teacher-role.js";
@@ -26,8 +27,8 @@ const lista = (xs) => `<ul class="error-list">${xs.map((x) => `<li>${esc(x)}</li
  * @param {(nyttProv: object, text: string) => void} onKlar
  */
 export function oppnaFranOmrade(prov, role, onKlar) {
-  const dlg = el(`<dialog class="provl-dialog provl-fo-dialog teacher-dark" aria-label="Hämta från område">
-    <form method="dialog" class="provl-dialog-inre provl-fo" novalidate>
+  const dlg = el(`<dialog class="larare-ui uv-ruta provl-stor-ruta" ${temaAttribut()} aria-label="Hämta från område">
+    <form method="dialog" class="provl-dialog-inre provl-fo uv-form teacher-dark" novalidate>
       <div class="provl-dialog-topp"><div><h2 class="subhead">${icon("book", 20)} Hämta från område</h2>
         <p class="hint">Välj ett Plugga-område och kryssa i det som ska bli frågor. ${prov.fragor.length ? `De läggs sist i provet (${prov.fragor.length} finns redan).` : ""}</p></div>
         <button type="button" class="btn small ghost" data-stang aria-label="Stäng">${icon("x", 16)}</button></div>
@@ -39,7 +40,7 @@ export function oppnaFranOmrade(prov, role, onKlar) {
       <div class="provl-fo-saker" aria-live="polite"></div>
       <div class="provl-fo-resultat" aria-live="polite"></div>
       <div class="provl-knappar provl-dialog-fot">
-        <button type="button" class="btn gron" data-lagg-till disabled>${icon("plus", 16)}<span>Lägg till i provet</span></button>
+        <button type="button" class="btn uv-huvud" data-lagg-till disabled>${icon("plus", 16)}<span>Lägg till i provet</span></button>
         <button type="button" class="btn ghost" data-stang>Avbryt</button>
       </div>
     </form>

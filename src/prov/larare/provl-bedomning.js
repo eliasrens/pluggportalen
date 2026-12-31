@@ -31,8 +31,8 @@ export function bedomningFalt({ installningar, onAndra }) {
     <p class="hint">Gäller frågor där ”Exakt stavning krävs” är av. Ett stavfel = en bokstav fel i ett ord med minst fyra bokstäver.</p>
     <label class="provl-check"><input type="checkbox" data-f="felKortsvarFel" /><span><b>Fel svar på kortsvar rättas som fel</b> <span class="hint">– när du trycker ”Rätta alla automatiska frågor”. Av: svar som inte finns bland de godkända väntar på dig.</span></span></label>
     <div class="provl-granser">
-      <label class="provl-falt provl-grans"><span><span class="provl-prick provl-prick-gul" aria-hidden="true"></span> Gul från</span> <span class="provl-grans-in"><input type="number" data-g="gul" min="1" max="99" step="1" inputmode="numeric" /> %</span></label>
-      <label class="provl-falt provl-grans"><span><span class="provl-prick provl-prick-gron" aria-hidden="true"></span> Grön från</span> <span class="provl-grans-in"><input type="number" data-g="gron" min="2" max="100" step="1" inputmode="numeric" /> %</span></label>
+      <label class="provl-falt provl-grans"><span>Gul från</span> <span class="provl-grans-in"><input type="number" data-g="gul" min="1" max="99" step="1" inputmode="numeric" /> %</span></label>
+      <label class="provl-falt provl-grans"><span>Grön från</span> <span class="provl-grans-in"><input type="number" data-g="gron" min="2" max="100" step="1" inputmode="numeric" /> %</span></label>
     </div>
     <p class="hint provl-grans-text" aria-live="polite"></p>
   </fieldset>`);
