@@ -149,7 +149,8 @@ Bilder: [1366×768 på kvällen](ga-in-1366x768.webp), [390×844 med pekskärm](
 
 ### Mätningen på Intel-kortet (#1013)
 
-Siffrorna står i [MATNING.md](MATNING.md).
+Siffrorna, och vad en ny möbel får kosta, står i [MATNING.md](MATNING.md). Målen är nådda på en dator med Intel-kortet. Elevernas HP-datorer är
+inte provade.
 
 **Sådant eleven märker**
 
@@ -170,6 +171,9 @@ Siffrorna står i [MATNING.md](MATNING.md).
 | Med 60 saker får det bli 150 ritanrop i den bild där skuggan räknas om. Annars högst 120 | Målet i uppdraget gäller 40 saker |
 | `src/tre/` är inte ändrad | Den delas med Gruvan, Havshoppet, Kurragömma och Matchdagen |
 | Testet i `rum3d-scen.test.js` kräver nu minst 30 ritanrop, förut 40 | Det blir färre ritanrop av samma rum |
+| Testernas räknare räknar en platt bild som två ritanrop | Så ritar three den. Nu ger testet samma tal som webbläsaren |
+| Mätkommandot räknar bara bilder som rummet ritar, och rumsbytena har samma gränser som resten | Webbläsaren visar 60 bilder i sekunden också när rummet står stilla |
+| Ett fall räknas inte om andra program tar mer än 15 % av datorn | Då mäts något annat än rummet |
 
 **Inte rättat:** går eleven till gården och direkt tillbaka kan rummet försvinna när datorn är upptagen. Orsaken ligger troligen i resan till gården, utanför
 `src/rum3d/`. Det får ett eget ärende i epicen. Minnesmätningen går därför via huset, inte gården.

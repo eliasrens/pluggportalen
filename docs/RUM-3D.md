@@ -101,8 +101,8 @@ varje sak finns precis en gång. `rum3d-spara-fel.test.js` prövar nekade svar o
 utanför väggen, och att Möblera alltid fungerar. Den prövar också dörrarna, 20 rumsbyten utan minnesläcka och att ingen tangent
 fastnar. `rum3d-anvand.test.js` prövar E, lampor och registret, `rum3d-ga.test.js` att gå in och ut.
 
-`rum3d-matning.test.js` bevakar ritanropen med 40 och 60 saker, och att ett kort hack aldrig tar bort rummet. `rum3d-matare.test.js` prövar
-själva mätkommandot utan webbläsare.
+`rum3d-matning.test.js` bevakar ritanropen med 40 och 60 saker, och att ett kort hack aldrig tar bort rummet. `rum3d-matare.test.js`
+och `rum3d-matare-sida.test.js` prövar själva mätkommandot utan webbläsare.
 
 ## Mät på Intel-kortet
 
@@ -110,4 +110,4 @@ själva mätkommandot utan webbläsare.
 node admin/qa-rum3d-matning.mjs
 ```
 
-Tar ungefär 20 minuter. Resultatet, och hur man läser det, står i [rum-3d/MATNING.md](rum-3d/MATNING.md).
+Tar 15 till 20 minuter. Resultatet, hur man läser det och vad en ny möbel får kosta står i [rum-3d/MATNING.md](rum-3d/MATNING.md).
