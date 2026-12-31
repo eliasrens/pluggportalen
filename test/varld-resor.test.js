@@ -6,32 +6,14 @@
 
 import { before, beforeEach, test } from "node:test";
 import assert from "node:assert/strict";
+import { PLATS, stammer } from "./helpers/varld-platser.js";
 import { skapaVarld } from "./helpers/varld-rigg.js";
 
 let v;
 before(async () => { v = await skapaVarld(); });
 beforeEach(() => { v.lugnt = false; });
 
-/** Adressen → det eleven ska se när allt har laddat klart. */
-const PLATS = {
-  "#/elev/rum": { niva: "rum", titel: "Mitt rum 🛏️", lager: "rum-lager" },
-  "#/elev/hus": { niva: "hus", titel: "Alvas hus 🏠", lager: "ute-lager" },
-  "#/elev/gard": { niva: "gard", titel: "Gården 🌾", lager: "gard-lager" },
-  "#/elev/laggard": { niva: "laggard", titel: "Inne i laggården 🐄", lager: "laggard-lager" },
-  "#/elev/by": { niva: "by", titel: "Klass 4A 🏘️", lager: "by-lager" },
-  "#/elev/skolan": { niva: "skola", titel: "Skolan 🏫", lager: "skola-lager" },
-  "#/elev/kompis?id=bilal": { niva: "kompishus", titel: "Bilals hus 🏠", lager: "kompis-lager" },
-  "#/elev/kompis?id=cleo": { niva: "kompishus", titel: "Cleos hus 🏠", lager: "kompis-lager" },
-  "#/elev/grannby?id=4b": { niva: "grannby", titel: "Klass 4Bs by 🏘️", lager: "grannby-lager" },
-  "#/elev/grannby?id=4c": { niva: "grannby", titel: "Klass 4Cs by 🏘️", lager: "grannby-lager" },
-  "#/elev/grannhus?id=dani&klass=4b": { niva: "grannbyhus", titel: "Danis hus 🏠", lager: "grannbyhus-lager" },
-};
-
-function arPa(hash, var_ = "") {
-  const { niva, titel, lager } = PLATS[hash];
-  assert.deepEqual(v.lage(), { adress: hash, niva, titel, rum: niva === "rum" ? 1 : 0, lager: [lager] }, var_);
-  assert.deepEqual(v.fel, [], var_);
-}
+const arPa = (hash, var_) => stammer(v, hash, var_);
 
 // --- Acceptansen: rum → plats → rum medan platsen laddar --------------------
 // Den första körs först i filen: modulen laddas bara en gång.
@@ -213,7 +195,7 @@ test("sidan laddar första gången: den adress som gäller nu visas", async () =
   await v.vanta(100);
   slappIgen();
   await v.lugn();
-  assert.deepEqual(v.lage(), { adress: "#/elev/shop", niva: null, titel: null, rum: 0, lager: [] }, "husvärlden ritas inte över en annan sida");
+  arPa("#/elev/shop", "husvärlden ritas inte över en annan sida");
 });
 
 // --- Vanliga resor ------------------------------------------------------------
@@ -271,7 +253,7 @@ test("ut-knappen: laggården → gården → huset, och rummet → huset", async
 test("100 slumpade resor med slumpade väntningar slutar där adressen säger", async () => {
   let fro = 1025;
   const slump = (n) => { fro = (fro * 1103515245 + 12345) % 2147483648; return Math.floor((fro / 2147483648) * n); };
-  const alla = Object.keys(PLATS), laddningar = ["getFarm", "by", "grannby", "elev"];
+  const alla = Object.keys(PLATS), laddningar = ["getFarm", "by", "grannby", "elev", "rumkod"];
   for (let i = 0; i < 100; i++) {
     v.lugnt = i % 5 === 0;
     const vag = [alla[slump(alla.length)]];

@@ -5,7 +5,8 @@
 //   const v = await skapaVarld();          före första import() av src-moduler. En gång per testfil
 //   await v.starta("#/elev/rum");          ny sida på adressen, allt laddat och kameran stilla
 //   const slapp = v.haller("getFarm");     laddningen väntar tills slapp() körs
-//     getFarm, gardmodul (bara första gården i filen), by, elev, grannby (eller "grannby:<klass>")
+//     getFarm, gardmodul (bara första gården i filen), by, elev, grannby (eller "grannby:<klass>"),
+//     rumkod (3D-rummets kod, varje gång)
 //   v.till("#/elev/gard");  v.bakat();     byter adress, som eleven
 //   await v.vanta(100);                    så många ms går
 //   await v.lugn();                        allt har laddat och kameran står still
@@ -46,9 +47,11 @@ export const flash = (text, fel) => { if (fel) ${V}.fel.push(text); };`,
   "varld-lada-verktyg.js": `export const mountLadaVerktyg = () => ({ visa() {} });`,
   "varld-gard-djurplats.js": `await ${V}.vid("gardmodul"); export const mountDjurplats = () => ({});`,
   "klasscenter/kc-by.js": `export const mountKlasscenterIBy = () => {};`,
-  // Som rum-sida.js: stänger sig självt om det försvinner ur sidan, men bara om det har synts.
+  // Som rum-sida.js: stänger sig självt om det försvinner ur sidan, men bara om det satt där
+  // vid någon bildruta.
   "rum3d/rum-sida.js": `export function oppnaRumSida({ lager }) {
-  const sida = { lager, funnits: lager.isConnected, nyaKlader() {}, stang() { ${V}.rum.delete(sida); return Promise.resolve(); } };
+  const sida = { lager, funnits: false, nyaKlader() {}, stang() { ${V}.rum.delete(sida); return Promise.resolve(); } };
+  requestAnimationFrame(() => { sida.funnits = lager.isConnected; });
   ${V}.rum.add(sida);
   ${V}.oppningar++;
   return sida;
@@ -177,6 +180,7 @@ export async function skapaVarld() {
     },
     fel: [], rum: new Set(), oppningar: 0, gardKnapp: "hus", lugnt: false,
     vid: (namn) => grindar.get(namn)?.lofte,
+    async rumkod(ladda) { await v.vid("rumkod"); return ladda(); },
   };
 
   const doc = Object.assign(new El(null, "document"), { createElement: (t) => new VarldEl(doc, t), activeElement: null });
@@ -198,7 +202,13 @@ export async function skapaVarld() {
   const krok = `const STUBBAR = ${JSON.stringify(STUBBAR)};
 export async function load(url, ctx, next) {
   const kod = url.startsWith(${JSON.stringify(SRC)}) && STUBBAR[url.slice(${SRC.length})];
-  return kod ? { shortCircuit: true, format: "module", source: kod } : next(url, ctx);
+  if (kod) return { shortCircuit: true, format: "module", source: kod };
+  const svar = await next(url, ctx);
+  if (url !== ${JSON.stringify(`${SRC}pages-varld.js`)}) return svar;
+  // En modul laddas bara en gång. Här får varje import() av rummet vänta, som på ett långsamt nät.
+  const fore = 'import("./rum3d/rum-sida.js")', delar = String(new TextDecoder().decode(svar.source)).split(fore);
+  if (delar.length !== 2) throw new Error("riggen hittar inte importen av rum-sida.js");
+  return { ...svar, source: delar.join("${V}.rumkod(() => " + fore + ")") };
 }`;
   register(`data:text/javascript,${encodeURIComponent(krok)}`);
 
