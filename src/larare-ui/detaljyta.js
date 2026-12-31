@@ -42,7 +42,7 @@ export function detaljyta({ lista, sidnamn, visa, farLamna, onByt }) {
         knapp({ text: `Tillbaka till ${sidnamn}`, ikon: "chev", cls: "lu-tillbaka", onClick: () => stang() }),
         h("header", { class: "lu-detaljtopp" },
           h("div", { class: "lu-vaxer" },
-            h("h2", { class: "lu-detaljrubrik lu-fokusmal", id: rubrikId, tabindex: "-1" }, d.bild && h("span", { "aria-hidden": "true" }, `${d.bild} `), d.rubrik),
+            h("h2", { class: "lu-detaljrubrik", id: rubrikId, tabindex: "-1" }, d.bild && h("span", { "aria-hidden": "true" }, `${d.bild} `), d.rubrik),
             d.under && h("p", { class: "lu-svag lu-detaljunder" }, d.under)),
           d.efter,
           h("button", { type: "button", class: "lu-knapp lu-stang", "aria-label": "Stäng detaljerna", on: { click: () => stang() } }, h("span", { class: "lu-knapp-text" }, "Stäng"), ikon("x"))),

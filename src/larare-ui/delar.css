@@ -33,7 +33,7 @@
 .larare-ui .lu-vald .lu-radnamn { color: var(--lu-markering); font-weight: 700; }
 .larare-ui .lu-vald .lu-pil { color: var(--lu-markering); }
 
-.larare-ui .lu-spalter { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 var(--lu-avst-48); }
+.larare-ui .lu-spalter { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--lu-avst-24) var(--lu-avst-48); }
 .larare-ui .lu-fakta { margin: 0; font-size: var(--lu-text-2); }
 .larare-ui .lu-faktarad { display: flex; align-items: baseline; justify-content: space-between; gap: var(--lu-avst-24); padding: var(--lu-avst-4) 0; }
 .larare-ui .lu-faktanamn { flex: none; color: var(--lu-text-svag); }

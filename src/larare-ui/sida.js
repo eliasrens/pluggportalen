@@ -7,7 +7,7 @@ import { h, ikon } from "./grund.js";
 /** Sidans rubrik med vald klass i liten text och knapparna till höger (högst en ifylld). */
 export function sidhuvud({ rubrik, klass, knappar = [] }) {
   return h("header", { class: "lu-huvud" },
-    h("h1", { class: "lu-sidrubrik lu-fokusmal", tabindex: "-1" }, rubrik, klass && " ", klass && h("span", { class: "lu-sidklass" }, `klass ${klass}`)),
+    h("h1", { class: "lu-sidrubrik", tabindex: "-1" }, rubrik, klass && " ", klass && h("span", { class: "lu-sidklass" }, `klass ${klass}`)),
     knappar.length > 0 && h("div", { class: "lu-knappar" }, knappar));
 }
 
