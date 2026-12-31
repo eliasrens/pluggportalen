@@ -294,7 +294,7 @@ const klick = (b, sel) => b.js(`(() => { const e = document.querySelector(${JSON
     await skriv(".kl-belopp", "");
 
     // Två sparningar av elevernas Matchdagen samtidigt, på ett långsamt nät: ingen skriver över den andra.
-    const tryck = (text, i = "document") => b.js(`[...${i}.querySelectorAll("button")].find((k) => k.checkVisibility() && k.textContent.trim().startsWith(${JSON.stringify(text)}))?.click()`);
+    const tryck = (text) => b.js(`[...document.querySelectorAll("button")].find((k) => k.checkVisibility() && k.textContent.trim().startsWith(${JSON.stringify(text)}))?.click()`);
     await b.ga("#/larare/klassen/elever?klass=4a&elev=stub-gry");
     await b.tills(`!!document.querySelector('.lu-detalj [data-reglage="pa"] [role=switch]')`);
     await b.js(`window.__ppStub.fordrojning = 400; document.querySelector('.lu-detalj [data-reglage="pa"] [role=switch]').click(); document.querySelectorAll('input[data-valj="stub-alva"], input[data-valj="stub-bilal"]').forEach((r) => r.click())`);
@@ -313,7 +313,7 @@ const klick = (b, sel) => b.js(`(() => { const e = document.querySelector(${JSON
     await b.js(`window.__ppStub.vagra = null`);
     await b.ga("#/larare/hem");
     kolla("mynt till klassen gick inte alls: stoppar, också med det föreslagna antalet", await b.js(`/klassen\\/elever/.test(location.hash) && /Ge mynten eller stäng rutan/.test(document.querySelector(".et-klasspanel").innerText)`), await b.js("location.hash"));
-    await tryck("Stäng", `document.querySelector(".et-klasspanel")`);
+    await b.js(`document.querySelector('.et-klasspanel [aria-label^="Stäng"]').click()`);
 
     // Under 1 100 px ligger listan bakom detaljerna: beskedet står i dem, och knappen leder till ändringen.
     await b.storlek(820, 900);
