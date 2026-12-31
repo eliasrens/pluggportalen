@@ -44,10 +44,14 @@ export function profil({ hjalp, loggaUt }) {
   }
   function namn(n) {
     text.textContent = n;
+    knapp.classList.remove("lm-besked");
     bild.textContent = initialer(n);
     vem.textContent = `Inloggad som ${n}`;
   }
   /** Ett kort besked på knappen, tills namn() sätts igen. */
-  const sager = (besked) => { text.textContent = besked; };
+  function sager(besked) {
+    text.textContent = besked;
+    knapp.classList.add("lm-besked");
+  }
   return { el, namn, sager, stang };
 }

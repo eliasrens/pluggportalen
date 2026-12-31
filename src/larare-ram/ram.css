@@ -89,7 +89,9 @@ body.larare-meny #larare-ram { display: block; }
   .lm-klass:not(.lm-manga) .lm-klassrulle { display: block; }
   .lm-profilknapp { justify-content: center; padding: 0; }
   .lm-profilknapp .lu-ikon { display: none; }
-  .lm-profilnamn { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); }
+  .lm-profilknapp:not(.lm-besked) .lm-profilnamn { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); }
+  .lm-besked { font-size: var(--lu-text-1); }
+  .lm-besked .lm-initialer { display: none; } /* "Loggar ut…" får hela bredden */
 }
 
 /* --- Liten skärm: en rad överst och menyn som en låda ------------------------------- */

@@ -80,6 +80,12 @@ describe("laddningen av en sida under Klassen", () => {
     const andra = ny();
     assert.deepEqual([forsta(), andra()], [false, true]);
   });
+  it("en annan sida under Klassen, utan ny laddning: den gamla skriver inte över adminbeskedet", () => {
+    let adress = "#/larare/klassen/hur?klass=4b";
+    const galler = laddningar(() => adress)();
+    adress = "#/larare/klassen/klasscentret";
+    assert.equal(galler(), false);
+  });
 });
 
 describe("modulAv", () => {

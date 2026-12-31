@@ -197,6 +197,18 @@ const klick = (b, sel) => b.js(`(() => { const e = document.querySelector(${JSON
       kolla(`mobil ${w} px, Hur går det? → ${del}: ingen horisontell scroll`, await b.js(ingenSidscroll), String(await b.js("document.documentElement.scrollWidth")));
     }
   }
+  if (!BARA_BILDER && STUB) {
+    // #994: Klasscentret är bara för admin. Beskedet står kvar även när en annan sida under Klassen laddade.
+    for (const paus of [0, 200]) { // 0 = modulerna laddas än, 200 = klasserna läses
+      await b.cdp("Page.navigate", { url: "about:blank" });
+      await loggaIn(b, "qaarskurs4");
+      await b.js(`import("/src/data-classes.js").then((m) => { m.clearClassCache(); window.__ppStub.fordrojning = 600; location.hash = "#/larare/klassen/hur"; })`);
+      await vanta(paus);
+      await b.js(`location.hash = "#/larare/klassen/klasscentret"`);
+      await vanta(2500);
+      kolla(`årskurs: Klasscentret ${paus} ms in i en laddning → adminbeskedet står kvar`, await b.js(`/bara admin/.test(document.querySelector("#app").innerText) && !document.querySelector(".mk-page, #app .spinner")`), await b.js(`document.querySelector("#app").innerText.slice(0, 120)`));
+    }
+  }
   if (b.fel.length) console.log("  JS-fel (årskurs):", b.fel.slice(0, 5));
   if (!BARA_BILDER) kolla("årskurs: inga JS-fel", b.fel.length === 0);
   b.sluta();

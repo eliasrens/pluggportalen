@@ -76,14 +76,14 @@ export function startVal(klasser, { sida, query = new URLSearchParams(), statsSa
 
 /**
  * Laddningarna av sidorna under Klassen. nyLaddning() svarar med en funktion som säger om just den
- * laddningen fortfarande gäller: ingen senare har börjat, och man är kvar under Klassen. Adressen får
- * ändras under tiden, för den följer klassen man väljer i menyn.
+ * laddningen fortfarande gäller: ingen senare har börjat, och man är kvar på samma sida. Det efter "?" får
+ * ändras under tiden, för adressen följer klassen man väljer i menyn.
  */
 export function laddningar(adress = () => window.location.hash) {
   let senaste = 0;
   return () => {
-    const jag = ++senaste;
-    return () => jag === senaste && adress().startsWith(`${KLASSEN_BASE}/`);
+    const jag = ++senaste, sida = adress().split("?")[0];
+    return () => jag === senaste && sida.startsWith(`${KLASSEN_BASE}/`) && adress().split("?")[0] === sida;
   };
 }
 
