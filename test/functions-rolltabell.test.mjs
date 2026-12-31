@@ -5,6 +5,8 @@
 // alla konton och matchfunktionerna med elever. Här prövas
 //   * lärarnas funktioner med alla sju konton
 //   * matchfunktionerna med årskurslärare med och utan klassen, och admin
+//   * klassens spel (schack, vänskapsmatcher) med en elev i en annan klass och en
+//     klasskamrat som inte är med
 // Samma sätt att anropa: de riktiga funktionerna ur functions/index.js körs i
 // testets egen process med .run({ auth, data }).
 //
@@ -48,11 +50,12 @@ function som(uid, namn, data = {}) {
 const nekad = (r) => ["permission-denied", "unauthenticated"].includes(r.kod);
 
 before(async () => {
-  for (const [uid, classId] of [["rt-elev", KLASS], ["rt-kompis", KLASS], ["rt-annan", "rt-5a"]]) {
+  for (const [uid, classId] of [["rt-elev", KLASS], ["rt-kompis", KLASS], ["rt-tredje", KLASS], ["rt-annan", "rt-5a"]]) {
     await adb.doc(`students/${uid}`).set({ namn: uid, username: uid, classIds: [classId] });
   }
-  await adb.doc(`classes/${KLASS}`).set({ name: "4A", studentIds: ["rt-utan", "rt-elev", "rt-kompis"] });
-  await adb.doc("classes/rt-5a").set({ name: "5A", studentIds: ["rt-annan"] });
+  const enabledModules = ["schack", "matchdagen"];
+  await adb.doc(`classes/${KLASS}`).set({ name: "4A", studentIds: ["rt-utan", "rt-elev", "rt-kompis", "rt-tredje"], enabledModules });
+  await adb.doc("classes/rt-5a").set({ name: "5A", studentIds: ["rt-annan"], enabledModules });
   for (const [uid, konto] of Object.entries(LARARE)) {
     await adb.doc(`teacherAccounts/${uid}`).set({ active: true, ...konto });
     await aauth.createUser({ uid, email: `${uid}@larare.test` });
@@ -60,6 +63,8 @@ before(async () => {
   }
   await aauth.createUser({ uid: "rt-kompis", email: "rt-kompis@elev.test" });
   await adb.doc("schackPartier/rt-parti").set({ classId: KLASS, vit: "rt-elev", svart: "rt-kompis", status: "slut" });
+  await adb.doc("schackPartier/rt-pagar").set({ classId: KLASS, vit: "rt-elev", svart: "rt-kompis", status: "pagar" });
+  await adb.doc("mdVanskap/rt-match").set({ classId: KLASS, spelare: ["rt-elev", "rt-kompis"], status: "pagar" });
 });
 
 after(async () => {
@@ -136,4 +141,21 @@ test("Kurragömma: läraren med klassen och admin styr matchen", async () => {
       assert.ok(!nekad(r) && r.kod !== "internal", `${n} som ${uid}: ${JSON.stringify(r)}`);
     }
   }
+});
+
+test("klassens schack och vänskapsmatcher: en elev i en annan klass, och en klasskamrat som inte spelar, får inget svar", async () => {
+  const lobby = { classId: KLASS, motstandare: "rt-elev", till: "rt-elev", utmaningId: "utmaning1", ja: true };
+  const parti = { partiId: "rt-pagar", fran: "e2", till: "e4", val: "erbjud" };
+  const match = { matchId: "rt-match", val: "passa", svar: "1" };
+  const nekas = async (uid, namn, data) => {
+    const r = await som(uid, namn, data);
+    assert.ok(["permission-denied", "invalid-argument", "failed-precondition", "not-found"].includes(r.kod), `${namn} som ${uid}: ${JSON.stringify(r)}`);
+  };
+  for (const n of ["schackVanta", "schackSlutaVanta", "schackGaMed", "schackUtmana", "schackSvara", "mdUtmana", "mdSvara"]) await nekas("rt-annan", n, lobby);
+  for (const uid of ["rt-annan", "rt-tredje"]) {
+    for (const n of ["schackDrag", "schackGeUpp", "schackRemi", "schackKravaVinst"]) await nekas(uid, n, parti);
+    for (const n of ["mdFraga", "mdSvar", "mdTick", "mdGeUpp"]) await nekas(uid, n, match);
+    for (const op of ["fraga", "svar", "tick", "geUpp"]) await nekas(uid, "mdVanskap", { op, ...match });
+  }
+  for (const op of ["utmana", "svara"]) await nekas("rt-annan", "mdVanskap", { op, ...lobby });
 });
