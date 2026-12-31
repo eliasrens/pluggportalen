@@ -74,6 +74,19 @@ Ordningen när delarna säger olika: **Elias val går först, sedan tillägget, 
 
 ---
 
+## Elias om nya Hem (2026-12-31)
+
+- Menyn: "förutom att det ser ut som vanligt så är det bra med menyerna". Nya Hem (b0421894): "det ser bra ut".
+- "jag vill att du fattar beslut själv nu och får klart det, sen kan jag kolla i efterhand". Utseende och ordning
+  beslutas av projektledaren. Det som tar bort en funktion, ändrar data eller regler eller är svårt att backa
+  frågas om först. Elias tittar på helheten när #999 är klar.
+- Alla sidor byggs i samma stil som Hem.
+- Snabbvalen på Hem är Ny läxa, Starta Live, Ny fråga, Nytt prov och Fokusläge. "Välj områden åt en klass" och
+  "Skapa nytt område" nås i menyn.
+- Rader med extra text, till exempel fokusläge, ligger i linje med de andra och har samma luft mot strecken.
+  Linjeikoner används i stället för emojier, även för låset i klassväljaren.
+- Ingen merge till `main` och ingen utläggning förrän Elias har sagt ja till helheten.
+
 # TILLÄGG (gäller före uppdraget om de säger olika)
 
 Godkänt av Elias 2026-12-30: "Ja, och bra förslag."
