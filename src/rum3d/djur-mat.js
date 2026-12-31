@@ -4,7 +4,8 @@
 //   registreraMat({
 //     id: "bar",
 //     passar: (djur) => …                 vilka djur maten är till (en rad ur djurMed i djur-data.js)
-//     mat: (sd, djur) => [{ id, namn, bild, antal, favorit }]     det eleven har att ge just nu, en knapp var
+//     mat: (sd, djur) => [{ id, namn, bild, antal, favorit }]     det eleven har att ge just nu, en knapp var.
+//                                         Utan antal tar maten aldrig slut
 //     tom: (namn, sd) => "…" | null       raden i stället för knappar när eleven inget har
 //     ge: ({ djur, mat, namn, meId, laggUt }) => Promise<{ ok, text, hjarta, fira }>
 //   });
@@ -19,6 +20,7 @@
 import { CROPS } from "../art-garden.js";
 import { BERRY_CROP_ID, feedPetBerry, isHungry } from "../data-pet.js";
 import { farmFromData } from "../farm-core.js";
+import { GARDEN_SYNS } from "../gard-syns.js";
 
 const rader = [];
 
@@ -67,7 +69,7 @@ registreraMat({
   mat: (sd) => skorden(sd).filter(({ id }) => id === BERRY_CROP_ID).map((m) => ({ ...m, namn: "Magiskt bär" })),
   async ge({ djur, namn, meId }) {
     const res = await feedPetBerry(djur.id, meId);
-    if (!res.ok) return { ok: false, text: "Bären är slut. Odla fler magiska bär på gården! 🫐" };
+    if (!res.ok) return { ok: false, text: GARDEN_SYNS ? "Bären är slut. Odla fler magiska bär på gården! 🫐" : "Bären är slut. Ge Mysterymat i stället! 🍎" };
     return { ok: true, hjarta: true, fira: res.stageUp, text: vaxte(namn, res) };
   },
 });
@@ -80,7 +82,7 @@ registreraMat({
   id: "gott",
   passar: (djur) => djur.sort === "djur",
   mat: skorden,
-  tom: (namn) => `Skörda grödor i odlingsbädden på gården, så kan du bjuda ${namn} på något gott! 🌱`,
+  tom: (namn) => (GARDEN_SYNS ? `Skörda grödor i odlingsbädden på gården, så kan du bjuda ${namn} på något gott! 🌱` : null),
   async ge({ djur, mat, namn }) {
     if (Date.now() - (matade.get(djur.id) ?? -Infinity) < TUGGAR_MS) return { ok: true, text: `${namn} tuggar fortfarande. Vänta en liten stund! 😋` };
     matade.set(djur.id, Date.now());

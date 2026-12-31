@@ -53,6 +53,7 @@ import { mountNavSkyltar } from "./varld-navskylt.js";
 import { aggregateKlassStats } from "./leveling.js";
 import { klassStatsMarkup, mountKlassStatsToggle } from "./varld-by-stats.js";
 import { possessiv } from "./text-format.js";
+import { GARDEN_SYNS } from "./gard-syns.js";
 
 // Levande scen (för sömlösa route-byten): när routern träffar #/elev/hus eller
 // #/elev/rum och scenen redan står i DOM:en byter vi bara kameranivå i stället
@@ -108,6 +109,8 @@ function ettStegUt(nivaId) {
  */
 export async function pageElevVarld(startNiva) {
   if (!data.isLoggedIn()) return go("#/elev");
+  // Gården är gömd (#1027): gamla länkar byts mot huset innan något ritas eller historiken rörs.
+  if (!GARDEN_SYNS && (startNiva === "gard" || startNiva === "laggard")) return window.location.replace("#/elev/hus");
   const galler = resor.ny();
   sakraHistorik(startNiva);
 
@@ -293,7 +296,7 @@ export async function pageElevVarld(startNiva) {
   const navSkyltar = mountNavSkyltar({
     ui: view.querySelector(".varld-ui"),
     onAndraByar: () => go("#/elev/skolan"),
-    onTillGarden: () => go("#/elev/gard"),
+    onTillGarden: GARDEN_SYNS ? () => go("#/elev/gard") : null,
   });
 
   // Klassbyns stjärn-toggle (uppe till höger): fälls ut/in med ✨-knappen och
@@ -951,7 +954,7 @@ export async function pageElevVarld(startNiva) {
     tray: view.querySelector("#tradgardtray"),
     trayHint: view.querySelector("#tradgard-hint"),
     sd,
-    gard: { stage, lager: gardLager },
+    gard: GARDEN_SYNS ? { stage, lager: gardLager } : null,
   });
 
   // --- Klädlådan (hus och rum): avataren framför huset speglar klädseln -----

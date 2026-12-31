@@ -6,13 +6,16 @@
 // ============================================================================
 
 import { CROPS } from "../art-garden.js";
-import { claimFarmAnimalGift, feedFarmAnimal } from "../data-farm.js";
+import { claimFarmAnimalGift, feedFarmAnimal, feedFarmAnimalHay } from "../data-farm.js";
 import { FARM_GIFT_COINS, FEED_TRIVSEL, FODER_FOR, GIFT_MIN_TRIVSEL, giftReadyIn, trivselNow } from "../farm-core.js";
+import { GARDEN_SYNS } from "../gard-syns.js";
 import { MYNT_DAG_TAK_TEXT } from "../mynt-dag.js";
 import { humor } from "./djur-data.js";
 import { registreraMat, skorden } from "./djur-mat.js";
 
-const favorit = ({ art }) => CROPS[FODER_FOR[art]];
+// Är gården gömd går det inte att odla. Då äter alla tre hö, som är gratis och ger samma sak (#1027).
+const HO = { name: "Hö", emoji: "🌾" };
+const favorit = ({ art }) => (GARDEN_SYNS ? CROPS[FODER_FOR[art]] : HO);
 const matnamn = (m) => (m ? `${m.name.toLowerCase()} ${m.emoji}` : "sin favoritmat");
 
 export function gardKort(djur, namn) {
@@ -21,7 +24,7 @@ export function gardKort(djur, namn) {
     matare: { andel: trivsel / 100, text: `${humor(post)} Trivsel ${trivsel} av 100` },
     gava: redo ? `🎁 Hämta dagens gåva (+${FARM_GIFT_COINS} mynt)` : null,
     rader: [
-      fav && `${namn} älskar ${matnamn(fav)}. En om dagen håller humöret på topp!`,
+      fav && `${namn} älskar ${matnamn(fav)}. ${GARDEN_SYNS ? "En" : "Lite"} om dagen håller humöret på topp!`,
       !redo && (trivsel >= GIFT_MIN_TRIVSEL ? `🎁 Dagens gåva är hämtad. ${namn} har säkert en ny i morgon!` : `💚 Mata ${namn} med ${matnamn(fav)}, så blir det snart gåvor!`),
     ].filter(Boolean),
   };
@@ -36,10 +39,12 @@ export async function hamtaGava(djur, namn, meId) {
 registreraMat({
   id: "foder",
   passar: (djur) => djur.sort === "gard",
-  mat: (sd, djur) => skorden(sd).map((m) => ({ ...m, favorit: m.id === FODER_FOR[djur.art] })),
+  mat: (sd, djur) => (GARDEN_SYNS
+    ? skorden(sd).map((m) => ({ ...m, favorit: m.id === FODER_FOR[djur.art] }))
+    : [{ id: "ho", namn: HO.name, bild: HO.emoji, favorit: true }]),
   tom: () => "Förrådet är tomt. Så och skörda grödor i odlingsbädden på gården! 🌱",
   async ge({ djur, mat, namn, meId }) {
-    const res = await feedFarmAnimal(djur.id, mat.id, meId);
+    const res = await (GARDEN_SYNS ? feedFarmAnimal(djur.id, mat.id, meId) : feedFarmAnimalHay(djur.id, meId));
     if (res.ok) {
       return {
         ok: true, hjarta: true,

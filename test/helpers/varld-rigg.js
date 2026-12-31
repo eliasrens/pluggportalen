@@ -17,6 +17,7 @@
 import { register } from "node:module";
 import { readFileSync } from "node:fs";
 import { setTimeout as sov } from "node:timers/promises";
+import "./gard-lage.js"; // gården är gömd, om testfilen inte slår på den (#1027)
 import { El, Handelse } from "./prov-mini-dom.js";
 import { installeraFirebaseStubbe } from "./firebase-stub-loader.js";
 
@@ -64,7 +65,7 @@ const GRINDAR = { "./rum3d/rum-sida.js": "rumkod", "./season-world.js": "sasong"
 
 const TOMMA = new Set(["br", "img", "hr", "input"]);
 
-class VarldEl extends El {
+export class VarldEl extends El {
   constructor(doc, tag) {
     super(doc, tag);
     this.style = { setProperty: (k, v) => { this.style[k] = v; } };

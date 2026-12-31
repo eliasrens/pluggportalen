@@ -1,5 +1,6 @@
 // Platserna i husvärlden och vad eleven ska se på dem (#1025). Används med varld-rigg.js.
 import assert from "node:assert/strict";
+import { GARD } from "./gard-lage.js";
 
 /** Adressen → det eleven ska se när allt har laddat klart. */
 export const PLATS = {
@@ -17,9 +18,12 @@ export const PLATS = {
   "#/elev/shop": { niva: null, titel: null }, // en sida utanför husvärlden
 };
 
+/** Adressen eleven hamnar på. Är gården gömd leder den till huset (#1027). */
+export const dit = (hash) => (!GARD && /^#\/elev\/(gard|laggard)$/.test(hash) ? "#/elev/hus" : hash);
+
 /** Eleven ser platsen som adressen säger, och ett 3D-rum är öppet bara i rummet. v = skapaVarld(). */
 export function stammer(v, hash, var_ = "") {
-  const { niva, titel, lager } = PLATS[hash];
-  assert.deepEqual(v.lage(), { adress: hash, niva, titel, rum: niva === "rum" ? 1 : 0, lager: lager ? [lager] : [] }, var_);
+  const { niva, titel, lager } = PLATS[dit(hash)];
+  assert.deepEqual(v.lage(), { adress: dit(hash), niva, titel, rum: niva === "rum" ? 1 : 0, lager: lager ? [lager] : [] }, var_);
   assert.deepEqual(v.fel, [], var_);
 }

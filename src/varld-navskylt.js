@@ -45,7 +45,7 @@ function byggSkylt({ id, rad1, rad2 = "", aria, onClick, klass = "" }) {
  * @param {object} o
  * @param {HTMLElement} o.ui           overlay-lagret skyltarna läggs i (.varld-ui)
  * @param {() => void} o.onAndraByar   klick på "Andra byar" (by-nivån)
- * @param {() => void} o.onTillGarden  klick på "Till gården" (hus-nivån)
+ * @param {(() => void)|null} o.onTillGarden  klick på "Till gården" (hus-nivån). null = gården är gömd, ingen skylt (#1027)
  * @returns {{ visa(nivaId:string, flerByar:boolean):void }}
  *   `visa` visar rätt skylt för nivån (och "Andra byar" bara om det finns fler
  *   klasser att titta på) och döljer alla på övriga nivåer.
@@ -59,7 +59,7 @@ export function mountNavSkyltar({ ui, onAndraByar, onTillGarden }) {
   });
   // "Till gården" på framsidan (issue #328): nere till HÖGER (.hoger) så den
   // inte krockar med gårdskylten/grusgången som redan bor i vänstra hörnet.
-  const gardSkylt = byggSkylt({
+  const gardSkylt = onTillGarden && byggSkylt({
     id: "gard-skylt",
     rad1: "Till gården",
     rad2: "– baksidan ➔ –",
@@ -67,7 +67,8 @@ export function mountNavSkyltar({ ui, onAndraByar, onTillGarden }) {
     onClick: onTillGarden,
     klass: "hoger",
   });
-  ui.append(bySkylt, gardSkylt);
+  ui.append(bySkylt);
+  if (gardSkylt) ui.append(gardSkylt);
 
   return {
     visa(nivaId, flerByar) {
@@ -75,7 +76,7 @@ export function mountNavSkyltar({ ui, onAndraByar, onTillGarden }) {
       // (Ingen "Min by"-skylt – man klickar på sin egen by för att komma tillbaka.)
       bySkylt.hidden = !(nivaId === "by" && flerByar);
       // "Till gården" bara på det egna husets framsida.
-      gardSkylt.hidden = nivaId !== "hus";
+      if (gardSkylt) gardSkylt.hidden = nivaId !== "hus";
     },
   };
 }

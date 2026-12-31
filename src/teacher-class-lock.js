@@ -18,6 +18,7 @@
 // ============================================================================
 
 import { visibleGamemodesForClassArea, normalizeEnabledModules, normalizeHiddenModules } from "./gamemode-visibility.js";
+import { GARDEN_SYNS } from "./gard-syns.js";
 import { el, esc, icon } from "./teacher-shared.js";
 import {
   activeLock,
@@ -163,7 +164,7 @@ export async function renderClassLock(ctx, cls, host, library, { onChange } = {}
       <span class="member-avatar">${icon("eye", 20)}</span>
       <span class="member-name">Dölj allt annat</span>
     </label>
-    <p class="hint" style="margin:4px 0 0">Ikryssat döljs även shoppen, huset, gården och rummet –
+    <p class="hint" style="margin:4px 0 0">Ikryssat döljs även shoppen, huset${GARDEN_SYNS ? ", gården" : ""} och rummet –
       bara målet syns. Annars döljs bara de andra områdena och modulerna (Plugga, Läsresan,
       Ekvationsresan …).</p>
     <div class="row-inline" style="margin-top:12px">
