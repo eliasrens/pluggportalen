@@ -23,7 +23,7 @@ const IGEN = 30; // sekunder till nästa försök när koden inte gick att ladda
 const syns = (el, valjare) => [...el.querySelectorAll(valjare)].some((e) => !e.hidden);
 
 export function foljRumstid({ meId, lager, rot, titel, rummet, pausa, ladda = () => import("./rumstid.js") }) {
-  let pa = false, tid = null, laddar = false, stangd = false, igen = 0, gatt = 0, rort = false;
+  let pa = false, tid = null, laddar = false, stangd = false, igen = 0, gatt = 0, panel = false, rort = false; // rort = eleven har gjort något i rummet sedan panelen öppnades
 
   async function starta() {
     if (tid || laddar) return;
@@ -49,10 +49,10 @@ export function foljRumstid({ meId, lager, rot, titel, rummet, pausa, ladda = ()
 
   const dold = () => document.visibilityState === "hidden";
   function star() {
-    if (dold() || syns(rot, ".rum3d-djur") || document.body.querySelector("dialog[open]")) return true;
-    const panel = syns(lager.closest(".varld-stage") ?? rot, ".varld-panel, .varld-verktyg-meny");
-    if (!panel) rort = false;
-    return panel && !rort;
+    const fore = panel;
+    panel = syns(lager.closest(".varld-stage") ?? rot, ".varld-panel, .varld-verktyg-meny");
+    if (panel && !fore) rort = false; // den öppnades nyss
+    return dold() || syns(rot, ".rum3d-djur") || !!document.body.querySelector("dialog[open]") || (panel && !rort);
   }
   const vidRort = () => { rort = true; };
   const vidSynlig = () => {

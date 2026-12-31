@@ -6,6 +6,8 @@
 //   elev3 Cleo   alla rum och alla saker som finns, för en full låda.
 //   elev4 Dana   klasskamrat att besöka: tre rum möblerade i 3D (ett litet, ett tomt), djur, ett ägg och en pizza (#1020).
 //   elev5 Emil   klasskamrat med låst hus.
+//   elev6 Frida  går i 4B, där läraren har slagit på Rumstid (#1022): 6 mynt i dag från övningar, och en häst som inte har ätit. Gus är klasskamrat.
+import { myntDag } from "../../src/mynt-dag.js";
 import { ROOM_UPGRADE_IDS, SHOP_ITEMS, isAnimalItem, isGardenItem, isHouseItem, isMultiItem } from "../../src/shop-items.js";
 
 const grund = { xp: 120, progress: {}, questionRotation: {}, avatarItems: [], avatarChosen: true, husSkalId: null, husLast: false, appleCount: 3, floorApples: [] };
@@ -19,6 +21,10 @@ export const SEED = {
   "students/elev4": { namn: "Dana", username: "elev4", classId: "4a", classIds: ["4a"] },
   "students/elev5": { namn: "Emil", username: "elev5", classId: "4a", classIds: ["4a"] },
   "classes/4a": { name: "4A", by: "Björkby", order: 1, studentIds: ["elev1", "elev2", "elev3", "elev4", "elev5"] },
+  "students/elev6": { namn: "Frida", username: "elev6", classId: "4b", classIds: ["4b"] },
+  "students/elev7": { namn: "Gus", username: "elev7", classId: "4b", classIds: ["4b"] },
+  "classes/4b": { name: "4B", by: "Granby", order: 2, studentIds: ["elev6", "elev7"], rumstid: true },
+  [`studentData/elev6/myntDag/${myntDag()}`]: { dag: myntDag(), kalla: "ovning", ovning: 6 },
   "hittaRattPokaler/elev1": { packs: { "sverige-lan": { titel: "Sveriges län", typ: "area" } } },
   "studentData/elev1": {
     ...grund, coins: 1000, avatarId: "fox",
@@ -71,5 +77,11 @@ export const SEED = {
       { id: "p2", name: null, eggBoughtAt: Date.now(), speciesId: null, hatchedAt: null, stage: 0, feedCount: 0, pos: { x: 60, y: 80 } },
     ],
   },
+  "studentData/elev6": {
+    ...grund, coins: 60, avatarId: "fox", ownedItems: ["soffa", "lampa", "matta", "bokhylla", "matbord", "krukvaxt", "rum-2"], ownedCounts: {}, pets: [], roomAnimals: [djur("hund#1", "hund", "Bamse")],
+    room: { paletteId: "himmel", placements: {}, tre: { v: 1, saker: { matta: { x: 0, z: 0, r: 0 }, soffa: { x: -1, z: -2.25, r: 0 }, bokhylla: { x: 2.75, z: -2.5, r: 0 } }, djur: { "hund#1": { x: 1.5, z: 1 } } } },
+    farm: { animals: [{ uid: "animal_horse#1", id: "animal_horse", name: "Blixten", trivsel: 70, lastFedAt: Date.now() - 86400000 * 1.5 }], gardenTier: 0, barnLevel: 0, inventoryHarvest: {}, placedAnimals: [] },
+  },
+  "studentData/elev7": { ...grund, coins: 10, avatarId: "bear", ownedItems: ["soffa"], ownedCounts: {}, pets: [], roomAnimals: [], room: { placements: {}, tre: { v: 1, saker: { soffa: { x: 0, z: 0, r: 0 } } } } },
   "studentData/elev5": { ...grund, coins: 10, avatarId: "fox", husLast: true, ownedItems: [], ownedCounts: {}, room: { placements: {} }, pets: [], roomAnimals: [] },
 };

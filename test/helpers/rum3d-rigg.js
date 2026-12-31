@@ -6,6 +6,7 @@
 //   rigg.sparrTx = async () => { throw … }   samma för runTransaction
 //   rigg.sparrLas = async (ref) => { throw … }   samma för getDoc och getDocs: reglerna nekar läsningen
 //   rigg.lista = [falt, …]             allt som updateDoc har tagit emot, i ordning (töm själv)
+//   await rigg.sattKlass("4a", { … } | null)   klassen ändras, och de som lyssnar på den får veta det. null = eleven får inte läsa den längre
 //   await rigg.loggaIn("alva");  rigg.satt("alva", { … });  rigg.las("alva")
 // ============================================================================
 
@@ -24,8 +25,15 @@ const APP = "export const initializeApp = () => ({}), deleteApp = async () => {}
 const STUBBE = new URL("../../preview/mina-klasser-stubs/fb-firestore.js", import.meta.url).href;
 // Som SDK:n: getDoc visar också egna skrivningar som servern inte har svarat på (hasPendingWrites).
 const FIRESTORE = `export * from ${JSON.stringify(STUBBE)};
-import { updateDoc as skriv, getDoc as las, getDocs as fraga, runTransaction as kor, setDoc, doc } from ${JSON.stringify(STUBBE)};
+import { onSnapshot as lyssna, updateDoc as skriv, getDoc as las, getDocs as fraga, runTransaction as kor, setDoc, doc } from ${JSON.stringify(STUBBE)};
 const paVag = new Set();
+export const onSnapshot = (ref, cb, fel) => {
+  if (ref.type === "collection") return lyssna(ref, cb, fel);
+  const rad = { path: ref.path, cb, fel };
+  globalThis.__rumRigg.foljer.add(rad);
+  lyssna(ref, (snap) => { if (globalThis.__rumRigg.foljer.has(rad)) cb(snap); });
+  return () => globalThis.__rumRigg.foljer.delete(rad);
+};
 export const updateDoc = async (ref, falt) => {
   const rad = { ref, falt };
   globalThis.__rumRigg.lista.push(falt);
@@ -55,7 +63,7 @@ export const getDoc = async (ref) => {
 };`;
 
 export async function skapaRumRigg() {
-  const rigg = globalThis.__rumRigg = { auth: { currentUser: null }, lyssnare: [], lista: [] };
+  const rigg = globalThis.__rumRigg = { auth: { currentUser: null }, lyssnare: [], lista: [], foljer: new Set() };
   const fs = await installeraMinnesFirestore();
   const krok = `export async function resolve(spec, ctx, next) {
   if (spec.endsWith("/firebase-app.js")) return { shortCircuit: true, url: ${JSON.stringify(`data:text/javascript,${encodeURIComponent(APP)}`)} };
@@ -70,6 +78,14 @@ export async function skapaRumRigg() {
     async loggaIn(uid) {
       rigg.auth.currentUser = uid && { uid, getIdTokenResult: async () => ({ claims: {} }) };
       for (const f of rigg.lyssnare) await f(rigg.auth.currentUser);
+    },
+    async sattKlass(id, klass) {
+      const path = `classes/${id}`;
+      if (klass) await fs.setDoc(fs.doc(fs.db, path), klass);
+      for (const rad of [...rigg.foljer].filter((r) => r.path === path)) {
+        if (klass) rad.cb({ id, exists: () => true, data: () => structuredClone(klass) });
+        else rad.fel(Object.assign(new Error("nekad"), { code: "permission-denied" }));
+      }
     },
     satt: (uid, sd) => fs.setDoc(ref(uid), sd),
     las: (uid) => fs.las(`studentData/${uid}`),

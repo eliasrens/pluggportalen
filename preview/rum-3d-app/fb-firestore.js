@@ -19,11 +19,23 @@ const store = new Map(Object.entries(structuredClone(start)));
 const persistera = () => { try { localStorage.setItem(LS, JSON.stringify(Object.fromEntries(store))); } catch { /* ignore */ } };
 for (const m of ["set", "delete"]) { // sparat när vi svarar: en omladdning direkt efteråt tappar inget
   const andra = store[m].bind(store);
-  store[m] = (...a) => { const ut = andra(...a); persistera(); return ut; };
+  store[m] = (...a) => {
+    const ut = andra(...a);
+    persistera();
+    for (const { ref, cb } of [...foljer]) if (ref.path === a[0]) cb(snap(ref, store.get(ref.path)));
+    return ut;
+  };
 }
 const paVag = new Set(); // { ref, falt }: updateDoc utan svar
 const stat = { reads: 0, writes: 0, logg: [] };
-try { window.__fakeFs = { stat, store, server: "svarar" }; } catch { /* ingen window */ }
+const foljer = new Set(); // { ref, cb }: onSnapshot på ett dokument
+/** Lärarens reglage för Fridas klass (#1022) → är läget på nu? */
+function bytRumstid() {
+  const klass = store.get("classes/4b"), rumstid = klass.rumstid !== true;
+  store.set("classes/4b", { ...klass, rumstid });
+  return rumstid;
+}
+try { window.__fakeFs = { stat, store, bytRumstid, server: "svarar" }; } catch { /* ingen window */ }
 
 const klon = (v) => (v === undefined ? undefined : structuredClone(v));
 const SENT = Symbol("sentinel");
@@ -75,6 +87,7 @@ function snap(ref, data) {
 export async function getDoc(ref) {
   stat.reads++;
   stat.logg.push(`get ${ref.path}`);
+  if (window.__fakeFs.server === "utan-kvitto" && ref.path.includes("/myntDag/")) throw Object.assign(new Error("unavailable"), { code: "unavailable" });
   let data = store.get(ref.path);
   for (const rad of paVag) if (data && rad.ref.path === ref.path) data = medFalt(data, rad.falt);
   return snap(ref, data);
@@ -226,5 +239,7 @@ export async function getCountFromServer(q) {
 export function onSnapshot(ref, ...a) {
   const cb = a.find((x) => typeof x === "function");
   (ref.typ === "doc" ? getDoc(ref) : getDocs(ref)).then((s) => cb && cb(s)).catch(() => {});
-  return () => {};
+  const rad = { ref, cb };
+  if (ref.typ === "doc" && cb) foljer.add(rad);
+  return () => foljer.delete(rad);
 }
