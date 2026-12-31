@@ -3,7 +3,9 @@
 // adminCreateTeacher, adminUpdateTeacher, adminSetTeacherActive, adminSetTeacherPassword
 // och adminDeleteTeacher skriver i samma minnesdatabas som resten av sidan (inga
 // lösenord sparas). Samma sak för egna kartor i Hitta rätt! (hittaRattSparaPack,
-// hittaRattRaderaPack och hittaRattSattTopplista). Allt annat svarar som i mina-klasser-stubs/fb-functions.js.
+// hittaRattRaderaPack och hittaRattSattTopplista) och nya elevkonton i Skapa klass
+// (adminCreateStudent, påhittade elever med påhittade lösenord i minnet). Allt annat
+// svarar som i mina-klasser-stubs/fb-functions.js.
 // ============================================================================
 
 import { getAuth } from "../mina-klasser-stubs/fb-auth.js";
@@ -41,6 +43,13 @@ const SVAR = {
   adminCreateTeacher: async ({ displayName, username, role, classIds }) => {
     await setDoc(konto(`stub-${username}`), { displayName, username, role, classIds, active: true });
     return { uid: `stub-${username}` };
+  },
+  adminCreateStudent: async ({ namn, username, password, avatarId }) => {
+    const uid = `stub-${username}`;
+    await setDoc(doc(getFirestore(), "students", uid), { namn, username, avatarId });
+    await setDoc(doc(getFirestore(), "studentData", uid), { coins: 0 });
+    await setDoc(doc(getFirestore(), "studentCredentials", uid), { username, password });
+    return { uid };
   },
   adminUpdateTeacher: ({ uid, ...falt }) => updateDoc(konto(uid), falt),
   adminSetTeacherActive: ({ uid, active }) => updateDoc(konto(uid), { active }),
