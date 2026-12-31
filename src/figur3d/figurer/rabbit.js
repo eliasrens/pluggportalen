@@ -16,7 +16,8 @@ const ora = (d) => {
   ];
 };
 export const recept = {
-  matt: stdMatt({ ansikte, mun: 47, svans: { fast: [63, 96, -10], r: 6 }, sticker: stickerPar("öra", [55.5, 21], [57, 0], 5) }),
+  // svansen vajar runt sitt eget fäste: från mitten av ryggen hade den gått in i kroppen i varje steg
+  matt: stdMatt({ ansikte, mun: 47, leder: { svans: { vid: [63, 96, -10] } }, svans: { fast: [63, 96, -10], r: 6 }, sticker: stickerPar("öra", [55.5, 21], [57, 0], 5) }),
   delar: (matt) => [
     ...stdKropp(matt, PALS, LJUS),
     del("svans", agg([65.5, 96, -9], [4.7, 4.7, 4.7], 14, 10), VIT), // ludden svans

@@ -153,12 +153,16 @@ export function ogon(yta, { y, dx: ut, r } = OGON) {
 export const kinder = (yta, y = 43, dx = 16) =>
   [-dx, dx].map((d) => ritat("huvud", pa(langsYtan(fyll(oval(50 + d, y, 5, 2.8, 18), [50 + d, y], 3), yta, 50 + d), yta, 0.9), KIND, { glod: 0.7 }));
 
-/** Svans: ett rör som kan byta färg vid tipp (0–1), med taggig gräns som päls. */
+/**
+ * Svans: ett rör som kan byta färg vid tipp (0–1), med taggig gräns som päls. De två färgerna ligger utanpå ett helt rör, så att
+ * konturen är ett enda skal utan skarv.
+ */
 export function svans(punkter, radie, farg, { tipp = 1, tippfarg = farg, tagg = 0, kant = LINJE, nu = 12, nv = 14 } = {}) {
   if (tipp === 1) return [del("svans", ror(punkter, radie, { nu, nv }), farg, { kant })];
-  const n = Math.round(nv * tipp);
+  const n = Math.round(nv * tipp), r = typeof radie === "function" ? radie : () => radie;
   return [
-    del("svans", ror(punkter, radie, { nu, nv: n, till: tipp, tagg }), farg, { kant }),
-    del("svans", ror(punkter, radie, { nu, nv: nv - n, fran: tipp, tagg }), tippfarg, { kant }),
+    del("svans", ror(punkter, (t) => r(t) - 1, { nu, nv }), farg, { kant: kant + 1 }),
+    ritat("svans", ror(punkter, radie, { nu, nv: n, till: tipp, tagg }), farg),
+    ritat("svans", ror(punkter, radie, { nu, nv: nv - n, fran: tipp, tagg }), tippfarg),
   ];
 }
