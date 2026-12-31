@@ -26,17 +26,33 @@ Appens egen datakod (`src/data.js`, `src/data-teacher-accounts.js`, `src/season.
 
 ## 1. Gör en egen kopia och byt projekt-id
 
-Kopian ligger utanför arbetskopian, så att inget kan checkas in av misstag. `KOPIA` är en ny, tom mapp.
+Kopian ligger utanför arbetskopian, så att inget kan checkas in av misstag. `KOPIA` är hela sökvägen till en mapp som **inte finns än**.
+
+Kör hela blocket på en gång, inte rad för rad. Det stannar vid första felet: om `KOPIA` är tom, om mappen redan finns, om den ligger i ett repo eller om kopieringen misslyckas. Filen `.emulatorkopia` märker kopian, och utan den byts inga projekt-id. Spärrarna är tillagda efter körningen i #997. De är provade för sig, utan `npm install` och utan bytet.
 
 ```bash
-mkdir -p "$KOPIA" && git archive HEAD | tar -x -C "$KOPIA" && cd "$KOPIA"
+export KOPIA=            # till exempel /hela/sökvägen/till/emulator-999
+
+bash -euo pipefail -c '
+: "${KOPIA:?Sätt KOPIA först}"
+case "$KOPIA" in /*) ;; *) echo "KOPIA ska vara hela sökvägen" >&2; exit 1;; esac
+if git -C "$(dirname "$KOPIA")" rev-parse --git-dir >/dev/null 2>&1; then echo "KOPIA ligger i ett repo" >&2; exit 1; fi
+mkdir "$KOPIA"                    # stannar om mappen redan finns
+git archive HEAD | tar -x -C "$KOPIA"
+touch "$KOPIA/.emulatorkopia"
+cd "$KOPIA"
 
 npm install                       # inte provat i #997
 (cd functions && npm install)     # inte provat i #997
 
-grep -rlI 'pluggportalen-so-2026' . --exclude-dir=node_modules | xargs sed -i 's/pluggportalen-so-2026/demo-997/g'
-grep -rI 'pluggportalen-so-2026' . --exclude-dir=node_modules | wc -l   # ska bli 0
+test "$PWD" -ef "$KOPIA" && test -f .emulatorkopia || { echo "Fel mapp: $PWD" >&2; exit 1; }
+grep -rlIZ "pluggportalen-so-2026" . --exclude-dir=node_modules | xargs -0 sed -i "s/pluggportalen-so-2026/demo-997/g"
+if grep -rlI "pluggportalen-so-2026" . --exclude-dir=node_modules; then echo "Det riktiga id:t finns kvar i filerna ovan" >&2; exit 1; fi
+echo "Kopian är klar"
+'
 ```
+
+Gå inte vidare om det inte står "Kopian är klar". Blocken nedan börjar med samma kontroll och gör inget utanför kopian.
 
 Bytet gäller alla filer i kopian, bland annat `.firebaserc`, `src/firebase-config.js`, testerna och `test/helpers/fb-emu/functions.js`. Kör det aldrig i arbetskopian.
 
@@ -45,7 +61,7 @@ Bytet gäller alla filer i kopian, bland annat `.firebaserc`, `src/firebase-conf
 `firebase.demo.json` gjordes av kopians `firebase.json`. Databasen, lagringen och `predeploy` togs bort.
 
 ```bash
-node -e '
+cd "${KOPIA:?}" && test -f .emulatorkopia && node -e '
 const fs = require("fs"), f = JSON.parse(fs.readFileSync("firebase.json"));
 f.emulators = {
   auth: { host: "127.0.0.1", port: 19997 },
@@ -63,7 +79,8 @@ fs.writeFileSync("firebase.demo.json", JSON.stringify(f));'
 Functions-testerna har port 5001 som förval, så den byttes i de tre filer som kördes:
 
 ```bash
-sed -i 's/127.0.0.1:5001/127.0.0.1:15997/' test/functions-teacher-accounts.test.mjs \
+cd "${KOPIA:?}" && test -f .emulatorkopia && \
+  sed -i 's/127.0.0.1:5001/127.0.0.1:15997/' test/functions-teacher-accounts.test.mjs \
   test/functions-student-create.test.mjs test/functions-hitta-ratt-egna.test.mjs
 ```
 
@@ -98,6 +115,7 @@ export JAVA_TOOL_OPTIONS=-Xmx512m
 export FUNCTIONS_EMULATOR_HOST=127.0.0.1:15997
 unset GOOGLE_APPLICATION_CREDENTIALS
 
+cd "${KOPIA:?}" && test -f .emulatorkopia && \
 systemd-run --user --scope -q -p MemoryMax=3G -p MemorySwapMax=0 timeout 560 \
   firebase emulators:exec --config firebase.demo.json --project demo-997 --only functions,auth,firestore \
   "node --test --test-concurrency=1 test/f-rader-997.test.mjs test/functions-teacher-accounts.test.mjs test/functions-student-create.test.mjs test/functions-hitta-ratt-egna.test.mjs test/firestore-rules-teacher-accounts.test.js test/firestore-rules-season.test.js test/firestore-rules-roller-statistik-material.test.js test/firestore-rules-roller-klasser-elever.test.js test/firestore-rules-hitta-ratt-egna.test.js"
@@ -106,6 +124,7 @@ systemd-run --user --scope -q -p MemoryMax=3G -p MemorySwapMax=0 timeout 560 \
 `functions-teacher-accounts` kördes sedan ensam, med `timeout 400` och samma flaggor:
 
 ```bash
+cd "${KOPIA:?}" && test -f .emulatorkopia && \
 systemd-run --user --scope -q -p MemoryMax=3G -p MemorySwapMax=0 timeout 400 \
   firebase emulators:exec --config firebase.demo.json --project demo-997 --only functions,auth,firestore \
   "node --test --test-concurrency=1 test/functions-teacher-accounts.test.mjs"
@@ -139,5 +158,11 @@ De egna flödena:
 
 ```bash
 ss -ltn | grep -E ':(19997|18997|18998|15997|14997|14998)\b'   # ska vara tomt
-rm -rf "$KOPIA"                                              # bara den egna kopian
+
+bash -euo pipefail -c '
+: "${KOPIA:?Sätt KOPIA först}"
+test -f "$KOPIA/.emulatorkopia" || { echo "Ingen emulatorkopia: $KOPIA" >&2; exit 1; }
+if git -C "$KOPIA" rev-parse --git-dir >/dev/null 2>&1; then echo "KOPIA ligger i ett repo" >&2; exit 1; fi
+rm -rf -- "$KOPIA"                # bara den egna kopian
+'
 ```
