@@ -11,7 +11,7 @@
 //                                  kalla() = multiplikationens frågekälla)
 //   getQuestions(sid)              → quizets elevsynliga frågor
 //   hamtaStatus(sid)               → msPublic/status | null (en läsning)
-//   skapaStatusvakt(sid, cb, { intervallMs? }) → { fran(status), stop() }
+//   skapaStatusvakt(sid, cb, { intervallMs?, nekad? }) → { fran(status), stop() }
 //                                  cb(status) – status ur msAgera-svaren
 //                                  (fran) och, bara när inget kommit på
 //                                  intervallMs (20 s), en läsning av
@@ -91,9 +91,10 @@ export async function hamtaStatus(sid) {
   return snap.exists() ? snap.data() : null;
 }
 
-export function skapaStatusvakt(sid, cb, { intervallMs = STATUS_INTERVALL_MS } = {}) {
+export function skapaStatusvakt(sid, cb, { intervallMs = STATUS_INTERVALL_MS, nekad, hamta = hamtaStatus } = {}) {
   let senast = 0;
   let stoppad = false;
+  let last = false; // läst minst en gång
   const fran = (status) => {
     if (!status || stoppad) return;
     senast = Date.now();
@@ -103,8 +104,16 @@ export function skapaStatusvakt(sid, cb, { intervallMs = STATUS_INTERVALL_MS } =
     if (stoppad || Date.now() - senast < intervallMs) return;
     senast = Date.now();
     try {
-      fran(await hamtaStatus(sid));
-    } catch { /* nästa varv */ }
+      const status = await hamta(sid);
+      last = true;
+      fran(status);
+    } catch (err) {
+      // Läst förut men nekas nu: sluta fråga. Annars nästa varv.
+      if (!last || stoppad || err?.code !== "permission-denied") return;
+      stoppad = true;
+      clearInterval(timer);
+      nekad?.();
+    }
   };
   const timer = setInterval(tick, 1000);
   tick();

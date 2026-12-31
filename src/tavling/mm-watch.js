@@ -4,9 +4,10 @@
 // Håller elevens AKTIVA Mattematch i minnet så sidomenyn och sidan kan fråga
 // utan nätverksrunda vid varje sidbyte (samma mönster som class-lock-watch.js):
 //   1. klasslistan (TTL-cachad) → elevens klasser
-//   2. EN onSnapshot-fråga: mathCompetitions där participatingClassIds
-//      array-contains-any elevens klasser (enkelfälts-index, inget deploy-krav)
-//      → lärarens nya/ändrade/stoppade tävling slår igenom direkt
+//   2. EN onSnapshot-fråga: klassernas egna kopior av tävlingarna som är igång
+//      eller stoppade (mattematchKlass, mm-klasskopia.js; enkelfälts-index)
+//      → lärarens nya/ändrade/stoppade tävling slår igenom direkt, och en
+//      avslutad försvinner ur svaret
 //   3. timer till nästa startAt/endAt (+ 30 s-skyddsnät och flik-återkomst)
 //      → menyn visar/döljer Mattematchen automatiskt när perioden börjar/slutar
 // Tiden jämförs mot serverNow() (klock-korrigerad, data-class-lock.js).
@@ -22,6 +23,7 @@ import {
 import { getClasses } from "../data-classes.js";
 import { serverNow, syncServerClock } from "../data-class-lock.js";
 import { activeCompetitionFor, nextBoundary } from "./mm-core.js";
+import { KOPIOR, tavlingarUrKopior } from "./mm-klasskopia.js";
 
 let watch = null; // { meId, myClassIds, comps, unsub, iv, ready }
 let current = null; // { competition, classId } | null
@@ -108,10 +110,11 @@ export async function mattematchForMe(meId) {
       .filter((c) => Array.isArray(c.studentIds) && c.studentIds.includes(meId))
       .map((c) => c.id);
     if (!w.myClassIds.length) return; // ingen klass → ingen tävling
-    // array-contains-any tar högst 30 värden (en elev har ett par klasser).
+    // Högst 30 kombinationer (15 klasser × 2 lägen; en elev har ett par klasser).
     const q = query(
-      collection(db, "mathCompetitions"),
-      where("participatingClassIds", "array-contains-any", w.myClassIds.slice(0, 30))
+      collection(db, KOPIOR),
+      where("classId", "in", w.myClassIds.slice(0, 15)),
+      where("status", "in", ["active", "stopped"])
     );
     // Första svaret inväntas (menyn ska inte blinka), sedan lever lyssnaren.
     await new Promise((resolve) => {
@@ -120,7 +123,7 @@ export async function mattematchForMe(meId) {
         q,
         (snap) => {
           if (watch !== w) return resolve();
-          w.comps = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+          w.comps = tavlingarUrKopior(snap.docs.map((d) => d.data()));
           omrakna({ tyst: forsta });
           forsta = false;
           resolve();

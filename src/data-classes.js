@@ -15,6 +15,8 @@ import {
   getDoc,
   getDocs,
   setDoc,
+  query,
+  where,
   writeBatch,
   runTransaction,
   arrayUnion,
@@ -22,6 +24,7 @@ import {
   serverTimestamp,
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import { currentStudentId } from "./data.js";
+import { isTeacher } from "./auth.js";
 import {
   normalizeHiddenModes,
   normalizeAreaModes,
@@ -37,7 +40,8 @@ import {
 
 // Session-cache (#274): klasslistan läses varje gång plugga/världen/sidomenyn
 // ritas. Kort TTL-cache (createTtlCache); lärarens skrivvägar nedan invaliderar
-// explicit, TTL:en fångar ändringar från andra sessioner. En nyckel ("classes").
+// explicit, TTL:en fångar ändringar från andra sessioner. Nyckeln är "classes"
+// för läraren och "classes/<uid>" för eleven (som bara får sina egna klasser).
 const _classCache = createTtlCache();
 
 /** Töm klass-session-cachen (lärar-skriv, in-/utloggning, test). */
@@ -56,10 +60,17 @@ export function clearClassCache() {
 // utan extra kopplingsdata. Följer samma mönster som getStudents/upsertStudent.
 // ---------------------------------------------------------------------------
 
-/** Lista alla klasser, sorterade efter `order` och sedan namn. */
+/**
+ * Klasserna, sorterade efter `order` och sedan namn: alla för läraren, elevens
+ * egna för eleven (reglerna kräver att frågan bara gäller dem). Tom lista utan
+ * inloggning och för en elev utan klass.
+ */
 export async function getClasses() {
-  return _classCache.read("classes", async () => {
-    const snap = await getDocs(collection(db, "classes"));
+  const uid = isTeacher() ? null : currentStudentId();
+  if (!uid && !isTeacher()) return [];
+  return _classCache.read(uid ? `classes/${uid}` : "classes", async () => {
+    const alla = collection(db, "classes");
+    const snap = await getDocs(uid ? query(alla, where("studentIds", "array-contains", uid)) : alla);
     return snap.docs
       .map((d) => ({ id: d.id, ...d.data() }))
       .sort(
@@ -68,6 +79,11 @@ export async function getClasses() {
           String(a.name || "").localeCompare(String(b.name || ""), "sv")
       );
   });
+}
+
+/** Får den inloggade läsa klassens uppgifter? Läraren alltid, eleven i sina egna klasser. */
+export async function kanLasaKlass(classId) {
+  return isTeacher() || (await getClasses()).some((c) => c.id === classId);
 }
 
 /**

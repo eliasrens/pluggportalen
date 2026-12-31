@@ -11,7 +11,7 @@ import { registerFormat } from "../src/live/live-formats.js";
 import { requireGameMode } from "../src/live/modes/index.js";
 import { validateSessionInput, buildSessionDoc, LIVE_DURATIONS_MIN } from "../src/live/live-core.js";
 import {
-  fieldsFor, setupFieldsHtml, perClassRowsHtml, coerceSetupValue, defaultSetupValues, validateSetupFields,
+  fieldsFor, valbart, setupFieldsHtml, perClassRowsHtml, coerceSetupValue, defaultSetupValues, validateSetupFields,
   formatPickerHtml, answerKindHtml, classHint, durationField, CUSTOM_CHOICE, coerceCustomChoice,
 } from "../src/live/live-setup-fields.js";
 
@@ -146,6 +146,27 @@ describe("formatväljaren + svarssätt + klassledtext", () => {
   it("svarssätt: Klassmatchen + multiplikation har bara free → inget val", () => {
     assert.deepEqual(answerKindsFor(KM, MULT), ["free"]);
     assert.equal(answerKindHtml(answerKindsFor(KM, MULT), "free"), "");
+  });
+
+  it("Live inom klassen: en klass per match, Klassmatchen och fälten om flera klasser visas inte", (t) => {
+    t.after(() => { delete globalThis.__PP_MELLAN_KLASSER; });
+    const ms = requireFormat("meteorstorm");
+    globalThis.__PP_MELLAN_KLASSER = { live: false };
+    assert.deepEqual(liveFormatChoices(listFormats(), { admin: true }).map((f) => f.id),
+      ["snilleblixt", "guldrush", "datakuppen", "meteorstorm", "kurragomma"]);
+    const inom = valbart(ms);
+    assert.deepEqual([inom.maxClasses, inom.fasta], [1, { lage: "en-klass", attacker: "av" }]);
+    assert.deepEqual(inom.fields.map((f) => f.key), ["durationMin", "showNames", "rewards"]);
+    assert.equal(classHint(ms, inom.maxClasses), "välj en klass");
+    const match = { name: "Storm", format: "meteorstorm", gameMode: "multiplication_0_10", classIds: ["4a"], durationMin: 10, ...inom.fasta };
+    assert.deepEqual(validateSessionInput(match), [], "de fasta värdena går att skapa en match med");
+    assert.equal(valbart(requireFormat("guldrush")).maxClasses, 1);
+
+    globalThis.__PP_MELLAN_KLASSER = { live: true };
+    const mellan = valbart(ms);
+    assert.deepEqual([mellan.maxClasses, mellan.fasta], [2, {}]);
+    assert.deepEqual(mellan.fields.map((f) => f.key), ["lage", "attacker", "durationMin", "showNames", "rewards"]);
+    assert.equal(liveFormatChoices(listFormats(), null)[0].id, "klassmatch");
   });
 
   it("klassledtext ur min/max/scope", () => {

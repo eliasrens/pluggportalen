@@ -39,7 +39,8 @@ import { invalidateStudentData } from "../../../data.js";
 import { ensureLiveCss } from "../../live-css.js";
 import { serverNow } from "../../live-clock.js";
 import { placeText, myReward, rewardSummary, sessionRewards } from "../../live-rewards.js";
-import { elevLage, formatPoints, relativeText, endStanding, firstName, stageAction } from "./snilleblixt-elev.js";
+import { elevLage, formatPoints, relativeText, endStanding, stageAction } from "./snilleblixt-elev.js";
+import { skapaFornamn } from "./sb-namn.js";
 import { createAvatarRoster } from "../../design/live-avatars.js";
 import { createAvatarPool } from "../../design/live-avatar-pool.js";
 import { react, setAvatarState } from "../../design/live-reactions.js";
@@ -95,7 +96,7 @@ const KORT = {
   hoppad: { ikon: "⏭️", rubrik: "Frågan hoppades över", text: "Nästa fråga kommer snart …" },
 };
 
-export function createStage({ view, host, uid, classId, session, mode, answerKind }) {
+export function createStage({ view, host, uid, classId, session, mode, answerKind, nekad }) {
   ensureLiveCss([CSS]);
   view.classList.add("sb-elev-vy");
   const sid = session.id;
@@ -124,25 +125,15 @@ export function createStage({ view, host, uid, classId, session, mode, answerKin
   let player = null;
   let scores = [];
   let unsubScores = null;
-  let scoresRetry = 0;
+  let scoresRetry = 0, last = false; // last: poängen har kommit från servern
   const mineBy = new Map(); // fråga → svarsdokument | null (vet att inget svar finns)
   let fetchedFirst = false;
   let shownIndex = null; // frågan som visas i svarskomponenten
   let current = null; // { index, question } för skriv själv
   let timer = 0;
   let reacted = "";
-  // Förnamn för "bakom <Namn>" ur klassprojektionen (cachad, en läsning/klass).
-  const names = {};
-  let namesAt = 0;
-  function loadNames() {
-    if (Date.now() - namesAt < 20_000) return;
-    namesAt = Date.now();
-    import("../../../data-content.js").then((dc) => Promise.all((session.participatingClassIds || []).map((cid) =>
-      dc.getClassProjection(cid).then((p) => {
-        for (const [u, m] of Object.entries(p?.members || {})) if (m?.namn) names[u] = firstName(m.namn);
-      }).catch(() => {}))))
-      .then(() => { if (!destroyed) sync(); }, () => {});
-  }
+  // Förnamn för "bakom <Namn>" ur de egna klassernas projektion (sb-namn.js).
+  const { namn: names, ladda: loadNames } = skapaFornamn(session.participatingClassIds, () => { if (!destroyed) sync(); });
   loadNames();
   let coinTimers = null;
   let destroyed = false;
@@ -206,12 +197,14 @@ export function createStage({ view, host, uid, classId, session, mode, answerKin
 
   function startScores() {
     if (unsubScores || !player || destroyed) return;
-    unsubScores = watchScores(sid, (list) => { scores = list; sync(); }, () => {
+    unsubScores = watchScores(sid, (list) => { scores = list; sync(); }, (err) => {
+      clearTimeout(scoresRetry);
+      if (stageAction(st?.phase) === "slut") return; // poängen som lästs visas kvar
+      if (last && err?.code === "permission-denied") return nekad?.();
       // Läsregeln kräver spelardokumentet – försök igen om en stund.
       unsubScores = null;
-      clearTimeout(scoresRetry);
       scoresRetry = setTimeout(startScores, 3000);
-    });
+    }, () => { last = true; });
   }
 
   function place(slot) {

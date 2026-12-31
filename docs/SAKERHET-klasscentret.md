@@ -149,11 +149,11 @@ en session och skapar om den med samma id kan inte betala samma klass igen
   skriver direkt. Det hårda taket (R2) gäller ändå.
 - **R4 – anonymiteten gäller i appen, inte mot den som använder devtools.**
   Donationsposterna kan bara lärare läsa, och `fund` saknar givare. Men
-  `studentData` är läsbart för alla inloggade (beslut #114, utom vid
+  `studentData` är läsbart för klasskamrater (utom vid
   `husLast`). En klasskamrat som läser rådata kan se att ett saldo sjönk
   samtidigt som `fund` ökade, och H1:s markör `kcDonation` visar elevens
   senaste donation. Appen visar aldrig detta. Att stänga det kräver att
-  läsningen av `studentData` stramas åt (rör byn och grannbyn, #114) – det
+  läsningen av `studentData` stramas åt (rör byn) – det
   ligger utanför den här granskningen.
 - **R5 – metadata som gäster kan läsa:** `expShards.lastUid/lastKalla` och
   `layout.updatedBy`/`layoutHistory.savedBy` (uid:n). Elevnamn är redan

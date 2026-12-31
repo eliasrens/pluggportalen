@@ -2,9 +2,7 @@
 // Regel-tester: Klasscentret – gäster, utloggade och lärarmodellen (#500).
 // Se docs/SAKERHET-klasscentret.md (garanti 6 och 7). Bevisar för hela
 // classCenters/{klass}:
-//   • en GÄST (elev i en annan klass) läser det gästläget behöver – klass-EXP
-//     (expShards), layout + historik, pokaler, insamlingen (fund) – men inte
-//     elevposter, donationsposter eller klassprofilen (spärrlistan),
+//   • en GÄST (elev i en annan klass) läser ingenting,
 //   • gästen skriver INGENTING (samma skrivplaner som klassens egen elev får
 //     igenom – positiv kontroll i varje test) och raderar ingenting,
 //   • utloggad läser och skriver ingenting,
@@ -67,8 +65,7 @@ const DOKUMENT = {
   historik: ["classCenters", "6a", "layoutHistory", "1"],
   pokal: ["classCenters", "6a", "trophies", "live-vinst-s0"],
 };
-const GAST_LASER = ["shard", "fund", "layout", "historik", "pokal"];
-const GAST_LASER_INTE = ["elevpost", "donation", "profil"];
+const KLASSEN_LASER = ["profil", "shard", "fund", "layout", "historik", "pokal"];
 
 before(async () => {
   ({ testEnv, unauth, elev, teacher } = await createRulesEnv("pluggportalen-rules-test-kc-gast"));
@@ -100,21 +97,18 @@ beforeEach(async () => {
 });
 
 describe("Gästläge: läsning (garanti 6)", () => {
-  it("gäst läser klass-EXP, insamling, layout, historik och pokaler", async () => {
-    for (const k of GAST_LASER) await assertSucceeds(getDoc(doc(elev("elev2"), ...DOKUMENT[k])));
-    await assertSucceeds(getDocs(collection(elev("elev2"), "classCenters", "6a", "expShards")));
-    await assertSucceeds(getDocs(collection(elev("elev2"), "classCenters", "6a", "trophies")));
-    await assertSucceeds(getDocs(collection(elev("elev2"), "classCenters", "6a", "layoutHistory")));
+  it("gäst läser ingenting i classCenters", async () => {
+    for (const k of Object.keys(DOKUMENT)) await assertFails(getDoc(doc(elev("elev2"), ...DOKUMENT[k])));
+    for (const sub of ["expShards", "fund", "layout", "layoutHistory", "trophies", "expMembers", "donations"]) {
+      await assertFails(getDocs(collection(elev("elev2"), "classCenters", "6a", sub)));
+    }
   });
 
-  it("gäst läser inte elevposter, donationsposter eller klassprofilen", async () => {
-    for (const k of GAST_LASER_INTE) await assertFails(getDoc(doc(elev("elev2"), ...DOKUMENT[k])));
-    await assertFails(getDocs(collection(elev("elev2"), "classCenters", "6a", "expMembers")));
-    await assertFails(getDocs(collection(elev("elev2"), "classCenters", "6a", "donations")));
-  });
-
-  it("klassens egen elev läser profilen och sin egen elevpost (positiv kontroll)", async () => {
-    await assertSucceeds(getDoc(doc(elev("elev1"), ...DOKUMENT.profil)));
+  it("klassens egen elev läser klassens dokument och sin egen elevpost (positiv kontroll)", async () => {
+    for (const k of KLASSEN_LASER) await assertSucceeds(getDoc(doc(elev("elev1"), ...DOKUMENT[k])));
+    for (const sub of ["expShards", "fund", "layout", "layoutHistory", "trophies"]) {
+      await assertSucceeds(getDocs(collection(elev("elev1"), "classCenters", "6a", sub)));
+    }
     await assertSucceeds(getDoc(doc(elev("elev1"), ...DOKUMENT.elevpost)));
     await assertFails(getDoc(doc(elev("elev3"), ...DOKUMENT.elevpost)));
   });

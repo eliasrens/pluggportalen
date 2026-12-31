@@ -907,7 +907,7 @@ bygger sin händelse med samma `visslingsHandelse` – det finns en enda form p�
   tystnadsregeln, F2) + hoppet, aldrig "Fel svar". `VISSLING_SPARR_MS` blockerar inte läraren, men lärarens vissling sätter elevens
   spärr (ett fel svar direkt efteråt visslar inte igen – samma som efter en tystnadsvissling).
 - Markeringen: `kgEvents` får `larare: true` (bara lärare läser samlingen) – **bara där**. Summan "varav
-  läraren" står inte i `result` (sessionen läses av varje inloggad elev, F1) utan räknas av historiken
+  läraren" står inte i `result` (sessionen läses av klassens elever, F1) utan räknas av historiken
   (§12.2). Aldrig i `hand`, aldrig i `kgPlayers`, aldrig i något svar till en elev.
 - Spamskydd: `LARARE_VISSLA_SPARR_MS` (5 s, `kg-config.js`, synkad) per elev via `kgSecret.larareVisslaAt`;
   ett andra anrop inom tiden → `resource-exhausted` med `details { skal: "sparr", vantaMs }`.

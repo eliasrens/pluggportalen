@@ -94,7 +94,9 @@ describe("studentData.matTugg – dekormatens tuggsteg (#925)", () => {
     await assertFails(updateDoc(sd(env.elev("e4b"), "e4b"), tugga("mat-tarta", 1)), "e4b äger ingen tårta");
     await assertFails(updateDoc(ega(), { ownedItems: ["matbord", "mat-tarta"], "matTugg.mat-pizza": 3 }), "pizzan ägs inte längre");
   });
-  it("klasskamraten ser steget (läser) men kan inte äta; årskurskontot inte heller; admin får", async () => {
+  it("klasskamraten ser steget (läser) men kan inte äta; en elev i en annan klass läser inte; årskurskontot inte heller; admin får", async () => {
+    await assertFails(getDoc(sd(env.elev("e5a"), "e4a")));
+    await env.seed((db) => updateDoc(doc(db, "students", "e4b"), { classIds: ["4b", "4a"] }));
     const kamrat = env.elev("e4b");
     const las = await assertSucceeds(getDoc(sd(kamrat, "e4a")));
     if (las.data().matTugg["mat-pizza"] !== 2) throw new Error("besökaren ska se pizzan på steg 2");

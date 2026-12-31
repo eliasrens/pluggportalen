@@ -95,6 +95,7 @@ tabellerna, om en rad saknar test, eller om en testfil inte körs av
 | FK | `test/firestore-rules-fragestunder.test.js` |
 | EK | `test/functions-student-create.test.mjs` |
 | KK | `test/functions-elev-konto.test.mjs` |
+| EL | `test/firestore-rules-egen-klass.test.js` |
 | KT | `test/firestore-rules-konton.test.js` |
 
 Admin-kolumnen bevisas dessutom av OG test 25 (lärare utan roll gör allt som
@@ -110,16 +111,24 @@ admin, eller ett årskurskonto med minst en egen klass i sessionens
 **Riktigt konto** (testnyckel KT): admin, ett aktivt årskurskonto, eller en elev med ett
 eget dokument i `students` (`riktigtKonto()` i reglerna). Att vara inloggad räcker inte. Det
 elever läser om sin klass kräver dessutom att de står i klassens `studentIds` (`egenKlass()`).
-Elever läser det som står som "alla riktiga konton", och `subjects`, `areas`, `classes`,
-`classProjections`, `classProjects`, `hittaRattBoards`, `hittaRattMeta`, `hittaRattPacks` och
-`hittaRattBilder`. Ett konto utan elevdokument läser bara det som ligger under dess eget id.
+Ett konto utan elevdokument läser bara det som ligger under dess eget id.
+
+**Elevens läsning** (testnycklar KT och EL). Alla riktiga elever: `subjects`, `areas`,
+`hittaRattPacks`, `hittaRattBilder` och katalogen `hittaRattMeta/egnaPack`. Bara de egna
+klasserna: `classes` (listan med `studentIds array-contains uid`), `classProjections`,
+`classProjects`, `mattematchKlass`, `scores` och `classCounters`, `classCenters` med allt under,
+och `liveSessions` där någon av klasserna är med (listan: `status in [lobby, live]` och
+`participatingClassIds array-contains-any`). En avslutad Live-match mellan klasser läses en
+timme efter slutet. Klasskamrater (en gemensam klass i `students/{uid}.classIds`): `students`,
+`studentData` (inte ett låst hus) och `hittaRattPokaler`. Bara lärare: `mathCompetitions/{c}`,
+`hittaRattBoards`, `hittaRattMeta/ledare` och `mdTopplista`.
 
 | Samling | Admin | Årskurskonto | Test |
 | --- | --- | --- | --- |
 | `teacherAccounts` | L/S | L: bara sitt eget dokument. S: aldrig (konton ändras via admin-funktionerna). | TA test 19, OG avstängt konto, OG H3 |
 | `subjects` (ämnet) | L/S | L | SM test 8 |
 | `subjects/{s}/areas` | L/S | L: allt. Skapa: i ett befintligt ämne, med `createdBy` = sig själv. Ändra: bara områden med `createdBy` = sig själv, och `createdBy` får inte bytas. Radera: bara egna. Område utan `createdBy` är admins. | SM test 4–7 |
-| `students` | L/S | L (som alla riktiga konton). S: aldrig. | KE test 12, RO elevkonton |
+| `students` | L/S | L. S: aldrig. En elev läser sig själv och klasskamrater. | KE test 12, RO elevkonton, EL |
 | `studentCredentials` | L/radera. S: bara fälten `username`, `password` (minst 6 tecken) och `updatedAt`. | L: egna elever. S: aldrig (lösenordsbyte via `updateStudentLogin`). | SM test 1–3, KE test 13, SC |
 | `studentData` | L/S | L: egna elever. S: bara `lasresa` och där bara nivåfälten (`level`, `level10`, `pendingLevel`, `pendingLevel10`, `highStreak`, `lowStreak`, `levelSetAt`, `levelSetBy`, `updatedAt`). En elev utan `lasresa` får ett nytt tillstånd utan resultat. `coins` + `lastLiveReceipt` bara i samma skrivning som Live-kvittot, och `coins` + `lastProvMynt` bara med exakt kvittots ökning i samma skrivning som provets kvitto (#746). `schack` (#779): aldrig – eleven själv ökar `schack.datorPartier` med högst 1 per skrivning, skriver guidens `schack.lektioner` (#790: 1–12 → 1–3 stjärnor, sänks aldrig) och pusslens `schack.pussel` (#791: `ett`/`tva` med `losta` +1 högst per skrivning och `senast`, sjunker aldrig, `losta ≤ senast ≤ 1000`) och kan aldrig röra serverns `schack.aktivtParti` eller `schack.pokaler` (#798, schackets pokaler – bara Cloud Functions skriver) (`schackOk`; att radera hela dokumentet tar bort spärren tillsammans med all elevdata – accepterat, SCHACK.md §12.1). Skapa och radera: aldrig. | SM test 1–2, KE test 12 och 14, LE test 16 och 18, PM, SY |
 | `studentData/{id}/lasresaAttempts` | L/S | L: egna elever. S: aldrig. | SM test 1–2 |
@@ -132,14 +141,15 @@ Elever läser det som står som "alla riktiga konton", och `subjects`, `areas`, 
 | `mdLobby` (Matchdagens vänskapslobby per klass, #874) | L (Cloud Functions skriver) | L: egna klasser (`hasClass`). S: aldrig. Eleven läser sin klass lobby bara om hen har Matchdagen (`enabledModules` för klassen, #876, eller `elevModuler`; en `get` av klassen); skriver aldrig – allt går via `mdUtmana`/`mdSvara`. Klasskamrater utan Matchdagen nekas. | MV, VF |
 | `mdVanskap` (en vänskapsmatch, #874) med `privat/{uid}` och `facit/{uid}` | L (servern skriver) | L: matcher i egna klasser (`hasClass(classId)`), också `privat` och `facit`. S: aldrig. De två spelarna läser matchen (ett saknat dokument får varje riktigt konto hämta); `privat/{uid}` (frågan utan facit) bara eleven själv – aldrig motståndaren; `facit` (frågebanken med svar) ingen elev. Skriver aldrig – `mdFraga`/`mdSvar`/`mdTick`/`mdGeUpp`. | MV, VF |
 | `mdVanskapElev` (spärren och dagens antal vänskapsmatcher, #874) | L (servern skriver) | L: egna elever (`hasStudent`). S: aldrig. Eleven läser sitt eget, skriver aldrig. | MV |
-| `mdTopplista` (Matchdagens topplista per årskurs, #880 – ett dokument, `skolan`) | L (Cloud Functions skriver) | L (som alla riktiga konton). S: aldrig. Topp 5 per årskurs med elevens namn, lag och klass (som `hittaRattBoards`); bara `mdTopplista` (schemalagd) skriver. | MP, TF |
+| `mdTopplista` (Matchdagens topplista per årskurs, #880 – ett dokument, `skolan`) | L (Cloud Functions skriver) | L. S: aldrig. Elever läser den inte. Topp 5 per årskurs med elevens namn, lag och klass (som `hittaRattBoards`); bara `mdTopplista` (schemalagd) skriver. | MP, TF |
 | `matchdagen/{uid}/matcher` (en spelad match, #869) | L/radera | L: egna elever. S: aldrig. Eleven skapar sina egna (bara `create`, `datum` = serverns tid, kända fält, `ratt ≤ fragor`, `mal` ≤ 80, `stat` ≤ 20 nycklar, id ≤ 64 tecken, `straffar` (#870) bara två heltal 0–40); ingen ändring, ingen radering. | MK, MQ |
-| `classProjections`, `classProjects` | L/S | L. S: aldrig. | RO klassprojektioner |
-| `mathCompetitions` (tävlingen) | L/S | L (som alla riktiga konton). Skapa, styra, nollställa och radera: aldrig. | LE test 17 |
+| `classProjections`, `classProjects` | L/S | L. S: aldrig. En elev läser sina egna klassers. | RO klassprojektioner, EL |
+| `mathCompetitions` (tävlingen) | L/S | L. Skapa, styra, nollställa och radera: aldrig. Elever läser den inte (de läser `mattematchKlass`). | LE test 17, EL |
 | `mathCompetitions/{c}/answers`, `liveAnswers` (#847, Live-svar som räknats in), `studentStats` | L/radera | L: dokument med `classId` i egna klasser. En lista måste filtrera på egna klasser. | SM test 1–2, LE test 17, ML |
-| `mathCompetitions/{c}/scores` | L/radera | Hämta en: som alla riktiga konton. Lista: filtrerat på egna klasser, annars högst 25 som elever. | SM test 1–2, LE test 17 |
-| `mathCompetitions/{c}/classCounters` | L/radera | L (som alla riktiga konton) | LE test 17 |
-| `liveSessions` | L/S | L (som alla riktiga konton). Skapa och styra: Klassmatchen med minst en egen klass och motståndare valfri, men utan `coinPrize`. Övriga format: alla klasser egna. Klasserna får inte bytas till andras. Radera: en lobby med en egen klass. En Klassmatch får aldrig ha `rewards` (gäller även admin). | LE test 15–16, LE #682 H1 |
+| `mathCompetitions/{c}/scores` | L/radera | Hämta en: alla. Lista: filtrerat på egna klasser, annars högst 25. En elev hämtar och listar (högst 25, `classId ==`) ur sina egna klasser. | SM test 1–2, LE test 17, EL |
+| `mathCompetitions/{c}/classCounters` | L/radera | L. En elev läser sina egna klassers räknare. | LE test 17, EL |
+| `mattematchKlass` (tävlingens namn, tider och läge, en kopia per klass) | L/S | L. S: aldrig. En elev läser bara sina egna klassers kopior. | EL |
+| `liveSessions` | L/S | L. Skapa: en match har exakt en klass, och den ska vara egen (gäller även admin: exakt en). Styra: Klassmatchen med minst en egen klass, men utan `coinPrize`; övriga format: alla klasser egna. En match med flera klasser som redan finns kan startas, styras och avslutas. Klasserna får inte bytas till andras. Radera: en lobby med en egen klass. En Klassmatch får aldrig ha `rewards` (gäller även admin). | LE test 15–16, LE #682 H1 |
 | `liveSessions/{sid}/players`, `answers`, `counters`, `coinReceipts`, `sbPrivate`, `sbAnswers`, `sbScores`, `grPrivate`, `grPublic`, `dkPrivate`, `dkPublic` | L/S | Som läraren i sessionen: läsa, skapa facit, poäng och pluggmyntskvitton, och radera lobbyns dokument. Allt annat: bara admin. Ett pluggmyntskvitto (även admins) kräver en startad match och elevens egen `players/{uid}`. Rätt-mynten får vara högst `perCorrect` × serverns rätt i `grPlayers`/`dkPlayers` (minst ett svar), och i Snilleblixten högst `perCorrect` × antal frågor. | LE test 16 och 18, LE #682 H2 |
 | `liveSessions/{sid}/grPlayers`, `grEvents`, `grMeta`, `dkPlayers`, `dkEvents`, `dkMeta` | L/radera (servern skriver) | L som läraren i sessionen. S: aldrig. | RO serverdata |
 | `liveSessions/{sid}/msEvents`, `msPlayers`, `msLas` (Meteorstormen, #821) | L/radera (servern skriver) | L som läraren i sessionen (`msLas`: ingen klient). S: aldrig. Eleven läser sitt eget `msPlayers`, aldrig loggen `msEvents`. Pluggmyntskvittots rätt-mynt ≤ `perCorrect` × serverns `msPlayers.correct`. | MR |
@@ -151,9 +161,10 @@ Elever läser det som står som "alla riktiga konton", och `subjects`, `areas`, 
 | `liveClock` | bara sitt eget dokument | bara sitt eget dokument | LC liveClock, RO Live-klockan |
 | `{**}/answers` (collection group) | L | L: `classId` i egna klasser, eller `uid` = egen elev (träningstotalen) | SM test 1–2 |
 | `classCenters` (profilen), `expMembers`, `kassa`, `kassaHistorik`, `donations` | L/S | L: egna klasser. S: aldrig. | SM test 1–2, LE test 18 |
-| `classCenters/{c}/expShards`, `fund`, `trophies`, `layout`, `layoutHistory` | L/S | L (som alla riktiga konton). S: aldrig. | LE test 18, RO inredning |
+| `classCenters/{c}/expShards`, `fund`, `trophies`, `layout`, `layoutHistory` | L/S | L. S: aldrig. En elev läser sina egna klassers. | LE test 18, RO inredning, EL |
 | `hittaRattAttempts`, `hittaRattBest` | L | L: egna elever (per dokument) | SM test 1–2 |
-| `hittaRattBoards`, `hittaRattMeta`, `hittaRattPacks` | L (servern skriver) | L | RO Hitta rätt! |
+| `hittaRattBoards`, `hittaRattMeta`, `hittaRattPacks` | L (servern skriver) | L. En elev läser `hittaRattPacks` och `hittaRattMeta/egnaPack`, inte `ledare` eller `hittaRattBoards`. | RO Hitta rätt!, EL |
+| `hittaRattPokaler` (elevens egna Kartmästare-pokaler) | L (servern skriver) | L. S: aldrig. En elev läser sina egna och klasskamraternas. | EL |
 | `hittaRattBilder` | L. Skapa och radera egna bilder. | L. S: aldrig. | RO egna bilder |
 | `prov` (provet med facit, #738) | L/S | L: alla prov (kopiera kollegors). Skapa: `createdBy` = sig själv. Ändra och radera: bara egna; `createdBy` får inte bytas. Elever läser aldrig. `installningar.visaPoangForElev`/`visaKriterier` (#762) och `felKortsvarFel` (#764) bara true/false. Halvpoängen (0,5–20) och `avsnitt`-blocken prövas i klienten (`validateProv`) – reglerna kan inte gå igenom `fragor`. | PV prov/{id}, PH, PR |
 | `provTillfallen` | L/S (status bara `forberett → oppet → stangt`, `stangt → oppet`) | L/S: egna klasser. Skapa bara som `forberett` med `createdBy` = sig själv; klass och prov byts aldrig. `extraTid` en map, `elevIds` (omprov, #748) en lista med 1–100 elever som aldrig byts; `omprovAv` (skapas bara med ett ursprung med samma prov och klass som självt inte är ett omprov) byts aldrig. `helskarm` true/false och `helskarmUndantag` en lista ≤ 100 (#810). Eleven i klassen läser öppna och stängda, aldrig förberedda – även ett omprov hen inte är vald till (lyssnarens fråga kan inte filtrera på `elevIds`; inget facit i tillfället). | PV provTillfallen, PA, PO |

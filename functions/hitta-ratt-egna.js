@@ -36,6 +36,8 @@
 //     efter tx 1 har redan skrivit elevens nuvarande personbästa), leaders räknas
 //     om och ledarna skrivs. Har packen hunnit stängas eller fått ny version
 //     mellan stegen görs ingenting i tx 2.
+// Varje skrivning av ledarna skriver även de berörda elevernas hittaRattPokaler i
+// samma transaktion (hitta-ratt-pokaler.js, #1011).
 // lasEgetPack(tx, db, packId, info) – hittaRattSubmit för e-pack (core):
 //   packen ur hittaRattPacks → kompakt facit + { v, facitAtMs, scope, klass }.
 //   Saknas → not-found · elevens klasser ∩ classIds = ∅ → permission-denied.
@@ -51,6 +53,7 @@ import { GEO_SCOPE } from "./hitta-ratt/scope.js";
 import { matt, ledare as raknaLedare } from "./hitta-ratt/rank.js";
 // Cykeln core ↔ egna är ofarlig: bara funktioner som anropas efter laddningen.
 import { stangTopplistaTx } from "./hitta-ratt-core.js";
+import { skrivPokaler } from "./hitta-ratt-pokaler.js";
 import { bilderFraga, granskaBilder, kopieraBilder, raderaPackBilder } from "./hitta-ratt-bilder.js";
 
 export const arEget = (packId) => typeof packId === "string" && packId.startsWith("e-");
@@ -134,16 +137,23 @@ export async function sparaPack(deps, uid, data, { namn } = {}) {
       createdAt: gammal?.createdAt || nu,
       updatedAt: nu,
     };
-    const iLedare = lS.exists && !!lS.data().packs?.[ny.id];
+    const ledarPacks = lS.exists ? lS.data().packs : null;
+    const iLedare = !!ledarPacks?.[ny.id];
     const ledare = (falt) => tx.set(r.ledare, { packs: { [ny.id]: falt }, updatedAt: FieldValue.serverTimestamp() }, { merge: true });
 
     if (andrad) {
       if (pack.leaderboard) tx.set(r.board, tomTopplista(pack, FieldValue));
       else if (bS.exists) tx.delete(r.board);
-      if (iLedare) ledare(FieldValue.delete());
+      if (iLedare) {
+        ledare(FieldValue.delete());
+        skrivPokaler(tx, deps, ny.id, ledarPacks, null);
+      }
     } else if (gammal && gammal.title !== pack.title) {
       if (bS.exists) tx.update(r.board, { titel: pack.title });
-      if (iLedare) ledare({ titel: pack.title });
+      if (iLedare) {
+        ledare({ titel: pack.title });
+        skrivPokaler(tx, deps, ny.id, ledarPacks, { ...ledarPacks[ny.id], titel: pack.title });
+      }
     }
     tx.set(r.pack, pack);
     tx.set(r.katalog, { packs: { [ny.id]: katalogPost(pack, FieldValue) }, updatedAt: FieldValue.serverTimestamp() }, { merge: true });
@@ -171,6 +181,7 @@ export async function raderaPack(deps, uid, data) {
     if (post) tomKatalog();
     if (lS.exists && lS.data().packs?.[packId]) {
       tx.set(r.ledare, { packs: { [packId]: FieldValue.delete() }, updatedAt: FieldValue.serverTimestamp() }, { merge: true });
+      skrivPokaler(tx, deps, packId, lS.data().packs, null);
     }
     return { fanns: true };
   });
@@ -265,10 +276,13 @@ export async function sattTopplista(deps, uid, data) {
     if (nya.length || !sammaLista(b.leaders, leaders)) {
       tx.set(r.board, { entries: Object.fromEntries(nya.map((id) => [id, poster[id]])), leaders, updatedAt: FieldValue.serverTimestamp() }, { merge: true });
     }
-    const iMeta = lS.exists ? lS.data().packs?.[packId] : null;
+    const packsFore = (lS.exists && lS.data().packs) || {};
+    const iMeta = packsFore[packId];
     if (leaders.length && (!sammaLista(iMeta?.uids, leaders) || iMeta?.titel !== nu.title)) {
       const scope = GEO_SCOPE[nu.geo];
-      tx.set(r.ledare, { packs: { [packId]: { uids: leaders, titel: nu.title, typ, ...(scope ? { scope } : {}) } }, updatedAt: FieldValue.serverTimestamp() }, { merge: true });
+      const post = { uids: leaders, titel: nu.title, typ, ...(scope ? { scope } : {}) };
+      tx.set(r.ledare, { packs: { [packId]: post }, updatedAt: FieldValue.serverTimestamp() }, { merge: true });
+      skrivPokaler(tx, deps, packId, packsFore, { ...iMeta, ...post });
     }
     return { leaderboard: true, tillagda: nya.length };
   });

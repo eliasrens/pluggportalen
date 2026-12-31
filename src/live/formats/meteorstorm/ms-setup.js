@@ -5,6 +5,7 @@
 // setupFields; här finns fälten, kontrollen och sessionens fält. Reglerna
 // (firestore.rules "Meteorstormen", msSettingsOk) godtar exakt det här.
 //
+// (Läge och Attacker visas när Live spelas mellan klasser, `inomKlass`.)
 //   Läge       En klass (exakt 1 klass, 1–3 ⭐) | Klass mot klass (2 klasser)
 //   Attacker   Av | Milda (standard) | Vilda – bara Klass mot klass
 //   Speltid    5–20 hela minuter, standard 10 (snabbknappar + "Egen tid")
@@ -55,7 +56,7 @@ export function durationField() {
 
 export function lageField() {
   return {
-    key: "lage", kind: "choice", label: "Läge", default: LAGE_STANDARD, validate: false,
+    key: "lage", kind: "choice", label: "Läge", default: LAGE_STANDARD, validate: false, inomKlass: "en-klass",
     hint: "En klass: överlev stormen tillsammans · Klass mot klass: två klasser",
     options: LAGEN.map((v) => ({ value: v, label: LAGE_TEXT[v] })),
   };
@@ -63,7 +64,7 @@ export function lageField() {
 
 export function attackerField() {
   return {
-    key: "attacker", kind: "choice", label: "🌀 Attacker", default: ATTACKER_STANDARD, validate: false,
+    key: "attacker", kind: "choice", label: "🌀 Attacker", default: ATTACKER_STANDARD, validate: false, inomKlass: "av",
     hint: "dragstrålen – bara Klass mot klass. Vilda: billigare, oftare och större meteorer",
     options: Object.keys(ATTACKER).map((v) => ({ value: v, label: ATTACKER_TEXT[v] })),
   };

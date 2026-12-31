@@ -1,7 +1,7 @@
 // ============================================================================
 // Live: elevens synlighets-bevakare (#460). "Live" syns i elevmenyn BARA när
 // det finns en lobby eller pågående match som elevens klass är inbjuden till.
-// En onSnapshot på pågående sessioner (status lobby|live) → menyn ritas om
+// En onSnapshot på klassernas pågående sessioner (lobby|live) → menyn ritas om
 // direkt när en lärare skapar/avslutar en match, utan omladdning.
 // Laddas DYNAMISKT av ui.js (getLiveVisible) – aldrig i bootgrafen (#271).
 //
@@ -20,7 +20,7 @@
 // ============================================================================
 
 import { getClasses } from "../data-classes.js";
-import { watchActiveSessions } from "./live-data.js";
+import { watchMyActiveSessions } from "./live-data.js";
 import { serverNow } from "./live-clock.js";
 import { sessionTimes } from "./live-core.js";
 
@@ -105,7 +105,7 @@ export async function liveVisibleFor(meId) {
     // Sidomenyn väntar på svaret – häng aldrig mer än 4 s (offline o.d.).
     const timeout = new Promise((resolve) => setTimeout(resolve, 4000));
     await Promise.race([timeout, new Promise((resolve) => {
-      w.unsub = watchActiveSessions((list) => {
+      w.unsub = watchMyActiveSessions(w.myClassIds, (list) => {
         if (watch !== w) return;
         w.sessions = list;
         recompute();

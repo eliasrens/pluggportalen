@@ -18,7 +18,8 @@
 //   getMyAnswer(sid, attemptId)        → mitt svarsdokument | null (#564: en
 //                                       oöppnad kista efter omladdning)
 // API (alla deltagare)
-//   watchGrPlayers(sid, cb, onErr)     → unsub; cb(grPlayers[], { fromCache })
+//   watchGrPlayers(sid, cb, onErr, onServer?) → unsub; cb(grPlayers[], { fromCache }),
+//                                       onServer() när svaret är serverns
 //   watchEvents(sid, cb, onErr, n=30)  → unsub; cb(senaste n händelser, nyast
 //                                       först, med id, { fromCache }) –
 //                                       createEventCursor(); fromCache: true =
@@ -34,6 +35,7 @@ import { app, db } from "../../../firebase-config.js";
 import {
   doc, getDoc, getDocs, collection, query, orderBy, limit, onSnapshot,
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { lyssnaLista } from "../../lista-lyssnare.js";
 import { getFunctions, httpsCallable } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-functions.js";
 import { GR_PUBLIC_DOC } from "./guldrush-core.js";
 
@@ -73,8 +75,8 @@ export const chooseVictim = (data) => call("guldrushChooseVictim", { sid: data.s
 const grCol = (sid) => collection(db, "liveSessions", sid, "grPlayers");
 const withUid = (d) => ({ uid: d.id, ...d.data() });
 
-export function watchGrPlayers(sid, cb, onErr) {
-  return onSnapshot(grCol(sid), (snap) => cb(snap.docs.map(withUid), { fromCache: snap.metadata.fromCache }), onErr);
+export function watchGrPlayers(sid, cb, onErr, onServer) {
+  return lyssnaLista(grCol(sid), (snap) => cb(snap.docs.map(withUid), { fromCache: snap.metadata.fromCache }), onErr, onServer);
 }
 
 export async function getGrPlayers(sid) {

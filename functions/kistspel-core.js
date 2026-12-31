@@ -80,6 +80,30 @@ export function matchWindow(s) {
   return { t0, end: t0 + (Number(s.durationSeconds) || 0) * 1000 };
 }
 
+const UTGANGEN_MS = 3_600_000;
+/**
+ * Eleven ser en avslutad match mellan klasser i en timme (samma gräns som
+ * liveInomTiden i firestore.rules). Utan finishedAt räknas den som utgången.
+ */
+export function matchUtgangen(s, now) {
+  if (s?.status !== "finished" || (s.participatingClassIds || []).length === 1) return false;
+  return now >= (toMs(s.finishedAt) ?? 0) + UTGANGEN_MS;
+}
+
+/**
+ * Eleven ser en avslutad matchs läge och resultat inom tidsgränsen, och bara när
+ * hen går i någon av matchens klasser (students.classIds, som liveDeltagare i
+ * firestore.rules). En pågående match utan resultat läser inget här. Avslutar elevens
+ * eget anrop matchen prövas den avslutade matchen innan resultatet lämnas ut.
+ */
+export async function assertVisas(deps, s, uid) {
+  if (s?.status !== "finished" && !s?.result) return;
+  const nekad = () => new KsError("permission-denied", "Matchen visas inte längre.");
+  if (!uid || matchUtgangen(s, deps.now())) throw nekad();
+  const egna = (await deps.db.doc(`students/${uid}`).get()).data()?.classIds;
+  if (!Array.isArray(egna) || !(s.participatingClassIds || []).some((c) => egna.includes(c))) throw nekad();
+}
+
 function parseSid(raw) {
   const sid = raw?.sid;
   if (typeof sid !== "string" || !SID_RE.test(sid)) throw bad("Matchens id saknas.");

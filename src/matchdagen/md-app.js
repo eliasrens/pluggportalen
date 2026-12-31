@@ -22,7 +22,7 @@
 // om nästa gång (md-lokal.js, md-spara.js).
 // ============================================================================
 
-import { MATCHDAGEN_IKON } from "../gamemode-visibility.js";
+import { MATCHDAGEN_IKON, visar } from "../gamemode-visibility.js";
 import { INGA_FRAGOR, harKallor, normalizeInst } from "./md-inst.js";
 import { hamtaKarriar } from "./md-spara.js";
 import { truppFalt } from "./delat/md-trupp.js";
@@ -34,11 +34,12 @@ import { VANSKAP } from "./delat/md-config.js";
 const FLIKAR = [["match", "Match"], ["tabell", "Tabell"], ["trupp", "Truppen"], ["stat", "Statistik"], ["pokaler", "Pokalskåpet"], ["topplista", "Topplista"]];
 
 /**
- * Flikarna: Vänskap bara med en klass (deps.vanskap) och när vänskapsmatcherna inte är pausade
+ * Flikarna: Topplista när topplistor mellan klasser visas (MELLAN_KLASSER). Vänskap bara med en klass (deps.vanskap) och när vänskapsmatcherna inte är pausade
  * (#894, VANSKAP.pausad). Utan fliken går det inte att utmana någon från appen.
  */
 export function flikarFor(vanskap, pausad = VANSKAP.pausad) {
-  return vanskap && !pausad ? [...FLIKAR, ["vanskap", "Vänskap"]] : FLIKAR;
+  const flikar = FLIKAR.filter(([id]) => id !== "topplista" || visar("topplistor"));
+  return vanskap && !pausad ? [...flikar, ["vanskap", "Vänskap"]] : flikar;
 }
 
 function webbLagring() {

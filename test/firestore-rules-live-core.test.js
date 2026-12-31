@@ -18,9 +18,9 @@ let testEnv, unauth, elev, teacher;
 const H = 3600 * 1000;
 const ts = (ms) => Timestamp.fromMillis(Date.now() + ms);
 
-const sessionDoc = (over = {}) => ({
+const sessionDoc = (over = {}, classIds = ["4b", "5e"]) => ({
   ...buildSessionDoc({
-    name: "4B mot 5E", gameMode: "multiplication_0_10", classIds: ["4b", "5e"],
+    name: "4B mot 5E", gameMode: "multiplication_0_10", classIds,
     classNames: { "4b": "4B", "5e": "5E" }, durationMin: 20, divisors: { "4b": 17, "5e": 22 },
   }, { uid: "rasmus" }),
   createdAt: ts(-2 * H),
@@ -47,9 +47,11 @@ beforeEach(async () => {
 });
 
 describe("Live-kärnan: matchslut, endsAt, result, klocka", () => {
-  it("skapa via buildSessionDoc + serverTimestamp godtas (lärare)", async () => {
-    await assertSucceeds(setDoc(doc(teacher(), "liveSessions", "ny"),
-      { ...sessionDoc(), createdBy: "larare1", createdAt: serverTimestamp() }));
+  it("skapa via buildSessionDoc + serverTimestamp godtas (lärare) med en klass; två klasser nekas", async () => {
+    const ny = (classIds) => setDoc(doc(teacher(), "liveSessions", "ny"),
+      { ...sessionDoc({}, classIds), createdBy: "larare1", createdAt: serverTimestamp() });
+    await assertFails(ny(["4b", "5e"]));
+    await assertSucceeds(ny(["4b"]));
   });
 
   it("vilken elev som helst markerar slut EFTER sluttid – men inte före", async () => {

@@ -1,11 +1,11 @@
 // ============================================================================
 // Regel-tester: Mattematchens ELEVFLÖDE (#458) mot emulatorn – spec MM-test
 // 1–5 med elevsidans riktiga frågor och skrivplaner:
-//   • bevakarens fråga (array-contains-any på elevens klasser) är tillåten
+//   • bevakarens fråga (classId in elevens klasser, mattematchKlass) är tillåten
 //     och hittar bara tävlingar där klassen deltar,
 //   • 100 rätt → 100 poäng (scores + studentStats), ingen valuta (studentData orörd),
-//   • 60 elever → Topp 25-frågan ger exakt 25, och listning > 25 nekas,
-//   • Klasskamp ur shardade räknare: 20 elever / 4000 rätt → 200,0,
+//   • 60 elever → klassens Topp 25-fråga ger exakt 25, och listning > 25 nekas,
+//   • Klasskamp ur shardade räknare (läraren): 20 elever / 4000 rätt → 200,0,
 //   • 📊: egen statistik läsbar, andras inte.
 // Körs av `npm run test:rules` (kräver emulatorn).
 // ============================================================================
@@ -25,8 +25,9 @@ import MULT from "../src/live/modes/multiplication-0-10.js";
 import {
   activeCompetitionFor, topList, classStandings, statsSummary, formatScore,
 } from "../src/tavling/mm-core.js";
+import { klasskopia, tavlingarUrKopior } from "../src/tavling/mm-klasskopia.js";
 
-let testEnv, elev;
+let testEnv, elev, teacher;
 const fv = { increment, serverTimestamp };
 const H = 3600 * 1000;
 const ts = (ms) => Timestamp.fromMillis(Date.now() + ms);
@@ -49,7 +50,7 @@ function svara(db, uid, name, classId, q, raw) {
 }
 
 before(async () => {
-  ({ testEnv, elev } = await createRulesEnv("pluggportalen-rules-test-mm-elev"));
+  ({ testEnv, elev, teacher } = await createRulesEnv("pluggportalen-rules-test-mm-elev"));
 });
 after(async () => { if (testEnv) await testEnv.cleanup(); });
 
@@ -65,20 +66,23 @@ beforeEach(async () => {
     await setDoc(doc(db, "studentData", "alma"), { coins: 37 });
     await setDoc(doc(db, "mathCompetitions", "mm1"), comp());
     await setDoc(doc(db, "mathCompetitions", "annan"), comp({ participatingClassIds: ["6a"] }));
+    for (const [cid, classIds] of [["mm1", ["4b", "5e"]], ["annan", ["6a"]]]) {
+      for (const classId of classIds) await setDoc(doc(db, "mattematchKlass", `${cid}_${classId}`), klasskopia(cid, comp(), classId));
+    }
   });
 });
 
 describe("Mattematchen elevsida (#458)", () => {
   it("MM-test 1–2: bevakarens fråga är tillåten och hittar bara klassens tävling", async () => {
-    const db = elev("sixten");
-    const q = query(collection(db, "mathCompetitions"), where("participatingClassIds", "array-contains-any", ["6a"]));
-    const snap = await assertSucceeds(getDocs(q));
-    const comps = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+    const fraga = (uid, classIds) => getDocs(query(collection(elev(uid), "mattematchKlass"),
+      where("classId", "in", classIds), where("status", "in", ["active", "stopped"])));
+    const snap = await assertSucceeds(fraga("sixten", ["6a"]));
+    const comps = tavlingarUrKopior(snap.docs.map((d) => d.data()));
     assert.deepEqual(comps.map((c) => c.id), ["annan"]);
     assert.equal(activeCompetitionFor(comps, ["6a"], Date.now()).competition.id, "annan");
-    const q2 = query(collection(elev("alma"), "mathCompetitions"), where("participatingClassIds", "array-contains-any", ["3x"]));
-    const none = (await assertSucceeds(getDocs(q2))).docs;
-    assert.equal(activeCompetitionFor(none, ["3x"], Date.now()), null);
+    assert.equal(activeCompetitionFor(comps, ["3x"], Date.now()), null);
+    await assertFails(fraga("alma", ["6a"]));
+    await assertFails(getDoc(doc(elev("alma"), "mathCompetitions", "mm1")));
   });
 
   it("MM-test 3: 100 rätt → 100 poäng, ingen valuta", async () => {
@@ -98,7 +102,7 @@ describe("Mattematchen elevsida (#458)", () => {
     const sd = (await getDoc(doc(db, "studentData", "alma"))).data();
     assert.equal(sd.coins, 37, "inga pluggcoins delas ut");
     // Klassräknarna (shardade) summerar till 100 → 4B (20 elever) = 5,0.
-    const cc = await assertSucceeds(getDocs(collection(db, "mathCompetitions", "mm1", "classCounters")));
+    const cc = await assertSucceeds(getDocs(query(collection(db, "mathCompetitions", "mm1", "classCounters"), where("classId", "==", "4b"))));
     const rows = classStandings(cc.docs.map((d) => d.data()),
       [{ id: "4b", name: "4B", studentIds: ids("e", 20) }, { id: "5e", name: "5E", studentIds: ["clara"] }], ["4b", "5e"]);
     assert.equal(formatScore(rows[0].score), "5,0");
@@ -125,11 +129,13 @@ describe("Mattematchen elevsida (#458)", () => {
       }
     });
     const scores = collection(elev("alma"), "mathCompetitions", "mm1", "scores");
-    const snap = await assertSucceeds(getDocs(query(scores, orderBy("correct", "desc"), limit(25))));
+    const klassen = where("classId", "==", "4b");
+    const snap = await assertSucceeds(getDocs(query(scores, klassen, orderBy("correct", "desc"), limit(25))));
     const top = topList(snap.docs.map((d) => ({ id: d.id, ...d.data() })));
     assert.equal(top.length, 25);
     assert.equal(top[0].correct, 69);
-    await assertFails(getDocs(query(scores, orderBy("correct", "desc"), limit(60))));
+    await assertFails(getDocs(query(scores, klassen, orderBy("correct", "desc"), limit(60))));
+    await assertFails(getDocs(query(scores, orderBy("correct", "desc"), limit(25))));
     await assertFails(getDocs(scores));
   });
 
@@ -140,7 +146,8 @@ describe("Mattematchen elevsida (#458)", () => {
         await setDoc(doc(db, "mathCompetitions", "mm1", "classCounters", `4b_${s}`), { classId: "4b", shard: s, correct: 800 });
       }
     });
-    const db = elev("clara");
+    await assertFails(getDocs(collection(elev("clara"), "mathCompetitions", "mm1", "classCounters")));
+    const db = teacher();
     const cc = await assertSucceeds(getDocs(collection(db, "mathCompetitions", "mm1", "classCounters")));
     const klasser = (await getDocs(collection(db, "classes"))).docs.map((d) => ({ id: d.id, ...d.data() }));
     const rows = classStandings(cc.docs.map((d) => d.data()), klasser, ["4b", "5e"]);

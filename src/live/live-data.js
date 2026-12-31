@@ -26,8 +26,10 @@
 //   listClassSessions(classId)          → avslutade sessioner där klassen deltog
 //   getPlayers(sid) / getCounters(sid)  → spelar-/räknardokument en gång (lärare)
 //   getSession(sid)                     → sessionen en gång
-// API (alla inloggade)
 //   watchActiveSessions(cb, onErr)      → unsub; cb(sessions[]) status lobby|live
+// API (elev och lärare)
+//   watchMyActiveSessions(classIds, cb, onErr) → unsub; som watchActiveSessions för
+//                                         elevens egna klasser (tom lista utan klass)
 //   watchSession(sid, cb, onErr)        → unsub; cb(session|null)
 //   watchCounters(sid, cb, onErr)       → unsub; cb(counterDocs[])   (lärare)
 //   watchPlayers(sid, cb, onErr)        → unsub; cb(playerDocs[])    (lärare)
@@ -250,10 +252,26 @@ export async function getSession(sid) {
 
 // --- Prenumerationer (realtid) ------------------------------------------------
 
-/** Pågående sessioner (lobby + live) – lärarnas "Aktiva Live-sessioner" och elevens meny. */
+const PAGAR = where("status", "in", ["lobby", "live"]);
+const bevaka = (q, cb, onErr) => onSnapshot(q, (snap) => cb(newestFirst(snap.docs.map(withId))), onErr);
+
+/** Pågående sessioner (lobby + live) – lärarnas "Aktiva Live-sessioner". */
 export function watchActiveSessions(cb, onErr) {
-  const q = query(collection(db, "liveSessions"), where("status", "in", ["lobby", "live"]));
-  return onSnapshot(q, (snap) => cb(newestFirst(snap.docs.map(withId))), onErr);
+  return bevaka(query(collection(db, "liveSessions"), PAGAR), cb, onErr);
+}
+
+/**
+ * Elevens meny och Live-sida: pågående sessioner i de egna klasserna. Reglerna
+ * kräver villkoret på klasserna. Utan klass ställs ingen fråga. Firestore tar
+ * högst 30 kombinationer (2 lägen × 15 klasser).
+ */
+export function watchMyActiveSessions(classIds, cb, onErr) {
+  if (!classIds.length) {
+    cb([]);
+    return () => {};
+  }
+  return bevaka(query(collection(db, "liveSessions"), PAGAR,
+    where("participatingClassIds", "array-contains-any", classIds.slice(0, 15))), cb, onErr);
 }
 
 export function watchSession(sid, cb, onErr) {

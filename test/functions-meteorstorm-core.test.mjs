@@ -10,6 +10,7 @@
 import assert from "node:assert/strict";
 import { describe, it, beforeEach } from "node:test";
 import { agera, lage, avsluta } from "../functions/meteorstorm-core.js";
+import { matchUtgangen } from "../functions/kistspel-core.js";
 import { uppdateraLogg } from "../functions/meteorstorm-status.js";
 import { simulera } from "../src/live/formats/meteorstorm/delat/ms-motor.js";
 import { ENERGI_TAK } from "../src/live/formats/meteorstorm/delat/ms-balans.js";
@@ -327,6 +328,36 @@ describe("Meteorstormen: msAvsluta", () => {
     assert.equal(s.status, "finished");
     const igen = await avsluta(deps(), { uid: "omar" }, { sid });
     assert.equal(igen.redan, true);
+  });
+
+  it("eleven får resultatet av en match mellan klasser i en timme, läraren alltid", async () => {
+    const sid = await makeSession();
+    ctl.clock = END + 1000;
+    const forst = await avsluta(deps(), { uid: "alma" }, { sid });
+    assert.equal(forst.redan, false);
+    const slut = (await session(sid)).finishedAt.toMillis();
+    ctl.clock = slut + 10_000;
+    const igen = await avsluta(deps(), { uid: "alma" }, { sid });
+    assert.equal(igen.redan, true);
+    assert.deepEqual(igen.result.placering, forst.result.placering);
+    ctl.clock = slut + 3_600_000 - 1;
+    assert.equal((await avsluta(deps(), { uid: "omar" }, { sid })).redan, true);
+    assert.equal((await lage(deps(), "omar", { sid })).status.klart, true);
+
+    ctl.clock = slut + 3_600_000;
+    assert.equal(await code(avsluta(deps(), { uid: "alma" }, { sid })), "permission-denied");
+    assert.equal(await code(lage(deps(), "omar", { sid })), "permission-denied");
+    assert.equal((await avsluta(deps(), { uid: "larare1", teacher: true }, { sid })).redan, true);
+  });
+
+  it("tidsgränsen: match mellan klasser utan sluttid är utgången; en klass och pågående har ingen gräns", () => {
+    const tva = ["4b", "4d"];
+    const tid = (ms) => ({ toMillis: () => ms });
+    assert.equal(matchUtgangen({ status: "finished", participatingClassIds: tva }, END), true);
+    assert.equal(matchUtgangen({ status: "finished", participatingClassIds: tva, finishedAt: tid(END) }, END + 3_599_999), false);
+    assert.equal(matchUtgangen({ status: "finished", participatingClassIds: tva, finishedAt: tid(END) }, END + 3_600_000), true);
+    assert.equal(matchUtgangen({ status: "finished", participatingClassIds: ["4b"] }, END), false);
+    assert.equal(matchUtgangen({ status: "live", participatingClassIds: tva }, END), false);
   });
 
   it("elev före slutet nekas; läraren avslutar i förtid (status + finishedAt)", async () => {

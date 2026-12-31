@@ -4,11 +4,14 @@
 // Ren modul (ingen DOM, inget Firebase) så att den kan testas i Node.
 // Spec §23: kort per kategori (Sverige, Europa, Världen, Kända platser). Varje
 // kort: namn, ikon, typ, antal frågor, svårighet (§15), diskret personbästa och
-// "Spela". Inga topplistor på sidan – bara en 🏆-knapp (§22). Inget är låst.
+// "Spela". Inga topplistor på sidan – bara en 🏆-knapp (§22) när topplistor
+// mellan klasser visas (MELLAN_KLASSER, gamemode-visibility.js). Inget är låst.
 // Lärarens egna pack (#633, arkitektur §11.3) visas FÖRST i gruppen "Från din
 // lärare" med packens egen ikon och taggen "Egen karta" i stället för
 // svårighet. Personbästa visas bara om det gäller packens nuvarande version.
 // ============================================================================
+
+import { visar } from "../gamemode-visibility.js";
 
 /** Kategorierna i visningsordning (packens `category` i index.json). */
 export const KATEGORIER = [
@@ -127,7 +130,7 @@ export function startsidaHtml(index, bast = {}, egna = []) {
         <h1>Hitta rätt! 🗺️</h1>
         <p class="hint">Välj en karta och visa var platserna ligger. Spela hur många gånger du vill!</p>
       </div>
-      <button class="btn hr-topplistor-knapp">🏆 Topplistor</button>
+      ${visar("topplistor") ? '<button class="btn hr-topplistor-knapp">🏆 Topplistor</button>' : ""}
     </div>
     ${sektioner || '<p class="hint">Inga kartor ännu.</p>'}
   </div>`;

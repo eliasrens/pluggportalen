@@ -10,6 +10,7 @@
 //   deps(minne?)              → deps med styrd klocka/slump, roll ur auth.teacher
 //   makeSession(over?, players?) → sid (live, klass 4b, 5 elever, startsökare 1 = alma
 //                                med rng 0; gömtid 30 s, speltid 10 min)
+//   klassFor(uid, ...classIds)   elevens students.classIds (makeSession sätter 4b)
 //   kgPlayer/self/secret(sid, uid) · events(sid) · session(sid) · kanal(sid) (RTDB /kg/{sid})
 //   puls(sid, uid, ms)        players.lastSeenAt = ms (elevens närvaropuls)
 //   pos(sid, uid, { x, z, t }) sökarens egen pos i RTDB (som klienten)
@@ -69,6 +70,9 @@ export const pos = (s, uid, p) => rtdb.ref(`kg/${s}/pos/${uid}`).set({ x: p.x, z
 
 export const ELEVER = ["alma", "bo", "cleo", "dina", "emil"];
 
+/** Elevens klasser (students.classIds) – avgör vem som ser en avslutad match. */
+export const klassFor = (uid, ...classIds) => db.doc(`students/${uid}`).set({ classIds }, { merge: true });
+
 export async function makeSession(over = {}, players = ELEVER) {
   const id = newSid();
   await db.doc(`liveSessions/${id}`).set({
@@ -78,6 +82,7 @@ export async function makeSession(over = {}, players = ELEVER) {
     showNames: true, startedAt: Timestamp.fromMillis(START), ...over,
   });
   for (const uid of players) {
+    await klassFor(uid, "4b");
     await col(id, "players").doc(uid).set({
       uid, classId: "4b", name: name(uid), correct: 0, incorrect: 0,
       joinedAt: Timestamp.fromMillis(START - 10_000), lastSeenAt: Timestamp.fromMillis(ctl.clock),

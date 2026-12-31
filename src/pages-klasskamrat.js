@@ -26,6 +26,8 @@ import { farmFromData, homeRoomFor } from "./farm-core.js";
 import { mountRumVaxlare } from "./varld-rum-vaxlare.js";
 import { rumRam, ramLeft, applyRam, arSmalRam } from "./rum-promenad-golv.js";
 import { possessiv } from "./text-format.js";
+import { classmateIds } from "./klass-membership.js";
+import { visar } from "./gamemode-visibility.js";
 
 /** Minimal HTML-escape för elevnamn som kommer från Firestore. */
 function esc(s) {
@@ -76,16 +78,24 @@ export async function pageElevKlasskamrat() {
 
   // Cross-class-besök (#114): klick i en GRANNBY bär klassens id i ?klass=…, så
   // "tillbaka" landar i grannbyn (deras by), inte den egna klassbyn. Utan klass
-  // (klick i egna byn) → tillbaka till egna byn som förr.
-  const fromKlass = getParams().klass;
+  // (klick i egna byn) → tillbaka till egna byn som förr, även när grannbyarna
+  // inte visas (MELLAN_KLASSER, gamemode-visibility.js).
+  const fromKlass = visar("grannbyar") ? getParams().klass : null;
   const back = fromKlass
     ? { href: `#/elev/grannby?id=${encodeURIComponent(fromKlass)}`, label: "Till klassens by" }
     : { href: "#/elev/by", label: "Till klassbyn" };
 
   // Säkerhetsnät: den egna profilen redigeras i det riktiga rummet.
-  if (otherId === data.currentStudentId()) return go("#/elev/rum");
+  const meId = data.currentStudentId();
+  if (otherId === meId) return go("#/elev/rum");
 
   loading("Kikar in i hemmet…");
+
+  // Besök i andra klasser visas inte: gamla länkar dit landar i egna byn.
+  if (!visar("besok")) {
+    const klasser = await data.getClasses().catch(() => []);
+    if (!classmateIds(meId, klasser).includes(otherId)) return go("#/elev/by");
+  }
 
   let sd;
   let student;
@@ -198,7 +208,7 @@ export async function pageElevKlasskamrat() {
       })
     : null;
 
-  // Kamratens Kartmästare-pokaler (Hitta rätt! #610) – ritas ur ledarlistan
+  // Kamratens Kartmästare-pokaler (Hitta rätt! #610) – ritas ur pokaldokumentet
   // (hr-pokal-rum.js, dynamiskt) där kamraten ställt dem; läsläge, ingen städning.
   let hrPokaler = new Map();
   let hrPokalMod = null;

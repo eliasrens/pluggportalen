@@ -87,7 +87,7 @@ const DEFAULT_TTL_MS = 30_000; // kort session-cache: zooma ut/in läser inte om
  *   tom (då faller vi tillbaka på patchens ev. namn och den defensiva läsningen).
  */
 export function createClassProjectionStore(adapter) {
-  const { db, doc, collection, getDoc, getDocs, setDoc, updateDoc } = adapter;
+  const { db, doc, collection, query, where, getDoc, getDocs, setDoc, updateDoc } = adapter;
   const now = adapter.now || (() => Date.now());
   const ttlMs = Number.isFinite(adapter.ttlMs) ? adapter.ttlMs : DEFAULT_TTL_MS;
   const identityFor = typeof adapter.identityFor === "function" ? adapter.identityFor : () => ({});
@@ -372,22 +372,15 @@ export function createClassProjectionStore(adapter) {
   /**
    * Vilka klasser är eleven medlem i? Slår upp via klass-dokumentens
    * `studentIds` (samma logik som klassbyn: en elev kan vara i FLERA klasser).
-   * EN getDocs av classes-kollektionen. Skriv-vägen använder detta för att
+   * EN getDocs med bara elevens klasser. Skriv-vägen använder detta för att
    * uppdatera ALLA elevens klassers projektioner.
    * @param {string} studentId
    * @returns {Promise<string[]>}
    */
   async function classIdsForStudent(studentId) {
     if (!studentId) return [];
-    const snap = await getDocs(collection(db, "classes"));
-    const ids = [];
-    snap.forEach((d) => {
-      const data = d.data() || {};
-      if (Array.isArray(data.studentIds) && data.studentIds.includes(studentId)) {
-        ids.push(d.id);
-      }
-    });
-    return ids;
+    const snap = await getDocs(query(collection(db, "classes"), where("studentIds", "array-contains", studentId)));
+    return snap.docs.map((d) => d.id);
   }
 
   /**

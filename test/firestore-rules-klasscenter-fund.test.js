@@ -7,7 +7,7 @@
 //   • överdonation, ökning utan donationspost, ökning ≠ donationens belopp,
 //     ändrat pris, påhittat föremål, återanvänd donationspost, annan klass,
 //     annans uid och donation utan myntavdrag nekas,
-//   • donations läses bara av lärare, fund av alla inloggade,
+//   • donations läses bara av lärare, fund av klassen och lärare,
 //   • två samtidiga transaktioner ger rätt summa (och cappas vid målet),
 //   • 12 samtidiga givare går ALLA igenom (#493), även förbi målet: summan
 //     exakt, aldrig över, ingen förlorar mynt; icke-medlem nekas direkt.
@@ -98,9 +98,11 @@ describe("Crowdfunding: lyckade donationer", () => {
     await assertFails(commit(elev("elev3"), w));
   });
 
-  it("fund läses av alla inloggade (även annan klass), inte utloggad", async () => {
+  it("fund läses av klassen och läraren, inte annan klass eller utloggad", async () => {
     await donera("elev1", 50);
-    await assertSucceeds(getDocs(collection(elev("elev2"), "classCenters", "6a", "fund")));
+    await assertSucceeds(getDocs(collection(elev("elev3"), "classCenters", "6a", "fund")));
+    await assertSucceeds(getDocs(collection(teacher(), "classCenters", "6a", "fund")));
+    await assertFails(getDocs(collection(elev("elev2"), "classCenters", "6a", "fund")));
     await assertFails(getDocs(collection(unauth(), "classCenters", "6a", "fund")));
   });
 
