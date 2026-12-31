@@ -97,6 +97,8 @@ tabellerna, om en rad saknar test, eller om en testfil inte körs av
 | KK | `test/functions-elev-konto.test.mjs` |
 | EL | `test/firestore-rules-egen-klass.test.js` |
 | KT | `test/firestore-rules-konton.test.js` |
+| RT | `test/firestore-rules-rolltabell.test.js` |
+| RF | `test/functions-rolltabell.test.mjs` |
 
 Admin-kolumnen bevisas dessutom av OG test 25 (lärare utan roll gör allt som
 admin) och av alla äldre regeltester, som kör sina lärare som admin (§7 test 26).

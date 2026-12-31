@@ -46,6 +46,7 @@ beforeEach(async () => {
   await testEnv.withSecurityRulesDisabled(async (ctx) => {
     const db = ctx.firestore();
     await setDoc(doc(db, "subjects", "so"), { name: "SO", order: 1 });
+    await setDoc(doc(db, "students", "elev1"), { namn: "Elev", classIds: [] });
     await setDoc(doc(db, ...AREA), area([text("a", 1)]));
   });
 });
