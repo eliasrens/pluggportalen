@@ -1,25 +1,10 @@
 // ============================================================================
-// Pluggporten – lärarsidans byggstenar: "Sparat ✓" och osparade ändringar (#993)
+// Pluggporten – lärarsidans byggstenar: osparade ändringar (#993)
 // ============================================================================
 
 import { errText } from "../teacher-shared.js";
-import { h, ikon } from "./grund.js";
-import { knapp } from "./knappar.js";
-
-const SYNS_MS = 2400;
-
-/** Kvittot "Sparat ✓" vid en rad. visa() tänder det en stund, och skärmläsaren läser upp det. */
-export function sparat() {
-  const el = h("span", { class: "lu-sparat", role: "status" });
-  let tid = 0;
-  const rensa = () => { clearTimeout(tid); el.replaceChildren(); };
-  const visa = (text = "Sparat", ik = "check") => {
-    rensa();
-    el.append(...[text, ik && ikon(ik, 14)].filter(Boolean));
-    tid = setTimeout(rensa, SYNS_MS);
-  };
-  return { el, visa, rensa };
-}
+import { h } from "./grund.js";
+import { knapp, sparat } from "./knappar.js";
 
 /**
  * Raden längst ned i formulär och listor med kryss: "Du har ändringar som inte

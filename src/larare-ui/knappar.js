@@ -1,10 +1,9 @@
 // ============================================================================
-// Pluggporten – lärarsidans byggstenar: knapp och reglage (#993)
+// Pluggporten – lärarsidans byggstenar: knapp, "Sparat ✓" och reglage (#993)
 // ============================================================================
 
 import { errText } from "../teacher-shared.js";
 import { h, ikon } from "./grund.js";
-import { sparat } from "./spara.js";
 
 /**
  * Knapp med text. typ: "huvud" (ifylld, högst en per vy), "vanlig", "tyst",
@@ -18,6 +17,21 @@ export function knapp({ text, ikon: ik, typ = "vanlig", namn, onClick, cls = "" 
 
 /** Knappar bredvid varandra, med samma avstånd överallt. */
 export const knapprad = (...knappar) => h("div", { class: "lu-knappar" }, ...knappar);
+
+const SYNS_MS = 2400;
+
+/** Kvittot "Sparat ✓" vid en rad. visa() tänder det en stund, och skärmläsaren läser upp det. */
+export function sparat() {
+  const el = h("span", { class: "lu-sparat", role: "status" });
+  let tid = 0;
+  const rensa = () => { clearTimeout(tid); el.replaceChildren(); };
+  const visa = (text = "Sparat", ik = "check") => {
+    rensa();
+    el.append(...[text, ik && ikon(ik, 14)].filter(Boolean));
+    tid = setTimeout(rensa, SYNS_MS);
+  };
+  return { el, visa, rensa };
+}
 
 /**
  * Reglage för av och på. Det slår om direkt och anropar spara(ny). Går det bra

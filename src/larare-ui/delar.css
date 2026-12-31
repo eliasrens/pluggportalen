@@ -46,6 +46,7 @@
 .larare-ui .lu-kolumn { position: sticky; top: 0; z-index: 2; background: var(--lu-bakgrund); color: var(--lu-text-svag); font-size: var(--lu-text-1); font-weight: 500; }
 .larare-ui .lu-cell-tal { text-align: right; }
 .larare-ui .lu-sortera { display: inline-flex; align-items: center; gap: var(--lu-avst-4); min-height: 32px; margin: 0; padding: 0; border: 0; background: none; color: inherit; font: 500 var(--lu-text-1)/1.45 var(--lu-typsnitt); cursor: pointer; }
+.larare-ui .lu-cell-tal > .lu-sortera { flex-direction: row-reverse; } /* pilen till vänster, så att rubriken står rakt över siffrorna */
 .larare-ui .lu-sortera:hover { color: var(--lu-text); }
 .larare-ui .lu-sortera .lu-ikon { visibility: hidden; }
 .larare-ui [aria-sort] > .lu-sortera { color: var(--lu-text); }
@@ -67,6 +68,7 @@
 /* Rubriken ligger kvar överst när detaljerna rullar, så att Stäng alltid syns */
 .larare-ui .lu-detaljtopp { position: sticky; top: 0; z-index: 3; display: flex; align-items: flex-start; gap: var(--lu-avst-8); padding: var(--lu-avst-32) 0 var(--lu-avst-8); background: var(--lu-bakgrund); }
 .larare-ui .lu-detaljrubrik { margin: 0; color: var(--lu-text); font-size: var(--lu-text-5); font-weight: 600; line-height: 1.2; letter-spacing: -0.01em; text-wrap: balance; overflow-wrap: anywhere; }
+.larare-ui .lu-detaljinnehall { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--lu-avst-24); padding-top: var(--lu-avst-16); }
 .larare-ui .lu-detaljunder { margin: var(--lu-avst-4) 0 0; }
 .larare-ui .lu-stang, .larare-ui .lu-tillbaka { flex: none; color: var(--lu-markering); }
 .larare-ui :is(.lu-stang, .lu-tillbaka) .lu-ikon { color: inherit; }

@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="sv">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Lärarsidans byggstenar (#993)</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="../src/styles.css" />
+    <link rel="stylesheet" href="larare-ui/visning.css" />
+    <!--
+      Alla byggstenar i src/larare-ui/ med påhittad data, ingen databas.
+        #tema=mork|ljus     läget
+        #bredd=1920|1366|820|375   visar sidan i en ram med den bredden
+    -->
+    <script type="importmap">
+      { "imports": { "/src/auth.js": "/preview/prov-larare-stubs/auth.js" } }
+    </script>
+  </head>
+  <body>
+    <div id="visning" class="larare-ui"></div>
+    <script type="module" src="larare-ui/visning.js"></script>
+  </body>
+</html>

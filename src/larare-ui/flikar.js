@@ -13,7 +13,7 @@ import { h, nyttId, pilfokus } from "./grund.js";
  */
 export function flikar({ namn, val, vald = val[0].id, rita, farByta, onByt }) {
   const panelId = nyttId("panel");
-  const panel = h("div", { id: panelId, role: "tabpanel" });
+  const panel = h("div", { id: panelId, class: "lu-panel", role: "tabpanel" });
   const knappar = val.map((v) => h("button", { type: "button", role: "tab", id: nyttId("flik"), class: "lu-flik", "aria-controls": panelId, on: { click: () => byt(v.id) } }, v.text));
   const rad = h("div", { class: "lu-flikar", role: "tablist", "aria-label": namn, on: { keydown: (e) => {
     const till = pilfokus(e, knappar, { fram: "ArrowRight", bak: "ArrowLeft" });

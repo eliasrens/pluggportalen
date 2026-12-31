@@ -1,0 +1,14 @@
+/* Förhandsvisningens egna mått (#993). Delarna själva stylas bara i src/larare-ui/. */
+#visning { min-height: 100vh; }
+.vis-topp { display: flex; flex-wrap: wrap; align-items: center; gap: var(--lu-avst-4) var(--lu-avst-24); padding: var(--lu-avst-8) var(--lu-avst-16); border-bottom: 1px solid var(--lu-linje); }
+.vis-topp .lu-knapp[aria-pressed="true"] { color: var(--lu-markering); font-weight: 700; }
+.vis-ram { overflow-x: auto; padding: var(--lu-avst-16); }
+.vis-ram iframe { display: block; margin: 0 auto; border: 1px solid var(--lu-kant); }
+.vis-sida { border-bottom: 1px solid var(--lu-linje); }
+@media (min-width: 1100px) { .vis-sida { height: 100vh; } }
+.vis-delar { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: var(--lu-avst-48); padding: var(--lu-avst-32) var(--lu-avst-48) var(--lu-avst-48); }
+.vis-delar > section { min-width: 0; }
+.vis-delar > .vis-bred { grid-column: 1 / -1; }
+.vis-prov { display: flex; align-items: center; gap: var(--lu-avst-12); min-height: 36px; font-size: var(--lu-text-2); }
+.vis-farg { width: 32px; height: 24px; border: 1px solid var(--lu-kant); border-radius: var(--lu-horn-1); }
+@media (max-width: 799px) { .vis-delar { padding: var(--lu-avst-24) var(--lu-avst-16); } }

@@ -46,7 +46,7 @@ export function detaljyta({ lista, sidnamn, visa, farLamna, onByt }) {
             d.under && h("p", { class: "lu-svag lu-detaljunder" }, d.under)),
           d.efter,
           h("button", { type: "button", class: "lu-knapp lu-stang", "aria-label": "Stäng detaljerna", on: { click: () => stang() } }, h("span", { class: "lu-knapp-text" }, "Stäng"), ikon("x"))),
-        ...[d.innehall].flat().filter(Boolean));
+        h("div", { class: "lu-detaljinnehall" }, d.innehall));
     } else {
       vald = null;
       hoger.replaceChildren();

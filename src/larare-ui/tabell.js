@@ -25,14 +25,14 @@ export function tabell({ namn, kolumner, rader, radId, valbar = false }) {
     : h("th", { scope: "row", class: cls(k) }, valbar
       ? h("button", { type: "button", class: "lu-cellknapp", "data-lu-valj": radId(r) }, h("span", { class: "lu-radnamn" }, innehall(k, r)))
       : innehall(k, r)))));
-  const rader2 = rader.map((r) => ({ r, el: tr(r) }));
+  const poster = rader.map((r) => ({ r, el: tr(r) }));
   const jamfor = (a, b) => (typeof a === "number" && typeof b === "number" ? a - b : String(a ?? "").localeCompare(String(b ?? ""), "sv", { numeric: true }));
   /** Klick på samma kolumn igen vänder ordningen. Raderna flyttas, så att den valda är kvar. */
   function sortera(k) {
     sort = { k, ned: sort?.k === k && !sort.ned };
     kolumner.forEach((x, i) => (x === k ? rubriker[i].setAttribute("aria-sort", sort.ned ? "descending" : "ascending") : rubriker[i].removeAttribute("aria-sort")));
-    kropp.append(...[...rader2].sort((a, b) => jamfor(k.varde(a.r), k.varde(b.r)) * (sort.ned ? -1 : 1)).map((x) => x.el));
+    kropp.append(...[...poster].sort((a, b) => jamfor(k.varde(a.r), k.varde(b.r)) * (sort.ned ? -1 : 1)).map((x) => x.el));
   }
-  kropp.append(...rader2.map((x) => x.el));
+  kropp.append(...poster.map((x) => x.el));
   return h("table", { class: "lu-tabell", "aria-label": namn }, h("thead", {}, h("tr", {}, rubriker)), kropp);
 }

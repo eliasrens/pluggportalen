@@ -11,8 +11,8 @@
 // ============================================================================
 
 export { h, ikon, laddaLarareUi } from "./grund.js";
-export { knapp, knapprad, reglage, reglagerad } from "./knappar.js";
-export { osparat, sparat } from "./spara.js";
+export { knapp, knapprad, reglage, reglagerad, sparat } from "./knappar.js";
+export { osparat } from "./spara.js";
 export { bekrafta } from "./bekrafta.js";
 export { meny } from "./meny.js";
 export { fallbar } from "./fallbar.js";
