@@ -193,7 +193,7 @@ redan mergade, och nästa merge därifrån kommer utan dem. 2D-rummet påverkas 
 
 ```
 git fetch origin --tags
-git switch -c rum-2d-tillbaka origin/main
+git switch --no-track -c rum-2d-tillbaka origin/main
 BYTET=$(git rev-list --first-parent --reverse rum-2d-sista..HEAD | head -1)
 git show --no-patch --format='%h %s' $BYTET
 ```
@@ -203,8 +203,10 @@ Sista raden ska visa mergen av "Mitt rum i 3D". Gör den inte det: leta upp rät
 
 ```
 git revert --no-commit -m 1 $BYTET
-git checkout HEAD -- firestore.rules storage.rules functions
+git checkout HEAD -- firestore.rules storage.rules functions docs/RUM-3D.md
 ```
+
+Den andra raden behåller reglerna, och den här guiden som annars försvinner mitt i arbetet. Kör den också om revert krockar.
 
 Säger git att committen inte är en merge (PR:en slogs ihop till en commit): kör `git revert --no-commit $BYTET` i stället.
 
@@ -254,8 +256,8 @@ det är: `git diff $BYTET HEAD -- <fil>`.
 
 När `git diff --name-only --diff-filter=U` inte skriver något: `git commit -m "Tillbaka till 2D-rummet"`.
 
-Säger testerna i steg 2 att startgrafen har fel antal filer: rätt tal är `node admin/qa-bootgraf-bfs.mjs | wc -l`, efter committen. Vid bytet var
-det 109 med 2D-rummet och 100 med 3D-rummet.
+Säger testerna i steg 2 att startgrafen har fel antal filer: rätt tal är `node admin/qa-bootgraf-bfs.mjs | wc -l`, efter committen och utan någon
+rad med "saknas". Vid bytet var det 109 med 2D-rummet och 100 med 3D-rummet.
 
 ### 2. Kontrollera
 
@@ -269,11 +271,27 @@ systemd-run --user --scope -q -p MemoryMax=3G -p MemorySwapMax=0 timeout 600 nod
 
 De två `git`-raderna ska inte skriva något, om ingen annan har ändrat filerna efter bytet. Testerna ska vara gröna.
 
+**Leta trasiga importer.** Kod som har kommit till main efter bytet kan använda en fil som revert tog bort. Det säger git inget om, och alla test kan
+vara gröna ändå. Kör därför båda:
+
+```
+git grep -nE 'gard-syns|GARDEN_SYNS|rum3d/|varld-gard-djurplats|reservRuta' -- src
+node -e 'const fs=require("fs"),p=require("path");for(const f of require("child_process").execSync("git ls-files src").toString().split("\n"))if(f.endsWith(".js"))for(const m of fs.readFileSync(f,"utf8").matchAll(/(?:from|import)\s*\(?\s*["\x27](\.[^"\x27?]+\.js)/g))if(!fs.existsSync(p.join(p.dirname(f),m[1])))console.log("saknas",f,m[1])'
+```
+
+Ingen av dem ska skriva något. Den första letar efter det som bara fanns med 3D-rummet, den andra efter varje import av en fil som inte finns. Skriver
+någon av dem en rad: ta bort importen och det som använder den, committa och kör igen. Skriver `qa-bootgraf-bfs.mjs` "saknas …" är det samma fel, och då
+är talet ett för högt för varje sådan fil.
+
 Titta på rummet: `PORT=8000 node server.mjs` och öppna <http://localhost:8000/preview/preview-sma-rum-926-app.html>.
 
 ### 3. Ut till eleverna
 
-Pusha grenen, gör en PR och merga den till main. GitHub Pages deployar av sig själv. Kör sedan
+```
+git push -u origin rum-2d-tillbaka
+```
+
+Gör en PR av grenen och merga den till main. GitHub Pages deployar av sig själv. Kör sedan
 `firebase deploy --only hosting --project pluggportalen-so-2026` från main. Deploya inga regler och inga functions.
 Eleverna får 2D-rummet när de laddar om sidan, inom ungefär tio minuter.
 
@@ -296,9 +314,12 @@ Den som aldrig har öppnat 3D-rummet ser sitt rum precis som det var.
 ### Till 3D igen
 
 ```
-git switch -c rum-3d-igen origin/main
+git switch --no-track -c rum-3d-igen origin/main
 git revert --no-edit <committen "Tillbaka till 2D-rummet">
+git push -u origin rum-3d-igen
 ```
+
+Gör en PR och deploya som i steg 3.
 
 Det går lika bra om revert krockade första gången: committen innehåller också det som löstes för hand. Att merga 3D-grenen en gång till
 räcker inte, för git räknar den som redan mergad. Elevernas 3D-rum står som de lämnade dem.
