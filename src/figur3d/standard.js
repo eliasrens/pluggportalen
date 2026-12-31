@@ -6,7 +6,7 @@
 // ============================================================================
 
 import { kulHuvud, skapaMatt } from "./fasten.js";
-import { agg, bana, fyll, kroppYta, kudde, kulYta, mellan, oronYta, oval, pa, ror, spetsora, svarvad } from "./nat.js";
+import { agg, antal, bana, fyll, kroppYta, kryss, kudde, kulYta, langd, mellan, oronYta, oval, pa, ror, rutnat, slinga, spetsora, svarvad, utat } from "./nat.js";
 import { LINJE, STDKROPP, TUNN, arm, benen, black, del, ritat, svans } from "./delar.js";
 
 export const HUVUD = [[50, 36, 0], [20.5, 20.5, 19.5]];
@@ -84,6 +84,33 @@ function faste([[cx, cy], [rx, ry, djup]], dir) {
 }
 
 /**
+ * Strecket runt en kula där den sitter fast, så att den har en hel kontur från alla håll. axel = riktningen rakt ut, med
+ * längden 1. ute(p) > 0 när punkten är utanför det som kulan sitter i.
+ */
+export function fastring(led, c, r, axel, ute, bredd = 1.8, steg = 14) {
+  const nv = antal(steg, 8);
+  const s = kryss(axel, Math.abs(axel[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0]), u = s.map((v) => v / langd(s)), w = kryss(axel, u);
+  const ring = Array.from({ length: nv + 1 }, (_, i) => {
+    const a = (i / nv) * 2 * Math.PI, vid = (b) => c.map((v, k) => v + r * (Math.cos(b) * axel[k] + Math.sin(b) * (Math.cos(a) * u[k] + Math.sin(a) * w[k])));
+    let fri = 0, inne = Math.PI;
+    for (let n = 0; n < 14; n++) { const b = (fri + inne) / 2; if (ute(vid(b)) > 0) fri = b; else inne = b; }
+    return vid(fri);
+  });
+  return black(led, slinga(ring, bredd / 2));
+}
+/**
+ * Ull eller taggbotten över hjässan och nacken: huvudets kula en bit utanpå, ner till en jämn kant. lut = grader som
+ * mitten lutar upp från rakt bakåt. fram och ner = grader från mitten till kanten i pannan och under nacken.
+ */
+export function kalott(farg, { lut = 35, fram = 88, ner = 125, lyft = 0.6 } = {}) {
+  const [c, r] = HUVUD, l = (lut * Math.PI) / 180, axel = [0, -Math.sin(l), -Math.cos(l)], upp = [0, -Math.cos(l), Math.sin(l)];
+  return ritat("huvud", utat(rutnat(antal(28, 14), antal(10, 6), (u, v) => {
+    const a = u * 2 * Math.PI, b = (v * (fram + (ner - fram) * Math.max(0, -Math.sin(a)) ** 4) * Math.PI) / 180, k = [Math.sin(b) * Math.cos(a), 0, 0].map((x, i) => x + Math.cos(b) * axel[i] + Math.sin(b) * Math.sin(a) * upp[i]);
+    return k.map((x, i) => c[i] + (r[i] + lyft) * x);
+  })), farg);
+}
+
+/**
  * Öra som är en oval i bilden. inne = [färg, rx, ry] eller null. sidan = örat sitter på sidan: strecket går runt hela
  * örat där det sitter fast, så att det har en hel kontur också rakt från sidan.
  */
@@ -116,6 +143,8 @@ export function nosparti(nos, farg, val = {}) {
 export const nos = (yta, y, farg, rx = 3.2, ry = 2.5, djup = 2.4) => del("huvud", agg([50, y, yta(50, y) + 0.2], [rx, ry, djup], 12, 8), farg, { kant: 0, glod: 0.5 });
 /** Ett streck i ansiktet, till exempel munnen. */
 export const drag = (d, yta, bredd = LINJE) => linje(bana(d, 8), over(yta, 0.2), bredd);
+/** Fler punkter på varje rak bit, så att hörnen förblir vassa i ett streck. */
+export const tat = (p, n = 3) => p.flatMap((q, i) => (i ? Array.from({ length: n }, (_, k) => p[i - 1].map((v, j) => v + ((q[j] - v) * (k + 1)) / n)) : [q]));
 /** smile i art-style.js. */
 export const leende = (yta, y, w) => drag(`M${50 - w} ${y} Q50 ${y + w} ${50 + w} ${y}`, yta);
 /** laugh i art-style.js: en öppen mun som sitter under nosen och lutar in mot halsen. */

@@ -137,6 +137,19 @@ export function ror(punkter, radie, { nu: sidor = 10, nv: steg = 12, fran = 0, t
   }));
 }
 
+/** Ett rör som går runt och möter sig självt. Den sista punkten är den första. */
+export function slinga(p, r, sidor = 5) {
+  const N = p.length - 1, mitt = [0, 1, 2].map((k) => p.slice(1).reduce((s, q) => s + q[k], 0) / N);
+  const ramar = p.map((q, i) => {
+    const t = minus(p[(i + 1) % N], p[(i + N - 1) % N]), ut = kryss(t, kryss(minus(q, mitt), t)), k = kryss(t, ut);
+    return [ut, k].map((v) => { const l = langd(v); return v.map((x) => x / l); });
+  });
+  return utat(rutnat(antal(sidor, 4), N, (u, _v, _i, j) => {
+    const a = u * 2 * Math.PI, [ut, k] = ramar[j];
+    return p[j].map((v, i) => v + r * (Math.cos(a) * ut[i] + Math.sin(a) * k[i]));
+  }));
+}
+
 /** Spetsigt öra ur bildens triangel: a och b vid huvudet, spetsen upptill. Runt i genomskärning. */
 export function spetsora(a, spets, b, djup, z, sidor = 14, steg = 8) {
   const nu = antal(sidor, 6), nv = antal(steg, 4);

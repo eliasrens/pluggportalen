@@ -13,13 +13,10 @@ const rand = (y) => ritat("bal", rutnat(antal(30, 14), antal(3, 2), (u, v) => {
   return [50 + r * Math.cos(a), h, r * DJUP * Math.sin(a)];
 }), RAND, { glod: 2 });
 
-/** Vingen är en platt oval som lutar bakåt utåt, med ett litet fäste i ryggen. */
+/** Vingen är en platt oval. Den sitter vid ryggen med innerkanten och lutar bakåt utåt. */
 function vinge(d) {
   const oval = agg([50 + d * 19, 58, VINGE_Z], [8.9, 12.9, 1.8], 18, 10);
-  return [
-    del("bal", { tri: oval.tri, pos: oval.pos.map(([x, y, z]) => [x, y, z - 0.12 * (Math.abs(x - 50) - 19)]) }, VINGE, { kant: TUNN, glod: 0.6 }),
-    del("bal", ror([[50 + d * 6, 67, -10], [50 + d * 13, 64, VINGE_Z + 1]], 1.6, { nu: 6, nv: 3 }), VINGE, { kant: 1.4, glod: 0.6 }),
-  ];
+  return del("bal", { tri: oval.tri, pos: oval.pos.map(([x, y, z]) => [x, y, z - 0.35 * (Math.abs(x - 50) - 19)]) }, VINGE, { kant: TUNN, glod: 0.6 });
 }
 const antenn = (d) => [
   ritat("huvud", ror([[50 + d * 7, 17, 0], [50 + d * 8.8, 11, 0], [50 + d * 11, 7, 0], [50 + d * 13, 6, 0]], TUNN / 2, { nu: 8, nv: 8 }), BLACK, { glod: 2 }),

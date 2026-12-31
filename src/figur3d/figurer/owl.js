@@ -1,7 +1,7 @@
 // Ugglan i 3D. Måtten kommer ur owlArt (src/art-characters-art.js). Huvud och kropp är ett ägg, som på pingvinen.
 
 import { aggHuvud, skapaMatt } from "../fasten.js";
-import { bana, kroppYta, kudde, mjuk, pa, ror, streck, svarvad } from "../nat.js";
+import { bana, fyll, kroppYta, kudde, mjuk, pa, ror, streck, svarvad } from "../nat.js";
 import { TUNN, benen, black, del, kinder, ogon, profilUr, ritat, vingarm } from "../delar.js";
 import { flack, over, par, stickerPar } from "../standard.js";
 
@@ -10,7 +10,7 @@ const AGG = profilUr("M50 14 C26 14 24 42 26 68 C28 96 36 106 50 106", 16);
 
 const kropp = kroppYta(AGG, DJUP);
 const hals = (y) => { const v = mjuk(68, 50, y); return [["huvud", v], ["bal", 1 - v]]; };
-const vinge = (led, dir) => vingarm(led, dir, "M27 56 Q16 70 26 84", "M33 62 Q32 76 26 84", VINGE);
+const vinge = (led, dir) => vingarm(led, dir, "M27 56 Q16 70 26 84", "M33 62 Q32 76 26 84", VINGE, 6);
 
 /** Näbben: bildens form vid ansiktet, som smalnar av framåt och nedåt. */
 const NABBEN = kudde("M50 39 L45 45 Q50 49 55 45 L50 39", [50, 44], { z: kropp(50, 44) - 1, fram: 7, bak: 1, inn: 1.1 });
@@ -26,9 +26,9 @@ export const recept = {
     huvud: aggHuvud(AGG, DJUP, 68), ogon: OGON, mun: 46,
     ansikte: (x, y) => Math.max(kropp(x, y), nabbYta(x, y)),
     vila: { armV: 9, armH: 9 },
-    leder: { armV: { vid: [30, 60, 4.5] }, armH: { vid: [70, 60, 4.5] } },
+    leder: { armV: { vid: [30, 60, 6] }, armH: { vid: [70, 60, 6] } },
     hals: { nacke: 54.5 },
-    hand: { V: [26, 82, 4.5], H: [74, 82, 4.5], r: 3 }, // vingspetsarna
+    hand: { V: [26, 82, 6], H: [74, 82, 6], r: 3 }, // vingspetsarna
     fot: { y: 110.5, z: 5, r: [5.5, 2, 7.5] },
     sticker: stickerPar("örontofs", [66, 19], [73, 8], 5),
   }),
@@ -42,6 +42,8 @@ export const recept = {
     flack(hals, "M32 34 Q50 22 68 34 Q60 46 50 46 Q40 46 32 34", [50, 36], kropp, LJUS),
     vinge("armV", -1), vinge("armH", 1),
     ...ogon(over(kropp), OGON), ...kinder(kropp, 46, 16),
-    del("huvud", kudde("M50 39 L45 45 Q50 49 55 45 L50 39", [50, 44], { z: kropp(50, 44) - 1, fram: 7, bak: 1, inn: 1.1 }), NABB, { kant: TUNN, fram: 1.5 }),
+    // strecket runt näbben
+    black("huvud", pa(fyll(bana("M50 36.8 L42.8 45.8 Q50 51.2 57.2 45.8 L50 36.8", 6), [50, 44.5], 3), kropp, 0.6)),
+    del("huvud", kudde("M50 39 L45 45 Q50 49 55 45 L50 39", [50, 44], { z: kropp(50, 44) - 1, fram: 7, bak: 1, inn: 1.1 }), NABB, { kant: TUNN, fram: -1.5 }),
   ],
 };

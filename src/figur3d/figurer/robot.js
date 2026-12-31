@@ -7,8 +7,8 @@
 import { ladHuvud, ladKropp, ladYta, lada, ladaUr, tagg } from "../kantigt.js";
 import { skapaMatt } from "../fasten.js";
 import { agg, bana, ror } from "../nat.js";
-import { LINJE, TUNN, arm, benen, black, del, kinder, ogon, ritat } from "../delar.js";
-import { drag, flack, form, linje, par, prick, stickerPar } from "../standard.js";
+import { BLACK, LINJE, TUNN, arm, benen, black, del, kinder, ogon, ritat } from "../delar.js";
+import { drag, flack, form, linje, over, par, prick, stickerPar, tat } from "../standard.js";
 
 const METALL = "#A9C2DE", MORK = "#7E97B8", GUL = "#F2A93B", ROD = "#EF6F6C", GRON = "#6FC66F", VIT = "#ffffff";
 
@@ -44,10 +44,10 @@ function robot({ metall = METALL, mork = MORK, huvud, kropp, fot, ora, ogon: oga
     delar: (matt) => [
       ...benen(matt.fot, mork, mork, { tjock: 3.4, form: (led, fx) => [
         del(led, lada({ ...F, c: [fx, F.c[1], F.c[2]] }), mork),
-        ...(fot[6] ? [prick(led, fx < 50 ? 30 : 70, 107, 2.2, ladYta(F), fot[6])] : []),
+        ...(fot[6] ? [prick(led, fx < 50 ? 30 : 70, 107, 2.2, ladYta({ ...F, c: [fx, F.c[1], F.c[2]] }), fot[6])] : []),
       ] }),
       del("bal", lada(K, 5), metall),
-      ritat("bal", ror([[50, K.c[1] - K.halv[1] + 2, 0], [50, H.c[1] + H.halv[1] - 2, 0]], 7, { nu: 12, nv: 2 }), mork), // halsen
+      black("bal", ror([[50, K.c[1] - K.halv[1] + 2, 0], [50, H.c[1] + H.halv[1] - 2, 0]], 7, { nu: 12, nv: 2 })), // halsen: strecket mellan huvud och kropp
       ...arm("armV", armar.V, hander.V, metall, z, val), ...arm("armH", armar.H, hander.H, metall, z, val),
       del("huvud", lada(H, 5), metall),
       ...(ora ? par((d) => del("huvud", lada({ c: [50 + d * (ora[0] + ora[2] / 2 - 50), ora[1] + ora[3] / 2, 0], halv: [ora[2] / 2 - 1.1, ora[3] / 2 - 1.1, 4.5], r: 3 }, 3), mork, { kant: TUNN })) : []),
@@ -62,10 +62,10 @@ const baksida = ({ hy, ky, mork, H, K }, lucka = [40, 68, 20, 24, 4]) => {
   const [x, y, b, h, r] = lucka, mx = x + b / 2, my = y + h / 2, [hx, hh] = [H.halv[0] - 7.5, H.halv[1] - 6.2];
   const blixt = `M${mx + 2.5} ${my - 9} L${mx - 5.5} ${my + 1} L${mx - 0.5} ${my + 1} L${mx - 3} ${my + 9} L${mx + 5.5} ${my - 1.5} L${mx + 0.5} ${my - 1.5} L${mx + 2.5} ${my - 9}`;
   return [
-    lock("bal", lucka, ky, mork, { sida: -1 }),
-    { ...linje(bana(rekt(x, y, b, h, r), 4), ky, TUNN, 24, -1), led: "bal" },
-    flack("bal", blixt, [mx, my], ky, GUL, { sida: -1, lyft: 0.9 }),
-    { ...linje(bana(blixt), (u, v) => ky(u, v) + 0.4, TUNN * 0.7, 18, -1), led: "bal" },
+    lock("bal", [x - 1.1, y - 1.1, b + 2.2, h + 2.2, r + 1.1], ky, BLACK, { sida: -1, glod: 2 }),
+    lock("bal", [x + 1.1, y + 1.1, b - 2.2, h - 2.2, r - 1.1], ky, mork, { sida: -1, lyft: 0.8 }),
+    flack("bal", blixt, [mx, my], ky, GUL, { sida: -1, lyft: 1.1 }),
+    { ...linje(bana(blixt), (u, v) => ky(u, v) + 0.7, TUNN * 0.7, 18, -1), led: "bal" },
     ...(K.c[1] + K.halv[1] - 5 > y + h + 2 ? [flack("bal", rekt(mx - 7, K.c[1] + K.halv[1] - 6, 14, 2.6, 1.3), [mx, K.c[1] + K.halv[1] - 4.7], ky, mork, { sida: -1 })] : []),
     ...[-6, 0, 6].map((v) => linje([[40, 36 + v], [47, 36 + v], [53, 36 + v], [60, 36 + v]], hy, 2.6, 4, -1)),
     ...par((d) => [-1, 1].map((v) => flack("huvud", rekt(50 + d * hx - 1.5, H.c[1] + v * hh - 1.5, 3, 3, 1.5), [50 + d * hx, H.c[1] + v * hh], hy, mork, { sida: -1 }))),
@@ -75,7 +75,7 @@ const baksida = ({ hy, ky, mork, H, K }, lucka = [40, 68, 20, 24, 4]) => {
 export const recept = robot({
   huvud: [27, 15, 46, 42, 13, 17], kropp: [33, 60, 34, 44, 10, 12.5], fot: [53, 103, 16, 9, 4.5, 8.5], ora: [71, 30, 5, 12],
   ogon: { y: 34, dx: 9, r: 6 }, mun: 46, kind: [44, 16], vila: { armV: 26, armH: 55 },
-  armar: { V: "M35 66 Q28 72 28 80", H: "M65 66 Q76 68 78 75" }, hander: { V: [28, 81], H: [79, 77], r: 5 }, armbredd: 7, z: 6,
+  armar: { V: "M35 66 Q28 72 28 80", H: "M65 66 Q76 68 78 75" }, hander: { V: [28, 81], H: [79, 77], r: 5 }, armbredd: 7, z: 10,
   sticker: [{ namn: "antenn", fot: [50, 15, 0], spets: [50, 1, 0], r: 3.5 }],
   ansikte: (yta) => [drag("M43 46 Q50 51 57 46", yta)],
   extra: (r) => [
@@ -88,7 +88,7 @@ export const recept = robot({
 const megarobot = robot({
   huvud: [24, 13, 52, 45, 14, 19], kropp: [29, 58, 42, 48, 11, 14], fot: [54, 102, 20, 11, 5.5, 9.5], ora: [74, 28, 6, 14],
   ogon: { y: 34, dx: 10, r: 6.5 }, mun: 47, kind: [45, 16], vila: { armV: 26, armH: 50 },
-  armar: { V: "M32 64 Q23 72 23 82", H: "M68 64 Q78 68 80 77" }, hander: { V: [23, 83], H: [81, 79], r: 6 }, armbredd: 8.5, z: 6,
+  armar: { V: "M32 64 Q23 72 23 82", H: "M68 64 Q78 68 80 77" }, hander: { V: [23, 83], H: [81, 79], r: 6 }, armbredd: 8.5, z: 11,
   sticker: stickerPar("antenn", [60, 13], [63.5, 0.5], 3),
   ansikte: (yta) => [drag("M41 47 Q50 53 59 47", yta)],
   extra: (r) => [
@@ -126,8 +126,7 @@ const kraftrobot = robot({
     trad("huvud", [[50, 12, 0], [50, 7, 0], [50, 3, 0]]), kula("huvud", [50, 1.8, 0], 3.2, GUL),
     ...axlar([62, 53, 16, 9, 4.5], 17, K.mork),
     // kraftkärnan
-    ritat("bal", agg([50, 81, 15], [10, 10, 2.4], 20, 8), K.mork),
-    { ...linje(bana("M60 81 C60 86.5 55.5 91 50 91 C44.5 91 40 86.5 40 81 C40 75.5 44.5 71 50 71 C55.5 71 60 75.5 60 81", 6), r.ky, TUNN, 24), led: "bal" },
+    prick("bal", 50, 81, 11.1, r.ky, BLACK), prick("bal", 50, 81, 8.9, r.ovanpa, K.mork),
     ritat("bal", agg([50, 81, 16], [6, 6, 3], 16, 8), GUL, { glod: 0.8 }),
     ritat("bal", agg([48, 79, 18.3], [1.8, 1.8, 0.8], 10, 6), VIT, { glod: 1 }),
     ...baksida(r, [37, 67, 26, 26, 4]),
@@ -139,7 +138,7 @@ const taggrobot = robot({
   ...STOR, ...T, fot: storFot(T.mork), ogon: { y: 33, dx: 11, r: 6.5 }, mun: 48, kind: [38, 19],
   armar: { V: "M31 64 Q22 70 20 79", H: "M69 64 Q78 70 80 79" }, hander: { V: [20, 80], H: [80, 80], r: 0 }, armbredd: 8, z: 3,
   sticker: [{ namn: "tagg", fot: [50, 12, 0], spets: [50, -1, 0], r: 5 }, ...stickerPar("tagg", [66, 13], [66, 2], 4)],
-  ansikte: (yta) => [["38 45", "42 51"], ["42 51", "46 45"], ["46 45", "50 51"], ["50 51", "54 45"], ["54 45", "58 51"], ["58 51", "62 45"]].map(([a, b]) => drag(`M${a} L${b}`, yta)),
+  ansikte: (yta) => [linje(tat([[38, 45], [42, 51], [46, 45], [50, 51], [54, 45], [58, 51], [62, 45]]), over(yta, 0.2), LINJE, 30)],
   extra: (r) => [
     ...[[34, 3, 4], [50, 0.5, 5], [66, 3, 4]].map(([x, y, b]) => del("huvud", tagg([x, 13.5, 0], [x, y, 0], b, 8), T.mork, { kant: TUNN })),
     ...par((d) => form(d < 0 ? "armV" : "armH", `M${50 + d * 26} 74 L${50 + d * 45} 90 L${50 + d * 25} 90 L${50 + d * 26} 74`, [50 + d * 31, 85], KLINGA, { z: 1.6, fram: 2.2 })),
