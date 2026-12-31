@@ -299,7 +299,7 @@ export function createDkStage({ view, host, uid, classId, session, mode, answerK
   }
 
   function startWatch() {
-    if (!player || destroyed) return;
+    if (!player || destroyed || stageAction(st?.phase) === "slut") return; // slutskärmen använder bara result
     const retry = () => { clearTimeout(retryT); retryT = setTimeout(startWatch, 3000); };
     // Läsreglerna kräver spelardokumentet – försök igen om en stund.
     unsubPlayers ||= api.watchDkPlayers(sid, onPlayers, () => { unsubPlayers = null; retry(); });

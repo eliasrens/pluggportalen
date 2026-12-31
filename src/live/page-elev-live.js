@@ -218,6 +218,12 @@ async function mountSession(initial, { uid, myClassIds, cleanups }) {
       clearInterval(hb);
       return renderCancelled();
     }
+    if (st.stangd && !st.result) {
+      // Matchen tog slut medan eleven var frånkopplad och visas inte längre.
+      gone = true;
+      cleanups.splice(0).forEach((fn) => fn());
+      return renderMessage("⏰", "Matchen är slut", "Resultatet visas inte längre. Nya matcher i din klass visas under Live.");
+    }
     if (!stage) $(".live-elev-me").textContent = player && st.phase !== "lobby" ? `${player.correct || 0} rätt` : "";
     // Sen anslutning: matchen har startat → gå med automatiskt.
     if (!player && (st.phase === "countdown" || st.phase === "live")) join();

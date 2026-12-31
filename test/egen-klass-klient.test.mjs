@@ -28,6 +28,7 @@ installeraWebbStubbe();
 const content = await import("../src/data-content.js");
 const { kanLasaKlass } = await import("../src/data-classes.js");
 const live = await import("../src/live/live-data.js");
+const { subscribeLiveSession } = await import("../src/live/live-feed.js");
 const { liveVisibleFor, stopLiveWatch } = await import("../src/live/live-watch.js");
 const { createAvatarRoster } = await import("../src/live/design/live-avatars.js");
 const mmLarare = await import("../src/tavling/mm-teacher-data.js");
@@ -132,6 +133,31 @@ for (const [uid, mina] of Object.entries(MINA)) {
     await data.logout();
   });
 }
+
+test("Live-flödet: en match som inte längre visas stängs tyst för eleven", async () => {
+  await somElev("ek-elev");
+  for (const [sid, status, result] of [["ek-slut", "finished", { winner: "ek-4a" }], ["ek-fran", "live", null]]) {
+    const ref = aDb.doc(`liveSessions/${sid}`);
+    const nu = Date.now();
+    await ref.set({
+      name: "Match", gameMode: "multiplication_0_10", participatingClassIds: ["ek-4a", "ek-5a"], status, result, counterShards: 1,
+      classNames: {}, classDivisors: { "ek-4a": 1, "ek-5a": 1 }, durationSeconds: 60, countdownSeconds: 4,
+      startedAt: ts(nu - 30 * MIN), ...(status === "finished" ? { finishedAt: ts(nu - 29 * MIN) } : {}),
+    });
+    let st = null;
+    const fel = [];
+    const av = subscribeLiveSession(sid, (ny) => { st = ny; }, { teacher: false, uid: "ek-elev", onError: (e) => fel.push(e) });
+    await vantaTills(() => st?.session, "matchen läses");
+    assert.equal(st.stangd, false);
+    await ref.update({ status: "finished", finishedAt: ts(nu - 90 * MIN) });
+    await vantaTills(() => st.stangd, "läsningen är stängd");
+    assert.deepEqual(st.result, result, "det som lästs finns kvar");
+    assert.deepEqual(fel, []);
+    av();
+    await ref.delete();
+  }
+  await data.logout();
+});
 
 test("läraren: alla klasser och alla pågående matcher", async () => {
   await somLarare();

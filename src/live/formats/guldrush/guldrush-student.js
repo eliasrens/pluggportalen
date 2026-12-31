@@ -278,9 +278,10 @@ export function createStage({ view, host, uid, classId, session, mode, answerKin
   function startPlayers() {
     if (unsubPlayers || !player || destroyed) return;
     unsubPlayers = gr.watchGrPlayers(sid, onPlayers, () => {
+      clearTimeout(retryT);
+      if (stageAction(st?.phase) === "slut") return; // slutskärmen använder bara result
       // Läsregeln kräver spelardokumentet – försök igen om en stund.
       unsubPlayers = null;
-      clearTimeout(retryT);
       retryT = setTimeout(startPlayers, 3000);
     });
   }

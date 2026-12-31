@@ -198,9 +198,10 @@ export function createStage({ view, host, uid, classId, session, mode, answerKin
   function startScores() {
     if (unsubScores || !player || destroyed) return;
     unsubScores = watchScores(sid, (list) => { scores = list; sync(); }, () => {
+      clearTimeout(scoresRetry);
+      if (stageAction(st?.phase) === "slut") return; // poängen som lästs visas kvar
       // Läsregeln kräver spelardokumentet – försök igen om en stund.
       unsubScores = null;
-      clearTimeout(scoresRetry);
       scoresRetry = setTimeout(startScores, 3000);
     });
   }

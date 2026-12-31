@@ -27,6 +27,8 @@
 //                joinedAt, lastSeenAt }],  // alla anslutna (lärare, tider i ms)
 //                                    // – avatarer/händelser (#571), närvaro (#559)
 //     result,                        // sparad historik (efter slut) eller null
+//     stangd,                        // true = eleven läser inte längre matchen (en
+//                                    // avslutad match mellan klasser, efter en timme)
 //     now,                           // server-korrigerad tid för renderingen
 //   }
 //
@@ -87,6 +89,7 @@ export function subscribeLiveSession(sid, cb, opts = {}) {
   let lastKey = "";
   let countersOn = false;
   let closed = false;
+  let stangd = false; // eleven läser inte längre matchen (en avslutad match mellan klasser)
   let finishTried = false;
   let resultTimer = 0;
   let endsTried = false;
@@ -112,19 +115,20 @@ export function subscribeLiveSession(sid, cb, opts = {}) {
       top: topPlayers(players, topN),
       players: allPlayers(players),
       result: s?.result || null,
+      stangd,
       now,
     };
   }
 
   function chores(st) {
-    if (!st.session) return;
+    if (!st.session || stangd) return;
     // Matchslut vid 00:00: lärare direkt, elever med lite spridning (så inte
     // 60 elevdatorer skriver samtidigt – första skrivningen vinner ändå).
     if (st.phase === "ended" && !finishTried) {
       finishTried = true;
       const delay = teacher ? 300 : 1500 + Math.random() * 4000;
       setTimeout(async () => {
-        if (closed || session?.status !== "live") return;
+        if (closed || stangd || session?.status !== "live") return;
         // Nekad (klockan låg lite före servern)? Försök igen om en stund.
         if (!(await autoFinish(sid))) setTimeout(() => { finishTried = false; }, 3000);
       }, delay);
@@ -174,7 +178,12 @@ export function subscribeLiveSession(sid, cb, opts = {}) {
     }
     if (s?.status !== "live") finishTried = s?.status === "finished";
     emit(true);
-  }, onError));
+  }, (err) => {
+    // Nekad efter att matchen lästs: visa det som finns, försök inte avsluta den.
+    if (teacher || !session || err?.code !== "permission-denied") return onError(err);
+    stangd = true;
+    emit(true);
+  }));
   if (teacher) unsubs.push(watchPlayers(sid, (docs) => { players = docs; emit(); }, onError));
   const iv = setInterval(() => emit(), TICK_MS);
   const onVis = () => { if (!document.hidden) emit(true); };
