@@ -178,16 +178,7 @@ behåller stegen nedan reglerna som de är i main, och bara webben deployas.
 Allt i epicen: 3D-rummet, 3D-besöken, Rumstid med lärarens reglage, och att gården är gömd. Gården syns alltså igen. Vill ni ha den gömd
 måste det byggas i 2D-koden, för då fanns inte `GARDEN_SYNS`.
 
-Figurerna i 3D (#1031) kan följa med ut. Se efter så här:
-
-```
-git log --first-parent --oneline rum-2d-sista..origin/main
-git diff --name-only $BYTET^1 $BYTET -- src/figur3d | wc -l
-```
-
-Första raden visar allt som har mergats till main sedan bytet, en rad för varje merge. Den andra räknar figurfilerna som kom med bytet (`BYTET` sätts i
-steg 1). Är talet större än 0 tar revert bort dem, även om #1031 också har en egen rad. Behåll dem om #1031 ska fortsätta: annars räknar git dem som
-redan mergade, och nästa merge därifrån kommer utan dem. 2D-rummet påverkas inte. Kommandot står i steg 1.
+Figurerna i 3D (#1031) kan följa med ut. Steg 1 visar hur man ser efter, och hur man behåller dem.
 
 ### 1. Gör bytet ogjort
 
@@ -199,16 +190,29 @@ git show --no-patch --format='%h %s' $BYTET
 ```
 
 Sista raden ska visa mergen av "Mitt rum i 3D". Gör den inte det: leta upp rätt commit med
-`git log --first-parent --oneline rum-2d-sista..HEAD` och sätt `BYTET` till den. Sedan:
+`git log --first-parent --oneline rum-2d-sista..HEAD` och sätt `BYTET` till den, till exempel `BYTET=1a2b3c4`.
+Gör allt i samma terminal, för `BYTET` försvinner när den stängs.
+
+Se efter om figurerna kom med bytet:
+
+```
+git diff --name-only $BYTET^1 $BYTET -- src/figur3d | wc -l
+```
+
+Talet är antalet figurfiler. Är det större än 0 tar revert bort dem. Behåll dem om #1031 ska fortsätta: annars räknar git dem som redan mergade,
+och nästa merge därifrån kommer utan dem. 2D-rummet påverkas inte. Kommandot står lite längre ned.
+
+Gör bytet ogjort:
 
 ```
 git revert --no-commit -m 1 $BYTET
 git checkout HEAD -- firestore.rules storage.rules functions docs/RUM-3D.md
 ```
 
-Den andra raden behåller reglerna, och den här guiden som annars försvinner mitt i arbetet. Kör den också om revert krockar.
+Den andra raden behåller reglerna, och den här guiden som annars försvinner mitt i arbetet. Den ska köras efter revert, också om revert krockar.
 
-Säger git att committen inte är en merge (PR:en slogs ihop till en commit): kör `git revert --no-commit $BYTET` i stället.
+Raderna är desamma om PR:en slogs ihop till en commit (provat med git 2.53). Säger en äldre git att committen inte är en merge har inget hänt än:
+kör `git revert --no-commit $BYTET`, och sedan den andra raden en gång till. Utan den blir reglerna också de gamla.
 
 Ska figurerna vara kvar:
 
@@ -233,15 +237,18 @@ git rm -rq --ignore-unmatch -- src/rum3d 'test/rum3d-*' 'test/helpers/rum3d-*' '
 for f in $(git diff --name-only --diff-filter=U); do git cat-file -e "rum-2d-sista:$f" 2>/dev/null || git rm -q -- "$f"; done
 ```
 
-**b) Rummets egna filer: hämta från taggen.** Vad någon har ändrat i dem sedan bytet behövs inte.
+**b) Filer som bara 2D-rummet använder: hämta från taggen.** Kommandot tar bara dem som krockar.
 
 ```
-git checkout rum-2d-sista -- src/varld-rum.js src/varld-rum-djur.js src/varld-rum-djurtray.js src/varld-rum-fonster.js src/varld-rum-mat.js src/varld-rum-vaxlare.js src/pages-rum-pets.js src/pages-rum-pet-panel.js src/brakresan/rum-drake.js src/hitta-ratt/hr-pokal-rum.js src/hitta-ratt/hr-pokal.css src/art-room.js src/rum-promenad.js src/rum-promenad-golv.js src/styles/10-rum.css src/styles/16-husdjur-sida.css src/styles/21-husdjur-rum.css src/styles/54-dekormat.css src/styles/55-sma-rum.css
+for f in $(git diff --name-only --diff-filter=U -- 'src/varld-rum*.js' 'src/pages-rum-pet*.js' src/brakresan/rum-drake.js src/hitta-ratt/hr-pokal.css src/styles/16-husdjur-sida.css src/styles/54-dekormat.css src/styles/55-sma-rum.css); do git checkout rum-2d-sista -- "$f"; done
 ```
 
 **c) Resten: för hand.** Se vilka som är kvar med `git diff --name-only --diff-filter=U`. Mellan `<<<<<<<` och `=======` står main, mellan
 `=======` och `>>>>>>>` står 2D-koden. Behåll 2D-koden för det som rör rummet och ändringen från main för allt annat. Kör `git add <fil>` på varje fil.
-`src/styles.css` löses inte för hand:
+De här låter som rummets egna men används också av andra delar av appen, till exempel gården, trädgården och Klasscentret. Lös dem för hand:
+`src/art-room.js`, `src/rum-promenad.js`, `src/rum-promenad-golv.js`, `src/hitta-ratt/hr-pokal-rum.js`, `src/styles/10-rum.css` och `src/styles/21-husdjur-rum.css`.
+
+`src/styles.css` löses inte för hand. Ta den sist, när de andra är klara:
 
 ```
 git checkout rum-2d-sista -- src/styles.css
@@ -275,14 +282,16 @@ De två `git`-raderna ska inte skriva något, om ingen annan har ändrat filerna
 vara gröna ändå. Kör därför båda:
 
 ```
-git grep -nE 'gard-syns|GARDEN_SYNS|rum3d/|varld-gard-djurplats|reservRuta' -- src
-node -e 'const fs=require("fs"),p=require("path");for(const f of require("child_process").execSync("git ls-files src").toString().split("\n"))if(f.endsWith(".js"))for(const m of fs.readFileSync(f,"utf8").replace(/^\s*(\/\/|\*).*$/gm,"").matchAll(/(?:from|import)\s*\(?\s*["\x27](\.[^"\x27?]+\.js)/g))if(!fs.existsSync(p.join(p.dirname(f),m[1])))console.log("saknas",m[1],"i",f)'
+git grep -nE 'gard-syns|GARDEN_SYNS|rum3d/|varld-gard-djurplats|reservRuta' -- src ':!src/figur3d'
+node -e 'const fs=require("fs"),p=require("path");for(const f of require("child_process").execSync("git ls-files src test :!test/fraga-karna-sync.test.js :!test/klass-schema.test.mjs :!test/live-guldrush-delat.test.js :!test/matchdagen-fragor.test.js").toString().split("\n"))if(/\.m?js$/.test(f))for(const m of fs.readFileSync(f,"utf8").replace(/^\s*(\/\/|\*).*$/gm,"").matchAll(/(?:from|import)\s*\(?\s*["\x27](\.[^"\x27?]+\.m?js)/g))if(!fs.existsSync(p.join(p.dirname(f),m[1])))console.log("saknas",m[1],"i",f)'
 ```
 
-Ingen av dem ska skriva något. Den första letar efter det som bara fanns med 3D-rummet, den andra efter varje import av en fil som inte finns. Skriver
-någon av dem en rad: ta bort importen och det som använder den, kör `git commit -a --amend --no-edit` och sök igen. Då ligger allt i en commit, och det
-behövs för "Till 3D igen". Skriver `qa-bootgraf-bfs.mjs` "saknas …" är det samma fel, och då
-är talet ett för högt för varje sådan fil.
+Ingen av dem ska skriva något. Den första letar efter det som bara fanns med 3D-rummet, den andra efter varje import av en fil som inte finns, i appen
+och i testerna. De fyra testfiler den hoppar över har importer som bara är text. Skriver någon av dem en rad: ta bort importen och det som använder den,
+eller hela testet om det bara provar 3D-rummet. Kör `git commit -a --amend --no-edit` och sök igen. Då ligger allt i en commit, och det behövs för
+"Till 3D igen". Skriver `qa-bootgraf-bfs.mjs` "saknas …" är det samma fel, och då är talet ett för högt för varje sådan fil.
+
+Sökningen ser bara importer. Vill ni veta att alla andra test också håller: kör hela sviten, i delar, en del i taget.
 
 Titta på rummet: `PORT=8000 node server.mjs` och öppna <http://localhost:8000/preview/preview-sma-rum-926-app.html>.
 
@@ -316,8 +325,17 @@ Den som aldrig har öppnat 3D-rummet ser sitt rum precis som det var.
 ### Till 3D igen
 
 ```
+git fetch origin --tags
 git switch --no-track -c rum-3d-igen origin/main
-git revert --no-edit <committen "Tillbaka till 2D-rummet">
+TILLBAKA=$(git log --format=%h --diff-filter=A rum-2d-sista..HEAD -- src/varld-rum.js | head -1)
+git show --no-patch --format='%h %s' $TILLBAKA
+```
+
+Det är committen som senast lade tillbaka `src/varld-rum.js`. Den heter "Tillbaka till 2D-rummet". Slogs PR:en ihop till en commit har den ett nytt id
+och oftast PR:ens rubrik, men det är ändå den som ska användas. Stämmer det, fortsätt:
+
+```
+git revert --no-edit $TILLBAKA
 git push -u origin rum-3d-igen
 ```
 
