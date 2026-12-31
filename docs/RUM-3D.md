@@ -147,6 +147,102 @@ Gården är gömd med `GARDEN_SYNS` i `src/gard-syns.js` (#1027). Då äter häs
   innan servern har svarat kan tuggan vara borta, och rätten har kvar sitt förra steg. Eleven förlorar ingen mat, och äter en gång
   till. Det är med flit: reglerna släpper bara igenom ett steg i taget, så en gammal tugga kan vara fel när den skickas igen.
 
+## Svaga datorer, och när 3D inte går
+
+Rummet börjar på nivån Mellan. Orkar datorn inte sänker vakten (`src/tre/vakt.js`) nivån ett steg i taget, ner till Låg, och fliken minns
+den. Orkar datorn inte ens Låg stängs rummet, efter flera långsamma mätningar i rad.
+
+Går 3D inte alls står en ruta i stället för rummet: `reservRuta` i `src/ui-grund.js`. Den säger vad som hänt och har knapparna
+**Försök igen**, **Till shoppen** och **Till byn**. Visas gården finns också **Till gården**.
+
+| När | Vad eleven läser |
+| --- | --- |
+| Datorn saknar WebGL | Rummet i 3D går inte att visa på den här datorn. Dina saker är kvar. |
+| Datorn är för långsam, eller tappar grafiken två gånger på en minut | Datorn orkar inte visa rummet i 3D just nu. Dina saker är kvar. |
+| three, scenen eller elevens rum gick inte att ladda | Rummet gick inte att öppna. Dina saker är kvar. |
+| Rummets egen kod gick inte att ladda | Samma text. "Försök igen" laddar om sidan |
+
+Hos en klasskamrat visas samma ruta. Vad eleven inte kan göra utan 3D: [rum-3d/val/bytet.md](rum-3d/val/bytet.md).
+
+## Vägen tillbaka
+
+2D-rummets kod finns inte i appen, men i git: taggen `rum-2d-sista` sitter på sista committen på main före bytet (#1021). Vägen tillbaka
+är att göra bytet ogjort med `git revert`. Allt annat som har kommit till main efteråt är kvar.
+
+**Databasen ska inte ändras.** 3D-rummet har aldrig skrivit i 2D-rummets fält. Regler och functions är desamma före och efter bytet, så bara
+webben deployas.
+
+### 1. Gör bytet ogjort
+
+```
+git fetch origin --tags
+git switch -c rum-2d-tillbaka origin/main
+BYTET=$(git rev-list --first-parent --reverse rum-2d-sista..HEAD | head -1)
+git show --no-patch --format='%h %s' $BYTET
+```
+
+Sista raden ska visa mergen av "Mitt rum i 3D". Gör den inte det: leta upp rätt commit med
+`git log --first-parent --oneline rum-2d-sista..HEAD` och sätt `BYTET` till den. Sedan:
+
+```
+git revert --no-edit -m 1 $BYTET
+```
+
+Säger git att committen inte är en merge (PR:en slogs ihop till en commit): kör samma rad utan `-m 1`.
+
+**Blir det konflikt** har någon ändrat samma filer efter bytet. Kör `git revert --abort`. Gör först de ändringarna ogjorda, den nyaste först,
+på samma sätt. Kör sedan raden igen.
+
+### 2. Kontrollera
+
+```
+git diff --stat rum-2d-sista -- src/varld-rum.js src/pages-varld.js src/pages-klasskamrat.js src/data-room.js src/styles
+npm run build:css
+git status --short
+node admin/qa-bootgraf-bfs.mjs
+systemd-run --user --scope -q -p MemoryMax=3G -p MemorySwapMax=0 timeout 600 node --test --test-concurrency=2 test/hopp-bootgraf.test.js test/sma-rum.test.js test/dekormat.test.js test/kok-mobler.test.js test/rum-promenad-golv.test.js test/rum-inredning.test.js
+```
+
+De två `git`-raderna ska inte skriva något, om ingen annan har ändrat filerna efter bytet. Testerna ska vara gröna.
+
+Titta på rummet: `PORT=8000 node server.mjs` och öppna <http://localhost:8000/preview/preview-sma-rum-926-app.html>.
+
+### 3. Ut till eleverna
+
+Pusha grenen, gör en PR och merga den till main. GitHub Pages deployar av sig själv. Kör sedan
+`firebase deploy --only hosting --project pluggportalen-so-2026` från main. Deploya inga regler och inga functions.
+Eleverna får 2D-rummet när de laddar om sidan, inom ungefär tio minuter.
+
+### Det eleven ser i 2D-rummet efteråt
+
+| Vad | Hur det blir |
+| --- | --- |
+| Rummet | Möbler, fönster och djur står som eleven lämnade dem i 2D |
+| Saker köpta under tiden | Ligger i 2D-rummets låda |
+| Djur och ägg köpta under tiden | Står på golvet i rum 1 |
+| Rum köpta under tiden | Finns, och är tomma |
+| Väggfärg, kläder, djurens namn, mat och trivsel | Det senaste gäller. De är gemensamma |
+| En rätt som äts i 3D | Står kvar på sin plats i 2D, med lika många tuggor. Är den uppäten är den hel igen |
+| En pokal eleven har förlorat | 2D-rummet tar bort den när rummet öppnas |
+| Möbleringen i 3D | Syns inte, men ligger kvar i `tre` |
+| Gården | Syns igen, som före bytet |
+
+Den som aldrig har öppnat 3D-rummet ser sitt rum precis som det var.
+
+### Till 3D igen
+
+Gör ångrandet ogjort: `git revert --no-edit <committen från steg 1>`. Att merga 3D-grenen en gång till räcker inte, för git räknar den som
+redan mergad. Elevernas 3D-rum står som de lämnade dem.
+
+## Visa gården igen
+
+1. Sätt `GARDEN_SYNS` till `true` i `src/gard-syns.js`. Inget annat behöver ändras i koden.
+2. Kör `test/gard-*.test.js`, `test/jul-djur.test.js`, `test/varld-*.test.js` och `test/rum3d-djur-*.test.js`. Filerna som slutar på `-pa` provar gården påslagen vad konstanten än säger.
+3. Merga till main. Inga regler och inga functions behöver deployas.
+
+Skylten vid huset, laggården, odlingen och flikarna i shoppen kommer tillbaka, och allt eleven hade där är kvar. Hästen, kon och grisen äter
+morötter och klöver igen i stället för hö. Vad som är annorlunda när gården är gömd: [rum-3d/val/garden.md](rum-3d/val/garden.md).
+
 ## Tester
 
 Vad 2D-rummet kunde och hur det provas i 3D, rad för rad: [rum-3d/AVPRICKNING.md](rum-3d/AVPRICKNING.md).

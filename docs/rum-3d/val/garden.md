@@ -65,8 +65,11 @@ Kommentarer och övningarnas egna texter (Läsresan, matte, prov) är borträkna
 | `rum3d/djur-mat.js`, `rum3d/djur-gard.js`: "Skörda grödor …", "Odla fler …", "Förrådet är tomt …" | Borta, eller utbytta mot hö och Mysterymat |
 | `teacher-class-lock.js`: "… huset, gården och rummet" | "… huset och rummet" |
 | `varld-gard.js`, `varld-odling.js`, `varld-foder.js`, `varld-lada-*.js`, `varld-gard-djurplats.js`, `gard-djur.js`, `art-gard.js`, tomten i `jul-varld.js` | Laddas eller visas bara på gården |
-| `varld-rum.js`, `varld-rum-djur.js`, `varld-rum-djurtray.js` | Det gamla 2D-rummet, som inte laddas av appen |
 | "Bondgårdsdjur" i shoppen | Kvar. Det är namnet på djuren |
+
+## Visa gården igen
+
+Stegen står i [RUM-3D.md](../../RUM-3D.md), "Visa gården igen".
 
 ## Test
 

@@ -94,30 +94,24 @@ ovanligt) får man ta bort attributet i stället.
 
 ---
 
-## 3. Rums-scenens koordinatsystem
+## 3. Den platta rumsscenens koordinatsystem
+
+Gäller Klasscentrets rum. Mitt rum är i 3D och räknar i meter: [RUM-3D.md](RUM-3D.md).
 
 Scenen (`.varld-stage` / `.varld-lager.room-stage`) är en `position: relative`-yta
-där allt placeras i **procent av scenens bredd/höjd**. Nyckelkonstanterna bor i
+där allt placeras i **procent av scenens bredd/höjd**. Nyckelkonstanten bor i
 `src/art-room.js`:
 
 | Konstant | Värde | Betydelse |
 |----------|-------|-----------|
 | `FLOOR_TOP` | `62` | Procent av scenhöjden där **golvet börjar**. Ovanför = vägg, nedanför = golv. |
-| `WALL_SEAM` | `49.6` | Väggskarven (vägg möter panelband), i procent av höjden. |
-| `WINDOW_DEFAULT` | `{ x: 50, y: 49.6 }` | Fönstrets default-läge, centrerat på väggskarven. |
 
 Så här förhåller sig objekten till scenen:
 
 * **Möbler/saker (`.room-item`)** placeras med centrum i `left/top %` och
   `translate(-50%, -50%)`. De dras & släpps fritt på scenen.
-* **Djur** promenerar på **golvet**: drag/gång-clampen (`src/rum-promenad-golv.js`)
-  håller fötterna vid golvytan – `minY = max(halfH, FLOOR_TOP + 4 - halfH)` – så
-  de aldrig hamnar uppe på väggen eller under golvkanten.
-* **Mat** kan bara placeras på golvet: y clampas till `>= FLOOR_TOP + 2`
-  (`src/varld-rum-mat.js`).
-* **Dörrar (`.rum-dorr`)** sitter på **väggen**, inte på golvet framför spelaren
-  (issue #59). Växlaren (`src/varld-rum-vaxlare.js`) clampar dörr-y till
-  `<= FLOOR_TOP`, så dörren håller sig ovanför golvlinjen.
+* **Golvsaker** hålls på golvet av `dragPos` (`src/rum-promenad-golv.js`):
+  `minY = max(halfH, FLOOR_TOP + 4 - halfH)`, så de aldrig hamnar uppe på väggen.
 
 **Regel för nya features:** vill du placera något i scenen, bestäm först om det
 hör till **väggen** (y < `FLOOR_TOP`) eller **golvet** (y ≥ `FLOOR_TOP`) och

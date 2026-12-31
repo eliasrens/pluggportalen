@@ -126,7 +126,7 @@ elevens `coins`.
 | F11 | Läsresan/Ämnesläsning: `startText` `src/data-lasresan.js:78`, `startAmnesText` `src/data-amneslasning.js:70` + E2/E3 | `lasresa.*` (dold nivå, totaler, `moneyEarned`), `amneslasning.*`, `lasresaAttemptsFallback` | K | Öppen | M7 (egen nivå och statistik), rest R2 |
 | F12 | Lärarens Läsresan-nivå: `src/data-lasresan-niva.js:68` | `lasresa.level*` | L | `gradeStudentDataOk` → `lasresaLevelOnly` | ✔ |
 | F13 | Schack: `src/schack/schack-moln.js:148,166,184` | `schack.datorPartier/lektioner/pussel` | K | `schackOk` | ✔ (`pokaler`/`aktivtParti` bara servern: `functions/schack-mynt.js:82`, `schack-lobby.js:104`, `schack-parti.js:58`) |
-| F14 | Bråkdraken: `src/brakresan/rum-drake.js:125` | `brakdrake.pos/room/stowed` | K | `brakdrakeOk` | ✔ |
+| F14 | Bråkdraken i 2D-rummet (skrivs inte av appen sedan #1021) | `brakdrake.pos/room/stowed` | K | `brakdrakeOk` | ✔ |
 | F15 | `ensureStudentData` `src/data.js:122` + `tx.set`-reserverna när dokumentet saknas (t.ex. `data.js:166`, `data-farm.js:238`, `data-lasresan.js:93,128`) | hela dokumentet | K | `create: isSelf` | **M6**: create godtar `coins: 99999` |
 | F16 | `deleteStudent` `src/data-content.js:293` (lärarsidan) | radera dokumentet | L | `delete: isSelf \|\| isAdmin` | **M6**: eleven får radera sitt eget dokument (appen gör det aldrig) |
 | F17 | `kcDonation` (K9) | markör | K | Öppen (verifieras på klasssidan) | ✔ |

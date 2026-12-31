@@ -2412,10 +2412,8 @@ Allt importeras med `import()`. DOM-fritt och testat (`test/fraga-typer.test.js`
 - **Köksmöblerna** (#923): tolv `kok-*` i Kök, katalog i [`src/kok-katalog.js`](../src/kok-katalog.js)
   (lazy: `registreraKok` i `art-furniture-vyer-kok.js` slår in dem via `loadCollectionArt`;
   servern läser filen via `functions/butik/`). Två katalogflaggor: `vagg: true` = hänger
-  på väggen (väggzonen i rummet, som väggdekor; väggskåp, fläkt, hylla) och `rad: "bank"`/
-  `"vagg"` = snäpper kant i kant mot en granne i samma rad när den dras nära (samma
-  underkant; `snappaRad` i `rum-promenad-golv.js`). Kylskåpet är också `rad: "bank"`.
-  Inget nytt sparas – placeringen är vanliga `{ x, y, rot?, flip? }`.
+  på väggen (väggskåp, fläkt, hylla) och `rad: "bank"`/`"vagg"` = hör till en rad: i 2D-rummet
+  snäppte de kant i kant. Kylskåpet är också `rad: "bank"`. Inget nytt sparas.
 - **Matplatsens möbler** (#924): 8 vanliga möbler i sub-fliken Matplats (bordslopare,
   barstol, koksstol, barnstol, matbank, cafebord, rundbord, langbord; 30–180 mynt) i en
   EGEN katalogfil [`src/matplats-katalog.js`](../src/matplats-katalog.js) (shop-items.js är
@@ -2435,26 +2433,24 @@ Allt importeras med `import()`. DOM-fritt och testat (`test/fraga-typer.test.js`
   vanligt `ownedItems`, inget förbrukas) och låter den stå fritt i rummet (på ett bord, en
   bänk eller golvet – inte golvzonen) och ritas ovanpå möblerna. Ingen djurmat: rör aldrig
   `appleCount`, `floorApples`, `data-pet.js` eller djuren.
-  - **Klick på rätten i Mitt rum = en tugga** (`tugga` i `src/varld-rum.js`; dra = flytta som
-    vanligt, ↔ vänd går, ingen ⟳). Konsten har fyra steg: hel → 3/4 → 1/2 → 1/4
-    (`itemSvg(id, { steg })`, samma viewBox i alla steg), med "Nom!"-bubbla och ett kort
+  - **Tryck på rätten i Mitt rum = en tugga** (`src/rum3d/rum-mat.js`, `tugga` i `rum-andra.js`). Konsten har fyra
+    steg: hel → 3/4 → 1/2 → 1/4 (`itemSvg(id, { steg })` och receptet i 3D), med "Nom!"-bubbla och ett kort
     ljud (`sound.nom()` i fx.js, följer ljud av/på). Tuggan efter 1/4 äter upp rätten: den
     försvinner ur rummet och ligger **hel i lådan** igen – kan ställas ut och ätas igen.
   - **Datamodell – billigaste regelsäkra valet:** eftersom rätten köps en gång ÄR id:t dess
     placering, så steget sparas per rätt i top-level-fältet `studentData.matTugg = { <id>:
     1|2|3 }` (saknas = hel) i stället för på placeringen – en tugga är EN fältväg
-    (`matTugg.<id>`), placements skrivs inte om, och reglerna kan pröva just den ändrade
-    nyckeln. Fjärde tuggan skriver `matTugg.<id>` = `deleteField()` **och** rummets
-    `placements` (rätten borttagen) i samma `updateDoc` (`sparaMatTugga` i
-    `src/data-room.js`), så en omladdning aldrig ser en hel rätt kvar i rummet eller ett
-    steg på en rätt i lådan. Läggs en halväten rätt i lådan med 🗑️ behåller den sitt steg
+    (`matTugg.<id>`), rummet skrivs inte om, och reglerna kan pröva just den ändrade
+    nyckeln. Fjärde tuggan tar bort `matTugg.<id>` **och** rättens nyckel i `tre.saker` i samma
+    `updateDoc` (`src/rum3d/rum-spara.js`), så en omladdning aldrig ser en hel rätt kvar i rummet eller ett
+    steg på en rätt i lådan. Läggs en halväten rätt i lådan behåller den sitt steg
     (man kan inte o-äta) och visas så i lådan; `matSteg(sd, id)` läser steget (0–3).
   - **Regler** (`matTuggOk` i firestore.rules, på elevens create/update): bara de tio id:na,
     bara rätter i `ownedItems`, heltal; en ny/ändrad nyckel = exakt gamla steget + 1 (0 = hel)
     och högst 3; en borttagen nyckel bara från 3 (uppäten). Hoppa över, backa, nollställa
     fältet och främmande nycklar nekas. Bara ändrade nycklar prövas (gränsen 1000 uttryck).
-    Klasskamrater skriver aldrig studentData – **kamratbesöket** (`pages-klasskamrat.js`)
-    ritar rätten i sitt steg men har ingen tugga. Listan i reglerna = `MAT_VAROR`
+    Klasskamrater skriver aldrig studentData – **kamratbesöket** (`rum3d/besok-sida.js`)
+    visar rätten i sitt steg men har ingen tugga. Listan i reglerna = `MAT_VAROR`
     (`test/dekormat.test.js`). Placeringen själv valideras inte (som alla placeringar).
   - **Deploy:** rules → functions (`butikKop` säljer rätterna) → webb. De gamla reglerna
     prövar inte `matTugg` alls, så reglerna ska ut först; utan functions-deployen säger
@@ -2488,18 +2484,9 @@ Allt importeras med `import()`. DOM-fritt och testat (`test/fraga-typer.test.js`
     Saknad storlek = normal, så alla gamla elever (bara `rum-2..rum-4`) är oförändrade, och ett
     nytt köp lägger alltid till ett rum SIST – befintliga rum byter aldrig index eller storlek.
     Rummens innehåll ligger kvar i `extraRooms.<i-1>` som förut; inga regler ändrade.
-  - **Ramen:** ett litet rum är scenens mittenhalva i sidled (`rumRam("litet")` = `{ l: 25,
-    r: 75 }` i `src/rum-promenad-golv.js`, procent av scenbredden; djupet är detsamma), med
-    husets timmervägg ritad utanför (`roomBackdropHtml(ram)` i `src/art-room.js`,
-    `.rum-sidovagg` i `src/styles/55-sma-rum.css`). Allt som klampar i sidled tar ramen:
-    dragningen (`dragPos`/`kopplaRumDrag`), bänkraden (`snappaRad`), startplatsen ur lådan
-    (`nastaPlats`), djurens promenadzon (`petWalkZone`), golvmaten (`varld-rum-mat.js`), dörrarna
-    (`varld-rum-vaxlare.js`), fönstret (`varld-rum-fonster.js`, smalare i `.rum-litet`) och
-    Bråkdraken (`--rum-l`/`--rum-r` via `applyRam`). Sparade lägen som ligger utanför (t.ex. ett
-    djur flyttat hit från ett stort rum) ritas innanför: sakernas `left` klampas i CSS
-    (`ramLeft`) så hela saken står i rummet vid varje skärmbredd, djuren klampas vid ritning.
-    Kamratbesöket (`pages-klasskamrat.js`) ritar samma ram i läsläge. Klassprojektionen
-    (`classProjections`) innehåller inga rum och påverkas inte.
+  - **Måtten:** i 3D är ett litet rum hälften så brett (`src/rum3d/rum-tal.js`). 2D-platserna räknas i procent av scenen, och
+    ett litet rum är scenens mittenhalva: `rumRam("litet")` = `{ l: 25, r: 75 }` i `src/rum-promenad-golv.js`. Den används för mat
+    som lades ut i 2D (`rum3d/djur-matbitar.js`). Klassprojektionen (`classProjections`) innehåller inga rum och påverkas inte.
   - **Butiken** visar på rumskortet vilket rum köpet blir/är (`roomUpgradeLabel`: "Blir rum 3
     · litet rum" / "Ditt rum 2"), så upplåsningsordningen syns.
 - **Rummet i 3D** (#1009, `src/rum3d/`): varje rum kan bära **`tre`**, bredvid 2D-fälten – `room.tre` för
@@ -2539,7 +2526,10 @@ Allt importeras med `import()`. DOM-fritt och testat (`test/fraga-typer.test.js`
     Sista tuggan i 3D tar bort `matTugg.<id>` och nyckeln i `tre.saker`, men låter rätten stå i 2D:s `placements`.
   - **Reglerna** är oförändrade: eleven skriver sitt eget dokument (`test/firestore-rules-rum3d.test.js`). Äldre kod
     skriver andra dot-paths och låter `tre` vara.
-  - Vad 2D-rummet gör och vilka delar som bygger det i 3D: `docs/rum-3d/INVENTERING.md`.
+  - **2D-fälten finns kvar hos eleven** fast 2D-rummet är borta ur appen (#1021): `placements`, `window` och `doors` i varje rum, `pos` och
+    `stowed` på djuren och på `brakdrake`. Inget skriver dem, och de får inte raderas: de behövs för att gå tillbaka
+    (`docs/RUM-3D.md`, "Vägen tillbaka"). Ett nytt djur eller ägg får fortfarande en `pos` av servern när det köps.
+  - Vad 2D-rummet gjorde och vilka delar som bygger det i 3D: `docs/rum-3d/INVENTERING.md`.
 
 **Trädgård (utomhussaker)**
 - `getGardenFrom(sd)` – ren hjälpare: `{ placements: { [key]: { x, y } } }` ur `sd.garden`
