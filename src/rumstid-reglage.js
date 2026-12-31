@@ -5,16 +5,17 @@
 //   box.append(rumstidReglage(klass));      klass = { id, name, rumstid? }, klassdokumentet
 //
 // Sparas direkt när läraren trycker. klass.rumstid ändras först när servern har svarat, så ett
-// nytt reglage för samma klass visar alltid det som gäller. Går det inte att spara hoppar
-// reglaget tillbaka och raden under säger det. Bara exakt true är på.
+// nytt reglage för samma klass visar alltid det som gäller. Går det inte att spara frågar vi
+// servern vad som gäller, för svaret kan ha kommit bort. Går inte det heller hoppar reglaget
+// tillbaka, och raden under säger att läraren kan ladda om sidan. Bara exakt true är på.
 // Utseendet: src/styles/66-rumstid-reglage.css. Flytten till en ny sida: docs/RUM-3D.md.
 // ============================================================================
 
-import { sparaRumstid } from "./data-class-rumstid.js";
+import { lasRumstid, sparaRumstid } from "./data-class-rumstid.js";
 
 const MINUTER = { start: 5, hogst: 20 }; // samma som RUMSTID i rum3d/rum-tal.js, testet jämför
 const DROJER_MS = 8000;
-const paVag = new Map(); // klass-id → { pa, klart }: sparas just nu, också om läraren byter flik under tiden
+const paVag = new Map(); // klass-id → { pa, klart }: sparas just nu, också om läraren byter flik eller sida under tiden
 let nr = 0;
 
 function ny(tag, klass, text = "") {
@@ -24,11 +25,27 @@ function ny(tag, klass, text = "") {
   return e;
 }
 
-const orsak = (err) =>
-  /permission-denied/.test(err?.code) ? "Kontot får inte ändra den här klassen." : "Kolla nätet och försök igen.";
+const ord = (pa) => (pa ? "på" : "av");
+
+/** Sparar → { rumstid: läget servern har, eller null om det inte går att veta, nekad } */
+async function sparaOchKolla(classId, pa, spara, las) {
+  try {
+    await spara(classId, pa);
+    return { rumstid: pa };
+  } catch (err) {
+    console.warn("Rumstid gick inte att spara", err);
+    if (/permission-denied/.test(err?.code)) return { rumstid: null, nekad: true };
+    try {
+      return { rumstid: await las(classId) };
+    } catch (lasfel) {
+      console.warn("Rumstid gick inte att läsa om", lasfel);
+      return { rumstid: null };
+    }
+  }
+}
 
 /** Reglaget med rubrik och förklaring för en klass → elementet. */
-export function rumstidReglage(klass, { spara = sparaRumstid, drojerMs = DROJER_MS } = {}) {
+export function rumstidReglage(klass, { spara = sparaRumstid, las = lasRumstid, drojerMs = DROJER_MS } = {}) {
   const id = `rumstid-reglage-${++nr}`;
   const rot = ny("section", "rumstid-reglage");
   const rad = ny("label", "rumstid-rad");
@@ -62,32 +79,21 @@ export function rumstidReglage(klass, { spara = sparaRumstid, drojerMs = DROJER_
     visa(pa);
     sag("Sparar…");
     const klocka = setTimeout(() => sag("Det dröjer. Är nätet borta?"), drojerMs);
-    try {
-      await klart;
-      sag(pa ? "Sparat. Rumstid är på." : "Sparat. Rumstid är av.", "ok");
-    } catch (err) {
-      sag(`Det gick inte att spara. Rumstid är fortfarande ${klass.rumstid === true ? "på" : "av"}. ${orsak(err)}`, "fel");
-    } finally {
-      clearTimeout(klocka);
-      visa(klass.rumstid === true);
-    }
+    const { rumstid, nekad } = await klart;
+    clearTimeout(klocka);
+    if (rumstid !== null) klass.rumstid = rumstid; // varje reglage har sitt eget klassobjekt
+    visa(klass.rumstid === true);
+    if (rumstid === pa) sag(`Sparat. Rumstid är ${ord(pa)}.`, "ok");
+    else if (rumstid !== null) sag(`Det gick inte att spara. Rumstid är fortfarande ${ord(rumstid)}. Försök igen.`, "fel");
+    else if (nekad) sag("Det gick inte att spara. Kontot får inte ändra den här klassen.", "fel");
+    else sag("Det gick inte att bekräfta att ändringen sparades. Kolla nätet och ladda om sidan, så ser du vad som gäller.", "fel");
   }
 
   val.addEventListener("change", () => {
     const vantar = paVag.get(klass.id);
     if (vantar) return visa(vantar.pa); // en ändring i taget
     const pa = val.checked;
-    const klart = (async () => {
-      try {
-        await spara(klass.id, pa);
-        klass.rumstid = pa;
-      } catch (err) {
-        console.warn("Rumstid gick inte att spara", err);
-        throw err;
-      } finally {
-        paVag.delete(klass.id);
-      }
-    })();
+    const klart = sparaOchKolla(klass.id, pa, spara, las).finally(() => paVag.delete(klass.id));
     paVag.set(klass.id, { pa, klart });
     folj({ pa, klart });
   });

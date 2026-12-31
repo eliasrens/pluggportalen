@@ -7,13 +7,13 @@ import { installeraMinnesFirestore } from "./helpers/minnes-firestore-loader.js"
 import { RUMSTID } from "../src/rum3d/rum-tal.js";
 import { Handelse, installeraDom } from "./helpers/prov-mini-dom.js";
 
-let dom, fs, rumstidReglage, sparaRumstid;
+let dom, fs, rumstidReglage, sparaRumstid, lasRumstid;
 const varna = console.warn;
 before(async () => {
   fs = await installeraMinnesFirestore();
   dom = installeraDom();
   ({ rumstidReglage } = await import("../src/rumstid-reglage.js"));
-  ({ sparaRumstid } = await import("../src/data-class-rumstid.js"));
+  ({ sparaRumstid, lasRumstid } = await import("../src/data-class-rumstid.js"));
 });
 after(() => { dom.avinstallera(); console.warn = varna; });
 
@@ -54,26 +54,66 @@ test("på och av sparas direkt, och klassen ändras först när servern har svar
   assert.equal(anrop.length, 2);
 });
 
-test("går det inte att spara hoppar reglaget tillbaka, från båda hållen, och det går att försöka igen", async () => {
+test("går det inte att spara visar reglaget det servern har, från båda hållen, och det går att försöka igen", async () => {
   console.warn = () => {};
   for (const fran of [false, true]) {
-    const { anrop, spara } = hallen(), klass = { id: "4b", rumstid: fran };
-    const rot = rumstidReglage(klass, { spara });
+    const { anrop, spara } = hallen(), klass = { id: "4b", rumstid: fran }, lasta = [];
+    const rot = rumstidReglage(klass, { spara, las: async (id) => { lasta.push(id); return fran; } });
     tryck(rot);
     anrop[0].nej(Object.assign(new Error("nej"), { code: "permission-denied" }));
     await vanta();
     assert.deepEqual([lage(rot)[0], klass.rumstid], [fran, fran]);
-    assert.equal(besked(rot), `Det gick inte att spara. Rumstid är fortfarande ${fran ? "på" : "av"}. Kontot får inte ändra den här klassen.`);
+    assert.deepEqual([besked(rot), lasta], ["Det gick inte att spara. Kontot får inte ändra den här klassen.", []]);
     tryck(rot);
     anrop[1].nej(Object.assign(new Error("nät"), { code: "unavailable" }));
     await vanta();
-    assert.match(besked(rot), /Kolla nätet och försök igen/);
+    assert.deepEqual([lage(rot)[0], klass.rumstid, lasta], [fran, fran, ["4b"]]);
+    assert.equal(besked(rot), `Det gick inte att spara. Rumstid är fortfarande ${fran ? "på" : "av"}. Försök igen.`);
     tryck(rot);
     anrop[2].klar();
     await vanta();
     assert.equal(klass.rumstid, !fran);
   }
   console.warn = varna;
+});
+
+test("svaret kom bort: servern har sparat, och då visar reglaget det", async () => {
+  console.warn = () => {};
+  for (const pa of [true, false]) {
+    const klass = { id: "4c", rumstid: !pa };
+    const rot = rumstidReglage(klass, { spara: async () => { throw new Error("nät"); }, las: async () => pa });
+    tryck(rot);
+    await vanta();
+    assert.deepEqual([lage(rot)[0], klass.rumstid, besked(rot)], [pa, pa, `Sparat. Rumstid är ${pa ? "på" : "av"}.`]);
+  }
+  console.warn = varna;
+});
+
+test("går det inte heller att läsa: reglaget hoppar tillbaka, och texten påstår inte vad som gäller", async () => {
+  console.warn = () => {};
+  const nej = async () => { throw new Error("nät"); };
+  for (const fran of [false, true]) {
+    const klass = { id: "4c", rumstid: fran }, rot = rumstidReglage(klass, { spara: nej, las: nej });
+    tryck(rot);
+    await vanta();
+    assert.deepEqual([lage(rot)[0], klass.rumstid], [fran, fran]);
+    assert.match(besked(rot), /inte att bekräfta.*ladda om sidan/);
+    assert.doesNotMatch(besked(rot), /Rumstid är/);
+  }
+  console.warn = varna;
+});
+
+test("ett nytt klassobjekt medan det sparas får också värdet, och nästa tryck stänger av", async () => {
+  const { anrop, spara } = hallen(), gammal = { id: "6a" }, nytt = { id: "6a" };
+  tryck(rumstidReglage(gammal, { spara }));
+  const rot = rumstidReglage(nytt, { spara });
+  anrop[0].klar();
+  await vanta();
+  assert.deepEqual([lage(rot), besked(rot), gammal.rumstid, nytt.rumstid], [[true, "På"], "Sparat. Rumstid är på.", true, true]);
+  tryck(rot);
+  assert.deepEqual(anrop[1].a, ["6a", false]);
+  anrop[1].klar();
+  await vanta();
 });
 
 test("medan det sparas: ett tryck till ändrar inget, och ett nytt reglage för klassen följer med", async () => {
@@ -98,6 +138,15 @@ test("sparaRumstid skriver bara fältet rumstid, som en bool", async () => {
     await sparaRumstid("4a", pa);
     assert.deepEqual((await fs.getDoc(ref)).data(), { name: "4A", studentIds: ["e1"], rumstid: pa });
   }
+});
+
+test("lasRumstid: bara exakt true är på, och en server som inte svarar ger ett fel", async () => {
+  const ref = fs.doc(fs.db ?? fs.getFirestore(), "classes/4a");
+  for (const [v, pa] of [[true, true], [false, false], ["true", false]]) {
+    await fs.setDoc(ref, { name: "4A", rumstid: v });
+    assert.equal(await lasRumstid("4a"), pa);
+  }
+  await assert.rejects(lasRumstid("4a", 0), /inget svar/);
 });
 
 test("fristående: inget från lärarsidan, och en import och ett anrop där", () => {
