@@ -261,7 +261,16 @@ export async function lockForMe(meId) {
             forsta = false;
             omrakna();
           },
-          (err) => console.warn("Fokusläget: kunde inte bevaka klassen", id, err)
+          (err) => {
+            // Eleven går inte längre i klassen: klassens lås gäller inte henom.
+            if (watch === w && err?.code === "permission-denied") {
+              w.docs.delete(id);
+              clearClassCache();
+              omrakna();
+              return;
+            }
+            console.warn("Fokusläget: kunde inte bevaka klassen", id, err);
+          }
         )
       );
     }

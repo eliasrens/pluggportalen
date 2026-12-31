@@ -323,6 +323,8 @@ const _projectionStore = createClassProjectionStore({
   db,
   doc,
   collection,
+  query,
+  where,
   getDoc,
   getDocs,
   setDoc,

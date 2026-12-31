@@ -1,9 +1,10 @@
 // ============================================================================
 // Hitta rätt! – Kartmästare-pokalerna, ren logik (src/hitta-ratt/hr-pokal.js) · #610
 // ----------------------------------------------------------------------------
-// Pokalen är INGEN ägd sak (arkitektur §0/§3.2): den ritas ur
-// hittaRattMeta/ledare = { packs: { [packId]: { uids, titel, typ, scope? } } }, som
-// bara Cloud Functionen skriver – i samma transaktion som topplistan, med
+// Pokalen är INGEN ägd sak (arkitektur §0/§3.2): den ritas ur elevens
+// hittaRattPokaler/{uid} = { packs: { [packId]: { titel, typ, scope? } } }, som följer
+// hittaRattMeta/ledare = { packs: { [packId]: { uids, titel, typ, scope? } } }. Båda
+// skrivs bara av Cloud Functionen – i samma transaktion som topplistan, med
 // ledarna omräknade ur alla entries (rank.js: alla på plats 1, delad etta →
 // flera). Eleven sparar bara PLACERINGEN i room.placements["hrpokal-<packId>"].
 // Tappar eleven ledningen finns packen inte längre i elevens lista → pokalen

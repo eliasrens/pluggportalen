@@ -289,6 +289,14 @@ projektets id. Utskriften innehåller användarnamn: spara den aldrig i repot.
 node admin/kontokontroll.mjs --projekt=<projekt-id>
 ```
 
+**Dokument som eleven läser i sin egen klass (#1011)** – båda skripten visar planen
+som standard, skriver med `--commit` och visar 0 skillnader andra gången:
+
+```bash
+node admin/backfill-hitta-ratt-pokaler.mjs    # hittaRattPokaler/{uid} ur ledarna (efter functions)
+node admin/backfill-mattematch-klass.mjs      # mattematchKlass/{tävling}_{klass} ur tävlingarna
+```
+
 ---
 
 ## 7. LIVE-gång – EXAKT ordning (annars slutar login funka)

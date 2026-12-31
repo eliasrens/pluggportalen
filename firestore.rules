@@ -86,6 +86,7 @@ service cloud.firestore {
     //   larare()         admin eller aktivt årskurskonto
     //   riktigtKonto()   någon av dem
     //   egenKlass(id)    riktig elev som står i classes/{id}.studentIds
+    //   klasskamrat(uid) riktig elev med en klass gemensam med uid (classIds, 2 anrop)
     // Läsregler använder egenKlass. Skrivregler använder isClassMember: elevlistan
     // skrivs bara av admin, och ett anrop mindre per svar håller regeln under
     // gränsen på 10 dokumentanrop. get() ger null för ett saknat dokument (ETT
@@ -100,6 +101,11 @@ service cloud.firestore {
       return signedIn() && k != null && request.auth.uid in k.data.get('studentIds', []);
     }
     function egenKlass(classId) { return riktigElev() && isClassMember(classId); }
+    function egnaKlassIds() { return elevDok().data.get('classIds', []); }
+    function klasskamrat(uid) {
+      let d = get(/databases/$(database)/documents/students/$(uid));
+      return riktigElev() && d != null && d.data.get('classIds', []).hasAny(egnaKlassIds());
+    }
 
     // Lärarkonton (#677): bara admin läser och skriver (i praktiken skriver
     // Cloud Functions adminCreateTeacher m.fl. med Admin SDK); ett konto får
@@ -1441,6 +1447,19 @@ service cloud.firestore {
           counterBump(mmAnkare(request.resource.data.lastAttemptId), counterId);
         allow delete: if isAdmin();
       }
+    }
+
+    // Mattematchen per klass: mattematchKlass/{tävling}_{klass-id} är klassens egen
+    // kopia av tävlingens namn, tider och läge (src/tavling/mm-klasskopia.js). Eleven
+    // läser den; resultatet och listan över klasser finns bara i tävlingen. Bara admin
+    // skriver, i samma skrivning som tävlingen. Alltid alla sju fälten.
+    match /mattematchKlass/{id} {
+      allow read: if larare() || egenKlass(resource.data.classId);
+      allow create, update: if isAdmin() && id == request.resource.data.tavlingId + '_' + request.resource.data.classId &&
+        request.resource.data.keys().hasOnly(['tavlingId', 'classId', 'name', 'startAt', 'endAt', 'status', 'counterShards']) &&
+        request.resource.data.keys().hasAll(['tavlingId', 'classId', 'name', 'startAt', 'endAt', 'status', 'counterShards']) &&
+        request.resource.data.status in ['active', 'stopped', 'finished'];
+      allow delete: if isAdmin();
     }
 
     // ---------------- Live: realtidsmatch klass mot klass ----------------
@@ -2805,6 +2824,13 @@ service cloud.firestore {
     }
     match /hittaRattMeta/{docId} {
       allow read: if riktigtKonto();
+      allow write: if false;
+    }
+    // Elevens Kartmästare-pokaler: hittaRattPokaler/{uid} = { packs: { [packId]: { titel,
+    // typ, scope? } }, updatedAt }. Servern skriver hela packs när ledarna ändras
+    // (functions/hitta-ratt-pokaler.js). Läses i det egna huset och hos klasskamrater.
+    match /hittaRattPokaler/{uid} {
+      allow read: if isSelf(uid) || larare() || klasskamrat(uid);
       allow write: if false;
     }
     // Lärarens egna pack (#633, epic #612, arkitektur §11.2): ett dok per

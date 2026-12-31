@@ -22,6 +22,7 @@ import { esc, formatTid } from "./hr-start-vy.js";
 import { topplistaHtml, resultatText } from "./hr-topplista-vy.js";
 import { snitt } from "./hr-omgang.js";
 import { coinIcon } from "../icons.js";
+import { visar } from "../gamemode-visibility.js";
 
 export function coinsText(n) {
   const c = Math.max(0, Number(n) || 0);
@@ -76,7 +77,7 @@ function bastHtml(svar, typ, max) {
 }
 
 function topplistaDel(pack, svar, typ) {
-  if (svar.leaderboard === false) return "";
+  if (svar.leaderboard === false || !visar("topplistor")) return "";
   const max = svar.result?.max ?? pack.items?.length ?? null;
   const plats = Number.isFinite(svar.plats)
     ? `<p class="hr-res-plats"><b>#${svar.plats}</b> på skolan <span class="hint">av ${svar.antal} ${svar.antal === 1 ? "elev" : "elever"}</span></p>`

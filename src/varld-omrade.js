@@ -7,7 +7,7 @@
 // antal hus. Den egna klassen är markerad "Din klass".
 //
 // INTEGRITET (issue #37): den här nivån läser BARA klass-dokumenten
-// (classes-kollektionen, som alla inloggade får läsa enligt firestore.rules) –
+// (de klasser getClasses ger; MELLAN_KLASSER i gamemode-visibility.js styr nivån) –
 // namn, ev. by-fält och studentIds.length (antal hus). Den läser ALDRIG andra
 // klassers elever eller deras studentData (avatarer, paletter, framsteg, rum) –
 // husen här är rent generiska silhuetter. Ingen privat elevdata exponeras.
