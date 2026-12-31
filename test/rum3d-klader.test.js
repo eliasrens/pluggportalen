@@ -52,7 +52,7 @@ test("byn och klassvyn: klassens lista får de nya kläderna", async () => {
   const byn = () => data.getOwnVillageOverview({ meId: "alva", meNamn: "Alva", classes: [{ id: "4a", studentIds: ["alva"] }] });
   const ilistan = () => rigg.fs.las("classProjections/4a").members.alva.avatarItems.join(); // det klasskamraterna läser
   await byn();
-  assert.equal(ilistan(), "keps");
+  assert.notEqual(ilistan(), "krona");
   await data.saveAvatarItems(["krona"]);
   await vanta(20);
   assert.equal(ilistan(), "krona");

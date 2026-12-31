@@ -31,7 +31,7 @@ Ta bort `?reset` före omladdning. Inget annat sägs: använd `elev1`.
 | Kläderna syns i byn och för klassen | `saveAvatarItems` i `data-room.js`, orörd | Byt, ladda om, gå till byn | test `rum3d-klader` (klassens lista). EJ I WEBBLÄSARE |
 | Julens och Halloweens kläder | Samma panel, `wearableSvg` | Finns inte i provappens data. Lägg till ett id i `seed.js` | kod |
 | Pokalerna laddas efter rummet | `hamtaPokaler` i `rum-pokaler.js` | Fliken Pokaler för `elev1`: Sveriges län och Damens besegrare | kod. EJ I WEBBLÄSARE |
-| Pokalen går att ställa ut, flytta, vrida och lägga i lådan. 2D:s plats är orörd | `rum-mobler.js`, som en möbel. `laddaHusPokaler` anropas utan `rum` | Ställ ut båda, flytta, Lägg i lådan, ladda om. `placements` i databasen har kvar `hrpokal-sverige-lan` | test `rum3d-pokaler`, `rum3d-andra`. EJ I WEBBLÄSARE |
+| Pokalen går att ställa ut, flytta, vrida och lägga i lådan. 2D:s plats är orörd | `rum-mobler.js`, som en möbel. `laddaHusPokaler` anropas utan `rum` | Ställ ut båda, flytta, Lägg i lådan, ladda om. `placements` i databasen har kvar `hrpokal-sverige-lan` | test `rum3d-mat`. EJ I WEBBLÄSARE |
 | Tappad ledning: pokalen försvinner | `agerPokal` i `rum-agda.js` | Ta bort `elev1` ur `hittaRattMeta/ledare` i `seed.js`, ladda om med `?reset` | test `rum3d-lada` |
 | "Du leder topplistan! …" en gång | `pokalBesked` i `rum-pokaler.js` | Syns när rummet öppnas för `elev1`, inte nästa gång man går in från huset | test `rum3d-mat`. EJ I WEBBLÄSARE |
 | Pokalens namn (skylten) | Raden för vald sak och `title` i lådan | Välj pokalen | test `rum3d-pokalnamn` |
@@ -53,7 +53,7 @@ Ta bort `?reset` före omladdning. Inget annat sägs: använd `elev1`.
 | Lägg i lådan, också fönstret | `m.iLadan` | Välj, Delete | test `rum3d-mobler` |
 | Sparas en stund efter ändringen, och direkt vid rumsbyte | `rum-spara.js`, `rum-ko.js` | Flytta, ladda om | test `rum3d-spara`, `rum3d-spara-ko`, `rum3d-spara-fel` |
 | Byta rum: knapparna och dörrarna | `rum-hud.js`, `rum-inne.js` | Rum 2, och gå genom dörren | test `rum3d-inne` |
-| Väggfärgen i rummet man är i. Rum 1 är också husets | `rum-lada-vy.js`, `farg` i `rum-sida.js` | Väggfärg, sedan Gå ut | test `rum3d-spara` |
+| Väggfärgen i rummet man är i. Rum 1 är också husets | `rum-lada-vy.js`, `farg` i `rum-sida.js` | Väggfärg, sedan Gå ut | test `rum3d-spara-fel`, `rum3d-mobler` |
 
 ## Fönster, dörrar och säsong
 
@@ -69,7 +69,7 @@ Ta bort `?reset` före omladdning. Inget annat sägs: använd `elev1`.
 
 | Rad | Var | Så provas det | Provat |
 | --- | --- | --- | --- |
-| Klick på huset går in. Gå ut och bakåtknappen går ett steg ut | `pages-varld.js`, orörd | Ut, in, bakåt | test `varld-*` |
+| Klick på huset går in. Gå ut och bakåtknappen går ett steg ut | `pages-varld.js`, orörd | Ut, in, bakåt | test `varld-resor-rum` |
 | `#/elev/rum` direkt | `pages-varld.js` | Adressen | kod |
 | Verktyg: öppna, Escape stänger, en panel i taget, ✕ | `pages-varld.js`, `stangOverst` | Öppna Kläder i rummet, Escape: panelen stängs, eleven står kvar | test `rum3d-ga` |
 | Måla om huset | Framför huset. I rummet: fliken Väggfärg | – | kod |

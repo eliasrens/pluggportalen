@@ -144,6 +144,26 @@ test("en ny pokal nämns en gång per elev, och inte när den redan står framme
   assert.equal(pokalBesked({ sd: framme, pokaler: [karta] }, "c"), null);
 });
 
+test("pokaler: ställ ut, vrid, flytta och lägg i lådan. Platsen i 2D är orörd", () => {
+  const karta = { nyckel: "hrpokal-sverige-lan", namn: "Kartmästare – Skolrekord Sveriges län", typ: "area" };
+  const placements = { [karta.nyckel]: { x: 60, y: 62 } }, sd = { ownedItems: [], room: { placements } }, fore = JSON.stringify(placements);
+  const spar = { sd, pokaler: [karta], patchar: [], andra }, m = skapaMoblering({ spar });
+  const plats = () => m.rum.saker[karta.nyckel];
+  assert.equal(m.laggUt(karta.nyckel).ok, true);
+  const forst = { ...plats() };
+  assert.equal(m.vrid().ok, true);
+  assert.equal(plats().r, 1);
+  m.lyft(karta.nyckel);
+  m.till({ x: forst.x + 1, z: forst.z + 1 });
+  assert.equal(m.slapp().ok, true);
+  assert.deepEqual([plats().x, plats().z], [forst.x + 1, forst.z + 1]);
+  assert.equal(m.iLadan().ok, true);
+  assert.equal(plats(), undefined);
+  assert.equal(spar.patchar.length, 4);
+  assert.ok(spar.patchar.join().split(",").every((vag) => /^room\.tre\./.test(vag)), spar.patchar.join());
+  assert.equal(JSON.stringify(spar.sd.room.placements), fore);
+});
+
 test("raderna när något är tomt", () => {
   const G = { x: 0, z: 0, r: 0 };
   const rad = (sd, i = 0) => {
