@@ -29,12 +29,17 @@
 //   "custom"   load() → Promise<{ mount(box, inner, { className }) →
 //              { sync(classIds), value() } }>          → formatets egen sektion
 //              (laddas latt). box = .field (sätt box.hidden själv).
+// Nyckeln `inomKlass` (alla sorter) märker ett fält som bara gäller matcher
+// mellan klasser: fältet visas när MELLAN_KLASSER.live är på (gamemode-
+// visibility.js), annars används `inomKlass` som fältets värde.
 //
 // API
 //   LIVE_DURATIONS_MIN, durationField()   matchlängden (pacing "tid") som fält
 //   fieldsFor(format)                     formatets fält + matchlängden om
 //                                         pacing "tid" och formatet inte själv
 //                                         placerat ett "durationMin"-fält
+//   valbart(format)                       → { fields, fasta, maxClasses } – det
+//                                         läraren kan välja just nu
 //   setupFieldsHtml(fields)               → HTML för alla fält
 //   perClassRowsHtml(field, classes, values) → raderna för ett perClass-fält
 //   coerceSetupValue(field, raw)          → typat värde ur formulärets råvärde
@@ -46,11 +51,12 @@
 //   formatPickerHtml(formats, selectedId) → "" om ≤ 1 format (dold/auto-vald)
 //   answerKindHtml(kinds, selected)       → "" om ≤ 1 svarssätt; förval =
 //                                         selected om giltigt, annars free
-//   classHint(format)                     → "klass mot klass – välj minst två"
+//   classHint(format, max?)               → "klass mot klass – välj minst två"
 // ============================================================================
 
 import { defaultAnswerKind } from "./live-formats.js";
 import { withCoinIcon } from "../icons.js";
+import { visar } from "../gamemode-visibility.js";
 
 export const LIVE_DURATIONS_MIN = [5, 10, 15, 20, 25, 30];
 export const CUSTOM_CHOICE = "__egen";
@@ -67,6 +73,18 @@ export function durationField() {
     key: "durationMin", label: "Matchlängd", kind: "choice", cls: "", optionsCls: "live-durations",
     options: LIVE_DURATIONS_MIN.map((m) => ({ value: m, label: `${m} min` })), default: 20, validate: false,
   };
+}
+
+/**
+ * Det läraren kan välja just nu. Spelas Live bara inom klassen (visar("live")
+ * är av) är det en klass per match, och fälten om matcher mellan klasser har
+ * sitt `inomKlass`-värde i `fasta`.
+ */
+export function valbart(format) {
+  const alla = fieldsFor(format);
+  if (visar("live")) return { fields: alla, fasta: {}, maxClasses: format.maxClasses };
+  const [dolda, fields] = [alla.filter((f) => "inomKlass" in f), alla.filter((f) => !("inomKlass" in f))];
+  return { fields, fasta: Object.fromEntries(dolda.map((f) => [f.key, f.inomKlass])), maxClasses: 1 };
 }
 
 /** Fälten formuläret ritar för formatet (i ordning). */
@@ -239,8 +257,8 @@ export function answerKindHtml(kinds, selected) {
 }
 
 /** Klass-stegets ledtext ur formatets min/max och scope. */
-export function classHint(format) {
-  const { minClasses: min, maxClasses: max, scope } = format;
+export function classHint(format, max = format.maxClasses) {
+  const { minClasses: min, scope } = format;
   const klass = (n) => (n === 1 ? "klass" : "klasser");
   const val = min === max ? `välj ${ORDTAL[min]} ${klass(min)}` : min <= 1 ? `välj upp till ${ORDTAL[max]}` : `välj minst ${ORDTAL[min]}`;
   return scope === "mellan-klasser" ? `klass mot klass – ${val}` : val;
