@@ -141,7 +141,7 @@ Det som går runt kroppen, huvudet eller en arm finns i `runtom.js`: remsor, ban
 
 Bygger receptet ett eget `rutnat` frågar det `antal(steg)`.
 
-`matt` måste stämma med det som ritas, för det är allt kläderna vet om figuren. Alla fält står överst i `fasten.js`. Det som skiljer sig från räven anges, resten fylls i. Det som sticker upp genom en hatt (öron, horn, antenn) står i `sticker`, och delarna märks i `delar()`: `uppstick(…)` för det som ska flyttas ut med hatten, `orubbat(…)` för stora öron som syns bredvid den ändå. De ritas med hatten när figuren har en, så att strecket runt dem blir helt.
+`matt` måste stämma med det som ritas, för det är allt kläderna vet om figuren. Alla fält står överst i `fasten.js`. Det som skiljer sig från räven anges, resten fylls i. Det som sticker upp genom en hatt (öron, horn, antenn) står i `sticker`, och delarna märks i `delar()`: `uppstick(…)` för det som ska flyttas ut med hatten, `orubbat(…)` för stora öron som syns bredvid den ändå. De ritas med hatten när figuren har en, så att strecket runt dem blir helt. `hattar` i båda säger vad som skiljer för en viss hatt: `gommer("keps", …)` för de hattar där delen inte ska synas alls, eller `{ ut, upp, bak, over }` för en egen plats. Får figuren en ny hatt, eller hatten en ny figur, jämför med dagens bild och välj.
 
 - **Armarna** sitter vid kroppens sida, mitt i djupet (z = 0 i `LEDER`). `armar(farg)` i `delar.js` ger standardkroppens två. Har figuren egna armar ska axeln stå på samma ställe i `arm()` och `matt.leder`, och handen på samma ställe i `matt.hand`.
 - **`vila`** har också det som skiljer i rörelserna: `ga` (hur långt ut armen är när figuren går), `sving` (hur långt den svänger), `upp` (när den vinkar), `lut` (hur långt framåt den lutar då), `sova` och `sitt` (hur långt ut armen är i sängen och när den sitter, mer för den som har bred kropp).
@@ -296,7 +296,7 @@ Bilder: [alla 23 hattar bredvid dagens bild](figurer-3d/hattar.webp), [alla 10 h
 
 ## Tester
 
-`test/figur3d-rum.test.js` (det rummet räknar med), `test/figur3d-klader.test.js` (ritanrop, klädval, frigöring) och `test/figur3d-register.test.js` (katalogerna, recepten, laddningen). `test/figur3d-figurer.test.js` jämför de 21 med dagens konst: färgerna, att ingen del är lös och att fästena stämmer. `test/figur3d-halsband.test.js` prövar lyfta armar på alla utseenden: varje pärla är hel utanför armen eller helt dold, handen går inte in i huvudet, och armarna går fria från svansen genom hela steget. `test/figur3d-egna.test.js` gör samma sak som testet för de 21 för de sex och robotens steg, och prövar valet av steg, hattens storlek, halsbandet och armarnas plats på alla. `test/figur3d-plagg-hatt-hals.test.js` prövar att armarna går fria från alla halssaker på alla figurer i alla rörelser, att varje hatt når ner i huvudet, och att öron, horn och antenner som syns bredvid hatten i dagens bild syns i 3D med ett helt streck. `test/figur3d-sasong.test.js` prövar de tolv på samma sätt, att det egna plagget ryms under ett köpt, och att en säsongsfigur inte laddar säsongens konst. Listan över det som saknar 3D ska stämma exakt: testet blir rött både när ett id saknas i listan och när ett står kvar för länge.
+`test/figur3d-rum.test.js` (det rummet räknar med), `test/figur3d-klader.test.js` (ritanrop, klädval, frigöring) och `test/figur3d-register.test.js` (katalogerna, recepten, laddningen). `test/figur3d-figurer.test.js` jämför de 21 med dagens konst: färgerna, att ingen del är lös och att fästena stämmer. `test/figur3d-halsband.test.js` prövar lyfta armar på alla utseenden: varje pärla är hel utanför armen eller helt dold, handen går inte in i huvudet, och armarna går fria från svansen genom hela steget. `test/figur3d-egna.test.js` gör samma sak som testet för de 21 för de sex och robotens steg, och prövar valet av steg, hattens storlek, halsbandet och armarnas plats på alla. `test/figur3d-plagg-hatt-hals.test.js` prövar att armarna går fria från alla halssaker på alla figurer i alla rörelser, att varje hatt når ner i huvudet, och att öron, horn och antenner som syns bredvid hatten i dagens bild syns i 3D med ett helt streck, och att det som inte syns där är borta. `test/figur3d-sasong.test.js` prövar de tolv på samma sätt, att det egna plagget ryms under ett köpt, och att en säsongsfigur inte laddar säsongens konst. Listan över det som saknar 3D ska stämma exakt: testet blir rött både när ett id saknas i listan och när ett står kvar för länge.
 
 ## Valen
 
@@ -314,7 +314,7 @@ Bilder: [alla 23 hattar bredvid dagens bild](figurer-3d/hattar.webp), [alla 10 h
 - **Elefantens snabel** hänger framför halsbandet. Bandet hänger lägre än på andra (`hals.fram` 73), så att smycket syns under snabeln. I dagens bild ligger smycket ovanpå snabeln.
 - **Enhörningens horn** döljs av kepsen, som i bilden. Det står rakt upp från hjässan och finns i `sticker`, så en lägre hatt får hornet genom sig.
 - **Rådjurets och drakens horn** döljs också av kepsen, som i bilden. Hatten har samma storlek som på alla andra (#1036). Hornens spetsar är en dryg enhet kortare än i bilden, så att de ryms.
-- **Grisens och hamsterns öron** sticker ut lite genom kepsen vid sidan, som i bilden (#1036). Grisens öronspets är en enhet längre, för konturen rundar av den i 3D.
+- **Grisens och hamsterns öron** göms under kepsen (#1036). I bilden syns bara spetsarna. Grisens öronspets är en enhet längre, för konturen rundar av den i 3D.
 - **Kepsens kulle** är fyrkantigare än förut, som i bilden (#1036). Skärmen slutar inne i kullen vid sidorna, och ett streck längs kanten stänger glipan mellan dem.
 - **Lejonets man** är 2 mått tunnare i nacken (#1036), så att den går under kepsen och inte genom den.
 - **Grodans hatt** sitter 6 mått högre än i bilden och lutar 15 grader bakåt (`hatt.lut`). Framtill går den fri från ögonen och baktill når den ner på huvudet. Undersidan syns mellan ögonen, i hattens mörka färg, och en mörk söm följer kanten där hatten möter huvudet. Rakt framifrån syns ögonkullarnas kontur som två små mörka spetsar mot undersidan. Robotarnas hattar har samma. På bildens plats hade den täckt ögonen.
@@ -398,16 +398,25 @@ Elias tyckte att armarna satt för långt fram. [Före och efter](figurer-3d/arm
 - **Luciakronans lågor** är stilla, med ett mjukt sken. Tre av de åtta ljusen står bak, så att kronan är hel från alla håll.
 - **Blommorna i kransen** har inget eget streck. Med streck blev de svarta klumpar i 3D.
 - **Öron, horn, antenner och tofsar som syns tydligt i bilden syns i 3D också**, och går rakt ut genom hatten med ett streck runt där de möter den (`genom.js`). Hatten är rund i 3D och når längre ut än i den platta bilden. Därför flyttas delen lika mycket: utåt på en tät hatt, uppåt på en krona, så att den syns mellan uddarna. Så långt står i hattens recept (`stick`) och foten sitter kvar i huvudet. Utan hatt ser figuren ut som förut. Testet jämför med ytan som syns i dagens bild (`test/helpers/figur3d-bildytor.js`), minst 60 procent av den.
-- **Från sidan** ser man delen komma ut genom hattens sida. I dagens platta bild finns ingen sådan vy.
-- **Några delar syns mer än i bilden:** kaninens öron i tomtemössan och stråhatten, grisens i stråhatten, getens horn i tomtemössan och Taggrobotens taggar i de täta hattarna. En hel del med kontur kan inte bli mindre än så utan att bli en lös flisa.
-- **Fyra små spetsar får döljas**, och räknas inte i testet. Alla är under 7 kvadratenheter i dagens bild, en flisa utanför hattens kant:
+- **Från sidan** ser man delen komma ut genom hattens sida. I dagens platta bild finns ingen sådan vy. Delen skärs av precis vid hattens yta, och ett jämnt streck följer snittet runt om.
+- **Några delar har en egen plats i en viss hatt** (`hattar` i figurens `uppstick`). Julrenens horn går bakom vikinghjälmens horn och bakom öronmuffarnas bygel, annars skär de genom varandra. De runda öronen (björn, tiger, panda, koala, isbjörn) sitter lägre i stråhatten och slutar vid brättet. Taggrobotens sidotaggar göms bakom öronen och hornen på de tre bandplaggen, och mittaggen syns emellan.
+- **Några delar syns mer än i bilden:** drakens horn i pumpan och luciakronan, rådjurets horn i pumpan och stråhatten, getens horn i cowboyhatten och Megarobotens antenner i kockmössan. En hel del med kontur kan inte bli mindre än så utan att bli en lös flisa. Blomkransen ligger lägre i 3D än i bilden, så där syns öronen mer på flera figurer.
+- **Det som inte syns i dagens bild göms helt.** Syns delen inte alls bredvid hatten, eller bara som en spets eller en svart kontur, ritas den inte när hatten är på, från något håll. Annars hade den blivit en lös prick eller ett hål i hatten snett framifrån. Så här är det:
 
-| Figur | Hatt | Skäl |
-|---|---|---|
-| Biet | vintermössan | bara kanten av den svarta knoppen syns i bilden. I 3D hade det blivit en lös prick |
-| Kaninen | vintermössan | bara örats kontur syns i bilden, utan öra innanför |
-| Kaninen | vikinghjälmen | samma sak, och hjälmens egna horn sitter framför |
-| Rådjuret | kockmössan | bara hornens yttersta spets. Den syns i 3D ändå, men räknas inte |
+| Figur | Hattar där delen göms |
+|---|---|
+| Grisen (öronen) | keps, krona, stjärnkrona, stråhatt |
+| Draken (hornen) | keps, krona, stjärnkrona, kockmössa, vikinghjälm |
+| Kaninen (öronen) | keps, tomtemössa, vintermössa, stråhatt, kockmössa, vikinghjälm |
+| Geten (hornen) | keps, tomtemössa, vintermössa, stråhatt, kockmössa, vikinghjälm, tomteluva |
+| Kon (hornen) | keps, krona, stjärnkrona, tomtemössa, vintermössa, stråhatt, cowboyhatt, kockmössa, vikinghjälm, blomkrans, pumpa, tomteluva, luciakrona |
+| Rådjuret (hornen) | keps, kockmössa, vikinghjälm |
+| Biet (antennerna) | keps, vintermössa, kockmössa, vikinghjälm, pumpa |
+| Kycklingen (tofsen) | keps, krona, stjärnkrona, tomtemössa, vintermössa, stråhatt, cowboyhatt, kockmössa, vikinghjälm, riddarhjälm, månhatt, pumpa, tomteluva |
+| Hamstern (öronen) | keps, krona, stjärnkrona, stråhatt |
+| Megaroboten (antennerna) | vikinghjälm, djuröron, kattöron |
+| Taggroboten (taggarna) | keps, krona, stjärnkrona, vikinghjälm. Mittaggen göms också i partyhatten |
+
 - **Häxkattens måne** syns under de smala hattarna. Bara kepsen skymmer den.
 - **Robotens bygel** (djuröron, kattöron, monsterhorn, renhorn) syns bara mitt på det platta huvudet. Ändarna går in i det.
 

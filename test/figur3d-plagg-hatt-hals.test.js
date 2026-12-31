@@ -4,14 +4,14 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { BLACK } from "../src/figur3d/delar.js";
 import { HATT } from "../src/figur3d/fasten.js";
-import { medUppstick, skarningar } from "../src/figur3d/genom.js";
+import { medUppstick, stickUt } from "../src/figur3d/genom.js";
 import { insida } from "../src/figur3d/hattar.js";
 import { normaler } from "../src/figur3d/nat.js";
 import { urBild } from "../src/figur3d/plaggbild.js";
 import { REGISTER } from "../src/figur3d/register.js";
 import { stallning } from "../src/figur3d/rorelser.js";
 import { avstand, franArmen, minus } from "./helpers/figur3d-avstand.js";
-import { BILDYTOR } from "./helpers/figur3d-bildytor.js";
+import { BILDYTOR, GOMDA } from "./helpers/figur3d-bildytor.js";
 import { synligYta } from "./helpers/figur3d-synligt.js";
 
 const G = Math.PI / 180;
@@ -135,16 +135,41 @@ test("öron, horn, antenner och tofsar som syns tydligt bredvid hatten i dagens 
   assert.deepEqual(fel, []);
 });
 
-test("där en del går genom hatten går strecket hela vägen runt, och ringarna kostar högst 3 100 trianglar", () => {
+test("det som inte syns i dagens bild är borta under hatten, från alla håll", () => {
+  const gomda = {};
+  for (const { namn, matt, delar } of figurer) {
+    const uppe = delar(matt).filter((d) => d.uppstick);
+    for (const h of uppe.length ? hattar : []) if (uppe.every((d) => !stickUt(d, h, matt))) (gomda[namn] ??= []).push(h.id);
+  }
+  assert.deepEqual(gomda, GOMDA);
+  // Snett och från sidan också: bara hatten ritas, utan delen och utan streck. Kroppen hoppar över delen när en hatt är på.
+  for (const [namn, ids] of Object.entries(GOMDA)) for (const id of ids) {
+    const f = figur(namn), h = hattar.find((x) => x.id === id);
+    assert.equal(medUppstick(f, h, f.matt).length, h.delar(f.matt).length, `${namn} ${id}`);
+  }
+  // Taggrobotens mittagg syntes som en prick under partyhattens boll. Sidotaggarna är kvar.
+  const vass = figur("robot vass"), taggar = medUppstick(vass, hattar.find((h) => h.id === "partyhatt"), vass.matt).filter((d) => d.uppstick);
+  assert.equal(taggar.length, 2);
+  for (const d of taggar) assert.ok(d.nat.pos.every(([x]) => Math.abs(x - 50) > 8));
+});
+
+test("delar som sticker ut skärs av vid hatten, så att inget av dem ligger kvar inne i den", () => {
+  for (const [namn, id] of [["dragon", "tomtemossa"], ["bjorn", "tomtemossa"], ["fox", "krona"], ["mouse", "kockmossa"]]) {
+    const f = figur(namn), h = hattar.find((x) => x.id === id), hatten = h.delar(f.matt).filter((d) => d.kant), uppe = medUppstick(f, h, f.matt).filter((d) => d.uppstick && d.kant);
+    assert.ok(uppe.length === 2, `${namn} ${id}`);
+    for (const d of uppe) assert.ok(inne(d.nat.pos, hatten) < 0.3, `${namn} ${id}: ${inne(d.nat.pos, hatten).toFixed(2)} in i hatten`);
+  }
+});
+
+test("där en del går genom hatten går strecket hela vägen runt, och ringarna kostar högst 2 700 trianglar", () => {
   for (const namn of ["deer", "dragon", "robot 2"]) for (const id of ["tomtemossa", "vintermossa", "strahatt"]) {
-    const f = figur(namn), hatten = hattar.find((h) => h.id === id).delar(f.matt), alla = medUppstick(f, hattar.find((h) => h.id === id), f.matt);
-    const uppe = alla.filter((d) => d.uppstick && d.farg !== BLACK && d.glod !== 0.5), linjer = uppe.flatMap((d) => hatten.filter((h) => h.kant > 0).flatMap((h) => skarningar(d.nat, h.nat)));
-    if (namn !== "robot 2") assert.ok(linjer.length >= 2, `${namn} ${id}`); // Megarobotens pinne är svart och behöver inget streck
-    for (const l of linjer) assert.ok(Math.hypot(...minus(l[0], l.at(-1))) < 0.01, `${namn} ${id}: strecket är öppet`);
+    const f = figur(namn), h = hattar.find((x) => x.id === id), ringar = medUppstick(f, h, f.matt).slice(h.delar(f.matt).length).filter((d) => !d.uppstick);
+    assert.ok(ringar.length >= 2, `${namn} ${id}`);
+    for (const { nat: { pos } } of ringar) assert.ok(Math.hypot(...minus(pos[0], pos.at(-1))) < 4, `${namn} ${id}: strecket är öppet`); // rörets två ändar, som är runda
   }
   for (const f of figurer) for (const h of hattar) {
     const alla = medUppstick(f, h, f.matt), ringar = alla.slice(h.delar(f.matt).length).filter((d) => !d.uppstick);
     const n = ringar.reduce((s, d) => s + d.nat.tri.length, 0);
-    assert.ok(n <= 3100, `${f.namn} ${h.id}: ${n}`);
+    assert.ok(n <= 2700, `${f.namn} ${h.id}: ${n}`);
   }
 });

@@ -5,7 +5,6 @@
 //   medUppstick(figuren, hatt, matt)   hattens delar och det av figuren som går genom den. Ritas med kläderna, i stället för
 //                                      delarna i kroppen. hatt = plaggets recept med sitt id
 //   stickUt(del, hatt, matt)           { ut, upp, bak, over } så långt delen flyttas, eller false när hatten gömmer den
-//   skarningar(a, b)                   linjerna där två nät möts
 //
 // Huvudet och hatten är runda i 3D, så hatten når längre ut än i den platta bilden. Delen flyttas därför lika mycket som hatten
 // har vuxit (hattens `stick`). Figurens uppstick(…) i standard.js säger vad som skiljer för just den.
@@ -63,7 +62,7 @@ function utat(a, b) {
 }
 
 /** Linjerna där två nät skär varandra: { linje: punkterna, hall: bort från a längs b och rakt ut från b, bit för bit }. */
-export function skarningar(a, b) {
+function skarningar(a, b) {
   const A = trianglar(a), B = trianglar(b), min = [0, 1, 2].map((k) => Math.min(...A.map((t) => t.min[k]))), max = [0, 1, 2].map((k) => Math.max(...A.map((t) => t.max[k])));
   const nara = B.filter((t) => t.min.every((v, k) => v <= max[k]) && t.max.every((v, k) => v >= min[k])), bitar = [];
   for (const s of A) for (const t of nara) {
@@ -95,20 +94,23 @@ export function skarningar(a, b) {
 function streck({ linje, hall }, kant) {
   const vag = [0];
   for (let i = 1; i < linje.length; i++) vag.push(vag[i - 1] + Math.hypot(...minus(linje[i], linje[i - 1])));
-  const r = kant ? Math.max(1.1, kant / 2 + 0.15) : 0.9, ut = Math.max(0.5, r - 0.15);
+  const r = kant ? Math.max(1.1, kant / 2 + 0.25) : 0.9, ut = Math.max(0.5, r - 0.15);
   const hel = vag.at(-1), n = Math.max(6, Math.min(antal(28, 12), Math.round(hel / 1.4)));
   if (hel < 1.5) return null;
   let punkter = Array.from({ length: n + 1 }, (_, i) => {
     const s = (hel * i) / n, j = Math.max(1, vag.findIndex((v) => v >= s - 1e-9)), t = (s - vag[j - 1]) / (vag[j] - vag[j - 1] || 1);
     return linje[j].map((v, k) => linje[j - 1][k] + (v - linje[j - 1][k]) * t);
   });
-  if (Math.hypot(...minus(punkter[0], punkter[n])) < 0.01) {
-    const varv = (lista, i) => lista[(i + n) % n], jamna = (lista) => Array.from({ length: n }, (_, i) => varv(lista, i).map((v, k) => v / 2 + (varv(lista, i - 1)[k] + varv(lista, i + 1)[k]) / 4));
-    const narmast = (p) => hall.reduce((b, h) => { const l = Math.hypot(...minus(h.mitt, p)); return l < b.l ? { l, h } : b; }, { l: Infinity }).h;
-    // Utjämningen drar in strecket i en rund hatt, så det flyttas också ut lite.
-    const nara = punkter.slice(0, n).map(narmast), [langs, rakt] = ["langs", "rakt"].map((v) => jamna(jamna(nara.map((h) => h[v])))), rena = jamna(punkter);
-    punkter = [...rena.keys(), 0].map((i) => { const l = Math.hypot(...langs[i]) || 1; return rena[i].map((v, k) => v + (ut * langs[i][k]) / l + 0.6 * rakt[i][k]); });
-  }
+  // En linje som inte går runt slutar inne i hatten: där räknas ändarna som sina egna grannar.
+  const sluten = Math.hypot(...minus(punkter[0], punkter[n])) < 0.01;
+  if (sluten) punkter.pop();
+  const granne = (lista, i) => lista[sluten ? (i + lista.length) % lista.length : Math.min(lista.length - 1, Math.max(0, i))];
+  const jamna = (lista) => lista.map((p, i) => p.map((v, k) => v / 2 + (granne(lista, i - 1)[k] + granne(lista, i + 1)[k]) / 4));
+  const narmast = (p) => hall.reduce((b, h) => { const l = Math.hypot(...minus(h.mitt, p)); return l < b.l ? { l, h } : b; }, { l: Infinity }).h;
+  // Utjämningen drar in strecket i en rund hatt, så det flyttas också ut lite.
+  const nara = punkter.map(narmast), [langs, rakt] = ["langs", "rakt"].map((v) => jamna(jamna(nara.map((h) => h[v]))));
+  punkter = jamna(punkter).map((p, i) => { const l = Math.hypot(...langs[i]) || 1; return p.map((v, k) => v + (ut * langs[i][k]) / l + 0.6 * rakt[i][k]); });
+  if (sluten) punkter.push(punkter[0]);
   return black("huvud", ror(punkter, r, { nu: antal(6, 4), nv: n }));
 }
 
