@@ -25,7 +25,12 @@ export function ror(a, b, radie, farg, { andar = false, ...val } = {}) {
   return cyl([r1, r2 ?? r1, l / ut], farg, mitt(a, b), { sidor: 10, vrid: [Math.atan2(dz, dy), 0, -Math.asin(dx)], skala: [1, ut, 1], ...val });
 }
 
-export const bojtRor = (punkter, radie, farg, val) => par(punkter).map(([a, b]) => ror(a, b, radie, farg, val));
+/** I varje krök går bitarna lite in i varandra, så att det inte blir någon glipa i konturen på utsidan. */
+export const bojtRor = (punkter, radie, farg, val = {}) => par(punkter).map(([a, b], i) => {
+  const rikt = a.map((v, k) => (b[k] - v) / langd(a, b)), ut = (radie + (val.kant ?? 0.028)) * 0.3;
+  const flytta = (p, s) => p.map((v, k) => v + rikt[k] * s);
+  return ror(i ? flytta(a, -ut) : a, i < punkter.length - 2 ? flytta(b, ut) : b, radie, farg, val);
+});
 
 /** Bitarna är så långa att det inte blir någon glipa på utsidan av en krök. */
 export function remsa(punkter, tjock, djup, farg, { z = 0, ...val } = {}) {

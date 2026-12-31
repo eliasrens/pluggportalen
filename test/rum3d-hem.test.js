@@ -15,7 +15,7 @@ const SITTA = ["sittpuff", "fatolj", "soffa", "gungstol", "sang", "enkelsang", "
 const BORD = ["bokhylla", "nattduksbord", "byra", "skrivbord"];
 const SMA = ["dator", "varmelampa", "akvarium", "kaktus", "nallebjorn", "lavalampa", "pokal"];
 const VAGG = ["poster-varld", "tavla", "stjarnor", "regnbage", "girlang", "vaggklocka", "discokula"];
-const UT = 0.055; // en knopp eller en lampskärm får sticka ut lite
+const UT = 0.06; // en knopp eller en lampskärm får sticka ut lite
 
 const former = new Map(IDN.map((id) => {
   const { kropp, kant } = byggForm(T, receptFor(id).delar ?? []);

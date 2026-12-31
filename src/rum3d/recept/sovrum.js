@@ -75,7 +75,8 @@ export const SOVRUM = {
         ...[-0.32, 0, 0.32].map((z) => ror([s * 0.8, 1.27, 0], [s * 0.58, 0.79, z], 0.012, INK, { sidor: 6, kant: 0 })),
         ror([s * 0.585, 0.78, -0.38], [s * 0.585, 0.78, 0.38], 0.03, TRAM, { andar: true }),
       ]),
-      ...remsa(DUK, 0.05, 0.74, "#f49e4c"),
+      ...remsa(DUK.map(([x, y]) => [x, y - 0.024]), 0.05, 0.8, INK, { kant: 0 }), // duken får en mörk kant utan streck i skarvarna
+      ...remsa(DUK, 0.05, 0.74, "#f49e4c", { kant: 0 }),
       ...[-0.22, 0.22].flatMap((z) => remsa(DUK.map(([x, y]) => [x, y + 0.027]), 0.01, 0.05, "#fde9a8", { z, kant: 0 })),
       lada([0.24, 0.13, 0.46], BLA, [-0.38, 0.69, 0], { runda: 0.06, vrid: [0, 0, -0.5] }),
     ],
