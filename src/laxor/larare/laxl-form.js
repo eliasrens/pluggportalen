@@ -135,14 +135,18 @@ function ritaForm(ctx, host, st) {
     avarmera?.();
     avarmera = null;
   };
-  const andrad = () => {
+  const visaOsparat = () => {
     const smutsig = !!st.kopiaAv || utkastBild(st.utkast) !== sparadBild;
     if (smutsig && !avarmera) avarmera = armeraLamnaVakt({ text: LAMNA_TEXT });
     if (!smutsig && avarmera) slappVakt();
-    $(".lxl-fel-rad").hidden = true;
     const text = smutsig ? "Du har ändringar som inte är sparade" : "";
     if ($(".uv-osparat").textContent !== text) $(".uv-osparat").textContent = text;
     $('[data-act="angra"]').hidden = !smutsig || !!st.kopiaAv;
+  };
+  /** Läraren har ändrat något: felet från förra försöket att spara gäller inte längre. */
+  const andrad = () => {
+    $(".lxl-fel-rad").hidden = true;
+    visaOsparat();
   };
   $('[data-act="angra"]').addEventListener("click", () => {
     st.utkast = start;
@@ -280,7 +284,7 @@ function ritaForm(ctx, host, st) {
       forlopp.hidden = true;
       knapp.disabled = false;
       knapp.lastElementChild.textContent = "Spara läxan";
-      if (vy.isConnected) andrad(); // osparat igen (sparningen misslyckades) → vakten tillbaka
+      if (vy.isConnected) visaOsparat(); // osparat igen (sparningen misslyckades) → vakten tillbaka, felet står kvar
     }
   });
 
