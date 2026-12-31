@@ -2,12 +2,13 @@
 // Rummet i 3D (#1010): scenen. Laddas bara med import() (rum-ladda.js).
 //
 //   const scen = skapaRumScen({ T, lugnt, bildFor, tillReserv, fastNiva });
-//   bildFor(id) → SVG | null, för bilder som bara den som startar scenen vet om (kartans pokal). fastNiva: vakten sänker aldrig
+//   bildFor(id) → SVG | { form, ladda } | null, för bilder som bara den som startar scenen vet om (kartans pokal, djuren). fastNiva: vakten sänker aldrig
 //
 //   el                                   canvasen. Den som startar scenen lägger den i sidan
 //   storlek({ bredd, hojd, topp, lada }) px. topp och lada = det som täcks upptill och nertill
 //   visaRum(rum)                         ett rum ur lasRum3d: storlek, färg, golv, fönster och saker
 //   visaSaker(saker)                     efter en ändring i samma rum. Bara skillnaden ritas om
+//   visaFonster({ vagg, u, y } | null)   flyttar fönstret. null = inget fönster
 //   satKvall(pa), tand(nyckel, pa)       dag eller kväll, och en lampa eller skärm för sig
 //   satNiva(0 | 1 | 2)                   Låg, Mellan, Hög
 //   snurra(rad), luta(rad), zooma(gånger), hem()
@@ -155,7 +156,7 @@ export function skapaRumScen({ T, lugnt = false, bildFor, tillReserv = () => {},
     el: canvas,
     varld,
     /** Delarna, för tester, mätningar och möbleringen. */
-    tre: { T, scen, kamera, renderer, saker, skal, ljus, rumKamera, skarpa, get niva() { return niva; }, get kvall() { return kvall; } },
+    tre: { T, scen, kamera, renderer, saker, skal, ljus, fast, rumKamera, skarpa, get niva() { return niva; }, get kvall() { return kvall; } },
     storlek(ny) {
       yta = { topp: 0, lada: 0, ...ny };
       rumKamera.satYta(yta);
@@ -174,6 +175,10 @@ export function skapaRumScen({ T, lugnt = false, bildFor, tillReserv = () => {},
       saker.stada();
     },
     visaSaker,
+    visaFonster(plats) {
+      satFast("fonster", plats);
+      andrat();
+    },
     satKvall,
     tand(nyckel, pa) {
       saker.tand(nyckel, pa);

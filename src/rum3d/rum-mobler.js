@@ -10,6 +10,7 @@
 //     m.till(punkt), m.steg(dx, dz)         flytta det som hålls i. steg: rutor, på en vägg i sidled och ner
 //     m.slapp(), m.avbryt()                 ställ ner (på rött: tillbaka) eller ångra lyftet
 //     m.laggUt(id), m.vrid(), m.iLadan()    utan att dra: ställ på en ledig plats, vrid, lägg i lådan
+//     m.kanVrida, m.kanVridaHall            det valda, och det som hålls i
 //     m.golv(id), m.farg(id), m.fonster(pa)
 //     m.angra(), m.kanAngra
 //     m.syns()                              { saker, fonster } att rita: rummet med det som hålls i på sin plats
@@ -97,6 +98,7 @@ export function skapaMoblering({ spar }) {
       return vald;
     },
     get kanAngra() { return historik.length > 0; },
+    get kanVridaHall() { return !!hall && !arVaggsak(hall.id) && !arDjur(hall.id); },
     get kanVrida() { return !!m.vald && !arVaggsak(vald) && !arDjur(vald); },
 
     valj(nyckel) { vald = finns(nyckel) ? nyckel : null; },
@@ -148,6 +150,7 @@ export function skapaMoblering({ spar }) {
     },
 
     laggUt(id) {
+      hall = null;
       const far = plats(id);
       if (!far.ok) return far;
       const dit = ledigPlats(rum(), id);

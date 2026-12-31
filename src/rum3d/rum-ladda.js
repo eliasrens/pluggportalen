@@ -13,7 +13,12 @@ import { skapaVal } from "../tre/val.js";
 export const NIVA_NYCKEL = "pp:rum3d:niva";
 export const SKARP_NYCKEL = "pp:rum3d:skarpa";
 export const LANGSAM_NYCKEL = "pp:rum3d:langsam";
-const { vill2d } = skapaVal({ valNyckel: "pp:rum3d:val", langsamNyckel: LANGSAM_NYCKEL });
+const { vill2d, valj3d } = skapaVal({ valNyckel: "pp:rum3d:val", langsamNyckel: LANGSAM_NYCKEL });
+
+/** Var datorn för långsam för 3D nyss, i den här fliken? */
+export const varLangsam = vill2d;
+/** Eleven vill försöka igen: glöm att datorn var långsam. */
+export const provaIgen = valj3d;
 
 /** Laddningarna går att byta ut i testerna. Går något fel att ladda avvisas löftet. */
 export async function laddaRumScen({ webgl = harWebGL, three = laddaThree, scen = () => import("./rum-scen.js"), konst = loadCollectionArt } = {}) {
