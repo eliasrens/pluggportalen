@@ -101,7 +101,7 @@ export const DEKOR = {
   regnbage: {
     yta: [1.5, 0], hojd: 1, sort: "vagg",
     delar: [
-      ...remsa(bage(0.4), 0.58, 0.04, INK, { z: 0.02, kant: 0 }),
+      ...remsa(bage(0.4), 0.58, 0.052, INK, { z: 0.026, kant: 0 }),
       ...[ROD, "#f49e4c", GUL, "#6fc66f", BLA].flatMap((farg, i) => remsa(bage(0.616 - i * 0.108), 0.108, 0.05, farg, { z: 0.045 - i * 0.003, kant: 0 })),
       ...[-0.52, 0.52].flatMap((x) => [[-0.12, -0.02, 0.11], [0.02, 0.06, 0.14], [0.12, -0.02, 0.1]].map(([dx, dy, r]) =>
         kula(r, "#ffffff", [x + dx, -0.3 + dy, 0.08], { skala: [1, 0.9, 0.5], kant: 0.02 }))),
