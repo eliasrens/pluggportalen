@@ -11,8 +11,8 @@
 // ============================================================================
 
 import { sparaRumstid } from "./data-class-rumstid.js";
-import { RUMSTID } from "./rum3d/rum-tal.js";
 
+const MINUTER = { start: 5, hogst: 20 }; // samma som RUMSTID i rum3d/rum-tal.js, testet jämför
 const DROJER_MS = 8000;
 const paVag = new Map(); // klass-id → { pa, klart }: sparas just nu, också om läraren byter flik under tiden
 let nr = 0;
@@ -44,7 +44,7 @@ export function rumstidReglage(klass, { spara = sparaRumstid, drojerMs = DROJER_
   const hjalp = ny("div", "rumstid-hjalp");
   hjalp.id = id;
   hjalp.append(
-    ny("p", "", `Eleverna får en klocka i sitt rum i 3D: ${RUMSTID.startMin} minuter per dag, och mer när de pluggar, högst ${RUMSTID.maxMin} minuter. När tiden är slut får de plugga mer, eller räkna ihop lite extra tid direkt i rummet.`),
+    ny("p", "", `Eleverna får en klocka i sitt rum i 3D: ${MINUTER.start} minuter per dag, och mer när de pluggar, högst ${MINUTER.hogst} minuter. När tiden är slut får de plugga mer, eller räkna ihop lite extra tid direkt i rummet.`),
     ny("p", "", "Av från början. Eleverna märker ändringen direkt. Går en elev i flera klasser gäller klockan bara om alla klasserna har den på."),
   );
   rot.append(ny("h3", "rumstid-rubrik", "Mitt rum"), rad, besked, hjalp);

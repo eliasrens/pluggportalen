@@ -4,6 +4,7 @@ import { after, before, test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { installeraMinnesFirestore } from "./helpers/minnes-firestore-loader.js";
+import { RUMSTID } from "../src/rum3d/rum-tal.js";
 import { Handelse, installeraDom } from "./helpers/prov-mini-dom.js";
 
 let dom, fs, rumstidReglage, sparaRumstid;
@@ -35,7 +36,7 @@ test("av är standard: bara exakt true visas som på, och förklaringen säger d
   }
   const text = rumstidReglage({ id: "4a" }).textContent;
   assert.match(text, /Mitt rum/);
-  assert.match(text, /5 minuter per dag.*högst 20 minuter/);
+  assert.match(text, new RegExp(`${RUMSTID.startMin} minuter per dag.*högst ${RUMSTID.maxMin} minuter`));
   assert.match(text, /Av från början/);
 });
 
@@ -101,6 +102,6 @@ test("sparaRumstid skriver bara fältet rumstid, som en bool", async () => {
 
 test("fristående: inget från lärarsidan, och en import och ett anrop där", () => {
   const importer = (f) => [...src(f).matchAll(/^import .* from "([^"]+)"/gm)].map((m) => m[1]);
-  assert.deepEqual(importer("rumstid-reglage.js"), ["./data-class-rumstid.js", "./rum3d/rum-tal.js"]);
+  assert.deepEqual(importer("rumstid-reglage.js"), ["./data-class-rumstid.js"]);
   assert.equal(src("teacher-mina-ser.js").match(/rumstidReglage/g).length, 2);
 });
