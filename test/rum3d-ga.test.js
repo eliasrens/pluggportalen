@@ -1,15 +1,18 @@
 // In i 3D-rummet och ut igen (#1012): knapparna, figurens bilder, pilarna på skärmen och ljuset som eleven valt.
 import { after, afterEach, before, beforeEach, test } from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { installeraFirebaseStubbe } from "./helpers/firebase-stub-loader.js";
 import { elevMed, skapaInneRigg } from "./helpers/rum3d-inne.js";
+import { Handelse } from "./helpers/prov-mini-dom.js";
 import { bilder } from "./helpers/tre-rig.js";
 
 installeraFirebaseStubbe();
-let rigg, skapaGang, skapaMoblering, plattRiktning, lasLjusval, oppen = null;
+let rigg, skapaHud, skapaGang, skapaMoblering, plattRiktning, lasLjusval, oppen = null;
 before(async () => {
   rigg = await skapaInneRigg();
   ({ skapaGang } = await import("../src/rum3d/rum-ga.js"));
+  ({ skapaHud } = await import("../src/rum3d/rum-hud.js"));
   ({ skapaMoblering } = await import("../src/rum3d/rum-mobler.js"));
   ({ plattRiktning } = await import("../src/rum3d/rum-ga-hud.js"));
   ({ lasLjusval } = await import("../src/rum3d/rum-ljusval.js"));
@@ -31,22 +34,23 @@ function skapaSida(o = {}) {
   const spar = { sd: elevMed(o), pokaler: null, sparade: 0, nu() { this.sparade++; } };
   const m = skapaMoblering({ spar }), slackta = new Set();
   const { scen } = rigg.starta({ rum: { ...m.rum, ...m.syns() }, slackta });
-  const rot = document.createElement("div"), yta = document.createElement("div");
+  const [rot, yta, titel] = ["div", "div", "div"].map((t) => document.createElement(t));
   rot.append(yta);
-  document.body.append(rot);
-  const logg = { sagt: [], in: 0, ut: 0, ritade: 0, klader: ["keps"] };
+  document.body.append(rot, titel);
+  const logg = { sagt: [], in: 0, ut: 0, ritade: 0, klader: ["keps"], ovanpa: [] };
   const gang = skapaGang({
-    rot, yta, lugnt: true, ljus: { slackta, spara() {} }, avatar: () => ({ avatarId: "rav", avatarItems: logg.klader }),
+    rot, yta, titel, lugnt: true, stangOverst: () => !!logg.ovanpa.pop(), ljus: { slackta, spara() {} }, avatar: () => ({ avatarId: "rav", avatarItems: logg.klader }),
     rummet: () => ({ scen, m, spar, hud: { sag: (t) => logg.sagt.push(t) } }),
     vid: { in() { logg.in++; }, ut() { logg.ut++; }, bytRum() {}, visa() {} },
-    async laddaFigur() {
+    async laddaFigur({ avatarItems }) {
       logg.ritade++;
+      await o.vanta?.(avatarItems.join());
       if (o.trasig) throw new Error("ingen bild");
-      return { ...bilder(), verktyg: null, handsak: null };
+      return { ...bilder(), verktyg: null, handsak: null, klader: avatarItems.join() };
     },
   });
-  oppen = { stada() { gang.stada(); rot.remove(); } };
-  return { gang, logg, m, spar, rot, yta, scen };
+  oppen = { stada() { gang.stada(); rot.remove(); titel.remove(); } };
+  return { gang, logg, m, spar, rot, yta, titel, scen };
 }
 
 test("ett dubbelklick på Gå in går in en gång, och det osparade skickas", async () => {
@@ -64,7 +68,7 @@ test("Escape och Möblera går ut, och eleven kommer tillbaka till samma plats",
   for (let i = 1; i < 12; i++) scen.ruta(0.04, 100 + i * 40);
   const plats = gang.inne.plats;
   rigg.fonster.dispatchEvent({ type: "keydown", key: "Escape", preventDefault() {} });
-  assert.deepEqual([gang.inne, logg.ut, rot.children.length, rot.classList.contains("rum3d-inne")], [null, 1, 1, false]);
+  assert.deepEqual([!!gang.inne, logg.ut, rot.children.length, rot.classList.contains("rum3d-inne")], [false, 1, 1, false]);
   await gang.gaIn();
   assert.ok(plats.x > -3.2);
   assert.equal(JSON.stringify(gang.inne.plats), JSON.stringify(plats));
@@ -76,13 +80,13 @@ test("går figuren inte att rita, eller håller eleven en möbel, stannar hen i 
   console.warn = () => {};
   await trasig.gang.gaIn();
   console.warn = warn;
-  assert.deepEqual([trasig.gang.inne, trasig.logg.in, trasig.logg.sagt.length], [null, 0, 1]);
+  assert.deepEqual([!!trasig.gang.inne, trasig.logg.in, trasig.logg.sagt.length], [false, 0, 1]);
   oppen.stada();
   const { gang, logg, m } = skapaSida({ rum: [{ soffa: { x: 0, z: 0, r: 0 } }] });
   const vantar = gang.gaIn();
   m.lyft("soffa");
   await vantar;
-  assert.deepEqual([gang.inne, logg.in], [null, 0]);
+  assert.deepEqual([!!gang.inne, logg.in], [false, 0]);
 });
 
 test("nya kläder syns direkt på den som går, och ritas annars först när eleven går in", async () => {
@@ -96,6 +100,101 @@ test("nya kläder syns direkt på den som går, och ritas annars först när ele
   assert.equal(logg.ritade, 2);
   assert.ok(gang.inne.figur !== figur);
   assert.equal(figur.grupp.parent, null);
+});
+
+/** Figurer som blir klara när testet säger till. */
+function sega() {
+  const klara = {};
+  return { klara, vanta: (klader) => new Promise((klar) => { klara[klader] = klar; }) };
+}
+const ladda = () => new Promise((klar) => { setImmediate(klar); });
+
+test("två snabba klädbyten: det sista gäller, också när det första blir klart sist", async () => {
+  const { klara, vanta } = sega(), { gang, logg } = skapaSida({ vanta });
+  const inne = gang.gaIn();
+  klara.keps();
+  await inne;
+  const byten = [], { byt } = gang.inne;
+  gang.inne.byt = (b) => { byten.push(b.klader); byt(b); };
+  logg.klader = ["b"];
+  const forsta = gang.nyaKlader();
+  logg.klader = ["c"];
+  const andra = gang.nyaKlader();
+  klara.c();
+  await ladda();
+  klara.b();
+  await Promise.all([forsta, andra]);
+  assert.deepEqual(byten, ["c"]);
+  assert.equal(logg.ritade, 3); // varje klädsel ritas en gång
+});
+
+test("byter eleven kläder medan figuren laddas har hen de nya på sig i rummet", async () => {
+  const { klara, vanta } = sega(), { gang, logg } = skapaSida({ vanta });
+  const inne = gang.gaIn();
+  logg.klader = ["halsduk"];
+  await gang.nyaKlader();
+  klara.keps();
+  await ladda();
+  assert.ok(!gang.inne); // den gamla klädseln visas aldrig
+  klara.halsduk();
+  await inne;
+  assert.ok(gang.inne);
+  assert.equal(logg.ritade, 2);
+});
+
+test("mellanslag hoppar efter ett musklick på Rum 2, men tangentbordet behåller knappen", async () => {
+  const { gang, m, titel, yta, scen } = skapaSida({ rum: [{}, {}] });
+  const hud = skapaHud({ titel, helskarm: null, namn: (n) => n, vid: { bytRum(i) { if (m.bytRum(i)) hud.visa({ m, tips: "" }); } } });
+  hud.visa({ m, tips: "" });
+  await gang.gaIn();
+  const klicka = (i, detail) => {
+    titel.children[i].focus();
+    titel.children[i].dispatchEvent(new Handelse("click", { detail }));
+  };
+  klicka(1, 1); // detail 1 = mus eller finger
+  assert.ok(document.activeElement === yta);
+  rigg.fonster.dispatchEvent(new Handelse("keydown", { key: " ", target: document.activeElement }));
+  for (let i = 1; i < 6; i++) scen.ruta(0.04, 100 + i * 40);
+  assert.ok(gang.inne.figur.kropp.position.y > 0.15);
+  klicka(0, 0); // Enter på knappen
+  assert.ok(document.activeElement === titel.children[0]);
+  hud.stada();
+  gang.gaUt();
+  const b = document.createElement("button");
+  titel.append(b);
+  b.focus();
+  b.dispatchEvent(new Handelse("click", { detail: 1 }));
+  assert.ok(document.activeElement === b); // i möbleringen rörs inte fokus
+});
+
+test("Escape stänger det som ligger ovanpå rummet först, och går ut först nästa gång", async () => {
+  const { gang, logg } = skapaSida(), escape = (o) => rigg.fonster.dispatchEvent(new Handelse("keydown", { key: "Escape", ...o }));
+  await gang.gaIn();
+  logg.ovanpa = ["menyn", "panelen"];
+  for (const kvar of [["menyn"], []]) {
+    escape();
+    assert.deepEqual([logg.ovanpa, !!gang.inne], [kvar, true]);
+  }
+  escape({ defaultPrevented: true }); // husvärlden stängde menyn själv
+  assert.ok(gang.inne);
+  escape();
+  assert.ok(!gang.inne);
+});
+
+test("husvärlden stänger menyn före panelen, och säger till att Escape är använd", () => {
+  const kod = readFileSync(new URL("../src/pages-varld.js", import.meta.url), "utf8");
+  const [, fn] = /function stangOverst\(\) \{\n([\s\S]*?)\n  \}\n/.exec(kod);
+  const kor = (meny, panel, niva = "rum") => {
+    const gjort = [], verktygMeny = { hidden: !meny };
+    const svar = new Function("verktygMeny", "verktygTrigger", "view", "stage", "rumLager", "stangMeny", "stangPaneler", fn)(
+      verktygMeny, { focus() {} }, { querySelectorAll: () => [{ hidden: true }, { hidden: !panel }] }, { dataset: { niva } }, { querySelector: () => null },
+      () => gjort.push("meny"), () => gjort.push("panel"));
+    return [svar, gjort.join()];
+  };
+  assert.deepEqual([kor(true, true), kor(false, true), kor(false, false)], [[true, "meny"], [true, "panel"], [false, ""]]);
+  assert.deepEqual(kor(false, true, "hus"), [false, ""]); // de andra nivåerna är som förut
+  assert.match(kod, /e\.key === "Escape" && !e\.defaultPrevented && stangOverst\(\)\) e\.preventDefault\(\)/);
+  assert.match(kod, /oppnaRumSida\(\{[^\n]*stangOverst/);
 });
 
 test("pilarna på skärmen: mitt på händer inget, och ett hörn är snett", () => {

@@ -5,7 +5,7 @@
 //   golv.fri(x, z)                   får figuren stå här?
 //   golv.ga(p, dx, dz) → { x, z }    ett steg. Tar det emot glider figuren längs möbeln eller väggen
 //   golv.narmast(p) → { x, z } | null   p själv, eller närmaste lediga plats. null = hela golvet är fullt
-//   golv.trangt(p)                   är figuren instängd på en liten fläck?
+//   golv.trangt(p, dorrar)           är figuren instängd? Den når inte en av dörrarna [{ x, z }] eller det mesta av golvet
 //
 // Mattor, väggsaker, djur och det som står på en möbel är inte i vägen (golvHinder i rum-ledigt.js).
 // Ett steg är aldrig så långt att det kan hoppa över en möbel: möbler är minst en halv meter.
@@ -18,6 +18,7 @@ const EPS = 1e-6;
 const STEG = 0.25; // möblerna står på jämna halvmeter, så mitten av varje springa är en jämn fjärdedel
 const LANGST = 0.3;
 const TRANGT = 12; // rutor à 0,25 × 0,25: under en kvadratmeter
+const VID_DORR = 0.5; // så nära dörren ska figuren komma. Rutan längst ut är en fjärdedel från väggen
 
 export function skapaGolv(rum) {
   const { luft, vagg } = GANG, halvB = rum.matt.b / 2, halvD = rum.matt.d / 2;
@@ -49,19 +50,19 @@ export function skapaGolv(rum) {
       }
       return bast;
     },
-    trangt(p) {
+    trangt(p, dorrar = []) {
       const kvar = [...rutor()];
       if (kvar.length <= TRANGT) return true;
       const nara = (a, b) => Math.abs(a.x - b.x) + Math.abs(a.z - b.z) < STEG + EPS;
       const ko = kvar.filter((r) => Math.abs(r.x - p.x) < STEG && Math.abs(r.z - p.z) < STEG), sedda = new Set(ko);
       for (const r of ko) {
-        if (ko.length > TRANGT) return false;
         for (const n of kvar) if (!sedda.has(n) && nara(r, n)) {
           sedda.add(n);
           ko.push(n);
         }
       }
-      return ko.length <= TRANGT;
+      return ko.length <= TRANGT || ko.length < kvar.length / 2
+        || dorrar.some((d) => !ko.some((r) => Math.hypot(r.x - d.x, r.z - d.z) < VID_DORR));
     },
   };
 }

@@ -109,7 +109,7 @@ export function skapaInne({ scen, bilder, lugnt, yta, rum: forstaRum, plats = nu
     sitter = null;
     armerad = { ...p };
     scen.lysVid(p);
-    if (golv.trangt(p)) vid.sag(TEXT.trangt);
+    if (golv.trangt(p, dorrar.filter((d) => d.till !== null).map((d) => d.golv))) vid.sag(TEXT.trangt);
   }
   function innanfor(dorr) {
     const { x, z, in: inat, riktning } = dorr.golv;

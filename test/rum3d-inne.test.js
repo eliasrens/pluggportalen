@@ -105,6 +105,21 @@ test("ett helt fullt rum går inte att gå in i, och en liten fläck ger ett tip
   assert.equal(g.logg.ut, 1);
 });
 
+test("tipset om Möblera kommer när en dörr eller det mesta av golvet inte går att nå", () => {
+  const sagt = (rum) => {
+    const g = rigg.gaIn({ rum }), text = g.logg.sagt.join();
+    g.stang();
+    return /Möblera/.test(text);
+  };
+  const ficka = { bokhylla: { x: -2.25, z: 1.25, r: 0 }, "bokhylla#2": { x: -3.25, z: 1.25, r: 0 }, "bokhylla#3": { x: -2.25, z: 2.25, r: 1 } };
+  assert.equal(sagt([ficka]), true); // 1,5 × 1,5 meter vid dörren
+  assert.equal(sagt([ficka, {}]), true);
+  const mur = Object.fromEntries([-2.5, -1.5, -0.5, 0.5, 1.5, 2.5].map((z, i) => [i ? `garderob#${i + 1}` : "garderob", { x: 2.25, z, r: 1 }]));
+  assert.equal(sagt([mur, {}]), true); // det mesta av golvet nås, men inte dörren till rum 2
+  assert.equal(sagt([mur]), false); // ingen dörr där bakom
+  assert.equal(sagt([{ soffa: { x: 0.25, z: -2.5, r: 0 }, matbord: { x: 0, z: 0.25, r: 0 } }, {}]), false);
+});
+
 test("mattor går man på, och djuren stänger inte in någon", () => {
   const g = rigg.gaIn({ rum: [{ matta: { x: -1.75, z: 2, r: 0 } }], djur: [{ "hund#1": { x: 0, z: 2 } }] });
   g.ner("w");

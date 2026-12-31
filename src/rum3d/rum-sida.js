@@ -2,11 +2,12 @@
 // Rummet i 3D (#1011): rumsnivån i appen. Sätter ihop scenen, möbleringen, lådan och
 // sparningen. Laddas bara med import() från pages-varld.js.
 //
-//   const sida = oppnaRumSida({ lager, titel, vidFarg, avatar });
+//   const sida = oppnaRumSida({ lager, titel, vidFarg, avatar, stangOverst });
 //     lager    elementet rummet visas i (#rum-lager)
 //     titel    där rumsknapparna läggs
 //     vidFarg(rum, paletteId)   väggfärgen ändrades (rum 1:s är också husets)
 //     avatar() → { avatarId, avatarItems }   figuren som går i rummet
+//     stangOverst() → bool      Escape: stäng verktygsmenyn eller panelen ovanpå rummet, om någon är öppen
 //   sida.nyaKlader()            eleven bytte kläder
 //   sida.stang() → Promise      sparar och städar. Går att anropa flera gånger
 //
@@ -49,7 +50,7 @@ const TEXT = {
 /** Tomt i alla rum: eleven har inte möblerat än. */
 const forstaGangen = (rumLista) => rumLista.every((r) => !Object.keys(r.saker).length && !Object.keys(r.djur).length);
 
-export function oppnaRumSida({ lager, titel, vidFarg = () => {}, avatar = () => ({}), laddaScen = laddaRumScen }) {
+export function oppnaRumSida({ lager, titel, vidFarg = () => {}, avatar = () => ({}), stangOverst = () => false, laddaScen = laddaRumScen }) {
   const meId = currentStudentId();
   const lugnt = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const rot = document.createElement("div");
@@ -62,7 +63,7 @@ export function oppnaRumSida({ lager, titel, vidFarg = () => {}, avatar = () => 
   let stangd = false, funnits = false, bild = 0, forra = 0, varFri = true, osparat = false, visatRum = null;
   const ljus = lasLjusval(meId);
   const gang = skapaGang({
-    rot, yta, lugnt, ljus, avatar,
+    rot, yta, titel, lugnt, ljus, avatar, stangOverst,
     rummet: () => ({ scen, m, spar, hud }),
     vid: {
       in() {

@@ -1,7 +1,9 @@
 // ============================================================================
 // Rummet i 3D (#1012): in i rummet och ut till möbleringen igen.
 //
-//   const gang = skapaGang({ rot, yta, lugnt, ljus, avatar, rummet, vid })
+//   const gang = skapaGang({ rot, yta, titel, lugnt, ljus, avatar, stangOverst, rummet, vid })
+//     titel      elementet med rumsknapparna. Det ligger utanför rot
+//     stangOverst() → bool   stänger menyn eller panelen som ligger ovanpå rummet, om någon är öppen
 //     avatar() → { avatarId, avatarItems }
 //     rummet() → { scen, m, spar, hud }     det som är öppet just nu, scen = null när 3D inte går att visa
 //     vid { in(), ut(), bytRum(i), visa() }   sidan stänger av möbleringen, och slår på den igen
@@ -30,15 +32,28 @@ const TEXT = {
 };
 const FINGER = "rum3d-finger", INNE = "rum3d-inne";
 
-export function skapaGang({ rot, yta, lugnt, ljus, avatar, rummet, vid, laddaFigur = laddaFigurBilder }) {
-  let inne = null, knappar = null, figur = null, plats = null, paVag = false;
+export function skapaGang({ rot, yta, titel, lugnt, ljus, avatar, stangOverst, rummet, vid, laddaFigur = laddaFigurBilder }) {
+  let inne = null, knappar = null, figur = null, pa = null, plats = null, paVag = false;
   yta.setAttribute("aria-label", YTA.moblera);
 
-  /** Bilderna på elevens figur. De ritas om när kläderna är andra. */
+  const klader = () => {
+    const { avatarId, avatarItems } = avatar();
+    return JSON.stringify([avatarId, avatarItems]);
+  };
+  /** Bilderna på elevens figur, i de kläder hen har när de är klara. Byter hen under tiden hämtas de nya. */
   async function hamtaFigur() {
-    const o = avatar(), nyckel = JSON.stringify([o.avatarId, o.avatarItems]);
-    if (figur?.nyckel !== nyckel) figur = { nyckel, bilder: await laddaFigur({ ...o, bredd: FIGUR_BREDD, gransMs: FIGUR_MS }) };
-    return figur.bilder;
+    for (;;) {
+      const nyckel = klader();
+      if (figur?.nyckel !== nyckel) figur = { nyckel, bilder: laddaFigur({ ...avatar(), bredd: FIGUR_BREDD, gransMs: FIGUR_MS }) };
+      const denna = figur;
+      try {
+        const bilder = await denna.bilder;
+        if (klader() === nyckel) return bilder;
+      } catch (err) {
+        if (figur === denna) figur = null; // nästa gång görs ett nytt försök
+        if (klader() === nyckel) throw err;
+      }
+    }
   }
 
   async function gaIn() {
@@ -66,10 +81,12 @@ export function skapaGang({ rot, yta, lugnt, ljus, avatar, rummet, vid, laddaFig
     knappar = skapaGaHud({ vid: { ut: gaUt, anvand: () => inne?.anvand(), hoppa: () => inne?.hoppa(), knapp: (dir) => inne?.styr.knapp(dir) } });
     rot.append(...knappar.delar);
     hud.sag(rot.classList.contains(FINGER) ? TEXT.finger : TEXT.tangenter);
+    pa = bilder;
     inne = skapaInne({
       scen, bilder, lugnt, yta, rum: m.rum, plats,
       vid: {
-        tips: (text) => knappar.tips(text), sag: hud.sag, gaTill: vid.bytRum, ut: gaUt, visa: vid.visa, slappt: () => knappar?.slapp(),
+        tips: (text) => knappar.tips(text), sag: hud.sag, gaTill: vid.bytRum, visa: vid.visa, slappt: () => knappar?.slapp(),
+        ut: () => { if (!stangOverst()) gaUt(); }, // Escape
         arTand: (nyckel) => !ljus.slackta.has(nyckel),
         tand(nyckel, pa) {
           scen.tand(nyckel, pa);
@@ -113,7 +130,7 @@ export function skapaGang({ rot, yta, lugnt, ljus, avatar, rummet, vid, laddaFig
   /** En knapp som eleven klickat på ska inte ta emot mellanslag när hen går. */
   const vidKlick = (e) => { if (inne && e.detail > 0 && e.target.closest("button")) yta.focus(); };
   rot.addEventListener("pointerdown", vidPekare, true);
-  rot.addEventListener("click", vidKlick);
+  for (const el of [rot, titel]) el.addEventListener("click", vidKlick);
   rot.classList.toggle(FINGER, matchMedia("(pointer: coarse)").matches);
 
   return {
@@ -128,12 +145,14 @@ export function skapaGang({ rot, yta, lugnt, ljus, avatar, rummet, vid, laddaFig
     async nyaKlader() {
       if (!inne) return; // annars ritas de när eleven går in
       const bilder = await hamtaFigur().catch(() => null);
-      if (bilder && figur.bilder === bilder) inne?.byt(bilder);
+      if (!bilder || !inne || bilder === pa) return;
+      pa = bilder;
+      inne.byt(bilder);
     },
     stada() {
       avsluta();
       rot.removeEventListener("pointerdown", vidPekare, true);
-      rot.removeEventListener("click", vidKlick);
+      for (const el of [rot, titel]) el.removeEventListener("click", vidKlick);
     },
   };
 }
