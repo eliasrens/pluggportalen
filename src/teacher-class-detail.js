@@ -14,6 +14,7 @@
 import * as data from "./data.js";
 import { avatarEmoji } from "./avatars.js";
 import { el, esc } from "./teacher-shared.js";
+import { visaDetalj } from "./teacher-detalj.js";
 import { MAX_STARS_PER_MODE, areaModes, areaEarned, progressLevel } from "./teacher-class-stats.js";
 
 /** Svensk "senast spelad"-text ur ett Date (relativt idag). */
@@ -96,7 +97,7 @@ function starsLabel(stars, max) {
 }
 
 /**
- * Öppna detaljvyn (modal) för en elev.
+ * Öppna detaljvyn för en elev, i sidans detaljyta eller som en ruta (teacher-detalj.js).
  * @param {object} student   elevobjekt ({ id, namn, username, avatarId })
  * @param {object} progress  elevens redan inlästa progress
  * @param {object[]} subjects  alla ämnen ({ id, name })
@@ -121,22 +122,7 @@ export async function openStudentDetail(student, progress, subjects, loadAreas, 
     </div>
   </div>`);
 
-  const close = () => {
-    overlay.remove();
-    document.removeEventListener("keydown", onKey);
-    window.removeEventListener("hashchange", close);
-  };
-  const onKey = (e) => {
-    if (e.key === "Escape") close();
-  };
-  overlay.querySelector(".cx-modal-close").addEventListener("click", close);
-  overlay.addEventListener("click", (e) => {
-    if (e.target === overlay) close();
-  });
-  document.addEventListener("keydown", onKey);
-  // Modalen ligger i body – stäng den vid ruttbyte (Tillbaka/hash-byte, #463).
-  window.addEventListener("hashchange", close);
-  document.body.appendChild(overlay);
+  visaDetalj(overlay, student);
 
   const bodyEl = overlay.querySelector(".cx-modal-body");
 
@@ -198,19 +184,19 @@ function renderStudentDetail(d) {
     const weakChips = d.weak.map((r) => chip(r, "weak")).join("");
     const notChips = d.notStarted.map((r) => chip(r, "not")).join("");
     helpSection = `<div class="cx-detail-sec">
-      <h3>Behöver hjälp här 🎯</h3>
+      <h3>Behöver hjälp här</h3>
       ${d.weak.length ? `<p class="cx-chip-lbl">Låg stjärnandel:</p><div class="cx-chips">${weakChips}</div>` : ""}
       ${d.notStarted.length ? `<p class="cx-chip-lbl">Ej påbörjade områden:</p><div class="cx-chips">${notChips}</div>` : ""}
     </div>`;
   } else if (d.played > 0) {
-    helpSection = `<div class="cx-detail-sec"><h3>Behöver hjälp här 🎯</h3>
-      <p class="hint">Inga svaga områden – eleven ligger bra till överlag. 🎉</p></div>`;
+    helpSection = `<div class="cx-detail-sec"><h3>Behöver hjälp här</h3>
+      <p class="hint">Inga svaga områden – eleven ligger bra till överlag.</p></div>`;
   }
 
   // 3) Per ämne & område: stjärnandel + bästa resultat per läge.
   const subjectHtml = d.subjectBlocks.map((block) => renderSubjectBlock(block)).join("");
   const detailSection = subjectHtml
-    ? `<div class="cx-detail-sec"><h3>Per område 📚</h3>${subjectHtml}</div>`
+    ? `<div class="cx-detail-sec"><h3>Per område</h3>${subjectHtml}</div>`
     : `<p class="hint">Det finns inga arbetsområden med övningar än.</p>`;
 
   return el(`<div>${cards}${totalBar}${helpSection}${detailSection}</div>`);

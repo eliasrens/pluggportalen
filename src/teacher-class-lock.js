@@ -8,21 +8,23 @@
 // passerar – eller läraren trycker "Lås upp nu" – återgår eleverna automatiskt
 // (class-lock-watch.js lyssnar live på klass-dokumentet).
 //
-// Speglar teacher-class-modules.js (#412). Målen: klassens TILLDELADE områden
+// Målen: klassens TILLDELADE områden
 // (hela biblioteket om klassen saknar tilldelning, som elevens Plugga-lista)
 // med spelbart innehåll + registrets låsbara moduler (STUDENT_MODULES, #734).
 // En modul som klassen inte kan nå (opt-in ej påslagen, Mattematchen utan aktiv
 // period) visas men går inte att välja. Persistens: data-class-lock.js.
 //
-// Laddas DYNAMISKT från teacher-classes.js – aldrig i den statiska bootgrafen (#271).
+// Överst på Klassen → Schema och fokus (larare-klassen/schema.js, #995): först läget
+// just nu, sedan formuläret. Laddas med import() – aldrig i bootgrafen (#271).
 // ============================================================================
 
 import { visibleGamemodesForClassArea, normalizeEnabledModules, normalizeHiddenModules } from "./gamemode-visibility.js";
-import { el, esc, icon } from "./teacher-shared.js";
+import { errText } from "./teacher-shared.js";
 import {
   activeLock,
   areaKey,
   buildLock,
+  EFTER,
   formatKlockslag,
   formatKvar,
   lockLabel,
@@ -31,8 +33,13 @@ import {
   tillFromKlockslag,
 } from "./class-lock.js";
 import { setClassLock, clearClassLock, serverNow, syncServerClock } from "./data-class-lock.js";
+import { avsnitt, h, ikon, knapp, sparat } from "./larare-ui/index.js";
+import { hjalp } from "./larare-klassen/sida.js";
 
 const SNABBVAL_MIN = [15, 30, 45, 60]; // "+N min"-knapparna (bonus till klockslaget)
+const HJALP = "Så länge klassen är låst går inget annat att öppna, inte ens med en direktlänk. När tiden är ute, eller när du låser upp, får eleverna tillbaka allt utan att ladda om sidan.";
+/** Vad en elev som har lämnat in provet får göra (väljs när provet körs i klassen, #788). */
+const EFTER_TEXT = { [EFTER.OVNING]: "bara övning", [EFTER.KLASS]: "klassens vanliga läge", [EFTER.EGNA]: "delarna du valde när du startade provet" };
 
 /** Klassens relevanta områden som { id:"subj/area", namn, grupp } (som elevens lista). */
 function malOmraden(cls, library) {
@@ -53,7 +60,7 @@ function malOmraden(cls, library) {
 }
 
 // Registrets `villkor` → kan klassen nå modulen just nu? (lärarsidan, EN läsning
-// per öppnad panel). Fel → inte valbar. Villkor utan rad här = alltid valbar.
+// per öppnad sida). Fel → inte valbar. Villkor utan rad här = alltid valbar.
 const MAL_VILLKOR = {
   mattematchen: {
     skal: "ingen aktiv period",
@@ -93,174 +100,130 @@ function klockslagOm(min) {
   return formatKlockslag(d.getTime());
 }
 
+/** Raderna per grupp, i den ordning de kommer. */
+const perGrupp = (lista) => {
+  const ut = new Map();
+  lista.forEach((x) => ut.set(x.grupp, [...(ut.get(x.grupp) || []), x]));
+  return [...ut];
+};
+
 /**
- * Rendera "Fokusläge"-sektionen för klassen `cls` in i `host`.
- * @param {object} ctx
- * @param {object} cls        klassdokumentet (muteras: cls.lock vid spar)
- * @param {HTMLElement} host  värd-element att fylla
- * @param {Array} library     ämnen med sina område-dokument (loadLibrary)
+ * Fokusläget för klassen `cls`: { el, stada }.
+ * @param {object} cls     klassdokumentet (muteras: cls.lock vid spar)
+ * @param {Array} library  ämnen med sina område-dokument (loadLibrary)
  * @param {{onChange?:Function}} [opts] onChange anropas efter sparat lås/upplåsning
- *   (klassvyn ritar om masterns 🔒 direkt, #449 F1)
+ *   (klassvalet i menyn visar låset direkt, #449 F1)
  */
-export async function renderClassLock(ctx, cls, host, library, { onChange } = {}) {
+export async function klassensFokuslage(cls, library, { onChange } = {}) {
   await syncServerClock().catch(() => 0);
   const omraden = malOmraden(cls, library);
   const moduler = await malModuler(cls);
   const start = activeLock(cls, serverNow());
 
-  // Mål-dropdown: Plugga-områden grupperade per ämne, sedan Läsning och Moduler
-  // (registrets lockGrupp). Ett mål klassen inte når är gråat – utom det som
-  // redan är låst, så läraren kan flytta sluttiden.
-  const grupper = new Map();
-  omraden.forEach((o) => grupper.set(o.grupp, [...(grupper.get(o.grupp) || []), o]));
-  const optgroup = (label, html) => `<optgroup label="${esc(label)}">${html}</optgroup>`;
-  const omradeOpts = [...grupper]
-    .map(([grupp, lista]) => optgroup(`Plugga · ${grupp}`, lista
-      .map((o) => `<option value="omrade:${esc(o.id)}">${esc(o.emoji)} ${esc(o.namn)}</option>`)
-      .join("")))
-    .join("");
-  const modGrupper = new Map();
-  moduler.forEach((m) => modGrupper.set(m.grupp, [...(modGrupper.get(m.grupp) || []), m]));
+  // Målen: Plugga-områden per ämne, sedan Läsning och Moduler (registrets lockGrupp).
+  // Ett mål klassen inte når är gråat – utom det som redan är låst, så läraren kan
+  // flytta sluttiden.
   const valbar = (m) => !m.skal || start?.mal.typ === m.typ;
-  const modulOpts = [...modGrupper]
-    .map(([grupp, lista]) => optgroup(grupp, lista
-      .map((m) => `<option value="${esc(m.typ)}"${valbar(m) ? "" : " disabled"}>${esc(m.ikon)} ${esc(m.namn)}${
-        m.skal ? ` (${esc(m.skal)})` : ""}</option>`)
-      .join("")))
-    .join("");
+  const val = (value, text, disabled = false) => h("option", { value, disabled }, text);
   // Låst till ett provtillfälle (#740): målet går inte att välja här, men det
   // aktiva låset ska kunna flyttas (sluttid) utan att tappa sitt tillfälle.
   const tillfalleMal = start && lockTargetModule(start.mal.typ)?.lockId ? start.mal : null;
-  const tillfalleOpt = tillfalleMal
-    ? optgroup(lockTargetModule(tillfalleMal.typ).label,
-      `<option value="${esc(tillfalleMal.typ)}">${esc(lockTargetModule(tillfalleMal.typ).ikon)} ${esc(lockLabel(start))}</option>`)
-    : "";
+  const provet = tillfalleMal && lockTargetModule(tillfalleMal.typ);
+  const malEl = h("select", { class: "lu-inmatning kl-mal", "aria-label": "Lås klassen till" },
+    provet && h("optgroup", { label: provet.label }, val(tillfalleMal.typ, `${provet.ikon} ${lockLabel(start)}`)),
+    perGrupp(omraden).map(([grupp, lista]) => h("optgroup", { label: `Plugga · ${grupp}` }, lista.map((o) => val(`omrade:${o.id}`, `${o.emoji} ${o.namn}`)))),
+    perGrupp(moduler).map(([grupp, lista]) => h("optgroup", { label: grupp }, lista.map((m) => val(m.typ, `${m.ikon} ${m.namn}${m.skal ? ` (${m.skal})` : ""}`, !valbar(m))))));
+  const tillEl = h("input", { type: "time", step: "60", class: "lu-inmatning", "aria-label": "Till klockan" });
+  const doljEl = h("input", { type: "checkbox", class: "lu-kryss" });
 
-  const box = el(`<div>
-    <p class="hint">Lås <b>${esc(cls.name || cls.id)}</b> till <b>ett</b> område eller en modul
-      (Läsresan, Ekvationsresan …) fram till ett klockslag. Under tiden ser eleverna bara det –
-      andra områden och moduler går inte att öppna, inte ens via en direktlänk. När klockslaget passerar (eller du låser upp) får klassen
-      automatiskt tillbaka allt, utan att någon behöver ladda om sidan.</p>
-    <div class="lock-status"></div>
-    <div class="row-inline" style="margin-top:10px;flex-wrap:wrap;gap:8px">
-      <label>Mål
-        <select class="select lock-mal" aria-label="Mål för fokusläget">
-          ${tillfalleOpt}
-          ${omradeOpts}
-          ${modulOpts}
-        </select>
-      </label>
-      <label>Till klockan
-        <input class="cell lock-till" type="time" step="60" aria-label="Sluttid (klockslag)" />
-      </label>
-    </div>
-    <div class="row-inline" style="margin-top:8px;flex-wrap:wrap;gap:6px">
-      <span class="hint" style="margin:0">Snabbval:</span>
-      ${SNABBVAL_MIN.map((m) => `<button class="btn ghost small" data-snabb="${m}">+${m} min</button>`).join("")}
-    </div>
-    <label class="member-row" style="margin-top:10px;max-width:520px">
-      <input type="checkbox" class="lock-dolj" />
-      <span class="member-avatar">${icon("eye", 20)}</span>
-      <span class="member-name">Dölj allt annat</span>
-    </label>
-    <p class="hint" style="margin:4px 0 0">Ikryssat döljs även shoppen, huset, gården och rummet –
-      bara målet syns. Annars döljs bara de andra områdena och modulerna (Plugga, Läsresan,
-      Ekvationsresan …).</p>
-    <div class="row-inline" style="margin-top:12px">
-      <button class="btn gron small" data-act="lock-save">${icon("lock", 16)}<span>Lås klassen</span></button>
-      <button class="btn ghost small danger" data-act="lock-clear">Lås upp nu</button>
-      <span class="lock-result"></span>
-    </div>
-  </div>`);
-
-  const statusEl = box.querySelector(".lock-status");
-  const malEl = box.querySelector(".lock-mal");
-  const tillEl = box.querySelector(".lock-till");
-  const doljEl = box.querySelector(".lock-dolj");
-  const saveBtn = box.querySelector('[data-act="lock-save"]');
-  const clearBtn = box.querySelector('[data-act="lock-clear"]');
-  const resultEl = box.querySelector(".lock-result");
-
-  // Förifyll formuläret med ett aktivt lås (annars: första målet, om 45 min).
-  if (start) {
-    malEl.value = start.mal.typ === "omrade" ? `omrade:${start.mal.id}` : start.mal.typ;
-    tillEl.value = formatKlockslag(start.till);
-    doljEl.checked = start.doljOvrigt;
-  } else {
-    tillEl.value = klockslagOm(45);
-  }
-
-  // Live-status: aktivt lås + återstående tid (tickar varje sekund medan
-  // panelen är öppen; stoppar sig själv när den tagits bort ur DOM:en).
-  const ritaStatus = () => {
+  // --- Läget just nu --------------------------------------------------------------
+  const rubriken = h("p", { class: "kl-nu-text" }), under = h("p", { class: "lu-svag" });
+  const lasUpp = knapp({ text: "Lås upp nu", onClick: () => gor(lasUpp, "Klassen är upplåst", async () => {
+    await clearClassLock(cls.id);
+    delete cls.lock;
+  }) });
+  const nu = h("div", { class: "kl-nu" }, ikon("lock", 24), h("div", { class: "lu-vaxer" }, rubriken, under), lasUpp);
+  const skriv = (el, text) => { if (el.textContent !== text) el.textContent = text; };
+  const ritaNu = () => {
     const lock = activeLock(cls, serverNow());
-    saveBtn.querySelector("span").textContent = lock ? "Uppdatera låset" : "Lås klassen";
-    clearBtn.hidden = !lock;
-    statusEl.innerHTML = lock
-      ? `<div class="msg ok-inline" style="display:block">🔒 <b>Låst</b> till
-          <b>${esc(lockLabel(lock))}</b> fram till <b>${formatKlockslag(lock.till)}</b>
-          – ${formatKvar(lock.till - serverNow())} kvar${lock.doljOvrigt ? " · allt annat dolt" : ""}</div>`
-      : `<p class="hint" style="margin:0">🔓 Klassen är inte låst – eleverna ser alla sina områden.</p>`;
+    nu.classList.toggle("kl-nu-last", !!lock);
+    lasUpp.hidden = !lock;
+    skriv(las.querySelector(".lu-knapp-text"), lock ? "Uppdatera låset" : "Lås klassen");
+    skriv(rubriken, lock ? `Låst till ${lockLabel(lock)} till ${formatKlockslag(lock.till)}` : "Klassen är inte låst");
+    skriv(under, lock
+      ? [`${formatKvar(lock.till - serverNow())} kvar`, lock.doljOvrigt && "allt annat är dolt", EFTER_TEXT[lock.efter?.lage] && `efter inlämnat prov: ${EFTER_TEXT[lock.efter.lage]}`].filter(Boolean).join(" · ")
+      : "Eleverna ser alla sina områden.");
   };
-  ritaStatus();
-  const tick = setInterval(() => (box.isConnected ? ritaStatus() : clearInterval(tick)), 1000);
 
-  box.querySelectorAll("[data-snabb]").forEach((b) =>
-    b.addEventListener("click", () => (tillEl.value = klockslagOm(Number(b.dataset.snabb))))
-  );
-
-  const visa = (html) => (resultEl.innerHTML = html);
-  const upptagen = async (btn, text, fn) => {
-    const old = btn.innerHTML;
-    btn.disabled = true;
-    btn.textContent = text;
-    visa("");
+  // --- Formuläret -------------------------------------------------------------------
+  const kvitto = sparat(), fel = h("p", { class: "lu-fel", role: "alert" });
+  const varden = () => [malEl.value, tillEl.value, doljEl.checked];
+  let gallande;
+  const andrat = () => {
+    const ja = varden().some((v, i) => v !== gallande[i]);
+    angra.hidden = !ja;
+    if (ja) form.setAttribute("data-osparat", "Lås klassen eller ångra ändringarna innan du går vidare.");
+    else form.removeAttribute("data-osparat");
+  };
+  const satt = (v) => { [malEl.value, tillEl.value, doljEl.checked] = v; fel.textContent = ""; andrat(); };
+  /** Skriv låset. Går det fel står felet vid knapparna och formuläret är orört. */
+  async function gor(b, klart, fn) {
+    b.disabled = true;
+    fel.textContent = "";
+    kvitto.rensa();
     try {
       await fn();
+      onChange?.();
+      kvitto.visa(klart);
     } catch (err) {
-      visa(`<span class="err-inline">Kunde inte spara: ${esc(err.message)}</span>`);
-    } finally {
-      btn.disabled = false;
-      btn.innerHTML = old;
-      ritaStatus();
+      fel.textContent = err.besked || `Det gick inte att spara. ${errText(err)}`;
     }
-  };
+    b.disabled = false;
+    ritaNu();
+    if (b.hidden) las.focus();
+  }
+  const nej = (besked) => Object.assign(new Error(besked), { besked });
+  const las = knapp({ text: "Lås klassen", typ: "huvud", onClick: () => gor(las, "Klassen är låst", async () => {
+    const till = tillFromKlockslag(tillEl.value, serverNow());
+    if (!till) throw nej(`Välj ett klockslag senare idag, till exempel ${klockslagOm(30)}.`);
+    const valt = malEl.value, doljOvrigt = doljEl.checked;
+    const omrade = valt.startsWith("omrade:") ? omraden.find((o) => `omrade:${o.id}` === valt) : null;
+    const modul = moduler.find((m) => m.typ === valt && valbar(m));
+    const lock = buildLock(
+      omrade
+        ? { typ: "omrade", id: omrade.id, namn: omrade.namn, till, doljOvrigt }
+        : tillfalleMal && valt === tillfalleMal.typ
+        ? { ...tillfalleMal, till, doljOvrigt, efter: start.efter } // efter-valet (#788) följer med
+        : { typ: modul?.typ, till, doljOvrigt }
+    );
+    if (!lock) throw nej("Välj vad klassen ska låsas till.");
+    cls.lock = await setClassLock(cls.id, lock);
+    gallande = varden();
+    andrat();
+  }) });
+  const angra = knapp({ text: "Ångra", typ: "tyst", onClick: () => { satt(gallande); las.focus(); } });
 
-  saveBtn.addEventListener("click", () =>
-    upptagen(saveBtn, "Låser…", async () => {
-      const till = tillFromKlockslag(tillEl.value, serverNow());
-      if (!till) {
-        visa(`<span class="err-inline">Välj ett klockslag senare idag (t.ex. ${klockslagOm(30)}).</span>`);
-        return;
-      }
-      const val = malEl.value;
-      const omrade = val.startsWith("omrade:") ? omraden.find((o) => `omrade:${o.id}` === val) : null;
-      const modul = moduler.find((m) => m.typ === val && valbar(m));
-      const lock = buildLock(
-        omrade
-          ? { typ: "omrade", id: omrade.id, namn: omrade.namn, till, doljOvrigt: doljEl.checked }
-          : tillfalleMal && val === tillfalleMal.typ
-          ? { ...tillfalleMal, till, doljOvrigt: doljEl.checked, efter: start.efter } // efter-valet (#788) följer med
-          : { typ: modul?.typ, till, doljOvrigt: doljEl.checked }
-      );
-      if (!lock) {
-        visa(`<span class="err-inline">Välj ett mål att låsa klassen till.</span>`);
-        return;
-      }
-      cls.lock = await setClassLock(cls.id, lock);
-      onChange?.();
-      visa(`<span class="ok-inline">✓ Låst – eleverna ser bara ${esc(lockLabel(lock))} till ${formatKlockslag(till)}</span>`);
-    })
-  );
+  const form = h("div", { class: "kl-lasform", on: { input: () => andrat() } },
+    h("div", { class: "kl-falt" },
+      h("label", { class: "lu-falt" }, h("span", {}, "Lås till"), malEl),
+      h("label", { class: "lu-falt" }, h("span", {}, "Till klockan"), tillEl),
+      h("div", { class: "lu-knappar", role: "group", "aria-label": "Snabbval för sluttiden" }, SNABBVAL_MIN.map((m) =>
+        knapp({ text: `+${m} min`, typ: "lank", onClick: () => { tillEl.value = klockslagOm(m); andrat(); } })))),
+    h("label", { class: "kl-kryss" }, doljEl, h("span", { class: "kl-kryssnamn" }, "Dölj allt annat",
+      h("span", { class: "lu-hjalp" }, "Döljer också shoppen, huset, gården och rummet. Annars döljs bara de andra områdena och delarna."))),
+    h("div", { class: "lu-knappar" }, las, angra, kvitto.el), fel);
 
-  clearBtn.addEventListener("click", () =>
-    upptagen(clearBtn, "Låser upp…", async () => {
-      await clearClassLock(cls.id);
-      delete cls.lock;
-      onChange?.();
-      visa(`<span class="ok-inline">✓ Upplåst – klassen ser alla sina områden igen</span>`);
-    })
-  );
+  // Förifyllt med det aktiva låset, annars första målet om 45 min.
+  if (start) malEl.value = start.mal.typ === "omrade" ? `omrade:${start.mal.id}` : start.mal.typ;
+  else malEl.value = [...malEl.querySelectorAll("option")].find((o) => !o.disabled)?.value || "";
+  tillEl.value = start ? formatKlockslag(start.till) : klockslagOm(45);
+  doljEl.checked = !!start?.doljOvrigt;
+  gallande = varden();
+  andrat();
+  ritaNu();
+  const tick = setInterval(ritaNu, 1000); // tiden kvar
 
-  host.replaceChildren(box);
+  const rubrik = avsnitt("Fokusläge"), fraga = hjalp(HJALP, null, "Hjälp om fokusläge");
+  rubrik.append(fraga.knapp);
+  return { el: h("section", { class: "kl-fokus" }, rubrik, fraga.text, nu, form), stada: () => clearInterval(tick) };
 }

@@ -158,13 +158,11 @@ describe("Versionsglapp efter en deploy (#878-regressionen)", () => {
   });
 });
 
-describe("Lärarens frågeval för hela klassen i Vad eleverna ser (#878)", () => {
-  const mod = readFileSync(new URL("../src/teacher-class-modules.js", import.meta.url), "utf8");
-  const sek = readFileSync(new URL("../src/teacher-classes-sections.js", import.meta.url), "utf8");
-  it("knappen under modullistan öppnar klassens panel (elev = null) med biblioteket", () => {
-    assert.match(mod, /data-act="md-klass"/);
-    assert.match(mod, /import\("\.\/matchdagen\/larare\/md-anpassningar-panel\.js"\)/);
-    assert.match(mod, /cls, elev: null, host: panel/);
-    assert.match(sek, /renderClassModules\(ctx, cls, modulesEl, \{\s*loadLibrary: \(\) => store\.loadLibrary\(\)/);
+describe("Lärarens frågeval för hela klassen i Vad eleverna ser (#878, #995)", () => {
+  const las = (f) => readFileSync(new URL(`../src/${f}`, import.meta.url), "utf8");
+  it("raden Matchdagen öppnar klassens panel (elev = null) med biblioteket", () => {
+    assert.match(las("larare-klassen/ser-spel.js"), /matchdagen: \(\) => \{\s*const md = klassPanel\(vy/);
+    assert.match(las("larare-klassen/elev-panel.js"), /const md = matchdagen\(vy, null, andrat\)/);
+    assert.match(las("larare-klassen/elev-panel.js"), /renderPanel\(ctx, \{ cls, elev, host: el, avbryt, loadLibrary: \(\) => store\.loadLibrary\(\)/);
   });
 });

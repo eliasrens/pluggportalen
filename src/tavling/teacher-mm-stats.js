@@ -19,6 +19,7 @@
 
 import { avatarEmoji } from "../avatars.js";
 import { el, esc, emptyState, icon } from "../teacher-shared.js";
+import { visaDetalj } from "../teacher-detalj.js";
 import { MM_COLUMNS, sortMmRows, nextMmSort, studentRows, formatPeriod, PHASE_LABEL } from "./mm-teacher-core.js";
 import { competitionPhase, toMs } from "./mm-core.js";
 import { pctLevel } from "../lasresan/teacher-rows.js";
@@ -41,7 +42,7 @@ function rowHtml(r, student) {
   const name = r.namn;
   const num = (v) => (r.started ? String(v) : dash);
   const pct = (v) => (v == null ? dash : `${v}%`);
-  return `<tr class="lrt-row${r.started ? "" : " lrt-not-started"}" data-student="${esc(r.studentId)}" tabindex="0"
+  return `<tr class="lrt-row${r.started ? "" : " lrt-not-started"}" data-student="${esc(r.studentId)}" data-lu-valj="${esc(r.studentId)}" tabindex="0"
       role="button" title="Klicka för Mattematchen-statistik om ${esc(name)}">
     <th class="lrt-name" scope="row">
       <span class="cx-avatar">${avatarEmoji(student && student.avatarId)}</span>
@@ -152,7 +153,7 @@ export function tablesHtml(tables) {
   <p class="hint mmt-not">7 × 8 räknas i både 7:ans och 8:ans tabell (7 × 7 en gång).</p>`;
 }
 
-/** Elevdetalj (modal) för en tävling. */
+/** Elevens detaljer för en tävling. */
 export function openMmStudentDetail(student, row, { competition, loadTraining } = {}) {
   ensureMmTeacherCss();
   const s = row.summary;
@@ -185,19 +186,7 @@ export function openMmStudentDetail(student, row, { competition, loadTraining } 
       </div>
     </div>
   </div>`);
-  const close = () => {
-    overlay.remove();
-    document.removeEventListener("keydown", onKey);
-    window.removeEventListener("hashchange", close);
-  };
-  const onKey = (e) => e.key === "Escape" && close();
-  overlay.querySelector(".cx-modal-close").addEventListener("click", close);
-  overlay.addEventListener("click", (e) => e.target === overlay && close());
-  document.addEventListener("keydown", onKey);
-  // Modalen ligger i body – stäng den vid ruttbyte (Tillbaka/hash-byte, #463).
-  window.addEventListener("hashchange", close);
-  document.body.appendChild(overlay);
-  overlay.querySelector(".cx-modal-close").focus();
+  const { close } = visaDetalj(overlay, student);
 
   const tHost = overlay.querySelector(".mmt-traning-body");
   const load = loadTraining || (async (uid) => (await defaultData()).loadTrainingTotals(uid));

@@ -5,8 +5,9 @@
 //   * modulAv(cls, id) – är modulen avstängd för klassen (hiddenModules, eller
 //     opt-in utan enabledModules)? Fliken visas då nedtonad med "· av".
 //   * avNotis – "X är avstängd för 4B. Eleverna ser den inte. Slå på den under
-//     Vad eleverna ser" (länk) överst i fliken; statistiken står kvar under.
-//   * lastStatsTab/sparaStatsTab – senast valda underflik, minns över sidbyten
+//     Vad eleverna ser" (länk) överst i delen, med knappen Slå på (#995);
+//     statistiken står kvar under.
+//   * lastStatsTab/sparaStatsTab – senast valda del, minns över sidbyten
 //     och omladdning (localStorage, med minnet som reserv).
 // Laddas bara via teacher-class.js (aldrig i den statiska bootgrafen, #271).
 // ============================================================================
@@ -22,7 +23,7 @@ export function modulAv(cls, id) {
   return !!m.optIn && !normalizeEnabledModules(cls?.enabledModules).includes(id);
 }
 
-/** "X är avstängd för 4B …" med länk till Vad eleverna ser; returnerar värden för innehållet. */
+/** "X är avstängd för 4B …" med Slå på (opts.slaPa) och länk till Vad eleverna ser; returnerar värden för innehållet. */
 export function avNotis(ctx, pane, tab, opts) {
   const namn = TOGGLABLE_MODULES.find((m) => m.id === tab.modul)?.label || tab.label;
   const klass = opts.cls.name || opts.cls.id;
@@ -30,7 +31,18 @@ export function avNotis(ctx, pane, tab, opts) {
   const box = el(`<div class="stats-av-notis msg warn" role="status">
     <b>${esc(namn)} är avstängd för ${esc(klass)}.</b> Eleverna ser den inte. Slå på den under
     <a href="${esc(href)}" class="stats-av-lank">Vad eleverna ser</a>.
+    ${opts.slaPa ? `<button type="button" class="btn small" data-act="sla-pa">Slå på</button> <span class="err-inline"></span>` : ""}
   </div>`);
+  const knapp = box.querySelector("[data-act]");
+  knapp?.addEventListener("click", async () => {
+    knapp.disabled = true;
+    try {
+      await opts.slaPa();
+    } catch (err) {
+      knapp.disabled = false;
+      box.querySelector(".err-inline").textContent = `Kunde inte spara: ${err.message}`;
+    }
+  });
   box.querySelector("a").addEventListener("click", (e) => {
     e.preventDefault();
     if (opts.visaSer) opts.visaSer();

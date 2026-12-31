@@ -1,33 +1,45 @@
 // ============================================================================
 // Pluggporten – lärarsidan: sidorna under Klassen (teacher-mina-klasser.js)
 // ----------------------------------------------------------------------------
-// #804, #994. Hur går det? | Elever | Vad eleverna ser | Schema och fokus |
-// Klasscentret (KLASS_SIDOR i teacher-mina-val.js), var och en med sin adress. De
-// visar de befintliga sektionerna ur CLASS_SECTIONS OFÖRÄNDRADE.
+// #804, #994, #995. Hur går det? | Elever | Vad eleverna ser | Schema och fokus |
+// Klasscentret (KLASS_SIDOR i teacher-mina-val.js), var och en med sin adress. Varje
+// sida byggs av sin fil i src/larare-klassen/ (kontraktet står i sida.js där).
 //
 // Sidorna är en och samma vy: går man från en till en annan byts innehållet på
 // plats, och klasser + elever läses EN gång per besök under Klassen (som förr).
-// Biblioteket läses när en sektion behöver det, progress bara för vald klass i
+// Biblioteket läses när en sida behöver det, progress bara för vald klass i
 // Hur går det?. Klassen väljs i menyn (onKlass i teacher-classes-store.js). Valet
-// speglas i adressen (?klass=&del=): klassbyten ersätter den, ett klick på en
-// underflik i Hur går det? blir ett eget steg för bakåtknappen.
+// speglas i adressen (?klass=&del=&oppen=&elev=): klassbyten ersätter den, ett klick
+// på en del eller en detalj blir ett eget steg för bakåtknappen.
 // Laddas med import() från teacher-classes.js (#271).
 // ============================================================================
 
 import * as data from "./data.js";
-import { el, esc, icon, teacherHead, teacherNav } from "./teacher-shared.js";
-import { countLabel, createClassStore, klasserAndrade, loadLibraryFrom, onKlass, readSavedClass, saveClass, studentCount } from "./teacher-classes-store.js";
-import { CLASS_SECTIONS, withLoading } from "./teacher-classes-sections.js";
+import { el, errText, esc, isTeacher, teacherNav, wireHashLinks } from "./teacher-shared.js";
+import { createClassStore, klasserAndrade, loadLibraryFrom, onKlass, readSavedClass, saveClass } from "./teacher-classes-store.js";
 import { filterClasses, myRole, studentsInClasses } from "./teacher-role.js";
 import { lastStatsTab } from "./teacher-stats-av.js";
 import { KLASSEN_BASE, klassHash, klassSida, laddningar, sidHjalp, sidSektioner, startVal } from "./teacher-mina-val.js";
-import { hjalpRuta } from "./teacher-hjalptext.js";
+import { enkelSida, laddaStil, narBorta } from "./larare-klassen/sida.js";
+import { allaSparade, narSparat, vantar } from "./larare-klassen/tur.js";
+import { farLamna, vaktaSidan } from "./larare-klassen/vakt.js";
+import { lasTema } from "./larare-ui/tema.js";
 
-const sektion = (key) => CLASS_SECTIONS.find((s) => s.key === key);
+/** Sidan → modulen som bygger den. */
+const SIDOR = {
+  hur: () => import("./larare-klassen/hur.js"),
+  elever: () => import("./larare-klassen/elever.js"),
+  ser: () => import("./larare-klassen/ser.js"),
+  schema: () => import("./larare-klassen/schema.js"),
+  klasscentret: () => import("./larare-klassen/klasscentret.js"),
+};
 const lasAdress = () => {
   const [path, query] = window.location.hash.split("?");
   return { sida: path.slice(KLASSEN_BASE.length + 1), query: new URLSearchParams(query || "") };
 };
+
+/** Så länge väntar sidan på det som sparas (utan nät blir det aldrig klart). */
+const TAK_MS = 5_000;
 
 const nyLaddning = laddningar();
 let monterad = null; // { page, visa } så länge man är kvar under Klassen
@@ -43,10 +55,15 @@ export function visaKlassen() {
 export async function mountKlassen(ctx) {
   const galler = nyLaddning();
   if (!galler()) return;
+  if (vantar()) { // klasserna läses när det som läraren nyss ändrade är sparat
+    ctx.app.replaceChildren(el(`<div class="spinner" role="status">Sparar…</div>`));
+    await allaSparade(TAK_MS);
+    if (!galler()) return;
+  }
   ctx.app.replaceChildren(el(`<div class="spinner">Laddar klasser…</div>`));
   let classes, students, role;
   try {
-    [classes, students, role] = await Promise.all([data.getClasses(), data.getStudents(), myRole()]);
+    [classes, students, role] = await Promise.all([data.getClasses(), data.getStudents(), myRole(), laddaStil()]);
   } catch (err) {
     if (galler()) ctx.app.replaceChildren(el(`<div class="panel"><div class="msg error">Kunde inte ladda klasser: ${esc(err.message)}</div></div>`));
     return;
@@ -60,74 +77,75 @@ export async function mountKlassen(ctx) {
   students = students.slice().sort((a, b) => String(a.namn || "").localeCompare(String(b.namn || ""), "sv"));
 
   const store = createClassStore({ classes, students, loadLibrary: () => loadLibraryFrom(data) });
-  const nu = { sida: "hur", del: null, oppen: null, admin: !!role.admin };
-  const page = el(`<div class="teacher-page teacher-dark mk-page"><div class="mk-topp"></div><section class="panel mk-klass" aria-label="Vald klass"></section></div>`);
+  const nu = { sida: "hur", del: null, oppen: null, elev: null, admin: !!role.admin };
+  const page = el(`<div class="teacher-page teacher-dark larare-ui mk-page" data-tema="${lasTema()}"><div class="mk-topp"></div><div class="mk-sida"></div></div>`);
   const topp = page.querySelector(".mk-topp");
-  const panel = page.querySelector(".mk-klass");
+  const panel = page.querySelector(".mk-sida");
   let visad = { id: undefined, sida: undefined };
-  let head = null;
+  let oppnadSida = null; // { el, visa?, synka?, stada? } ur SIDOR
+  let ritar = 0;
 
   const adress = () => klassHash(store.selectedId, nu.sida, nu);
   function persist({ steg = false } = {}) {
     if (window.location.hash.split("?")[0] !== `${KLASSEN_BASE}/${nu.sida}` || window.location.hash === adress()) return;
     history[steg ? "pushState" : "replaceState"](history.state, "", adress());
   }
-  // Hur går det?: underfliken minns (lastStatsTab). Ett klick är ett steg för bakåtknappen, resten inte.
-  let klickad = false;
-  page.addEventListener("click", (e) => (klickad = !!e.target.closest(".stats-tab")), true);
-  store.statsOpts = {
-    get tab() { return nu.del; },
-    onTab: (key) => {
-      const steg = klickad && !!nu.del && key !== nu.del;
-      klickad = false;
-      nu.del = key;
-      persist({ steg });
-    },
-    visaSer: () => ctx.go(klassHash(store.selectedId, "ser", { del: "spel" })),
-  };
-
-  function ritaKlass() {
-    const cls = store.selected();
-    if (!cls) {
-      head = null;
-      panel.replaceChildren(el(`<div class="cls-detail-empty"><p class="hint">${nu.admin
-        ? `Det finns inga klasser än – <a href="#/larare/admin/klasser?vy=ny" class="stats-av-lank">skapa en under Admin → Klasser</a>.`
-        : "Kontot har inga klasser än – admin väljer dem under Lärarkonton."}</p></div>`));
-      return;
+  /**
+   * En detalj öppnades på sidan ({ elev: id } eller { oppen: nyckel }) eller stängdes (null). Den
+   * första blir ett eget steg, så att bakåtknappen stänger den. Stänger man den med knappen går
+   * man samma steg tillbaka.
+   */
+  function oppnad(detalj) {
+    const fran = nu.elev || nu.oppen;
+    const till = { elev: null, oppen: null, ...detalj };
+    if (nu.elev === till.elev && nu.oppen === till.oppen) return;
+    Object.assign(nu, till);
+    if (!detalj && history.state?.ppDetalj === adress()) {
+      vakt.slapp(); // något annat på sidan kan vara osparat, och det ligger kvar
+      return history.back();
     }
-    const sida = klassSida(nu.sida);
-    const box = el(`<div class="mk-klass-inner">
-      <header class="mk-head"><h2 class="mk-namn"></h2><span class="class-count mk-antal"></span></header>
-      <div class="mk-flash"></div>
-      <div class="mk-hjalp"></div>
-      <div class="mk-innehall" id="mk-innehall"></div>
-    </div>`);
-    head = { namn: box.querySelector(".mk-namn"), antal: box.querySelector(".mk-antal") };
-    ritaHuvud(cls);
-    // Engångsbesked från Admin → Skapa klass (#805), t.ex. "✓ Klassen skapades".
-    const flash = store.flashes.get(cls.id);
-    if (flash) box.querySelector(".mk-flash").replaceChildren(el(`<div class="msg ok">${flash}</div>`));
-    store.flashes.delete(cls.id);
-    // Hjälptexten överst (DEL 8): hopfällbar, valet sparas per sida.
-    box.querySelector(".mk-hjalp").replaceChildren(hjalpRuta(sida.hjalpNyckel || `mina-${sida.key}`, sidHjalp(sida, nu.admin), ctx));
-    panel.replaceChildren(box);
-    // Läsresan-milstolpar (#528): pokalerna delas ut när klassen öppnas – bara admin (ekonomi, §2.2).
-    if (nu.admin) import("./klasscenter/kc-pokal-data.js").then((m) => m.delaUtLasresanMilstolpar(cls.id), () => {});
-    ritaInnehall(ctx, cls, box.querySelector(".mk-innehall"), store, nu);
+    persist({ steg: !!detalj && !fran });
+    if (detalj && !fran) history.replaceState({ ...history.state, ppDetalj: klassHash(store.selectedId, nu.sida, { del: nu.del }) }, "");
+  }
+  /** En annan del av sidan valdes: detaljen hör till den förra. steg = ett eget steg för bakåtknappen. */
+  function bytDel(del, { steg = true } = {}) {
+    if (del === nu.del) return;
+    Object.assign(nu, { del, oppen: null, elev: null });
+    persist({ steg });
   }
 
-  function ritaHuvud(cls) {
-    if (!head) return;
-    head.namn.textContent = cls.name || cls.id;
-    head.antal.textContent = countLabel(studentCount(cls));
+  function ritaKlass() {
+    const jag = ++ritar;
+    oppnadSida?.stada?.();
+    oppnadSida = null;
+    const cls = store.selected();
+    if (!cls) return panel.replaceChildren(ingaKlasser(ctx, nu.admin));
+    const sida = klassSida(nu.sida);
+    if (!sidSektioner(klassSida(nu.sida), nu.admin).length) return panel.replaceChildren(enkelSida(el(`<p class="lu-svag">Sidan är bara för admin.</p>`)));
+    const flash = store.flashes.get(cls.id); // engångsbesked från Admin → Skapa klass (#805)
+    store.flashes.delete(cls.id);
+    // Läsresan-milstolpar (#528): pokalerna delas ut när klassen öppnas – bara admin (ekonomi, §2.2). Högst en
+    // gång per klass och fem minuter, men alltid när Klasscentret öppnas, oavsett flik (val 15).
+    const milstolpar = nu.admin
+      ? import("./klasscenter/kc-pokal-data.js").then((m) => m.delaUtLasresanMilstolpar(cls.id, { tvinga: nu.sida === "klasscentret" })).catch(() => null) : null;
+    const vy = { milstolpar, ctx, cls, store, admin: nu.admin, nu, flash, oppnad, bytDel, farLamna, hjalp: sidHjalp(sida, nu.admin) };
+    panel.replaceChildren(enkelSida(el(`<p class="lu-svag" role="status">Laddar ${esc(sida.key === "elever" ? "elever" : "sidan")}…</p>`)));
+    SIDOR[nu.sida]().then((m) => m.sidan(vy)).then((ny) => {
+      if (jag !== ritar || !page.isConnected) return ny.stada?.(); // läraren hann vidare
+      oppnadSida = ny;
+      panel.replaceChildren(ny.el);
+      ny.visa?.(); // detaljen i adressen, när listan ligger på plats
+    }, (err) => {
+      console.error("Sidan kunde inte ritas:", err);
+      if (jag === ritar) panel.replaceChildren(enkelSida(el(`<p class="lu-fel" role="alert">Sidan kunde inte laddas – ladda om den om en stund. (${esc(errText(err))})</p>`)));
+    });
   }
 
   function update() {
+    if (!page.isConnected) return klasserAndrade(); // en sparning blev klar när läraren hade gått: bara menyn följer med
     const cls = store.selected();
     const id = cls ? cls.id : null;
-    if (id === visad.id && nu.sida === visad.sida) {
-      if (cls) ritaHuvud(cls); // elevantal/fokusläge – innehållet rörs inte
-    } else {
+    if (id !== visad.id || nu.sida !== visad.sida) {
       visad = { id, sida: nu.sida };
       ritaKlass();
     }
@@ -137,81 +155,54 @@ export async function mountKlassen(ctx) {
     else klasserAndrade();
   }
 
-  /** Sidan, klassen och delen som adressen anger. */
+  /** Sidan, klassen, delen och detaljen som adressen anger. */
   function visa() {
     const { sida, query } = lasAdress();
     const val = startVal(store.classes, { sida, query, statsSaved: lastStatsTab() });
     const nySida = sida !== visad.sida;
     const sammaKlass = val.id === visad.id;
-    Object.assign(nu, { sida, del: val.del, oppen: val.oppen });
+    Object.assign(nu, { sida, del: val.del, oppen: val.oppen, elev: val.elev || null });
     store.selectedId = val.id;
-    if (nySida) topp.replaceChildren(teacherNav(ctx, sida, { klasser: store.classes }), teacherHead(ctx, sida));
+    if (nySida) topp.replaceChildren(teacherNav(ctx, sida, { klasser: store.classes }));
     update();
     if (nySida || !sammaKlass) return;
-    // Samma sida och klass, en annan del: bakåtknappen eller en länk.
-    if (sida !== "hur") return visaDel(panel, nu);
-    // En del som klassen inte har ger den första underfliken, som när adressen öppnas direkt.
-    const flik = panel.querySelector(`.stats-tab[data-tab="${CSS.escape(nu.del || "")}"]`) || panel.querySelector(".stats-tab");
-    if (!flik) return; // statistiken laddas än, och läser delen när den ritas
-    nu.del = flik.dataset.tab;
-    if (!flik.classList.contains("active")) flik.click();
-    persist();
+    // Samma sida och klass, en annan del eller detalj: bakåtknappen eller en länk.
+    oppnadSida?.visa?.();
   }
 
   const sluta = onKlass((id) => {
     if (!page.isConnected) return sluta();
     if (!id || id === store.selectedId || !store.get(id)) return;
-    nu.oppen = null;
+    nu.oppen = nu.elev = null;
     store.select(id);
   });
   store.subscribe(update);
+  // En sparning blev klar som läraren inte ser längre: klassen här får veta det, och sidan visar det.
+  const slutaSynka = narSparat((id, nytt) => {
+    Object.assign(store.get(id) || {}, nytt);
+    if (id === store.selectedId) oppnadSida?.synka?.();
+  });
   ctx.app.replaceChildren(page);
+  const vakt = vaktaSidan(page, window, isTeacher);
   monterad = { page, visa };
+  // Läraren lämnar Klassen: någon annan sida har tagit platsen. Då stängs det som lyssnar.
+  narBorta(page, ctx.app, () => {
+    ritar++; // en sida som fortfarande laddas får städa efter sig
+    oppnadSida?.stada?.();
+    oppnadSida = null;
+    sluta();
+    slutaSynka();
+    vakt.stada();
+    if (monterad?.page === page) monterad = null;
+  });
   visa();
 }
 
-/** Delen i adressen → stället på sidan. */
-const DELAR = {
-  "ser:omraden": '[data-steg="omraden"]', "ser:spel": '[data-steg="synlighet"]',
-  "klasscentret:pokaler": '[data-kc="pokaler"]', "klasscentret:kassa": '[data-kc="kassa"]', "klasscentret:rummet": '[data-kc="inredning"]',
-};
-function visaDel(host, nu) {
-  if (nu.oppen) host.querySelector(`details[data-steg="${nu.oppen}"]`)?.setAttribute("open", "");
-  const mal = nu.oppen ? `[data-steg="${nu.oppen}"]` : DELAR[`${nu.sida}:${nu.del}`];
-  if (mal) host.querySelector(mal)?.scrollIntoView({ block: "start" });
-}
-
-/**
- * Sidans innehåll i en NY värd (en långsam sektion för förra klassen/sidan
- * skriver då i ett lösryckt element). Vad eleverna ser = tre numrerade steg.
- */
-async function ritaInnehall(ctx, cls, host, store, nu) {
-  const pekar = nu.oppen || (nu.del && nu.del !== "omraden");
-  const klar = ritaSektioner(ctx, cls, host, store, nu);
-  if (!pekar || nu.sida === "hur") return;
-  await klar;
-  // Har man redan börjat rulla får sidan inte hoppa.
-  if (host.isConnected && window.scrollY < 40) visaDel(host, nu);
-}
-
-function ritaSektioner(ctx, cls, host, store, nu) {
-  if (nu.sida === "ser") {
-    return withLoading(host, "Vad eleverna ser", async () =>
-      (await import("./teacher-mina-ser.js")).renderVadElevernaSer(ctx, cls, host, store, nu));
-  }
-  const keys = sidSektioner(klassSida(nu.sida), nu.admin);
-  if (keys.length === 1) {
-    const sec = sektion(keys[0]);
-    return withLoading(host, sec.what, () => sec.render(ctx, cls, host, store));
-  }
-  // Flera sektioner staplade med var sin rubrik.
-  const klara = [];
-  host.replaceChildren(...keys.map((k) => {
-    const sec = sektion(k);
-    const block = el(`<section class="cls-block mk-block"><h3 class="subhead">${icon(sec.icon, 18)}<span>${esc(sec.label)}</span></h3><div></div></section>`);
-    const inner = block.lastElementChild;
-    klara.push(withLoading(inner, sec.what, () => sec.render(ctx, cls, inner, store)));
-    return block;
-  }));
-  return Promise.all(klara);
+/** Kontot har inga klasser: vad man gör då. */
+function ingaKlasser(ctx, admin) {
+  const ruta = el(`<p class="lu-svag">${admin
+    ? `Det finns inga klasser än – <a href="#/larare/admin/klasser?vy=ny" data-hash="#/larare/admin/klasser?vy=ny">skapa en under Admin → Klasser</a>.`
+    : "Kontot har inga klasser än – admin väljer dem under Lärarkonton."}</p>`);
+  wireHashLinks(ctx, ruta);
+  return enkelSida(ruta);
 }

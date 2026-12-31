@@ -54,6 +54,31 @@ describe("reglaget", () => {
     assert.match(r.fel.textContent, /gick inte att spara.*Nätet är borta/);
     assert.equal(r.sparat.textContent, "");
   });
+  const medan = (pa) => {
+    let svar;
+    const r = ui.reglage({ namn: "Schack", pa, spara: () => new Promise((ja, nej) => (svar = { ja, nej: () => nej(new Error("nej")) })) });
+    klick(r.knapp);
+    return { r, svar, visar: () => r.knapp.getAttribute("aria-checked") };
+  };
+  it("satt() medan det sparas rör inte det man valde", async () => {
+    const { r, svar, visar } = medan(false);
+    r.satt(false); // något annat på sidan sparades först
+    assert.equal(visar(), "true");
+    svar.ja();
+    await lugn();
+    assert.equal(visar(), "true");
+    r.satt(false);
+    assert.equal(visar(), "false");
+  });
+  it("går det fel visas det som senast sparades, också när det ändrades under tiden", async () => {
+    for (const sparat of [false, true]) {
+      const { r, svar, visar } = medan(false);
+      r.satt(sparat);
+      svar.nej();
+      await lugn();
+      assert.equal(visar(), String(sparat));
+    }
+  });
 });
 
 describe("osparade ändringar", () => {

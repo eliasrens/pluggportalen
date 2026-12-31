@@ -1545,37 +1545,8 @@ body.larare-lage .container {
 .teacher-dark .acct-tbl .ae-invalid .cell { border-color: #ff9d9d; }
 
 /* --- Statistik-tabell (klass) -------------------------------------------- */
-.teacher-dark .class-tbl .cx-corner,
-.teacher-dark .class-tbl .cx-name { background: var(--t-surface); }
-.teacher-dark .class-tbl .cx-corner { background: var(--t-surface-2); }
-.teacher-dark .class-tbl tbody tr:nth-child(even) td,
-.teacher-dark .class-tbl tbody tr:nth-child(even) .cx-name { background: rgba(255, 255, 255, 0.03); }
-.teacher-dark .class-tbl .cx-head-name,
-.teacher-dark .class-tbl .cx-slash,
-.teacher-dark .class-tbl .cx-empty,
-.teacher-dark .class-tbl .cx-total-stars { color: var(--t-muted); }
-.teacher-dark .class-tbl .cx { border-left-color: var(--t-border); }
-.teacher-dark .class-tbl .cx-stars,
-.teacher-dark .class-tbl .cx-total-pct { color: var(--t-text); }
-.teacher-dark .class-tbl .cx-bar,
-.teacher-dark .class-tbl .cx-total { border-left-color: var(--t-border); }
-.teacher-dark .class-tbl .cx-bar { background: rgba(255, 255, 255, 0.1); }
-/* Nivåfärger som halvgenomskinliga toner så de läser mot mörk botten. */
-.teacher-dark .class-tbl .cx.hog { background: rgba(46, 193, 110, 0.16); }
-.teacher-dark .class-tbl .cx.mellan { background: rgba(242, 153, 74, 0.16); }
-.teacher-dark .class-tbl .cx.lag { background: rgba(235, 87, 87, 0.16); }
-.teacher-dark .class-tbl .cx-total.hog { color: #7ee0a6; }
-.teacher-dark .class-tbl .cx-total.mellan { color: #f2b06a; }
-.teacher-dark .class-tbl .cx-total.lag { color: #ff9d9d; }
-.teacher-dark .class-tbl .cx-total.tom { color: var(--t-muted); }
-.teacher-dark .class-tbl tr.cx-row:hover td,
-.teacher-dark .class-tbl tr.cx-row:hover .cx-name,
-.teacher-dark .class-tbl tr.cx-row:focus-visible td,
-.teacher-dark .class-tbl tr.cx-row:focus-visible .cx-name { background: var(--t-accent-soft); }
-.teacher-dark .class-tbl .cx-row-more { color: var(--t-accent); }
 .teacher-dark .cx-legend { color: var(--t-muted); }
 .teacher-dark .cx-legend-tip { color: var(--t-accent); }
-.teacher-dark .cx-dot.tom { background: rgba(255, 255, 255, 0.12); }
 
 /* --- Elev-modal (per-elev-fördjupning) ----------------------------------- */
 .teacher-dark .cx-modal {
@@ -1599,39 +1570,12 @@ body.larare-lage .container {
 .teacher-dark .cx-detail-total-bar { background: rgba(255, 255, 255, 0.1); }
 .teacher-dark .cx-mode { background: var(--t-surface-2); }
 .teacher-dark .cx-mode.tom .cx-mode-val { color: var(--t-muted); }
-.teacher-dark .cx-chip.weak { background: rgba(235, 87, 87, 0.16); color: #ff9d9d; }
 .teacher-dark .cx-chip.not { background: rgba(255, 255, 255, 0.06); color: var(--t-muted); }
 
 /* --- Statistik-flikar + Läsresan-lärarvy (issue #402) ----------------------
    Klasskortets Statistik-panel har flikarna Ämnen | Läsresan. Läsresans tabell
    (teacher-lasresan.js) och elevdetalj (teacher-lasresan-elev.js) använder
    prefixet lrt- (lr- hör till elevens lasresan.css). */
-.teacher-dark .stats-tabs {
-  display: inline-flex;
-  gap: 4px;
-  padding: 4px;
-  margin: 4px 0 14px;
-  background: var(--t-surface-2);
-  border: 1px solid var(--t-border);
-  border-radius: 12px;
-}
-.teacher-dark .stats-tab {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  padding: 7px 14px;
-  border: 0;
-  border-radius: 9px;
-  background: transparent;
-  color: var(--t-muted);
-  font: inherit;
-  font-weight: 600;
-  font-size: 0.92rem;
-  cursor: pointer;
-}
-.teacher-dark .stats-tab:hover { color: var(--t-text); background: rgba(255, 255, 255, 0.05); }
-.teacher-dark .stats-tab.active { background: var(--t-accent-soft); color: var(--t-accent); }
-.teacher-dark .stats-tab:focus-visible { outline: 2px solid var(--t-accent); outline-offset: 1px; }
 
 .teacher-dark .lrt-intro {
   display: flex;
@@ -1724,14 +1668,11 @@ body.larare-lage .container {
 /* Elevdetalj (modal) */
 .teacher-dark .lrt-stat-grid .cx-stat-num { font-size: 1.35rem; }
 .teacher-dark .lrt-stat-world .cx-stat-num { font-size: 1.1rem; }
-.teacher-dark .lrt-stat-level { background: rgba(86, 156, 255, 0.12); }
-.teacher-dark .lrt-stat-level .cx-stat-num { color: #a9cbff; }
 .teacher-dark .lrt-stat-grid .lrt-pct.hog .cx-stat-num { color: #7ee0a6; }
 .teacher-dark .lrt-stat-grid .lrt-pct.mellan .cx-stat-num { color: #f2b06a; }
 .teacher-dark .lrt-stat-grid .lrt-pct.lag .cx-stat-num { color: #ff9d9d; }
 .teacher-dark .lrt-pips { display: flex; justify-content: center; gap: 3px; margin-top: 6px; }
 .teacher-dark .lrt-pip { width: 9px; height: 9px; border-radius: 3px; background: rgba(255, 255, 255, 0.12); }
-.teacher-dark .lrt-pip.on { background: #6aa8ff; }
 .teacher-dark .lrt-hidden-note {
   display: flex;
   align-items: center;
@@ -1757,12 +1698,6 @@ body.larare-lage .container {
   overflow: hidden;
 }
 .teacher-dark .lrt-bar > span { display: block; height: 100%; border-radius: 999px; }
-.teacher-dark .lrt-cat.hog .lrt-bar > span { background: #2ec16e; }
-.teacher-dark .lrt-cat.mellan .lrt-bar > span { background: #f2994a; }
-.teacher-dark .lrt-cat.lag .lrt-bar > span { background: #eb5757; }
-.teacher-dark .lrt-cat.hog .lrt-cat-val b { color: #7ee0a6; }
-.teacher-dark .lrt-cat.mellan .lrt-cat-val b { color: #f2b06a; }
-.teacher-dark .lrt-cat.lag .lrt-cat-val b { color: #ff9d9d; }
 .teacher-dark .lrt-att-tbl { min-width: 480px; }
 .teacher-dark .lrt-att-tbl th,
 .teacher-dark .lrt-att-tbl td { padding: 7px 8px; border-bottom: 1px solid var(--t-border); }
@@ -1771,65 +1706,8 @@ body.larare-lage .container {
 .teacher-dark .lrt-date { white-space: nowrap; color: var(--t-muted); }
 .teacher-dark .lrt-empty { margin: 4px 0; }
 
-/* --- Läsresan-nivåstyrning (issue #506) ------------------------------------
-   teacher-lasresan-niva.js: korten "Ändra klassens startnivå" / "Ändra nivå för
-   hela klassen" ovanför Läsresan-tabellen, bekräftelsedialogen och "Ändra nivå"
-   i elevdetaljen. Prefix lrn-. */
-.teacher-dark .lrn-panel {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-  gap: 12px;
-  margin: 6px 0 14px;
-}
-.teacher-dark .lrn-card {
-  padding: 12px 14px;
-  background: var(--t-surface-2);
-  border: 1px solid var(--t-border);
-  border-radius: 12px;
-}
-.teacher-dark .lrn-card-title {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  margin: 0 0 4px;
-  font-size: 0.98rem;
-  color: var(--t-text);
-}
-.teacher-dark .lrn-card-title .t-icon { color: var(--t-accent); }
-.teacher-dark .lrn-what { margin: 0 0 8px; color: var(--t-muted); font-size: 0.86rem; line-height: 1.4; }
-.teacher-dark .lrn-what b { color: var(--t-text); font-weight: 600; }
-.teacher-dark .lrn-now { margin: 0 0 8px; font-size: 0.9rem; }
-.teacher-dark .lrn-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; }
-.teacher-dark .lrn-row label { color: var(--t-muted); font-size: 0.86rem; font-weight: 600; }
-.teacher-dark .lrn-row select { padding: 6px 10px; font: inherit; font-size: 0.9rem; max-width: 220px; }
-.teacher-dark .lrn-msg:not(:empty) { margin-top: 10px; }
-.teacher-dark .lrn-msg .msg { margin: 0; font-size: 0.88rem; }
-.teacher-dark .lrn-pending-badge {
-  margin-left: 8px;
-  padding: 2px 8px;
-  border-radius: 999px;
-  background: rgba(242, 201, 76, 0.14);
-  color: #f5d77a;
-  font-size: 0.78rem;
-  font-weight: 700;
-}
-.teacher-dark .lrn-student .lrn-status { margin: 0 0 8px; }
+/* Läsresan: en nivå som börjar gälla efter elevens påbörjade text (#506) */
 .teacher-dark .lrt-lvl.lrn-has-pending { background: rgba(242, 201, 76, 0.16); color: #f5d77a; white-space: nowrap; }
-.teacher-dark .lrn-confirm-box { max-width: 480px; }
-.teacher-dark .lrn-confirm-title { margin: 0 0 12px; font-size: 1.15rem; color: var(--t-text); }
-.teacher-dark .lrn-facts { display: grid; gap: 6px; margin: 0 0 12px; }
-.teacher-dark .lrn-facts div {
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 8px 12px;
-  background: var(--t-surface-2);
-  border-radius: 9px;
-}
-.teacher-dark .lrn-facts dt { color: var(--t-muted); }
-.teacher-dark .lrn-facts dd { margin: 0; font-weight: 700; color: var(--t-text); }
-.teacher-dark .lrn-confirm-body { margin: 0 0 14px; color: var(--t-muted); font-size: 0.9rem; line-height: 1.45; }
-.teacher-dark .lrn-confirm-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
 
 /* --- Statistik → Per område (issue #446) ---------------------------------
    Klasstabell per ämne/område (teacher-plugga.js) + djupdykning per kategori
@@ -1838,9 +1716,6 @@ body.larare-lage .container {
 .teacher-dark .pp-pickers .field { flex: 1 1 220px; max-width: 320px; margin-bottom: 8px; }
 .teacher-dark .pp-teacher .lrt-summary { margin: 4px 0 10px; }
 .teacher-dark .pp-sum-cat { white-space: nowrap; }
-.teacher-dark .pp-sum-cat.hog b { color: #7ee0a6; }
-.teacher-dark .pp-sum-cat.mellan b { color: #f2b06a; }
-.teacher-dark .pp-sum-cat.lag b { color: #ff9d9d; }
 .teacher-dark .pp-tbl { min-width: 680px; }
 .teacher-dark .pp-stars { white-space: nowrap; }
 .teacher-dark .pp-cats-head { text-align: center; white-space: nowrap; }
@@ -1866,9 +1741,6 @@ body.larare-lage .container {
   overflow: hidden;
 }
 .teacher-dark .pp-minibar > span { display: block; width: 100%; border-radius: 3px 3px 0 0; }
-.teacher-dark .pp-minibar.hog > span { background: #2ec16e; }
-.teacher-dark .pp-minibar.mellan > span { background: #f2994a; }
-.teacher-dark .pp-minibar.lag > span { background: #eb5757; }
 .teacher-dark .pp-note {
   display: flex;
   gap: 8px;
@@ -1882,36 +1754,6 @@ body.larare-lage .container {
 }
 .teacher-dark .pp-note .t-icon { flex: none; margin-top: 2px; }
 .teacher-dark .pp-cat-src { margin: 10px 0 0; font-size: 0.85rem; }
-.teacher-dark .pp-callout {
-  margin: 0 0 12px;
-  padding: 8px 12px;
-  border-radius: 10px;
-  border-left: 3px solid #eb5757;
-  background: rgba(235, 87, 87, 0.1);
-  color: var(--t-text);
-  font-size: 0.92rem;
-}
-.teacher-dark .pp-callout.mellan { border-left-color: #f2994a; background: rgba(242, 153, 74, 0.1); }
-.teacher-dark .pp-callout.hog { border-left-color: #2ec16e; background: rgba(46, 193, 110, 0.1); }
-.teacher-dark .pp-badge {
-  display: inline-block;
-  margin-left: 6px;
-  padding: 1px 8px;
-  border-radius: 999px;
-  font-size: 0.72rem;
-  font-weight: 700;
-  vertical-align: 1px;
-}
-.teacher-dark .pp-badge.weak { background: rgba(235, 87, 87, 0.18); color: #ff9d9d; }
-.teacher-dark .pp-badge.strong { background: rgba(46, 193, 110, 0.16); color: #7ee0a6; }
-.teacher-dark .lrt-cat.pp-weakest {
-  margin: -6px;
-  padding: 6px;
-  border-radius: 10px;
-  outline: 1px dashed rgba(235, 87, 87, 0.45);
-}
-.teacher-dark .pp-starrow { color: #f2c94c; letter-spacing: 1px; white-space: nowrap; }
-.teacher-dark .pp-starrow .off { color: rgba(255, 255, 255, 0.15); }
 
 /* --- Login-korten (utskriftsvänliga) -------------------------------------
    Overlayen + verktygsraden mörknar; SJÄLVA korten hålls vita med mörk text –
@@ -1920,33 +1762,10 @@ body.larare-lage .container {
 .teacher-dark.login-cards-overlay { background: var(--t-bg); }
 .teacher-dark .lc-title { color: var(--t-text); }
 
-
 /* --- Ämnesläsning i lärarstatistiken (issue #674) -------------------------
    Källfiltret Alla / Läsresan / Ämnesläsning i Läsresan-fliken
    (teacher-lasresan.js) + sektionen "📖 Ämnesläsning" i Per område
    (teacher-amneslasning.js, bygger på lrt-/pp-klasserna ovan). */
-.teacher-dark .lrt-srcs {
-  display: inline-flex;
-  gap: 2px;
-  padding: 3px;
-  border: 1px solid var(--t-border);
-  border-radius: 999px;
-  background: var(--t-surface-2);
-}
-.teacher-dark .lrt-src {
-  padding: 5px 14px;
-  border: 0;
-  border-radius: 999px;
-  background: transparent;
-  color: var(--t-muted);
-  font: inherit;
-  font-size: 0.88rem;
-  font-weight: 600;
-  cursor: pointer;
-}
-.teacher-dark .lrt-src:hover { color: var(--t-text); }
-.teacher-dark .lrt-src.active { background: var(--t-accent); color: #fff; }
-.teacher-dark .lrt-src:focus-visible { outline: 2px solid var(--t-accent); outline-offset: 2px; }
 .teacher-dark .lrt-att-src { font-size: 0.85em; }
 .teacher-dark .am-teacher { margin-top: 22px; padding-top: 14px; border-top: 1px solid var(--t-border); }
 .teacher-dark .am-title { display: flex; gap: 6px; align-items: center; margin: 0 0 4px; }
@@ -3150,146 +2969,7 @@ code {
 
 
 /* ── src/styles/13-larare-klassoversikt.css ── */
-/* --- Klassöversikt (lärarsidan, #/larare/klass) ---------------------------- */
-
-.class-tbl {
-  min-width: 720px;
-  font-size: 0.92rem;
-}
-
-/* Elevkolumnen fastnålad till vänster så namnet syns när man scrollar i sidled.
-   OBS: z-index 1/2 här är en avsiktligt LOKAL stapling inuti den skrollbara
-   tabellen (fastnålad cell vs. hörn) – den rör inte scenens/appens våningsordning
-   och lämnas därför som literaler i stället för globala --z-tokens. */
-.class-tbl .cx-corner,
-.class-tbl .cx-name {
-  position: sticky;
-  left: 0;
-  z-index: 1;
-  background: #fff;
-  text-align: left;
-}
-
-.class-tbl thead th {
-  vertical-align: bottom;
-  text-align: center;
-}
-
-.class-tbl .cx-corner {
-  z-index: 2;
-  background: #f6faff;
-}
-
-.class-tbl .cx-head {
-  min-width: 84px;
-  max-width: 120px;
-}
-
-.class-tbl .cx-head-emoji {
-  display: block;
-  font-size: 1.2rem;
-}
-
-.class-tbl .cx-head-name {
-  display: block;
-  font-size: 0.8rem;
-  color: var(--text-svag);
-  line-height: 1.2;
-  overflow-wrap: anywhere;
-}
-
-.class-tbl .cx-total-head {
-  min-width: 74px;
-  text-align: center;
-}
-
-.class-tbl tbody tr:nth-child(even) td,
-.class-tbl tbody tr:nth-child(even) .cx-name {
-  background: #f9fbff;
-}
-
-.class-tbl .cx-name {
-  font-weight: 700;
-  white-space: nowrap;
-  padding-right: 14px;
-}
-
-.class-tbl .cx-avatar {
-  font-size: 1.2rem;
-  margin-right: 6px;
-}
-
-.class-tbl .cx {
-  text-align: center;
-  border-left: 1px solid #eef2f9;
-}
-
-.class-tbl .cx-stars {
-  display: block;
-  font-weight: 800;
-  font-size: 0.86rem;
-  color: var(--bla-mork);
-  white-space: nowrap;
-}
-
-.class-tbl .cx-slash {
-  color: var(--text-svag);
-  font-weight: 600;
-}
-
-.class-tbl .cx-bar {
-  display: block;
-  height: 6px;
-  margin: 4px auto 0;
-  width: 80%;
-  background: #e2ecfb;
-  border-radius: 999px;
-  overflow: hidden;
-}
-
-.class-tbl .cx-bar-fill {
-  display: block;
-  height: 100%;
-  border-radius: 999px;
-  background: var(--gron);
-}
-
-.class-tbl .cx-empty {
-  color: var(--text-svag);
-  font-size: 0.8rem;
-  font-style: italic;
-}
-
-/* Nivåfärger (bakgrundston + stapel). */
-.class-tbl .cx.hog { background: #eafaf0; }
-.class-tbl .cx.mellan { background: #fff7e6; }
-.class-tbl .cx.lag { background: #fdecef; }
-.class-tbl .cx.hog .cx-bar-fill { background: var(--gron); }
-.class-tbl .cx.mellan .cx-bar-fill { background: var(--orange); }
-.class-tbl .cx.lag .cx-bar-fill { background: var(--rosa); }
-
-.class-tbl .cx-total {
-  text-align: center;
-  font-weight: 800;
-  border-left: 2px solid #e2ecfb;
-}
-
-.class-tbl .cx-total-pct {
-  display: block;
-  font-size: 1.05rem;
-}
-
-.class-tbl .cx-total-stars {
-  display: block;
-  font-size: 0.74rem;
-  font-weight: 600;
-  color: var(--text-svag);
-}
-
-.class-tbl .cx-total.hog { color: var(--gron-mork); }
-.class-tbl .cx-total.mellan { color: #b9770f; }
-.class-tbl .cx-total.lag { color: #c0396a; }
-.class-tbl .cx-total.tom { color: var(--text-svag); }
+/* --- Statistikens förklaringar och elevens detaljer (Ämnen: larare-klassen/hur.css) --- */
 
 .cx-legend {
   display: flex;
@@ -3313,41 +2993,10 @@ code {
   display: inline-block;
 }
 
-.cx-dot.hog { background: #8fe0ab; }
-.cx-dot.mellan { background: #f6c777; }
-.cx-dot.lag { background: #f4a0b8; }
-.cx-dot.tom { background: #e2ecfb; }
-
 .cx-legend-tip {
   margin-left: auto;
   color: var(--bla-mork);
   font-weight: 600;
-}
-
-/* Klickbara elevrader → fördjupad statistik. */
-.class-tbl tr.cx-row {
-  cursor: pointer;
-}
-.class-tbl tr.cx-row:hover td,
-.class-tbl tr.cx-row:hover .cx-name,
-.class-tbl tr.cx-row:focus-visible td,
-.class-tbl tr.cx-row:focus-visible .cx-name {
-  background: #eaf3ff;
-}
-.class-tbl tr.cx-row:focus-visible {
-  outline: 2px solid var(--bla);
-  outline-offset: -2px;
-}
-.class-tbl .cx-row-more {
-  float: right;
-  color: var(--bla);
-  font-weight: 800;
-  opacity: 0;
-  transition: opacity 0.12s;
-}
-.class-tbl tr.cx-row:hover .cx-row-more,
-.class-tbl tr.cx-row:focus-visible .cx-row-more {
-  opacity: 1;
 }
 
 /* --- Per-elev-fördjupning (modal, lärarsidan) ------------------------------ */
@@ -3447,9 +3096,6 @@ code {
   border-radius: 999px;
   background: var(--gron);
 }
-.cx-detail-total.mellan .cx-detail-total-bar > span { background: var(--orange); }
-.cx-detail-total.lag .cx-detail-total-bar > span { background: var(--rosa); }
-.cx-detail-total.tom .cx-detail-total-bar > span { background: #cfdcef; }
 
 .cx-detail-sec { margin-top: 20px; }
 .cx-detail-sec h3 {
@@ -3478,7 +3124,6 @@ code {
   font-weight: 600;
 }
 .cx-chip-emoji { font-size: 0.95rem; }
-.cx-chip.weak { background: #fdecef; color: #c0396a; }
 .cx-chip.not { background: #eef2f9; color: var(--text-svag); }
 .cx-chip b { font-weight: 800; }
 
@@ -3522,9 +3167,6 @@ code {
   border-radius: 999px;
   background: var(--gron);
 }
-.cx-area-bar.mellan > span { background: var(--orange); }
-.cx-area-bar.lag > span { background: var(--rosa); }
-.cx-area-bar.tom > span { background: transparent; }
 
 .cx-modes {
   display: flex;
@@ -9338,114 +8980,19 @@ body.larare-meny { --lm-bredd: 256px; --lm-topp: 0px; padding-left: var(--lm-bre
 
 /* ── src/styles/43-larare-mina-klasser.css ── */
 /* ==========================================================================
-   === Mina klasser #804 (epic #802 §3.1–3.3) ===
+   === Klassen #804 (epic #802), #995 ===
    --------------------------------------------------------------------------
-   Sidorna under Klassen (#994; klassen väljs i menyn): klassens namn och antal,
-   statistikens "· av"-flikar och Vad eleverna ser i tre numrerade steg.
-   Samma mörka tema och gröna accent som resten av lärarsidan. Allt scopat
-   under .teacher-dark – inga horisontella scrollbars ner till 320 px.
+   Det som är kvar av sidornas gamla utseende. De fem sidorna under Klassen
+   har sin stil i src/larare-klassen/*.css (laddas med sidan).
    ========================================================================== */
 .teacher-dark.mk-page { min-width: 0; }
 .teacher-dark .mk-lead {
   margin: 0 0 12px;
   color: var(--t-muted);
 }
-
-/* --- Vald klass. Namnet är aldrig större än raderna i menyn. ----------------- */
-.teacher-dark .mk-klass {
-  margin: 0;
-  min-width: 0;
-  padding: 20px 24px 24px;
-}
-.teacher-dark .mk-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 6px 12px;
-  margin-bottom: 12px;
-}
-.teacher-dark .mk-namn {
-  margin: 0;
-  font-size: 0.9375rem;
-  color: var(--t-text);
-  overflow-wrap: anywhere;
-}
-.teacher-dark .mk-antal { padding: 2px 10px; border-radius: 999px; font-size: 0.82rem; }
-.teacher-dark .mk-innehall { padding-top: 18px; min-height: 160px; min-width: 0; }
-.teacher-dark .mk-block .subhead { margin-top: 0; }
-
-/* Statistikens underflikar radbryts i stället för att skjuta ut sidan (9+ flikar). */
-.teacher-dark.mk-page .stats-tabs { display: flex; flex-wrap: wrap; max-width: 100%; box-sizing: border-box; }
-/* Rullgardiner och fält i flikarna (t.ex. Fokuslägets målväljare) får inte bli
-   bredare än skärmen – långa områdesnamn i <option> drog ut sidan på mobil. */
-.teacher-dark .mk-innehall select,
-.teacher-dark .mk-innehall input:not([type="checkbox"]):not([type="radio"]) { max-width: 100%; min-width: 0; box-sizing: border-box; }
-.teacher-dark .mk-innehall label,
-.teacher-dark .mk-innehall .field { max-width: 100%; min-width: 0; }
-/* Nivåkorten i Läsresan/Ekvationsresan (minmax 300 px) får plats vid 320 px. */
-.teacher-dark .mk-innehall .lrn-panel { grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); }
-.teacher-dark .stats-tab.av { opacity: 0.6; }
-.teacher-dark .stats-tab.av.active { opacity: 1; }
 .teacher-dark .stats-av { font-weight: 500; }
 .teacher-dark .stats-av-notis { margin: 0 0 14px; }
 .teacher-dark .stats-av-lank { color: var(--t-accent); font-weight: 700; }
-
-/* --- Vad eleverna ser: tre numrerade steg ------------------------------- */
-.teacher-dark .mk-ser { display: flex; flex-direction: column; gap: 22px; }
-.teacher-dark .mk-ser-intro { margin: 0; color: var(--t-muted); }
-.teacher-dark .mk-steg + .mk-steg { padding-top: 20px; border-top: 1px solid var(--t-border); }
-.teacher-dark .mk-steg-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 12px;
-}
-.teacher-dark summary.mk-steg-head { cursor: pointer; list-style: none; }
-.teacher-dark summary.mk-steg-head::-webkit-details-marker { display: none; }
-.teacher-dark summary.mk-steg-head::after { content: "▸"; color: var(--t-muted); }
-.teacher-dark details[open] > summary.mk-steg-head::after { content: "▾"; }
-.teacher-dark .mk-steg-nr {
-  flex: none;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  border: 1px solid var(--t-accent);
-  background: var(--t-accent-soft);
-  color: var(--t-accent);
-  font-weight: 800;
-}
-.teacher-dark .mk-steg-titel { margin: 0; font-size: 1.12rem; color: var(--t-text); flex: 1 1 200px; min-width: 0; }
-.teacher-dark .mk-steg-hjalp { margin: 8px 0 10px; }
-.teacher-dark .mk-sparat:empty { display: none; }
-.teacher-dark .mk-sparat {
-  padding: 2px 10px;
-  border-radius: 999px;
-  font-size: 0.82rem;
-  font-weight: 700;
-  white-space: nowrap;
-}
-.teacher-dark .mk-sparat.ok { color: var(--t-accent); background: var(--t-accent-soft); }
-.teacher-dark .mk-sparat.andrat { color: #f5c26b; background: rgba(245, 194, 107, 0.12); }
-.teacher-dark .mk-sparat.fel { color: #ff8a80; background: rgba(255, 138, 128, 0.12); }
-
-/* Hela områdesnamnen (inga "Svensk His…"): bredare rutor och radbrytning. */
-.teacher-dark .mk-ser .member-grid { grid-template-columns: repeat(auto-fill, minmax(min(240px, 100%), 1fr)); }
-.teacher-dark .mk-ser .member-row { align-items: flex-start; min-width: 0; }
-.teacher-dark .mk-ser .member-name {
-  white-space: normal;
-  overflow: visible;
-  text-overflow: clip;
-  overflow-wrap: anywhere;
-  min-width: 0;
-}
-
-/* --- Smal skärm (mobil 320–760 px) ---------------------------------------- */
-@media (max-width: 760px) {
-  .teacher-dark .mk-klass { padding: 14px 12px 18px; }
-}
 
 /* ── src/styles/44-larare-material.css ── */
 /* ==========================================================================
@@ -9526,167 +9073,11 @@ body.larare-meny { --lm-bredd: 256px; --lm-topp: 0px; padding-left: var(--lm-bre
 
 /* ── src/styles/45-larare-elever-admin.css ── */
 /* ==========================================================================
-   === Elever-fliken + Admin-sidan #805 (epic #802 §3.4–3.5) ===
+   === Admin-sidan #805 (epic #802 §3.5) ===
    --------------------------------------------------------------------------
-   Kompakt elevtabell (en rad per elev, menyn ⋯, panel/bekräftelse under
-   raden) och Admin-sidans stora kort. Samma mörka tema, gröna accent och
-   linjeikoner som resten av lärarsidan; allt scopat under .teacher-dark.
+   Stora kort och klassrader. Elevlistan (.et-*) ligger i src/larare-klassen/elever.css (#995).
    Ner till 320 px utan horisontell scroll: raden radbryts till två rader.
    ========================================================================== */
-
-/* --- Verktygsraden: knappar för hela klassen + sök ------------------------ */
-.teacher-dark .et { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
-.teacher-dark .et-verktyg {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px 12px;
-}
-.teacher-dark .et-knappar { display: flex; flex-wrap: wrap; gap: 8px; min-width: 0; }
-.teacher-dark .et-knappar .btn[aria-expanded="true"] { box-shadow: inset 0 0 0 2px var(--t-accent); }
-.teacher-dark .et-sok { flex: 0 1 260px; min-width: 0; }
-.teacher-dark .et-sok-falt {
-  box-sizing: border-box;
-  width: 100%;
-  min-height: 38px;
-  padding: 7px 12px;
-  border: 1.5px solid var(--t-border-strong);
-  border-radius: 10px;
-  background: var(--t-surface);
-  color: var(--t-text);
-  font: inherit;
-  font-weight: 600;
-}
-.teacher-dark .et-sok-falt:focus-visible { outline: 2px solid var(--t-accent); outline-offset: 1px; }
-.teacher-dark .et-fot { margin: 0; }
-.teacher-dark .et-fot[hidden],
-.teacher-dark .et-besked:empty { display: none; }
-
-/* --- Tabellen ------------------------------------------------------------- */
-.teacher-dark .et-tabell {
-  border: 1px solid var(--t-border);
-  border-radius: 12px;
-  background: var(--t-surface-2);
-  min-width: 0;
-}
-.teacher-dark .et-rad {
-  display: grid;
-  grid-template-columns: minmax(140px, 1.4fr) minmax(110px, 1fr) minmax(110px, 1fr) 48px;
-  align-items: center;
-  gap: 6px 12px;
-  padding: 7px 12px;
-  min-width: 0;
-}
-.teacher-dark .et-admin .et-rad { grid-template-columns: minmax(140px, 1.4fr) minmax(110px, 1fr) minmax(110px, 1fr) minmax(90px, 0.8fr) 48px; }
-.teacher-dark .et-huvud {
-  padding-top: 9px;
-  padding-bottom: 9px;
-  border-bottom: 1px solid var(--t-border);
-  color: var(--t-muted);
-  font-size: 0.8rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.03em;
-}
-.teacher-dark .et-elev + .et-elev { border-top: 1px solid var(--t-border); }
-.teacher-dark .et-elev:hover > .et-rad,
-.teacher-dark .et-elev.meny-oppen > .et-rad { background: rgba(255, 255, 255, 0.025); }
-.teacher-dark .et-namn { display: flex; align-items: center; gap: 8px; min-width: 0; font-weight: 700; color: var(--t-text); }
-.teacher-dark .et-ava { flex: none; font-size: 1.2rem; line-height: 1; }
-.teacher-dark .et-namn-txt,
-.teacher-dark .et-anv { overflow-wrap: anywhere; min-width: 0; }
-.teacher-dark .et-anv { color: var(--t-text); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.92rem; }
-.teacher-dark .et-lbl { display: none; color: var(--t-muted); font-family: inherit; font-size: 0.8rem; font-weight: 600; }
-.teacher-dark .et-los,
-.teacher-dark .et-mynt { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; min-width: 0; overflow-wrap: anywhere; }
-.teacher-dark .et-varde { min-width: 0; max-width: 100%; }
-.teacher-dark .et-visa { padding: 4px 10px; }
-.teacher-dark .et-visat { font-weight: 700; color: var(--t-text); }
-.teacher-dark .et-kod { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.95rem; color: #eafff2; overflow-wrap: anywhere; min-width: 0; max-width: 100%; }
-.teacher-dark .et-okant { color: var(--t-muted); font-style: italic; }
-.teacher-dark .et-satt-nytt { padding: 3px 8px; }
-.teacher-dark .et-ingen { margin: 8px 0 0; }
-
-/* --- Menyn ⋯ -------------------------------------------------------------- */
-.teacher-dark .et-mer { position: relative; display: flex; justify-content: flex-end; }
-.teacher-dark .et-meny-knapp { min-width: 38px; justify-content: center; font-size: 1.15rem; font-weight: 800; line-height: 1; }
-.teacher-dark .et-meny-knapp[aria-expanded="true"] { border-color: var(--t-accent); color: var(--t-accent); }
-.teacher-dark .et-meny {
-  position: absolute;
-  top: calc(100% + 4px);
-  right: 0;
-  z-index: 30;
-  display: flex;
-  flex-direction: column;
-  min-width: 230px;
-  max-width: calc(100vw - 32px);
-  padding: 6px;
-  border: 1px solid var(--t-border-strong);
-  border-radius: 12px;
-  background: var(--t-raised);
-  box-shadow: var(--t-shadow);
-}
-.teacher-dark .et-meny[hidden] { display: none; }
-.teacher-dark .et-menyval {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 9px 12px;
-  border: 0;
-  border-radius: 8px;
-  background: transparent;
-  color: var(--t-text);
-  font: inherit;
-  font-weight: 600;
-  text-align: left;
-  cursor: pointer;
-}
-.teacher-dark .et-menyval .t-icon { color: var(--t-muted); flex: none; }
-.teacher-dark .et-menyval:hover,
-.teacher-dark .et-menyval:focus-visible { outline: none; background: var(--t-accent-soft); }
-.teacher-dark .et-menyval.danger { color: #ff9d9d; }
-.teacher-dark .et-menyval.danger .t-icon { color: #ff9d9d; }
-.teacher-dark .et-menyval.danger:hover,
-.teacher-dark .et-menyval.danger:focus-visible { background: rgba(235, 87, 87, 0.16); }
-.teacher-dark .et-menyval[data-val="ur"] { margin-top: 4px; border-top: 1px solid var(--t-border); border-radius: 0 0 8px 8px; padding-top: 11px; }
-
-/* --- Paneler under raden / överst + bekräftelserutan ------------------------ */
-.teacher-dark .et-panel { padding: 0 12px 12px; }
-.teacher-dark .et-panel[hidden],
-.teacher-dark .et-klasspanel[hidden] { display: none; }
-.teacher-dark .et-panelram,
-.teacher-dark .et-klasspanel {
-  border: 1px solid var(--t-border-strong);
-  border-radius: 12px;
-  background: var(--t-surface);
-}
-.teacher-dark .et-klasspanel > .et-panelram { border: 0; }
-.teacher-dark .et-panelhuvud {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 8px 8px 8px 14px;
-  border-bottom: 1px solid var(--t-border);
-  color: var(--t-text);
-}
-.teacher-dark .et-panelkropp { padding: 12px 14px 14px; min-width: 0; }
-.teacher-dark .et-panelkropp .hint:first-child { margin-top: 0; }
-.teacher-dark .et-namnruta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-.teacher-dark .et-namnruta .mm-namn { flex: 1 1 180px; min-width: 0; }
-.teacher-dark .et-lagg-till { display: flex; flex-direction: column; gap: 10px; }
-.teacher-dark .et-mynt-bekrafta:empty { display: none; }
-.teacher-dark .et-mynt-bekrafta { margin-top: 10px; }
-.teacher-dark .et-bekrafta {
-  padding: 12px 14px;
-  border: 1px solid var(--t-border-strong);
-  border-left: 4px solid var(--t-accent);
-  border-radius: 10px;
-  background: var(--t-surface);
-}
-.teacher-dark .et-bekrafta.farlig { border-left-color: #eb5757; background: rgba(235, 87, 87, 0.07); }
-.teacher-dark .et-bekrafta-text { margin: 0 0 10px; color: var(--t-text); overflow-wrap: anywhere; }
 
 /* --- Admin-sidan: stora kort ---------------------------------------------- */
 .teacher-dark .adm-kort {
@@ -9748,24 +9139,18 @@ body.larare-meny { --lm-bredd: 256px; --lm-topp: 0px; padding-left: var(--lm-bre
 .teacher-dark .adm-bekrafta[hidden] { display: none; }
 .teacher-dark .adm-besked:empty { display: none; }
 
-/* --- Smal skärm: raden blir två rader (namn + ⋯ överst) -------------------- */
+/* --- Bekräftelserutan (teacher-bekrafta.js) på Admin-sidan --- */
+.teacher-dark .et-bekrafta {
+  padding: 12px 14px;
+  border: 1px solid var(--t-border-strong);
+  border-left: 4px solid var(--t-accent);
+  border-radius: 10px;
+  background: var(--t-surface);
+}
+.teacher-dark .et-bekrafta.farlig { border-left-color: #eb5757; background: rgba(235, 87, 87, 0.07); }
+.teacher-dark .et-bekrafta-text { margin: 0 0 10px; color: var(--t-text); overflow-wrap: anywhere; }
+
 @media (max-width: 640px) {
-  .teacher-dark .et-sok { flex: 1 1 100%; }
-  .teacher-dark .et-huvud { display: none; }
-  .teacher-dark .et-rad,
-  .teacher-dark .et-admin .et-rad {
-    grid-template-columns: minmax(0, 1fr) auto;
-    grid-template-areas: "namn mer" "anv anv" "los los" "mynt mynt";
-    gap: 4px 8px;
-    padding: 10px 12px;
-  }
-  .teacher-dark .et-namn { grid-area: namn; }
-  .teacher-dark .et-mer { grid-area: mer; }
-  .teacher-dark .et-anv { grid-area: anv; }
-  .teacher-dark .et-los { grid-area: los; }
-  .teacher-dark .et-mynt { grid-area: mynt; }
-  .teacher-dark .et-lbl { display: inline; }
-  .teacher-dark .et-panel { padding: 0 8px 10px; }
   .teacher-dark .adm-panel { padding: 14px 12px 18px; }
 }
 
@@ -9891,143 +9276,6 @@ body.larare-meny { --lm-bredd: 256px; --lm-topp: 0px; padding-left: var(--lm-bre
 }
 .md-logo b { color: var(--md-gul); font-weight: inherit; }
 .md-logo-boll svg { width: 32px; height: 32px; display: block; }
-
-/* --- Lärarens sektion ------------------------------------------------------ */
-.teacher-dark .mda { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
-.teacher-dark .mda-intro { margin: 0; }
-.teacher-dark .mda-lista {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  border: 1px solid var(--t-border);
-  border-radius: 12px;
-  background: var(--t-surface-2);
-}
-.teacher-dark .mda-elev + .mda-elev { border-top: 1px solid var(--t-border); }
-.teacher-dark .mda-klassrad { background: var(--t-raised); border-radius: 12px 12px 0 0; }
-.teacher-dark .mda-klassrad .mda-namn small { display: block; color: var(--t-muted); font-weight: 600; font-size: 0.8rem; }
-.teacher-dark .mda-radrad { display: flex; align-items: center; min-width: 0; }
-.teacher-dark .mda-radrad .mda-rad { flex: 1; min-width: 0; }
-.teacher-dark .mda-valj { display: flex; align-items: center; padding: 8px 0 8px 12px; cursor: pointer; }
-.teacher-dark .mda-valj input { width: 18px; height: 18px; accent-color: var(--t-accent); }
-.teacher-dark .mda-verktyg { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-.teacher-dark .mda-verktyg .btn:disabled { opacity: 0.55; cursor: not-allowed; filter: none; }
-.teacher-dark .mda-massa-resultat:empty { display: none; }
-.teacher-dark .mda-kalla { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 0; }
-.teacher-dark .mda-rad {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto 20px;
-  align-items: center;
-  gap: 10px;
-  width: 100%;
-  min-height: 46px;
-  padding: 8px 12px;
-  border: 0;
-  background: none;
-  color: var(--t-text);
-  font: inherit;
-  font-weight: 700;
-  text-align: left;
-  cursor: pointer;
-}
-.teacher-dark .mda-rad:hover { background: var(--t-raised); }
-.teacher-dark .mda-rad:focus-visible { outline: 2px solid var(--t-accent); outline-offset: -2px; border-radius: 10px; }
-.teacher-dark .mda-namn { min-width: 0; overflow-wrap: anywhere; }
-.teacher-dark .mda-pil { color: var(--t-muted); font-size: 1.3rem; line-height: 1; transition: transform 0.15s; }
-.teacher-dark .mda-elev.oppen .mda-pil { transform: rotate(90deg); color: var(--t-accent); }
-.teacher-dark .mda-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 2px 10px;
-  border-radius: 999px;
-  border: 1px solid var(--t-border-strong);
-  color: var(--t-muted);
-  font-size: 0.8rem;
-  white-space: nowrap;
-}
-.teacher-dark .mda-chip.pa { border-color: var(--t-accent); background: var(--t-accent-soft); color: var(--t-text); }
-.teacher-dark .mda-boll svg { width: 15px; height: 15px; display: block; }
-
-/* Panelen under raden */
-.teacher-dark .mda-panel { padding: 4px 12px 14px; }
-.teacher-dark .mda-form { display: flex; flex-direction: column; gap: 12px; }
-.teacher-dark .mda-pa {
-  display: flex;
-  gap: 10px;
-  align-items: flex-start;
-  padding: 10px 12px;
-  border-radius: 10px;
-  background: var(--t-accent-soft);
-  cursor: pointer;
-}
-.teacher-dark .mda-pa input { width: 20px; height: 20px; margin-top: 2px; accent-color: var(--t-accent); }
-.teacher-dark .mda-pa small { display: block; color: var(--t-muted); font-weight: 600; }
-.teacher-dark .mda-del {
-  margin: 0;
-  padding: 10px 12px 12px;
-  border: 1px solid var(--t-border);
-  border-radius: 10px;
-  min-width: 0;
-}
-.teacher-dark .mda-del legend { padding: 0 6px; font-weight: 800; color: var(--t-text); }
-.teacher-dark .mda-del h4 { margin: 12px 0 6px; font-size: 0.9rem; color: var(--t-text); }
-.teacher-dark .mda-del .hint { margin: 6px 0 0; }
-.teacher-dark .mda-del .btn:disabled { opacity: 0.55; cursor: not-allowed; filter: none; }
-.teacher-dark .mda-amne { margin: 4px 0; }
-.teacher-dark .mda-amne summary { cursor: pointer; font-weight: 700; padding: 4px 0; }
-.teacher-dark .mda-antal { color: var(--t-accent); font-size: 0.8rem; margin-left: 6px; }
-.teacher-dark .mda-kryss,
-.teacher-dark .mda-rad-val { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
-.teacher-dark .mda-val {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 34px;
-  padding: 4px 10px;
-  border-radius: 9px;
-  background: var(--t-raised);
-  font-weight: 600;
-  cursor: pointer;
-}
-.teacher-dark .mda-val input { accent-color: var(--t-accent); }
-.teacher-dark .mda-val small { color: var(--t-muted); }
-.teacher-dark .mda-val:has(input:checked) { box-shadow: inset 0 0 0 1.5px var(--t-accent); }
-.teacher-dark .mda-val:has(input:focus-visible) { outline: 2px solid var(--t-accent); outline-offset: 1px; }
-.teacher-dark .mda-tal { min-width: 46px; justify-content: center; }
-.teacher-dark .mda-tagg {
-  padding: 0 6px;
-  border-radius: 6px;
-  background: var(--t-accent-soft);
-  color: var(--t-accent);
-  font-size: 0.72rem;
-}
-/* #899: Samma som Plugga, dolda områden och "Inga frågor just nu" */
-.teacher-dark .mda-folj { flex-direction: column; align-items: flex-start; }
-.teacher-dark .mda-dolt .mda-dolt-text { display: none; }
-.teacher-dark .mda-dolt.mda-dolt-vald { opacity: 0.6; box-shadow: inset 0 0 0 1.5px var(--t-border-strong); }
-.teacher-dark .mda-dolt.mda-dolt-vald .mda-dolt-text { display: inline; font-style: italic; }
-.teacher-dark .mda-tom {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 12px;
-  padding: 10px 12px;
-  border-radius: 10px;
-  border: 1px solid var(--t-border-strong);
-  background: var(--t-raised);
-}
-.teacher-dark .mda-tom[hidden] { display: none; }
-/* #905: Visa lästext till frågorna – gråad när inget område som används har lästexter */
-.teacher-dark .mda-lastext { margin-top: 10px; }
-.teacher-dark .mda-lastext.mda-gra { opacity: 0.6; cursor: default; }
-.teacher-dark .mda-spara { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
-.teacher-dark .mda-resultat:empty { display: none; }
-@media (max-width: 520px) {
-  .teacher-dark .mda-rad { grid-template-columns: minmax(0, 1fr) 20px; }
-  .teacher-dark .mda-status { grid-column: 1; grid-row: 2; }
-  .teacher-dark .mda-pil { grid-column: 2; grid-row: 1 / span 2; }
-}
 
 /* --- Frågekortet (#868, md-svar.js) ---------------------------------------- */
 .md-fraga {
@@ -10155,7 +9403,6 @@ body.larare-meny { --lm-bredd: 256px; --lm-topp: 0px; padding-left: var(--lm-bre
 .teacher-dark .mdl-linje polyline { fill: none; stroke: #3ccf6e; stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
 .teacher-dark .mdl-linje .mdl-prick { fill: #3ccf6e; }
 .teacher-dark .mdl-linje .mdl-mitt { stroke: var(--t-border); stroke-dasharray: 3 3; }
-.teacher-dark .mda-lagnamn-status { margin-left: 8px; }
 /* #872: Silverpokalen och rekorden i elevens detalj */
 .teacher-dark .mdl-rekord { margin: 4px 0 0; padding-left: 18px; font-size: 0.9rem; }
 /* #878: Matchdagens frågor för hela klassen direkt under Vad eleverna ser → modullistan */
@@ -10636,161 +9883,6 @@ html.md-helskarm-sida .sidebar, html.md-helskarm-sida .hamburger, html.md-helska
 .mdv-vantar { text-align: center; color: var(--md-svag); font: 700 20px/1.3 var(--md-rubrikfont); }
 .mdv-slutres { margin: 4px 0 8px; font: 800 28px/1.1 var(--md-rubrikfont); color: var(--md-gul); }
 .md-fraga[data-rattar] { opacity: 0.75; }
-
-/* ── src/styles/52-larare-veckoschema.css ── */
-/* ==========================================================================
-   === Veckoschema #901 (docs/VECKOSCHEMA.md, Del C) ===
-   --------------------------------------------------------------------------
-   Sektionen längst ned i fliken Fokusläge: kryssrutan, raden om läget, veckan
-   (fem smala kolumner; en lista per dag när sektionen är smal) och den lilla
-   rutan "Lägg till lektion". Samma mörka tema som resten av lärarsidan, scopat
-   under .teacher-dark – inga horisontella scrollbars ner till 320 px.
-   ========================================================================== */
-.teacher-dark .vs { container-type: inline-size; min-width: 0; }
-.teacher-dark .vs-rubrik { margin: 0 0 10px; font-size: 1.1rem; }
-.teacher-dark .vs-topp {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px 14px;
-}
-.teacher-dark .vs-pa {
-  display: inline-flex;
-  align-items: flex-start;
-  gap: 10px;
-  padding: 10px 14px;
-  border: 1px solid var(--t-border-strong);
-  border-radius: 12px;
-  background: var(--t-surface);
-  cursor: pointer;
-  max-width: 100%;
-}
-.teacher-dark .vs-pa input { width: 20px; height: 20px; margin: 1px 0 0; flex: none; accent-color: var(--t-accent); }
-.teacher-dark .vs-pa:hover { border-color: var(--t-accent); }
-.teacher-dark .vs-lage { margin: 10px 0; }
-.teacher-dark .vs-lage b { color: var(--t-text); }
-
-/* --- Veckan ---------------------------------------------------------------- */
-.teacher-dark .vs-vecka {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 8px;
-  margin: 6px 0 10px;
-  transition: opacity 0.15s;
-}
-.teacher-dark .vs-vecka.vs-blek { opacity: 0.55; }
-.teacher-dark .vs-vecka.vs-blek:hover,
-.teacher-dark .vs-vecka.vs-blek:focus-within { opacity: 0.8; }
-.teacher-dark .vs-dag {
-  min-width: 0;
-  padding: 8px;
-  border-radius: 10px;
-  background: var(--t-surface-2);
-}
-.teacher-dark .vs-dag-namn { margin: 0 0 6px; font-size: 0.9rem; color: var(--t-muted); }
-.teacher-dark .vs-dag-lang { display: none; }
-.teacher-dark .vs-dag-tom { margin: 0; color: var(--t-muted); }
-.teacher-dark .vs-kort-plats + .vs-kort-plats { margin-top: 6px; }
-.teacher-dark .vs-kort {
-  display: block;
-  box-sizing: border-box;
-  width: 100%;
-  padding: 6px 8px;
-  border: 1px solid var(--t-border-strong);
-  border-radius: 8px;
-  background: var(--t-raised);
-  color: var(--t-text);
-  font: inherit;
-  font-size: 0.92rem;
-  font-weight: 700;
-  text-align: left;
-  cursor: pointer;
-  overflow-wrap: anywhere;
-}
-.teacher-dark .vs-kort:hover,
-.teacher-dark .vs-kort[aria-expanded="true"] { border-color: var(--t-accent); }
-.teacher-dark .vs-kort:focus-visible { outline: 2px solid var(--t-accent); outline-offset: 2px; }
-.teacher-dark .vs-kort-not {
-  display: block;
-  margin-top: 2px;
-  font-size: 0.78rem;
-  font-weight: 400;
-  color: var(--t-muted);
-}
-.teacher-dark .vs-kort-borta .vs-kort-text { color: var(--t-muted); text-decoration: line-through; }
-.teacher-dark .vs-meny {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
-  margin-top: 4px;
-}
-
-/* --- Rutan Lägg till / Ändra lektion -------------------------------------- */
-.teacher-dark .vs-ruta {
-  margin-top: 10px;
-  padding: 12px 14px;
-  border: 1px solid var(--t-border-strong);
-  border-radius: 12px;
-  background: var(--t-surface);
-  max-width: 520px;
-}
-.teacher-dark .vs-ruta-titel { margin: 0 0 8px; font-size: 1rem; }
-.teacher-dark .vs-falt { display: flex; flex-wrap: wrap; gap: 8px 12px; }
-.teacher-dark .vs-falt label { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
-.teacher-dark .vs-dagar {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 14px;
-  margin: 10px 0 0;
-  padding: 0;
-  border: 0;
-}
-.teacher-dark .vs-dagar legend { padding: 0; margin-bottom: 4px; color: var(--t-muted); }
-.teacher-dark .vs-dagar label { display: inline-flex; align-items: center; gap: 5px; cursor: pointer; }
-.teacher-dark .vs-dagar input { width: 18px; height: 18px; margin: 0; accent-color: var(--t-accent); }
-.teacher-dark .vs-fel { display: block; margin: 8px 0 0; }
-.teacher-dark .vs-fel[hidden] { display: none; }
-.teacher-dark .vs-ruta-knappar { margin-top: 10px; }
-
-/* --- Ämneskopplingen (bara när gissningen misslyckas; annars ihopfälld) --- */
-.teacher-dark .vs-okanda { margin: 6px 0 10px; }
-.teacher-dark .vs-lank {
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--t-accent);
-  font: inherit;
-  text-decoration: underline;
-  cursor: pointer;
-}
-.teacher-dark .vs-koppling { margin-top: 14px; color: var(--t-muted); font-size: 0.9rem; }
-.teacher-dark .vs-koppling summary { cursor: pointer; }
-.teacher-dark .vs-koppling-lista { display: grid; gap: 6px; margin-top: 8px; max-width: 480px; }
-.teacher-dark .vs-koppling-rad {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 4px 10px;
-}
-.teacher-dark .vs-koppling-rad .select { min-width: 0; max-width: 100%; }
-.teacher-dark [hidden].vs-vecka,
-.teacher-dark [hidden].vs-okanda,
-.teacher-dark [hidden].vs-lage,
-.teacher-dark [hidden].vs-koppling { display: none; }
-
-/* --- Smal sektion: en lista per dag ---------------------------------------- */
-@container (max-width: 560px) {
-  .teacher-dark .vs-vecka { grid-template-columns: minmax(0, 1fr); gap: 6px; }
-  .teacher-dark .vs-dag { display: flex; gap: 8px; align-items: flex-start; }
-  .teacher-dark .vs-dag-namn { flex: none; width: 74px; margin: 6px 0 0; }
-  .teacher-dark .vs-dag-lektioner { flex: 1 1 auto; min-width: 0; }
-  .teacher-dark .vs-dag-kort { display: none; }
-  .teacher-dark .vs-dag-lang { display: inline; }
-  .teacher-dark .vs-dag-tom { padding-top: 6px; }
-}
-
-/* Klassväljarens 📅 (bredvid 🔒). */
 
 /* ── src/styles/53-jul.css ── */
 /* ==========================================================================

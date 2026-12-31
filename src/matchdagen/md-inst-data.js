@@ -68,6 +68,14 @@ export async function sparaKlass(cls, { pa, inst }) {
   return sparad;
 }
 
+/** Bara Matchdagen på/av för hela klassen (#995): klassens inställningar rörs inte. EN skrivning. */
+export async function sparaKlassPa(cls, pa) {
+  const enabledModules = nyaEnabledModules(cls, pa);
+  await updateDoc(doc(db, "classes", cls.id), { enabledModules });
+  cls.enabledModules = enabledModules;
+  clearClassCache();
+}
+
 /** "Välj alla" (#876): Matchdagen på/av för flera elever i EN skrivning av elevModuler. */
 export async function sparaElevModuler(cls, uids, pa) {
   const elevModuler = nyaElevModuler(cls, uids, pa);

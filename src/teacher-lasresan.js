@@ -5,9 +5,9 @@
 // #402, spec §18). EN tabell med hela klassen:
 //   Elev | Texter | Frågor | Rätt | Fel | Rätt % | Läsresan-nivå | Värld | Steg
 // Sorterbar på varje kolumnrubrik. Klick på en rad → elevdetaljen
-// (teacher-lasresan-elev.js). Med `cls` (#506) visas nivåstyrningen ovanför
-// tabellen och "Ändra nivå" i elevdetaljen (teacher-lasresan-niva.js); ej
-// startade elever visar då klassens startnivå i nivå-kolumnen.
+// (teacher-lasresan-elev.js). Med `cls` (#506) visar elever som inte har börjat
+// klassens startnivå i nivå-kolumnen. Nivåerna ändras under Klassen → Elever och
+// Vad eleverna ser (#995).
 //
 // KVOT (incident #114): tabellen läser BARA de förberäknade totalerna i
 // studentData.lasresa (getClassLasresa, ett dokument per elev, en gång).
@@ -30,7 +30,6 @@ import { levelCell } from "./lasresan/teacher-niva.js";
 import { SOURCE_FILTERS, parseSourceFilter, totalsForSource } from "./lasresan/stats.js";
 import { TABLE_COLUMNS, nextSort, pctLevel, sortTeacherRows, teacherClassRows } from "./lasresan/teacher-rows.js";
 import { openLasresanDetail } from "./teacher-lasresan-elev.js";
-import { DEFAULT_LEVEL_API, renderLevelPanel, renderStudentLevelControl } from "./teacher-lasresan-niva.js";
 
 /** Standardkällor: Firestore-bryggan, laddad först när den behövs. */
 const defaultLoadClass = async (ids) => (await import("./data-lasresan.js")).getClassLasresa(ids);
@@ -49,7 +48,7 @@ function rowHtml(r, student) {
   const name = student ? student.namn || student.username || r.studentId : r.namn;
   const pctCls = pctLevel(r.pct);
   const lvl = levelCell(r);
-  return `<tr class="lrt-row${r.started ? "" : " lrt-not-started"}" data-student="${esc(r.studentId)}" tabindex="0"
+  return `<tr class="lrt-row${r.started ? "" : " lrt-not-started"}" data-student="${esc(r.studentId)}" data-lu-valj="${esc(r.studentId)}" tabindex="0"
       role="button" title="Klicka för Läsresan-statistik om ${esc(name)}">
     <th class="lrt-name" scope="row">
       <span class="cx-avatar">${avatarEmoji(student && student.avatarId)}</span>
@@ -86,7 +85,7 @@ function headHtml(sort) {
 function filterHtml(source) {
   const btns = SOURCE_FILTERS.map(
     (f) => `<button type="button" class="lrt-src${f.key === source ? " active" : ""}" data-source="${f.key}"
-      aria-pressed="${f.key === source}">${f.key === "amnes" ? "📖 " : ""}${esc(f.label)}</button>`
+      aria-pressed="${f.key === source}">${esc(f.label)}</button>`
   ).join("");
   return `<div class="lrt-srcs" role="group" aria-label="Visa statistik från">${btns}</div>`;
 }
@@ -113,14 +112,11 @@ function summaryHtml(rows) {
  *   students: object[],   // klassens elever ({ id, namn, username, avatarId })
  *   loadClass?: (ids:string[]) => Promise<{studentId, lasresa}[]>,
  *   loadAttempts?: (studentId:string, max:number) => Promise<object[]>,
- *   cls?: object,         // #506: klassen → nivåstyrning + klassens startnivå
- *   classes?: object[],   // #506: lärarens klasser (klassväljaren i "hela klassen")
- *   studentById?: Map,    // #506: alla elever (namn + antal i andra klasser)
- *   levelApi?: object,    // #506: injicerbar nivå-brygga (preview)
+ *   cls?: object,         // klassen → klassens startnivå för elever som inte har börjat (#506)
  * }} opts
  */
 export async function renderClassLasresan(ctx, host, opts = {}) {
-  const { students, loadClass, loadAttempts, cls, classes, studentById, levelApi = DEFAULT_LEVEL_API } = opts;
+  const { students, loadClass, loadAttempts, cls } = opts;
   const list = Array.isArray(students) ? students : [];
   if (list.length === 0) {
     host.replaceChildren(
@@ -146,7 +142,7 @@ export async function renderClassLasresan(ctx, host, opts = {}) {
   const lasresaById = new Map((entries || []).map((e) => [e.studentId, e.lasresa || null]));
   const amnesById = new Map((entries || []).map((e) => [e.studentId, e.amnesTotals || null]));
   // En rad för VARJE elev i klassen – även de som saknas i svaret (= ej börjat).
-  // Byggs om efter en nivåändring (#506), därför `let`.
+  // Byggs om när källfiltret ändras, därför `let`.
   let rows = [];
   let rowById = new Map();
   const buildRows = () => {
@@ -168,7 +164,6 @@ export async function renderClassLasresan(ctx, host, opts = {}) {
       ${filterHtml(lastSource)}
       ${summaryHtml(rows)}
     </div>
-    <div class="lrn-host"></div>
     <div class="table-scroll">
       <table class="tbl lrt-tbl">
         <thead></thead>
@@ -180,7 +175,7 @@ export async function renderClassLasresan(ctx, host, opts = {}) {
       <span class="cx-legend-item"><span class="cx-dot mellan"></span>34–66 %</span>
       <span class="cx-legend-item"><span class="cx-dot lag"></span>Under 34 %</span>
       <span class="cx-legend-item">Läsresan-nivå 1–${LEVEL_MAX} är dold för eleven</span>
-      <span class="cx-legend-tip">Klicka på en elev för detaljer${cls ? " och för att ändra elevens nivå" : ""}</span>
+      <span class="cx-legend-tip">Klicka på en elev för detaljer</span>
     </div>
   </div>`);
   const thead = view.querySelector("thead");
@@ -217,26 +212,6 @@ export async function renderClassLasresan(ctx, host, opts = {}) {
     thead.querySelector(`.lrt-sort[data-key="${lastSort.key}"]`)?.focus();
   });
 
-  // Läs om elever (alla eller en) efter en nivåändring och rita om tabellen.
-  const reload = async (ids = list.map((s) => s.id)) => {
-    const fresh = await (loadClass || defaultLoadClass)(ids);
-    ids.forEach((id) => { lasresaById.set(id, null); amnesById.set(id, null); });
-    (fresh || []).forEach((e) => {
-      lasresaById.set(e.studentId, e.lasresa || null);
-      amnesById.set(e.studentId, e.amnesTotals || null);
-    });
-    buildRows();
-    draw();
-  };
-  const reloadSafe = () =>
-    reload().catch((err) => console.warn("[Läsresan] kunde inte läsa om tabellen", err));
-
-  if (cls) {
-    renderLevelPanel(view.querySelector(".lrn-host"), {
-      cls, classes, studentById: studentById || byId, api: levelApi, onChanged: reloadSafe,
-    });
-  }
-
   const open = (tr) => {
     const id = tr && tr.dataset.student;
     const student = byId.get(id);
@@ -246,20 +221,6 @@ export async function renderClassLasresan(ctx, host, opts = {}) {
       source: lastSource,
       catStats: (totalsForSource(lasresaById.get(id) || null, amnesById.get(id), lastSource) || {}).catStats,
       loadAttempts: loadAttempts || defaultLoadAttempts,
-      renderLevel: cls
-        ? (slot, { updateRow }) =>
-            renderStudentLevelControl(slot, {
-              student,
-              row: rowById.get(id),
-              lasresa: lasresaById.get(id) || null,
-              api: levelApi,
-              onSaved: async () => {
-                await reload([id]).catch((err) => console.warn("[Läsresan] kunde inte läsa om eleven", err));
-                updateRow(rowById.get(id));
-                return { row: rowById.get(id), lasresa: lasresaById.get(id) || null };
-              },
-            })
-        : null,
     });
   };
   tbody.addEventListener("click", (e) => open(e.target.closest("tr.lrt-row")));

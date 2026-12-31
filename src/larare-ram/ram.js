@@ -73,9 +73,10 @@ function byggRam(admin) {
     if (id === readSavedClass()) return stang();
     const till = adressForKlass(location.hash, id);
     // Osparade ändringar: sidans egen varning. "Avbryt" = klassen byts inte.
-    if (till && window.__ppLamnaVakt?.({ oldURL: location.href, newURL: location.href.split("#")[0] + till })) return ritaKlass();
-    saveClass(id);
     const paPlats = till ? null : adressPaPlats(location.hash, id);
+    const ny = till || paPlats;
+    if (ny && window.__ppLamnaVakt?.({ oldURL: location.href, newURL: location.href.split("#")[0] + ny })) return ritaKlass();
+    saveClass(id);
     if (paPlats) history.replaceState(history.state, "", paPlats);
     if (till) ctx.go(till);
   }

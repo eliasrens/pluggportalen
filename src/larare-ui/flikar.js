@@ -9,7 +9,8 @@ import { h, nyttId, pilfokus } from "./grund.js";
 
 /**
  * val: [{ id, text }]. rita(id) svarar med flikens innehåll. farByta() kan svara
- * false för att stanna kvar, till exempel osparat().farLamna.
+ * false för att stanna kvar, till exempel osparat().farLamna. vald och byt() får också vara ett id
+ * som inte är en flik, till exempel ett val i en rullgardin bredvid: då är ingen flik vald.
  */
 export function flikar({ namn, val, vald = val[0].id, rita, farByta, onByt }) {
   const panelId = nyttId("panel");
@@ -21,9 +22,11 @@ export function flikar({ namn, val, vald = val[0].id, rita, farByta, onByt }) {
   } } }, knappar);
   function visa(id) {
     vald = id;
+    const iRaden = val.some((v) => v.id === id);
+    if (!iRaden) panel.removeAttribute("aria-labelledby");
     val.forEach((v, i) => {
       knappar[i].setAttribute("aria-selected", String(v.id === id));
-      knappar[i].setAttribute("tabindex", v.id === id ? "0" : "-1");
+      knappar[i].setAttribute("tabindex", v.id === id || (!iRaden && i === 0) ? "0" : "-1");
       if (v.id === id) panel.setAttribute("aria-labelledby", knappar[i].getAttribute("id"));
     });
     panel.replaceChildren(...[rita(id)].flat());

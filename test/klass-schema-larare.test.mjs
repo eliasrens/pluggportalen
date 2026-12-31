@@ -124,12 +124,11 @@ describe("raden om läget", () => {
 });
 
 describe("sektionen på lärarsidan", () => {
-  it("ligger längst ned på Schema och fokus, under låset, och laddas med import()", () => {
-    const sek = src("teacher-classes-sections.js");
-    const fokus = sek.slice(sek.indexOf('key: "fokus"'), sek.indexOf('key: "klasscenter"'));
-    assert.match(fokus, /host\.replaceChildren\(lockEl, schemaEl\)/);
-    assert.match(fokus, /import\("\.\/teacher-class-schema\.js"\)/);
-    assert.doesNotMatch(sek, /^import .*(teacher-class-schema|klass-schema)/m);
+  it("ligger på Schema och fokus, under fokusläget, och laddas med import()", () => {
+    const sida = src("larare-klassen/schema.js");
+    assert.match(sida, /lista: \[huvud\([^\n]*\), fokusvard, schemavard\]/);
+    assert.match(sida, /import\("\.\.\/teacher-class-schema\.js"\)/);
+    assert.doesNotMatch(sida, /^import .*(teacher-class-schema|klass-schema)/m);
   });
   it("fokusläget och schemat delar sida: Schema och fokus visar sektionen fokus", () => {
     assert.match(src("teacher-mina-val.js"), /key: "schema", sections: \["fokus"\]/);

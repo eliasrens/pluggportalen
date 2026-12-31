@@ -16,9 +16,10 @@
 import * as data from "./data.js";
 import { el, errText, esc, icon } from "./teacher-shared.js";
 import { coinIcon } from "./icons.js";
-import { giveCoinsHtml, renderAddExisting, renderCreateAccounts, renderNameEditor, wireGiveCoins } from "./teacher-class-accounts.js";
+import { andraKlassensElever, giveCoinsHtml, renderAddExisting, renderCreateAccounts, renderNameEditor, vaktaMynt, wireGiveCoins } from "./teacher-class-accounts.js";
 import { fordelaMynt } from "./teacher-elever-val.js";
 import { bekrafta } from "./teacher-bekrafta.js";
+import { farLamna } from "./larare-klassen/vakt.js";
 
 const ram = (host, titel, stang) => {
   const box = el(`<div class="et-panelram">
@@ -53,9 +54,7 @@ export function oppnaRadpanel(host, typ, { cls, s, students, klasser = [], stang
       knapp: "Ta ur klassen",
       onAvbryt: stang,
       onJa: async () => {
-        const nextIds = (cls.studentIds || []).filter((id) => id !== s.id);
-        await data.setClassStudents(cls.id, nextIds);
-        cls.studentIds = nextIds;
+        await andraKlassensElever(cls, (ids) => ids.filter((id) => id !== s.id), { vad: `Ta ${s.namn || s.username || s.id} ur klassen`, vid: host });
         borta();
       },
     });
@@ -68,9 +67,7 @@ export function oppnaRadpanel(host, typ, { cls, s, students, klasser = [], stang
       onJa: async () => {
         // Ur klassen FÖRST: setClassStudents skriver students/{id}.classIds (merge) och
         // återskapade förr ett tomt elevdokument när kontot redan var raderat (#805).
-        const nextIds = (cls.studentIds || []).filter((id) => id !== s.id);
-        await data.setClassStudents(cls.id, nextIds);
-        cls.studentIds = nextIds;
+        await andraKlassensElever(cls, (ids) => ids.filter((id) => id !== s.id), { vad: `Ta bort kontot för ${s.namn || s.username || s.id}`, vid: host });
         try {
           await data.deleteStudent(s.id);
         } catch (err) {
@@ -96,7 +93,7 @@ export function oppnaRadpanel(host, typ, { cls, s, students, klasser = [], stang
  */
 export function oppnaKlasspanel(host, typ, { cls, students, medlemmar, stang, saldo, skapade, tillagda }) {
   if (typ === "lagg-till") {
-    const kropp = ram(host, "Lägg till elev", stang);
+    const kropp = ram(host, "Lägg till elev", () => { if (farLamna(host)) stang(); });
     const delar = el(`<div class="et-lagg-till">
       <details class="mm-add" open><summary>${icon("plus", 16)} Skapa nya elevkonton i klassen</summary>
         <div class="mm-add-body et-skapa"></div></details>
@@ -115,7 +112,7 @@ export function oppnaKlasspanel(host, typ, { cls, students, medlemmar, stang, sa
   const amountEl = kropp.querySelector(".gc-amount");
   const flash = kropp.querySelector(".gc-flash");
   const bekraftaHost = kropp.querySelector(".et-mynt-bekrafta");
-  kropp.querySelectorAll(".gc-quick").forEach((b) => b.addEventListener("click", () => ((amountEl.value = b.dataset.add), amountEl.focus())));
+  const given = vaktaMynt(kropp, amountEl, kropp.querySelector(".gc-give"));
   kropp.querySelector(".gc-give").addEventListener("click", () => {
     const { antal, fel } = fordelaMynt(amountEl.value);
     if (fel) return void (flash.innerHTML = `<span class="gc-err">${esc(fel)}</span>`, amountEl.focus());
@@ -140,8 +137,11 @@ export function oppnaKlasspanel(host, typ, { cls, students, medlemmar, stang, sa
         }
         const klara = elever.length - misslyckade.length;
         bekraftaHost.replaceChildren();
-        flash.innerHTML = `<span class="gc-ok">✓ ${klara} elev${klara === 1 ? "" : "er"} fick ${antal} ${coinIcon("1em")} var.</span>` +
-          (misslyckade.length ? ` <span class="gc-err">Gick inte för: ${esc(misslyckade.join(", "))}.</span>` : "");
+        const ingen = !klara && misslyckade.length > 0;
+        given(ingen ? null : antal);
+        flash.innerHTML = ingen ? `<span class="gc-err">Ingen elev fick några mynt. Försök igen om en stund.</span>`
+          : `<span class="gc-ok">✓ ${klara} elev${klara === 1 ? "" : "er"} fick ${antal} ${coinIcon("1em")} var.</span>` +
+            (misslyckade.length ? ` <span class="gc-err">Gick inte för: ${esc(misslyckade.join(", "))}.</span>` : "");
       },
     });
   });

@@ -34,14 +34,17 @@ export function bekraftaHtml({ fraga, text, ja, id = "", upptagen = false }) {
   </div>`;
 }
 
+/** Partier som pågår fast schack är avstängt för klassen. */
+const avVarning = (antal) => (antal
+  ? `<p class="hint sl-varning">${antal === 1 ? "Ett parti" : `${antal} partier`} pågår fortfarande men kan inte fortsätta när schack är av – avsluta ${antal === 1 ? "det" : "dem"} gärna nedan.</p>`
+  : "");
+
 /** Modulraden: på/av för klassen. */
 export function modulHtml({ pa, klassNamn, antalPartier = 0, resultat = null }) {
   const text = pa
     ? `<span><b>Schack är på</b> för ${esc(klassNamn)} – eleverna hittar Schack i menyn under Öva.</span>`
     : `<span><b>Schack är av</b> för ${esc(klassNamn)}. Slå på det så hittar eleverna Schack i menyn under Öva.</span>`;
-  const varning = !pa && antalPartier
-    ? `<p class="hint sl-varning">${antalPartier === 1 ? "Ett parti" : `${antalPartier} partier`} pågår fortfarande men kan inte fortsätta när schack är av – avsluta ${antalPartier === 1 ? "det" : "dem"} gärna nedan.</p>`
-    : "";
+  const varning = pa ? "" : avVarning(antalPartier);
   return `<p class="sl-modul-text"><span class="sl-prick ${pa ? "pa" : "av"}" aria-hidden="true"></span>${text}</p>${varning}
     <div class="row-inline">
       <button type="button" class="btn small ${pa ? "ghost" : "gron"}" data-modul="${pa ? "av" : "pa"}">${pa ? "Stäng av schack" : "Slå på schack"}</button>
@@ -50,8 +53,8 @@ export function modulHtml({ pa, klassNamn, antalPartier = 0, resultat = null }) 
     <p class="hint">Samma val finns under Vad eleverna ser. Eleverna får pluggmynt första gången de vinner mot varje datornivå, för lektionerna i Lär dig schack och för pusslen – inte för partier mot kompisar.</p>`;
 }
 
-/** Partilistan (pågående); `bekrafta` = partiId vars bekräftelseruta är öppen. */
-export function partiListaHtml(rader, { bekrafta = null, vantar = 0, upptagen = null, fel = "" } = {}) {
+/** Partilistan (pågående); `bekrafta` = partiId vars bekräftelseruta är öppen, `av` = schack är avstängt för klassen. */
+export function partiListaHtml(rader, { bekrafta = null, vantar = 0, upptagen = null, fel = "", av = false } = {}) {
   const lobby = vantar ? `<p class="hint">${vantar === 1 ? "En elev väntar" : `${vantar} elever väntar`} i lobbyn på en motståndare.</p>` : "";
   const felRad = fel ? `<p class="err-inline sl-fel" role="alert">${esc(fel)}</p>` : "";
   if (!rader.length) return `${felRad}<p class="hint sl-tomt">Inga partier pågår just nu.</p>${lobby}`;
@@ -69,7 +72,7 @@ export function partiListaHtml(rader, { bekrafta = null, vantar = 0, upptagen = 
       ${bekrafta === r.id ? bekraftaHtml({ fraga, text: "Det räknas som avbrutet – ingen vinner och topplistan påverkas inte.", ja: upptagen === r.id ? "Avslutar…" : "Ja, avsluta", id: r.id, upptagen: upptagen === r.id }) : ""}
     </li>`;
   }).join("");
-  return `${felRad}<ul class="sl-partier">${li}</ul>${lobby}`;
+  return `${felRad}${av ? avVarning(rader.length) : ""}<ul class="sl-partier">${li}</ul>${lobby}`;
 }
 
 /** Topplistan som läraren ser den (samma ordning som elevernas). */

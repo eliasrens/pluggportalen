@@ -48,29 +48,32 @@ Svarar på "vad behöver jag göra, och hur går det?":
 - **Klasserna**: en rad per klass (elever, fokusläge, "Jobbar med …", "Övat den här veckan") med knappen *Hur går det?*. Raden
   själv öppnar mer om klassen till höger. Admin kan dölja testklasser i ⋯ (sparas per lärare i `localStorage`).
 
-## Mina klasser (`src/teacher-mina-klasser.js`, #804)
+## Klassen (`src/teacher-mina-klasser.js`, #804, ombyggd i #995)
 
-Överst klassväljaren (knappar; fler än 8 klasser → sökruta + rullgardin; 🔒 på klasser med fokusläge på, 📅 på klasser med
-aktiverat veckoschema – 🔒 går före), under den vald
-klass med fyra flikar (`MINA_FLIKAR` i `src/teacher-mina-val.js`). Valet speglas i adressen
-`#/larare/mina-klasser?klass=<id eller namn>&flik=hur|ser|fokus|elever[&del=<underflik>]`; klassen och statistikens underflik
-ligger också i `localStorage` (`pp:larare:klass`, `pp:larare:statsflik`), så läraren kommer tillbaka till samma ställe.
+Fem sidor i menyn. Klassen väljs bara i menyn (🔒 på klasser med fokusläge på, 📅 med aktiverat veckoschema). Sidorna står i
+`KLASS_SIDOR` (`src/teacher-mina-val.js`), och varje sida är en modul i `src/larare-klassen/` som laddas med `import()`:
+`sidan(vy)` lämnar `{ el, visa, stada }`. `stada` stänger lyssnarna när man byter sida eller klass. Adressen är
+`#/larare/klassen/<sida>?klass=<id eller namn>[&del=<val>][&oppen=<spel eller del>][&elev=<id>]`, så bakåtknappen stänger det man öppnat.
 
-| Flik | Innehåll | Sektioner (`CLASS_SECTIONS`) |
-| --- | --- | --- |
-| **Hur går det?** `flik=hur` | Underflikar: Ämnen · Per område · Läsresan · Ekvationsresan · Prov · Bråkresan · Mattematchen · Live · Schack. Läsresans och Ekvationsresans nivåer ändras här. Avstängda moduler visas nedtonade med länk till Vad eleverna ser. | `statistik` (`STATS_TABS`) |
-| **Vad eleverna ser** `flik=ser` | Tre numrerade steg: 1. Områden (hela namn) · 2. Delar i elevernas meny (moduler på/av, byar för admin) · 3. Avancerat (ihopfällt: dölj övningslägen). "Sparat ✓" per steg. | `omraden`, `synlighet`, `lagen` |
-| **Fokusläge** `flik=fokus` | Lås klassen till en sak till ett klockslag, +N min, Lås upp nu, vad eleven får göra efter inlämning. Längst ned sektionen **Veckoschema** (#901, se nedan). | `fokus` |
-| **Elever** `flik=elever` | Den kompakta elevtabellen (se nedan) och under den **Anpassningar per elev** (#867). Admin får också Klasscentret längst ner. | `inloggning` + `anpassningar` (årskurs), `elever` + `anpassningar` + `klasscenter` (admin) |
+| Sida | Innehåll | Sektioner (`CLASS_SECTIONS`) | Modul |
+| --- | --- | --- | --- |
+| **Hur går det?** `klassen/hur` | Bara resultat. Det som sticker ut överst, sedan Ämnen, Per område, Prov eller ett spel i rullgardinen. Avstängda spel ligger sist och kan slås på här. | `statistik` (`STATS_TABS`) | `hur.js` |
+| **Elever** `klassen/elever` | Listan över hela bredden. Klick på en elev öppnar panelen till höger: nivåer, Matchdagen, Bråkresan. *Hela klassen* och *Välj alla* ovanför listan. | `inloggning` (årskurs) eller `elever` (admin), `anpassningar` | `elever.js` |
+| **Vad eleverna ser** `klassen/ser` | *Områden* (visas först, med *Dölj övningslägen* ihopfällt) och *Spel och delar*: en rad med reglage per spel, inställningarna i panelen till höger, byarna ihopfällda (admin). | `omraden`, `synlighet`, `lagen` | `ser.js` |
+| **Schema och fokus** `klassen/schema` | Fokusläget överst med vad som gäller just nu, veckoschemat under. En lektion öppnas i panelen till höger. | `fokus` | `schema.js` |
+| **Klasscentret** `klassen/klasscentret` | Bara admin: *Pokaler*, *Insamling och kassa*, *Rummet*. | `klasscenter` | `klasscentret.js` |
 
-### Veckoschema i fliken Fokusläge (`src/teacher-class-schema.js`, #901)
+Reglage sparas direkt ("Sparat ✓") och hoppar tillbaka om det blir fel. Listor och formulär har Spara, och en rad säger att det finns
+ändringar som inte är sparade; då frågar sidan innan man går vidare (`src/larare-ram/vakt.js`). Farliga val bekräftas i sidan, aldrig med
+`confirm()`. Utseendet kommer från byggstenarna i `src/larare-ui/`.
 
-En sektion längst ned i fliken Fokusläge, under låset – ingen ny flik, sida eller meny (docs/VECKOSCHEMA.md).
-Överst kryssrutan **Aktivera veckoschemat** (alltid synlig, ett klick). Utan lektioner syns bara kryssrutan och
+### Veckoschema på sidan Schema och fokus (`src/teacher-class-schema.js`, #901)
+
+Ligger under fokusläget (docs/VECKOSCHEMA.md). Överst reglaget **Aktivera veckoschemat** (alltid synlig, ett klick). Utan lektioner syns bara reglaget och
 **+ Lägg till lektion**. Med lektioner syns raden om läget ("Nu: NO till 10.00 – eleverna ser NO." / "Ingen lektion just nu …" /
 "Schemat är inte aktiverat …"), veckan (fem kolumner Mån–Fre; en lista per dag när sektionen är smal; blekare när schemat
-inte är aktiverat) och knappen. Klick på ett lektionskort → **Ändra** / **Ta bort**. **+ Lägg till lektion** öppnar en liten
-ruta: Ämne, Från, Till och Dagar (fem kryssrutor, alla förbockade) – "Matte 8.20–9.00 alla dagar" på en gång. En krock
+inte är aktiverat) och knappen. Klick på ett lektionskort öppnar lektionen i panelen till höger (Spara / **Ta bort**).
+**+ Lägg till lektion** öppnar samma panel: Ämne, Från, Till och Dagar (fem kryssrutor, alla förbockade) – "Matte 8.20–9.00 alla dagar" på en gång. En krock
 nekas: "Lektionen krockar med NO 9.00–10.00 på måndag." Allt sparas direkt ("Sparat ✓", fel via `errText`), en skrivning
 per ändring (`src/data-class-schema.js`). Vilket ämne modulerna hör till gissas; bara när gissningen misslyckas står det
 "Vi vet inte vilket ämne **Läsresan** hör till – välj", annars finns valet i en ihopfälld länk längst ned. Ren logik i
@@ -92,9 +95,9 @@ Valen byggs av `menyFor(admin)` i `src/teacher-elever-val.js`; reglerna spärrar
 
 ### Anpassningar per elev (`src/matchdagen/larare/md-anpassningar*.js`, #867)
 
-Sektionen `anpassningar` under elevtabellen, för båda rollerna. En rad per elev i klassen med status
-**Matchdagen på/av** (ur `classes/{id}.elevModuler`, ingen extra läsning). Klick på en elev fäller ut en panel
-under raden (en åt gången) som läser elevens `matchdagenInst/{uid}` (EN getDoc) och biblioteket (en gång per sida):
+Sektionen `anpassningar` i elevlistan, för båda rollerna. Listan har en kolumn med
+**Matchdagen på/av** (ur `classes/{id}.elevModuler`, ingen extra läsning). Klick på en elev öppnar panelen
+till höger (en åt gången) som läser elevens `matchdagenInst/{uid}` (EN getDoc) och biblioteket (en gång per sida):
 
 - **Matchdagen** på/av för just den eleven – syns under Öva i elevens meny, aldrig för klasskamraterna.
 - **Frågekällor:** Plugga-områden (kryssrutor per ämne bland områdena med quiz eller par; klassens tilldelade och
@@ -102,9 +105,9 @@ under raden (en åt gången) som läser elevens `matchdagenInst/{uid}` (EN getDo
 - **Svarssätt** (flerval standard / skriv själv), **Klocka på frågorna** (av standard / 30 / 60 s), **Lugnt läge**,
   **Påminnelse om paus** (av / 30 / 45 / 60 min, standard 60) och **Återställ lagnamn** (avstängd tills eleven har
   ett lag, Etapp 1c).
-- **Spara** skriver `elevModuler` och `matchdagenInst/{uid}` i EN batch och visar "Sparat ✓" med en sammanfattning.
+- Reglagen och svarssättet sparas direkt, områden och tabeller har **Spara**. `elevModuler` och `matchdagenInst/{uid}` skrivs i EN batch.
 
-**Hela klassen (#876):** överst en rad *Hela klassen* som fäller ut samma panel för klassen: Matchdagen på/av
+**Hela klassen (#876):** knappen *Hela klassen* ovanför listan öppnar samma panel för klassen: Matchdagen på/av
 för alla klassens elever (`enabledModules`, samma som i Vad eleverna ser) och klassens inställningar
 (`classes/{id}.matchdagenInst`, ingen läsning – klassdokumentet), som gäller elever utan egna. Elevens panel säger
 om eleven följer klassen eller har egna (knappen *Följ klassens inställningar* raderar de egna); Spara utan ändring
@@ -121,7 +124,7 @@ de andra korten leder till sina sidor. Underraden under Admin: **Översikt** (ko
 slutdatum eller "Inget slutdatum". Förhandsvisningen ritar valt läge, och med Jul under Sommar eller Höst visas "Tips: Vinter passar ihop med
 Jul." Sparas efter bekräftelsen "Ja, ändra för alla" (se [SASONGER.md](SASONGER.md)). Sidan läser inget när den öppnas; klasserna läses först när
 ett klassverktyg öppnas. Skapa klass landar på klassens Elever med lösenorden kvar att skriva ut. Elever, mynt och
-Klasscentret för en klass ligger i Mina klasser → Elever (inte på Admin). Det finns ingen "Klasser & elevkonton" längre.
+Klasscentret för en klass ligger under Klassen → Elever och Klassen → Klasscentret (inte på Admin). Det finns ingen "Klasser & elevkonton" längre.
 
 ## Material (`src/teacher-material.js`, #806)
 
@@ -130,7 +133,7 @@ Klasscentret för en klass ligger i Mina klasser → Elever (inte på Admin). De
 | Flik | Innehåll | Admin | Årskurs |
 | --- | --- | --- | --- |
 | `plugga` Plugga-områden | Materialtabellen: ämnesflikar, Allt material / Mitt material, Skapa nytt område (guiden och AI-verkstaden), Använd, Duplicera, Redigera, Ta bort | ✓ | ✓ (ändrar bara eget) |
-| `lasresan` Läsresan | Förklaring, nivåtabell och länk till nivåerna (Mina klasser → Hur går det? → Läsresan) | ✓ | ✓ |
+| `lasresan` Läsresan | Förklaring, nivåtabell och länkar till nivåerna (Klassen → Elever och Vad eleverna ser → Läsresan) | ✓ | ✓ |
 | `ekvationsresan` Ekvationsresan | Testläge: spelvyn på vald nivå, inget sparas | ✓ | ✓ |
 | `brakresan` Bråkresan | Testläge med facit, inget sparas | ✓ | ✓ |
 | `hitta-ratt` Hitta rätt! | Kartområden och bilder (`?prov=` är kvar som helskärmsvy) | ✓ | dold |
@@ -146,7 +149,7 @@ Klasscentret för en klass ligger i Mina klasser → Elever (inte på Admin). De
 
 ## Hjälp (`#808`)
 
-- **Hjälptexter**: varje flik i Mina klasser (`hjalp` / `hjalpAdmin` i `MINA_FLIKAR`) och varje underflik i Material utom Plugga-områden (`hint` i
+- **Hjälptexter**: varje sida under Klassen (`hjalp` / `hjalpAdmin` i `KLASS_SIDOR`, bakom ett **?**) och varje underflik i Material utom Plugga-områden (`hint` i
   `MATERIAL_FLIKAR`; utan `hint` ritas ingen ruta, #814) har en kort hjälptext (1–2 meningar) överst. Rutan ritas av `hjalpRuta` i `src/teacher-hjalptext.js`, kan
   fällas ihop och valet sparas per ruta i `localStorage` (`pp:larare:hjalp:<ruta>`, i `try/catch` – utan lagring är rutan öppen).
 - **Hjälp och guide** (`#/larare/hjalp`, profilmenyn; `src/teacher-hjalp.js`): åtta korta guider med 3–5 steg (Kom igång med en
@@ -177,8 +180,8 @@ Nya länkar i koden ska peka på den nya adressen direkt (`test/lararsida-lankar
 
 1. **Ny sida** → en rad i `TEACHER_TABS` (`group` = Hem, Mina klasser, Material, Prov, Live eller Admin; `admin: true` om bara admin).
    Ladda sidan med `import()` – aldrig statiskt i bootgrafen (#271).
-2. **Ny flik i Mina klasser** → `MINA_FLIKAR` (med `hjalp`); **ny sektion** → `CLASS_SECTIONS`; **ny statistikflik** → `STATS_TABS`
-   (blir en underflik i Hur går det?). **Ny Materialflik** → `MATERIAL_FLIKAR` (med `hint`).
+2. **Ny sida under Klassen** → `KLASS_SIDOR` (med `hjalp`) och en modul i `src/larare-klassen/`; **ny sektion** → `CLASS_SECTIONS`; **ny statistikflik** → `STATS_TABS`
+   (blir ett val i Hur går det?). **Ny Materialflik** → `MATERIAL_FLIKAR` (med `hint`).
 3. **Placeringskartan** `PLACERING` i `src/teacher-struktur.js` ska ha en rad för den (roll, var den ligger, vilken del som flyttade
    den) och raden ska stå i [`LARARSIDAN_INVENTERING.md`](LARARSIDAN_INVENTERING.md). **Inventeringstestet**
    (`test/lararsida-inventering.test.js`) blir rött utan raden, om rollen inte stämmer med registryn eller om fliken inte går

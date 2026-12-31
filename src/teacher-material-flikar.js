@@ -14,13 +14,14 @@
 // test/lararsida-material.test.js kräver att varje rad finns i placeringskartan.
 // ============================================================================
 
-// Var klassinställningarna finns (sidorna under Klassen): del= = steget eller Hur går det?-underfliken. Byter adresserna ändras bara raderna här.
+// Var klassinställningarna finns (sidorna under Klassen): del= = sidans val, oppen= = spelets rad. Byter adresserna ändras bara raderna här.
 export const LANK = {
+  elever: { hash: "#/larare/klassen/elever", text: "Klassen → Elever" },
   vadEleverna: { hash: "#/larare/klassen/ser?del=spel", text: "Klassen → Vad eleverna ser" },
-  lasresan: { hash: "#/larare/klassen/hur?del=lasresan", text: "Klassen → Hur går det? → Läsresan" },
-  ekvationsresan: { hash: "#/larare/klassen/hur?del=ekvationsresan", text: "Klassen → Hur går det? → Ekvationsresan" },
-  brakresan: { hash: "#/larare/klassen/hur?del=brakresan", text: "Klassen → Hur går det? → Bråkresan" },
-  schack: { hash: "#/larare/klassen/hur?del=schack", text: "Klassen → Hur går det? → Schack" },
+  lasresan: { hash: "#/larare/klassen/ser?del=spel&oppen=lasresan", text: "Klassen → Vad eleverna ser → Läsresan" },
+  ekvationsresan: { hash: "#/larare/klassen/ser?del=spel&oppen=ekvationsresan", text: "Klassen → Vad eleverna ser → Ekvationsresan" },
+  brakresan: { hash: "#/larare/klassen/ser?del=spel&oppen=brakresan", text: "Klassen → Vad eleverna ser → Bråkresan" },
+  schack: { hash: "#/larare/klassen/ser?del=spel&oppen=schack", text: "Klassen → Vad eleverna ser → Schack" },
 };
 const lank = (k) => `<a href="${LANK[k].hash}" data-hash="${LANK[k].hash}">${LANK[k].text}</a>`;
 
@@ -31,17 +32,17 @@ export const MATERIAL_FLIKAR = [
   },
   {
     key: "lasresan", label: "Läsresan", icon: "book", admin: false,
-    hint: `Här ser du hur Läsresan är uppbyggd. Elevernas nivåer ändrar du under ${lank("lasresan")}.`,
+    hint: `Här ser du hur Läsresan är uppbyggd. Nivån ändrar du per elev under ${lank("elever")} och för hela klassen under ${lank("lasresan")}.`,
     rita: async (sub) => (await import("./teacher-material-lasresan.js")).renderLasresanInfo(sub),
   },
   {
     key: "ekvationsresan", label: "Ekvationsresan", icon: "sliders", admin: false,
-    hint: `Här provar du uppgifterna som en elev; inget sparas. Elevernas nivåer ändrar du under ${lank("ekvationsresan")}.`,
+    hint: `Här provar du uppgifterna som en elev; inget sparas. Nivån ändrar du per elev under ${lank("elever")} och för hela klassen under ${lank("ekvationsresan")}.`,
     rita: async (sub) => (await import("./ekvationsresan/larare-testlage.js")).renderEkvationsTestlage(sub),
   },
   {
     key: "brakresan", label: "Bråkresan", icon: "brak", admin: false,
-    hint: `Här testar du utmaningarna med facit; inget sparas. Elevernas framsteg och rekommendationer finns under ${lank("brakresan")}.`,
+    hint: `Här testar du utmaningarna med facit; inget sparas. Rekommendationerna finns under ${lank("brakresan")}.`,
     rita: async (sub) => (await import("./brakresan/larare/testlage.js")).pageLarareBrakresan(sub),
   },
   {
@@ -53,7 +54,7 @@ export const MATERIAL_FLIKAR = [
   },
   {
     key: "schack", label: "Schack", icon: "grad", admin: false,
-    hint: `Här provar du att spela mot datorn; inget sparas. Du slår på schack för en klass under ${lank("vadEleverna")}, och klassens partier och topplista finns under ${lank("schack")}.`,
+    hint: `Här provar du att spela mot datorn; inget sparas. Du slår på schack för en klass under ${lank("schack")}, där klassens partier och topplista också finns.`,
     rita: async (sub, params) => (await import("./schack/larare-prova.js")).renderSchackProva(sub, params),
   },
 ];

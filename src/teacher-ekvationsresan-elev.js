@@ -1,9 +1,8 @@
 // ============================================================================
 // Pluggporten – lärarsidan: Ekvationsresan-elevdetalj (teacher-ekvationsresan-elev.js)
 // ----------------------------------------------------------------------------
-// Modal från klassöversikten (teacher-ekvationsresan.js, #619, spec E1.12):
+// Öppnas från klassöversikten (teacher-ekvationsresan.js, #619, spec E1.12):
 //   * nyckeltal: nivå, uppgifter, stjärnor, lösta %, hjälp %, drag, mynt
-//   * "Ändra nivå" för eleven (Läsresans UX, #506) – nollställer fönstret
 //   * nivå och utveckling över tid (kurva ur de senaste försöken)
 //   * de senaste uppgifterna (stjärnor, drag, optimalt, hjälp) – klick på en
 //     rad visar ELEVENS RÄKNEGÅNG som MIN LÖSNING (samma renderare som
@@ -12,14 +11,14 @@
 //     svårt för, problemlösning och färdighetsindikatorer – ur färdighets-
 //     modellen i progressdokumentet (row.fardighet, sammanfattning.js).
 // Här (och bara här) läses försöken – för EN elev (#231).
-// Samma modal-skal (.cx-modal, teacher-dark) som Läsresans elevdetalj.
+// Nivån ändras under Klassen → Elever (#995). Visas av teacher-detalj.js.
 // ============================================================================
 
 import { avatarEmoji } from "./avatars.js";
 import { el, esc, icon } from "./teacher-shared.js";
+import { visaDetalj } from "./teacher-detalj.js";
 import { LEVEL_MAX } from "./ekvationsresan/config.js";
-import { NIVAER, NIVA_FEL, TREND, dragText, elevSparadText, forsokRader, hjalpText, ms, nivaKurva,
-  nivaNamn, nivaStatus, rakneGang, svarRader, tolkaNiva } from "./ekvationsresan/larare.js";
+import { NIVAER, TREND, dragText, forsokRader, hjalpText, ms, nivaKurva, nivaNamn, rakneGang, svarRader } from "./ekvationsresan/larare.js";
 import { rowsHtml } from "./ekvationsresan/min-losning.js";
 
 /** Så många senaste uppgifter läses och visas. */
@@ -146,49 +145,12 @@ export function haftHtml(attempt) {
   </div>`;
 }
 
-/** "Ändra nivå" för eleven. */
-function renderLevelControl(slot, { student, progress, api, reload, update }) {
-  const name = student.namn || student.username || student.id;
-  const cur = progress?.level || 1;
-  slot.innerHTML = `<div class="lrn-student">
-    <p class="hint lrn-status">${esc(nivaStatus(progress))}</p>
-    <div class="lrn-row">
-      <label for="ekt-elev-niva">Ny nivå</label>
-      <select id="ekt-elev-niva" class="ekt-student-sel">${NIVAER.map((n) => `<option value="${n.level}"${n.level === cur ? " selected" : ""}>Nivå ${n.level} – ${esc(n.name)}</option>`).join("")}</select>
-      <button type="button" class="btn small ekt-student-save">Spara nivå</button>
-    </div>
-    <p class="hint">Fönstret med senaste resultat nollställs och eleven får en ny uppgift på nivån.</p>
-    <div class="lrn-msg" role="status" aria-live="polite"></div>
-  </div>`;
-  const msg = slot.querySelector(".lrn-msg");
-  const btn = slot.querySelector(".ekt-student-save");
-  btn.addEventListener("click", async () => {
-    const level = tolkaNiva(slot.querySelector("select").value);
-    if (level === null) return (msg.innerHTML = `<div class="msg error">${esc(NIVA_FEL)}</div>`);
-    btn.disabled = true;
-    btn.textContent = "Sparar…";
-    try {
-      await api.setStudentLevel(student.id, level);
-      const fresh = await reload().catch(() => null);
-      if (fresh) update(fresh);
-      slot.querySelector(".lrn-status").textContent = nivaStatus(fresh?.progress || { level, window: [] });
-      msg.innerHTML = `<div class="msg ok">${esc(elevSparadText(name, level))}</div>`;
-    } catch (err) {
-      msg.innerHTML = `<div class="msg error">Kunde inte spara nivån: ${esc(err.message)}</div>`;
-    } finally {
-      btn.disabled = false;
-      btn.textContent = "Spara nivå";
-    }
-  });
-}
-
 /**
  * Öppna elevdetaljen.
  * @param {object} student
- * @param {{ row, progress, api:{loadAttempts, setStudentLevel}, canSetLevel?:boolean,
- *   reload?: () => Promise<{row, progress}> }} opts
+ * @param {{ row, api: { loadAttempts } }} opts
  */
-export function openEkvationsresanDetail(student, { row, progress, api, canSetLevel = false, reload = async () => null }) {
+export function openEkvationsresanDetail(student, { row, api }) {
   const name = student.namn || student.username || student.id;
   const overlay = el(`<div class="cx-modal-overlay teacher-dark lrt-modal ekt-modal" role="dialog" aria-modal="true"
       aria-label="Ekvationsresan – ${esc(name)}">
@@ -204,31 +166,13 @@ export function openEkvationsresanDetail(student, { row, progress, api, canSetLe
       <div class="cx-modal-body">
         ${statsGridHtml(row)}
         ${row.started ? `<div class="cx-detail-sec ekt-fardighet"><h3>Vad eleven kan</h3>${fardighetHtml(row.fardighet)}</div>` : ""}
-        ${canSetLevel ? `<div class="cx-detail-sec lrn-sec"><h3>Ändra nivå</h3><div class="ekt-level-slot"></div></div>` : ""}
         <div class="cx-detail-sec"><h3>Nivå över tid</h3><div class="ekt-kurva-host">${row.started ? `<div class="spinner">Laddar…</div>` : `<p class="hint lrt-empty">Eleven har inte börjat Ekvationsresan än.</p>`}</div></div>
         <div class="cx-detail-sec"><h3>Senaste uppgifterna</h3><div class="ekt-attempts"></div></div>
         <div class="cx-detail-sec"><h3>Elevens räknegång</h3><div class="ekt-hafte-host"><p class="hint lrt-empty">Välj en uppgift ovan.</p></div></div>
       </div>
     </div>
   </div>`);
-  const close = () => {
-    overlay.remove();
-    document.removeEventListener("keydown", onKey);
-    window.removeEventListener("hashchange", close);
-  };
-  const onKey = (e) => e.key === "Escape" && close();
-  overlay.querySelector(".cx-modal-close").addEventListener("click", close);
-  overlay.addEventListener("click", (e) => e.target === overlay && close());
-  document.addEventListener("keydown", onKey);
-  window.addEventListener("hashchange", close);
-  document.body.appendChild(overlay);
-  if (canSetLevel) {
-    renderLevelControl(overlay.querySelector(".ekt-level-slot"), {
-      student, progress, api, reload,
-      update: (fresh) => fresh?.row && overlay.querySelector(".ekt-stat-grid").replaceWith(el(statsGridHtml(fresh.row))),
-    });
-  }
-  overlay.querySelector(".cx-modal-close").focus();
+  const { close } = visaDetalj(overlay, student);
 
   let attempts = [];
   const haft = overlay.querySelector(".ekt-hafte-host");

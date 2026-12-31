@@ -80,9 +80,10 @@ describe("hjälptexter (Klassen och Material)", () => {
     for (const f of material.MATERIAL_FLIKAR) for (const h of lankar(f.hint || "")) problem.push(...fel(h, f.admin, `material ${f.key}`));
     assert.deepEqual(problem, []);
   });
-  it("Sidorna under Klassen och Material ritar hjälprutan, och den sparar valet per ruta", () => {
+  it("Sidorna under Klassen visar hjälpen bakom ett ? vid rubriken (#995), och Material ritar hjälprutan", () => {
     const mk = readFileSync(new URL("../src/teacher-mina-klasser.js", import.meta.url), "utf8");
-    assert.match(mk, /hjalpRuta\(sida\.hjalpNyckel \|\| `mina-\$\{sida\.key\}`, sidHjalp\(sida, nu\.admin\), ctx\)/);
+    assert.match(mk, /hjalp: sidHjalp\(sida, nu\.admin\)/);
+    assert.match(readFileSync(new URL("../src/larare-klassen/sida.js", import.meta.url), "utf8"), /hjalp\(vy\.hjalp, vy\.ctx\)/);
     const mat = readFileSync(new URL("../src/teacher-material.js", import.meta.url), "utf8");
     assert.match(mat, /if \(flik\.hint\) sida\.append\(hjalpRuta\(`material-\$\{flik\.key\}`, flik\.hint, ctx\)\)/);
   });

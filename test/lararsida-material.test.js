@@ -62,8 +62,8 @@ describe("raden överst i varje flik", () => {
       assert.match(f.hint, /data-hash="#\/larare\//, `${f.key}: länk`);
     }
   });
-  it("Läsresans rad är den i specen: nivåerna ändras under Klassen → Hur går det? → Läsresan", () => {
-    assert.match(materialFlik("lasresan").hint, /Elevernas nivåer ändrar du under .*Klassen → Hur går det\? → Läsresan/);
+  it("Läsresans rad är den i specen: nivåerna ändras under Klassen (per elev i Elever, hela klassen i Vad eleverna ser, #995)", () => {
+    assert.match(materialFlik("lasresan").hint, /per elev under .*Klassen → Elever.* för hela klassen under .*Klassen → Vad eleverna ser → Läsresan/);
   });
   it("länkarna landar på en route eller en omdirigering", () => {
     for (const l of Object.values(LANK)) {

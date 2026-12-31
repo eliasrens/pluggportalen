@@ -1,0 +1,270 @@
+/* ==========================================================================
+   Lärarsidan – Klassen → Hur går det? (#995): det som sticker ut, valet av del
+   och resultaten (.kl-resultat), och elevens detaljer (.kl-statdetalj).
+   Tabellerna byggs av statistikens moduler (.cx- .lrt- .pp- .ekt- .brl- .mmt-
+   .mdl- .sl- .provl-st- .live-); här får de M2:s utseende. Bara tokens.
+   Blått = bra underlag, gult = behöver hjälp. Siffran står alltid bredvid färgen.
+   ========================================================================== */
+
+/* --- Det som sticker ut ---------------------------------------------------------- */
+.mk-page .kl-ut:not(:empty) { margin-bottom: var(--lu-avst-24); }
+.mk-page .kl-ut .lu-avsnitt { margin-top: 0; }
+.mk-page .kl-ut-info { margin: 0 0 var(--lu-avst-8); }
+.mk-page .kl-ut-rad { padding-block: var(--lu-avst-4); }
+.mk-page .kl-ut-rad > .lu-radnamn { flex: 1 1 100%; font-size: var(--lu-text-2); }
+.mk-page .kl-ut-namn { display: flex; flex-wrap: wrap; gap: 0 var(--lu-avst-24); min-width: 0; }
+.mk-page .kl-namn { gap: var(--lu-avst-8); min-height: 36px; color: var(--lu-markering); font-weight: 550; }
+.mk-page .kl-namn .lu-knapp-text { text-decoration-color: transparent; }
+.mk-page .kl-namn:hover .lu-knapp-text { text-decoration-color: currentColor; }
+.mk-page .kl-namn .lu-svag { font-weight: 400; font-variant-numeric: tabular-nums; }
+@container kl-lista (min-width: 700px) {
+  .mk-page .kl-ut-rad { display: grid; grid-template-columns: 220px minmax(0, 1fr); }
+}
+
+/* --- Ämnen, Per område, Prov eller ett spel ------------------------------------------- */
+.mk-page .stats-val { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--lu-avst-32); margin-bottom: var(--lu-avst-16); }
+.mk-page .stats-val .lu-flikar { margin: 0; }
+.mk-page .stats-val .stats-spel { width: auto; max-width: 100%; }
+.mk-page .stats-val .stats-spel.vald { border-color: var(--lu-markering); font-weight: 600; }
+.mk-page .stats-av { color: var(--lu-text-svag); }
+.mk-page .stats-spel.av, .mk-page .stats-spel optgroup { color: var(--lu-text-svag); }
+.teacher-dark.larare-ui .stats-av-notis { display: block; margin: 0 0 var(--lu-avst-16); color: var(--lu-text); font-weight: 400; }
+.teacher-dark.larare-ui .stats-av-notis .btn { margin-left: var(--lu-avst-12); }
+.mk-page :is(.kl-resultat, .kl-statdetalj) a { color: var(--lu-markering); }
+
+/* --- Rubriker, val och summeringen ovanför tabellen ----------------------------------- */
+.mk-page :is(.kl-resultat, .kl-statdetalj) :is(h3, h4) { margin: 0 0 var(--lu-avst-8); color: var(--lu-text); font-size: var(--lu-text-3); font-weight: 600; letter-spacing: 0; text-transform: none; }
+.mk-page .kl-resultat :is(.lrt-title, .lrt-intro > h3) { display: none; } /* delens namn står i valet ovanför */
+.mk-page .kl-resultat .lrt-intro { display: flex; flex-wrap: wrap; align-items: center; gap: var(--lu-avst-8) var(--lu-avst-24); margin: 0 0 var(--lu-avst-8); }
+.mk-page .kl-resultat .mmt-sektion { margin-top: var(--lu-avst-32); }
+.mk-page .kl-resultat .mmt-sektion .lrt-title { display: block; }
+.mk-page .kl-resultat .lrt-summary { display: flex; flex-wrap: wrap; gap: 0 var(--lu-avst-24); margin: 0 0 var(--lu-avst-8); color: var(--lu-text-svag); font-size: var(--lu-text-2); }
+.mk-page .kl-resultat .lrt-summary b { color: var(--lu-text); }
+.mk-page .kl-resultat :is(.pp-pickers, .brl-rad, .mmt-period, .lrt-srcs) { display: flex; flex-wrap: wrap; align-items: center; gap: var(--lu-avst-8) var(--lu-avst-24); margin: 0 0 var(--lu-avst-12); }
+.mk-page .kl-resultat .field { display: flex; flex: none; flex-direction: row; align-items: center; gap: var(--lu-avst-8); max-width: 100%; margin: 0 0 var(--lu-avst-12); }
+.mk-page .kl-resultat .pp-pickers .field { margin: 0; }
+.mk-page .kl-resultat .field > label { margin: 0; }
+.mk-page .kl-resultat .field > .select { min-width: 0; max-width: 100%; }
+.mk-page .kl-resultat :is(.field, .brl-rad, .mmt-period) :is(label, .lu-svag), .mk-page .kl-resultat .mmt-period { color: var(--lu-text-svag); font-size: var(--lu-text-2); font-weight: 400; }
+.mk-page :is(.kl-resultat, .kl-statdetalj) select { width: auto; max-width: 100%; }
+.mk-page .kl-resultat .lrt-srcs { gap: var(--lu-avst-8); padding: 0; border: 0; background: none; }
+/* Ett filter, inte flikar: samma form som märken, och det valda har mörk kant */
+.mk-page .kl-resultat .lrt-src { min-height: 32px; padding: 0 var(--lu-avst-12); border: 1px solid var(--lu-linje); border-radius: 999px; background: none; color: var(--lu-text-svag); font: 550 var(--lu-text-2)/1.45 var(--lu-typsnitt); }
+.mk-page .kl-resultat .lrt-src.active { border-color: var(--lu-text); background: none; color: var(--lu-text); }
+.mk-page :is(.kl-resultat, .kl-statdetalj) :is(.hint, .brl-svag, .pp-note, .lrt-hidden-note, .cx-modal-sub) { margin: 0 0 var(--lu-avst-8); padding: 0; border: 0; background: none; color: var(--lu-text-svag); font-size: var(--lu-text-2); font-weight: 400; }
+.mk-page :is(.kl-resultat, .kl-statdetalj) .t-icon { color: var(--lu-text-svag); }
+
+/* --- Tabellerna: tunna linjer, fast rubrikrad och namnen kvar till vänster ------------- */
+.mk-page :is(.kl-resultat, .kl-statdetalj) .table-scroll { overflow: visible; border: 0; border-radius: 0; background: none; }
+.mk-page :is(.kl-resultat, .kl-statdetalj) :is(.tbl, .live-table, .provl-st-lista, .brm, .ekt-ind) { width: 100%; min-width: 0; margin: 0 0 var(--lu-avst-12); border-collapse: separate; border-spacing: 0; font-size: var(--lu-text-2); font-variant-numeric: tabular-nums; }
+.mk-page :is(.kl-resultat, .kl-statdetalj) :is(.tbl, .live-table, .provl-st-lista, .ekt-ind) :is(th, td) {
+  height: 44px; padding: var(--lu-avst-4) var(--lu-avst-12) var(--lu-avst-4) 0; border: 0; border-bottom: 1px solid var(--lu-linje) !important;
+  background: none; color: var(--lu-text); font-size: var(--lu-text-2); font-weight: 400; text-align: left; vertical-align: middle;
+}
+.mk-page :is(.kl-resultat, .kl-statdetalj) :is(.tbl, .live-table, .provl-st-lista, .ekt-ind) :is(th, td):last-child { padding-right: 0; }
+.mk-page :is(.kl-resultat, .kl-statdetalj) :is(.tbl, .live-table) :is(.lrt-num, .num) { text-align: right; }
+.mk-page .kl-resultat :is(.tbl, .live-table, .provl-st-lista) > thead th {
+  position: sticky; top: calc(-1 * var(--lu-avst-32)); z-index: 2; height: 40px; background: var(--lu-bakgrund);
+  color: var(--lu-text-svag); font-size: var(--lu-text-1); font-weight: 500; white-space: normal; vertical-align: middle;
+}
+.mk-page .kl-statdetalj :is(.tbl, .live-table) > thead th { height: 32px; color: var(--lu-text-svag); font-size: var(--lu-text-1); font-weight: 500; }
+.mk-page .kl-resultat :is(.lrt-name, .cx-name, .brl-utm-namn) { font-weight: 550; }
+.mk-page .kl-resultat .cx-avatar { display: inline-block; width: 24px; margin: 0 var(--lu-avst-8) 0 0; font-size: var(--lu-text-4); line-height: 1; text-align: center; vertical-align: -3px; }
+.mk-page .kl-resultat :is(.lrt-badge, .cx-row-more) { display: none; } /* strecken i raden säger samma sak */
+.mk-page :is(.lrt-sort, .lrt-sort:hover) { gap: var(--lu-avst-4); width: auto; min-height: 32px; padding: 0; border: 0; border-radius: var(--lu-horn-1); background: none; color: inherit; font: 500 var(--lu-text-1)/1.3 var(--lu-typsnitt); text-align: inherit; }
+.mk-page .lrt-th.lrt-num .lrt-sort { flex-direction: row-reverse; }
+.mk-page .lrt-th.active .lrt-sort { color: var(--lu-text); }
+.mk-page .kl-resultat .lrt-world { text-align: right; }
+.mk-page .lrt-arrow { visibility: hidden; }
+.mk-page .lrt-th.active .lrt-arrow { visibility: visible; }
+.mk-page .lrt-sort:focus-visible { outline: 2px solid var(--lu-markering); outline-offset: 2px; }
+
+/* Raderna man kan öppna, och den som är öppen */
+.mk-page [data-lu-valj] { position: relative; cursor: pointer; }
+.mk-page .kl-resultat tbody > tr:nth-child(n) > td, .mk-page .kl-resultat tbody > tr:nth-child(n) > th:not(.cx-name) { background: none; }
+.mk-page [data-lu-valj]:hover :is(.lrt-name-txt, .cx-name-txt, .mdl-rad b) { text-decoration: underline 1px; text-underline-offset: 5px; }
+.mk-page [data-lu-valj]:focus-visible { outline: 2px solid var(--lu-markering); outline-offset: -2px; }
+.mk-page [data-lu-valj].lu-vald > :first-child { box-shadow: -13px 0 0 var(--lu-bakgrund), -16px 0 0 var(--lu-markering); color: var(--lu-markering); font-weight: 700; }
+
+/* Färgen på en andel: gult när eleven behöver hjälp. Annars vanlig text. */
+.mk-page :is(.kl-resultat, .kl-statdetalj) .hog { --niva: var(--lu-markering); }
+.mk-page :is(.kl-resultat, .kl-statdetalj) .lag { --niva: var(--lu-uppmarksamhet); }
+.mk-page :is(.kl-resultat, .kl-statdetalj) .mellan { --niva: color-mix(in srgb, var(--lu-markering) 65%, var(--lu-bakgrund)); }
+.mk-page :is(.kl-resultat, .kl-statdetalj) :is(.lrt-pct, .lrt-pct.hog, .lrt-pct.mellan, .pp-sum-cat b, .cx-total, .lrt-cat-val b, .cx-stat-num) { background: none; color: var(--lu-text); font-weight: 400; }
+.mk-page :is(.kl-resultat, .kl-statdetalj) :is(.lrt-pct.lag, .lrt-pct.lag .cx-stat-num, .pp-sum-cat.lag b, .lrt-cat.lag .lrt-cat-val b) { color: var(--lu-uppmarksamhet); font-weight: 600; }
+.mk-page :is(.lrt-dash, .lrt-of, .cx-slash, .cx-empty, .lrt-date, .lrt-not-started td) { color: var(--lu-text-svag); font-style: normal; font-weight: 400; }
+.mk-page .kl-resultat .lrt-lvl { display: inline; }
+.mk-page .kl-resultat .lrt-lvl, .mk-page .kl-resultat .lrt-lvl.start { padding: 0; border: 0; background: none; color: inherit; font-weight: 400; }
+.mk-page .kl-resultat .lrt-lvl.start { color: var(--lu-text-svag); }
+.mk-page .kl-resultat .lrt-lvl.lrn-has-pending { color: var(--lu-uppmarksamhet); font-weight: 600; }
+
+/* Förklaringen under tabellen */
+.mk-page .cx-legend { gap: var(--lu-avst-4) var(--lu-avst-24); margin: 0; color: var(--lu-text-svag); font-size: var(--lu-text-1); }
+.mk-page .cx-legend-tip { display: none; } /* står i sidans hjälptext */
+.mk-page .cx-dot { width: 12px; height: 12px; border: 1px solid transparent; border-radius: var(--lu-horn-1); background: var(--lu-markering); }
+.mk-page .cx-dot.mellan { background: color-mix(in srgb, var(--lu-markering) 65%, var(--lu-bakgrund)); }
+.mk-page .cx-dot.lag { background: var(--lu-uppmarksamhet); }
+.mk-page .cx-dot.tom { border-color: var(--lu-kant); background: none; }
+
+/* --- Ämnen: elever × områden ---------------------------------------------------------- */
+.mk-page .kl-resultat .stats-matrix > .table-scroll { overflow-x: auto; }
+.mk-page .kl-resultat .class-tbl > thead th { position: static; vertical-align: bottom; min-width: 84px; padding-right: var(--lu-avst-12); }
+.mk-page .kl-resultat .class-tbl .cx-head-emoji { font-size: var(--lu-text-4); }
+.mk-page .kl-resultat .class-tbl .cx-head-name { display: block; max-width: 120px; color: inherit; font-size: var(--lu-text-1); overflow-wrap: anywhere; }
+.mk-page .kl-resultat .class-tbl :is(.cx-corner, .cx-name) { position: sticky; left: 0; z-index: 1; min-width: 150px; background: var(--lu-bakgrund); }
+.mk-page .kl-resultat .class-tbl :is(.cx, .cx-total) { white-space: nowrap; }
+.mk-page .kl-resultat .class-tbl .cx-stars { color: var(--lu-text); font-size: var(--lu-text-2); font-weight: 400; }
+.mk-page .kl-resultat .class-tbl .cx-bar { display: block; width: 72px; height: 4px; margin: 2px 0 0; border-radius: 2px; background: var(--lu-linje); }
+.mk-page .kl-resultat .class-tbl .cx-bar-fill { display: block; height: 100%; border-radius: 2px; background: var(--niva); }
+.mk-page .kl-resultat .class-tbl .cx-total-pct { display: block; font-size: var(--lu-text-2); font-weight: 600; }
+.mk-page .kl-resultat .class-tbl .cx-total-stars { color: var(--lu-text-svag); font-size: var(--lu-text-1); font-weight: 400; }
+
+.mk-page .cx-stjarnor { margin-top: var(--lu-avst-16); }
+.mk-page .cx-stjarnor .hint { max-width: 640px; }
+
+/* --- Per område: en liten stapel per frågekategori ---------------------------------------- */
+.mk-page .kl-resultat .pp-tbl :is(.pp-cats-head, .pp-cats-cell) { width: 100px; padding-left: var(--lu-avst-24); white-space: nowrap; }
+.mk-page .pp-cats-lbl { color: inherit; font: inherit; }
+.mk-page .pp-minibars { gap: var(--lu-avst-4); }
+.mk-page .pp-minibar { display: inline-flex; align-items: flex-end; width: 14px; height: 24px; border-radius: 2px; background: var(--lu-linje); }
+.mk-page .pp-minibar > span { width: 100%; border-radius: 2px; background: var(--niva); }
+.mk-page .pp-sum-cat { white-space: nowrap; }
+.mk-page .am-teacher { margin-top: var(--lu-avst-32); padding: 0; border: 0; }
+
+/* --- Staplarna ------------------------------------------------------------------------------ */
+.mk-page :is(.lrt-bar, .ekt-bar, .cx-area-bar, .cx-detail-total-bar) { display: block; height: 6px; overflow: hidden; border-radius: 3px; background: var(--lu-linje); }
+.mk-page :is(.lrt-cat, .cx-area-bar, .mmt-tab-row, .cx-detail-total, .ekt-ind tr) :is(.lrt-bar, .ekt-bar, .cx-detail-total-bar) > span,
+.mk-page .cx-area-bar > span { display: block; height: 100%; border-radius: 3px; background: var(--niva, var(--lu-markering)); }
+.mk-page .ekt-ind--svag { --niva: var(--lu-uppmarksamhet); }
+
+/* --- Bråkresan ---------------------------------------------------------------------------------- */
+.mk-page .brl-intro { justify-content: flex-start; margin-bottom: var(--lu-avst-12); }
+.mk-page .brl-summa { display: flex; flex-wrap: wrap; gap: var(--lu-avst-12) var(--lu-avst-32); margin: 0 0 var(--lu-avst-16); }
+.mk-page .brl-summa-kort { padding: 0; border: 0; background: none; }
+.mk-page .brl-summa-kort { display: grid; gap: 0; color: var(--lu-text); font-size: var(--lu-text-2); }
+.mk-page .brl-summa-kort b { font-size: var(--lu-text-4); font-weight: 600; }
+.mk-page .brl-summa-kort :is(span, small) { color: var(--lu-text-svag); font-size: var(--lu-text-1); }
+.mk-page .kl-resultat .brl-h4 { margin-top: var(--lu-avst-24); }
+.mk-page .brl-tva { gap: 0 var(--lu-avst-48); }
+.mk-page .brl-utm-lista { gap: 0; }
+.mk-page .brl-utm-lista li { padding: var(--lu-avst-8) 0; border-bottom: 1px solid var(--lu-linje); }
+.mk-page :is(.brl-utm-nr, .brl-chip) { min-width: 24px; height: auto; padding: 0; border-radius: 0; background: none; color: var(--lu-text-svag); font-weight: 600; }
+.mk-page .brl-chips { gap: var(--lu-avst-4) var(--lu-avst-12); }
+.mk-page .brl-tag { padding: 0 var(--lu-avst-8); border: 1px solid var(--lu-kant); color: var(--lu-text); font-size: var(--lu-text-1); font-weight: 500; }
+.mk-page .brl-tag--fel { border: 1px dashed var(--lu-uppmarksamhet); color: var(--lu-uppmarksamhet); }
+.mk-page .brl-tag--ratt { border: 1px solid var(--lu-markering); color: var(--lu-markering); }
+.mk-page :is(.brl-stj, .brm-stj, .pp-starrow) { color: var(--lu-markering); }
+.mk-page :is(.brl-stj-tom, .brm--inte-paborjad .brm-stj, .pp-starrow .off) { color: var(--lu-kant); }
+.mk-page .brl-details { margin: 0; }
+.mk-page .brl-oversikt + .brl-matris { border-bottom: 1px solid var(--lu-linje); }
+.mk-page .brm-scroll { max-height: 70vh; overflow: auto; border: 0; border-radius: 0; }
+.mk-page .brm :is(th, td) { border-bottom: 1px solid var(--lu-linje); color: var(--lu-text); }
+.mk-page .brm-namn { padding: var(--lu-avst-4) var(--lu-avst-12) var(--lu-avst-4) 0 !important; border-right: 1px solid var(--lu-linje); background: var(--lu-bakgrund); font-weight: 550; }
+.mk-page .brm-grupp { border-left: 1px solid var(--lu-linje); box-shadow: none; color: var(--lu-text-svag); font-size: var(--lu-text-1); font-weight: 500; }
+.mk-page .brm-kol { box-shadow: none; color: var(--lu-text-svag); font-size: var(--lu-text-1); font-weight: 500; }
+.mk-page .brm-cell { background: none; }
+.mk-page .brm--bemastrad .brm-sym { color: var(--lu-markering); }
+.mk-page .brm-knapp { color: var(--lu-text); }
+.mk-page .brm-knapp:hover { background: var(--lu-hovring); }
+
+/* --- Ekvationsresan ------------------------------------------------------------------------------ */
+.mk-page .ekt-korthet { max-width: 340px; font-size: var(--lu-text-1); }
+.mk-page :is(.ekt-mening--bra, .ekt-mening--info) { color: var(--lu-text-svag); }
+.mk-page .ekt-mening--svart { color: var(--lu-text); }
+.mk-page :is(.ekt-trend--up, .ekt-trend--flat) { color: var(--lu-text); font-weight: 600; }
+.mk-page .ekt-trend--down { color: var(--lu-uppmarksamhet); }
+.mk-page .ekt-slag :is(h4, .ekt-h4), .mk-page .ekt-h4 { color: var(--lu-text-svag); font-size: var(--lu-text-2); }
+.mk-page .ekt-chip, .mk-page .ekt-slag :is(.ekt-slag--bra, .ekt-slag--svart) .ekt-chip { padding: 0 var(--lu-avst-8); border: 1px solid var(--lu-kant); color: var(--lu-text); font-size: var(--lu-text-1); }
+.mk-page .ekt-slag--svart .ekt-chip { border-color: var(--lu-uppmarksamhet); color: var(--lu-uppmarksamhet); }
+.mk-page .ekt-slag--bra .ekt-chip { border-color: var(--lu-kant); color: var(--lu-text); }
+
+/* --- Prov, Live, Matchdagen och Schack --------------------------------------------------------------- */
+.mk-page .provl-st {
+  --st-gron: var(--lu-markering); --st-gron-bg: transparent; --st-gron-text: var(--lu-text);
+  --st-gul: color-mix(in srgb, var(--lu-markering) 55%, var(--lu-bakgrund)); --st-gul-bg: transparent; --st-gul-text: var(--lu-text);
+  --st-rod: var(--lu-uppmarksamhet); --st-rod-bg: transparent; --st-rod-text: var(--lu-uppmarksamhet);
+  --st-gra: var(--lu-kant); --st-gra-text: var(--lu-text-svag);
+}
+.mk-page .provl-st :is(.provl-st-bricka, .provl-st-fsum) { border-color: var(--lu-kant); font-weight: 550; }
+.mk-page .provl-st-rod:is(.provl-st-bricka, .provl-st-fsum) { border-color: var(--lu-uppmarksamhet); }
+.mk-page .provl-st-klass { gap: var(--lu-avst-32); }
+.mk-page .provl-st-linje { background: none; }
+.mk-page .provl-st-linje-mitt { stroke: var(--lu-linje); }
+.mk-page .provl-st-linje-v { stroke: var(--lu-text-svag); }
+.mk-page .provl-st-linje-p { stroke: var(--lu-bakgrund); }
+.mk-page .live-class-stats .live-table { margin-bottom: var(--lu-avst-24); }
+.mk-page .live-class-stats .live-win th { color: var(--lu-text); }
+.mk-page .mdl-kallor { display: table-cell; }
+.mk-page .mdl-kalla { margin-right: var(--lu-avst-12); padding: 0; background: none; font-size: var(--lu-text-1); }
+.mk-page .mdl-elev { padding: 0; border: 0; background: none; }
+.mk-page .mdl-topp { display: grid; gap: var(--lu-avst-16); margin-bottom: var(--lu-avst-24); }
+.mk-page .mdl-lagnamn { font-size: var(--lu-text-3); font-weight: 600; }
+.mk-page .mdl-linje polyline { stroke: var(--lu-markering); }
+.mk-page .mdl-linje .mdl-prick { fill: var(--lu-markering); }
+.mk-page .sl-block { margin: 0; padding: 0; border: 0; background: none; }
+.mk-page .kl-resultat .sl-stat > .sl-h { display: none; }
+
+/* --- Elevens detaljer ----------------------------------------------------------------------------------- */
+.mk-page .kl-statdetalj { font-size: var(--lu-text-2); }
+.mk-page .kl-statdetalj .ekt-mening { font-size: inherit; font-weight: 400; }
+.mk-page .kl-statdetalj .brl-omg-rad > :first-child { white-space: nowrap; }
+.mk-page .kl-statdetalj .cx-modal { display: grid; gap: var(--lu-avst-16); width: auto; max-width: none; max-height: none; margin: 0; padding: 0; overflow: visible; border: 0; border-radius: 0; background: none; box-shadow: none; }
+.mk-page .kl-statdetalj .cx-modal-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--lu-avst-24); padding: 0; }
+.mk-page .kl-statdetalj .cx-modal-body > div:not([class]) { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--lu-avst-24); }
+.mk-page .kl-statdetalj .cx-modal-sub { margin: 0; }
+.mk-page .kl-statdetalj .cx-detail-sec { margin: 0; padding: 0; border: 0; }
+.mk-page .kl-statdetalj .cx-stat-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: var(--lu-avst-12) var(--lu-avst-16); margin: 0; }
+.mk-page .kl-statdetalj .cx-stat { padding: 0; border: 0; border-radius: 0; background: none; text-align: left; }
+.mk-page .kl-statdetalj .cx-stat .cx-stat-num { font-size: var(--lu-text-4); font-weight: 600; line-height: 1.25; }
+.mk-page .kl-statdetalj .cx-stat .cx-stat-when { font-size: var(--lu-text-3); }
+.mk-page .kl-statdetalj .cx-stat-of { color: var(--lu-text-svag); font-size: var(--lu-text-2); font-weight: 400; }
+.mk-page .kl-statdetalj .cx-stat-lbl { margin: 0; color: var(--lu-text-svag); font-size: var(--lu-text-1); font-weight: 400; }
+.mk-page .kl-statdetalj .lrt-pips { justify-content: flex-start; }
+.mk-page .kl-statdetalj .lrt-pip { background: var(--lu-linje); }
+.mk-page .kl-statdetalj .lrt-pip.on { background: var(--lu-markering); }
+.mk-page .kl-statdetalj .cx-chip-lbl { margin: var(--lu-avst-8) 0 var(--lu-avst-4); color: var(--lu-text-svag); font-size: var(--lu-text-1); }
+.mk-page .kl-statdetalj .cx-chips { gap: var(--lu-avst-4) var(--lu-avst-16); }
+.mk-page .kl-statdetalj .cx-chip { padding: 0; border-radius: 0; background: none; color: var(--lu-text); font-size: var(--lu-text-2); font-weight: 400; }
+.mk-page .kl-statdetalj .cx-chip.weak b { color: var(--lu-uppmarksamhet); font-weight: 600; }
+.mk-page .kl-statdetalj .cx-subject-block { margin: 0 0 var(--lu-avst-16); }
+.mk-page .kl-statdetalj .cx-subject-block h4 { margin: 0; color: var(--lu-text-svag); font-size: var(--lu-text-1); font-weight: 500; }
+.mk-page .kl-statdetalj .cx-area-row { padding: var(--lu-avst-8) 0; border-top: 1px solid var(--lu-linje); }
+.mk-page .kl-statdetalj .cx-area-name { font-weight: 550; }
+.mk-page .kl-statdetalj .cx-area-stars { color: var(--lu-text); font-weight: 400; }
+.mk-page .kl-statdetalj .cx-modes { gap: var(--lu-avst-4) var(--lu-avst-12); }
+.mk-page .kl-statdetalj .cx-mode { padding: 0; border-radius: 0; background: none; font-size: var(--lu-text-1); }
+.mk-page .kl-statdetalj .cx-mode .cx-mode-val { color: var(--lu-text); font-weight: 500; }
+.mk-page .kl-statdetalj .cx-mode.tom .cx-mode-val { color: var(--lu-text-svag); }
+.mk-page .kl-statdetalj .pp-callout { margin: 0 0 var(--lu-avst-12); padding: 0 0 0 var(--lu-avst-12); border: 0; border-left: 3px solid var(--lu-uppmarksamhet); border-radius: 0; background: none; color: var(--lu-text); }
+.mk-page .kl-statdetalj .lrt-cat.pp-weakest { margin: 0; padding: 0; border: 0; background: none; }
+.mk-page .kl-statdetalj .pp-badge { margin-left: var(--lu-avst-8); padding: 0; background: none; color: var(--lu-text-svag); font-size: var(--lu-text-1); font-weight: 500; }
+.mk-page .kl-statdetalj .pp-badge.weak { color: var(--lu-uppmarksamhet); }
+.mk-page .kl-statdetalj .lrt-cat-name { font-weight: 550; }
+/* Breda tabeller rullar för sig i den smala ytan */
+.mk-page .kl-statdetalj .table-scroll { overflow-x: auto; }
+.mk-page .kl-statdetalj :is(.tbl, .ekt-ind) :is(th, td) { height: 36px; }
+/* Färdigheterna på två rader: namn, värde och läge – under dem stapeln och antalet */
+.mk-page .kl-statdetalj .ekt-ind tr { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 2px var(--lu-avst-12); align-items: center; padding: var(--lu-avst-8) 0; border-bottom: 1px solid var(--lu-linje); }
+.mk-page .kl-statdetalj .ekt-ind :is(th, td) { width: auto; height: auto; padding: 0; border: 0 !important; }
+.mk-page .kl-statdetalj .ekt-ind .ekt-ind-bar { grid-area: 2 / 1; }
+.mk-page .kl-statdetalj .ekt-ind .lrt-of { grid-area: 2 / 2 / auto / span 2; text-align: right; }
+.mk-page .kl-statdetalj :is(.brl-omg-rad, .brl-u-rad, .ekt-att):hover > *, .mk-page .kl-statdetalj .brl-u-rad[aria-expanded="true"] > * { background: var(--lu-hovring); }
+.mk-page .kl-statdetalj .ekt-att.is-vald td { background: var(--lu-hovring); }
+.mk-page .kl-statdetalj :is(.brl-omg-rad, .brl-u-rad, .ekt-att):focus-visible { outline: 2px solid var(--lu-markering); outline-offset: -2px; }
+.mk-page .kl-statdetalj .brl-u-detalj > td { background: none; }
+.mk-page .kl-statdetalj .brl-u-grupp th { color: var(--lu-text-svag); font-size: var(--lu-text-1); font-weight: 600; text-transform: none; letter-spacing: 0; }
+.mk-page .kl-statdetalj :is(.brl-kurva-linje, .ekt-kurva-linje) { stroke: var(--lu-markering); }
+.mk-page .kl-statdetalj :is(.brl-kurva-txt, .ekt-kurva-txt) { fill: var(--lu-text-svag); }
+.mk-page .kl-statdetalj :is(.brl-kurva-axel, .ekt-kurva-grid) { stroke: var(--lu-linje); }
+.mk-page .kl-statdetalj .ekt-slag-grid { grid-template-columns: minmax(0, 1fr); gap: 0; }
+
+/* --- Smalt: tabellerna rullar för sig, så att sidan aldrig gör det --------------------------------------------- */
+@media (max-width: 1099px) {
+  .mk-page .kl-resultat :is(.tbl, .live-table, .provl-st-lista) > thead th { position: static; }
+  .mk-page .kl-resultat :is(.table-scroll, .provl-st-scroll) { overflow-x: auto; }
+}
+@container kl-lista (max-width: 839px) {
+  .mk-page .kl-resultat :is(.table-scroll, .provl-st-scroll) { overflow-x: auto; }
+  .mk-page .kl-resultat :is(.tbl, .live-table, .provl-st-lista) > thead th { position: static; }
+  .mk-page .kl-resultat :is(.lrt-tbl, .live-table) :is(th, td):first-child { position: sticky; left: 0; z-index: 1; background: var(--lu-bakgrund); }
+}

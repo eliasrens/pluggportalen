@@ -17,6 +17,8 @@ import { seed } from "./seed.js";
 const store = new Map(); // "coll/id(/coll/id)*" → data
 const rakna = { las: 0, skriv: 0, logg: [] };
 const notera = (typ, path) => {
+  // __ppStub.vagra = /studentData/ → skrivningar dit misslyckas, som när nätet är borta.
+  if (typ === "skriv" && globalThis.__ppStub?.vagra?.test(path)) throw new FirestoreError("unavailable", "Failed to write.");
   rakna[typ === "las" ? "las" : "skriv"]++;
   rakna.logg.push(`${typ} ${path}`);
   if (rakna.logg.length > 400) rakna.logg.shift();

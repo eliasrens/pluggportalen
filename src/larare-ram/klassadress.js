@@ -30,5 +30,6 @@ export function adressPaPlats(adress, id) {
   const [path, q] = dela(adress);
   if (!path.startsWith("/larare/klassen/") || !q.has("klass") || q.get("klass") === id) return null;
   q.set("klass", id);
+  for (const n of ["elev", "oppen"]) q.delete(n); // en öppen detalj hör till klassen man lämnar
   return `#${path}?${q}`;
 }
