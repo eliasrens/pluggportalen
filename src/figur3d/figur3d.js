@@ -197,8 +197,7 @@ export function skapaFigur(T, { avatarId, avatarItems = [], rorelse = "sta", lug
 
     stega(dt) {
       if (slappt || !kropp) return false;
-      const ny = andrad, glider = !!fran;
-      andrad = false;
+      const glider = !!fran;
       if (nu.namn === "ga") {
         langd += (nu.tempo - langd) * (1 - Math.exp(-dt / STEGBYTE));
         t += dt * gangKlocka(nu.tempo, langd, kropp.recept.matt);
@@ -213,6 +212,8 @@ export function skapaFigur(T, { avatarId, avatarItems = [], rorelse = "sta", lug
       }
       satStall(stallNu());
       if (glidit >= OVERGANG) fran = null;
+      const ny = andrad; // läses sist: landningen ovan är också en ändring
+      andrad = false;
       return ny || glider || hoppar() || !stilla();
     },
 

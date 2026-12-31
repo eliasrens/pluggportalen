@@ -120,6 +120,31 @@ test("stega: en figur som andas rör sig hela tiden, också när den står", asy
   f.slapp();
 });
 
+test("stega: svarar true varje gång ställningen ändras, också i bilden där ett hopp landar", async () => {
+  for (const val of [{ lugnt: true }, { andas: false }]) {
+    for (const [efter, hojd] of [["sta"], ["sitta", 0.5], ["sova", 0.6]]) {
+      for (const dt of [1 / 60, 1 / 30, 0.1, 0.5]) {
+        const f = await figur({ avatarId: "fox", ...val }), vad = `${JSON.stringify(val)} ${efter} dt ${dt.toFixed(3)}`;
+        framme(f);
+        f.satRorelse("hoppa", { hojd: 0.55, tid: 0.7 });
+        f.satRorelse(efter, { hojd });
+        let forra = avtryck(T, f), svar = true, n = 0;
+        for (; svar && n < 200; n++) {
+          svar = f.stega(dt);
+          const nu = avtryck(T, f);
+          if (nu !== forra) assert.equal(svar, true, `${vad}: bild ${n} ändrades`);
+          forra = nu;
+        }
+        assert.ok(n < 200, `${vad}: blir stilla till slut`);
+        assert.equal(f.rorelse, efter, vad);
+        f.stega(dt);
+        assert.equal(avtryck(T, f), forra, `${vad}: stilla efter false`);
+        f.slapp();
+      }
+    }
+  }
+});
+
 test("hoppa: ett hopp, sedan tillbaka till rörelsen före eller den som valdes under tiden", async () => {
   const f = await figur({ avatarId: "penguin", andas: false });
   const hopp = (val) => {
