@@ -223,7 +223,12 @@ export async function load(url, ctx, next) {
   const svar = await next(url, ctx);
   if (url !== ${JSON.stringify(`${SRC}pages-varld.js`)}) return svar;
   // Varje import() i pages-varld.js går via v.ladda: den kan hållas, och klockan väntar in den.
-  const source = new TextDecoder().decode(svar.source).replace(/\\bimport\\(("[^"]+")\\)/g, '${V}.ladda($1, () => import($1))');
+  const hittade = new Set();
+  const source = new TextDecoder().decode(svar.source).replace(/\\bimport\\("([^"]+)"\\)/g, (kod, fil) => {
+    hittade.add(fil);
+    return '${V}.ladda("' + fil + '", () => ' + kod + ")";
+  });
+  for (const fil of ${JSON.stringify(Object.keys(GRINDAR))}) if (!hittade.has(fil)) throw new Error("riggen hittar inte importen av " + fil);
   return { ...svar, source };
 }`;
   register(`data:text/javascript,${encodeURIComponent(krok)}`);
