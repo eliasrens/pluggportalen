@@ -205,6 +205,11 @@ describe("ramen", () => {
   it("sökfältet göms aldrig på en smalare skärm: mer än åtta klasser går alltid att söka bland", () => {
     assert.doesNotMatch(src("larare-ram/ram.css"), /\.lm-klassfilter[^{}]*\{[^}]*display: none/);
   });
+  it("namnet göms på den smala menyn, men aldrig beskedet Loggar ut…", () => {
+    const css = src("larare-ram/ram.css");
+    for (const [, valjare] of css.matchAll(/([^{}]*\.lm-profilnamn)\s*\{[^}]*width: 1px/g)) assert.match(valjare, /:not\(\.lm-besked\)/);
+    assert.match(css, /\.lm-besked \.lm-initialer \{ display: none; \}/);
+  });
   it("menyn skrivs aldrig ut", () => {
     assert.match(src("larare-ram/ram.css"), /@media print \{[^}]*#larare-ram[^}]*display: none/);
   });
