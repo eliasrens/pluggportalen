@@ -1,0 +1,145 @@
+# QA-rapport: lärarsidans nya design (#999, epic #985)
+
+**Läget: arbete pågår.** Fyra av fyra emulatorprov är godkända på koden före den senaste rättningen. Ett fel som kunde förlora
+data hittades i provet. Det är rättat men inte provat igen. Mycket är inte provat än, se del 3.
+
+| Commit | Vad den är |
+| --- | --- |
+| `03f72508` | Koden som proven nedan kördes på, om inget annat står |
+| `1cb82845`, `cf8dadb5` | Rättningen av fel 1. **Inget prov i den här rapporten är kört på dem än** |
+| `9e32f1d3` | `main`, det som kallas "före" |
+
+Rapporten har tre delar: vad vi valde åt dig, vad som är provat och vad som inte är provat.
+
+---
+
+## Del 1. Val vi gjorde åt dig
+
+Du har inte fått frågorna. Säg till om något ska vara på ett annat sätt. Alla 82 val, med skälen, finns i
+[`LARARSIDAN_INVENTERING.md`](LARARSIDAN_INVENTERING.md) §1. Siffrorna inom parentes är numren där. Här är de som märks mest.
+
+**Menyn och klassen**
+- Första gången är Klassen och Undervisning öppna, och Material och Admin stängda (8).
+- En grupp du har stängt förblir stängd när sidan laddas om (19).
+- Klassen byts direkt på sidan, och det du har skrivit ligger kvar. I Läxor får du frågan om osparade ändringar först (16).
+- Varje flik minns sin klass (18). Den valda klassen sparas per konto, så varje lärare väljer klass en gång efter uppdateringen (76).
+- På surfplatta, 800–1 099 px, står sidornas namn under ikonerna (22).
+
+**Mörkt och ljust**
+- Mörkt är standard. Ljust väljs i profilmenyn och gäller webbläsaren, inte kontot (73).
+- Inloggningen är alltid mörk, eftersom säsongens bakgrund är ritad för det (74).
+- Läxprojektorn och ramen runt Förhandsvisa som elev behåller de gamla färgerna (75).
+
+**Hem**
+- De fem snabbvalen leder rakt till det öppna formuläret, med klassen ifylld (3). Ingen av dem är färgad, för de är lika viktiga (33).
+- Namnen på dem som inte har övat står direkt i raden (5).
+- Välj områden och Skapa nytt område finns bara i menyn (34).
+
+**Klassen**
+- Vad eleverna ser öppnas på Områden, så att det inte blir fler klick att dölja ett område (1).
+- Reglage och nivåer sparas direkt. Listor med kryssrutor, scheman och formulär har Spara (24).
+- Det som är ifyllt men inte sparat stoppar sidbytet, med en rad i sidan i stället för en ruta (25, 57, 61).
+- Klasscentrets flikar ligger i ordningen Pokaler, Insamling och kassa, Rummet (2).
+
+**Undervisning**
+- Listorna visar de vanligaste knapparna, och resten ligger i ⋯. Kopiera, Arkivera och Radera tar därför ett klick till (36).
+- Provtillfällen och frågor ordnas efter läge i stället för efter klass (37).
+- Det som är avslutat är hopfällt, men öppet när inget pågår (11, 40).
+- Ny match och Skapa Mattematch är egna sidor, så att bakåtknappen fungerar (39).
+- Radera, Avsluta och Ta bort bekräftas i sidan (41). Går det fel hamnar fokus på Avbryt (77).
+
+**Material och Admin**
+- Guiden för att skapa område är en egen sida (56), och innehållet i ett område är hopfällda delar i stället för flikar (55).
+- Klasserna i Admin är en lista med ⋯ på varje rad (48).
+
+**Sökningen**
+- En elev söks i den valda klassen. Vill du söka i en annan klass väljer du den, så läses bara en klass i taget (63).
+- Söker en årskurslärare på "pokal" eller "mynt" leder det till Ny match i Live (67).
+
+**Utloggning**
+- Utloggningen väntar högst tre sekunder på det som håller på att sparas (23).
+- Sidan laddas om efter en lärares utloggning, så att inget gammalt skickas senare (81).
+- Hann allt inte sparas får samma lärare veta det vid nästa inloggning, med tiden men utan namn (82).
+
+---
+
+## Del 2. Provat
+
+Alla prov kördes på den egna datorn, i Firebase-emulatorn med det påhittade projektet `demo-997`, en påhittad nyckel och påhittade
+elever. Reglerna och functions kom från grenen. `git diff origin/main --stat -- firestore.rules functions` var tom, alltså samma
+regler som redan gäller på riktigt. Före första skrivningen kontrollerades att alla dataanrop gick till den lokala adressen.
+
+### Fel som hittades
+
+**1. En gammal rättning skrev över en nyare (rättat, inte provat igen).**
+Lärare A rättade med långsamt nät och loggade ut innan allt var sparat. Lärare B loggade in i samma flik och gav samma elev 4 poäng.
+När A loggade in igen blev det tyst 0,5 poäng, utan att A ens öppnade rättningen. Inget besked visades.
+
+| Version | A:s utloggning | När A loggar in igen |
+| --- | --- | --- |
+| Grenen, `03f72508` | väntade 3,0 s | B:s poäng skrevs över |
+| `main`, `9e32f1d3` | väntade inte alls | B:s poäng skrevs över |
+| Grenen, sidan omladdad efter A:s utloggning | väntade 3,0 s | B:s poäng var kvar |
+
+- Felet är alltså äldre än den nya designen. På `main` räcker det att skrivningen inte är klar när man loggar ut.
+- B såg inget av A:s ändring, och inget skrevs med B:s inloggning. Skrivningen låg kvar i flikens minne under A:s konto.
+- Rättningen är att sidan laddas om efter utloggningen.
+
+**2. Litet fel i konsolen vid inloggning (finns även på `main`, inte rättat).**
+Loggar läraren in från en adress som redan är målet kommer "Failed to construct 'URL'" i konsolen, från `src/pages-varld.js:77`.
+Filen är oförändrad mot `main`. Inget märks på sidan.
+
+### Emulatorproven
+
+| Prov | Resultat | Vad som syntes | Kod |
+| --- | --- | --- | --- |
+| Sex flöden, `test/larare-emulator-999.test.mjs` | Godkänt, 6 av 6 | Alla sex kördes med de riktiga reglerna och functions | `03f72508` |
+| 1. Skapa elevkonto | Godkänt | Två konton skapades på Elever, och `adminCreateStudent` kördes två gånger. Den ena eleven loggade in. Ett upptaget användarnamn stoppades med ett tydligt besked | `03f72508` |
+| 2. Logga ut direkt från rättningen | Godkänt | Med 0,7 s långsammare skrivningar sparades poäng och kommentar, och utloggningen tog 1,0 s. Med 6 s loggades läraren ut efter 3,0 s | `03f72508` |
+| 3. En hel Live-match | Godkänt | Se nedan | `03f72508` |
+| 4. Rättning som årskurslärare | Godkänt | Poäng, kommentar och mynt sparades: 30, 12 och 25. Se nedan om de nekade försöken | `03f72508` |
+| Årskurslärarens sidor | Godkänt | 36 adresser öppnades. 0 nekade läsningar och 0 fel i konsolen | `03f72508` |
+
+**Prov 3.** Läraren skapade Snilleblixten för 4A från sidan Ny match och styrde matchen från projektorn, i webbläsaren. Två elever
+gick med och svarade **från node**, med appens egna klientmoduler och inloggade som sig själva. De 5 frågorna spelades klart.
+Projektorn visade eleverna, rätt andel rätta svar, felsvaret och pallen. Resultatet sparades och syns i historiken. Mynten stämde:
+25 till den som hade 5 rätt och 15 till den som hade 3.
+
+**Prov 4, nekade försök.**
+- En elev bytte klass medan läraren rättade. Sidan sa "Pluggmynten kunde inte betalas ut till 1 elev – det görs nästa gång du öppnar
+  rättningen." Den andra eleven fick sina mynt. När eleven var tillbaka och rättningen öppnades igen betalades mynten ut, en gång.
+- Läraren miste klassen medan rättningen var öppen. Sidan sa "Rättningen kunde inte sparas (behörighet). Ladda om sidan.", och
+  det sparade värdet var oförändrat.
+
+---
+
+## Del 3. Inte provat
+
+**Ska provas innan rapporten är klar**
+- Rättningen av fel 1, och utloggningsproven igen på den slutliga koden.
+- Testfilerna som behöver emulatorn: `importera-elever`, `elevkonto-klient`, `egen-klass-klient`, `egen-klass-live-klient` och
+  `kontokontroll`. De var röda i kodarens körning, och orsaken är inte bekräftad.
+- Regeltesterna och de functions-tester som rör elevkonton, roller och Live.
+- Bildjämförelsen: elevsidan, projektorvyerna, pågående Meteorstorm och Kurragömma, och Förhandsvisa som elev på 1280 px.
+- Hitta-provet före och efter, som admin och som årskurslärare. Klicken i inventeringen är räknade, inte klickade här.
+- Läsningar på Hem före och efter.
+- Tangentbord hela vägen, och färger och kontrast på varje sida i mörkt och ljust.
+- Skärmdumpar före och efter på 1920, 1366, 820 och 375 px.
+- "Lås klassen" som inte går att spara, i webbläsaren.
+- Två lärare efter varandra på alla sidor, inte bara i rättningen.
+
+**Provas inte här**
+- Den riktiga webbplatsen och det riktiga projektet. Allt är kört lokalt med påhittade elever.
+- Elevens egen skärm under Live-matchen i prov 3, eftersom eleverna kördes från node.
+
+### Kända begränsningar
+
+- **Långsamt nät vid utloggning.** Det som inte har sparats inom tre sekunder går förlorat. Läraren ska få veta det vid nästa
+  inloggning. Det är rättat men inte provat.
+- **Läxor** använder fortfarande webbläsarens egen fråga om man lämnar sidan mitt i en uppladdning.
+- **Äldre Safari:** bakåtknappen kan hoppa över en sida efter att läraren har valt att stanna kvar.
+- **Klassens sparade kopia** kan i sällsynta fall visa en äldre version en kort stund.
+- **"Följ klassens inställningar":** tar det mer än 5 s att spara visar elevens ruta det gamla valet tills den öppnas igen.
+- **Utan nät** kommer beskedet om en utebliven sparning först när nätet är tillbaka.
+- **Live-raden på Hem** visar klassens id för en match utan sparade klassnamn, om läraren saknar klassen.
+- **Elevsidan** ingår inte. Några knappar i spelen har för låg kontrast, och provspelet i Hitta rätt! använder webbläsarens egen fråga.
