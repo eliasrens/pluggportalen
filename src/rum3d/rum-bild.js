@@ -5,7 +5,9 @@
 //   bildMatt(recept, form)    → { b, h }  bilden får plats i sakens yta och höjd
 //   skapaBilder(T, { bildFor, paKlar }) → { for(id), satTon(farg), stada(behall?), antal() }
 //
-// Bilden ritas till en canvas. Tills den är laddad, och om den inte går att ladda, syns ett ljust kort.
+// Bilden ritas till en canvas. Tills den är laddad syns inget. Går den inte att ladda, eller dröjer den mer än KORT_MS,
+// syns ett ljust kort i stället. Kortet ligger i canvasen från början: ett klick frågar canvasen vad som är genomskinligt
+// (rum-styr.js), så saken går att klicka på också medan den inte syns.
 // ============================================================================
 
 import { itemSvg } from "../art-items.js";
@@ -19,6 +21,7 @@ import { INK } from "./recept/delar.js";
 
 const PX = 384; // den längsta sidan
 const KORT = "#fffaf2";
+const KORT_MS = 2000;
 
 const OKAND = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><g stroke="${INK}" stroke-width="4" stroke-linejoin="round">` +
   `<rect x="12" y="34" width="76" height="60" rx="8" fill="#f7c948"/><rect x="6" y="20" width="88" height="20" rx="7" fill="#fde9a8"/></g>` +
@@ -70,15 +73,27 @@ export function skapaBilder(T, { bildFor = () => null, paKlar = () => {} } = {})
     const map = new T.CanvasTexture(duk);
     map.colorSpace = T.SRGBColorSpace;
     map.anisotropy = 4;
-    const material = new T.MeshBasicMaterial({ map, color: ton, transparent: true, alphaTest: 0.1, side: T.DoubleSide });
-    const bild = { material, form, slappt: false };
+    const material = new T.MeshBasicMaterial({ map, color: ton, transparent: true, alphaTest: 0.1, side: T.DoubleSide, visible: false });
+    const bild = { material, form, slappt: false, vantar: 0 };
+    /** Det som ligger i canvasen syns från och med nu. */
+    const visa = () => {
+      clearTimeout(bild.vantar);
+      map.needsUpdate = material.visible = true;
+      paKlar(id);
+    };
+    bild.vantar = setTimeout(visa, KORT_MS);
     (bilden.ladda ? bilden.ladda() : laddaBild(medMatt(bilden, width, height))).then((img) => {
       if (bild.slappt) return;
       g.clearRect(0, 0, width, height);
       g.drawImage(img, 0, 0, width, height);
-      map.needsUpdate = true;
-      paKlar(id);
-    }).catch((err) => console.warn("Rummet i 3D: bilden kunde inte laddas", id, err));
+      visa();
+    }).catch((err) => {
+      console.warn("Rummet i 3D: bilden kunde inte laddas", id, err);
+      if (bild.slappt) return;
+      g.clearRect(0, 0, width, height);
+      ritaKort(g, width, height);
+      visa();
+    });
     return bild;
   }
 
@@ -97,6 +112,7 @@ export function skapaBilder(T, { bildFor = () => null, paKlar = () => {} } = {})
       for (const [id, bild] of bilder) {
         if (behall.has(id)) continue;
         bild.slappt = true;
+        clearTimeout(bild.vantar);
         bild.material.map.dispose();
         bild.material.dispose();
         bilder.delete(id);

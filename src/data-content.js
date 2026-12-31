@@ -151,7 +151,7 @@ export async function getStudents() {
 }
 
 /** Hämta ETT elevkonto (eller null). Läsbart för eleven själv, läraren och
- *  klasskamrater (se firestore.rules sharesClass). */
+ *  klasskamrater (minaKlasser i firestore.rules). */
 export async function getStudent(studentId) {
   if (!studentId) return null;
   const snap = await getDoc(doc(db, "students", studentId));
@@ -223,7 +223,7 @@ export async function getStudentsWithLooks(ids = null) {
         };
       } catch (err) {
         // En NEKAD läsning (permission-denied) betyder att kamraten låst sitt
-        // hus (husLast → sharesClass-grenen i firestore.rules matchar inte).
+        // hus (studentData i firestore.rules: med husLast läser bara eleven och läraren).
         // Det är inget äkta fel: markera huset som `locked` så byn kan rita det
         // låst och visa en liten "🔒"-ruta i stället för att navigera in. Äkta
         // fel (nätverk, saknad data) faller tyst tillbaka på default-utseendet.

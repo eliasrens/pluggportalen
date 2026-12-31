@@ -26,8 +26,12 @@ function skuggor(scen) {
 /** Djuren hör till rummet, men läggs i scenen av möbleringen (rum-mobler.js). */
 const medDjur = (rum) => ({ ...rum, saker: { ...rum.saker, ...Object.fromEntries(Object.entries(rum.djur).map(([id, p]) => [`djur:${id.replaceAll("#", "~")}`, { ...p, r: 0 }])) } });
 
-function flest(rum, o = {}) {
+/** De platta bilderna och deras skuggfläckar syns först när bilderna är laddade (#1042). */
+const bilderna = () => new Promise((r) => setImmediate(r));
+
+async function flest(rum, o = {}) {
   const { scen } = rigg.starta({ rum: medDjur(rum), lugnt: true, ...o });
+  await bilderna();
   let mest = 0, skugga = 0;
   for (let i = 0; i < 16; i++) {
     scen.ruta(0, 0);
@@ -39,41 +43,41 @@ function flest(rum, o = {}) {
 }
 
 /** Kör `prova` som om alla riktiga saker hade fått recept: de som saknar får en låda i sakens egna mått. */
-function medAllaRecept(prova) {
+async function medAllaRecept(prova) {
   const utan = Object.values(GRUPPER).flatMap((g) => Object.keys(g)).filter((id) => !harRecept(id)).map(receptFor);
   for (const r of utan) r.delar = [lada([r.yta[0], r.hojd, r.yta[1] || 0.05], "#c98a55", [0, r.hojd / 2, 0])];
   try {
-    prova();
+    await prova();
   } finally {
     for (const r of utan) delete r.delar;
   }
 }
 
-test("40 saker och 5 djur: högst 120 ritanrop också i bilden där skuggan räknas om", () => {
+test("40 saker och 5 djur: högst 120 ritanrop också i bilden där skuggan räknas om", async () => {
   for (const o of [{}, { litet: true }]) for (const kvall of [false, true]) {
     const rum = matRum({ antal: 40, ...o });
     assert.equal(Object.keys(rum.saker).length, 40);
     assert.ok(utanRecept(rum) >= 10, "minst tio platta bilder");
-    const { mest, medSkugga } = flest(rum, { kvall });
+    const { mest, medSkugga } = await flest(rum, { kvall });
     assert.ok(mest > 40 && medSkugga <= 120, `${mest} ritanrop, ${medSkugga} med skuggan ${JSON.stringify({ ...o, kvall })}`);
   }
 });
 
-test("60 saker och 5 djur: högst 120 ritanrop, och högst 150 när skuggan räknas om", () => {
+test("60 saker och 5 djur: högst 120 ritanrop, och högst 150 när skuggan räknas om", async () => {
   for (const litet of [false, true]) {
-    const { mest, medSkugga } = flest(matRum({ antal: 60, litet }));
+    const { mest, medSkugga } = await flest(matRum({ antal: 60, litet }));
     assert.ok(mest > 60 && mest <= 120 && medSkugga <= 150, `${mest} ritanrop, ${medSkugga} med skuggan, litet=${litet}`);
   }
 });
 
-test("när alla riktiga saker har recept håller samma gränser, med och utan platta bilder", () => {
+test("när alla riktiga saker har recept håller samma gränser, med och utan platta bilder", async () => {
   const fore = utanRecept(matRum({ paket: false }));
-  medAllaRecept(() => {
+  await medAllaRecept(async () => {
     for (const antal of [40, 60]) for (const litet of [false, true]) for (const paket of [true, false]) {
       const rum = matRum({ antal, litet, paket }), vad = JSON.stringify({ antal, litet, paket });
       assert.equal(Object.keys(rum.saker).length, antal, vad);
       assert.ok(paket ? utanRecept(rum) >= 10 : utanRecept(rum) === 0, `${utanRecept(rum)} platta bilder ${vad}`);
-      const { mest, medSkugga } = flest(rum);
+      const { mest, medSkugga } = await flest(rum);
       assert.ok(mest > antal && mest <= 120 && medSkugga <= (antal > 40 ? 150 : 120), `${mest} ritanrop, ${medSkugga} med skuggan ${vad}`);
     }
   });
@@ -84,25 +88,25 @@ test("en påhittad sak går samma väg som en okänd sak i appen: den räknas so
   const { lasRum3d } = await import("../src/rum3d/rum-data.js"), { sakSvg } = await import("../src/rum3d/rum-bild.js");
   assert.ok(!arKand(paketId(0)) && !harRecept(paketId(0)));
   assert.equal(sakSvg(paketId(0)), sakSvg("sak-fran-framtiden"));
-  medAllaRecept(() => {
+  await medAllaRecept(() => {
     const { rum: [rum], bort } = lasRum3d(lager()["studentData/elev1"]);
     assert.equal(bort.length, 0);
     assert.ok(utanRecept(rum) >= 10 && rum.saker[paketId(0)]);
   });
 });
 
-test("en möbel är ett ritanrop, en platt bild två och alla skuggfläckar tillsammans ett", () => {
+test("en möbel är ett ritanrop, en platt bild två och alla skuggfläckar tillsammans ett", async () => {
   const { scen } = rigg.starta({ antal: 0, lugnt: true });
-  const antal = () => { scen.ruta(0, 0); return ritanrop(T, scen.tre.scen, scen.tre.kamera); };
-  const tomt = antal();
+  const antal = async () => { await bilderna(); scen.ruta(0, 0); return ritanrop(T, scen.tre.scen, scen.tre.kamera); };
+  const tomt = await antal();
   scen.visaSaker({ stol: { x: 0, z: 0, r: 0 } });
-  assert.equal(antal() - tomt, 1);
+  assert.equal(await antal() - tomt, 1);
   scen.visaSaker({ [paketId(0)]: { x: 0, z: 0, r: 0 } });
-  assert.equal(antal() - tomt, 2 + 1);
+  assert.equal(await antal() - tomt, 2 + 1);
   scen.visaSaker({ [paketId(0)]: { x: 0, z: 0, r: 0 }, [paketId(1)]: { x: 1, z: 0, r: 1 }, [paketId(2)]: { x: 2, z: 0, r: 0 } });
-  assert.equal(antal() - tomt, 3 * 2 + 1);
+  assert.equal(await antal() - tomt, 3 * 2 + 1);
   scen.visaSaker({});
-  assert.equal(antal(), tomt);
+  assert.equal(await antal(), tomt);
 });
 
 test("skuggan räknas om när saken får en ny plats, inte för varje rörelse med musen", () => {
