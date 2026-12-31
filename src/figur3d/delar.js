@@ -23,6 +23,7 @@ const KIND = "#FFB1B8";
 
 /**
  * Lederna: förälder och vridpunkt i bildens mått. Ett recept får flytta dem (matt.leder i fasten.js).
+ * rygg är det som sitter på ryggen, ryggV och ryggH vingarna och ryggN det som hänger fritt nertill.
  * handV och handH sitter i handen och hålls upprätta när armen svänger, så att en ballong pekar uppåt.
  */
 export const LEDER = {
@@ -40,6 +41,10 @@ export const LEDER = {
   lagV: { i: "benV", vid: [43, 98, -1] },
   lagH: { i: "benH", vid: [57, 98, -1] },
   svans: { i: "bal", vid: [50, 92, -13] },
+  rygg: { i: "bal", vid: [50, 62, -13] },
+  ryggV: { i: "rygg", vid: [49, 62, -13] },
+  ryggH: { i: "rygg", vid: [51, 62, -13] },
+  ryggN: { i: "rygg", vid: [50, 62, -13] },
 };
 
 export const del = (led, nat, farg, val = {}) => ({ led, nat, farg, kant: LINJE, glod: 0, ...val });

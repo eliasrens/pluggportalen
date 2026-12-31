@@ -1,0 +1,17 @@
+// Drakvingarna i 3D. Måtten kommer ur art-mystery.js: gröna taggiga vingar med en böjd linje.
+
+import { LINJE, TUNN, black } from "../delar.js";
+import { bana, pa, streck } from "../nat.js";
+import { urBild } from "../plaggbild.js";
+import { ryggkarta, vingar } from "../ryggsaker.js";
+
+const B = urBild("rygg", 56, 46);
+const VINGE = B.d("M28 10 Q8 4 4 18 L14 16 L8 26 L18 24 L14 32 Q24 30 28 16 Z"), PENNA = B.d("M16 15 Q22 20 24 27");
+
+export const recept = {
+  plats: "rygg", sover: { lut: 14 },
+  delar: (matt, sallskap) => vingar(ryggkarta(matt, sallskap), VINGE, [B.x(21.5), B.y(14)], "#6FC66F", {
+    kant: (LINJE * B.s) / 2, varv: 6, faste: B.y(13),
+    mal: (led, yta, sida) => [black(led, pa(streck(bana(PENNA, 6), TUNN * B.s), yta, 0.5, sida))],
+  }),
+};

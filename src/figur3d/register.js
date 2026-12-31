@@ -132,6 +132,15 @@ export const REGISTER = {
     "jul-paket": () => import("./plagg/jul-paket.js"),
     "jul-polkagrisstav": () => import("./plagg/jul-polkagrisstav.js"),
     // Rygg
+    cape: () => import("./plagg/cape.js"),
+    "myst-fevingar": () => import("./plagg/myst-fevingar.js"),
+    "myst-fjarilsvingar": () => import("./plagg/myst-fjarilsvingar.js"),
+    "myst-drakvingar": () => import("./plagg/myst-drakvingar.js"),
+    "myst-anglavingar": () => import("./plagg/myst-anglavingar.js"),
+    "hw-fladdervingar": () => import("./plagg/hw-fladdervingar.js"),
+    "hw-vampyrmantel": () => import("./plagg/hw-vampyrmantel.js"),
+    "jul-tomtesack": () => import("./plagg/jul-tomtesack.js"),
+    "jul-snoangelvingar": () => import("./plagg/jul-snoangelvingar.js"),
   },
 };
 

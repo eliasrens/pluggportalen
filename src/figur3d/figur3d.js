@@ -24,6 +24,7 @@ import { liggvinkel } from "./handsaker.js";
 import { medDetalj, normaler } from "./nat.js";
 import { REGISTER, STANDARD, figurLaddare, saknasI3d } from "./register.js";
 import { GANGFART, HOPP_TID, LUGN_DEL, RORELSER, VILA, blanda, gangKlocka, stallning } from "./rorelser.js";
+import { ligglage } from "./ryggsaker.js";
 import { byggSkelett } from "./skelett.js";
 
 export { GANGFART, RORELSER, saknasI3d };
@@ -135,11 +136,15 @@ export function skapaFigur(T, { avatarId, evo, avatarItems = [], rorelse = "sta"
       kropp.synliga = 3 * antalNat(synliga);
     }
     kropp.meshar.kropp.geometry.setDrawRange(0, hatt ? kropp.synliga : Infinity);
-    const { tata, genom } = dela(burna.flatMap((plagg) => (plagg === hatt ? bygg((m) => medUppstick(recept, hatt, m)) : bygg(plagg.delar))));
+    // Det på ryggen hänger utanpå figuren och de andra kläderna, och får veta vilka de är.
+    const sallskap = { figur: recept, klader: burna }, byggda = burna.map((plagg) => (plagg === hatt ? bygg((m) => medUppstick(recept, hatt, m)) : bygg((m) => plagg.delar(m, sallskap))));
+    const { tata, genom } = dela(byggda.flat());
     satMesh("klader", tata, material.tat);
     satMesh("genom", genom, material.genom);
     const sak = burna.find((plagg) => plagg.plats === "hand");
     kropp.bas.satLigger(sak ? liggvinkel(sak, matt) : 0);
+    const pa = burna.findIndex((plagg) => plagg.plats === "rygg");
+    if (pa >= 0) kropp.bas.satLage(ligglage(burna[pa], byggda[pa], matt));
     satStall(stallNu());
   }
 
