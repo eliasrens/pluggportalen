@@ -51,6 +51,7 @@ after(async () => {
 
 test("seed + inloggning (ny elev, inga rum)", async () => {
   await admin.auth(adminApp).createUser({ uid: ELEV, email: `${ELEV}@elev.pluggportalen.local`, password: PW }).catch(() => {});
+  await adb.doc(`students/${ELEV}`).set({ namn: "Elev", username: ELEV });
   await adb.doc(`studentData/${ELEV}`).set({ coins: 5000, ownedItems: ["soffa"], xp: 0 });
   await signInWithEmailAndPassword(auth, `${ELEV}@elev.pluggportalen.local`, PW);
 });

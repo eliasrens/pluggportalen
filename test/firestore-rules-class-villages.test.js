@@ -21,7 +21,7 @@ import {
   updateDoc,
   writeBatch,
 } from "firebase/firestore";
-import { createRulesEnv } from "./helpers/rules-env.js";
+import { createRulesEnv, seedElever } from "./helpers/rules-env.js";
 
 let testEnv, unauth, elev, teacher;
 
@@ -38,6 +38,7 @@ after(async () => {
 // Seed: elev1 går i 6a (som döljer specgruppen "sp"), elev2 går i sp.
 beforeEach(async () => {
   await testEnv.clearFirestore();
+  await seedElever({ testEnv }, { elev1: ["6a"], elev2: ["sp"] });
   await testEnv.withSecurityRulesDisabled(async (ctx) => {
     const db = ctx.firestore();
     await setDoc(doc(db, "classes", "6a"), {

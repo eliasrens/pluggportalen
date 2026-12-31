@@ -11,7 +11,7 @@ import { bilder, duk, renderare } from "./helpers/tre-rig.js";
 import { gruvanTheme } from "../src/adventure/themes/gruvan.js";
 import { WORLD } from "../src/adventure/themes/gruvan-map.js";
 import { laddaThree } from "../src/tre/tre-ladda.js";
-import { vinkelDiff } from "../src/adventure/tre/kamera.js";
+import { vinkelDiff } from "../src/tre/vinkel.js";
 import { BACK_FART, SVANG_FART } from "../src/adventure/tre/styrning.js";
 import { tillVarld } from "../src/adventure/tre/skala.js";
 import { skapaTreScen } from "../src/adventure/tre/scen-tre.js";

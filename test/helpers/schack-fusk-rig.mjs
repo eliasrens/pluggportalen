@@ -78,7 +78,10 @@ export async function reset({ extra = {}, enabledB = true } = {}) {
   await adb.doc(`classes/${KLASS_B}`).set({ name: "4B", studentIds: [DAN, ANNA], ...(enabledB ? { enabledModules: ["schack"] } : {}) });
   await adb.doc(`classProjections/${KLASS}`).set({ members: { [ANNA]: { namn: "Anna" }, [BO]: { namn: "Bo" }, [CIA]: { namn: "Cia" } } });
   await adb.doc(`classProjections/${KLASS_B}`).set({ members: { [ANNA]: { namn: "Anna" }, [DAN]: { namn: "Dan" } } });
-  for (const uid of [ANNA, BO, CIA, DAN]) await adb.doc(`studentData/${uid}`).set({ coins: 0 });
+  for (const uid of [ANNA, BO, CIA, DAN]) {
+    await adb.doc(`students/${uid}`).set({ namn: uid, username: uid });
+    await adb.doc(`studentData/${uid}`).set({ coins: 0 });
+  }
 }
 
 export async function nytt(a, b, { klocka = null, classId = KLASS } = {}) {

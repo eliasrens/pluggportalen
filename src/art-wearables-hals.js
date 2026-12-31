@@ -50,7 +50,7 @@ export const HALS_WEARABLES = {
     viewBox: "0 0 48 34",
     par: "xMidYMin",
     art:
-      `<path d="M6 4 Q24 28 42 4" fill="none" stroke="#A8BAD1" ${THIN}/>` +
+      `<path d="M6 4 Q24 28 42 4" fill="none" stroke="#A8BAD1" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>` +
       `<circle cx="6" cy="4" r="3" fill="#ffffff" ${THIN}/>` +
       `<circle cx="13" cy="12" r="3" fill="#ffffff" ${THIN}/>` +
       `<circle cx="19" cy="16" r="3" fill="#ffffff" ${THIN}/>` +
@@ -75,7 +75,7 @@ export const HALS_WEARABLES = {
     viewBox: "0 0 44 42",
     par: "xMidYMin",
     art:
-      `<path d="M7 4 L22 26 L37 4" fill="none" stroke="#8A6242" ${LINE}/>` +
+      `<path d="M7 4 L22 26 L37 4" fill="none" stroke="#8A6242" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>` +
       `<path d="M22 15 L31 24 L22 37 L13 24 Z" fill="#58C6A9" ${LINE}/>` +
       `<path d="M13 24 L31 24 M22 15 L22 37" fill="none" ${THIN}/>` +
       `<path d="M17 20 Q19 18 21 19" fill="none" stroke="#C9F0DC" stroke-width="2" stroke-linecap="round"/>`,

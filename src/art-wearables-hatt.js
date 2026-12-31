@@ -59,6 +59,7 @@ export const HATT_WEARABLES = {
   vintermossa: {
     viewBox: "0 0 56 42",
     par: "xMidYMax",
+    utanfor: true, // tofsen
     art:
       `<path d="M8 32 Q8 6 28 6 Q48 6 48 32 Z" fill="#7FC7E8" ${LINE}/>` +
       `<path d="M18 10 L16 31 M28 7 L28 32 M38 10 L40 31" fill="none" ${THIN}/>` +
@@ -109,6 +110,7 @@ export const HATT_WEARABLES = {
   riddarhjalm: {
     viewBox: "0 0 52 50",
     par: "xMidYMax",
+    utanfor: true, // plymen
     art:
       `<path d="M26 10 Q25 -1 34 1 Q30 8 30 15" fill="#EF6F6C" ${LINE}/>` +
       `<path d="M12 42 Q12 9 26 9 Q40 9 40 42 Z" fill="#C4CBD8" ${LINE}/>` +

@@ -20,12 +20,9 @@
 // är bara en bekvämlighet och rekoncilieras alltid mot auth vid uppstart.
 // ============================================================================
 
-import { app, auth, firebaseConfig, db } from "./firebase-config.js";
-import { initializeApp, deleteApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { auth, db } from "./firebase-config.js";
 import {
-  getAuth,
   signInWithEmailAndPassword,
-  createUserWithEmailAndPassword,
   signOut,
   onAuthStateChanged,
   setPersistence,
@@ -139,7 +136,7 @@ export function whenAuthReady() {
 // inloggningen med ett meddelande i stället för en tyst trasig sida.
 const sessionLostListeners = [];
 let sessionLostNotice = false;
-/** Registrera fn({ teacher }) som körs när sessionen tappas utan utloggning. */
+/** Registrera fn({ teacher, studentId }) som körs när sessionen tappas utan utloggning. */
 export function onSessionLost(fn) {
   sessionLostListeners.push(fn);
 }
@@ -183,7 +180,7 @@ onAuthStateChanged(auth, async (user) => {
       // signOutCurrent nollar spegeln FÖRE signOut → avsiktlig utloggning ger
       // ingen signal här. Vid uppstart (före authReady) finns inget att tappa.
       const tappad = readySettled && (cachedSession || teacherClaim)
-        ? { teacher: teacherClaim } : null;
+        ? { teacher: teacherClaim, studentId: cachedSession?.studentId ?? null } : null;
       teacherClaim = adminClaim = false;
       cachedSession = null;
       clearMirror();
@@ -349,50 +346,5 @@ export async function signInTeacher(username, password) {
     return { ok: true };
   } catch (err) {
     return { ok: false, error: loginErrorMessage(err?.code) };
-  }
-}
-
-// ---------------------------------------------------------------------------
-// Elevkontoskapande via en SEKUNDÄR Firebase-app-instans.
-// ----------------------------------------------------------------------------
-// createUserWithEmailAndPassword loggar in som den nya användaren på den app
-// den körs mot. Vi kör den därför mot en separat, namngiven app-instans så att
-// LÄRARENS egen inloggning på huvud-appen inte kastas ut. Den sekundära appen
-// rivs efteråt.
-// ---------------------------------------------------------------------------
-
-/**
- * Skapa ett nytt elev-Auth-konto (utan att röra lärarens session) och returnera
- * dess uid. Använder elevens användarnamn -> syntetisk e-post.
- * @returns {Promise<string>} den nya elevens uid
- */
-export async function createStudentAuthAccount(username, password) {
-  const email = usernameToEmail(username);
-  const pw = String(password || "");
-  if (pw.length < MIN_PASSWORD_LEN) {
-    throw new Error(
-      `Lösenordet måste vara minst ${MIN_PASSWORD_LEN} tecken (Firebase-krav).`
-    );
-  }
-  const secondary = initializeApp(firebaseConfig, `secondary-${Date.now()}`);
-  const secondaryAuth = getAuth(secondary);
-  try {
-    const cred = await createUserWithEmailAndPassword(secondaryAuth, email, pw);
-    return cred.user.uid;
-  } catch (err) {
-    if (err?.code === "auth/email-already-in-use") {
-      throw new Error(
-        `Användarnamnet "${String(username).trim().toLowerCase()}" är redan taget.`
-      );
-    }
-    if (err?.code === "auth/weak-password") {
-      throw new Error(
-        `Lösenordet är för svagt (minst ${MIN_PASSWORD_LEN} tecken).`
-      );
-    }
-    throw new Error(err?.message || "Kunde inte skapa elevkontot.");
-  } finally {
-    await signOut(secondaryAuth).catch(() => {});
-    await deleteApp(secondary).catch(() => {});
   }
 }

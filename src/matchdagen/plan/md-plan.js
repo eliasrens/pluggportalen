@@ -43,11 +43,10 @@ async function ritare({ yta, lugnt, tvinga2d, final }) {
   return skapa2dRitare({ yta, lugnt, final });
 }
 
-export async function skapaPlan({ yta, lugnt = false, tvinga2d = false, vi, dem, avatar = null, hooks = {}, final = false }) {
+export async function skapaPlan({ yta, lugnt = false, tvinga2d = false, vi, dem, hooks = {}, final = false }) {
   const r = await ritare({ yta, lugnt, tvinga2d, final });
   r.lag("vi", vi);
   r.lag("dem", dem);
-  if (avatar) r.avatar(avatar);
   const utrop = (t, ms) => hooks.utrop?.(t, ms);
   const vanta = (ms) => new Promise((ok) => setTimeout(ok, lugnt ? Math.min(ms, 350) : ms));
 
@@ -65,6 +64,9 @@ export async function skapaPlan({ yta, lugnt = false, tvinga2d = false, vi, dem,
 
   return {
     get typ() { return r.typ; },
+    /** Elevens figur ovanför kaptenen: en canvas som får ritas om, följt av uppdateraAvatar(). */
+    avatar: (canvas) => r.avatar(canvas),
+    uppdateraAvatar: () => r.uppdateraAvatar(),
     stall(m, { avspark = false } = {}) {
       stallUpp(m.x, m.y, m.boll, { avspark, direkt: true });
       bollTill(m.x, m.y, { ms: 0 });

@@ -3,6 +3,7 @@
 // logik utan DOM, testad i test/live-kurragomma-scen.test.js och test/tre-delat.test.js.
 //
 //   NIVAER                      Låg / Mellan / Hög med upplösningsfaktor m.m.
+//   ytfaktor(niva, dpr, w, h)   pixelfaktorn som en spelyta börjar på (skarpa.js höjer den)
 //   valjRitare({ harWebGL, tvinga2d }) → "3d" | "2d"
 //   skapaNivavakt({ niva, nu })  fps-mätning + automatisk sänkning:
 //     .bildruta(nu) → händelse | null  ("sankt" med ny nivå, eller "2d" när
@@ -36,6 +37,19 @@ export function normNiva(n) {
 export function pixelfaktor(niva, devicePixelRatio = 1) {
   const n = NIVAER[normNiva(niva)];
   return n.id === 2 ? Math.min(2, Math.max(1, devicePixelRatio || 1)) : n.upplosning;
+}
+
+/** Så stor är spelytan som mest utanför helskärm (Gruvans .adventure-stage i games.css). */
+const VANLIG_YTA = 840 * 600;
+
+/**
+ * Pixelfaktorn för en spelyta på w × h CSS-pixlar (#960). Upp till den vanliga spelytan är det nivåns
+ * egen. Är ytan större (helskärm) ritas lika många bildpunkter som där, och webbläsaren förstorar:
+ * hellre en lite mjukare bild än en dator som inte hinner med. Låg är billigare än Mellan även då.
+ * Sedan #976 är det här bara grunden: en dator som orkar mer får fler bildpunkter, se skarpa.js.
+ */
+export function ytfaktor(niva, devicePixelRatio, w, h) {
+  return pixelfaktor(niva, devicePixelRatio) * Math.min(1, Math.sqrt(VANLIG_YTA / (w * h)));
 }
 
 /** 2D-reserven startar när WebGL saknas eller när den tvingas (?2d=1). */

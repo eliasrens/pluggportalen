@@ -83,6 +83,7 @@ test("seed: två elever, en admin och ett årskurskonto", async () => {
   for (const uid of [ELEV, ANNAN]) {
     await adb.recursiveDelete(adb.doc(`studentData/${uid}`));
     await adb.doc(`studentData/${uid}`).set({ coins: 50 });
+    await adb.doc(`students/${uid}`).set({ namn: uid, username: uid });
   }
 });
 

@@ -12,15 +12,17 @@
 // utan kläder (avatarSvg) i stället – aldrig en tom figur.
 //
 // API
-//   skapaAvatarBilder({ roster, bredd? }) → {
+//   skapaAvatarBilder({ roster, bredd?, luft? }) → {   luft = px runt figuren, utanpå bredden (0)
+//     luft
 //     bild(uid) → canvas            (platshållare tills bilden är klar)
-//     onKlar(fn(uid))               (texturen ska laddas om)
+//     onKlar(fn(uid))               (texturen ska laddas om; igen om säsongskonsten kom sent, sen-konst.js)
 //     uppdatera(uid)                (avataren ändrades – rita om)
 //     destroy()
 //   }
 // ============================================================================
 
 import { avatarMarkup, avatarSvg, DEFAULT_AVATAR } from "../avatars.js";
+import { ritaNarKonstenFinns } from "./sen-konst.js";
 
 export const BILD_BREDD = 256;
 export const BILD_HOJD = 308; // 100 × 120 i viewBox-mått
@@ -101,23 +103,26 @@ export async function ritaMarkup(canvas, markup, reservSvg, luft = 0) {
     if (ritad(ctx, w, h)) return "klader";
   } catch { /* foreignObject stöds inte – rita utan kläder */ }
   ctx.clearRect(0, 0, w, h);
-  const svg = reservSvg.replace(/ xmlns="[^"]*"/, "").replace("<svg ", `<svg xmlns="${SVG_NS}" width="${w}" height="${h}" `);
-  const img = await laddaBild(svg);
-  ctx.drawImage(img, luft, luft, w - 2 * luft, h - 2 * luft);
+  // Figuren ligger i en egen <svg> inuti: det som når utanför dess ruta (renens horn) får plats i luften.
+  const inre = reservSvg.replace(/ xmlns="[^"]*"/, "")
+    .replace("<svg ", `<svg x="${luft}" y="${luft}" width="${w - 2 * luft}" height="${h - 2 * luft}" `);
+  const img = await laddaBild(`<svg xmlns="${SVG_NS}" width="${w}" height="${h}">${inre}</svg>`);
+  ctx.drawImage(img, 0, 0, w, h);
   return "utan-klader";
 }
 
 /** Platshållaren tills bilden är klar: en mjuk, ljus silhuett. */
-function platshallare(ctx, w, h) {
+export function platshallare(ctx, w, h, luft = 0) {
+  const b = w - 2 * luft, hojd = h - 2 * luft;
   ctx.fillStyle = "rgba(255,255,255,0.55)";
   ctx.beginPath();
-  ctx.ellipse(w / 2, h * 0.3, w * 0.22, h * 0.18, 0, 0, Math.PI * 2);
-  ctx.ellipse(w / 2, h * 0.72, w * 0.2, h * 0.22, 0, 0, Math.PI * 2);
+  ctx.ellipse(w / 2, luft + hojd * 0.3, b * 0.22, hojd * 0.18, 0, 0, Math.PI * 2);
+  ctx.ellipse(w / 2, luft + hojd * 0.72, b * 0.2, hojd * 0.22, 0, 0, Math.PI * 2);
   ctx.fill();
 }
 
-export function skapaAvatarBilder({ roster, bredd = BILD_BREDD } = {}) {
-  const hojd = Math.round((bredd * BILD_HOJD) / BILD_BREDD);
+export function skapaAvatarBilder({ roster, bredd = BILD_BREDD, luft = 0 } = {}) {
+  const dukB = bredd + 2 * luft, dukH = Math.round((bredd * BILD_HOJD) / BILD_BREDD) + 2 * luft;
   const bilder = new Map(); // uid → { canvas, klar: bool, version }
   const lyssnare = new Set();
   const emit = (uid) => { for (const fn of lyssnare) { try { fn(uid); } catch (e) { console.warn("Avatarbilden:", e); } } };
@@ -127,20 +132,38 @@ export function skapaAvatarBilder({ roster, bredd = BILD_BREDD } = {}) {
     return { avatarId: (i && i.avatarId) || DEFAULT_AVATAR, avatarItems: (i && i.avatarItems) || [] };
   }
 
+  function nyDuk() {
+    const canvas = document.createElement("canvas");
+    canvas.width = dukB;
+    canvas.height = dukH;
+    return canvas;
+  }
+
   function rita(uid, post) {
-    const v = ++post.version;
-    ritaAvatar(post.canvas, info(uid))
-      .then(() => { if (v === post.version) { post.klar = true; emit(uid); } })
+    const v = ++post.version, figur = info(uid);
+    const galler = () => v === post.version;
+    // Ritas vid sidan om och kopieras färdig: en äldre bild som blir klar sent målar aldrig över en nyare.
+    const ritaKlar = async () => {
+      const ny = nyDuk();
+      // Platshållaren för ett plagg som saknas är inte giltig XML: med den kvar tappar figuren alla sina kläder.
+      const markup = avatarMarkup(figur.avatarId, figur.avatarItems).replace(/<span class="af-kostym-vantar"[^>]*><\/span>/g, "");
+      await ritaMarkup(ny, markup, avatarSvg(figur.avatarId), luft);
+      if (!galler()) return;
+      const ctx = post.canvas.getContext("2d");
+      ctx.clearRect(0, 0, dukB, dukH);
+      ctx.drawImage(ny, 0, 0);
+      post.klar = true;
+      emit(uid);
+    };
+    ritaNarKonstenFinns(figur, ritaKlar, galler)
       .catch((e) => console.warn("Avatarbilden: avataren kunde inte ritas", uid, e));
   }
 
   function bild(uid) {
     let post = bilder.get(uid);
     if (post) return post.canvas;
-    const canvas = document.createElement("canvas");
-    canvas.width = bredd;
-    canvas.height = hojd;
-    platshallare(canvas.getContext("2d"), bredd, hojd);
+    const canvas = nyDuk();
+    platshallare(canvas.getContext("2d"), dukB, dukH, luft);
     post = { canvas, klar: false, version: 0 };
     bilder.set(uid, post);
     rita(uid, post);
@@ -155,10 +178,16 @@ export function skapaAvatarBilder({ roster, bredd = BILD_BREDD } = {}) {
   }
 
   return {
+    luft,
     bild,
     uppdatera,
     klar: (uid) => !!(bilder.get(uid) && bilder.get(uid).klar),
     onKlar(fn) { lyssnare.add(fn); return () => lyssnare.delete(fn); },
-    destroy() { if (avRoster) avRoster(); lyssnare.clear(); bilder.clear(); },
+    destroy() {
+      if (avRoster) avRoster();
+      for (const post of bilder.values()) post.version++; // det som väntar slutar
+      lyssnare.clear();
+      bilder.clear();
+    },
   };
 }

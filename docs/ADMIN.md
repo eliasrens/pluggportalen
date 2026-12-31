@@ -260,9 +260,9 @@ svara i en Guldrush-match. Predeploy-steget kopierar kistkonfigen
 
 Första gången aktiverar CLI:t Cloud Functions-, Cloud Build-, Artifact Registry-
 och Cloud Run-API:erna (godkänn frågan, eller aktivera dem i Google Cloud
-Console). Före deployen visar dialogen "Kunde inte nå inloggningstjänsten" och
-nya konton får inget sparat lösenord (regeln saknas) – kontoskapandet fungerar
-ändå.
+Console). Före deployen visar dialogen "Kunde inte nå inloggningstjänsten", och
+nya elevkonton går inte att skapa på lärarsidan (`adminCreateStudent`). Reservväg:
+`admin/importera-elever.mjs`.
 
 **QA mot emulatorerna:** `bash admin/qa-inloggning-preview.sh` startar
 functions+auth+firestore (5533/9533/8533), seedar `admin/qa-inloggning-seed.mjs`
@@ -278,6 +278,15 @@ node admin/reset-student-password.mjs --username=elev1 --password=<minst6>
 
 node admin/delete-student.mjs --id=elev1            # torrkörning
 node admin/delete-student.mjs --id=elev1 --commit   # raderar Auth + dokument
+```
+
+**Kontokontroll (läser bara)** – listar konton i Authentication utan dokument i
+`students` och `teacherAccounts` (skapad, senast inloggad), elever i en klass utan
+elevdokument och elevdokument utan `username`. Mot det riktiga projektet krävs
+projektets id. Utskriften innehåller användarnamn: spara den aldrig i repot.
+
+```bash
+node admin/kontokontroll.mjs --projekt=<projekt-id>
 ```
 
 ---

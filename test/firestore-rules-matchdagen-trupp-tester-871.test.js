@@ -13,6 +13,7 @@ import { after, before, beforeEach, describe, it } from "node:test";
 import { assertFails, assertSucceeds } from "@firebase/rules-unit-testing";
 import { doc, serverTimestamp, setDoc } from "firebase/firestore";
 import { createRollerEnv, seedRoller } from "./helpers/roller-env.js";
+import { seedElever } from "./helpers/rules-env.js";
 import { matchKlar, nyKarriar, pokalerTillDok } from "../src/matchdagen/delat/md-sasong.js";
 import { kop, lagerNyckel, lagerResultat, marknadTillDok } from "../src/matchdagen/delat/md-trupp.js";
 import { skapaPrng } from "../src/matchdagen/delat/md-prng.js";
@@ -53,6 +54,7 @@ after(async () => {
 beforeEach(async () => {
   await env.testEnv.clearFirestore();
   await seedRoller(env);
+  await seedElever(env, { kompis: ["4a"] });
   await env.seed((db) => setDoc(doc(db, "classes", "4a"), { studentIds: ["e4a", "kompis"], elevModuler: { e4a: ["matchdagen"] } }, { merge: true }));
 });
 

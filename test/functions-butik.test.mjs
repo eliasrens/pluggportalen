@@ -69,6 +69,7 @@ after(async () => {
 test("seed: en elev och en lärare", async () => {
   const a = admin.auth(adminApp);
   for (const uid of [ELEV, LARARE]) await a.createUser({ uid, email: email(uid), password: PW }).catch(() => {});
+  await adb.doc(`students/${ELEV}`).set({ namn: "Elev", username: ELEV });
   await a.setCustomUserClaims(LARARE, { teacher: true, admin: true });
   await satt({ coins: 100000, ownedItems: [], xp: 0 });
   await sasong(false);

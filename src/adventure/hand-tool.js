@@ -16,7 +16,7 @@
 // klassen .adv-handsak på spelaren = saken framme, utan den = verktyget (#964).
 // ============================================================================
 
-import { skapaHandregel } from "./handregel.js";
+import { skapaHandregel } from "../tre/handregel.js";
 
 /**
  * Plocka ut verktygs-SVG:n ur ett tema. Tolerant kontrakt så teman kan skriva
@@ -74,7 +74,7 @@ export function playHack(playerEl) {
 }
 
 /**
- * Byt mellan verktyget och elevens handsak enligt handregel.js. Utan verktyg eller handsak ändras
+ * Byt mellan verktyget och elevens handsak enligt tre/handregel.js. Utan verktyg eller handsak ändras
  * inget. Handsaken letas upp varje gång: säsongssaker kan laddas efter att spelet startat.
  * @param {HTMLElement} playerEl  .adventure-player-elementet
  * @returns {{satNara:(nara:boolean, nastan:boolean)=>void, stega:(dt:number)=>void}}

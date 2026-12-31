@@ -11,7 +11,7 @@ import { WORLD, grottDjup } from "../themes/gruvan-map.js";
 import { rng } from "../themes/gruvan-scen-svg.js";
 import { enheter, till3d } from "./skala.js";
 import { SLIPER_BREDD, lyktor, rals, stenblock, stottor, svampar } from "./gruvan-plan.js";
-import { instanser, slaIhop } from "./geometri.js";
+import { instanser, slaIhop } from "../../tre/geometri.js";
 import { ritaGolv } from "./gruvan-yta.js";
 
 const TRA = 0x9a6a42;

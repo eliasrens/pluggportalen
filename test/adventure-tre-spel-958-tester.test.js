@@ -14,8 +14,8 @@ import { SPAWN_CANDIDATES, grottDjup } from "../src/adventure/themes/gruvan-map.
 import { rng } from "../src/adventure/themes/gruvan-scen-svg.js";
 import { laddaThree } from "../src/tre/tre-ladda.js";
 import { JATTE_RADIE, KRISTALL_RADIE } from "../src/adventure/tre/hinder.js";
-import { BREDD, HOJD } from "../src/adventure/tre/figur.js";
-import { vinkelDiff } from "../src/adventure/tre/kamera.js";
+import { BREDD, HOJD } from "../src/tre/figur.js";
+import { vinkelDiff } from "../src/tre/vinkel.js";
 import { tillVarld } from "../src/adventure/tre/skala.js";
 import { SVANG_FART } from "../src/adventure/tre/styrning.js";
 import { skapaTreScen } from "../src/adventure/tre/scen-tre.js";

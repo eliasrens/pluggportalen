@@ -206,7 +206,7 @@ spann med marginal ur områdets händelser – linjen centreras **aldrig** på r
 
 **Bakåtkompatibelt:** områden utan `timeline` valideras och sparas exakt som förut –
 fälten skrivs bara när det finns händelser respektive ett spann. Firestore-reglerna för
-`areas` (lärare skriver, inloggade läser) täcker de nya fälten utan ändring.
+`areas` (lärare skriver, riktiga konton läser) täcker de nya fälten utan ändring.
 
 **I Live (#600):** spelläget `plugga_quiz` kan blanda in områdets `timeline[]` bland
 flervalsfrågorna (`buildQuizSnapshot { timeline, timelineSpan }` i
@@ -387,15 +387,23 @@ kan aldrig läsa något dokument här, inte ens sitt eget (regeltester:
 | `password`  | string?   | Klartextlösenord, ≥ 6 tecken. Saknas ⇒ "Lösenord okänt – sätt nytt" |
 | `updatedAt` | timestamp | Senaste skrivning |
 
-Skrivs (1) av lärarklienten när konton skapas (`data.upsertStudent(null, …)`,
-aldrig kastande – före regel-deployen blir lösenordet bara "okänt") och (2) av
-Cloud Functionen `updateStudentLogin` (Admin SDK) när läraren byter användarnamn/
+Skrivs av två Cloud Functions (Admin SDK): (1) `adminCreateStudent` när konton
+skapas (`data.upsertStudent(null, …)`) och (2) `updateStudentLogin` när läraren byter användarnamn/
 lösenord. Raderas av `data.deleteStudent`. Konton skapade före funktionen har
 inget dokument.
 
+### Cloud Function `adminCreateStudent` (callable, `europe-west1`)
+
+`functions/student-login-anrop.js` + `functions/student-create-core.js`. Anrop
+`{ namn, username, password, avatarId? }` från `src/data-student-login.js`, svar
+`{ uid }`. Bara admin. Skapar Auth-kontot och sedan `students`, `studentData` och
+`studentCredentials` i en batch (formen ur `klass-membership.js`, som importen).
+Misslyckas batchen tas Auth-kontot bort igen. Klassen kopplas av klienten efteråt
+(`setClassStudents`). Tester: `test/functions-student-create.test.mjs`.
+
 ### Cloud Function `updateStudentLogin` (callable, `europe-west1`)
 
-`functions/index.js` + `functions/login-core.js`. Anrop `{ uid, username?, password? }`
+`functions/student-login-anrop.js` + `functions/login-core.js`. Anrop `{ uid, username?, password? }`
 från lärarsidan (`src/data-student-login.js`). Admin får byta allt; ett
 årskurskonto bara lösenordet, och bara för elever i sina klasser (#678,
 `functions/teacher-role.js`). Målet får inte vara ett lärarkonto. Validerar användarnamn
@@ -737,6 +745,9 @@ djur mellan rum/hage/laggård. Säkerhetsregler: `farm` ligger i `studentData`
 som redan är self-writable – **inga regeländringar behövs**.
 
 `progress`-resultat per gamemode: `{ completed, bestScore, stars, plays, lastPlayed, cat? }`.
+`bestScore` är elevens bästa i just det området och läget: `saveProgress` behåller det högsta av det gamla och
+det nya. Lärarens klassvy visar det ("bästa … p"). För `havshoppet` är det den längsta sträckan i en omgång i
+området. Rekordet i spelet är ett annat värde: gemensamt för läxan och alla områden, bara i webbläsaren (#984).
 `plays` (antal avklarade körningar) summeras per elev till `plays` i klass-
 projektionens members-entry (`playsTotal`, #498 – Klasscentrets statistiktavla).
 Samma members-entry har sedan #807 `ovat` (`"YYYY-MM-DD"`, lokal tid) = dagen eleven senast fick en
@@ -791,8 +802,8 @@ flera klasser utan extra kopplingsdata).
 | `lock`          | ClassLock             | Fokusläge (#436): klassen låst till ETT mål till ett klockslag (valfritt, se nedan) |
 | `schema`        | ClassSchema           | Veckoschema (#900): klassens lektioner (dag, tid, ämne) – under en lektion ser eleverna bara lektionens ämne (valfritt, se nedan) |
 | `hiddenModules` / `enabledModules` | array\<string\> | Moduler som döljs (#412) respektive opt-in-moduler som slås på (#605) för hela klassen. `enabledModules` får också innehålla `"matchdagen"` (#876, hela klassen). |
-| `matchdagenInst` | map | Matchdagen (#876): klassens frågeinställningar, samma form som `matchdagenInst/{uid}` nedan (med `updatedAt`/`updatedBy`). Gäller elever utan egna. Läsbart för alla inloggade, skrivs av lärare med klassen (Elever → Anpassningar per elev → Hela klassen). Saknas = "Samma som Plugga" (#899), utan synliga områden med frågor multiplikationstabellerna 0–10. |
-| `elevModuler`   | map uid → array\<string\> | Moduler per ELEV (#867): `{ [uid]: ["matchdagen"] }` – modulen syns för de listade eleverna (`perElev` i `STUDENT_MODULES`). Högst 100 elever, bara klassens `studentIds` som nycklar, i dag bara listan `["matchdagen"]`. Läsbart för alla inloggade (elevens meny), skrivs av lärare med klassen (Elever → Anpassningar per elev). En elev utan modul har ingen nyckel. Se [MATCHDAGEN.md](MATCHDAGEN.md). |
+| `matchdagenInst` | map | Matchdagen (#876): klassens frågeinställningar, samma form som `matchdagenInst/{uid}` nedan (med `updatedAt`/`updatedBy`). Gäller elever utan egna. Läsbart för alla riktiga konton, skrivs av lärare med klassen (Elever → Anpassningar per elev → Hela klassen). Saknas = "Samma som Plugga" (#899), utan synliga områden med frågor multiplikationstabellerna 0–10. |
+| `elevModuler`   | map uid → array\<string\> | Moduler per ELEV (#867): `{ [uid]: ["matchdagen"] }` – modulen syns för de listade eleverna (`perElev` i `STUDENT_MODULES`). Högst 100 elever, bara klassens `studentIds` som nycklar, i dag bara listan `["matchdagen"]`. Läsbart för alla riktiga konton (elevens meny), skrivs av lärare med klassen (Elever → Anpassningar per elev). En elev utan modul har ingen nyckel. Se [MATCHDAGEN.md](MATCHDAGEN.md). |
 | `lasresaStartLevel10` | int 1–10      | Läsresans startnivå (#505, skala 1–10 i #519) för klassens elever som INTE börjat Läsresan (saknar `studentData.lasresa`) och nya elever. Saknas = 4. Påverkar inte elever som är igång. Bara lärare skriver (regeln validerar heltal 1–10; ⚠️ rules-deploy). Se [LASRESAN.md](LASRESAN.md). |
 | `lasresaStartLevel` | int 1–7           | SPEGEL av startnivån i gammal skala (ny − 3, klampad 1–7) för gamla cachade klienter. Skrivs alltid tillsammans med `lasresaStartLevel10`. Finns bara detta fält är värdet gammalt och tolkas +3 (gammal 3 → 6). |
 
@@ -836,7 +847,7 @@ subjectId | null }` – vilket ämne en inlärningsmodul hör till; nycklarna ä
 moduler med `amnesTips` (`lasresan`, `mattematchen`, `hittaratt`, `ekvationsresan`,
 `brakresan`, `schack` – alltid `null`) och `"matchdagen:tabeller"`. En saknad nyckel gissas
 ur ämnenas namn. `updatedAt` = serverns tid, `updatedBy` = läraren. Ett ämne som inte längre
-finns gör lektionen overksam. Läsbart för alla inloggade (elevens klient bevakar redan
+finns gör lektionen overksam. Läsbart för alla riktiga konton (elevens klient bevakar redan
 klassdokumentet – 0 nya läsningar), skrivs av lärare med klassen (`hasClass`); reglerna
 prövar formen, taket 60 och kopplingen – lektionernas innehåll prövar klienten
 (`normalizeSchema` släpper en ogiltig lektion; uttrycksgränsen 1000). Logik:
@@ -907,7 +918,7 @@ i [`src/class-projection-entries.js`](../src/class-projection-entries.js)
 (`normalizeClassProject(s)`, `applyProjectDonation`, `isProjectFunded` –
 enhetstestade i `test/class-projects.test.js`).
 
-**Säkerhetsregler:** speglar `classProjections` – läsning för alla inloggade,
+**Säkerhetsregler:** speglar `classProjections` – läsning för alla riktiga konton,
 skrivning för **klassmedlem** (`request.auth.uid ∈ classes/{classId}.studentIds`)
 eller lärare (`isClassMember` i `firestore.rules`; regeltester i
 `test/firestore-rules-class-docs.test.js`).
@@ -1022,7 +1033,7 @@ Ingen städning: en avslutad match ligger kvar (~10–20 kB med banken). ⚠️ 
 
 ### `mdTopplista/skolan` – topplistan per årskurs (#880)
 
-Skrivs bara av Cloud Functions (`mdTopplista`, schemalagd varje timme – docs/MATCHDAGEN.md §21); varje inloggad läser.
+Skrivs bara av Cloud Functions (`mdTopplista`, schemalagd varje timme – docs/MATCHDAGEN.md §21); varje riktigt konto läser.
 
 | Fält | Typ | Beskrivning |
 | --- | --- | --- |
@@ -1057,7 +1068,7 @@ EN doc per klass som klassens elever (`isClassMember`) och läraren med klassen
 
 Läses av de två spelarna och läraren med klassen (`hasClass(classId)`; lärarens fråga
 filtrerar på `classId`). Andra elever i klassen läser det **inte**. Ett saknat dokument får
-varje inloggad hämta (tomt svar – lyssnaren ger `null`).
+varje riktigt konto hämta (tomt svar – lyssnaren ger `null`).
 
 | Fält | Typ | Beskrivning |
 | --- | --- | --- |
@@ -1306,7 +1317,7 @@ läraren allt. Skapas vid elevens första rätta svar.
 
 `{ classId, shard, correct, lastAttemptId, lastAt }`. Klassens rätt = summan av
 klassens shards; **Klasskamp = rätt / `classes/{classId}.studentIds.length`**
-(1 decimal). Läsbar för alla inloggade.
+(1 decimal). Läsbar för alla riktiga konton.
 
 ### `liveSessions/{sid}` – LiveSession
 
@@ -1337,14 +1348,14 @@ klassens shards; **Klasskamp = rätt / `classes/{classId}.studentIds.length`**
 
 - Bara lärare skapar/ändrar, och **alla lärare** får styra alla sessioner.
   `gameMode`, `answerKind`, klasser, längd, nedräkning och shards låses när matchen startat.
-- Alla inloggade läser sessionen (eleven hittar sin lobby med
+- Alla riktiga konton läser sessionen (eleven hittar sin lobby med
   `where("participatingClassIds","array-contains",klassId)` + onSnapshot).
 - **Timer:** alla klienter räknar `endsAt` (eller `startedAt + …`) mot sin
   server-korrigerade klocka – aldrig en lokal lärartimer. Reglerna räknar slutet
   ur `startedAt`, så ett saknat `endsAt` stoppar aldrig matchen.
 - Vyval på projektorn (Raketrace/Statistik/Dragkamp) är **lokalt** och lagras inte här.
 - Avslutade sessioner ligger kvar = **Live-historik**.
-- **Matchslut (#460):** vid 00:00 får VILKEN inloggad klient som helst markera
+- **Matchslut (#460):** vid 00:00 får VILKET riktigt konto som helst markera
   `live → finished` (bara `status` + `finishedAt = serverTimestamp()`), och reglerna
   kräver `request.time ≥ startedAt + countdownSeconds + durationSeconds`. Läraren
   kan dessutom avsluta i förtid / avbryta en lobby.
@@ -1561,7 +1572,7 @@ antal frågor i ögonblicksbilden). Övergångar: STARTA, `endsAt`, avsluta,
 auto-avslut efter 00:00 (`liveAutoFinishOk`), `result` en gång.
 
 **Quiz:** `grPublic/questions` `{ questions[{ id, key, text, options,
-statKeys, category? }] }` (alla inloggade läser – inget facit) och
+statKeys, category? }] }` (alla riktiga konton läser – inget facit) och
 `grPrivate/snapshot` `{ facit[{ answerIndex }] }` (BARA lärare + servern)
 skapas i SAMMA batch som sessionen (lobby), sedan aldrig ändrade. Servern
 väljer elevens nästa fråga (`grPlayers.nextQ`, aldrig samma två gånger i rad)
@@ -1655,7 +1666,7 @@ hela minuter 60–3600, `questionCount?`, `rewards?`; `hasOnly`), men
 
 | Dokument | Innehåll | Läser | Skriver |
 | --- | --- | --- | --- |
-| `dkPublic/questions` | quiz: `{ questions[] }` utan facit | alla inloggade | läraren, i sessionens batch (sedan aldrig) |
+| `dkPublic/questions` | quiz: `{ questions[] }` utan facit | alla riktiga konton | läraren, i sessionens batch (sedan aldrig) |
 | `dkPrivate/snapshot` | quiz: `{ facit[] }` | **bara läraren** (+ servern) | läraren, i sessionens batch |
 | `dkPrivate/stats` | `{ superservrar, virus, avbrutnaHack, kodlackor }` – klassens räknare (#832), aldrig per elev | **bara läraren** (+ servern) | **bara servern** |
 | `answers/{attemptId}` | svaret, rättat; `chest`/`chestIndex`/`chestAt` när filen öppnats | deltagare + lärare (som Live) | **bara servern** |
@@ -1796,7 +1807,7 @@ firestore.rules har ingen nivågräns – nivån härleds i klienten.
 | `lastKalla` | string ≤ 40 | regelmodul/bonuskälla ("quiz", "live" …) |
 | `lasresan` | number (valfri, #528) | godkända Läsresan-texter i sharden; +1 bara i en elevs EXP-skrivning med `lastKalla == "lasresan"` (läraren rör den aldrig) → Läsresan-milstolparna |
 
-Läses av **alla inloggade** (mätaren syns även för gäster). Skrivs bara via
+Läses av **alla riktiga konton** (mätaren syns även för gäster). Skrivs bara via
 `increment`: elev (klassmedlem) +1..+3 i samma batch som den egna
 `expMembers`-posten, lärare +1..+1000 (klassbonus). Radera = lärare (nollställ).
 
@@ -1824,7 +1835,7 @@ skriptande elev kan ge ≤ 3 EXP/15 s – spårbart per elev i `expMembers`.
 
 **Regelregistret** (`src/klasscenter/kc-exp-regler.js`): quiz/läsförståelse
 ≥ 50 % rätt = 1 varje omgång; para/memory/kunskapsjakt/sanningsjakt/
-äventyr = 1 de 3 första gångerna per område; Läsresan ≥ 5/7 = 1; Mattematchen
+äventyr/havshoppet = 1 de 3 första gångerna per område; Läsresan ≥ 5/7 = 1; Mattematchen
 var 20:e rätt = 1; Räkna 10 rätt = 1 (rest sparas i `counts`); Live/klass-
 utmaningar = lärarbonus `klassBonusFor(kalla, elevantal)` (t.ex. Live 3/elev).
 En elev i flera klasser ger EXP till varje klass (räknas i varje klass elevantal).
@@ -1931,7 +1942,7 @@ Misslyckas utdelningen (nät/regler) görs inget nytt försök automatiskt –
 EN transaktion: finns dokumentet → `ny: false`, inget skrivs; annars create.
 Flera lärarklienter samtidigt (projektor + historikvy) ger en enda pokal.
 
-**Regler (firestore.rules "Pokaler")**: läses av alla inloggade. Create bara
+**Regler (firestore.rules "Pokaler")**: läses av alla riktiga konton. Create bara
 av lärare (teacher-claim), aldrig update; delete bara typ `larare` av lärare
 (#528). Fälten exakt enligt tabellen,
 `wonAt == request.time`, `awardedBy == auth.uid`, id == `typ + "-" + kallaId`,
@@ -1994,7 +2005,7 @@ rad i båda + rules-deploy (`test/kc-fund-plan.test.js` failar om de glider isä
 | `unlockedAt` | timestamp | serverns tid när målet nåddes (bara när köpt) |
 | `lastDonationId` | string | donationsposten som skrevs i samma batch |
 
-Läses av alla inloggade (realtid "150 / 5000"). Dokumentet skapas vid första
+Läses av alla riktiga konton (realtid "150 / 5000"). Dokumentet skapas vid första
 donationen – saknat dokument = 0 insamlat (`normaliseraFunds`).
 
 #### `classCenters/{classId}/donations/{autoId}`
@@ -2010,7 +2021,7 @@ donationen – saknat dokument = 0 insamlat (`normaliseraFunds`).
 Create-only (ingen ändring/radering, inte ens lärare → insamlat == summan
 av posterna). **Läses bara av lärare** – för klassen är donationerna anonyma
 (BESLUT, bara totalsumman syns). Återanvänd INTE `classProjects` (#331): dess
-`contributions.{uid}` är läsbart för alla inloggade.
+`contributions.{uid}` är läsbart för alla riktiga konton.
 
 **Donationen** (`korDonation` i `src/klasscenter/kc-fund-plan.js`, via
 `donate(classId, itemId, amount)` i den dynamiska `kc-fund-data.js`): läs
@@ -2155,7 +2166,7 @@ i `unlockedItems(getFunds(classId))`; okänd/ej upplåst/fel form → Fel med
 rummet) stöds i planmodulen, men crowdfunding ger ett exemplar per föremål
 och reglerna godtar bara katalog-id:n – flera exemplar kräver regeländring.
 
-**Regler (firestore.rules "KLASSCENTRET" → layout):** läses av alla inloggade
+**Regler (firestore.rules "KLASSCENTRET" → layout):** läses av alla riktiga konton
 (gästläge §7). Skrivs av lärare (`isTeacher`, som övriga lärarregler – det
 finns ingen lärare↔klass-koppling i dag), eller klassmedlem
 (`isClassMember`) som inte står i `inredningSparr`. `current`: bara de fyra

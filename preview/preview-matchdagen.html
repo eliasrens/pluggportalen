@@ -44,6 +44,8 @@
          ?lastext=1  frågorna kommer från ett läsförståelseområde (frågor med en kort lästext ovanför frågan,
                      en text på 300 tecken, förklaringar efter fel svar) – "Visa lästext till frågorna" på
          ?lastext=0  samma område med lästexten av (bara frågorna utan text)  · kombinera med ?klocka=30 (+15 s)
+       #981:
+         ?avatar=cat&plagg=vintermossa,amulett  valfri figur och valfria plagg
        #919:
          ?namne=Bahja  en namne-spelare sist bland reserverna, som admin/md-namne-spelare-4b.mjs lägger den (1★ ANF, grundpelare) -->
   <script type="importmap">
@@ -260,7 +262,7 @@
     const S = await startaMatchdagen(document.getElementById("app"), {
       uid: UID, inst, data,
       hamtaOmrade: async (s, a) => AREAS[`${s}/${a}`] ?? null,
-      avatar: { avatarId: "fox", avatarItems: [] },
+      avatar: { avatarId: p.get("avatar") || "fox", avatarItems: (p.get("plagg") || "").split(",").filter(Boolean) },
       tvinga2d: p.get("2d") === "1",
       arskurs: p.get("ak") || "4",
     });

@@ -16,11 +16,12 @@ export const NAMN = ["Jag", "Alma", "Omar", "Ines", "Leo", "Clara", "Sam", "Ella
   "Vera", "Liam", "Nora", "Ali", "Selma", "Melvin", "Tyra", "Isak", "Juni", "Otto", "Stella", "Malte", "Siri", "Ebbe", "Lova"];
 
 /** Roster-stub: "jag" + e1..eN ur klassprojektionen i minnet (en läsning). */
-export async function skapaRosterStub(antal = NAMN.length) {
+export async function skapaRosterStub(antal = NAMN.length, jag = null) {
   const members = {};
   for (let i = 0; i < antal; i++) {
     members[i === 0 ? "jag" : `e${i}`] = { namn: NAMN[i], avatarId: DJUR[i % DJUR.length], avatarItems: KLADER[i % KLADER.length] };
   }
+  if (jag) Object.assign(members.jag, jag);
   const roster = createAvatarRoster({ load: async () => ({ members }) });
   await roster.ensure(Object.keys(members).map((uid) => ({ uid, classId: "4b" })));
   return roster;

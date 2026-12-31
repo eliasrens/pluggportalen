@@ -39,6 +39,31 @@ export function usernameToEmail(u) {
   return `${normalizeUsername(u)}@${ELEV_EMAIL_DOMAIN}`;
 }
 
+/** Normaliserat användarnamn, eller LoginError("invalid-argument"). Delas med student-create-core.js. */
+export function checkUsername(raw) {
+  if (typeof raw !== "string") throw new LoginError("invalid-argument", "Ogiltigt användarnamn.");
+  const username = normalizeUsername(raw);
+  if (!USERNAME_RE.test(username)) {
+    throw new LoginError(
+      "invalid-argument",
+      "Användarnamnet ska vara 3–40 tecken och bara innehålla a–z, 0–9, . _ -"
+    );
+  }
+  return username;
+}
+
+/** Lösenordet oförändrat, eller LoginError("invalid-argument"). */
+export function checkPassword(raw) {
+  if (typeof raw !== "string") throw new LoginError("invalid-argument", "Ogiltigt lösenord.");
+  if (raw.length < MIN_PASSWORD_LEN || raw.length > MAX_PASSWORD_LEN) {
+    throw new LoginError(
+      "invalid-argument",
+      `Lösenordet måste vara ${MIN_PASSWORD_LEN}–${MAX_PASSWORD_LEN} tecken.`
+    );
+  }
+  return raw;
+}
+
 /**
  * Validera och normalisera anropet. Kastar LoginError("invalid-argument").
  * @returns {{uid:string, username:string|null, password:string|null}}
@@ -49,28 +74,8 @@ export function validateInput(raw) {
   if (!uid || uid.length > 128 || uid.includes("/")) {
     throw new LoginError("invalid-argument", "Elevens id saknas.");
   }
-  let username = null;
-  if (d.username != null && d.username !== "") {
-    if (typeof d.username !== "string") throw new LoginError("invalid-argument", "Ogiltigt användarnamn.");
-    username = normalizeUsername(d.username);
-    if (!USERNAME_RE.test(username)) {
-      throw new LoginError(
-        "invalid-argument",
-        "Användarnamnet ska vara 3–40 tecken och bara innehålla a–z, 0–9, . _ -"
-      );
-    }
-  }
-  let password = null;
-  if (d.password != null && d.password !== "") {
-    if (typeof d.password !== "string") throw new LoginError("invalid-argument", "Ogiltigt lösenord.");
-    password = d.password;
-    if (password.length < MIN_PASSWORD_LEN || password.length > MAX_PASSWORD_LEN) {
-      throw new LoginError(
-        "invalid-argument",
-        `Lösenordet måste vara ${MIN_PASSWORD_LEN}–${MAX_PASSWORD_LEN} tecken.`
-      );
-    }
-  }
+  const username = d.username != null && d.username !== "" ? checkUsername(d.username) : null;
+  const password = d.password != null && d.password !== "" ? checkPassword(d.password) : null;
   if (!username && !password) {
     throw new LoginError("invalid-argument", "Ange ett nytt användarnamn eller lösenord.");
   }

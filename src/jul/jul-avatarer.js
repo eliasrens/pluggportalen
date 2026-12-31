@@ -158,6 +158,9 @@ const KONST = {
 
 export const JUL_AVATAR_IDS = Object.keys(KONST);
 
+/** Figurer som når ovanför sin viewBox (se utanforAttr i art-wearables.js): renens horn. */
+const UTANFOR = new Set(["jul-av-ren"]);
+
 let klar = false;
 
 /** Slå in figurerna (avatarer) + butikskortens bilder (idempotent). */
@@ -165,6 +168,6 @@ export function registreraJulAvatarer() {
   if (klar) return;
   klar = true;
   const art = Object.fromEntries(JUL_AVATAR_IDS.map((id) => [id, KONST[id]()]));
-  registerCharacters(Object.fromEntries(JUL_AVATAR_IDS.map((id) => [id, { name: getItem(id)?.name || id, art: art[id] }])));
-  registerItemArt(Object.fromEntries(JUL_AVATAR_IDS.map((id) => [id, { viewBox: STYLE.viewBox, art: art[id] }])));
+  registerCharacters(Object.fromEntries(JUL_AVATAR_IDS.map((id) => [id, { name: getItem(id)?.name || id, art: art[id], utanfor: UTANFOR.has(id) }])));
+  registerItemArt(Object.fromEntries(JUL_AVATAR_IDS.map((id) => [id, { viewBox: STYLE.viewBox, art: art[id], utanfor: UTANFOR.has(id) }])));
 }

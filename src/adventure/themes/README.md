@@ -23,7 +23,7 @@ kollision, frågor, progress, belöning, avatar, loop, städning) ägs av motorn
 | `progressIcon` | `string` | Ikon i framstegsräknaren (`x / mål`). Används även som default-stationsmarkör. |
 | `stationArt` | `() => htmlString` | *Valfri.* Grafik för en station (default = `progressIcon`). Kan vara emoji eller inline-SVG. |
 | `goalArt` | `() => htmlString` | *Valfri.* Slutmålets grafik (default = `🏆`). |
-| `handTool` | `string \| () => svg \| { svg, namn? }` | *Valfrit.* Ett **verktyg i handen** (t.ex. pickhacka/yxa) som ritas som EXTRA lager i elevens avatar-hand ovanpå `avatarMarkup` – klädsel/spegling/gå-studs rörs inte. Motorn svingar dessutom verktyget i en kort **hack/hugg-rörelse** när en station "bryts". Bär eleven en sak i handen syns den i stället, utom vid en station eller målet och i svingen (`adventure/handregel.js`). Inline-SVG (viewBox `0 0 100 100`, greppet nere till vänster ~30,86 där handen är) enligt stilguiden. Se `themes/gruvan.js` (pickhacka) + `adventure/hand-tool.js`. |
+| `handTool` | `string \| () => svg \| { svg, namn? }` | *Valfrit.* Ett **verktyg i handen** (t.ex. pickhacka/yxa) som ritas som EXTRA lager i elevens avatar-hand ovanpå `avatarMarkup` – klädsel/spegling/gå-studs rörs inte. Motorn svingar dessutom verktyget i en kort **hack/hugg-rörelse** när en station "bryts". Bär eleven en sak i handen syns den i stället, utom vid en station eller målet och i svingen (`tre/handregel.js`). Inline-SVG (viewBox `0 0 100 100`, greppet nere till vänster ~30,86 där handen är) enligt stilguiden. Se `themes/gruvan.js` (pickhacka) + `adventure/hand-tool.js`. |
 | `tileArt` | `{ [type]: (tile) => htmlString }` | *Valfri.* Grafik per tiletyp (`floor`/`wall`/`void`/…). Utelämnas → motorn ritar enkla färgrutor via CSS. Följ stilguiden `art-style.js` (kontur `#3B3350`, palett) för SVG. |
 | `avatarScale` | `number` | *Valfritt.* Avatarens `font-size` i `cqw` (procent av scenbredden). Default ≈ en rutstorlek. |
 | `texter` | se nedan | Text-UI (alla valfria, motorn har fallbacks). |
@@ -53,7 +53,7 @@ och belöning är **oförändrade** – bara koordinatsystemet generaliseras.
 |------|-----|-------------|
 | `mapImage` | `string` | **Slår på läget.** Bakgrundsbildens URL/data-URI (den stora rasterbilden som blir världen). |
 | `worldSize` | `{w,h}` | Världens pixelmått (default `1600×1200`). Kamera-clampen ser till att man aldrig ser utanför bildkanten. |
-| `viewFraction` | `number` | *Valfritt.* ~andel av kartbredden som syns åt gången (default `1/6`, tune:bar). |
+| `viewFraction` | `number` | *Valfritt.* ~andel av kartbredden som syns åt gången (default `1/6`, tune:bar). Gäller ytor upp till 840 px. En bredare yta visar mer av kartan i samma skala. |
 | `startAt` | `{x,y}` | Spelarens start, **normaliserat 0..1** av världen (default mitten). |
 | `stationsAt` | `[{x,y}]` | Stationernas positioner (normaliserat). Antalet styr default-`goal`. |
 | `goalAt` | `{x,y}` | Slutmålets position (normaliserat, default = `startAt`). |

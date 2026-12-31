@@ -1,7 +1,7 @@
 // Enhetstester: de delade 3D-modulerna i src/tre/ (#955, utbrutna ur Kurragömma).
 //   • nivån sparas på spelets egen nyckel – två spel skriver inte över varandra
 //   • Kurragömma sparar och läser på pp:kg:niva
-//   • inget i src/tre/ importerar från Kurragömma (som kan komma att tas bort)
+//   • inget i src/tre/ importerar från Kurragömma (som kan komma att tas bort) eller äventyren (#966)
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
@@ -32,12 +32,12 @@ describe("sparad nivå med valbar nyckel (src/tre/niva.js)", () => {
 });
 
 describe("filerna i src/tre/", () => {
-  it("importerar inget från Kurragömma", () => {
-    assert.ok(filer.includes("avatar-bild.js") && filer.includes("niva.js"));
-    for (const n of filer) {
+  it("importerar inget från Kurragömma eller äventyren", () => {
+    assert.ok(filer.includes("avatar-bild.js") && filer.includes("niva.js") && filer.includes("figur.js") && filer.includes("vakt.js"));
+    for (const n of [...filer, "../helskarmsram.js", "../nytt-tryck.js"]) {
       const src = readFileSync(join(TRE, n), "utf8");
       const sokvagar = [...src.matchAll(/(?:\bfrom|\bimport)\s*\(?\s*["']([^"']+)["']/g)].map((m) => m[1]);
-      assert.deepEqual(sokvagar.filter((s) => /kurragomma|\/kg-/.test(s)), [], n);
+      assert.deepEqual(sokvagar.filter((s) => /kurragomma|\/kg-|adventure/.test(s)), [], n);
     }
   });
 
