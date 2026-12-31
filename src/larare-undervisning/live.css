@@ -1,0 +1,68 @@
+/* ==========================================================================
+   Live (#996): matcherna, formuläret Ny match och en avslutad match. Raderna: vy.css
+   (.uv-rad). Knappar, fält och text i formuläret: former.css. Resultaten och tabellerna i
+   historiken delas med Hur går det? och står i live/live.css och formatens *-historik.css.
+   ========================================================================== */
+
+/* --- Listan ------------------------------------------------------------------------ */
+.live-sida { --uv-atgard: 330px; }
+.live-sida .live-aktiv .uv-lage { font-variant-numeric: tabular-nums; }
+
+/* --- Ny match ------------------------------------------------------------------------ */
+.live-sida .live-form { display: grid; gap: var(--lu-avst-24); margin-top: var(--lu-avst-24); }
+.live-sida .live-form .field { margin: 0; padding: 0; }
+.live-sida .live-form .field[hidden] { display: none; }
+.live-sida .live-form .field > label:first-child { display: block; margin: 0 0 var(--lu-avst-8); color: var(--lu-text); font-size: var(--lu-text-3); font-weight: 600; }
+.live-sida .live-form .field > .live-toggle:first-child { display: flex; margin: 0; font-weight: 400; }
+.live-sida .live-form .field > .hint { margin: var(--lu-avst-8) 0 0; }
+.live-sida .live-mode-setup:empty, .live-sida .live-form-msg:empty { display: none; }
+.live-sida .live-form #live-name { width: 100%; max-width: 420px; }
+
+/* Val med runda eller fyrkantiga rutor framför texten */
+.live-sida :is(.live-modes, .live-classes, .live-durations, .live-answerkinds, .live-choices) { display: flex; flex-wrap: wrap; gap: 0 var(--lu-avst-24); }
+.live-sida .live-chip { display: inline-flex; align-items: center; gap: var(--lu-avst-8); min-height: 40px; margin: 0; font-size: var(--lu-text-2); font-weight: 400; cursor: pointer; }
+.live-sida .live-chip:has(input:disabled) { color: var(--lu-text-svag); cursor: default; }
+.live-sida .live-chip-egen > span { display: inline-flex; align-items: center; gap: var(--lu-avst-8); }
+.live-sida .live-chip .live-egen { width: 4em; }
+.live-sida .live-toggle { display: flex; align-items: center; flex-wrap: wrap; gap: 0 var(--lu-avst-8); min-height: 40px; margin: 0; font-size: var(--lu-text-2); font-weight: 400; cursor: pointer; }
+.live-sida .live-toggle > span { font-size: var(--lu-text-2); }
+.live-sida .live-toggle[hidden] { display: none; }
+
+/* Formaten: namn och förklaring på rad, det valda med en linje runt */
+.live-sida .live-formats { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr)); gap: var(--lu-avst-8); }
+.live-sida .live-format-card { display: grid; grid-template-columns: 22px minmax(0, 1fr); align-items: start; gap: var(--lu-avst-12); margin: 0; padding: var(--lu-avst-12); border: 1px solid var(--lu-linje); border-radius: var(--lu-horn-2); font-weight: 400; cursor: pointer; }
+.live-sida .live-format-card:hover { border-color: var(--lu-kant); }
+.live-sida .live-format-card:has(input:checked) { border-color: var(--lu-markering); box-shadow: inset 0 0 0 1px var(--lu-markering); }
+.live-sida .live-format-card > span { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 var(--lu-avst-8); }
+.live-sida .live-format-card b { font-weight: 600; }
+.live-sida .live-format-card small { grid-column: 1 / -1; }
+.live-sida .live-format-experiment { margin-top: var(--lu-avst-16); }
+.live-sida .uv-form.teacher-dark .live-format-experiment > .live-format-grupp.live-format-grupp { font-size: var(--lu-text-3); }
+
+/* Siffror med namn framför: nämnaren per klass och Pluggmynten */
+.live-sida .live-divisor-rows { display: flex; flex-wrap: wrap; gap: var(--lu-avst-4) var(--lu-avst-32); }
+.live-sida .live-divisor { display: inline-flex; align-items: center; gap: var(--lu-avst-8); margin: 0; font-size: var(--lu-text-2); font-weight: 400; }
+.live-sida .live-divisor input { width: 5em; }
+.live-sida .live-quiz-pick { display: flex; flex-wrap: wrap; gap: var(--lu-avst-8) var(--lu-avst-24); }
+.live-sida .live-quiz-pick select { min-width: 220px; max-width: 100%; }
+.live-sida .live-quiz-info:empty { display: none; }
+.live-sida .live-wizard-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--lu-avst-4) var(--lu-avst-24); }
+
+/* --- En avslutad match ------------------------------------------------------------------ */
+.live-sida .live-history-detail { margin-top: var(--lu-avst-16); overflow-x: auto; }
+.uv-sida.live-sida .live-history-detail.uv-form.teacher-dark h3 { margin-top: var(--lu-avst-32); }
+.live-sida .live-history-winner { margin: 0 0 var(--lu-avst-16); font-size: var(--lu-text-4); font-weight: 600; }
+.live-sida .live-history-winner small { display: block; }
+.live-sida .live-prize { margin: 0 0 var(--lu-avst-12); }
+.live-sida .live-history-detail .live-table { max-width: 960px; margin: 0; font-size: var(--lu-text-2); }
+.live-sida .live-history-detail .live-table th { font-weight: 550; }
+.live-sida .live-history-detail .live-table tr:not(.live-win, [class$="-svar"]) > th[scope="row"] { color: var(--lu-text); }
+.live-sida .live-history-detail .live-table :is(th, td):first-child { padding-left: 0; text-align: left; }
+.live-sida .live-history-detail .live-table thead th { color: var(--lu-text-svag); font-size: var(--lu-text-1); }
+
+/* --- Rutan Ändra nämnare --------------------------------------------------------------- */
+.uv-ruta .ldv-row { display: flex; align-items: center; justify-content: space-between; gap: var(--lu-avst-12); min-height: 48px; margin: 0; border-top: 1px solid var(--lu-linje); }
+.uv-ruta .ldv-row input { width: 5em; }
+.uv-ruta .ldv-hint { margin: 0 0 var(--lu-avst-16); color: var(--lu-text-svag); }
+.uv-ruta .ldv-err { margin: var(--lu-avst-8) 0 0; color: var(--lu-uppmarksamhet); }
+.uv-ruta .ldv-btns { display: flex; flex-direction: row-reverse; justify-content: flex-end; align-items: center; gap: var(--lu-avst-24); margin-top: var(--lu-avst-24); }

@@ -4,7 +4,7 @@
 //   * läxor i 4A och 4B: den här veckan, nästa vecka, dold, äldre och arkiverad,
 //     med elevernas bockar
 //   * frågestunder: en öppen med svar, en förberedd och två stängda
-//   * tre avslutade Live-matcher (Klassmatchen)
+//   * tre avslutade Live-matcher (Guldrushen, Snilleblixten och Klassmatchen)
 // Hem läser inget av det här, så läsningarna på Hem är de samma (15 och 9).
 // ============================================================================
 
@@ -57,6 +57,26 @@ export function seed(satt) {
   [["Tiokampen", "4a", 6], ["Fredagsmatch", "4b", 13], ["Första matchen", "4a", 27]].forEach(([name, cid, dagar], i) => satt(`liveSessions/l-klar${i}`, {
     name, status: "finished", gameMode: "quiz", participatingClassIds: [cid], classNames: { [cid]: cid.toUpperCase() }, durationSeconds: 600,
     createdBy: "stub-admin", createdByName: "Elias", createdAt: dagen(-dagar), startedAt: dagen(-dagar), finishedAt: dagen(-dagar),
-    result: { classes: [{ classId: cid, name: cid.toUpperCase(), correct: 84 - i * 9, incorrect: 12, players: 6, score: 84 - i * 9 }], winnerClassId: cid },
+    result: { winner: cid, winnerClasses: [cid], totalCorrect: 84 - i * 9, perClass: { [cid]: { correct: 84 - i * 9, incorrect: 12, players: 6, divisor: 6, score: 14 } } },
+  }));
+  // De två senaste matcherna: resultat per elev och uppgift i Guldrushen och Snilleblixten.
+  const uppgifter = (cid) => ["6 × 7", "7 × 8", "3 × 4", "8 × 9"].map((text, i) => {
+    const [x, y] = text.split(" × ").map(Number), r = { answered: 6, correct: [4, 2, 6, 3][i] };
+    return { index: i, nr: i + 1, key: `m:${x}x${y}`, text, statKeys: [`t${x}`, `t${y}`], ...r, byClass: { [cid]: r } };
+  });
+  const resultat = (cid, saldo) => {
+    const ranking = ELEVER[cid].slice(0, 6).map((e, i) => ({
+      uid: `stub-${e}`, name: e[0].toUpperCase() + e.slice(1), classId: cid, rank: i + 1, correct: 12 - i, incorrect: i, answered: 12, chests: 9 - i, [saldo]: 940 - i * 130,
+    }));
+    return {
+      ranking, totalCorrect: 57, totalGold: 3690, classGold: { [cid]: 3690 }, questionsPlayed: 4, perQuestion: uppgifter(cid),
+      rewards: Object.fromEntries(ranking.map((p) => [p.uid, { total: 60 - p.rank * 5 }])),
+    };
+  };
+  [["l-klar0", "guldrush", "4a", "gold", 6], ["l-klar1", "snilleblixt", "4b", "points", 13]].forEach(([id, format, cid, saldo, dagar], i) => satt(`liveSessions/${id}`, {
+    name: ["Tiokampen", "Fredagsmatch"][i], status: "finished", format, gameMode: "multiplication_0_10", answerKind: "free",
+    participatingClassIds: [cid], classNames: { [cid]: cid.toUpperCase() }, ...(i ? { questionCount: 4 } : { durationSeconds: 600 }),
+    createdBy: "stub-admin", createdByName: "Elias", createdAt: dagen(-dagar), startedAt: dagen(-dagar), finishedAt: dagen(-dagar), rewardsPaidAt: dagen(-dagar),
+    result: resultat(cid, saldo),
   }));
 }
