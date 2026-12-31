@@ -6,7 +6,7 @@ import { installeraFirebaseStubbe } from "./helpers/firebase-stub-loader.js";
 import { ritanrop } from "./helpers/rum3d-scen.js";
 import { skapaInneRigg } from "./helpers/rum3d-inne.js";
 import { husetsRum, lager } from "../admin/qa-rum3d/matrum.mjs";
-import { ALLA, rapport } from "../admin/qa-rum3d/rapport.mjs";
+import { ALLA, GANG, rapport } from "../admin/qa-rum3d/rapport.mjs";
 import { rutt } from "../admin/qa-rum3d/rutt.mjs";
 import "../admin/qa-rum3d/guide.js";
 import "../admin/qa-rum3d/rakna.js";
@@ -89,17 +89,30 @@ function folj(g, guide, rutor, medan = () => true) {
   return mest;
 }
 
-test("gången i mätningen kommer runt, ser rummet och går aldrig ut genom en dörr", () => {
-  for (const [o, start, meter, anrop] of [[{ rum: 2 }, 0, 15, 45], [{ antal: 60 }, 0, 15, 60], [{ litet: true }, 1, 4.5, 45]]) {
+/** Flest ritanrop i möbleringen, ett varv runt rummet. */
+function iMobleringen(rum) {
+  const { scen } = rigg.starta({ rum, lugnt: true });
+  let mest = 0;
+  for (let i = 0; i < 32; i++) {
+    scen.ruta(0, 0);
+    mest = Math.max(mest, ritanrop(rigg.T, scen.tre.scen, scen.tre.kamera));
+    scen.snurra(Math.PI / 16);
+  }
+  return mest;
+}
+
+test("gången i mätningen klarar sina egna gränser: sträckan, och hur mycket av rummet som syns", () => {
+  for (const [o, start, fart] of [[{ rum: 2 }, 0, GANG.vanlig], [{ antal: 60 }, 0, GANG.vanlig], [{ litet: true }, 1, GANG.litet]]) {
     const vag = rutt(husetsRum(o).rummen[start]), g = rigg.gaIn({ sd: lager(o)["studentData/elev1"], start }), vad = JSON.stringify(o);
     assert.deepEqual(vag, rutt(g.m.rum), `${vad}: samma rum i mätningen och i appen`);
-    const guide = globalThis.__guide(vag);
-    for (let varv = 0; varv < 2; varv++) { // 12 sekunder på dagen och 12 på kvällen
+    const guide = globalThis.__guide(vag), hela = iMobleringen(g.ritas());
+    for (let varv = 0; varv < 4; varv++) { // tolv sekunder i taget, från fyra olika ställen på rutten
       guide.borja();
       const mest = folj(g, guide, 720);
-      assert.ok(guide.meter > meter && guide.fast === 0 && mest > anrop, `${vad}: ${guide.meter} m, fastnade ${guide.fast}, ${mest} ritanrop`);
+      assert.ok(guide.meter >= fart * 12 && guide.fast === 0, `${vad}: ${guide.meter} m, fastnade ${guide.fast}`);
+      assert.ok(mest >= GANG.syns * hela, `${vad}: ${mest} av ${hela} ritanrop`);
     }
-    assert.deepEqual(g.logg.byten, [], vad);
+    assert.deepEqual(g.logg.byten, [], `${vad}: gick aldrig ut genom en dörr`);
     g.stang();
   }
 });

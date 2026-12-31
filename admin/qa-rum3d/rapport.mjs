@@ -2,6 +2,9 @@
 //   rapport({ laster, rader, minne, brister }) → { text, kod }   kod: 0 = allt mätt och nått, 1 = något missat, 3 = ofullständig
 // Bara fall som mättes klart medan datorn var lugn räknas. "KLARAT" står först när alla fall är med.
 export const MAL = { medel: 40, samst: 25, anrop: 120 }; // anrop med skuggan
+// Gången: syns = så stor del av möbleringens ritanrop ska den komma upp i, annars såg figuren bara en vägg. Rutten ger över 95 %.
+// vanlig och litet = meter i sekunden. I det lilla rummet med 40 saker finns bara 0,8 kvadratmeter golv att gå på.
+export const GANG = { syns: 0.7, vanlig: 1.2, litet: 0.35 };
 export const ALLA = ["40", "vakt", "stilla", "60", "litet", "litet60", "lag", "hog", "seg", "minne"];
 export const HOG_LAST = 15; // procent av datorn
 export const tal = (v, d = 0) => (v == null ? "–" : v.toFixed(d).replace(".", ","));
@@ -11,7 +14,7 @@ const visaLast = (l) => `${tal(l.upptaget, 1)} % före${l.mest.length ? ` (${l.m
 
 export function rapport({ laster, rader, minne, brister }) {
   const ut = [], godkanda = new Set(laster.filter((l) => l.klar && !stord(l)).map((l) => l.nyckel)), saknas = ALLA.filter((f) => !godkanda.has(f));
-  ut.push(`\nDatorns last enligt top, i procent av ${laster[0]?.karnor ?? "?"} kärnor:`, ...laster.map((l) => `- ${l.nyckel}: ${visaLast(l)}`));
+  ut.push(`\nDatorns last enligt top, i procent av ${laster.find((l) => l.karnor)?.karnor ?? "?"} kärnor:`, ...laster.map((l) => `- ${l.nyckel}: ${visaLast(l)}`));
   ut.push("\nTid att rita en bild, vänta på kortet (25 ms är 40 bilder/s):");
   for (const r of rader) if (r.kostarDag) ut.push(`- ${r.fall}: ${tal(r.kostarDag, 1)} ms i möbleringen på dagen, ${tal(r.kostarKvall, 1)} ms på kvällen`);
   const stilla = rader.find((r) => r.moment === "stilla");

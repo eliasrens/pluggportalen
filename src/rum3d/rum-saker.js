@@ -1,5 +1,6 @@
 // ============================================================================
-// Rummet i 3D (#1010): sakerna i rummet. Ett ritanrop var, och ett för skuggfläckarna under alla platta bilder (#1013).
+// Rummet i 3D (#1010): sakerna i rummet. Ett ritanrop var, två för en platt bild (three ritar båda
+// sidorna för sig), och ett för alla skuggfläckar tillsammans (#1013).
 //
 //   const saker = skapaSaker(T, { material, bildFor, slackta, paAndrad });
 //   slackta                      Set med nycklarna på det som är släckt. Den som startar scenen äger den, så det som är

@@ -3,19 +3,17 @@
 //   node admin/qa-rum3d-matning.mjs                    allt, i den här mappens kod
 //   node admin/qa-rum3d-matning.mjs --fall=40,vakt     bara de fallen (namnen står i FALL)
 //   node admin/qa-rum3d-matning.mjs --rot=/annan/mapp  en annan utcheckning, för att jämföra före och efter
+//                                                      har mappen inget eget git: --kod=a0da873f säger vad det är
 //   node admin/qa-rum3d-matning.mjs --json=fil.json    sparar alla tal
 //
 // Avslutas med 0 när allt är mätt och målen är nådda, 1 när något missas, 2 när det inte är Intel-kortet som ritar och 3 när
 // mätningen är ofullständig. Ett fall där något annat på datorn tog mer än HOG_LAST procent räknas inte, åt något håll.
 // Målen: docs/UTVECKLINGSUPPDRAG_RUM_3D.md §6. Resultatet: docs/rum-3d/MATNING.md. Kör inget annat tungt samtidigt.
 import { execFileSync } from "node:child_process";
-import { writeFileSync } from "node:fs";
+import { realpathSync, writeFileSync } from "node:fs";
 import { BREDD, HOJD, ROT, andrasLast, last, oppna } from "./qa-rum3d/spela.mjs";
-import { ALLA, HOG_LAST, MAL, rapport, tal } from "./qa-rum3d/rapport.mjs";
+import { ALLA, GANG, HOG_LAST, MAL, rapport, tal } from "./qa-rum3d/rapport.mjs";
 
-// syns = så stor del av möbleringens ritanrop ska gången komma upp i, annars såg figuren bara en vägg.
-// gang = meter i sekunden. I det lilla rummet med 40 saker finns bara 0,8 kvadratmeter golv att gå på, så där är det lägre.
-const GANG = { syns: 0.7, vanlig: 1.2, litet: 0.35 };
 const RITAR = 3; // bilder/s: mindre än så i ett moment som rör sig är ett rum som har slutat rita (stilla är 2)
 const val = Object.fromEntries(process.argv.slice(2).map((a) => a.replace(/^--/, "").split("=")));
 const rot = val.rot ?? ROT, kort = val.kort ?? "intel";
@@ -35,9 +33,9 @@ const kollaKort = async ({ kort: namn }) => {
 
 /**
  * Spelar in ett moment och skriver raden. `mal` = räknas mot målen (40 saker, något rör sig).
- * niva = den nivå rummet ska ligga på hela tiden. ror = false: rummet ska stå stilla.
+ * niva = den nivå rummet ska ligga på hela tiden. skarp = false: skärpan är på väg upp, så dukens storlek skrivs bara ut. ror = false: rummet ska stå stilla.
  */
-async function mat(fall, moment, spel, { mal = false, niva = 1, ror = true, gang = null } = {}) {
+async function mat(fall, moment, spel, { mal = false, niva = 1, skarp = true, ror = true, gang = null } = {}) {
   const r = { nyckel: nu, fall, moment, mal, ...(await s.mat(moment, spel)) };
   await kollaKort(r.lage);
   rader.push(r);
@@ -53,7 +51,7 @@ async function mat(fall, moment, spel, { mal = false, niva = 1, ror = true, gang
   if (r.samst < MAL.samst) brist(`${vad}: sämsta sekund ${r.samst} bilder/s, målet är minst ${MAL.samst}`);
   if (r.totalt > MAL.anrop) brist(`${vad}: ${r.totalt} ritanrop med skuggan, målet är högst ${MAL.anrop}`);
   if (l.niva !== niva || l.nivabyten.length) brist(`${vad}: rummet skulle ligga på ${NIVAER[niva]} men är på ${NIVAER[l.niva]}${l.nivabyten.length ? ", och nivån byttes" : ""}`);
-  if (niva > 0 && l.duk?.join() !== `${BREDD},${HOJD}`) brist(`${vad}: duken är ${l.duk?.join(" × ")}, den ska vara ${BREDD} × ${HOJD}`);
+  if (skarp && niva > 0 && l.duk?.join() !== `${BREDD},${HOJD}`) brist(`${vad}: duken är ${l.duk?.join(" × ")}, den ska vara ${BREDD} × ${HOJD}`);
   return r;
 }
 
@@ -61,7 +59,7 @@ async function mat(fall, moment, spel, { mal = false, niva = 1, ror = true, gang
 async function runda(fall, o, { mal, ga = 12000 }) {
   const niva = o.niva ?? 1, mob = { mal, niva }, gar = { ...mob, gang: o.litet ? GANG.litet : GANG.vanlig };
   await s.rum(o);
-  await mat(fall, "öppnar, snurrar", "snurra(16000)", mob);
+  await mat(fall, "öppnar, snurrar", "snurra(16000)", { ...mob, skarp: false });
   const hela = await mat(fall, "snurrar", "snurra(6000)", mob);
   await mat(fall, "drar en sak", "dra(6000)", mob);
   const kostarDag = await s.kostar();
@@ -154,7 +152,7 @@ const FALL = {
 
 const valda = val.fall ? val.fall.split(",") : ALLA;
 /** Läses av före varje fall, medan sidan är tom: allt som syns är något annat än mätningen. Är det mycket väntar vi, högst fem minuter. */
-async function lasLast(nyckel) {
+async function lasLast() {
   await s.tomSida();
   await s.vanta(1000);
   let l = last();
@@ -162,46 +160,59 @@ async function lasLast(nyckel) {
     await s.vanta(22000);
     l = last();
   }
-  const rad = { nyckel, ...l, under: 0, minuter: 0, klar: false };
-  laster.push(rad);
-  return rad;
+  return l;
 }
-/** Kör fallet och läser av vad andra program använder under tiden, var femtonde sekund. */
+/** Kör fallet och läser av vad andra program använder under tiden. Går något fel är fallet en brist, och nästa fall körs ändå. */
 async function korFall(nyckel) {
   nu = nyckel;
-  const rad = await lasLast(nyckel), fran = Date.now();
-  let pagar = true;
-  const vakt = (async () => {
-    while (pagar) {
-      rad.under = Math.max(rad.under, await andrasLast());
-      for (let i = 0; i < 24 && pagar; i++) await s.vanta(500);
-    }
-  })();
+  const rad = { nyckel, upptaget: null, mest: [], under: 0, minuter: 0, klar: false }, felFore = s.fel().length;
+  let fran = Date.now(), pagar = true, vakt = null;
+  laster.push(rad);
   try {
+    Object.assign(rad, await lasLast());
+    fran = Date.now();
+    vakt = (async () => {
+      while (pagar) {
+        rad.under = Math.max(rad.under, await andrasLast());
+        for (let i = 0; i < 24 && pagar; i++) await s.vanta(500);
+      }
+    })().catch((err) => brist(`${nyckel}: lasten gick inte att läsa: ${err.message}`));
     await FALL[nyckel]();
     rad.klar = true;
-  } finally {
-    pagar = false;
-    await vakt.catch((err) => brist(`lasten gick inte att läsa: ${err.message}`));
-    rad.minuter = (Date.now() - fran) / 60000;
+  } catch (err) {
+    brist(`${nyckel}: fallet avbröts: ${err.message}`);
   }
+  pagar = false;
+  await vakt;
+  rad.minuter = (Date.now() - fran) / 60000;
+  const fel = s.fel().slice(felFore);
+  if (fel.length) brist(`${nyckel}: fel i konsolen: ${fel.join("; ")}`);
+  if (!rad.klar) await s.js("1"); // svarar inte webbläsaren längre är det ingen idé att gå vidare
+}
+
+/** Mappens egen commit. En mapp utan eget git ligger kanske i ett annat, och då är det fel svar. */
+function vilkenKod() {
+  if (val.kod) return val.kod;
+  const git = (...a) => execFileSync("git", ["-C", rot, ...a], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim();
+  try {
+    if (realpathSync(git("rev-parse", "--show-toplevel")) === realpathSync(rot)) return git("describe", "--always", "--dirty");
+  } catch { /* ingen git */ }
+  return `okänd, ${rot} har inget eget git`;
 }
 
 for (const f of valda) if (!FALL[f]) { console.error(`okänt fall: ${f}. Finns: ${ALLA.join(", ")}`); process.exit(1); }
-let kod = "";
-try { kod = execFileSync("git", ["-C", rot, "describe", "--always", "--dirty"], { encoding: "utf8" }).trim(); } catch { /* ingen git */ }
+const kod = vilkenKod();
 s = await oppna({ rot, kort });
 try {
   const l = await s.rum({});
   await kollaKort(l);
-  console.log(`Kort: ${l.kort}, kantutjämning ${l.prov} prov\nKod: ${kod || rot}\nYta: ${BREDD} × ${HOJD}, täthet 1\n`);
+  console.log(`Kort: ${l.kort}, kantutjämning ${l.prov} prov\nKod: ${kod}\nYta: ${BREDD} × ${HOJD}, täthet 1\n`);
   await s.forbiStoppet();
   console.log("Bilder/s är bilder som rummet ritade. Webbläsaren visar högst 60.\n\n| Fall | Moment | Medel, bilder/s | Sämsta sekund | Längsta uppehåll, ms | Uppehåll över 40 ms | Ritanrop | … med skuggan | Gick, m | Kod per bildruta, ms | Nivå | Duk |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |");
   for (const f of valda) await korFall(f);
 } catch (err) {
   brist(`mätningen avbröts: ${err.message}`);
 } finally {
-  if (s.fel().length) brist(`fel i konsolen: ${s.fel().join("; ")}`);
   await s.stang();
 }
 

@@ -53,16 +53,16 @@ test("60 saker och 5 djur: högst 120 ritanrop, och högst 150 när skuggan räk
   }
 });
 
-test("en möbel är ett ritanrop, och alla skuggfläckar tillsammans ett", () => {
+test("en möbel är ett ritanrop, en platt bild två och alla skuggfläckar tillsammans ett", () => {
   const { scen } = rigg.starta({ antal: 0, lugnt: true });
   const antal = () => { scen.ruta(0, 0); return ritanrop(T, scen.tre.scen, scen.tre.kamera); };
   const tomt = antal();
   scen.visaSaker({ stol: { x: 0, z: 0, r: 0 } });
   assert.equal(antal() - tomt, 1);
   scen.visaSaker({ barstol: { x: 0, z: 0, r: 0 } });
-  assert.equal(antal() - tomt, 2);
+  assert.equal(antal() - tomt, 2 + 1);
   scen.visaSaker({ barstol: { x: 0, z: 0, r: 0 }, garderob: { x: 1, z: 0, r: 1 }, cafebord: { x: 2, z: 0, r: 0 } });
-  assert.equal(antal() - tomt, 4);
+  assert.equal(antal() - tomt, 3 * 2 + 1);
   scen.visaSaker({});
   assert.equal(antal(), tomt);
 });
