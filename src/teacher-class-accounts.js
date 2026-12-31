@@ -249,7 +249,7 @@ export function renderAddExisting(host, { cls, students, onAdded }) {
   const rows = nonMembers
     .map(
       (s) => `<label class="member-row">
-        <input type="checkbox" value="${esc(s.id)}" />
+        <input type="checkbox" class="lu-kryss" value="${esc(s.id)}" />
         <span class="member-avatar">${avatarEmoji(s.avatarId)}</span>
         <span class="member-name">${esc(s.namn || s.username || s.id)}</span>
       </label>`

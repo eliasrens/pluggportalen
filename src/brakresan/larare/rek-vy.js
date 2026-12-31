@@ -32,7 +32,7 @@ function formHtml(id, { cls, students, student }) {
     <fieldset class="brr-utm"><legend>Utmaningar</legend>
       ${SECTIONS.map((s) => `<div class="brr-grupp"><p class="brr-grupp-namn">${esc(s.name)}</p>
         ${CHALLENGES.filter((c) => c.section === s.id).map((c) => `<label class="brr-val">
-          <input type="checkbox" value="${c.id}"><span><b>${c.id}</b> ${esc(c.name)}</span></label>`).join("")}</div>`).join("")}
+          <input type="checkbox" class="lu-kryss" value="${c.id}"><span><b>${c.id}</b> ${esc(c.name)}</span></label>`).join("")}</div>`).join("")}
     </fieldset>
     <div class="brr-falt"><label for="${id}-komm">Kommentar (valfri, syns för eleven)</label>
       <input id="${id}-komm" class="brr-komm input" maxlength="200" placeholder="Till exempel: Börja med de här innan vi ses på fredag"></div>

@@ -89,6 +89,7 @@ body:has(.mk-page) .container { max-width: none; margin: 0; padding: 0; }
   background-color: var(--lu-bakgrund); color: var(--lu-text); font: 400 var(--lu-text-2)/1.45 var(--lu-typsnitt);
 }
 .teacher-dark.larare-ui textarea { padding-block: var(--lu-avst-8); }
+.teacher-dark.larare-ui select:not(.lu-inmatning) { min-width: 0; max-width: 100%; min-height: 36px; padding: 0 var(--lu-avst-4); border: 0; border-bottom: 1px solid var(--lu-kant); border-radius: 0; background-color: var(--lu-bakgrund); }
 .teacher-dark.larare-ui :is(input, select, textarea):focus { border-color: var(--lu-kant); box-shadow: none; }
 .teacher-dark.larare-ui :is(input, select, textarea):focus-visible { outline: 2px solid var(--lu-markering); outline-offset: 2px; }
 .teacher-dark.larare-ui :is(input, textarea)::placeholder { color: var(--lu-text-svag); opacity: 1; }

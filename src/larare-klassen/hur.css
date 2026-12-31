@@ -44,11 +44,13 @@
 .mk-page .kl-resultat .field { display: flex; flex: none; flex-direction: row; align-items: center; gap: var(--lu-avst-8); max-width: 100%; margin: 0 0 var(--lu-avst-12); }
 .mk-page .kl-resultat .pp-pickers .field { margin: 0; }
 .mk-page .kl-resultat .field > label { margin: 0; }
+.mk-page .kl-resultat .field > .select { min-width: 0; max-width: 100%; }
 .mk-page .kl-resultat :is(.field, .brl-rad, .mmt-period) :is(label, .lu-svag), .mk-page .kl-resultat .mmt-period { color: var(--lu-text-svag); font-size: var(--lu-text-2); font-weight: 400; }
 .mk-page :is(.kl-resultat, .kl-statdetalj) select { width: auto; max-width: 100%; }
-.mk-page .kl-resultat .lrt-srcs { gap: 0 var(--lu-avst-24); padding: 0; border: 0; background: none; }
-.mk-page .kl-resultat .lrt-src { min-height: 36px; padding: 0; border: 0; border-bottom: 2px solid transparent; border-radius: 0; background: none; color: var(--lu-text-svag); font: 550 var(--lu-text-2)/1.45 var(--lu-typsnitt); }
-.mk-page .kl-resultat .lrt-src.active { border-color: var(--lu-markering); background: none; color: var(--lu-text); }
+.mk-page .kl-resultat .lrt-srcs { gap: var(--lu-avst-8); padding: 0; border: 0; background: none; }
+/* Ett filter, inte flikar: samma form som märken, och det valda har mörk kant */
+.mk-page .kl-resultat .lrt-src { min-height: 32px; padding: 0 var(--lu-avst-12); border: 1px solid var(--lu-linje); border-radius: 999px; background: none; color: var(--lu-text-svag); font: 550 var(--lu-text-2)/1.45 var(--lu-typsnitt); }
+.mk-page .kl-resultat .lrt-src.active { border-color: var(--lu-text); background: none; color: var(--lu-text); }
 .mk-page :is(.kl-resultat, .kl-statdetalj) :is(.hint, .brl-svag, .pp-note, .lrt-hidden-note, .cx-modal-sub) { margin: 0 0 var(--lu-avst-8); padding: 0; border: 0; background: none; color: var(--lu-text-svag); font-size: var(--lu-text-2); font-weight: 400; }
 .mk-page :is(.kl-resultat, .kl-statdetalj) .t-icon { color: var(--lu-text-svag); }
 
