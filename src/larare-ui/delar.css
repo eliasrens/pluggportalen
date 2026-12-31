@@ -67,10 +67,11 @@
 .larare-ui .lu-detalj { padding: 0 var(--lu-avst-32) var(--lu-avst-24); border-left: 1px solid var(--lu-linje); font-size: var(--lu-text-2); }
 .larare-ui .lu-detalj > * { max-width: 520px; }
 /* Rubriken ligger kvar överst när detaljerna rullar, så att Stäng alltid syns */
-.larare-ui .lu-detaljtopp { position: sticky; top: 0; z-index: 3; display: flex; align-items: flex-start; gap: var(--lu-avst-8); padding: var(--lu-avst-32) 0 var(--lu-avst-8); background: var(--lu-bakgrund); }
-.larare-ui .lu-detaljrubrik { margin: 0; color: var(--lu-text); font-size: var(--lu-text-5); font-weight: 600; line-height: 1.2; letter-spacing: -0.01em; text-wrap: balance; overflow-wrap: anywhere; }
+.larare-ui .lu-detaljtopp { position: sticky; top: 0; z-index: 3; display: flex; align-items: flex-start; gap: var(--lu-avst-8) var(--lu-avst-24); padding: var(--lu-avst-32) 0 var(--lu-avst-8); background: var(--lu-bakgrund); }
+/* Fokus flyttas till rubriken med tangentbordet. Ramen går runt texten, inte hela bredden. */
+.larare-ui .lu-detaljrubrik { width: fit-content; margin: 0; color: var(--lu-text); font-size: var(--lu-text-5); font-weight: 600; line-height: 1.2; letter-spacing: -0.01em; text-wrap: balance; overflow-wrap: anywhere; }
 .larare-ui .lu-detaljinnehall { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--lu-avst-24); padding-top: var(--lu-avst-16); }
-.larare-ui .lu-detaljunder { margin: var(--lu-avst-4) 0 0; }
+.larare-ui .lu-detaljunder { margin: var(--lu-avst-8) 0 0; }
 .larare-ui .lu-stang, .larare-ui .lu-tillbaka { flex: none; color: var(--lu-markering); }
 .larare-ui :is(.lu-stang, .lu-tillbaka) .lu-ikon { color: inherit; }
 .larare-ui :is(.lu-stang, .lu-tillbaka) .lu-knapp-text { text-decoration: none; }
