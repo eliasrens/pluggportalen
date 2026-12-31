@@ -95,7 +95,7 @@ export const GUIDER = [
     steg: [
       { text: "Välj klassen i menyn och öppna <b>Klassen → Elever</b>.", hash: `${KLASSEN}/elever`, knapp: "Elever" },
       { text: "Klicka på en elev och välj ny nivå i Läsresan eller Ekvationsresan. Den sparas direkt.", hash: `${KLASSEN}/elever`, knapp: "Elever" },
-      { text: "Gäller det alla? Öppna Läsresan under <b>Vad eleverna ser → Spel och delar</b> och använd <b>Ändra nivå för klassen…</b>. Ekvationsresan fungerar på samma sätt.", hash: `${KLASSEN}/ser?del=spel&oppen=lasresan`, knapp: "Läsresan i Vad eleverna ser" },
+      { text: "Gäller det alla? Öppna Läsresan under <b>Vad eleverna ser → Spel och delar</b> och använd <b>Ändra nivå</b>. Ekvationsresan fungerar på samma sätt.", hash: `${KLASSEN}/ser?del=spel&oppen=lasresan`, knapp: "Läsresan i Vad eleverna ser" },
       { text: "Vill du se uppgifterna själv? Prova Ekvationsresan som en elev under <b>Material → Spel och resor</b>; inget sparas.", hash: "#/larare/material/spel?flik=ekvationsresan", knapp: "Spel och resor → Ekvationsresan" },
     ],
   },

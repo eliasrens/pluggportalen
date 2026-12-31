@@ -292,6 +292,52 @@ const klick = (b, sel) => b.js(`(() => { const e = document.querySelector(${JSON
     await b.ga("#/larare/hem");
     kolla("ett ifyllt belopp stoppar, och sidan säger varför", await b.js(`/klasscentret/.test(location.hash) && /rensa beloppet/.test(document.querySelector(".mk-page").innerText)`));
     await skriv(".kl-belopp", "");
+
+    // Två sparningar av elevernas Matchdagen samtidigt, på ett långsamt nät: ingen skriver över den andra.
+    const tryck = (text, i = "document") => b.js(`[...${i}.querySelectorAll("button")].find((k) => k.checkVisibility() && k.textContent.trim().startsWith(${JSON.stringify(text)}))?.click()`);
+    await b.ga("#/larare/klassen/elever?klass=4a&elev=stub-gry");
+    await b.tills(`!!document.querySelector('.lu-detalj [data-reglage="pa"] [role=switch]')`);
+    await b.js(`window.__ppStub.fordrojning = 400; document.querySelector('.lu-detalj [data-reglage="pa"] [role=switch]').click(); document.querySelectorAll('input[data-valj="stub-alva"], input[data-valj="stub-bilal"]').forEach((r) => r.click())`);
+    await vanta(150);
+    await tryck("Slå på för valda");
+    await vanta(1300);
+    kolla("Matchdagen för en elev och för valda samtidigt: alla tre är på", await b.js(`["stub-gry", "stub-alva", "stub-bilal"].every((u) => window.__ppStub.las("classes/4a").elevModuler?.[u]?.includes("matchdagen"))`), JSON.stringify(await b.js(`window.__ppStub.las("classes/4a").elevModuler`)));
+    await b.js(`window.__ppStub.fordrojning = 2`);
+
+    // Går mynten inte fram till någon är de inte givna: sidan stoppar.
+    await b.ga("#/larare/klassen/elever?klass=4a");
+    await tryck("Ge hela klassen mynt");
+    await b.js(`window.__ppStub.vagra = /^studentData/; document.querySelector(".et-klasspanel .gc-give").click()`);
+    await tryck("Ja, ge mynt");
+    await b.tills(`/Ingen elev fick/.test(document.querySelector(".et-klasspanel .gc-flash")?.textContent)`);
+    await b.js(`window.__ppStub.vagra = null`);
+    await b.ga("#/larare/hem");
+    kolla("mynt till klassen gick inte alls: stoppar, också med det föreslagna antalet", await b.js(`/klassen\\/elever/.test(location.hash) && /Ge mynten eller stäng rutan/.test(document.querySelector(".et-klasspanel").innerText)`), await b.js("location.hash"));
+    await tryck("Stäng", `document.querySelector(".et-klasspanel")`);
+
+    // Under 1 100 px ligger listan bakom detaljerna: beskedet står i dem, och knappen leder till ändringen.
+    await b.storlek(820, 900);
+    await b.ga("#/larare/klassen/ser?klass=4b&del=spel&oppen=byar");
+    await b.tills(`!!document.querySelector("[data-village]")`);
+    await b.js(`document.querySelector("[data-village]").click(); [...document.querySelectorAll("[data-lu-valj]")].find((r) => /Shoppen/.test(r.textContent)).click()`);
+    await b.ga("#/larare/hem");
+    kolla("820 px, en by ändrad bakom Shoppen: beskedet syns i detaljerna", await b.js(`/ser\\?/.test(location.hash) && document.querySelector(".lu-detalj .kl-skymd")?.checkVisibility() && document.activeElement.textContent.trim() === "Visa ändringarna"`), await b.js("location.hash"));
+    await b.bild("efter-admin-820-osparat-bakom-detaljerna");
+    await tryck("Visa ändringarna");
+    await vanta(300);
+    kolla("… Visa ändringarna: tillbaka till listan, med fokus på Spara", await b.js(`!document.querySelector(".lu-delad") && document.activeElement.checkVisibility() && document.activeElement.textContent.trim() === "Spara"`), await b.js("document.activeElement.outerHTML.slice(0, 120)"));
+    await tryck("Ångra");
+    await b.storlek(1366, 900);
+
+    // Schack lämnas medan det laddar: det läses igen när läraren kommer tillbaka, och lyssnar då.
+    await b.ga("#/larare/klassen/hur?klass=4b&del=amnen");
+    await ladda(b);
+    const del = (id) => b.js(`(() => { const s = document.querySelector(".stats-spel"); s.value = "schack"; s.dispatchEvent(new Event("change", { bubbles: true })); if (${id}) setTimeout(() => document.querySelector(".kl-resultat [role=tab]").click(), 5); })()`);
+    await del(1);
+    await vanta(3500);
+    kolla("Schack lämnat medan det laddade: ingen lyssnare kvar", await b.js(`!${oppna}.length`), JSON.stringify(await b.js(oppna)));
+    await del(0);
+    kolla("… och tillbaka: det lyssnar igen", await b.tills(`${oppna}.length > 0`, 5000));
   }
   await b.ga("#/larare/klassen/hur?klass=4a&del=amnen");
   await ladda(b);

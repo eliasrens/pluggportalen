@@ -16,7 +16,7 @@
 import * as data from "./data.js";
 import { el, errText, esc, icon } from "./teacher-shared.js";
 import { coinIcon } from "./icons.js";
-import { giveCoinsHtml, renderAddExisting, renderCreateAccounts, renderNameEditor, vaktaMynt, wireGiveCoins } from "./teacher-class-accounts.js";
+import { andraKlassensElever, giveCoinsHtml, renderAddExisting, renderCreateAccounts, renderNameEditor, vaktaMynt, wireGiveCoins } from "./teacher-class-accounts.js";
 import { fordelaMynt } from "./teacher-elever-val.js";
 import { bekrafta } from "./teacher-bekrafta.js";
 import { farLamna } from "./larare-klassen/vakt.js";
@@ -54,9 +54,7 @@ export function oppnaRadpanel(host, typ, { cls, s, students, klasser = [], stang
       knapp: "Ta ur klassen",
       onAvbryt: stang,
       onJa: async () => {
-        const nextIds = (cls.studentIds || []).filter((id) => id !== s.id);
-        await data.setClassStudents(cls.id, nextIds);
-        cls.studentIds = nextIds;
+        await andraKlassensElever(cls, (ids) => ids.filter((id) => id !== s.id));
         borta();
       },
     });
@@ -69,9 +67,7 @@ export function oppnaRadpanel(host, typ, { cls, s, students, klasser = [], stang
       onJa: async () => {
         // Ur klassen FÖRST: setClassStudents skriver students/{id}.classIds (merge) och
         // återskapade förr ett tomt elevdokument när kontot redan var raderat (#805).
-        const nextIds = (cls.studentIds || []).filter((id) => id !== s.id);
-        await data.setClassStudents(cls.id, nextIds);
-        cls.studentIds = nextIds;
+        await andraKlassensElever(cls, (ids) => ids.filter((id) => id !== s.id));
         try {
           await data.deleteStudent(s.id);
         } catch (err) {
@@ -141,9 +137,11 @@ export function oppnaKlasspanel(host, typ, { cls, students, medlemmar, stang, sa
         }
         const klara = elever.length - misslyckade.length;
         bekraftaHost.replaceChildren();
-        given(antal);
-        flash.innerHTML = `<span class="gc-ok">✓ ${klara} elev${klara === 1 ? "" : "er"} fick ${antal} ${coinIcon("1em")} var.</span>` +
-          (misslyckade.length ? ` <span class="gc-err">Gick inte för: ${esc(misslyckade.join(", "))}.</span>` : "");
+        const ingen = !klara && misslyckade.length > 0;
+        given(ingen ? null : antal);
+        flash.innerHTML = ingen ? `<span class="gc-err">Ingen elev fick några mynt. Försök igen om en stund.</span>`
+          : `<span class="gc-ok">✓ ${klara} elev${klara === 1 ? "" : "er"} fick ${antal} ${coinIcon("1em")} var.</span>` +
+            (misslyckade.length ? ` <span class="gc-err">Gick inte för: ${esc(misslyckade.join(", "))}.</span>` : "");
       },
     });
   });

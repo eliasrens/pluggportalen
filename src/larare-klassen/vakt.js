@@ -8,10 +8,11 @@
 // och med formulär som har egna knappar (fokusläget, en lektion, mynt): de säger till med
 // attributet data-osparat, där texten står. egetFormular() sköter det åt dem.
 // Ingen webbläsarruta, utom när fliken stängs (kan inte göras annars).
+// Under 1 100 px ligger listan bakom detaljerna: då står beskedet i dem, med en knapp till ändringarna.
 // Vakten frågas av routern (app.js) och menyn (larare-ram/ram.js) som window.__ppLamnaVakt.
 // ============================================================================
 
-import { h } from "../larare-ui/index.js";
+import { h, knapp } from "../larare-ui/index.js";
 
 const osparadRad = (rot) => [...(rot?.querySelectorAll(".lu-osparat") || [])].find((r) => !r.hidden);
 const formular = (rot) => rot?.querySelector("[data-osparat]");
@@ -53,6 +54,27 @@ function synliggor(e, rot) {
   e.scrollIntoView?.({ block: "nearest" });
 }
 
+/** Detaljerna som ligger i vägen för `e`: under 1 100 px visas de i stället för listan. */
+function skymmer(e) {
+  const lista = e.closest(".lu-lista");
+  if (lista?.getClientRects?.().length !== 0) return null;
+  const detalj = lista.parentElement.querySelector(".lu-detalj");
+  return detalj && !detalj.hidden ? detalj : null;
+}
+/** Säg i detaljerna att sidan bakom har ändringar. Knappen stänger dem, som Tillbaka, och visar vad som är osparat. */
+function sagIDetaljen(detalj, rot) {
+  detalj.querySelector(".kl-skymd")?.remove();
+  const visa = knapp({ text: "Visa ändringarna", onClick: () => {
+    ruta.remove();
+    detalj.querySelector(".lu-tillbaka").click();
+    if (detalj.hidden) farLamna(rot);
+  } });
+  const ruta = h("div", { class: "kl-skymd" }, h("p", { class: "lu-fel", role: "alert" }, "Det finns ändringar som inte är sparade på sidan bakom. Spara eller ångra dem innan du går vidare."), visa);
+  detalj.querySelector(".lu-tillbaka").after(ruta);
+  visa.focus();
+  ruta.scrollIntoView?.({ block: "nearest" });
+}
+
 /** Finns osparade ändringar i `rot`? */
 export const harOsparat = (rot) => !!(osparadRad(rot) || formular(rot) || kontotabell(rot));
 
@@ -60,6 +82,11 @@ export const harOsparat = (rot) => !!(osparadRad(rot) || formular(rot) || kontot
 export function farLamna(rot) {
   const rad = osparadRad(rot), form = formular(rot), konton = kontotabell(rot);
   if (!rad && !form && !konton) return true;
+  const detalj = skymmer(rad || form || konton);
+  if (detalj) {
+    if (farLamna(detalj)) sagIDetaljen(detalj, rot); // annars säger detaljerna själva vad som är osparat där
+    return false;
+  }
   if (!rad && form) {
     const besked = form.querySelector("[data-osparat-besked]") || form.querySelector(".lu-fel");
     const knapp = form.querySelector("[data-osparat-knapp]") || form.querySelector(".lu-knapp-huvud");

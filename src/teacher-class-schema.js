@@ -33,6 +33,7 @@ import { errText } from "./teacher-shared.js";
 import { avsnitt, h, knapp, reglagerad, sparat } from "./larare-ui/index.js";
 import { direktval } from "./larare-klassen/direktval.js";
 import { fallMedAdress } from "./larare-klassen/sida.js";
+import { iTur } from "./larare-klassen/tur.js";
 
 const KORT_DAG = { 1: "Mån", 2: "Tis", 3: "Ons", 4: "Tor", 5: "Fre" };
 const LANG_DAG = { 1: "Måndag", 2: "Tisdag", 3: "Onsdag", 4: "Torsdag", 5: "Fredag" };
@@ -62,16 +63,13 @@ export async function klassensVeckoschema(vy, library, { stang, onChange } = {})
   const senast = { amne: subjects[0]?.id || "", start: "08:00", slut: "09:00" };
 
   // --- Sparandet: en skrivning per ändring, på det som senast sparades ------------
-  let kedja = Promise.resolve();
   function spara(andra) {
-    const klar = kedja.then(async () => {
-      s = await setClassSchema(cls.id, andra(s));
+    return iTur(cls, async () => {
+      s = await setClassSchema(cls.id, andra(normalizeSchema(cls.schema) || s));
       cls.schema = s;
       onChange?.();
       rita();
     });
-    kedja = klar.catch(() => {});
-    return klar;
   }
 
   /** Lektionens ämne har inget i klassen → eleverna ser allt (B.4). */

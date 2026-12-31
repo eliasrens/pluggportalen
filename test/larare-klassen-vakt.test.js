@@ -8,13 +8,14 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { installera, lugn, paSidan } from "./helpers/larare-ui-dom.js";
+import { installera, klick, lugn, paSidan } from "./helpers/larare-ui-dom.js";
 import { Handelse } from "./helpers/prov-mini-dom.js";
 
 const { ui, doc } = await installera();
 doc.getElementById = () => null; // skalets element (ui-grund.js) finns inte i mini-DOM:en
 const { egetFormular, farLamna, harOsparat, vaktaSidan } = await import("../src/larare-klassen/vakt.js");
 const { kryssform } = await import("../src/larare-klassen/kryss.js");
+const { vaktaMynt } = await import("../src/teacher-class-accounts.js");
 
 describe("varningen för osparade ändringar", () => {
   const formular = () => {
@@ -111,6 +112,46 @@ describe("varningen för osparade ändringar", () => {
     koll();
     assert.equal(farLamna(rot), true);
     assert.doesNotMatch(form.textContent, /Ge mynten först/);
+  });
+  it("under 1 100 px står beskedet i detaljerna som ligger framför, och knappen leder till ändringen", () => {
+    const { rad } = formular(), falt = ui.h("input", {});
+    const yta = ui.detaljyta({ lista: ui.h("div", {}, rad.el, ui.h("button", { "data-lu-valj": "shop" }, "Shoppen")), sidnamn: "Vad eleverna ser", visa: () => ({ rubrik: "Shoppen", innehall: falt }) });
+    const rot = paSidan(yta.el), detalj = rot.querySelector(".lu-detalj");
+    rot.querySelector(".lu-lista").getClientRects = () => (yta.vald ? [] : [1]);
+    rad.andrat(true);
+    yta.oppna("shop");
+    falt.value = "halvskrivet";
+    for (const _ of [1, 2]) assert.equal(farLamna(rot), false); // två försök: ett besked
+    assert.equal(detalj.querySelectorAll(".kl-skymd").length, 1);
+    assert.match(detalj.textContent, /inte är sparade på sidan bakom/);
+    assert.deepEqual([document.activeElement.textContent, yta.vald, falt.value], ["Visa ändringarna", "shop", "halvskrivet"]);
+    klick(document.activeElement);
+    assert.equal(yta.vald, null);
+    assert.match(document.activeElement.textContent, /Spara/);
+  });
+  it("är något osparat i detaljerna också säger de först vad det är", () => {
+    const { rad } = formular(), falt = ui.h("input", {}), knapp = ui.h("button", {}, "Lägg till"), form = ui.h("div", {}, falt, knapp);
+    const yta = ui.detaljyta({ lista: ui.h("div", {}, rad.el, ui.h("button", { "data-lu-valj": "ny" }, "Ny")), sidnamn: "Schema", visa: () => ({ rubrik: "Ny lektion", innehall: form }) });
+    const rot = paSidan(yta.el);
+    rot.querySelector(".lu-lista").getClientRects = () => [];
+    rad.andrat(true);
+    yta.oppna("ny");
+    falt.value = "Matte";
+    egetFormular(form, { osparat: () => falt.value, knapp, text: "Lägg till lektionen först." });
+    assert.equal(farLamna(rot), false);
+    assert.match(form.textContent, /Lägg till lektionen först/);
+    assert.deepEqual([document.activeElement, rot.querySelectorAll(".kl-skymd").length], [knapp, 0]);
+  });
+  it("mynt som inte gick fram är inte givna, inte heller det föreslagna antalet", () => {
+    const antal = ui.h("input", {}), knapp = ui.h("button", {}, "Ge");
+    antal.value = "10";
+    const ruta = ui.h("div", {}, antal, knapp), rot = paSidan(ui.h("div", {}, ruta));
+    const given = vaktaMynt(ruta, antal, knapp);
+    assert.equal(farLamna(rot), true);
+    given(null);
+    assert.equal(farLamna(rot), false);
+    given(10);
+    assert.equal(farLamna(rot), true);
   });
   it("att stänga fliken varnar bara när något är osparat", () => {
     const { rad, rot } = formular(), win = fonster();

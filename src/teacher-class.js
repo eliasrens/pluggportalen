@@ -47,20 +47,25 @@ export async function renderClassStats(ctx, host, opts) {
   const finns = (key) => tabs.find((t) => t.key === key) || tabs[0];
   const start = finns(opts.tab || lastStatsTab()).key;
 
-  const delar = new Map(); // key → { ruta, klar, stada }
+  const delar = new Map(); // key → { ruta, klar, stada, lamnad }
   function rita(tab) {
     const ruta = el(`<div class="stats-pane" data-pane="${tab.key}"></div>`);
     const d = { ruta, stada: null };
     // Avstängd: beskedet överst, resultaten står kvar under det.
     const mal = av(tab) ? avNotis(ctx, ruta, tab, { ...opts, slaPa: opts.slaPa && (() => slaPa(tab)) }) : ruta;
     if (tab.lazy) mal.replaceChildren(el(`<div class="spinner">Laddar ${esc(tab.what)}…</div>`));
-    d.klar = Promise.resolve().then(() => tab.render(ctx, mal, tabOpts)).then((stada) => { if (typeof stada === "function") d.stada = stada; }, (err) => {
-      delar.delete(tab.key); // ett nytt försök nästa gång delen visas
+    d.klar = Promise.resolve().then(() => tab.render(ctx, mal, tabOpts)).then((stada) => {
+      if (typeof stada !== "function") return;
+      if (d.lamnad) stada(); // läraren hann vidare innan delen var klar
+      else d.stada = stada;
+    }, (err) => {
+      if (delar.get(tab.key) === d) delar.delete(tab.key); // ett nytt försök nästa gång delen visas
       mal.replaceChildren(el(`<div class="msg error">Kunde inte ladda ${esc(tab.what || "statistiken")}: ${esc(err.message)}</div>`));
     });
     delar.set(tab.key, d);
     return d;
   }
+  const lamna = (d) => { d.lamnad = true; d.stada?.(); };
   const delen = (key) => delar.get(key) || rita(finns(key));
 
   const namn = (t) => h("span", { class: av(t) && "stats-av" }, t.label, av(t) && " · av");
@@ -84,8 +89,8 @@ export async function renderClassStats(ctx, host, opts) {
   }
   let urAdressen = false; // adressen följer lärarens val, inte tvärtom
   function valt(key) {
-    // En del som lyssnar (Schack) slutar när den lämnas, och läses igen när den visas nästa gång.
-    for (const [k, d] of delar) if (k !== key && d.stada) { d.stada(); delar.delete(k); }
+    // En del som lyssnar (Schack) slutar när den lämnas, även om den laddas än, och läses igen när den visas nästa gång.
+    for (const [k, d] of delar) if (k !== key && finns(k).lyssnar) { lamna(d); delar.delete(k); }
     ritaSpel(key);
     sparaStatsTab(key);
     if (!urAdressen) opts.onTab?.(key);
@@ -112,7 +117,7 @@ export async function renderClassStats(ctx, host, opts) {
       await delar.get(tab.key)?.klar;
       return tab.key;
     },
-    stada: () => { for (const d of delar.values()) d.stada?.(); },
+    stada: () => delar.forEach(lamna),
   };
 }
 
@@ -171,7 +176,7 @@ export const STATS_TABS = [
       (await import("./live/teacher-live-history.js")).renderClassLiveStats(ctx, pane, { classId: o.classId, students: o.students }),
   },
   {
-    key: "schack", label: "Schack", what: "schack", lazy: true, modul: "schack",
+    key: "schack", label: "Schack", what: "schack", lazy: true, modul: "schack", lyssnar: true,
     when: (o) => !!o.classId,
     // #781: statistiken per elev, som uppdateras av sig själv. Partierna och topplistan finns under
     // Vad eleverna ser (#995). Lyssnaren stängs när sidan eller klassen byts.

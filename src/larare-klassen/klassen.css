@@ -27,6 +27,8 @@ body:has(.mk-page) .container { max-width: none; margin: 0; padding: 0; }
 .mk-page .kl-flash { margin-top: var(--lu-avst-8); }
 
 /* --- Detaljytans delar --------------------------------------------------------- */
+.mk-page .kl-skymd { display: grid; justify-items: start; gap: var(--lu-avst-8); margin-bottom: var(--lu-avst-16); }
+.mk-page .kl-skymd > p { margin: 0; }
 .mk-page .kl-del > .lu-underrubrik { font-size: var(--lu-text-3); }
 .mk-page .kl-valrad { display: flex; flex-wrap: wrap; align-items: center; gap: var(--lu-avst-4) var(--lu-avst-12); min-height: 44px; }
 .mk-page .kl-valrad > select { max-width: 60%; }

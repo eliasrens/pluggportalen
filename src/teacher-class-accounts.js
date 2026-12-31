@@ -19,6 +19,7 @@ import { el, errText, esc, icon } from "./teacher-shared.js";
 import { coinIcon } from "./icons.js";
 import { renderAccountEditor, credentialsPanel } from "./teacher-login-cards.js";
 import { fordelaMynt } from "./teacher-elever-val.js";
+import { iTur } from "./larare-klassen/tur.js";
 import { egetFormular } from "./larare-klassen/vakt.js";
 // credentialsPanel bor i teacher-login-cards.js (fil-cap, #440) – exportnamnet
 // behålls här för befintliga importörer (preview/preview-larare.html).
@@ -102,6 +103,13 @@ export async function createAccountsFromEntries(entries, onProgress) {
 // ge mynt, namn/avatar, skapa nya konton och lägg till befintliga elever.
 // Tabellen själv bor i teacher-elever-tabell.js / teacher-elever-atgarder.js.
 
+/** Ändra vilka elever som är med i klassen: andra(id:n nu) → id:n. Hela listan skrivs, så en ändring i taget. */
+export const andraKlassensElever = (cls, andra) => iTur(cls, async () => {
+  const ids = andra(cls.studentIds || []);
+  await data.setClassStudents(cls.id, ids);
+  cls.studentIds = ids;
+});
+
 /** Ge mynt-rutan (antal, +10, +50, Ge). Kopplas med wireGiveCoins. */
 export const giveCoinsHtml = () => `<div class="give-coins">
   <div class="gc-row">
@@ -113,7 +121,7 @@ export const giveCoinsHtml = () => `<div class="give-coins">
   <div class="gc-flash" aria-live="polite"></div>
 </div>`;
 
-/** +10 och +50, och varningen när ett belopp är ifyllt men inte givet. Svarar given(antal). */
+/** +10 och +50, och varningen när ett belopp är ifyllt men inte givet. Svarar given(antal), eller given(null) när det inte gick. */
 export function vaktaMynt(ruta, amountEl, knapp) {
   let klart = amountEl.value;
   const koll = egetFormular(ruta, { osparat: () => amountEl.value && Number(amountEl.value) !== Number(klart), knapp, text: "Ge mynten eller stäng rutan innan du går vidare." });
@@ -149,6 +157,7 @@ export function wireGiveCoins(row, student, onGiven) {
       flashEl.innerHTML = `<span class="gc-ok">✓ ${esc(namn)} fick ${amount} ${coinIcon("1em")} – nytt saldo: ${nytt} ${coinIcon("1em")}</span>`;
       if (onGiven) onGiven(nytt);
     } catch (err) {
+      given(null);
       flashEl.innerHTML = `<span class="gc-err">Kunde inte ge mynt: ${esc(errText(err))}</span>`;
     } finally {
       giveBtn.disabled = false;
@@ -237,11 +246,9 @@ export function renderCreateAccounts(host, { cls, students, onCreated }) {
       onCancel: () => editorHost.replaceChildren(),
       onCreated: async (created) => {
         created.forEach((c) => students.push({ id: c.id, namn: c.namn, username: c.username, avatarId: "fox" }));
-        const nextIds = [...(cls.studentIds || []), ...created.map((c) => c.id)];
         let fel = null;
         try {
-          await data.setClassStudents(cls.id, nextIds);
-          cls.studentIds = nextIds;
+          await andraKlassensElever(cls, (ids) => [...ids, ...created.map((c) => c.id)]);
         } catch (err) {
           fel = `Kontona skapades men klasskopplingen misslyckades: ${esc(err.message)}`;
         }
@@ -284,9 +291,7 @@ export function renderAddExisting(host, { cls, students, onAdded }) {
       return void (box.querySelector(".mm-link-flash").innerHTML = `<span class="gc-err">Kryssa i minst en elev.</span>`);
     btn.disabled = true;
     try {
-      const nextIds = [...(cls.studentIds || []), ...picked];
-      await data.setClassStudents(cls.id, nextIds);
-      cls.studentIds = nextIds;
+      await andraKlassensElever(cls, (ids) => [...ids, ...picked]);
       onAdded();
     } catch (err) {
       box.querySelector(".mm-link-flash").innerHTML = `<span class="gc-err">Kunde inte lägga till: ${esc(errText(err))}</span>`;

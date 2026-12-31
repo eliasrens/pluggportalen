@@ -12,6 +12,7 @@
 
 import { el, esc, errText, icon } from "../../teacher-shared.js";
 import { elevPa, klassPa } from "../md-inst.js";
+import { iTur } from "../../larare-klassen/tur.js";
 
 /** Radens nyckel i detaljytan för "Hela klassen". */
 export const KLASS_RAD = "klassen";
@@ -74,7 +75,8 @@ export function renderAnpassningar(ctx, cls, host, store, { lista, andrat = () =
     wrap.querySelectorAll("[data-massa]").forEach((b) => (b.disabled = true));
     resultat.textContent = "Sparar…";
     try {
-      await (await import("../md-inst-data.js")).sparaElevModuler(cls, uids, pa);
+      const { sparaElevModuler } = await import("../md-inst-data.js");
+      await iTur(cls, () => sparaElevModuler(cls, uids, pa));
       resultat.innerHTML = `<span class="lu-sparat">Sparat ✓ Matchdagen ${pa ? "på" : "av"} för ${uids.length} ${uids.length === 1 ? "elev" : "elever"}</span>`;
       andrat();
       store.notify?.();

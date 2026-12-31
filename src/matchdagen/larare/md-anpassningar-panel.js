@@ -192,7 +192,7 @@ export async function renderPanel(ctx, o) {
   const spara = (andring) => iTur(async () => {
     const ny = { ...i, ...andring };
     i = elev
-      ? await data.sparaAnpassning(cls, elev.id, { pa: elevPa(cls, elev.id), inst: ny })
+      ? await klassensTur(cls, () => data.sparaAnpassning(cls, elev.id, { pa: elevPa(cls, elev.id), inst: ny }))
       : await klassensTur(cls, () => data.sparaKlass(cls, { pa: klassPa(cls), inst: ny }));
     egna = true;
     standard = false;
@@ -200,7 +200,7 @@ export async function renderPanel(ctx, o) {
     onSaved();
   });
   const sparaPa = (pa) => iTur(async () => {
-    if (elev) await data.sparaAnpassning(cls, elev.id, { pa, inst: null }); // bara på/av – eleven följer klassen vidare
+    if (elev) await klassensTur(cls, () => data.sparaAnpassning(cls, elev.id, { pa, inst: null })); // bara på/av – eleven följer klassen vidare
     else await klassensTur(cls, () => data.sparaKlassPa(cls, pa));
     onSaved();
     resultat.textContent = pa && !harKallor(anvands(i)) ? `Välj frågor, annars kan ${vem} inte spela.` : "";

@@ -73,14 +73,17 @@ export function klassniva(cls, elever, spel) {
     if (!ids.length) return svar.replaceChildren(h("p", { class: "lu-hjalp" }, `${className} har inga elever.`));
     const fraga = s.bekraftelse({ className, count: ids.length, level });
     bekrafta(plats, { text: fraga.body, knapp: fraga.confirm, tabort: false, onJa: async () => {
-      const { ok, lines } = s.resultat(await s.spara(ids, level), className, namn);
-      andrad = String(level);
+      andrad = null; // gick det inte för någon elev är nivån inte ändrad, vilken den än är
+      koll();
+      const svaret = await s.spara(ids, level), { ok, lines } = s.resultat(svaret, className, namn);
+      if (svaret.updated) andrad = String(level);
       koll();
       svar.replaceChildren(...lines.map((rad) => h("p", { class: ok ? "lu-hjalp" : "lu-fel" }, rad)));
     } });
   } });
-  let andrad = val.value;
-  const angra = knapp({ text: "Ångra", typ: "tyst", onClick: () => { val.value = andrad; plats.replaceChildren(); koll(); val.focus(); } });
+  const forst = val.value;
+  let andrad = forst;
+  const angra = knapp({ text: "Ångra", typ: "tyst", onClick: () => { val.value = andrad ??= forst; plats.replaceChildren(); koll(); val.focus(); } });
   const ut = del("Nivå för hela klassen", h("div", { class: "kl-valrad" }, h("span", { class: "lu-vaxer" }, "Ny nivå"), val, andra, angra), h("p", { class: "lu-hjalp" }, s.hjalp), plats, svar);
   const koll = egetFormular(ut, { osparat: () => val.value !== andrad, knapp: andra, rensa: angra, text: "Tryck på Ändra nivå eller Ångra innan du går vidare." });
   return ut;
