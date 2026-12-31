@@ -20,7 +20,7 @@
   </head>
   <body>
     <!-- Alla saker som kan stå i ett rum: 2D-bilden till vänster, 3D till höger (#1010). Streckad ram = saknar
-         recept och visas som platt bild. ?grupp=kok visar en grupp, ?saknas=1 bara de som saknar recept.
+         recept och visas som platt bild. ?grupp=kok,mat visar bara dem, ?fran=fram, sida eller bak byter håll, ?saknas=1 bara de som saknar recept.
          window.klar blir true när allt är ritat. -->
     <h1>Möblerna i 3D</h1>
     <p id="antal">Laddar …</p>
@@ -51,11 +51,12 @@
       const saker = skapaSaker(T, { material: byggMaterial(T), paAndrad: (id) => vantar.get(id)?.() });
       scen.add(...ljus.delar, saker.grupp);
 
+      const FRAN = { fram: [0, 0.08, 1], sida: [1, 0.15, 0.05], bak: [-0.5, 0.45, -1] };
       function rita(id, img) {
         const vagg = receptFor(id).sort === "vagg";
         saker.visa({ [id]: vagg ? { vagg: 0, u: 0, y: 1 } : { x: 0, z: 0, r: 0 } }, RUM_MATT.normal);
         const o = saker.objekt(id), klot = new T.Box3().setFromObject(o.grupp).getBoundingSphere(new T.Sphere());
-        const hall = vagg ? new T.Vector3(0.25, 0.1, 1) : new T.Vector3(0.6, 0.55, 1);
+        const hall = new T.Vector3(...(FRAN[fraga.get("fran")] ?? (vagg ? [0.25, 0.1, 1] : [0.6, 0.55, 1])));
         kamera.position.copy(klot.center).add(hall.normalize().multiplyScalar((klot.radius / Math.sin(0.262)) * 0.95));
         kamera.lookAt(klot.center);
         saker.vand(kamera.position, [{ visible: true }]);
@@ -72,7 +73,7 @@
       for (const [grupp, recept] of Object.entries(GRUPPER)) {
         const ids = Object.keys(recept);
         if (grupp !== "rummet") for (const id of ids) { alla++; harRecept(id) ? med++ : saknas.push(id); }
-        if (fraga.get("grupp") && fraga.get("grupp") !== grupp) continue;
+        if (fraga.get("grupp") && !fraga.get("grupp").split(",").includes(grupp)) continue;
         const visa = ids.flatMap(visas).filter((id) => fraga.get("saknas") !== "1" || !harRecept(id));
         if (!visa.length) continue;
         const rubrik = document.createElement("h2"), rutnat = document.createElement("div");

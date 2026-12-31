@@ -21,16 +21,19 @@ const himmel = ({ sky1, sky2 }) => Array.from({ length: 5 }, (_, i) => {
   const y = TOPP - REMSA * (i + 0.5);
   return lada([1.22, REMSA, 0.02], blanda(sky1, sky2, (0.675 - y) / 1.35), [0, y, 0.085], { runda: 0, kant: 0, glod: true });
 });
-/** En driva: ett plattat klot, med lite skugga runt om så att den syns mot den vita marken. */
-const driva = (x, y, r, h, dimma) => [[SNO_SKUGGA, 0.012, 0.106], [SNO, 0, 0.112]].map(([farg, mer, z]) =>
-  kula(r, dimma(farg), [x, y, z], { skala: [1 + mer / r, (h + mer) / r, 0.06], kant: 0, glod: true }));
+/** En driva på underkanten, [mitten, halva bredden, höjden]: ett plattat klot, med lite skugga runt om. */
+const FOT = -0.585;
+const driva = ([x, r, h], dimma) => [[SNO_SKUGGA, 0.012, 0.106], [SNO, 0, 0.112]].map(([farg, mer, z]) =>
+  kula(r, dimma(farg), [x, FOT, z], { skala: [1 + mer / r, (h + mer) / r, 0.06], kant: 0, glod: true }));
+/** Karmens underkant ligger framför drivornas undre halva. */
+const LIST = lada([1.3, 0.09, 0.05], "#fff8ea", [0, FOT - 0.045, 0.107], { runda: 0, kant: 0 });
 
 function utsikt(sasong, kvall) {
   const palett = SEASONS[sasong].palette, dimma = (farg) => (kvall ? blanda(farg, KVALL, 0.55) : farg.toLowerCase());
   return [
     ...(kvall ? manOchStjarnor : [...himmel(palett), kula(0.16, GUL, [-0.3, 0.25, 0.1], { skala: [1, 1, 0.1], kant: 0, glod: true })]),
     lada([1.22, 0.34, 0.01], dimma(palett.hill), [0, -0.415, 0.1], { runda: 0.004, kant: 0, glod: true }),
-    ...(sasong === "vinter" ? [[-0.44, -0.5, 0.155, 0.085], [-0.29, -0.53, 0.16, 0.055], [0.49, -0.515, 0.11, 0.07], [0.38, -0.545, 0.13, 0.04]].flatMap((d) => driva(...d, dimma)) : []),
+    ...(sasong === "vinter" ? [[-0.44, 0.155, 0.13], [-0.27, 0.17, 0.08], [0.49, 0.105, 0.11], [0.36, 0.15, 0.06]].flatMap((d) => driva(d, dimma)).concat(LIST) : []),
   ];
 }
 

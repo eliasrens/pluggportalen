@@ -149,12 +149,12 @@ export const JUL = {
     delar: [
       cyl([0.095, 0.14, 0.14], TRA, [0, 0.071, 0], { sidor: 24, kant: TUNN }),
       ...krans(0.123, 0.06, 0.008, TRAM, { bitar: 24, sidor: 5 }),
-      kula(0.135, "#ddeffa", GLOB.mitt, { kant: 0.02, glod: true }),
+      kula(0.135, "#ddeffa", GLOB.mitt, { kant: 0.02 }),
       // Snön är ett lika stort klot lite längre ner: det sticker ut bara där det ska ligga snö.
       kula(0.1285, SNO, [0, 0.235, 0], { kant: 0 }),
       ...motiv, ...bakfram(motiv),
-      ...runt(3, (v) => [...prick(GLOB, v - 0.5, 0.85, 0.028, VIT, { form: [1.6, 0.5], glod: true }),
-        ...[[0.35, 0.62], [-0.1, 0.72], [1, 0.3], [-0.95, 0.35]].flatMap(([a, h]) => prick(GLOB, v + a, h, 0.009, VIT, { sidor: 6, glod: true }))]),
+      ...runt(3, (v) => [...prick(GLOB, v - 0.5, 0.85, 0.028, VIT, { form: [1.6, 0.5] }),
+        ...[[0.35, 0.62], [-0.1, 0.72], [1, 0.3], [-0.95, 0.35]].flatMap(([a, h]) => prick(GLOB, v + a, h, 0.009, VIT, { sidor: 6 }))]),
     ],
   },
   "jul-ljusslinga": {
