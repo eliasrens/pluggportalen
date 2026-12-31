@@ -1,9 +1,12 @@
-// Prov: figurerna i 3D (#1030). En pall och en säng att prova rörelserna på, i möblernas stil. Bara till förhandsvisningen:
-// de riktiga möblerna finns i 3D-epicens recept. Måtten är enkelsängens (1 meter = 80 av bildens mått).
+// En pall och en säng att prova rörelserna på, i möblernas stil. Bara till förhandsvisningen: de riktiga möblerna finns i
+// 3D-rummet. Måtten är enkelsängens (1 meter = 80 av bildens mått). byggSak(T, delar) → en mesh.
 
-import { rutnat, utat } from "./nat.js";
-import { del } from "./kropp.js";
-import { MADRASS, SITS } from "./rorelser.js";
+import { rutnat, utat } from "../../src/figur3d/nat.js";
+import { byggGeo, byggMaterial } from "../../src/figur3d/bygg.js";
+import { del } from "../../src/figur3d/delar.js";
+import { HOJDER } from "../../src/figur3d/rorelser.js";
+
+const { sitta: SITS, sova: MADRASS } = HOJDER;
 
 const TRA = "#b0805a", TRAM = "#8f6242", KRAM = "#fff4dd", ROSA = "#f890b7", GRON = "#58c6a9", BLA = "#7fc7e8";
 const KANT = 2.2; // möblernas kontur, 0,028 meter
@@ -53,3 +56,5 @@ export const SANG = [
   lada([56, 12, 34], ROSA, [0, MADRASS + 1, -40], 6),
   del("rot", tacke(), BLA, { kant: KANT }),
 ];
+
+export const byggSak = (T, delar) => new T.Mesh(byggGeo(T, delar, { rot: 0 }, 116), byggMaterial(T).tat);

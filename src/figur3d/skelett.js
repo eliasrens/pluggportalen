@@ -25,7 +25,7 @@ export function byggSkelett(T, matt) {
   });
   leder.rot.updateMatrixWorld(true);
   const skelett = new T.Skeleton(namn.map((n) => leder[n]));
-  const hemma = { rot: leder.rot.position.y, ben: leder.benV.position.z };
+  const hemma = { rot: leder.rot.position.y, benY: leder.benV.position.y, benZ: leder.benV.position.z };
 
   return {
     rot: leder.rot, skelett, nummer,
@@ -42,7 +42,10 @@ export function byggSkelett(T, matt) {
       // Det som bärs i handen hålls upprätt när armen svänger.
       handV.quaternion.copy(armV.quaternion).invert();
       handH.quaternion.copy(armH.quaternion).invert();
-      for (const ben of [benV, benH]) ben.position.z = hemma.ben + p.benFram / PER_METER;
+      for (const [ben, upp] of [[benV, p.fotV], [benH, p.fotH]]) {
+        ben.position.y = hemma.benY + upp / PER_METER;
+        ben.position.z = hemma.benZ + p.benFram / PER_METER;
+      }
       benV.rotation.x = p.benV;
       benH.rotation.x = p.benH;
       for (const [lag, vinkel] of [[lagV, p.benV], [lagH, p.benH]]) lag.scale.setScalar(Math.max(DOLT, mjuk(0.35, 0.9, Math.abs(vinkel))));

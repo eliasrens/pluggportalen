@@ -11,7 +11,7 @@ Två filer används utifrån. Ladda båda med `import()`, aldrig i appens startv
 | Fil | Vad den ger | three |
 |---|---|---|
 | `src/figur3d/register.js` | `saknasI3d(avatarId, avatarItems)` | nej |
-| `src/figur3d/figur3d.js` | `skapaFigur(T, val)`, `RORELSER` | tas emot som argument |
+| `src/figur3d/figur3d.js` | `skapaFigur(T, val)`, `RORELSER`, `GANGFART` | tas emot som argument |
 
 ### Finns allt i 3D?
 
@@ -42,7 +42,7 @@ figur.slapp();
 | `avatarItems` | `[]` | samma lista som `avatarMarkup` tar emot |
 | `rorelse` | `"sta"` | rörelsen från början |
 | `lugnt` | `false` | prefers-reduced-motion, se nedan |
-| `andas` | `true` | `false` = helt stilla när figuren står, sitter eller sover, men den går och hoppar som vanligt |
+| `andas` | `true` | `false` = helt stilla när figuren står, sitter eller sover, men den går och hoppar som vanligt. Går att ändra med `satAndas` |
 | `enkel` | `false` | den enklare formen, för figurer på håll |
 
 **Figuren:**
@@ -52,8 +52,9 @@ figur.slapp();
 | `grupp` | en `THREE.Group`. Anroparen flyttar och vrider den fritt |
 | `klar` | löfte `{ visas, saknas }` för det senaste klädvalet |
 | `kla(avatarItems)` | byter alla kläder. Samma löfte. De gamla syns tills de nya är klara |
-| `satRorelse(namn, { hojd, tid })` | se Rörelserna |
+| `satRorelse(namn, { hojd, tid, tempo })` | se Rörelserna |
 | `rorelse` | rörelsen just nu |
+| `satAndas(pa)` | andningen av och på medan figuren lever |
 | `stega(dt)` | sekunder sedan förra bilden. Svarar `true` när bilden behöver ritas om |
 | `huvud()` | `{ x, y, z }` för huvudets mitt i gruppens meter, i den ställning rörelsen leder till. `null` tills figuren är laddad |
 | `visaSkugga(pa)` | gömmer och visar den mjuka fläcken under fötterna |
@@ -77,13 +78,20 @@ Byter eleven figur skapas en ny med `skapaFigur`.
 
 `sta`, `ga`, `hoppa`, `sitta`, `sova`, `vinka`. Figuren glider över i den nya på 0,3 sekunder. Samma rörelse med samma värden igen ändrar inget, så det går att anropa varje bild.
 
+- **`satRorelse("ga", { tempo })`**: hur fort benen går, 1 när inget anges. Går att ändra varje bild: steget fortsätter där det är. Tempo 1 passar när figuren flyttas **0,79 meter per sekund** (`GANGFART`). Sätt `tempo: fart / GANGFART`, så glider inte fötterna. Rummets 2,5 m/s ger tempo 3,2. Negativt tempo går baklänges.
 - **`satRorelse("sitta", { hojd })`**: sitsens höjd i meter över gruppens y = 0. Låt gruppen stå kvar på golvets höjd. Figuren sjunker 3 cm ner i dynan. Standard 0,45.
 - **`satRorelse("sova", { hojd })`**: liggytans höjd i meter. Figuren ligger på rygg och blundar. Huvudet pekar bakåt (−z) och kroppens mitt ligger ungefär över gruppens mitt: räven når från z = −0,88 till z = 0,55. Fråga `figur.huvud()` direkt efter anropet och flytta gruppen så att huvudet hamnar på kudden. Standard 0,55.
 - **`satRorelse("hoppa", { hojd, tid })`**: ett hopp på plats. `hojd` i meter (0,275) och `tid` för hela hoppet med sats och landning (1,3 s). Sedan fortsätter rörelsen före, eller den som valts under hoppet. Hoppar figuren när den sitter eller sover står den efteråt. `figur.rorelse` byter när hoppet är klart.
 
 **`lugnt`**: varje rörelse blir en stilla ställning, direkt på plats. Ingen andning, ingen blinkning, ingen övergång. När figuren går ser den ut som när den står, som dagens figur. Hoppet är en tredjedel så högt.
 
-**`stega(dt)`** svarar `false` när inget har ändrats, och då kan rummet sluta rita. Med `andas: true` händer det aldrig, för figuren andas och blinkar hela tiden. Vill rummet kunna sluta rita medan figuren står stilla: skapa den med `andas: false`.
+**`stega(dt)`** svarar `false` när inget har ändrats, och då kan rummet sluta rita. Medan figuren andas händer det aldrig. Stäng av andningen när figuren står still och sätt på den när den sover:
+
+```js
+figur.satAndas(figur.rorelse === "sova"); // går att anropa varje bild
+```
+
+Figuren glider till den stilla ställningen på 0,3 sekunder, och sedan svarar `stega` `false`. När figuren går, hoppar eller vinkar spelar `satAndas` ingen roll. Med `lugnt` andas den aldrig.
 
 ### Skuggan
 

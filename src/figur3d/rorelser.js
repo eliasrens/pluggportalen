@@ -6,6 +6,7 @@
 //     val   { hojd, tid }   hojd = sitsens, liggytans eller hoppets höjd i bildens mått. tid = hela hoppet i sekunder
 //
 // Vinklar i radianer. lyft och bak = hela figurens läge i bildens mått. lut = hela figuren bakåt (−π/2 = på rygg).
+// fotV och fotH = benet uppåt i förhållande till kroppen.
 // Armen: ut = från rakt ner och utåt sidan, fram = svängd framåt. benFram = höfterna framåt, så att fötterna når ut
 // över kanten när figuren sitter.
 //
@@ -28,13 +29,18 @@ export const HOPP_TID = 1.3;
 const SJUNK = 2.5; // så djupt sjunker figuren ner i dynan eller madrassen
 export const LUGN_DEL = 3; // hoppet är en tredjedel så högt med lugnt, som i tre/figur.js
 
+const STEG = { takt: 7.5, sving: 0.75 }; // rad/s, och benets största vinkel
+const HOFT = 0.22; // meter från golvet upp till höften
+/** Meter per sekund när figuren går i tempo 1 utan att fötterna glider: så långt rullar foten på en halv svängning. */
+export const GANGFART = (2 * HOFT * STEG.sving * STEG.takt) / PI;
+
 const mjuk = (a, b, v) => { const t = min(1, max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
 /** Blinkar snabbt var fjärde sekund. */
 const blink = (t) => { const s = t % 4.1; return s > 3.92 ? sin(((s - 3.92) / 0.18) * PI) : 0; };
 
 const RAK = () => ({
   lyft: 0, bak: 0, lut: 0, rull: 0, bred: 1, hog: 1,
-  bal: [0, 0, 0], huvud: [0, 0, 0], armV: { ut: 0, fram: 0 }, armH: { ut: 0, fram: 0 }, benV: 0, benH: 0, benFram: 0, svans: [0, 0, 0], blund: 0,
+  bal: [0, 0, 0], huvud: [0, 0, 0], armV: { ut: 0, fram: 0 }, armH: { ut: 0, fram: 0 }, benV: 0, benH: 0, fotV: 0, fotH: 0, benFram: 0, svans: [0, 0, 0], blund: 0,
 });
 
 /** Så mycket längre ner foten når när benet är svängt vinkeln v än när det hänger rakt ner. */
@@ -54,12 +60,15 @@ const POSER = {
     p.svans = [0, 0.16 * sin(t * 1.7), 0.05 * sin(t * 1.7 + 1)];
   },
   ga(p, t, matt) {
-    const f = t * 7.5, s = sin(f);
-    p.benV = 0.75 * s;
-    p.benH = -0.75 * s;
+    const f = t * STEG.takt, s = sin(f);
+    p.benV = STEG.sving * s;
+    p.benH = -STEG.sving * s;
     p.rull = 0.07 * s;
-    // Den fot som når längst ner står på golvet.
-    p.lyft = max(3 * abs(cos(f)), fotNer(matt, p.benV), fotNer(matt, p.benH)) + matt.fot.x * abs(sin(p.rull));
+    // Kroppen guppar. Foten som går bakåt rullar på golvet från häl till tå, och den som går framåt lyfts.
+    const gupp = 3 * abs(cos(f)), upp = 3.5 * cos(f), lutar = matt.fot.x * sin(p.rull);
+    p.lyft = gupp;
+    p.fotV = fotNer(matt, p.benV) - gupp + max(0, -upp) + lutar;
+    p.fotH = fotNer(matt, p.benH) - gupp + max(0, upp) - lutar;
     p.bal = [0.05, 0.1 * s, 0];
     p.huvud = [-0.03, -0.1 * s, -0.05 * s];
     p.armV = { ut: min(p.armV.ut, 25 * G), fram: -0.75 * s };

@@ -17,22 +17,29 @@ const meshar = (figur) => {
 /** Det som ritas nu: ett ritanrop per synlig mesh med ett material. */
 export const ritas = (figur) => meshar(figur).map((m) => m.name || "skugga").sort();
 
-/** Lådan runt figuren i världen, med konturen, så som lederna står. led = bara det som följer den leden helt. */
-export function lada(T, figur, { namn = ["kropp"], led = null } = {}) {
+/** Hörnen i världen, med konturen, så som lederna står. leder = bara det som följer någon av dem helt. */
+export function horn(T, figur, leder = null, namn = ["kropp"]) {
   figur.grupp.updateMatrixWorld(true);
-  const b = new T.Box3(), v = new T.Vector3();
+  const ut = [];
   for (const m of meshar(figur)) {
     if (!namn.includes(m.name)) continue;
-    const { position, skinIndex, skinWeight } = m.geometry.attributes, nr = m.skeleton?.bones.findIndex((ben) => ben.name === led);
+    const { position, skinIndex, skinWeight } = m.geometry.attributes;
+    const nr = leder && new Set(leder.map((led) => m.skeleton.bones.findIndex((ben) => ben.name === led)));
     for (let i = 0; i < position.count; i++) {
-      if (led && ![0, 1, 2, 3].some((k) => skinIndex.getComponent(i, k) === nr && skinWeight.getComponent(i, k) === 1)) continue;
-      b.expandByPoint(m.getVertexPosition(i, v).applyMatrix4(m.matrixWorld));
+      if (nr && ![0, 1, 2, 3].some((k) => nr.has(skinIndex.getComponent(i, k)) && skinWeight.getComponent(i, k) === 1)) continue;
+      ut.push(m.getVertexPosition(i, new T.Vector3()).applyMatrix4(m.matrixWorld));
     }
   }
+  return ut;
+}
+
+/** Lådan runt hörnen. */
+export function lada(T, figur, { namn, led = null } = {}) {
+  const b = new T.Box3().setFromPoints(horn(T, figur, led && [led], namn));
   return { min: { ...b.min }, max: { ...b.max } };
 }
 
-/** Alla hörn som ett tal var, till att se om något har rört sig. */
+/** Alla leder som tal, till att se om något har rört sig. */
 export function avtryck(T, figur) {
   figur.grupp.updateMatrixWorld(true);
   const tal = [];

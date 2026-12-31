@@ -19,10 +19,10 @@
 import { PER_METER, antalTrianglar, byggGeo, byggMaterial, byggSkugga, dela } from "./bygg.js";
 import { medDetalj } from "./nat.js";
 import { REGISTER, STANDARD, saknasI3d } from "./register.js";
-import { HOPP_TID, LUGN_DEL, RORELSER, VILA, blanda, stallning } from "./rorelser.js";
+import { GANGFART, HOPP_TID, LUGN_DEL, RORELSER, VILA, blanda, stallning } from "./rorelser.js";
 import { byggSkelett } from "./skelett.js";
 
-export { RORELSER, saknasI3d };
+export { GANGFART, RORELSER, saknasI3d };
 
 const OVERGANG = 0.3; // sekunder mellan två rörelser
 const ENKEL = 0.5; // den enklare formen har hälften så många steg åt varje håll, alltså runt en fjärdedel av trianglarna
@@ -48,8 +48,9 @@ export function skapaFigur(T, { avatarId, avatarItems = [], rorelse = "sta", lug
   let slappt = false, senaste = null; // senaste = löftet för det klädval som gäller
   let kropp = null; // { recept, bas, skelett, material, skugga, meshar } när receptet är laddat
   let burna = []; // recepten för kläderna som syns
-  // nu = rörelsen, sedan = den som kommer efter hoppet, t = sekunder in i rörelsen, fran = ställningen vi glider ifrån
-  let nu = { namn: rorelse }, sedan = { namn: "sta" }, t = 0, fran = null, stall = null;
+  // nu = rörelsen, sedan = den som kommer efter hoppet, t = rörelsens klocka, som går fortare när tempot är högre.
+  // fran = ställningen vi glider ifrån, glidit = sekunder sedan dess
+  let nu = { namn: rorelse, tempo: 1 }, sedan = { namn: "sta" }, t = 0, fran = null, glidit = 0, stall = null;
   let andrad = false, medSkugga = true, ljus = 0xffffff;
   koll(rorelse);
 
@@ -140,7 +141,7 @@ export function skapaFigur(T, { avatarId, avatarItems = [], rorelse = "sta", lug
     }
     const mal = stallning(lugnt && nu.namn === "ga" ? "sta" : nu.namn, stilla() ? 0 : t, matt, val);
     if (!fran) return mal;
-    const k = Math.min(1, t / OVERGANG);
+    const k = Math.min(1, glidit / OVERGANG);
     return blanda(fran, mal, k * k * (3 - 2 * k));
   }
 
@@ -156,7 +157,7 @@ export function skapaFigur(T, { avatarId, avatarItems = [], rorelse = "sta", lug
   function byt(ny) {
     fran = lugnt ? null : stall;
     nu = ny;
-    t = 0;
+    t = glidit = 0;
     andrad = true;
   }
 
@@ -168,32 +169,43 @@ export function skapaFigur(T, { avatarId, avatarItems = [], rorelse = "sta", lug
     get rorelse() { return nu.namn; },
     kla,
 
-    satRorelse(namn, { hojd, tid } = {}) {
+    satRorelse(namn, { hojd, tid, tempo = 1 } = {}) {
       koll(namn);
-      const ny = { namn, hojd, tid };
+      const ny = { namn, hojd, tid, tempo };
       if (hoppar()) {
         if (namn !== "hoppa") sedan = ny; // hoppet görs klart först
         return;
       }
-      if (namn === nu.namn && hojd === nu.hojd && tid === nu.tid) return;
+      if (namn === nu.namn && hojd === nu.hojd && tid === nu.tid) {
+        nu.tempo = tempo; // steget fortsätter där det är
+        return;
+      }
       if (namn === "hoppa") sedan = SITTER_LIGGER.has(nu.namn) ? { namn: "sta" } : nu;
       byt(ny);
+    },
+
+    /** Av och på medan figuren lever. Figuren glider till och från den stilla ställningen. */
+    satAndas(pa) {
+      if (pa === andas) return;
+      andas = pa;
+      if (!lugnt && VILA.has(nu.namn)) byt(nu);
     },
 
     stega(dt) {
       if (slappt || !kropp) return false;
       const ny = andrad, glider = !!fran;
       andrad = false;
-      t += dt;
+      t += dt * (nu.namn === "ga" ? nu.tempo : 1);
+      glidit += dt;
       if (hoppar() && t >= hoppTid()) {
         const over = t - hoppTid();
         t = hoppTid();
         satStall(stallNu());
         byt(sedan);
-        t = over;
+        t = glidit = over;
       }
       satStall(stallNu());
-      if (t >= OVERGANG) fran = null;
+      if (glidit >= OVERGANG) fran = null;
       return ny || glider || hoppar() || !stilla();
     },
 
