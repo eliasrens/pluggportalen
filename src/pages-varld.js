@@ -103,10 +103,7 @@ function ettStegUt(nivaId) {
   else window.location.replace(dit);
 }
 
-/**
- * Sidfunktion för ALLA tre routerna. `startNiva` = "by" (klassbyn), "hus"
- * (ute) eller "rum" (inne).
- */
+/** Sidfunktion för alla världens routrar. `startNiva` = "by" (klassbyn), "hus" (ute), "rum" (inne) med flera. */
 export async function pageElevVarld(startNiva) {
   if (!data.isLoggedIn()) return go("#/elev");
   // Gården är gömd (#1027): gamla länkar byts mot huset innan något ritas eller historiken rörs.
