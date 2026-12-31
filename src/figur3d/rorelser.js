@@ -140,7 +140,7 @@ const POSER = {
     p.huvud = [0.16, 0, 0.12];
     p.armV = { ut: vila.sova * G, fram: 0.1 };
     p.armH = { ut: vila.sova * G, fram: 0.1 };
-    p.svans = [0, 0.1, 0];
+    p.svans = [0, 0.1, -1.2]; // ner mot fötterna, så att tippen ligger under täcket
     p.platt = 1;
     p.blund = 1;
   },
