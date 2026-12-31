@@ -22,7 +22,14 @@ export function last() {
   return { upptaget: Number((100 - ledig).toFixed(1)), karnor: cpus().length, mest: mest.slice(0, 4) };
 }
 
+/**
+ * 122 sekunder efter att Chrome har startat står allt still i ungefär 1,9 s på den här datorn, också på en tom sida utan
+ * vår kod (docs/rum-3d/MATNING.md). Det säger inget om rummet, så mätningen börjar efteråt.
+ */
+const CHROMES_STOPP_MS = 126000;
+
 export async function oppna({ rot, kort }) {
+  const startad = Date.now();
   const [flaggor, env] = kortval(kort), srv = await serva(rot);
   const c = await starta([...flaggor, `--window-size=${BREDD},${HOJD}`], env);
   const { cdp, js } = c;
@@ -78,6 +85,8 @@ export async function oppna({ rot, kort }) {
       await klick(".rum3d-vy [aria-label='Kväll']");
       await vanta(600);
     },
+    /** Processorn går så många gånger långsammare, som i en enklare dator. Grafikkortet är detsamma. */
+    seg: (ganger) => cdp("Emulation.setCPUThrottlingRate", { rate: ganger }),
     /** MB i sidans minne efter städning, och hur stor del av en kärna sidan använder. */
     async minne() {
       await cdp("HeapProfiler.collectGarbage");
@@ -93,6 +102,7 @@ export async function oppna({ rot, kort }) {
       (await import("node:fs")).writeFileSync(fil, Buffer.from(data, "base64"));
     },
     vanta,
+    forbiStoppet: () => vanta(Math.max(0, startad + CHROMES_STOPP_MS - Date.now())),
     async stang() { await c.stang(); srv.stang(); },
   };
   return s;

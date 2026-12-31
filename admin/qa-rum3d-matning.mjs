@@ -81,6 +81,9 @@ const FALL = {
     await prov("snurrar i små ryck", "ryck(25000, 220)");
     await prov("går i små steg", "trippa(25000)", true);
     await prov("hänger sig 1 s, tre gånger", "hacka(3, 1000)");
+    // Webbläsaren tappar grafiken: rummet ska byggas upp igen av sig självt, med eleven kvar i det.
+    const tappat = await prov("tappar grafiken en gång", "tappa()", true);
+    if (!tappat.svar) brister.push("vakten: rummet kom inte tillbaka när webbläsaren tappade grafiken");
     const byten = await prov("20 rumsbyten, hänger sig 0,7 s i varje", "dorrar(20, 700)", true);
     if (byten.svar !== 20) brister.push(`vakten: bara ${byten.svar} av 20 rumsbyten gick`);
   },
@@ -89,6 +92,15 @@ const FALL = {
   litet60: () => runda("litet rum, 60 saker", { litet: true, antal: 60 }, { mal: false }),
   lag: () => runda("Låg, 40 saker", { niva: 0 }, { mal: true }),
   hog: () => runda("Hög, 40 saker", { niva: 2 }, { mal: true }),
+  /** Bara en fingervisning: en långsammare processor, men samma grafikkort. */
+  async seg() {
+    await s.seg(4);
+    try {
+      await runda("40 saker, processorn 4 gånger långsammare", { rum: 2 }, { mal: false });
+    } finally {
+      await s.seg(1);
+    }
+  },
   async stilla() {
     await s.rum({});
     await s.vanta(18000); // de första 16 sekunderna ritas allt
@@ -124,6 +136,7 @@ try {
   const l = await s.rum({});
   await kollaKort(l);
   console.log(`Kort: ${l.kort}, kantutjämning ${l.prov} prov\nKod: ${kod || rot}\nYta: ${BREDD} × ${HOJD}, täthet 1\n`);
+  await s.forbiStoppet();
   console.log("| Fall | Moment | Medel, bilder/s | Sämsta sekund | Längsta bildruta, ms | Ritade per s | Ritanrop | … med skuggan | Kod per bildruta, ms | Nivå | Duk |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |");
   for (const f of valda) {
     if (!FALL[f]) throw new Error(`okänt fall: ${f}. Finns: ${Object.keys(FALL).join(", ")}`);

@@ -1,7 +1,7 @@
 // Körs i sidan före appen (#1013): räknar ritanrop och bildrutor, och spelar rummet som en elev. Rör inget i src/.
 // Scenen hittas genom att three säger till före varje bild (Scene.onBeforeRender).
 //   __m.start(), __m.stopp()       spela in, och svaret i siffror
-//   __m.snurra(ms) dra(ms, var) ryck(ms, var) ga(ms) trippa(ms) dorrar(n, stopp) hacka(n, ms) vila(ms)   Promise. Ett steg per bildruta
+//   __m.snurra(ms) dra(ms, var) ryck(ms, var) ga(ms) trippa(ms) tappa() dorrar(n, stopp) hacka(n, ms) vila(ms)   Promise. Ett steg per bildruta
 //   __m.lage()                     kort, nivå, dukens storlek, reservrutan, saker, minne
 //   __m.kostar()                   ms per bild: rita och vänta på grafikkortet
 (() => {
@@ -216,7 +216,7 @@
     return p;
   }
 
-  /** Går runt hela tiden: framåt, en sväng då och då, och runt när något är i vägen. */
+  /** Går runt hela tiden: framåt, en sväng då och då, och runt när något är i vägen. Stannar i rummet. */
   m.ga = async (ms) => {
     let forra = null, senast = 0, svang = 0, sida = "ArrowLeft", stracka = 0;
     await varjeRuta(ms, (t) => {
@@ -224,7 +224,12 @@
         const p = figuren(), nu = { x: p.x, z: p.z }, langd = forra ? Math.hypot(nu.x - forra.x, nu.z - forra.z) : 1;
         stracka += forra ? langd : 0;
         [forra, senast] = [nu, t];
-        if (langd < 0.35) svang = t + 700;
+        // Vänder i god tid före en dörr: annars mäts ett annat rum.
+        const motDorr = ["dorr", "dorr-nasta"].some((n) => {
+          const d = saker().get(n)?.position, bort = d ? Math.hypot(d.x - p.x, d.z - p.z) : Infinity;
+          return d?.lengthSq() > 0 && bort < 2 && Math.cos(Math.atan2(d.z - p.z, d.x - p.x) - hall()) > 0.2;
+        });
+        if (langd < 0.35 || motDorr) svang = t + 700;
         else if (Math.floor(t / 400) % 7 === 0) {
           svang = t + 350;
           sida = sida === "ArrowLeft" ? "ArrowRight" : "ArrowLeft";
@@ -236,6 +241,14 @@
     });
     slapp();
     return Math.round(stracka);
+  };
+
+  /** Webbläsaren tappar WebGL. @returns {boolean} går eleven i samma rum igen inom fem sekunder? */
+  m.tappa = async () => {
+    const fore = m.r, antal = m.lage().saker;
+    fore.getContext().getExtension("WEBGL_lose_context").loseContext();
+    await varjeRuta(5000, () => {});
+    return m.r !== fore && m.lage().saker === antal && !!document.querySelector(".rum3d-inne");
   };
 
   /** Ett kort steg i taget, som en försiktig elev. */

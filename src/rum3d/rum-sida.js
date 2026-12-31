@@ -34,6 +34,8 @@ import { oppnaSparning } from "./rum-spara.js";
 import { skapaStyr } from "./rum-styr.js";
 
 const TOPP = 62; // px: knapparna högst upp
+const OMSTART_MS = 1000; // efter att webbläsaren tappat grafiken
+const IGEN_MS = 60000; // tappas den igen så här snart är det inget att försöka mer med
 const TEXT = {
   valkommen: "Välkommen till ditt rum i 3D! Alla dina saker ligger i lådan. Dra ut dem och möblera som du vill.",
   hall: "Flytta med pilarna och vrid med R. Enter ställer ner. Escape avbryter.",
@@ -59,6 +61,7 @@ export function oppnaRumSida({ lager, titel, vidFarg = () => {}, avatar = () => 
   const yta = rot.firstElementChild;
   lager.append(rot);
 
+  let nyScen = null, tappades = -Infinity;
   let spar = null, m = null, scen = null, styr = null, markor = null, lada = null, hud = null;
   let stangd = false, funnits = false, bild = 0, forra = 0, varFri = true, osparat = false, visatRum = null;
   const ljus = lasLjusval(meId);
@@ -237,6 +240,40 @@ export function oppnaRumSida({ lager, titel, vidFarg = () => {}, avatar = () => 
     scen = styr = markor = visatRum = null;
   }
 
+  /**
+   * Scenen, och det som bara finns så länge den gör det.
+   * tappad = webbläsaren tappade grafiken. Det säger inget om hur snabb datorn är, så rummet byggs upp igen (#1013).
+   */
+  function startaScen(fastNiva = null) {
+    try {
+      scen = nyScen({ lugnt, fastNiva, tillReserv: ({ tappad }) => (tappad && performance.now() - tappades > IGEN_MS ? byggOm(fastNiva) : reserv(TEXT.langsam)) });
+    } catch (err) {
+      console.warn("Rummet i 3D: scenen gick inte att starta", err);
+      return reserv(TEXT.ingen3d);
+    }
+    scen.satKvall(ljus.kvall);
+    yta.append(scen.el);
+    markor = skapaMarkor(scen);
+    styr = skapaStyr({ yta, scen, m, vid });
+    varFri = vagFri(m.rum);
+    visa();
+    matt();
+  }
+  function byggOm(fastNiva) {
+    const gick = !!gang.inne;
+    tappades = performance.now();
+    m.avbryt();
+    slappScen();
+    rot.classList.add("rum3d-laddar");
+    setTimeout(() => {
+      rot.classList.remove("rum3d-laddar");
+      if (stangd || !m) return;
+      lada.el.hidden = false;
+      startaScen(fastNiva);
+      if (gick && scen) gang.gaIn();
+    }, OMSTART_MS);
+  }
+
   /** En vänlig ruta i stället för rummet. Lådan och allt sparat är kvar. */
   function reserv(text) {
     m?.avbryt();
@@ -290,19 +327,9 @@ export function oppnaRumSida({ lager, titel, vidFarg = () => {}, avatar = () => 
     rot.append(...hud.delar, lada.el);
     hud.kvall(ljus.kvall);
     if (osparat) hud.osparat(TEXT.fel);
-    try {
-      scen = skapa({ lugnt, bildFor: bilder.iScenen, slackta: ljus.slackta, fastNiva, tillReserv: () => reserv(TEXT.langsam) });
-    } catch (err) {
-      console.warn("Rummet i 3D: scenen gick inte att starta", err);
-      return reserv(TEXT.ingen3d);
-    }
-    scen.satKvall(ljus.kvall);
-    yta.append(scen.el);
-    markor = skapaMarkor(scen);
-    styr = skapaStyr({ yta, scen, m, vid });
-    varFri = vagFri(m.rum);
-    visa();
-    matt();
+    nyScen = (o) => skapa({ bildFor: bilder.iScenen, slackta: ljus.slackta, ...o });
+    startaScen(fastNiva);
+    if (!scen) return;
     matare.observe(rot);
     matare.observe(lada.el);
     hamtaPokaler();
