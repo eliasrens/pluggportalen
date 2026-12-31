@@ -116,7 +116,7 @@ export async function taBortLararPokal(classId, trophyId) {
   }
 }
 
-/** Klassens pokaler (alla inloggade får läsa – gästläget, spec §7). */
+/** Klassens pokaler (klassen och lärare läser). */
 export async function hamtaPokaler(classId) {
   const snap = await getDocs(pokalCol(classId));
   return normaliseraPokaler(snap.docs);

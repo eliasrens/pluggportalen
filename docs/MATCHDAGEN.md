@@ -1286,6 +1286,8 @@ Testat mot en riktig karriär genom två kval (precis efter kvalet står `div` p
 Den som skriver förbi appen kan fortfarande hitta på *rimliga* tal (till exempel fler vinster) – kontrollen tar bort
 det omöjliga, inte allt fusk. Matchdagen ger inga pluggmynt, så insatsen är en plats på listan.
 
+Fliken **Topplista** visas när `MELLAN_KLASSER.topplistor` (`src/gamemode-visibility.js`) är på (#1011).
+
 ### 21.3 Servern (`functions/md-topplista-bygg.js`) och datamodellen
 
 `mdTopplista` (onSchedule, `every 60 minutes`, Europe/Stockholm, europe-west1, en instans) bygger

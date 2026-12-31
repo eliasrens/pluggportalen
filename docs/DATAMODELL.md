@@ -43,6 +43,8 @@ mdVanskap/{matchId}(/privat|/facit/{uid}) ← Matchdagen (#874): en vänskapsmat
 mdVanskapElev/{uid}                      ← Matchdagen (#874): spärren och dagens antal vänskapsmatcher – bara servern skriver
 mdTopplista/skolan                       ← Matchdagen (#880): topp 5 per årskurs – bara servern skriver (varje timme)
 mathCompetitions/{cid}/…                 ← Mattematchen (#457), se "Mattematchen & Live"
+mattematchKlass/{cid}_{classId}          ← Mattematchen: klassens kopia av tävlingen (#1011), se "Mattematchen & Live"
+hittaRattPokaler/{uid}                   ← Hitta rätt!: kartorna eleven leder (#1011) – bara servern skriver, se HITTA-RATT-ARKITEKTUR.md §3.2
 liveSessions/{sid}/…                     ← Live-matcher (#457), se "Mattematchen & Live"
 liveClock/{uid}                          ← Live: klocksynk per inloggad (#460)
 classCenters/{classId}/…                 ← Klasscentret (#476–): Klass-EXP, crowdfunding, layout, pokaler
@@ -1141,11 +1143,14 @@ fråga). "Totalt i multiplikation" = två `count()` på `collectionGroup("answer
 collection-group-fält `answers.uid` + sammansatt `uid,isCorrect`); utan index
 visar elevdetaljen bara "inte tillgänglig".
 
-**Elevens synlighet (#458):** `mm-watch.js` håller EN onSnapshot-fråga
-`mathCompetitions where participatingClassIds array-contains-any [elevens klasser]`
-(enkelfälts-index) + timer till nästa `startAt`/`endAt` → menylänken 🧮 visas/döljs
-automatiskt. Frågan returnerar även klassens gamla (avslutade) tävlingar – få per
-klass, filtreras i klienten (ett `endAt`-filter skulle kräva sammansatt index).
+**Elevens synlighet (#458):** `mm-watch.js` håller EN onSnapshot-fråga på klassernas
+egna kopior, `mattematchKlass where classId in [elevens klasser] and status in
+["active", "stopped"]` (enkelfälts-index) + timer till nästa `startAt`/`endAt` →
+menylänken 🧮 visas/döljs automatiskt. En avslutad tävling försvinner ur svaret.
+Eleven läser aldrig `mathCompetitions/{cid}`: dokumentet bär alla klassers id och,
+efter avslut, `result`. Listan 🏆 är klassens Topp 25 ("Din klass"); Topp 25 för alla
+klasser och Klasskampen visas när `MELLAN_KLASSER` (`src/gamemode-visibility.js`)
+är på.
 
 ```
 mathCompetitions/{cid}                               ← MathCompetition (lärare)
@@ -1155,6 +1160,7 @@ mathCompetitions/{cid}/studentStats/{uid}            ← PRIVAT elevstatistik (c
 mathCompetitions/{cid}/scores/{uid}                  ← PUBLIK topplistepost (Topp 25)
 mathCompetitions/{cid}/classCounters/{classId}_{n}   ← shardad klassräknare (Klasskamp)
 studentData/{uid}/mmMynt/{dag}                       ← MM-sidans pluggmynt: dagsräknare (#846)
+mattematchKlass/{cid}_{classId}                      ← klassens kopia av tävlingen: namn, tider, läge (#1011)
 liveSessions/{sid}                                   ← LiveSession (lärare)
 liveSessions/{sid}/answers/{attemptId}               ← ett Live-svar (create-only)
 liveSessions/{sid}/players/{uid}                     ← närvaro/"redo" + elevens matchresultat
@@ -1242,9 +1248,10 @@ Ingen backend finns – `firestore.rules` är servervalideringen. Varje svar bli
 
 **⚠️ DEPLOY KRÄVS:** `firebase deploy --only firestore:rules` – inget är deployat
 (inkl. #460:s matchslut-regel och `liveClock`).
-Index: Topp 25 (`scores` orderBy `correct` desc) och Live-listan
-(`liveSessions` where `participatingClassIds` array-contains) klarar sig med
-automatiska enkelfälts-index; kombineras `status`-filter krävs ett sammansatt index.
+Index: Topp 25 för alla klasser (`scores` orderBy `correct` desc) och lärarens Live-lista
+klarar sig med automatiska enkelfälts-index. Klassens Topp 25 (`scores`: `classId`,
+`correct` desc) och elevens Live-lista (`liveSessions`: `participatingClassIds`, `status`)
+har sammansatta index i `firestore.indexes.json`.
 
 ### `mathCompetitions/{cid}` – MathCompetition
 
@@ -1265,6 +1272,15 @@ automatiska enkelfälts-index; kombineras `status`-filter krävs ett sammansatt 
 **Nollställning** (med tydlig bekräftelse) = läraren raderar `answers`,
 `liveAnswers`, `studentStats`, `scores`, `classCounters` under tävlingen. Avslutade tävlingar
 ligger kvar = **historik** (`result` + alla underdokument).
+
+### `mattematchKlass/{cid}_{classId}` – klassens kopia (#1011)
+
+`{ tavlingId, classId, name, startAt, endAt, status, counterShards }` – alltid alla sju
+fälten, aldrig `result` eller vilka andra klasser som är med. Det är den här eleven
+läser. Lärarens klient skriver hela kopian för varje klass i **samma** skrivning som
+tävlingen (`mm-teacher-data.js`, formen i `mm-klasskopia.js`) och tar bort kopian för en
+klass som inte längre är med. `admin/backfill-mattematch-klass.mjs` jämför kopiorna med
+tävlingarna och rättar dem.
 
 ### `mathCompetitions/{cid}/answers/{attemptId}` – MathAnswer (även Live-svar)
 

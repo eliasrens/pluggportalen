@@ -45,7 +45,6 @@ const MINA = { "ek-elev": ["ek-4a"], "ek-annan": ["ek-5a"], "ek-bada": ["ek-4a",
 const MIN = 60_000;
 const ts = (ms) => admin.firestore.Timestamp.fromMillis(ms);
 const idn = (lista) => lista.map((x) => x.id).sort();
-const nekad = (p) => assert.rejects(p, (e) => e.code === "permission-denied");
 
 const somElev = async (uid) => {
   const r = await data.login(uid, PW);
@@ -56,19 +55,24 @@ const somLarare = async () => {
   assert.equal(r.ok, true, r.error);
   data.clearClassCache?.();
 };
-/** Första svaret från en lyssnare (högst 5 s). */
-const forsta = (starta) => new Promise((ok, fel) => {
-  const t = setTimeout(() => fel(new Error("inget svar på 5 s")), 5000);
-  let av = null;
-  const klar = (f) => (v) => { clearTimeout(t); queueMicrotask(() => av?.()); f(v); };
-  av = starta(klar(ok), klar(fel));
-});
 async function vantaTills(villkor, vad) {
   for (let i = 0; i < 100; i++) {
     if (await villkor()) return;
     await new Promise((r) => setTimeout(r, 50));
   }
   assert.fail(`${vad} (väntade 5 s)`);
+}
+/** Lyssnaren ger till slut exakt dessa id (ett första svar kan komma ur SDK:ts minne). */
+async function lyssnarenGer(starta, vantade) {
+  let senast = null;
+  let fel = null;
+  const av = starta((lista) => { senast = idn(lista).filter((id) => id.startsWith("ek-")); }, (e) => { fel = e; });
+  try {
+    await vantaTills(() => fel || JSON.stringify(senast) === JSON.stringify(vantade), `väntade ${vantade}, fick ${senast}`);
+    assert.equal(fel, null);
+  } finally {
+    av();
+  }
 }
 
 before(async () => {
@@ -112,8 +116,8 @@ for (const [uid, mina] of Object.entries(MINA)) {
     assert.deepEqual([await kanLasaKlass("ek-4a"), await kanLasaKlass("ek-5a")], [mina.includes("ek-4a"), mina.includes("ek-5a")]);
 
     const vantade = { "ek-4a": "ek-live4a", "ek-5a": "ek-live5a" };
-    const matcher = await forsta((ok, fel) => live.watchMyActiveSessions(mina, ok, fel));
-    assert.deepEqual(idn(matcher), [...mina.map((k) => vantade[k]), ...(mina.length ? ["ek-livebada"] : [])].sort());
+    await lyssnarenGer((ok, fel) => live.watchMyActiveSessions(mina, ok, fel),
+      [...mina.map((k) => vantade[k]), ...(mina.length ? ["ek-livebada"] : [])].sort());
     assert.equal(await liveVisibleFor(uid), mina.length > 0);
     stopLiveWatch();
 
@@ -130,8 +134,7 @@ for (const [uid, mina] of Object.entries(MINA)) {
 test("läraren: alla klasser och alla pågående matcher", async () => {
   await somLarare();
   assert.deepEqual(idn((await data.getClasses()).filter((c) => c.id.startsWith("ek-"))), ["ek-4a", "ek-5a"]);
-  const alla = await forsta((ok, fel) => live.watchActiveSessions(ok, fel));
-  assert.deepEqual(idn(alla).filter((id) => id.startsWith("ek-")), ["ek-live4a", "ek-live5a", "ek-livebada"]);
+  await lyssnarenGer((ok, fel) => live.watchActiveSessions(ok, fel), ["ek-live4a", "ek-live5a", "ek-livebada"]);
   assert.equal(await kanLasaKlass("ek-5a"), true);
 });
 
@@ -217,8 +220,11 @@ test("Mattematchen: eleven ser sin klass, svarar, och listan har bara den egna k
   await data.logout();
 
   await somElev("ek-bada");
-  const bada = await mattematchForMe("ek-bada");
-  assert.deepEqual([...bada.competition.participatingClassIds].sort(), ["ek-4a", "ek-5a"]);
+  let bada = null;
+  await vantaTills(async () => {
+    bada = await mattematchForMe("ek-bada");
+    return bada?.competition.participatingClassIds.length === 2;
+  }, "båda klassernas kopior blir en tävling");
   assert.deepEqual((await mmElev.loadKlassTopp(cid, bada.competition.participatingClassIds)).map((r) => r.uid), ["ek-annan", "ek-kompis", "ek-elev"]);
   stopMattematchWatch();
   await data.logout();

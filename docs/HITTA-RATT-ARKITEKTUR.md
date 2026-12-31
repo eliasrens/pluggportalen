@@ -369,6 +369,7 @@ svårighet, geo).
 | `hittaRattBest/{uid}` | `{ packs: { [packId]: { typ, s?\|r?, t?, max, n, attempts, at } } }` | ägaren, lärare | bara functionen |
 | `hittaRattBoards/{packId}` | `{ packId, typ, titel, entries: { [uid]: { n: namn, k: klass, s \| r,t, at } }, leaders: [uid], updatedAt }` | alla inloggade | bara functionen |
 | `hittaRattMeta/ledare` | `{ packs: { [packId]: { uids: [uid], titel, typ } }, updatedAt }` | alla inloggade | bara functionen |
+| `hittaRattPokaler/{uid}` (#1011) | `{ packs: { [packId]: { titel, typ, scope? } }, updatedAt }` – alla kartor eleven leder | eleven själv, klasskamrater, lärare | bara functionen, i samma transaktion som `ledare` |
 | `classes/{id}.enabledModules` | `["hittaratt"]` (opt-in, ≤ 20) | alla inloggade | lärare (§6) |
 | `studentData/{uid}.room.placements["hrpokal-<packId>"]` | `{ x, y }` – bara **placeringen** av en pokal | (befintligt) | (befintligt: eleven) |
 
@@ -377,11 +378,15 @@ poäng (punkt), `r` = antal rätt och `t` = aktiv tid i **tiondelar av sekunder*
 (område). Ett dokument rymmer ≈ 10 000 elever (1 MB). En skola på 600 elever
 ger ≈ 60 kB.
 
+**Topplistor över klassgränsen (#1011):** knappen 🏆, `?vy=topplistor` och listan på
+resultatskärmen visas när `MELLAN_KLASSER.topplistor` (`src/gamemode-visibility.js`) är på.
+`hittaRattSubmit` svarar `leaderboard: false`.
+
 **Läsningar (#231, O(1)):**
 - startsidan: 1 (`hittaRattBest/{uid}`)
 - 🏆-vyn: 1 per valt pack
-- resultatskärmen: 0 (functionen returnerar Top 15 och egen plats)
-- huset: 1 (`hittaRattMeta/ledare`, cachad per session, även för kompisars hus)
+- resultatskärmen: 0 (functionen returnerar resultatet och personbästa)
+- huset: 1 (`hittaRattPokaler/{uid}`, cachad 60 s per elev, även för kompisars hus)
 - ett försök: 1 create plus ett function-anrop
 
 **Mönster vi följer:**
@@ -495,14 +500,14 @@ Mönstret finns redan: Guldrushens functions (#563) och `updateStudentLogin`.
 
 **Levererat i G #610 (Kartmästare-pokalerna):**
 - Ingen ägd sak (§0): `src/hitta-ratt/hr-pokal.js` (ren) – `minaPokaler(meta, uid)`
-  ger de pack där eleven finns i `hittaRattMeta/ledare.packs.{id}.uids`
-  (delad etta = alla ettor; `av: true` eller tom lista = ingen pokal).
+  ger de pack eleven leder, ur `hittaRattPokaler/{uid}` (delad etta = alla ettor; `av: true` eller tom lista = ingen pokal).
   `rensaPokaler` tar bort placeringar som inte längre gäller.
 - `src/hitta-ratt/hr-pokal-art.js`: jordglobspokal, unik per pack (motiv ur
   kategorin, kartnål/område ur typen, rosettfärg ur packId). 2,85 rums-enheter
   bred (Klasscentrets pokaler 3,17).
-- `src/hitta-ratt/hr-pokal-rum.js` (dynamisk): EN läsning av ledardokumentet,
-  cachad 60 s och nollad av `skickaOmgang`. `varld-rum.js` ritar pokalen som
+- `src/hitta-ratt/hr-pokal-rum.js` (dynamisk): EN läsning av elevens pokaldokument,
+  cachad 60 s och nollad av `skickaOmgang`. Saknas dokumentet ritas inga Kartmästare-
+  pokaler, och deras placeringar rörs inte. `varld-rum.js` ritar pokalen som
   en golvsak (nyckel `hrpokal-<packId>`, samma drag/🗑️ som möbler), lägger
   oplacerade först i Möbler-lådan och städar + sparar placeringar för tappade
   pokaler. `pages-klasskamrat.js` visar kamratens utställda pokaler (läsläge).
@@ -529,7 +534,7 @@ Mönstret finns redan: Guldrushens functions (#563) och `updateStudentLogin`.
 | Snabba falska tider (område) | Golv 700 ms per fråga och Σ ≤ verklig tid sedan servern registrerade starten. |
 | Dubbla coins (retry, dubbelklick) | `status` på försöket i samma transaktion. Ett andra anrop får samma svar och 0 nya coins. |
 | Omgång med halva packen | Svaren måste täcka exakt alla items. |
-| Ändra pokalen | Pokalen ritas ur `hittaRattMeta/ledare` (skrivskyddad). `room.placements` styr bara positionen. |
+| Ändra pokalen | Pokalen ritas ur `hittaRattPokaler/{uid}` (skrivskyddad). `room.placements` styr bara positionen. |
 | Samtidiga resultat (ledarbyte) | Transaktion på topplistedokumentet. Ledarna räknas fram ur entries varje gång, så det blir alltid konsekvent och kan inte driva iväg. |
 
 **Rätt svar läcker inte i UI före lås:**
