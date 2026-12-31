@@ -9,7 +9,7 @@ const B = urBild("vingar", 100, 60), VINGE = B.d("M50 40 Q30 8 6 6 Q12 18 8 30 Q
 const BEN = [[50, 41, 10, 9], [49, 43, 12, 28], [49, 45, 24, 37], [49, 47, 34, 44]];
 
 export const recept = {
-  plats: "rygg", sover: { lut: 16, vik: 24 },
+  plats: "rygg", sover: { lut: 16, vik: 14 },
   delar: (matt, sallskap) => vingar(ryggkarta(matt, sallskap), VINGE, [B.x(27), B.y(27)], "#5E5679", {
     varv: 6, faste: B.y(42),
     // Benen är raka i bilden och delas upp, så att de följer vingens yta.

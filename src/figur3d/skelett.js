@@ -31,7 +31,7 @@ export function byggSkelett(T, matt) {
   const skelett = new T.Skeleton(namn.map((n) => leder[n]));
   const hemma = { rot: leder.rot.position.y, benY: leder.benV.position.y, benZ: leder.benV.position.z, ryggX: leder.rygg.position.x, ryggY: leder.rygg.position.y, ryggZ: leder.rygg.position.z };
 
-  let ligger = 0, lage = { platt: 1, fram: 0, lut: 0, vik: 0, sida: 0 };
+  let ligger = 0, lage = { platt: 1, fram: 0, lut: 0, vik: 0, sida: 0, bred: [1, 1] };
   const vrid = new T.Quaternion(), euler = new T.Euler();
   return {
     rot: leder.rot, skelett, nummer,
@@ -62,7 +62,9 @@ export function byggSkelett(T, matt) {
       svans.rotation.set(...p.svans);
       // Det på ryggen: platt på madrassen i sängen. Vingarna slår bakåt, bort från kroppen, och tyget nertill följer med svansen.
       rygg.position.set(hemma.ryggX + (p.platt * lage.sida) / PER_METER, hemma.ryggY, hemma.ryggZ + (p.platt * lage.fram) / PER_METER);
-      rygg.scale.z = 1 + (lage.platt - 1) * p.platt;
+      const [topp, nere] = lage.bred.map((v) => 1 + (v - 1) * p.platt);
+      rygg.scale.set(topp, 1, 1 + (lage.platt - 1) * p.platt);
+      ryggN.scale.x = nere / topp;
       rygg.rotation.x = lage.lut * p.platt;
       ryggV.rotation.set(0, -p.flax, -lage.vik * p.platt);
       ryggH.rotation.set(0, p.flax, lage.vik * p.platt);

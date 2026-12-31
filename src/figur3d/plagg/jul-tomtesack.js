@@ -5,7 +5,6 @@ import { LINJE, TUNN, black, del, ritat } from "../delar.js";
 import { lada } from "../kantigt.js";
 import { bana, kudde, pa, ror, streck } from "../nat.js";
 import { malad, urBild } from "../plaggbild.js";
-import { krage } from "../halsar.js";
 import { fall, ryggkarta } from "../ryggsaker.js";
 
 const B = urBild("sack", 52, 44), SACK = "#B98A5E", SACK_MORK = "#8F6640", JULROD = "#D94F4F", GRAN = "#3F8C6B", GULD = "#F7C948";
@@ -16,10 +15,10 @@ function tomtesack(matt, sallskap) {
   const TJOCK = 6.5, z = (x, y) => -hang(x, y) - TJOCK, sack = kudde(FORM, MITT, { z, fram: TJOCK - 0.5, bak: TJOCK, inn: (LINJE * B.s) / 2, steg: 8, varv: 5 });
   const bakyta = (x, y) => -2 * z(x, y) + sack.yta(x, y) + 0.5, ytor = [[sack.yta, 1], [bakyta, -1]];
   const px = B.x(11), pz = z(B.x(11), B.y(10)), paket = lada({ c: [px, B.y(10.5), pz], halv: [5 * B.s - 1.2, 1.5 * B.s, 1.6], r: 1 }, 2);
-  // Remmen ligger mot nacken och går över den andra axeln. Den sitter på kroppen, så att den ligger kvar där i sängen.
-  const vid = krage(matt), over = [[-13, 47.5], [-5, 48.3], [3, 49.8], [10, 52.6]].map(([d, y]) => [50 + d, y, -karta(50 + d, y) - 1.7]);
-  const axel = [128, 100].map((g) => vid((g * Math.PI) / 180, 2.4)), [ax, ay, az] = vid(1.3, -1);
-  const rem = [[B.x(19), 47.5, z(B.x(19), 47.5) + TJOCK], ...over, ...axel, [ax, ay + 3, az]];
+  // Remmen ligger mot nacken i en båge, som i bilden, och går ner i den andra axeln. Den sitter på kroppen, så att den ligger kvar där i sängen.
+  const [ax, ay] = matt.leder.armH.vid, bred = matt.kropp.runt(Math.PI * 0.6, 60)[0] > 15, bage = [[-13, 48.5], [-6, 49.8], [1, 52], [7, 54.6], [12, 57], ...(bred ? [[18, 59]] : [])];
+  const egen = matt.rygg.vingar, innanfor = egen?.x < 72 ? -egen.z - 4 : 99; // biets vinge sitter mitt i vägen: där går remmen in bakom den
+  const rem = [[B.x(19), 47.5, z(B.x(19), 47.5) + TJOCK], ...bage.map(([d, y]) => [50 + d, y, -Math.max(9, d > 5 ? Math.min(innanfor, karta(50 + d, y)) : karta(50 + d, y)) - 1.7]), [ax + 2.5, ay - 4, bred ? -9 : -6], [ax + 2, ay, -3]];
   return [
     del("rygg", paket, GRAN, { kant: TUNN * 0.6 }), ritat("rygg", lada({ c: [px, B.y(10.5), pz], halv: [1.5 * B.s, 1.5 * B.s + 0.3, 1.9], r: 0.6 }, 2), GULD, { glod: 0.5 }),
     ...["M11 9 Q4 2 6 8 L11 9", "M11 9 Q18 2 16 8 L11 9"].map((d) => black("rygg", ror(bana(B.d(d), 6).map(([x, y]) => [x, y, pz]), (TUNN * B.s) / 2, { nu: 6, nv: 12 }))),

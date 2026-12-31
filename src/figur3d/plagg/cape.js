@@ -28,4 +28,4 @@ function cape(matt, sallskap) {
   ];
 }
 
-export const recept = { plats: "rygg", delar: cape };
+export const recept = { plats: "rygg", sover: { bred: [1.55, 1.24] }, delar: cape };

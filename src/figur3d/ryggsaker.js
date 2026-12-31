@@ -142,7 +142,7 @@ export function tyg(led, punkt, bak, farg, { tjock = 0.8, kant = LINJE / 2, nu =
 
 /** Nacken bakom en mantel: nacke(u) = punkten på halsen eller kroppen, u från −1 till 1. Halva bredden är aldrig mer än `bred`. */
 export function nacken(matt, bred = 17) {
-  const vid = krage(matt), punkt = (a) => vid(Math.PI - a, -1);
+  const vid = krage(matt), punkt = (a) => vid(Math.PI - a, -3);
   let slut = 1.35;
   while (slut > 0.3 && punkt(slut)[0] - 50 > bred) slut -= 0.05;
   return (u) => punkt(u * slut);
@@ -177,20 +177,21 @@ export function vingar(bak, d, mitt, farg, { tjock = 1.5, streck = LINJE, steg =
   const vanster = [del("ryggV", { pos: nat.pos, tri: nat.tri }, farg, { kant, glod }), ...ytor.flatMap(([yta, sida]) => mal("ryggV", yta, sida))];
   const hoger = vanster.map((v) => ({ ...v, led: "ryggH", nat: spegla(v.nat) }));
   // Fästet mellan ryggen och vingarna syns bara från sidan. Det är svart som strecket mellan vingarna, så att det inte lyser igenom där.
-  return [...vanster, ...hoger, ...(faste === null ? [] : [{ ...black("rygg", ror([[50, faste + 6, -8], [50, faste + 3, -(8 + z(50)) / 2 - 1], [50, faste, tjock + 0.6 - z(50)]], 2, { nu: 8, nv: 3 })), faste: true }])];
+  return [...vanster, ...hoger, ...(faste === null ? [] : [{ ...black("rygg", ror([[50, faste + 4, -8], [50, faste + 1, -(8 + z(50)) / 2 - 1], [50, faste, tjock + 0.6 - z(50)]], 2, { nu: 8, nv: 3 })), faste: true }])];
 }
 
 /**
  * I sängen läggs saken platt på madrassen, under figuren. recept.sover:
  *   tjock  så tjock den är som mest när den ligger
  *   lut    grader som den lutar upp mot kudden, vik = grader som vingarna är vikta uppåt, sida = så långt åt sidan den flyttas
- * Svaret: { platt, fram, lut, vik, sida } platt = så mycket av tjockleken som är kvar.
+ *   bred   [upptill, nertill] så mycket bredare tyget breds ut på madrassen, så att kanten syns bredvid figuren
+ * Svaret: { platt, fram, lut, vik, sida, bred } platt = så mycket av tjockleken som är kvar.
  */
 export function ligglage({ sover = {} }, delar, { rygg, leder }) {
-  const { tjock = 3, lut = 0, vik = 0, sida = 0 } = sover, [, y0, z0] = leder.rygg.vid, G = Math.PI / 180, c = Math.cos(lut * G), s = Math.sin(lut * G);
+  const { tjock = 3, lut = 0, vik = 0, sida = 0, bred = [1, 1] } = sover, [, y0, z0] = leder.rygg.vid, G = Math.PI / 180, c = Math.cos(lut * G), s = Math.sin(lut * G);
   const p = delar.filter((d) => d.kant && !d.faste).flatMap((d) => { const n = normaler(d.nat); return d.nat.pos.map((q, i) => [q[1] + n[i][1] * d.kant, q[2] + n[i][2] * d.kant]); });
   const platt = Math.min(1, tjock / (Math.max(...p.map(([, z]) => z)) - Math.min(...p.map(([, z]) => z))));
   // Det lägsta som ligger ovanför täcket vilar på madrassen, också när saken lutar.
   const lagst = Math.min(...p.filter(([y]) => y < TACKE).map(([y, z]) => platt * (z - z0) * c + (y0 - y) * s));
-  return { platt, fram: -(rygg.djup + LINJE - SJUNK - rygg.sjunk) + 0.3 - z0 - lagst, lut: lut * G, vik: vik * G, sida };
+  return { platt, fram: -(rygg.djup + LINJE - SJUNK - rygg.sjunk) + 0.3 - z0 - lagst, lut: lut * G, vik: vik * G, sida, bred };
 }
