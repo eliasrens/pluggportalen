@@ -1,0 +1,114 @@
+/* ==========================================================================
+   Lärarsidan – Klassen → Elever (#995): elevlistan (teacher-elever-tabell.js),
+   Matchdagens inställningar (md-anpassningar-panel.js) och Bråkresans
+   rekommendationer i elevens detaljer. Bara tokens, inga färgkoder.
+   ========================================================================== */
+
+/* --- Ovanför listan ----------------------------------------------------------- */
+.larare-ui .et-verktyg { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 var(--lu-avst-24); }
+.larare-ui .et-knappar { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--lu-avst-24); min-width: 0; }
+.larare-ui .et-sok { flex: 0 1 240px; min-width: 0; }
+.larare-ui .et-sok-falt { width: 100%; }
+.larare-ui .mda-verktyg { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 var(--lu-avst-24); }
+.larare-ui :is(.mda-klassrad, .mda-valda) { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0 var(--lu-avst-16); }
+.larare-ui .mda-klassrad .lu-knapp[aria-current] .lu-knapp-text { text-decoration-color: currentColor; }
+.larare-ui .mda-valda[hidden] { display: none; }
+.larare-ui .mda-massa-resultat { flex-basis: 100%; text-align: right; }
+.larare-ui :is(.mda-massa-resultat, .et-besked, .mda-resultat):empty { display: none; }
+.larare-ui .et-klasspanel { margin: var(--lu-avst-8) 0 var(--lu-avst-24); padding: var(--lu-avst-12) 0 var(--lu-avst-16); border-block: 1px solid var(--lu-linje); }
+.larare-ui :is(.et-klasspanel, .et-panel)[hidden] { display: none; }
+
+/* --- Listan: en rad per elev -------------------------------------------------------- */
+.larare-ui .et-rad {
+  --et-kol: 24px minmax(170px, 1.5fr) minmax(110px, 1fr) minmax(130px, 1fr) minmax(110px, 0.8fr) 40px;
+  display: grid; grid-template-columns: var(--et-kol); align-items: center; gap: 0 var(--lu-avst-12); min-height: var(--lu-rad); min-width: 0;
+}
+.larare-ui .et-admin .et-rad { --et-kol: 24px minmax(170px, 1.5fr) minmax(110px, 1fr) minmax(130px, 1fr) minmax(90px, 0.7fr) minmax(110px, 0.8fr) 40px; }
+.larare-ui .et-huvud { position: sticky; top: calc(-1 * var(--lu-avst-32)); z-index: 2; min-height: 40px; background: var(--lu-bakgrund); color: var(--lu-text-svag); font-size: var(--lu-text-1); font-weight: 500; }
+.larare-ui .et-elev { position: relative; border-top: 1px solid var(--lu-linje); }
+.larare-ui .et-elev[hidden] { display: none; }
+.larare-ui .et-elev.lu-vald::before { content: ""; position: absolute; top: 8px; bottom: 8px; left: calc(-1 * var(--lu-avst-16)); width: 3px; background: var(--lu-markering); }
+.larare-ui .et-kryss { display: grid; }
+.larare-ui .et-namn { display: flex; align-self: stretch; min-width: 0; }
+.larare-ui .et-ava { flex: none; width: 24px; font-size: var(--lu-text-4); line-height: 1; text-align: center; }
+.larare-ui :is(.et-namn-txt, .et-anv) { min-width: 0; overflow-wrap: anywhere; }
+.larare-ui :is(.et-anv, .et-los, .et-mynt, .et-md) { color: var(--lu-text); font-size: var(--lu-text-2); font-variant-numeric: tabular-nums; }
+.larare-ui .et-md { color: var(--lu-text-svag); }
+.larare-ui .et-md .pa { color: var(--lu-text); }
+.larare-ui .et-lbl { display: none; color: var(--lu-text-svag); }
+.larare-ui .et-varde { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0 var(--lu-avst-12); min-width: 0; overflow-wrap: anywhere; }
+.larare-ui :is(.et-kod, .cred-user, .cred-pass, .le-val) { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-weight: 550; }
+.larare-ui .et-okant { color: var(--lu-text-svag); }
+.larare-ui .et-varde .lu-knapp { min-height: 32px; color: var(--lu-markering); }
+.larare-ui .et-varde .lu-knapp .t-icon { display: none; }
+.larare-ui .et-varde .lu-knapp-text { text-decoration-color: transparent; }
+.larare-ui .et-mer { position: relative; display: flex; justify-content: flex-end; }
+.larare-ui .et-meny-knapp { font-size: var(--lu-text-4); line-height: 1; }
+.larare-ui .et-meny[hidden] { display: none; }
+.larare-ui .et-panel { margin: 0 0 var(--lu-avst-16) 36px; }
+
+/* Formulären under raden, ovanför listan och i detaljerna */
+.larare-ui .et-panelhuvud { display: flex; align-items: center; justify-content: space-between; gap: var(--lu-avst-8); font-size: var(--lu-text-3); }
+.larare-ui .et-panelhuvud b { font-weight: 600; }
+.larare-ui .et-namnruta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--lu-avst-8); }
+.larare-ui .et-namnruta .mm-namn { flex: 1 1 180px; min-width: 0; }
+.larare-ui .et-bekrafta { padding: var(--lu-avst-4) 0 var(--lu-avst-4) var(--lu-avst-16); border-left: 3px solid var(--lu-linje); font-size: var(--lu-text-2); }
+.larare-ui .et-bekrafta.farlig { border-left-color: var(--lu-ta-bort); }
+.larare-ui .et-bekrafta-text { margin: 0 0 var(--lu-avst-8); overflow-wrap: anywhere; }
+.larare-ui .et-mynt-bekrafta:not(:empty) { margin-top: var(--lu-avst-12); }
+.teacher-dark.larare-ui :is(.cred-panel, .acct-editor) { padding: var(--lu-avst-12) 0; border: 0; border-block: 1px solid var(--lu-linje); border-radius: 0; background: none; }
+.teacher-dark.larare-ui .cred-panel { border-top-color: var(--lu-uppmarksamhet); }
+.teacher-dark.larare-ui .acct-tbl .ae-invalid .cell { border-color: var(--lu-uppmarksamhet); }
+.teacher-dark.larare-ui .member-row { border: 0; background: none; color: var(--lu-text); font-size: var(--lu-text-2); }
+
+/* --- Smal lista: med detaljerna öppna, eller på en liten skärm --------------------------- */
+@container kl-lista (max-width: 839px) {
+  .larare-ui .et-rad, .larare-ui .et-admin .et-rad {
+    display: flex; flex-wrap: wrap; gap: 0 var(--lu-avst-12); padding: var(--lu-avst-4) 0 var(--lu-avst-8);
+  }
+  .larare-ui .et-rad.et-huvud { display: none; }
+  .larare-ui .et-namn { flex: 1 1 calc(100% - 100px); }
+  .larare-ui .et-namn .lu-radknapp { min-height: 40px; }
+  .larare-ui .et-mer { order: 1; margin-left: auto; }
+  .larare-ui :is(.et-anv, .et-los, .et-mynt, .et-md) { order: 2; color: var(--lu-text); }
+  .larare-ui .et-anv { margin-left: 36px; }
+  .larare-ui .et-rad::after { content: ""; order: 1; flex-basis: 100%; height: 0; }
+  .larare-ui .et-lbl { display: inline; }
+}
+@container kl-lista (max-width: 520px) {
+  .larare-ui :is(.et-los, .et-mynt, .et-md) { flex-basis: calc(100% - 48px); margin-left: 36px; }
+  .larare-ui .et-panel { margin-left: 0; }
+  .larare-ui .et-sok { flex-basis: 100%; }
+}
+
+/* --- Matchdagens inställningar ------------------------------------------------------------ */
+.larare-ui .mda-form { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--lu-avst-16); font-size: var(--lu-text-2); }
+.larare-ui .mda-form b { font-weight: 550; }
+.larare-ui .mda-kalla { margin: 0; }
+.larare-ui .mda-del { min-width: 0; margin: 0; padding: 0; border: 0; }
+.larare-ui .mda-del legend { padding: 0 0 var(--lu-avst-4); color: var(--lu-text); font-weight: 600; }
+.larare-ui .mda-del h4 { margin: var(--lu-avst-12) 0 var(--lu-avst-4); color: var(--lu-text); font-size: var(--lu-text-2); font-weight: 600; }
+.larare-ui .mda-del > .lu-hjalp { margin: var(--lu-avst-4) 0 0; }
+.larare-ui :is(.mda-kryss, .mda-rad-val) { display: flex; flex-wrap: wrap; gap: 0 var(--lu-avst-24); }
+.larare-ui .mda-folj { flex-direction: column; }
+.larare-ui .mda-val { display: inline-flex; align-items: center; gap: var(--lu-avst-8); min-height: 40px; color: var(--lu-text); font-weight: 400; cursor: pointer; }
+.larare-ui .mda-val input { flex: none; }
+.larare-ui .mda-val small { color: var(--lu-text-svag); font-size: var(--lu-text-1); }
+.larare-ui .mda-tal { min-width: 48px; font-variant-numeric: tabular-nums; }
+.larare-ui .mda-tabeller { gap: 0 var(--lu-avst-12); }
+.larare-ui .mda-antal { margin-left: var(--lu-avst-4); color: var(--lu-text-svag); font-weight: 400; }
+.larare-ui .mda-dolt .mda-dolt-text { display: none; }
+.larare-ui .mda-dolt.mda-dolt-vald { color: var(--lu-text-svag); }
+.larare-ui .mda-dolt.mda-dolt-vald .mda-dolt-text { display: inline; }
+.larare-ui .mda-tom { padding-left: var(--lu-avst-16); border-left: 3px solid var(--lu-uppmarksamhet); }
+.larare-ui .mda-tom[hidden] { display: none; }
+.larare-ui .mda-resultat { margin: 0; }
+.larare-ui .mda-form .lu-reglage:disabled { opacity: 0.5; cursor: default; }
+.larare-ui .mda-lagnamn .lu-hjalp { margin: 0; }
+
+/* --- Bråkresans rekommendationer --------------------------------------------------------------- */
+.larare-ui .kl-rek .brr-utm { max-height: none; padding: 0; border: 0; }
+.larare-ui .kl-rek .brr-grupp { grid-template-columns: minmax(0, 1fr); }
+.larare-ui .kl-rek .brr-grupp-namn { font-size: var(--lu-text-1); font-weight: 600; text-transform: none; }
+.larare-ui .kl-rek .brr-komm { width: 100%; box-sizing: border-box; }
+.larare-ui .kl-rek .brr-rek { padding: var(--lu-avst-8) 0; border: 0; border-top: 1px solid var(--lu-linje); border-radius: 0; background: none; }

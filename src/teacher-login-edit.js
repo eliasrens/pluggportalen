@@ -9,6 +9,7 @@
 // Laddas dynamiskt från medlemshanteraren (teacher-class-accounts.js).
 // ============================================================================
 
+import { lasTema } from "./larare-ui/tema.js";
 import { el, errText, esc, icon } from "./teacher-shared.js";
 import { avatarEmoji } from "./avatars.js";
 import { generatePassword } from "./teacher-class-accounts.js";
@@ -25,7 +26,7 @@ const defaultApi = () => import("./data-student-login.js");
  */
 export function openLoginEditor(student, { onSaved, api, passwordOnly = false } = {}) {
   const name = student.namn || student.username || student.id;
-  const overlay = el(`<div class="cx-modal-overlay teacher-dark le-modal" role="dialog" aria-modal="true"
+  const overlay = el(`<div class="cx-modal-overlay teacher-dark larare-ui le-modal" data-tema="${lasTema()}" role="dialog" aria-modal="true"
       aria-label="Redigera inloggning – ${esc(name)}">
     <div class="cx-modal">
       <button class="cx-modal-close" aria-label="Stäng">✕</button>
@@ -144,19 +145,23 @@ export function openLoginEditor(student, { onSaved, api, passwordOnly = false } 
     }
   });
 
+  const fore = document.activeElement;
   const close = () => {
     overlay.remove();
-    document.removeEventListener("keydown", onKey);
+    if (fore?.isConnected) fore.focus();
+    document.removeEventListener("keydown", onKey, true);
   };
   const onKey = (e) => {
-    if (e.key === "Escape") close();
+    if (e.key !== "Escape") return;
+    e.stopImmediatePropagation(); // bara dialogen stängs, inte elevens detaljer bakom (#995)
+    close();
   };
   $(".cx-modal-close").addEventListener("click", close);
   $(".le-cancel").addEventListener("click", close);
   overlay.addEventListener("click", (e) => {
     if (e.target === overlay) close();
   });
-  document.addEventListener("keydown", onKey);
+  document.addEventListener("keydown", onKey, true);
   // Årskurskonto (#679): bara lösenordet får bytas (§2.1) – användarnamnet låses.
   if (passwordOnly) {
     userIn.disabled = true;

@@ -17,6 +17,9 @@ export async function sparaKlass(cls, { pa, inst }) {
   cls.matchdagenInst = normalizeInst(inst);
   return cls.matchdagenInst;
 }
+export async function sparaKlassPa(cls, pa) {
+  cls.enabledModules = nyaEnabledModules(cls, pa);
+}
 export async function sparaElevModuler(cls, uids, pa) {
   cls.elevModuler = nyaElevModuler(cls, uids, pa);
 }

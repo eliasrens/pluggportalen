@@ -36,11 +36,13 @@ export async function withLoading(host, what, render) {
 // #805 (§3.4): båda elevsektionerna är den kompakta elevtabellen (lat, #271).
 // Inloggning = lösenord + inloggningskort (alla); Elever = samma tabell med
 // adminvalen (konton, mynt). isAdmin() är ett extra lås – reglerna spärrar ändå.
-const elevSection = (admin) => async (ctx, cls, host, store) =>
+// `mer` = sidans egna val (larare-klassen/elever.js), och tabellen lämnas tillbaka till den.
+const elevSection = (admin) => async (ctx, cls, host, store, mer = {}) =>
   (await import("./teacher-elever-tabell.js")).renderElevTabell(ctx, {
     cls,
     state: store.state,
     host,
+    ...mer,
     admin: admin && isAdmin(),
     onChange: () => store.notify(),
     creds: {
@@ -70,14 +72,14 @@ export const CLASS_SECTIONS = [
     render: elevSection(true),
   },
   {
-    // #867 (Matchdagen §1.2): Matchdagen på/av och inställningarna per elev
-    // (classes/{id}.elevModuler + matchdagenInst/{uid}), lat ur src/matchdagen/.
+    // #867 (Matchdagen §1.2): Matchdagen på/av för klassen och valda elever, ovanför
+    // elevlistan (#995). Inställningarna per elev ligger i elevens detaljer.
     key: "anpassningar",
     label: "Anpassningar per elev",
     icon: "sliders",
     what: "anpassningar",
-    render: async (ctx, cls, host, store) =>
-      (await import("./matchdagen/larare/md-anpassningar.js")).renderAnpassningar(ctx, cls, host, store),
+    render: async (ctx, cls, host, store, mer) =>
+      (await import("./matchdagen/larare/md-anpassningar.js")).renderAnpassningar(ctx, cls, host, store, mer),
   },
   {
     key: "omraden",
