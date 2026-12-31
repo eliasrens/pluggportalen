@@ -1,0 +1,94 @@
+/* ==========================================================================
+   Mattematchen (#996): listan, formuläret och en tävlings egen sida. Raderna: vy.css
+   (.uv-rad). Knappar, fält och text: former.css. Tabellerna som delas med Klassen → Hur
+   går det? har sina mått i tavling/mm-larare.css; här får de sidans linjer och färger.
+   ========================================================================== */
+
+.mmt-sida .mmt-om { max-width: 760px; margin: 0; }
+.mmt-sida .mmt-meta { margin: var(--lu-avst-4) 0 var(--lu-avst-8); font-size: var(--lu-text-2); }
+.mmt-sida .mmt-meta b { font-weight: 600; }
+
+/* --- Formuläret ---------------------------------------------------------------------- */
+.mmt-sida .mmt-form { display: grid; gap: var(--lu-avst-24); margin-top: var(--lu-avst-24); }
+.mmt-sida .mmt-form .field { margin: 0; }
+.mmt-sida .mmt-form :is(.field > label, legend) { display: block; margin: 0 0 var(--lu-avst-8); padding: 0; color: var(--lu-text); font-size: var(--lu-text-3); font-weight: 600; }
+.mmt-sida .mmt-form .hint { margin: var(--lu-avst-8) 0 0; }
+.mmt-sida .mmt-form #mmt-namn { width: 100%; max-width: 420px; }
+.mmt-sida .mmt-klasser { min-width: 0; margin: 0; padding: 0; border: 0; }
+.mmt-sida .mmt-klass-lista { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(180px, 100%), 1fr)); gap: 0 var(--lu-avst-24); }
+.mmt-sida .mmt-klass { display: flex; align-items: center; gap: var(--lu-avst-8); min-height: 40px; margin: 0; font-size: var(--lu-text-2); font-weight: 400; cursor: pointer; }
+.mmt-sida .mmt-klass-snabb { display: flex; gap: var(--lu-avst-24); }
+.mmt-sida .mmt-tider { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 180px)); gap: var(--lu-avst-16) var(--lu-avst-24); }
+.mmt-sida .mmt-tider input { width: 100%; }
+.mmt-sida .mmt-fel { flex-basis: 100%; }
+.mmt-sida .mmt-fel:empty { display: none; }
+
+/* --- Topp 25 och klasskampen ----------------------------------------------------------- */
+.mmt-sida .mmt-tva { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: var(--lu-avst-24) var(--lu-avst-48); max-width: 1100px; }
+.uv-sida.mmt-sida .uv-form.teacher-dark .mmt-kort h3 { font-size: var(--lu-text-3); }
+.mmt-sida .mmt-lista { max-height: 520px; margin: 0; padding: 0; overflow: auto; border-top: 1px solid var(--lu-linje); list-style: none; }
+.mmt-sida .mmt-rad { display: grid; grid-template-columns: 2.4em minmax(0, 1fr) auto; align-items: center; gap: var(--lu-avst-8); min-height: 48px; padding: var(--lu-avst-4) 0; border-bottom: 1px solid var(--lu-linje); font-size: var(--lu-text-2); font-variant-numeric: tabular-nums; }
+.mmt-sida .mmt-plats { color: var(--lu-text-svag); }
+.mmt-sida .mmt-namn { display: flex; flex-direction: column; min-width: 0; overflow-wrap: anywhere; }
+.mmt-sida .mmt-tal { font-weight: 550; }
+.mmt-sida .mmt-pall :is(.mmt-namn, .mmt-tal) { font-weight: 650; }
+.mmt-sida .mmt-ak-filter { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--lu-avst-24); margin: 0 0 var(--lu-avst-8); }
+.mmt-sida .mmt-ak-filter::before { content: "Årskurs"; color: var(--lu-text-svag); font-size: var(--lu-text-2); }
+.mmt-sida .mmt-ak { min-height: 40px; padding: 0; border: 0; border-bottom: 2px solid transparent; background: none; color: var(--lu-text-svag); font: 550 var(--lu-text-2)/1.45 var(--lu-typsnitt); cursor: pointer; }
+.mmt-sida .mmt-ak:hover { color: var(--lu-text); }
+.mmt-sida .mmt-ak[aria-pressed="true"] { border-color: var(--lu-markering); color: var(--lu-text); }
+
+/* --- Resultatet ---------------------------------------------------------------------------- */
+.mmt-sida .mmt-historik { display: grid; gap: var(--lu-avst-24); }
+.mmt-sida .mmt-historik > .lu-fakta { max-width: 760px; }
+
+/* --- Tabellerna: tunna linjer och namnen till vänster ------------------------------------------ */
+:is(.mmt-sida, .mmt-ruta) .table-scroll { overflow-x: auto; border: 0; border-radius: 0; background: none; }
+:is(.mmt-sida, .mmt-ruta) .tbl { width: 100%; max-width: 960px; margin: 0; border-collapse: collapse; font-size: var(--lu-text-2); font-variant-numeric: tabular-nums; }
+:is(.mmt-sida, .mmt-ruta) .tbl:is(.tbl, .lrt-tbl) :is(th, td):is(th, td) { height: 44px; padding: var(--lu-avst-4) var(--lu-avst-12) var(--lu-avst-4) 0; border-bottom: 1px solid var(--lu-linje); background: none; color: var(--lu-text); font-size: var(--lu-text-2); font-weight: 400; text-align: left; }
+:is(.mmt-sida, .mmt-ruta) .tbl:is(.tbl, .lrt-tbl) .lrt-num:is(th, td) { text-align: right; }
+:is(.mmt-sida, .mmt-ruta) .tbl:is(.tbl, .lrt-tbl) thead th:is(th, td) { height: 40px; color: var(--lu-text-svag); font-size: var(--lu-text-1); font-weight: 500; }
+:is(.mmt-sida, .mmt-ruta) .tbl:is(.tbl, .lrt-tbl) :is(.lrt-name, .mmt-tabeller th[scope="row"]):is(th, td) { font-weight: 550; }
+.mmt-sida .mmt-totalt-tbl.tbl { min-width: 0; }
+.mmt-sida .mmt-totalt-tbl.tbl .mmt-tot-ak :is(th, td):is(th, td) { font-weight: 600; }
+.mmt-sida .mmt-totalt-tbl.tbl .mmt-tot-skola :is(th, td):is(th, td) { border-top: 1px solid var(--lu-kant); font-weight: 600; }
+.mmt-sida .lrt-row:hover .lrt-name-txt { text-decoration: underline 1px; text-underline-offset: 5px; }
+.mmt-sida .lrt-row:is(.lrt-row):focus-visible { outline: 2px solid var(--lu-markering); outline-offset: -2px; }
+.mmt-sida .tbl.lrt-tbl .lrt-not-started td:is(td), :is(.mmt-sida, .mmt-ruta) .lrt-dash, .mmt-ruta .mmt-tab-row.tom td:is(td) { color: var(--lu-text-svag); }
+:is(.mmt-sida, .mmt-ruta) .tbl:is(.tbl, .lrt-tbl) .lrt-pct.lag:is(th, td) { color: var(--lu-uppmarksamhet); font-weight: 600; }
+.mmt-sida .lrt-badge { display: none; } /* strecken i raden säger samma sak */
+.mmt-sida .lrt-name .cx-avatar { display: inline-block; width: 24px; margin: 0 var(--lu-avst-8) 0 0; text-align: center; }
+.mmt-sida .lrt-sort:is(.lrt-sort, :hover) { gap: var(--lu-avst-4); width: auto; min-height: 32px; padding: 0; border: 0; background: none; color: inherit; font: 500 var(--lu-text-1)/1.3 var(--lu-typsnitt); text-align: inherit; }
+.mmt-sida .lrt-th.lrt-num .lrt-sort { flex-direction: row-reverse; margin-left: auto; }
+.mmt-sida .lrt-th.active .lrt-sort:is(.lrt-sort, :hover) { color: var(--lu-text); }
+.mmt-sida .lrt-th:not(.active) .lrt-arrow { visibility: hidden; }
+.mmt-sida .lrt-summary { display: flex; flex-wrap: wrap; gap: 0 var(--lu-avst-24); margin: 0 0 var(--lu-avst-8); color: var(--lu-text-svag); font-size: var(--lu-text-2); }
+.mmt-sida .lrt-summary b { color: var(--lu-text); }
+.mmt-sida .cx-legend.lrt-legend { display: block; margin: var(--lu-avst-8) 0 0; }
+.mmt-sida .cx-legend .cx-legend-tip { color: var(--lu-text-svag); font-size: var(--lu-text-2); font-weight: 400; }
+:is(.mmt-sida, .mmt-ruta) .lrt-bar { height: 6px; border-radius: 3px; background: var(--lu-linje); }
+
+@media (max-width: 560px) {
+  :is(.mmt-sida, .mmt-ruta) .mmt-tabeller.tbl { min-width: 0; }
+  :is(.mmt-sida, .mmt-ruta) .mmt-tabeller .mmt-bar-col { display: none; } /* siffran bredvid säger samma sak */
+}
+
+/* --- Nollställ ------------------------------------------------------------------------------- */
+.mmt-sida .mmt-farlig p { margin: 0 0 var(--lu-avst-16); font-size: var(--lu-text-2); }
+.mmt-sida .mmt-farlig .field { display: block; margin: 0 0 var(--lu-avst-8); font-size: var(--lu-text-2); font-weight: 400; }
+.mmt-sida .mmt-farlig .field input { display: block; width: 100%; max-width: 420px; margin-top: var(--lu-avst-4); }
+.mmt-sida .mmt-farlig .row-inline { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--lu-avst-24); }
+
+/* --- Elevens ruta: ligger ovanpå sidan ------------------------------------------------------------ */
+.larare-ui.mmt-ruta { --t-text: var(--lu-text); --t-muted: var(--lu-text-svag); --t-border: var(--lu-linje); background: color-mix(in srgb, var(--lu-bakgrund) 78%, transparent); color: var(--lu-text); font-family: var(--lu-typsnitt); }
+.larare-ui.mmt-ruta .cx-modal { border: 1px solid var(--lu-linje); border-radius: var(--lu-horn-3); background: var(--lu-bakgrund); box-shadow: var(--lu-skugga); color: var(--lu-text); }
+.larare-ui.mmt-ruta .cx-modal-close { border-radius: var(--lu-horn-2); background: none; color: var(--lu-text-svag); }
+.larare-ui.mmt-ruta .cx-modal-close:hover { background: var(--lu-hovring); color: var(--lu-text); }
+.larare-ui.mmt-ruta .cx-modal-close:focus-visible { outline: 2px solid var(--lu-markering); outline-offset: 2px; }
+.larare-ui.mmt-ruta .cx-modal-name { color: var(--lu-text); font-size: var(--lu-text-4); font-weight: 600; }
+.larare-ui.mmt-ruta .cx-modal-avatar { font-size: var(--lu-text-5); }
+.larare-ui.mmt-ruta :is(.cx-modal-sub, .hint, .cx-stat-lbl) { color: var(--lu-text-svag); font-size: var(--lu-text-2); font-weight: 400; }
+.larare-ui.mmt-ruta .cx-detail-sec h3 { color: var(--lu-text); font-size: var(--lu-text-3); font-weight: 600; letter-spacing: 0; text-transform: none; }
+.larare-ui.mmt-ruta .cx-stat { padding: 0; border: 0; background: none; text-align: left; }
+.larare-ui.mmt-ruta .cx-stat .cx-stat-num.cx-stat-num { color: var(--lu-text); font-size: var(--lu-text-4); font-weight: 600; }
+.larare-ui.mmt-ruta .cx-stat.lrt-pct.lag .cx-stat-num { color: var(--lu-uppmarksamhet); }

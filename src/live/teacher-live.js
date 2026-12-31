@@ -18,10 +18,11 @@ import { getParams } from "../ui.js";
 import { auth } from "../firebase-config.js";
 import * as data from "../data.js";
 import { myRole, filterClasses } from "../teacher-role.js";
-import { gallandeKlass, onKlass } from "../teacher-classes-store.js";
+import { gallandeKlass } from "../teacher-classes-store.js";
 import { syncLiveClock } from "./live-clock.js";
 import { avsnitt, fallbar, h, knapp, sidhuvud } from "../larare-ui/index.js";
 import { enkelYta, felText, oppnaYta, tillbaka } from "../larare-undervisning/vy.js";
+import { foljKlassen } from "../larare-undervisning/klassval.js";
 import { aktivaRader, foljAktiva } from "./teacher-live-aktiva.js";
 import { renderCreateForm } from "./teacher-live-form.js";
 import { renderHistoryList, renderHistoryDetail } from "./teacher-live-history.js";
@@ -101,22 +102,4 @@ function visaMatcher(ctx, rot, role, cleanups) {
     },
   }));
   renderHistoryList(ctx, historik, role);
-}
-
-/**
- * Klassen i menyn är förvald i formuläret. Byts den i menyn byts den här också, så länge
- * läraren inte har kryssat i andra klasser själv. Svarar med en funktion som slutar följa.
- */
-function foljKlassen(host, startKlass) {
-  let forvald = null;
-  const valj = (id) => {
-    const rutor = [...host.querySelectorAll('input[name="klass"]')];
-    const ny = rutor.find((r) => r.value === id);
-    if (!ny || rutor.some((r) => r.checked && r.value !== forvald)) return;
-    for (const r of rutor) r.checked = r === ny;
-    forvald = id;
-    ny.dispatchEvent(new Event("change", { bubbles: true }));
-  };
-  valj(startKlass);
-  return onKlass(valj);
 }

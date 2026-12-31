@@ -9,12 +9,14 @@
 //   * en Live-match som pågår med 4B; 4A har fokusläge (ur #804-sådden)
 //   * 4A har tilldelade områden (Kom igång steg 2 klart för årskurskontot)
 //   * läxor, frågestunder och avslutade Live-matcher: undervisning.js (#996)
+//   * Mattematchen: mattematchen.js (#996)
 //   * prov med alla frågetyper och elevernas svar: prov.js (#996)
 // ============================================================================
 
 import { seed as minaKlasser } from "../mina-klasser-stubs/seed.js";
 import { ENKLA, seed as prov } from "./prov.js";
 import { seed as undervisning } from "./undervisning.js";
+import { seed as mattematchen } from "./mattematchen.js";
 
 const dag = (n) => {
   const d = new Date();
@@ -88,5 +90,6 @@ export function seed(satt) {
     createdBy: "stub-admin", createdByName: "Elias", createdAt: ts(5 * 6e4),
   });
   undervisning(satt);
+  mattematchen(satt);
   prov(satt);
 }
