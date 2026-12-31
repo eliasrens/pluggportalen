@@ -249,7 +249,7 @@ tillfälle → 60/85, så att reglerna godtar t.ex. ett omprov av det).
   fråga till, `hamtaKlassensTillfallen`, och låter dem gå före kopian
   `provInfo.granser` i rättningen: `medTillfallensGranser`). Kontrollen
   "Färggränser: gul från X %, grön från Y %" (`prov-granser-kontroll.js`) sitter i
-  rättningsvyns huvud i alla lägen och går att ändra när som helst, även efter
+  rättningsvyn, under huvudet, i alla lägen och går att ändra när som helst, även efter
   stängning och tillbakalämning: ett giltigt värde ritar om vyerna direkt, och
   sparas (en skrivning på tillfället) när fältet lämnas / Enter. Ändrar läraren
   provets gränser i Mina prov och provet har tillfällen med andra gränser frågar
@@ -494,8 +494,9 @@ Lärarsidans grupp **Prov** (`TEACHER_GROUPS`) med fliken **Mina prov**
 | Fil | Gör |
 | --- | --- |
 | `page-larare-prov.js` | route: `?vy=mina` (standard), `?vy=ny`, `&id=` (redigera), `&kopia=` (kopiera → osparat utkast); laddar `prov-larare.css` |
-| `provl-lista.js` | Mina prov + kollegors (hopfällda): namn, frågor, senast ändrat, ägare. Redigera/Radera bara med `canEditArea`; Kör i klass, Förhandsvisa och Kopiera för alla. Radera bekräftas i en ruta på sidan |
+| `provl-lista.js` | Mina prov + kollegors (hopfällda): namn, frågor, senast ändrat, ägare. Redigera/Radera bara med `canEditArea`; Kör i klass, Förhandsvisa och Kopiera för alla. Redigera och Kör i klass ligger på raden, resten i ⋯ och i detaljerna (#996). Radera bekräftas i sidan |
 | `provl-redigera.js` | uppgifter + inställningar (§3), frågekort (⋮⋮ / Flytta till… / Alt + pil via `provl-flytta.js` (#763), Redigera Duplicera Ta bort + Ångra), "Lägg till fråga" (typväljaren → formuläret), Spara (`tillDokument` → `setDoc`), lämna-vakt vid osparat |
+| `provl-fragekort.js` | frågekorten i redigeraren och "Lägg till fråga" (#996, förr i `provl-redigera.js`) |
 | `provl-fragaform.js` | ett formulär per typ, `onSubmit(falt) → { ok, errors }` |
 | `provl-ai.js` | "Skapa med AI" (§8.2): val → `buildProvPrompt` → klistra in → Granska (`tolkaAiJson` = `validateProv`) → frågorna läggs sist |
 | `provl-forhandsvisa.js` | "Förhandsvisa som elev": `delaUppProv` (inget facit) + C:s `renderaFragor`, inget sparas |
@@ -564,7 +565,9 @@ Förhandsvisning utan Firebase: `preview/preview-prov-larare.html`
 | `prov-watch.js` | menylänken + elevens lista: EN `onSnapshot` på öppna tillfällen, ETT `getDocs` på tillbakalämnade |
 | `prov-tillfalle-data.js` | lärarens skrivningar: `skapaTillfalle`, `oppnaTillfalle`, `stangTillfalle`, `raderaTillfalle`, `hamtaSvar` |
 | `prov-tillfalle-rutor.js` | rutorna Kör i klass / Öppna / Stäng / Radera (aldrig `confirm()`) |
-| `prov-tillfallen-sida.js` | fliken `#/larare/prov/tillfallen` och översikten `#/larare/prov/tillfalle?t=` |
+| `prov-tillfallen-sida.js` | fliken `#/larare/prov/tillfallen` |
+| `prov-tillfalle-sida.js` | översikten `#/larare/prov/tillfalle?t=` (#996, förr i `prov-tillfallen-sida.js`) |
+| `prov-tillfalle-val.js` | vad läraren kan göra med ett tillfälle; samma val i listan och översikten (#996) |
 
 Förhandsvisning utan Firebase: `preview/preview-prov-elev.html` (alla frågetyper,
 nätfel, offline, "läraren stänger", `?kvar=4`) och `preview/preview-prov-tillfallen.html`
@@ -624,7 +627,8 @@ som skriver som "skriver fortfarande" och kommer med när vyn laddas om.
 | `prov-resultat-modell.js` | `resultatModell` (elevens resultat, #765: `avsnitt`, `poster[].kriterier`) och `avsnittsPoang` |
 | `prov-rattning-data.js` | `laddaRattning` (en gång), `sparaRattningar`, `lamnaTillbaka`, `angraTillbaka` – batchar med hela dokument |
 | `prov-ratta-lager.js` | vyns tillstånd + autosparningen (`skapaSparare` med `LARARENS_SPARNING`) |
-| `prov-ratta-sida.js` | route, skalet (räknaren, Lämna tillbaka till alla rättade, flikarna, Dölj namn), rutan, tangentbordet |
+| `prov-ratta-sida.js` | route, skalet (räknaren, Lämna tillbaka till alla rättade, flikarna, Dölj namn) |
+| `prov-ratta-lamna.js`, `prov-ratta-tangenter.js` | rutan Lämna tillbaka, tangentbordet (#996, förr i `prov-ratta-sida.js`) |
 | `prov-ratta-lagen.js` | `perFraga(v)` och `perElev(v)` |
 | `prov-ratta-kort.js` | ett kort: Rätt/Delvis/Fel, poäng (fält + snabbknappar 0, ½ … max, över 6 p − och +, #764), kommentar, Auto-etiketten, kriterierna, "Godkänn även" |
 | `prov-svar-vy.js` | typernas svarsbild (alternativ, text, ✓/½/✗) |

@@ -26,6 +26,14 @@ it("ihopfällbara delar: aria-expanded följer med, och att öppna en stänger a
   assert.equal(b.getAttribute("aria-controls"), yta.getAttribute("id"));
 });
 
+it("rubriken och infotexten läses som skilda ord", () => {
+  assert.equal(ui.avsnitt("Klasserna", "den här veckan").textContent, "Klasserna den här veckan");
+  assert.equal(ui.avsnitt("Klasserna").textContent, "Klasserna");
+  const text = (o) => ui.fallbar({ innehall: "", ...o }).querySelector(".lu-falltext").textContent;
+  assert.equal(text({ rubrik: "Kollegors prov", info: "2 prov" }), "Kollegors prov 2 prov");
+  assert.equal(text({ rubrik: "Historik" }), "Historik");
+});
+
 describe("reglaget", () => {
   it("slår om direkt, sparar en gång och visar Sparat", async () => {
     const sparade = [];

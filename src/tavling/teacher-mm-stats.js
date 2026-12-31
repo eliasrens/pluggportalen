@@ -80,9 +80,9 @@ function summaryHtml(rows) {
 
 /**
  * Rita den sorterbara tabellen för en klass i en tävling.
- * @param {{ students:object[], statsById:Map, competition:object, loadTraining?:Function }} opts
+ * @param {{ students:object[], statsById:Map, competition:object, loadTraining?:Function, onOppna?:(ruta:HTMLElement, rad:HTMLElement)=>void }} opts
  */
-export function renderMmTable(ctx, host, { students, statsById, competition, loadTraining }) {
+export function renderMmTable(ctx, host, { students, statsById, competition, loadTraining, onOppna }) {
   ensureMmTeacherCss();
   const list = Array.isArray(students) ? students : [];
   if (!list.length) {
@@ -114,7 +114,8 @@ export function renderMmTable(ctx, host, { students, statsById, competition, loa
   const open = (tr) => {
     const id = tr?.dataset.student;
     if (!byId.has(id)) return;
-    openMmStudentDetail(byId.get(id), rowById.get(id), { competition, loadTraining });
+    const { ruta } = openMmStudentDetail(byId.get(id), rowById.get(id), { competition, loadTraining });
+    onOppna?.(ruta, tr);
   };
   tbody.addEventListener("click", (e) => open(e.target.closest("tr.lrt-row")));
   tbody.addEventListener("keydown", (e) => {
@@ -214,7 +215,7 @@ export function openMmStudentDetail(student, row, { competition, loadTraining } 
       console.warn("[Mattematchen] träningstotal", err);
       if (overlay.isConnected) tHost.innerHTML = `<p class="hint">Inte tillgänglig just nu (index saknas eller ingen behörighet).</p>`;
     });
-  return { close };
+  return { close, ruta: overlay };
 }
 
 /** Periodväljarens text: "Mattematchen oktober · Aktiv · 12 okt 08:00 – …". */

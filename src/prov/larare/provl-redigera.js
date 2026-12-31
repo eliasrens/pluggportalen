@@ -5,8 +5,7 @@
 //   #/larare/prov?vy=ny              nytt prov
 //   #/larare/prov?vy=ny&id=<id>      redigera (bara ägaren/admin – andra kopierar)
 //   #/larare/prov?vy=ny&kopia=<id>   kopia → osparat utkast med "(kopia)"
-// Provets uppgifter + inställningar, frågekorten (flytta med ⋮⋮/"Flytta till…"/
-// Alt + pil – provl-flytta.js, #763 –, duplicera, ta bort, redigera i kortet), "Lägg till fråga" (typväljaren → typens formulär),
+// Provets uppgifter + inställningar, frågekorten och "Lägg till fråga" (provl-fragekort.js),
 // "Skapa med AI" (provl-ai.js), "Förhandsvisa som elev" (provl-forhandsvisa.js),
 // "Skriv ut" (prov-utskrift.js, #747)
 // och "Kör i klass" (provtillfället, #740).
@@ -18,30 +17,25 @@ import { el, esc, icon } from "../../teacher-shared.js";
 import { myRole } from "../../teacher-role.js";
 import { GRADES } from "../../grades.js";
 import { armeraLamnaVakt } from "../../hitta-ratt/hr-lamna-vakt.js";
-import { fragetyp } from "../prov-fragetyper.js";
-import { fragaNummer } from "../prov-modell.js";
-import { poangP } from "../prov-poang.js";
+import { h, knapp, knapprad, sidhuvud } from "../../larare-ui/index.js";
+import { enkelYta, felText as felRad, tillbaka } from "../../larare-undervisning/vy.js";
 import { granserFor } from "../prov-statistik.js";
-import { TIDSGRANS_MAX, TIDSGRANS_MIN, stavfelFor, tolkaTidsgrans, typValjare } from "../prov-validera.js";
+import { TIDSGRANS_MAX, TIDSGRANS_MIN, tolkaTidsgrans } from "../prov-validera.js";
 import { kanAndra } from "../prov-lista-ops.js";
-import {
-  avsnittSummor, bild, dupliceraFraga, fragaRubrik, fragaText, kopieraProv, nyttProv, provFranDok,
-  provSumma, sparaFraga, taBortFraga, tillDokument, tomFraga,
-} from "../prov-redigera-ops.js";
-import { flyttaTillIndex } from "../prov-flytta-ops.js";
-import { byggFragaForm } from "./provl-fragaform.js";
-import { flyttaTillHtml, handtagHtml, kopplaFlytt } from "./provl-flytta.js";
+import { bild, kopieraProv, nyttProv, provFranDok, tillDokument } from "../prov-redigera-ops.js";
+import { fragekort } from "./provl-fragekort.js";
 import { myntFalt } from "./provl-mynt.js";
 import { bedomningFalt } from "./provl-bedomning.js";
-import { felText, hamtaProv, raderaProv, sparaProv } from "./provl-data.js";
+import { felText, hamtaProv, sparaProv } from "./provl-data.js";
 import { HASH } from "./page-larare-prov.js";
-import { korIKlass, raderaRuta } from "./provl-lista.js";
+import { fragaRadera, korIKlass } from "./provl-lista.js";
 
 const LAMNA_TEXT = "Du har ändringar i provet som inte är sparade. Vill du lämna utan att spara?";
 let flash = null; // { id, html } – meddelande efter sparning, visas en gång
 
 export async function renderRedigera(ctx, host, { id, kopia } = {}) {
-  host.replaceChildren(el(`<div class="spinner">Laddar provet…</div>`));
+  // Direkt, före första läsningen: ett sparat formulär ska vara borta när det kollar om något är osparat.
+  host.replaceChildren(enkelYta(h("p", { class: "lu-svag", role: "status" }, "Laddar provet…")));
   let role, dok = null;
   try {
     [role, dok] = await Promise.all([myRole(), id || kopia ? hamtaProv(id || kopia) : null]);
@@ -62,12 +56,8 @@ export async function renderRedigera(ctx, host, { id, kopia } = {}) {
 }
 
 function fel(ctx, host, text, kopiaId) {
-  const vy = el(`<div class="panel provl-fel" role="alert"><p>${esc(text)}</p>
-    <div class="provl-knappar">${kopiaId ? `<button class="btn gron" data-act="kopia">${icon("copy", 16)}<span>Kopiera provet</span></button>` : ""}
-    <button class="btn" data-act="tillbaka">← Mina prov</button></div></div>`);
-  vy.querySelector('[data-act="tillbaka"]').addEventListener("click", () => ctx.go(HASH));
-  vy.querySelector('[data-act="kopia"]')?.addEventListener("click", () => ctx.go(`${HASH}?vy=ny&kopia=${encodeURIComponent(kopiaId)}`));
-  host.replaceChildren(vy);
+  host.replaceChildren(enkelYta(tillbaka("Mina prov", HASH), sidhuvud({ rubrik: "Prov" }), felRad(text),
+    kopiaId && knapprad(knapp({ text: "Kopiera provet", ikon: "copy", onClick: () => ctx.go(`${HASH}?vy=ny&kopia=${encodeURIComponent(kopiaId)}`) }))));
 }
 
 const checked = (on) => (on ? "checked" : "");
@@ -75,16 +65,14 @@ const checked = (on) => (on ? "checked" : "");
 function ritaRedigerare(ctx, host, st) {
   const p = st.prov;
   const ins = p.installningar;
-  const titel = st.id ? `Redigera ”${esc(p.namn)}”` : st.kopiaAv ? `Kopia av ”${esc(st.kopiaAv)}”` : "Nytt prov";
-  const vy = el(`<form class="provl-redigera" novalidate>
-    <div class="provl-redigera-topp">
-      <h2 class="subhead">${titel}</h2>
-      <span class="provl-knappar">
-        <button type="button" class="btn small ghost" data-act="omrade">${icon("book", 16)}<span>Hämta från område</span></button>
-        <button type="button" class="btn small ghost" data-act="ai">${icon("sparkle", 16)}<span>Skapa med AI</span></button>
-        <button type="button" class="btn small" data-act="forhand">${icon("eye", 16)}<span>Förhandsvisa som elev</span></button>
-        <button type="button" class="btn small ghost" data-act="skrivut">${icon("printer", 16)}<span>Skriv ut</span></button>
-      </span>
+  const rubrik = st.id ? `Redigera ”${p.namn}”` : st.kopiaAv ? `Kopia av ”${st.kopiaAv}”` : "Nytt prov";
+  const start = st.prov; // Ångra går tillbaka hit
+  const vy = el(`<form class="provl-redigera teacher-dark uv-form uv-smal" novalidate>
+    <div class="provl-knappar provl-redigera-topp">
+      <button type="button" class="btn small ghost" data-act="omrade">${icon("book", 16)}<span>Hämta från område</span></button>
+      <button type="button" class="btn small ghost" data-act="ai">${icon("sparkle", 16)}<span>Skapa med AI</span></button>
+      <button type="button" class="btn small" data-act="forhand">${icon("eye", 16)}<span>Förhandsvisa som elev</span></button>
+      <button type="button" class="btn small ghost" data-act="skrivut">${icon("printer", 16)}<span>Skriv ut</span></button>
     </div>
     ${st.kopiaAv ? `<p class="hint">Kopian är inte sparad än. Ändra det du vill och spara – originalet påverkas inte.</p>` : ""}
     <div class="provl-msg" aria-live="polite">${flash && flash.id === st.id ? flash.html : ""}</div>
@@ -114,8 +102,11 @@ function ritaRedigerare(ctx, host, st) {
       <div class="provl-lagg-till-host"></div>
     </section>
     <div class="provl-fel-rad" role="alert" hidden></div>
-    <div class="provl-knappar provl-spara-rad">
-      <button type="submit" class="btn gron" data-act="spara">${icon("save", 16)}<span>Spara provet</span></button>
+    <div class="provl-radera"></div>
+    <div class="uv-spararad">
+      <span class="uv-osparat" role="status"></span>
+      <button type="submit" class="btn uv-huvud" data-act="spara">${icon("save", 16)}<span>Spara provet</span></button>
+      <button type="button" class="btn ghost" data-act="angra" hidden>Ångra</button>
       <button type="button" class="btn ghost" data-act="tillbaka">Tillbaka</button>
       ${st.id ? `<span class="provl-spacer"></span>
         <button type="button" class="btn small" data-act="kor">${icon("users", 16)}<span>Kör i klass</span></button>
@@ -138,11 +129,21 @@ function ritaRedigerare(ctx, host, st) {
     if (smutsig && !avarmera) avarmera = armeraLamnaVakt({ text: LAMNA_TEXT });
     if (!smutsig && avarmera) slappVakt();
     $(".provl-fel-rad").hidden = true;
+    const text = smutsig ? "Du har ändringar som inte är sparade" : "";
+    if ($(".uv-osparat").textContent !== text) $(".uv-osparat").textContent = text;
+    $('[data-act="angra"]').hidden = !smutsig || !!st.kopiaAv;
   };
   const andra = (ny) => {
     st.prov = ny;
     andrad();
   };
+
+  $('[data-act="angra"]').addEventListener("click", () => {
+    slappVakt();
+    Object.assign(st, { prov: start, oppen: null });
+    ritaRedigerare(ctx, host, st);
+    host.querySelector(".lu-sidrubrik").focus();
+  });
 
   vy.querySelectorAll("[data-k]").forEach((inp) => inp.addEventListener("input", () => {
     andra({ ...st.prov, [inp.dataset.k]: inp.dataset.k === "arskurs" ? inp.value || null : inp.value });
@@ -172,123 +173,11 @@ function ritaRedigerare(ctx, host, st) {
   });
   mynt.el.after(bedomning.el);
 
-  // --- Frågekorten --------------------------------------------------------------
-  const lista = $(".provl-fragelista");
-  function ritaFragor() {
-    const fragor = st.prov.fragor;
-    const nr = fragaNummer(fragor);
-    const poangPa = st.prov.installningar.poang !== false;
-    $(".provl-fragor-rubrik").textContent = `Frågor: ${provSumma(fragor, poangPa)}`; // "12 frågor · 32 p" (#762)
-    const summor = avsnittSummor(fragor);
-    lista.replaceChildren(...fragor.map((f, i) => kort(f, i, nr[f.id], poangPa, summor[f.id])));
-    if (!fragor.length) lista.appendChild(el(`<li class="provl-tom hint">Inga frågor än. Lägg till en fråga nedan eller skapa frågor med AI.</li>`));
-    ritaLaggTill();
-  }
-
-  function kort(f, i, nummer, poangPa, summa) {
-    const typ = fragetyp(f.typ);
-    const li = el(`<li class="provl-kort${f.typ === "avsnitt" ? " provl-kort-avsnitt" : typ?.arFraga === false ? " provl-kort-text" : ""}" data-i="${i}"></li>`);
-    if (st.oppen === i) {
-      li.appendChild(byggFragaForm(f, {
-        poangPa,
-        stavfel: stavfelFor(st.prov.installningar),
-        onSubmit: (falt) => {
-          const r = sparaFraga(st.prov, i, f.typ, falt);
-          if (r.ok) {
-            st.oppen = null;
-            andra(r.prov);
-            ritaFragor();
-          }
-          return r;
-        },
-        onCancel: () => { st.oppen = null; ritaFragor(); },
-      }));
-      return li;
-    }
-    const rubrik = fragaRubrik(f);
-    const namn = nummer ? `Fråga ${nummer}` : summa ? "Avsnittet" : "Textblocket";
-    li.innerHTML = `<div class="provl-kort-huvud">
-        ${handtagHtml(namn)}
-        <span class="provl-kort-nr">${nummer ? `Fråga ${nummer}` : summa ? "Avsnitt" : "Text"}</span>
-        <span class="provl-kort-typ"><span aria-hidden="true">${typ?.ikon || "❔"}</span> ${esc(typ?.namn || f.typ)}</span>
-        <span class="provl-kort-knappar">
-          ${flyttaTillHtml}
-          <button type="button" class="btn small" data-k="redigera">${icon("pencil", 15)}<span>Redigera</span></button>
-          <button type="button" class="btn small ghost" data-k="dup" title="Duplicera" aria-label="Duplicera">${icon("copy", 15)}</button>
-          <button type="button" class="btn small ghost danger" data-k="bort" title="Ta bort" aria-label="Ta bort">${icon("trash", 15)}</button>
-        </span>
-      </div>
-      <div class="provl-kort-text-rad">${esc(fragaText(f))}</div>
-      <div class="hint provl-kort-rubrik">${esc(poangPa ? rubrik : rubrik.replace(/ · [\d,]+ p$/, ""))}</div>
-      ${summa ? `<div class="provl-kort-summa">${summa.antal} ${summa.antal === 1 ? "fråga" : "frågor"}${poangPa && summa.antal ? ` · ${poangP(summa.poang)}` : ""}</div>` : ""}
-      ${f.hjalptext ? `<div class="hint provl-kort-hjalp">Hjälptext: ${esc(f.hjalptext)}</div>` : ""}`;
-    const knapp = (k) => li.querySelector(`[data-k="${k}"]`);
-    kopplaFlytt(li, { i, fragor: st.prov.fragor, lista, onFlytta: (till, k) => flytta(i, till, k) });
-    knapp("dup").addEventListener("click", () => { andra(dupliceraFraga(st.prov, i)); ritaFragor(); });
-    knapp("redigera").addEventListener("click", () => { st.oppen = i; ritaFragor(); });
-    knapp("bort").addEventListener("click", () => {
-      const fore = st.prov;
-      andra(taBortFraga(st.prov, i));
-      ritaFragor();
-      visaMsg(`<div class="msg ok provl-angra">${namn} togs bort.
-        <button type="button" class="btn small ghost" data-angra>Ångra</button></div>`);
-      $("[data-angra]").addEventListener("click", () => { andra(fore); ritaFragor(); visaMsg(""); });
-    });
-    return li;
-  }
-  // Flytta ett kort (#763); en öppen fråga följer med sitt id, fokus följer kortet.
-  function flytta(fran, till, k) {
-    const ny = flyttaTillIndex(st.prov, fran, till);
-    if (ny === st.prov) return;
-    if (typeof st.oppen === "number") st.oppen = ny.fragor.indexOf(st.prov.fragor[st.oppen]);
-    const plats = ny.fragor.indexOf(st.prov.fragor[fran]);
-    andra(ny);
-    ritaFragor();
-    const kortEl = lista.querySelector(`[data-i="${plats}"]`);
-    kortEl?.querySelector(`[data-k="${k}"]`)?.focus({ preventScroll: true });
-    kortEl?.scrollIntoView({ block: "nearest" });
-  }
+  // --- Frågekorten (provl-fragekort.js) -------------------------------------------
   const visaMsg = (html) => { $(".provl-msg").innerHTML = html; };
-
-  // --- Lägg till fråga: typväljaren → typens formulär ------------------------------
-  function ritaLaggTill() {
-    const h = $(".provl-lagg-till-host");
-    if (st.oppen === "ny-val") {
-      const valjare = el(`<div class="panel provl-typvaljare"><div class="provl-typvaljare-topp"><b>Välj frågetyp</b>
-        <button type="button" class="btn small ghost" data-avbryt>Avbryt</button></div>
-        <div class="provl-typ-grid">${typValjare().map((t) => `<button type="button" class="provl-typ" data-typ="${t.id}">
-          <span class="provl-typ-ikon" aria-hidden="true">${t.ikon}</span><b>${esc(t.namn)}</b><span class="hint">${esc(t.beskrivning)}</span></button>`).join("")}</div></div>`);
-      valjare.querySelector("[data-avbryt]").addEventListener("click", () => { st.oppen = null; ritaLaggTill(); });
-      valjare.querySelectorAll("[data-typ]").forEach((b) => b.addEventListener("click", () => { st.oppen = `ny:${b.dataset.typ}`; ritaLaggTill(); }));
-      h.replaceChildren(valjare);
-      valjare.querySelector("[data-typ]").focus();
-      return;
-    }
-    if (typeof st.oppen === "string" && st.oppen.startsWith("ny:")) {
-      const typ = st.oppen.slice(3);
-      h.replaceChildren(el(`<div class="provl-kort provl-kort-ny"></div>`));
-      h.firstElementChild.appendChild(byggFragaForm(tomFraga(typ, st.prov.fragor), {
-        ny: true,
-        poangPa: st.prov.installningar.poang !== false,
-        stavfel: stavfelFor(st.prov.installningar),
-        onSubmit: (falt) => {
-          const r = sparaFraga(st.prov, null, typ, falt);
-          if (r.ok) {
-            st.oppen = null;
-            andra(r.prov);
-            ritaFragor();
-            lista.lastElementChild?.scrollIntoView({ block: "nearest" });
-          }
-          return r;
-        },
-        onCancel: () => { st.oppen = null; ritaLaggTill(); },
-      }));
-      return;
-    }
-    const knapp = el(`<button type="button" class="btn provl-lagg-till">${icon("plus", 16)}<span>Lägg till fråga</span></button>`);
-    knapp.addEventListener("click", () => { st.oppen = "ny-val"; ritaFragor(); });
-    h.replaceChildren(knapp);
-  }
+  const { rita: ritaFragor } = fragekort({
+    st, andra, lista: $(".provl-fragelista"), laggTill: $(".provl-lagg-till-host"), rubrikEl: $(".provl-fragor-rubrik"), msg: $(".provl-msg"),
+  });
 
   // --- Knapparna ----------------------------------------------------------------
   const visaFel = (fel) => {
@@ -365,22 +254,13 @@ function ritaRedigerare(ctx, host, st) {
   });
   $('[data-act="kopia"]')?.addEventListener("click", () => ctx.go(`${HASH}?vy=ny&kopia=${encodeURIComponent(st.id)}`));
   $('[data-act="radera"]')?.addEventListener("click", () => {
-    vy.querySelector(".provl-bekrafta-ruta")?.remove();
-    const ruta = raderaRuta(st.original?.namn || st.prov.namn, async () => {
-      try {
-        await raderaProv(st.id);
-        slappVakt();
-        ctx.go(HASH);
-      } catch (err) {
-        ruta.remove();
-        visaFel([felText(err, "Provet kunde inte raderas")]);
-      }
+    fragaRadera($(".provl-radera"), { id: st.id, namn: st.original?.namn || st.prov.namn }, () => {
+      slappVakt();
+      ctx.go(HASH);
     });
-    $(".provl-spara-rad").after(ruta);
-    ruta.querySelector('[data-act="ja"]').focus();
   });
 
-  host.replaceChildren(vy);
+  host.replaceChildren(enkelYta(tillbaka("Mina prov", HASH), sidhuvud({ rubrik }), vy));
   ritaFragor();
   if (!st.id && !st.kopiaAv && !st.prov.fragor.length) $('[data-k="namn"]').focus();
 }

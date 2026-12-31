@@ -18,8 +18,8 @@ const SRC = fileURLToPath(new URL("../src/", import.meta.url));
 const TOKENS = "larare-ui/tokens.css";
 /** Lärarens filer med ett annat namn. */
 const HELA = new Set([
-  "styles/24-innehallsstudion.css", "styles/61-laxor-oversikt.css",
-  "prov/prov-ratta.css", "prov/prov-statistik.css", "prov/prov-tillfalle.css", "prov/prov-utskrift.css",
+  "styles/24-innehallsstudion.css",
+  "prov/prov-ratta.css", "prov/prov-statistik.css", "prov/prov-utskrift.css",
   "live/formats/snilleblixt/snilleblixt-studio.css",
   ...["datakuppen", "guldrush", "kurragomma", "meteorstorm", "snilleblixt"].map((x) => `live/formats/${x}/${x}-historik.css`),
 ]);
@@ -33,19 +33,10 @@ const UNDANTAG = {
   "ekvationsresan/larare.css": 41,
   "hitta-ratt/larare/hitta-ratt-larare.css": 13,
   "klasscenter/kc-larare-pokal.css": 13,
-  "live/formats/datakuppen/datakuppen-historik.css": 5,
-  "live/formats/guldrush/guldrush-historik.css": 13,
-  "live/formats/kurragomma/kurragomma-historik.css": 15,
-  "live/formats/meteorstorm/meteorstorm-historik.css": 13,
-  "live/formats/snilleblixt/snilleblixt-historik.css": 13,
-  "live/formats/snilleblixt/snilleblixt-studio.css": 75,
-  "live/live.css": 41,
-  "prov/larare/prov-larare.css": 7,
-  "prov/prov-elev.css": 4,
-  "prov/prov-ratta.css": 51,
-  "prov/prov-statistik.css": 59,
-  "prov/prov-tillfalle.css": 30,
-  "prov/prov-utskrift.css": 38,
+  "live/formats/snilleblixt/snilleblixt-studio.css": 75, // projektorns studio, inte lärarsidan (#996)
+  "prov/larare/prov-larare.css": 1,
+  "prov/prov-statistik.css": 6,
+  "prov/prov-utskrift.css": 9,
   "schack/larare/schack-larare.css": 25,
   "styles/04-larare-bas.css": 3,
   "styles/05-larare-mork.css": 39,
@@ -63,11 +54,8 @@ const UNDANTAG = {
   "styles/30-larare-roller.css": 6,
   "styles/43-larare-mina-klasser.css": 4,
   "styles/45-larare-elever-admin.css": 7,
-  "styles/46-larare-hem.css": 12,
   "styles/48-matchdagen.css": 3,
-  "styles/56-larare-fraga.css": 46,
-  "styles/59-laxor-larare.css": 4,
-  "tavling/mm-larare.css": 20,
+  "styles/59-laxor-larare.css": 1,
   "teacher-accounts.css": 6,
   "teacher-season.css": 2,
 };

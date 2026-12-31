@@ -31,7 +31,7 @@
 .larare-ui .lu-svag { color: var(--lu-text-svag); font-size: var(--lu-text-2); font-weight: 400; }
 .larare-ui .lu-brod { margin: 0; }
 .larare-ui .lu-avsnitt { margin: var(--lu-avst-24) 0 var(--lu-avst-4); color: var(--lu-text); font-size: var(--lu-text-4); font-weight: 600; line-height: 1.35; letter-spacing: -0.01em; }
-.larare-ui .lu-avsnitt .lu-svag { margin-left: var(--lu-avst-8); letter-spacing: 0; }
+.larare-ui .lu-avsnitt .lu-svag { margin-left: var(--lu-avst-4); letter-spacing: 0; }
 /* Överst i en spalt eller under flikarna står luften redan utanför */
 .larare-ui :is(.lu-spalter > *, .lu-panel) > .lu-avsnitt:first-child { margin-top: 0; }
 .larare-ui .lu-underrubrik { margin: 0 0 var(--lu-avst-4); color: var(--lu-text); font-size: var(--lu-text-2); font-weight: 600; }

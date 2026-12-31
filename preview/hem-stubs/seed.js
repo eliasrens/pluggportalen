@@ -8,9 +8,15 @@
 //     elever som övat i veckan och elever som inte övat på över 2 veckor
 //   * en Live-match som pågår med 4B; 4A har fokusläge (ur #804-sådden)
 //   * 4A har tilldelade områden (Kom igång steg 2 klart för årskurskontot)
+//   * läxor, frågestunder och avslutade Live-matcher: undervisning.js (#996)
+//   * Mattematchen: mattematchen.js (#996)
+//   * prov med alla frågetyper och elevernas svar: prov.js (#996)
 // ============================================================================
 
 import { seed as minaKlasser } from "../mina-klasser-stubs/seed.js";
+import { ENKLA, seed as prov } from "./prov.js";
+import { seed as undervisning } from "./undervisning.js";
+import { seed as mattematchen } from "./mattematchen.js";
 
 const dag = (n) => {
   const d = new Date();
@@ -52,7 +58,7 @@ export function seed(satt) {
   satt("prov/p-brak", { namn: "Bråk – diagnos", createdBy: "stub-admin", createdByName: "Elias", fragor });
   // 4B:s prov har svar att rätta (#994): poäng och kommentar sparas när man går vidare i menyn.
   const attRatta = [...fragor, { id: "q2", typ: "fritext", fraga: "Beskriv livet på en vikingagård.", poang: 4 }];
-  satt("provTillfallen/t-vik-4b/privat/facit", { facit: { q1: 0 } });
+  satt("provTillfallen/t-vik-4b/privat/facit", { facit: { q1: { ratt: 0 } } });
   for (const [i, n] of ["hugo", "ines", "jonas", "klara", "liam", "maja"].entries()) {
     satt(`provTillfallen/t-vik-4b/svar/stub-${n}`, {
       elevId: `stub-${n}`, classId: "4b", inlamnad: true, inlamnadNar: "elev", startad: ts(3 * 864e5 - 6e4),
@@ -66,11 +72,11 @@ export function seed(satt) {
   });
   satt("provTillfallen/t-brak-4a", {
     provId: "p-brak", provNamn: "Bråk – diagnos", classId: "4a", createdBy: "stub-admin", createdByName: "Elias",
-    status: "oppet", fragor, installningar: {}, tidsgransMin: null, skapad: ts(20 * 6e4), oppnad: ts(20 * 6e4), fokus: { pa: true, doljOvrigt: true },
+    status: "oppet", fragor: ENKLA, installningar: { poang: true }, tidsgransMin: 40, helskarm: true, extraTid: { "stub-dante": 15 }, skapad: ts(20 * 6e4), oppnad: ts(20 * 6e4), fokus: { pa: true, doljOvrigt: true },
   });
   satt("provTillfallen/t-vik-4a", {
     provId: "p-vikingar", provNamn: "Vikingatiden – avstämning", classId: "4a", createdBy: "stub-admin", createdByName: "Elias",
-    status: "stangt", fragor, installningar: {}, tidsgransMin: 40, skapad: ts(9 * 864e5), oppnad: ts(9 * 864e5),
+    status: "stangt", fragor: ENKLA, installningar: { poang: true }, tidsgransMin: 40, skapad: ts(9 * 864e5), oppnad: ts(9 * 864e5),
     fokus: { pa: false, doljOvrigt: true }, rattStatus: { antal: 7, rattade: 7, tillbaka: 7 }, attRatta: false,
   });
   satt("provTillfallen/t-omprov-5a", {
@@ -83,4 +89,7 @@ export function seed(satt) {
     name: "Klassmatch: 4B mot 4A", status: "live", gameMode: "quiz", participatingClassIds: ["4b", "4a"],
     createdBy: "stub-admin", createdByName: "Elias", createdAt: ts(5 * 6e4),
   });
+  undervisning(satt);
+  mattematchen(satt);
+  prov(satt);
 }

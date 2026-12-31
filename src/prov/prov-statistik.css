@@ -1,35 +1,37 @@
 /* ==========================================================================
-   Prov (#742, §7.5) – den enkla statistiken (.provl-st-): rättningsvyns flik
+   Prov (#742, §7.5, #996) – den enkla statistiken (.provl-st-): rättningsvyns flik
    Översikt, elevvyn och fliken "Prov" i klassens statistik. Laddas DYNAMISKT
-   (laddaCss), ligger inte i styles.css (#271). Mörk lärarsida. Grön/gul/mjuk
-   röd – aldrig skrikigt – och alltid symbol + text (✓ ½ ✗ – ?).
+   (laddaCss), ligger inte i styles.css (#271). Grönt, gult och rött är provets egna
+   färggränser (#796), aldrig skrikigt, och alltid symbol + text (✓ ½ ✗ – ?).
    ========================================================================== */
 
-.provl-st {
-  --st-gron: #2fa866; --st-gron-bg: rgba(47, 168, 102, 0.2); --st-gron-text: #9fe8bf;
-  --st-gul: #d9a521; --st-gul-bg: rgba(217, 165, 33, 0.2); --st-gul-text: #f3d37f;
-  --st-rod: #d06a62; --st-rod-bg: rgba(208, 106, 98, 0.2); --st-rod-text: #f4aaa3;
-  --st-gra: rgba(255, 255, 255, 0.28); --st-gra-text: #a9b5c2;
+/* De enda färgerna: resultatets grönt, gult och rött, i mörkt och ljust läge. Allt annat
+   är lärarsidans egna (--lu-), eller den äldre lärarsidans (--t-) där statistiken visas
+   utanför .larare-ui. */
+:is(.provl-st, .provl-r) {
+  --st-gron: #6fcf97; --st-gul: #e2b84a; --st-rod: #f0907f;
+  --st-bakgrund: var(--lu-bakgrund, var(--t-surface)); --st-text: var(--lu-text, var(--t-text)); --st-svag: var(--lu-text-svag, var(--t-muted));
+  --st-linje: var(--lu-linje, var(--t-border)); --st-kant: var(--lu-kant, var(--t-border-strong)); --st-markering: var(--lu-markering, var(--t-accent));
 }
+[data-tema="ljus"] :is(.provl-st, .provl-r) { --st-gron: #1b7a48; --st-gul: #855b00; --st-rod: #b0413a; }
 .provl-st .hint { margin: 6px 0; }
 
 /* Brickor: totalen, snittet, summan per fråga */
 .provl-st-bricka, .provl-st-fsum {
-  display: inline-flex; align-items: center; gap: 5px; padding: 2px 9px; border-radius: 999px;
-  font-weight: 700; font-size: 0.9rem; white-space: nowrap; border: 1px solid transparent;
+  display: inline-flex; align-items: center; gap: 5px;
+  font-weight: 600; font-size: 0.9375rem; white-space: nowrap;
 }
-.provl-st-fsum { padding: 2px 6px; font-size: 0.78rem; gap: 3px; }
-.provl-st-gron { background: var(--st-gron-bg); color: var(--st-gron-text); border-color: rgba(47, 168, 102, 0.45); }
-.provl-st-gul { background: var(--st-gul-bg); color: var(--st-gul-text); border-color: rgba(217, 165, 33, 0.45); }
-.provl-st-rod { background: var(--st-rod-bg); color: var(--st-rod-text); border-color: rgba(208, 106, 98, 0.45); }
-.provl-st-ej { background: transparent; color: var(--st-gra-text); border: 1px dashed var(--st-gra); }
+.provl-st-fsum { font-size: 0.8125rem; gap: 3px; }
+.provl-st-gron { color: var(--st-gron); }
+.provl-st-gul { color: var(--st-gul); }
+.provl-st-rod { color: var(--st-rod); }
+.provl-st-ej { color: var(--st-svag); }
 .provl-st-ikon { font-weight: 800; }
-.provl-st-fordelning { display: inline-flex; flex-wrap: wrap; gap: 6px; }
-.provl-st-delvis-rattad { font-size: 0.75rem; color: var(--t-muted, #93a2b3); }
+.provl-st-fordelning { display: inline-flex; flex-wrap: wrap; gap: 4px 16px; }
+.provl-st-delvis-rattad { font-size: 0.75rem; color: var(--st-svag); }
 .provl-st-total { display: inline-flex; align-items: center; gap: 6px; }
 .provl-st-niva {
-  font-size: 0.75rem; font-weight: 700; padding: 1px 6px; border-radius: 6px;
-  border: 1px solid var(--t-border-strong, rgba(255, 255, 255, 0.2)); color: var(--t-text, #e7edf3);
+  font-size: 0.8125rem; font-weight: 600; padding: 0 6px; border: 1px solid var(--st-kant); border-radius: 4px; color: var(--st-text);
 }
 
 /* Toppen */
@@ -40,30 +42,27 @@
 .provl-st-verktyg { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: flex-start; margin-top: 6px; }
 .provl-st-sort { width: auto; }
 /* Färggränserna (#796): kontrollen i rättningsvyns huvud. */
-.provl-granser-kontroll { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--t-line, rgba(147, 162, 179, .25)); }
-.provl-granser-rad { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; font-weight: 600; }
+.provl-granser-rad { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
 .provl-granser-tal { width: 4.5em; text-align: center; font-variant-numeric: tabular-nums; }
-.provl-granser-text { margin: 6px 0 0; }
-.provl-granser-text[data-lage="fel"] { color: var(--t-danger, #c0392b); font-weight: 600; }
-.provl-granser-hint { margin: 4px 0 0; }
+.provl-granser-text[data-lage="fel"] { color: var(--lu-uppmarksamhet, var(--st-gul)); font-weight: 600; }
 
 /* Rutnätet: scrollar i sidled i sin egen ruta, namnkolumnen fast */
 .provl-st-scroll { overflow-x: auto; max-width: 100%; -webkit-overflow-scrolling: touch; }
-.provl-st-scroll:focus-visible { outline: 2px solid var(--t-accent, #2ec16e); outline-offset: 2px; }
+.provl-st-scroll:focus-visible { outline: 2px solid var(--st-markering); outline-offset: 2px; }
 .provl-st-tabell { border-collapse: separate; border-spacing: 0; min-width: 100%; }
-.provl-st-tabell th, .provl-st-tabell td { padding: 4px 3px; text-align: center; border-bottom: 1px solid var(--t-border, rgba(255, 255, 255, 0.09)); }
-.provl-st-tabell thead th { font-size: 0.8rem; color: var(--t-muted, #93a2b3); font-weight: 600; }
+.provl-st-tabell th, .provl-st-tabell td { padding: 4px 3px; text-align: center; border-bottom: 1px solid var(--st-linje); }
+.provl-st-tabell thead th { font-size: 0.8rem; color: var(--st-svag); font-weight: 600; }
 .provl-st-tabell tfoot th, .provl-st-tabell tfoot td { border-bottom: 0; padding-top: 8px; font-size: 0.85rem; }
 .provl-st-namnkol {
   position: sticky; left: 0; z-index: 1; text-align: left !important; min-width: 120px; max-width: 180px;
-  background: var(--t-surface, #161d26); padding-left: 6px !important; padding-right: 10px !important;
+  background: var(--st-bakgrund); padding-left: 6px !important; padding-right: 10px !important;
 }
 .provl-st-totkol { text-align: left !important; padding-right: 10px !important; white-space: nowrap; }
 .provl-st-namn, .provl-st-fnr {
-  background: none; border: 0; color: var(--t-text, #e7edf3); font: inherit; cursor: pointer; padding: 4px 2px; text-align: left;
+  background: none; border: 0; color: var(--st-text); font: inherit; cursor: pointer; padding: 4px 2px; text-align: left;
 }
 .provl-st-namn { font-weight: 600; overflow: hidden; text-overflow: ellipsis; max-width: 170px; white-space: nowrap; }
-.provl-st-namn:hover, .provl-st-fnr:hover { text-decoration: underline; color: #7ee2a8; }
+.provl-st-namn:hover, .provl-st-fnr:hover { text-decoration: underline; color: var(--st-markering); }
 .provl-st-fnr { font-weight: 700; min-width: 28px; text-align: center; }
 
 /* En cell */
@@ -71,13 +70,13 @@
   display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 7px;
   font-weight: 800; font-size: 0.9rem; cursor: pointer; border: 1px solid transparent; padding: 0; font-family: inherit;
 }
-.provl-st-c:focus-visible { outline: 2px solid #fff; outline-offset: 1px; }
+.provl-st-c:focus-visible { outline: 2px solid var(--st-markering); outline-offset: 1px; }
 .provl-st-c-liten { width: 20px; height: 20px; font-size: 0.75rem; cursor: default; vertical-align: middle; }
-.provl-st-c-ratt { background: var(--st-gron); color: #06210f; }
-.provl-st-c-delvis { background: var(--st-gul); color: #2a1f00; }
-.provl-st-c-fel { background: var(--st-rod); color: #2b0b08; }
-.provl-st-c-obesvarad { background: transparent; color: var(--st-gra-text); border: 1.5px dashed var(--st-gra); }
-.provl-st-c-ej { background: rgba(255, 255, 255, 0.1); color: var(--st-gra-text); border-color: rgba(255, 255, 255, 0.14); }
+.provl-st-c-ratt { background: var(--st-gron); color: var(--st-bakgrund); }
+.provl-st-c-delvis { background: var(--st-gul); color: var(--st-bakgrund); }
+.provl-st-c-fel { background: var(--st-rod); color: var(--st-bakgrund); }
+.provl-st-c-obesvarad { background: transparent; color: var(--st-svag); border: 1.5px dashed var(--st-kant); }
+.provl-st-c-ej { background: none; color: var(--st-svag); border-color: var(--st-linje); }
 .provl-st-forklaring { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 10px; }
 .provl-st-forkl { display: inline-flex; align-items: center; gap: 2px; }
 
@@ -88,31 +87,31 @@
 .provl-st-elev-namn { margin: 12px 0 4px; font-size: 1.35rem; }
 .provl-st-elev-summa { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin: 0 0 10px; }
 .provl-st-elev-rad { display: flex; flex-wrap: wrap; gap: 6px; }
-.provl-st-elev-cell { display: inline-flex; flex-direction: column; align-items: center; gap: 2px; font-size: 0.75rem; color: var(--t-muted, #93a2b3); }
+.provl-st-elev-cell { display: inline-flex; flex-direction: column; align-items: center; gap: 2px; font-size: 0.75rem; color: var(--st-svag); }
 .provl-st-elev-cell .provl-st-c { width: 38px; height: 38px; font-size: 1.05rem; }
-.provl-st-helhet { margin-top: 12px; padding: 10px 12px; border-radius: 10px; background: var(--t-surface-2, #1b232e); }
+.provl-st-helhet { margin-top: 12px; padding: 10px 12px; border-radius: 10px; background: var(--st-bakgrund); }
 .provl-st-helhet p { margin: 4px 0 0; }
-.provl-st-fraga { margin-bottom: 10px; border-left: 4px solid var(--st-gra); scroll-margin-top: 80px; }
+.provl-st-fraga { margin-bottom: 10px; border-left: 4px solid var(--st-kant); scroll-margin-top: 80px; }
 .provl-st-fraga-ratt { border-left-color: var(--st-gron); }
 .provl-st-fraga-delvis { border-left-color: var(--st-gul); }
 .provl-st-fraga-fel { border-left-color: var(--st-rod); }
 .provl-st-fraga-topp { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; }
-.provl-st-ejbedomd { display: inline-flex; width: auto; height: auto; padding: 2px 10px; border-radius: 999px; font-size: 0.85rem; cursor: default; }
+.provl-st-ejbedomd { display: inline-flex; gap: 4px; width: auto; height: auto; padding: 2px 10px; border-radius: 999px; font-size: 0.85rem; cursor: default; }
 .provl-st-kommentar { margin: 8px 0 0; }
 
 /* Fliken "Prov" i klassens statistik */
 .provl-st-klass { display: grid; gap: 18px; }
 .provl-st-rubrik { margin: 0 0 8px; font-size: 1.05rem; }
 .provl-st-lista { border-collapse: collapse; width: 100%; min-width: 520px; }
-.provl-st-lista th, .provl-st-lista td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--t-border, rgba(255, 255, 255, 0.09)); }
-.provl-st-lista thead th { font-size: 0.8rem; color: var(--t-muted, #93a2b3); font-weight: 600; }
+.provl-st-lista th, .provl-st-lista td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--st-linje); }
+.provl-st-lista thead th { font-size: 0.8rem; color: var(--st-svag); font-weight: 600; }
 .provl-st-ford { white-space: nowrap; }
 .provl-st-elevval { max-width: 320px; margin-bottom: 10px; }
 .provl-st-linje-rad { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 8px; }
-.provl-st-linje { background: var(--t-surface-2, #1b232e); border-radius: 8px; }
-.provl-st-linje-mitt { stroke: rgba(255, 255, 255, 0.15); stroke-dasharray: 3 3; }
-.provl-st-linje-v { fill: none; stroke: #9fb3c8; stroke-width: 2; }
-.provl-st-linje-p { stroke: #0f1419; stroke-width: 1; }
+.provl-st-linje { background: var(--st-bakgrund); border-radius: 8px; }
+.provl-st-linje-mitt { stroke: var(--st-linje); stroke-dasharray: 3 3; }
+.provl-st-linje-v { fill: none; stroke: var(--st-svag); stroke-width: 2; }
+.provl-st-linje-p { stroke: var(--st-bakgrund); stroke-width: 1; }
 .provl-st-linje-p.provl-st-gron { fill: var(--st-gron); }
 .provl-st-linje-p.provl-st-gul { fill: var(--st-gul); }
 .provl-st-linje-p.provl-st-rod { fill: var(--st-rod); }
@@ -126,11 +125,11 @@
 .provl-st-stapelrad { display: grid; grid-template-columns: minmax(140px, 260px) 1fr auto; gap: 4px 12px; align-items: center; }
 .provl-st-stapel-namn {
   display: flex; gap: 6px; align-items: baseline; min-width: 0; background: none; border: 0; padding: 4px 0;
-  color: var(--t-text, #e7edf3); font: inherit; text-align: left; cursor: pointer;
+  color: var(--st-text); font: inherit; text-align: left; cursor: pointer;
 }
 .provl-st-stapel-namn b { white-space: nowrap; flex: none; }
-.provl-st-stapel-namn:hover b { text-decoration: underline; color: #7ee2a8; }
-.provl-st-stapel-text { color: var(--t-muted, #93a2b3); font-size: 0.85rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.provl-st-stapel-namn:hover b { text-decoration: underline; color: var(--st-markering); }
+.provl-st-stapel-text { color: var(--st-svag); font-size: 0.85rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 /* Segmenten: 2px mellanrum (yta mellan fälten), rundade ändar, siffra + symbol i segmentet. */
 .provl-st-stapel { display: flex; gap: 2px; height: 24px; min-width: 0; }
 .provl-st-seg {
@@ -140,28 +139,28 @@
 .provl-st-seg:first-child { border-radius: 4px 0 0 4px; }
 .provl-st-seg:last-child { border-radius: 0 4px 4px 0; }
 .provl-st-seg:only-child { border-radius: 4px; }
-.provl-st-seg-ratt { background: var(--st-gron); color: #06210f; }
-.provl-st-seg-delvis { background: var(--st-gul); color: #2a1f00; }
-.provl-st-seg-fel { background: var(--st-rod); color: #2b0b08; }
-.provl-st-seg-obesvarad { background: transparent; color: var(--st-gra-text); box-shadow: inset 0 0 0 1.5px var(--st-gra); }
-.provl-st-seg-ej { background: rgba(255, 255, 255, 0.1); color: var(--st-gra-text); }
+.provl-st-seg-ratt { background: var(--st-gron); color: var(--st-bakgrund); }
+.provl-st-seg-delvis { background: var(--st-gul); color: var(--st-bakgrund); }
+.provl-st-seg-fel { background: var(--st-rod); color: var(--st-bakgrund); }
+.provl-st-seg-obesvarad { background: transparent; color: var(--st-svag); box-shadow: inset 0 0 0 1.5px var(--st-kant); }
+.provl-st-seg-ej { background: none; box-shadow: inset 0 0 0 1px var(--st-linje); color: var(--st-svag); }
 .provl-st-seg-prov { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 16px; border-radius: 4px; font-size: 0.7rem; font-weight: 800; }
 /* Histogrammet: tio staplar, antalet ovanför, procent + färgsymbol under. */
 .provl-st-histogram { display: grid; grid-template-columns: repeat(10, minmax(24px, 1fr)); gap: 2px; align-items: end; max-width: 640px; margin-top: 8px; }
 .provl-st-hkol { display: grid; grid-template-rows: auto 120px auto; justify-items: center; gap: 4px; }
 .provl-st-hantal { font-size: 0.8rem; font-weight: 700; min-height: 1.1em; font-variant-numeric: tabular-nums; }
-.provl-st-hyta { display: flex; align-items: flex-end; width: 100%; height: 120px; border-bottom: 1px solid var(--t-border-strong, rgba(255, 255, 255, 0.25)); }
+.provl-st-hyta { display: flex; align-items: flex-end; width: 100%; height: 120px; border-bottom: 1px solid var(--st-kant); }
 .provl-st-hstapel { display: block; width: 100%; border-radius: 4px 4px 0 0; padding: 0; border-width: 0; }
 .provl-st-hstapel.provl-st-gron { background: var(--st-gron); }
 .provl-st-hstapel.provl-st-gul { background: var(--st-gul); }
 .provl-st-hstapel.provl-st-rod { background: var(--st-rod); }
-.provl-st-hetikett { font-size: 0.75rem; color: var(--t-muted, #93a2b3); white-space: nowrap; }
+.provl-st-hetikett { font-size: 0.75rem; color: var(--st-svag); white-space: nowrap; }
 .provl-st-nivalista { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; max-width: 520px; }
 .provl-st-nivalista li { display: grid; grid-template-columns: 190px 1fr 2.5em; gap: 10px; align-items: center; }
 .provl-st-nivanamn { font-size: 0.9rem; }
-.provl-st-nivastapel { height: 14px; background: rgba(255, 255, 255, 0.06); border-radius: 4px; overflow: hidden; }
-.provl-st-nivafyll { display: block; height: 100%; background: #6f9fd8; border-radius: 4px; }
-.provl-st-nivafyll-ingen { background: var(--st-gra); }
+.provl-st-nivastapel { height: 14px; background: var(--st-linje); border-radius: 4px; overflow: hidden; }
+.provl-st-nivafyll { display: block; height: 100%; background: var(--st-markering); border-radius: 4px; }
+.provl-st-nivafyll-ingen { background: var(--st-kant); }
 .provl-st-nivaantal { text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; }
 .provl-st-jamfor { min-width: 0; width: auto; }
 .provl-st-jamfor td, .provl-st-jamfor th { white-space: nowrap; }
@@ -177,34 +176,33 @@
 }
 @media print {
   .provl-st-c-ratt, .provl-st-c-delvis, .provl-st-c-fel,
-  .provl-st-seg-ratt, .provl-st-seg-delvis, .provl-st-seg-fel { color: #000; }
+  .provl-st-seg-ratt, .provl-st-seg-delvis, .provl-st-seg-fel { color: CanvasText; }
 }
 
 /* #765: avsnitten – brickor "Del 1: 8 av 10", rubriker över rutnätet, Σ per avsnitt */
 .provl-st-avsnitt { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0; }
 .provl-st-avsnitt .provl-st-bricka { white-space: normal; }
-.provl-st-tabell .provl-st-avsnittkol { text-align: left; padding: 4px 6px; color: var(--t-text, #e7edf3); font-weight: 700; }
+.provl-st-tabell .provl-st-avsnittkol { text-align: left; padding: 4px 6px; color: var(--st-text); font-weight: 700; }
 .provl-st-avsnittnamn { display: block; width: 0; min-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } /* bredar inte kolumnerna */
-.provl-st-tabell .provl-st-avsnitt-start { border-left: 2px solid var(--t-border-strong, rgba(255, 255, 255, 0.22)); }
-.provl-st-asumkol { background: rgba(255, 255, 255, 0.04); }
+.provl-st-tabell .provl-st-avsnitt-start { border-left: 2px solid var(--st-kant); }
 .provl-st-asum {
   display: inline-flex; align-items: center; gap: 3px; padding: 2px 6px; border-radius: 999px;
   font-weight: 700; font-size: 0.78rem; white-space: nowrap; border: 1px solid transparent;
 }
 .provl-st-elev-avsnitt {
   display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; margin: 16px 0 8px; padding-bottom: 4px;
-  border-bottom: 2px solid var(--t-border-strong, rgba(255, 255, 255, 0.22)); font-size: 1.05rem;
+  border-bottom: 2px solid var(--st-kant); font-size: 1.05rem;
 }
-.provl-st-elev-avsnitt-p { color: var(--t-muted, #93a2b3); font-weight: 600; }
+.provl-st-elev-avsnitt-p { color: var(--st-svag); font-weight: 600; }
 .provl-st-stapel-avsnitt {
   flex: 0 1 auto; max-width: 9em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-  font-size: 0.72rem; padding: 0 6px; border-radius: 999px; border: 1px solid var(--t-border, rgba(255, 255, 255, 0.12)); color: var(--t-muted, #93a2b3);
+  font-size: 0.72rem; padding: 0 6px; border-radius: 999px; border: 1px solid var(--st-linje); color: var(--st-svag);
 }
 .provl-st-avsnittlista { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
 .provl-st-avsnittrad { display: grid; grid-template-columns: minmax(8em, 1.4fr) auto minmax(80px, 2fr) auto; align-items: center; gap: 6px 12px; }
 .provl-st-avsnittrad-snitt { font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .provl-st-avsnittfyll { display: block; height: 100%; border-radius: inherit; border: 0; padding: 0; }
-.provl-st-jamfor-avsnitt th, .provl-st-jamfor-avsnitt td { border-top: 2px solid var(--t-border-strong, rgba(255, 255, 255, 0.22)); }
+.provl-st-jamfor-avsnitt th, .provl-st-jamfor-avsnitt td { border-top: 2px solid var(--st-kant); }
 .provl-st-jamfor-avsnitt th { font-weight: 800; }
 @media (max-width: 560px) {
   .provl-st-avsnittrad { grid-template-columns: 1fr auto; }

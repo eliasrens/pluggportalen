@@ -4,8 +4,9 @@
 // Ett val byter klass: en knapp per klass (högst MANGA_KLASSER), annars ett
 // sökfält och en rullgardin. Rullgardinen finns också där knapparna inte får
 // plats: i den smala menyn och i raden på en liten skärm (ram.css väljer).
-// 🔒 = fokusläge på, 📅 = veckoschemat är aktiverat (🔒 går före). Läser ingenting:
-// ram.js ger klasserna, och ritar om var 15:e sekund så att 🔒 släcks i tid.
+// Lås = fokusläge på, kalender = veckoschemat är aktiverat (låset går före). En rullgardin
+// kan inte visa linje-ikoner: där står läget med ord, och den valda klassens ikoner bredvid.
+// Läser ingenting: ram.js ger klasserna, och ritar om var 15:e sekund så att låset släcks i tid.
 // ============================================================================
 
 import { h, ikon } from "../larare-ui/grund.js";
@@ -23,26 +24,34 @@ function marken(c, nu) {
   const marke = (bild, text) => h("span", { class: "lm-marke", title: text }, bild, h("span", { class: "lm-dold" }, `, ${text.toLowerCase()}`));
   return [
     activeLock(c, nu) && marke(ikon("lock", 14), "Fokusläge på"),
-    schemaPa(c) && marke(h("span", { "aria-hidden": "true" }, "📅"), "Veckoschemat är aktiverat"),
+    schemaPa(c) && marke(ikon("calendar", 14), "Veckoschemat är aktiverat"),
   ].filter(Boolean);
 }
 
-/** Rullgardinen. Svarar { el, rita({ klasser, vald, sok }) }. */
+/** Det som står i rullgardinen: "4A (7 elever) · Fokusläge på". */
+const valtext = (c, nu) => [`${namn(c)} (${countLabel(studentCount(c))})`, activeLock(c, nu) && "Fokusläge på", schemaPa(c) && "Veckoschema"].filter(Boolean).join(" · ");
+
+/** Rullgardinen. Svarar { el, visa(ja), rita({ klasser, vald, sok }) }. */
 export function klassRullgardin({ valj }) {
-  const el = h("select", { class: "lu-inmatning lm-klassrulle", name: "klass", "aria-label": "Välj klass", on: { change: () => { if (el.value) valj(el.value); } } });
+  const lage = h("span", { class: "lm-rullmarken" });
+  const falt = h("select", { class: "lu-inmatning lm-rullfalt", name: "klass", "aria-label": "Välj klass", on: { change: () => { if (falt.value) valj(falt.value); } } });
+  const el = h("div", { class: "lm-klassrulle" }, lage, falt);
   let ritad = "";
   return {
     el,
+    visa(ja) { el.hidden = falt.hidden = !ja; },
     rita({ klasser, vald, sok = "" }) {
       const nu = serverNow(), traffar = filtreraKlasser(klasser, sok);
-      const val = traffar.map((c) => [c.id, `${activeLock(c, nu) ? "🔒 " : ""}${schemaPa(c) ? "📅 " : ""}${namn(c)} (${countLabel(studentCount(c))})`]);
-      const besked = traffar.some((c) => c.id === vald) ? "" : traffar.length ? `${traffar.length} klasser matchar – välj` : "Ingen klass matchar";
-      const nytt = JSON.stringify([val, besked]);
+      const val = traffar.map((c) => [c.id, valtext(c, nu)]);
+      const valdKlass = traffar.find((c) => c.id === vald);
+      const besked = valdKlass ? "" : traffar.length ? `${traffar.length} klasser matchar – välj` : "Ingen klass matchar";
+      const nytt = JSON.stringify([val, besked, vald]);
       if (nytt !== ritad) {
         ritad = nytt; // en öppen lista ritas bara om när den har ändrats
-        el.replaceChildren(...(besked ? [h("option", { value: "", disabled: true }, besked)] : []), ...val.map(([id, text]) => h("option", { value: id }, text)));
+        lage.replaceChildren(...(valdKlass ? marken(valdKlass, nu) : []));
+        falt.replaceChildren(...(besked ? [h("option", { value: "", disabled: true }, besked)] : []), ...val.map(([id, text]) => h("option", { value: id }, text)));
       }
-      el.value = besked ? "" : vald;
+      falt.value = besked ? "" : vald;
     },
   };
 }
@@ -72,7 +81,7 @@ export function klassval({ valj }) {
     el.classList.toggle("lm-manga", manga);
     falt.hidden = !manga;
     tom.hidden = !!klasser.length;
-    rulle.el.hidden = !klasser.length;
+    rulle.visa(klasser.length > 0);
     ritaRulle();
     const bild = JSON.stringify([vald, klasser.map((k) => [k.id, namn(k), !!activeLock(k, nu), schemaPa(k), studentCount(k)])]);
     if (bild === ritad) return;

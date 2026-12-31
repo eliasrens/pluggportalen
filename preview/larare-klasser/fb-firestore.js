@@ -61,7 +61,9 @@ export function collection(bas, ...segs) {
 }
 
 // ---- Värden ----------------------------------------------------------------------
+// Som i riktiga Firestore: ett Date sparas som en Timestamp.
 const klona = (v) => {
+  if (v instanceof Date) return Timestamp.fromDate(v);
   if (v instanceof Timestamp) return new Timestamp(v.seconds, v.nanoseconds);
   if (Array.isArray(v)) return v.map(klona);
   if (v && typeof v === "object") return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, klona(x)]));
@@ -79,7 +81,7 @@ function los(v, gammal) {
     if (v.typ === "union") { for (const x of v.varden) if (!bas.some((y) => lika(x, y))) bas.push(klona(x)); return bas; }
     return bas.filter((y) => !v.varden.some((x) => lika(x, y)));
   }
-  if (v instanceof Timestamp) return klona(v);
+  if (v instanceof Timestamp || v instanceof Date) return klona(v);
   if (Array.isArray(v)) return v.map((x) => los(x, undefined));
   if (v && typeof v === "object") {
     const ut = {};
@@ -88,7 +90,7 @@ function los(v, gammal) {
   }
   return v;
 }
-const arObjekt = (v) => v && typeof v === "object" && !Array.isArray(v) && !(v instanceof Timestamp) && !(v instanceof FieldValue);
+const arObjekt = (v) => v && typeof v === "object" && !Array.isArray(v) && !(v instanceof Timestamp) && !(v instanceof Date) && !(v instanceof FieldValue);
 
 /** setDoc merge: maps djup-mergas, allt annat ersätts. */
 function merga(mal, patch) {

@@ -20,20 +20,21 @@ export const NYA_PLATSER = ["Hem", "Klassen", "Undervisning", "Material", "Admin
 
 export const PLACERING = {
   flikar: {
-    hem: { roll: "alla", efter: "Hem", del: "–" },
+    hem: { roll: "alla", efter: "Hem (fem snabbval, Att göra och Klasserna)", del: "–" },
     // #994: Mina klasser (#/larare/mina-klasser) blev fem sidor. Klassen väljs i menyn.
     hur: { roll: "alla", efter: "Klassen → Hur går det?", del: "–" },
     elever: { roll: "alla", efter: "Klassen → Elever", del: "–" },
     ser: { roll: "alla", efter: "Klassen → Vad eleverna ser", del: "–" },
     schema: { roll: "alla", efter: "Klassen → Schema och fokus", del: "–" },
     klasscentret: { roll: "admin", efter: "Klassen → Klasscentret", del: "–" },
-    // #938 (epic #936 Läxor): listan per klass och vecka, Ny läxa, Läsläxa; snabbval på Hem.
-    laxor: { roll: "alla", efter: "Undervisning → Läxor", del: "–" },
-    prov: { roll: "alla", efter: "Undervisning → Prov → Mina prov (med Att rätta överst)", del: "–" },
+    // #996: sidorna under Undervisning har samma ordning: huvudknappen, det som pågår, och det gamla hopfällt.
+    // #938 (epic #936 Läxor): listan per klass och vecka, Ny läxa, Läsläxa.
+    laxor: { roll: "alla", efter: "Undervisning → Läxor (och Ny läxa på Hem)", del: "–" },
+    prov: { roll: "alla", efter: "Undervisning → Prov → Mina prov (med Att rätta överst, och Nytt prov på Hem)", del: "–" },
     provtillfallen: { roll: "alla", efter: "Undervisning → Prov → Provtillfällen", del: "–" },
-    live: { roll: "alla", efter: "Undervisning → Live", del: "–" },
+    live: { roll: "alla", efter: "Undervisning → Live (Ny match, Pågår, Historik; och Starta Live på Hem)", del: "–" },
     // #931 (epic #929 Fråga klassen).
-    fraga: { roll: "alla", efter: "Undervisning → Fråga klassen (och Snabbval på Hem)", del: "–" },
+    fraga: { roll: "alla", efter: "Undervisning → Fråga klassen (och Ny fråga på Hem)", del: "–" },
     mattematchen: { roll: "admin", efter: "Undervisning → Mattematchen (och kort på Admin → Klasser)", del: "–" },
     // #994: Material (#/larare/material) blev två sidor.
     plugga: { roll: "alla", efter: "Material → Plugga-områden", del: "–" },

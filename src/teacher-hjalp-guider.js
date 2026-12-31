@@ -72,7 +72,7 @@ export const GUIDER = [
     kort: "Skapa provet, kör det i klassen och rätta svaren.",
     steg: [
       { text: "Klicka <b>Nytt prov</b> under <b>Prov</b>, lägg till frågor och spara. Du kan också skapa frågorna med AI.", hash: "#/larare/prov?vy=ny", knapp: "Nytt prov" },
-      { text: "Testa med <b>Förhandsvisa</b> så ser du provet som en elev.", hash: "#/larare/prov", knapp: "Mina prov" },
+      { text: "Testa med <b>Förhandsvisa som elev</b> under ⋯ så ser du provet som en elev.", hash: "#/larare/prov", knapp: "Mina prov" },
       { text: "Klicka <b>Kör i klass</b>, välj klass och <b>Öppna nu</b>. Eleverna skriver provet och lämnar in. Följ det under <b>Provtillfällen</b>.", hash: "#/larare/prov/tillfallen", knapp: "Provtillfällen" },
       { text: "Provet som väntar på rättning står under <b>Att rätta</b> överst på Prov (och på Hem). Klicka <b>Rätta</b>, godkänn förslagen och rätta resten.", hash: "#/larare/prov", knapp: "Att rätta" },
       { text: "Klicka <b>Lämna tillbaka</b> när du är klar. Hur klassen klarade sig ser du under <b>Hur går det? → Prov</b>.", hash: `${KLASSEN}/hur?del=prov`, knapp: "Hur går det? → Prov" },
@@ -82,9 +82,9 @@ export const GUIDER = [
     key: "live", titel: "Starta Live",
     kort: "Tävla i klassen eller klass mot klass, med projektorvy.",
     steg: [
-      { text: "Öppna <b>Live</b> och välj spel under <b>Skapa Live-match</b>.", hash: "#/larare/live", knapp: "Live" },
-      { text: "Välj klass (eller klasser) och frågor, och ändra längd och belöning om du vill.", hash: "#/larare/live", knapp: "Skapa Live-match" },
-      { text: "Klicka <b>Skapa lobby</b>. Lobbyn öppnas direkt – visa den på projektorn så att eleverna kan gå med.", hash: "#/larare/live", knapp: "Skapa lobby" },
+      { text: "Öppna <b>Live</b>, klicka <b>Ny match</b> och välj spel.", hash: "#/larare/live", knapp: "Live" },
+      { text: "Klassen i menyn är redan vald. Välj frågor, och ändra längd och belöning om du vill.", hash: "#/larare/live?vy=ny", knapp: "Ny match" },
+      { text: "Klicka <b>Skapa lobby</b>. Lobbyn öppnas direkt – visa den på projektorn så att eleverna kan gå med.", hash: "#/larare/live?vy=ny", knapp: "Ny match" },
       { text: "Starta matchen när alla är med. Hur det gick ser du sedan under <b>Hur går det? → Live</b>.", hash: `${KLASSEN}/hur?del=live`, knapp: "Hur går det? → Live" },
       { roll: "admin", text: "Admin skapar också veckotävlingar under <b>Undervisning → Mattematchen</b>.", hash: "#/larare/mattematchen", knapp: "Mattematchen" },
     ],

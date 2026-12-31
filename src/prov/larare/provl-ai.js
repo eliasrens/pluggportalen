@@ -10,6 +10,7 @@
 // ============================================================================
 
 import { copyText, el, esc, icon } from "../../teacher-shared.js";
+import { temaAttribut } from "../../larare-undervisning/vy.js";
 import { GRADES } from "../../grades.js";
 import { FRAGETYPER, fragetyp } from "../prov-fragetyper.js";
 import { ANTAL_MAX, ANTAL_MIN, ANTAL_STANDARD, buildProvPrompt } from "../prov-prompt.js";
@@ -38,8 +39,8 @@ export function aiSammanfattning(fragor) {
  */
 export function oppnaAiRuta(prov, onKlar) {
   const harFragor = prov.fragor.length > 0;
-  const dlg = el(`<dialog class="provl-dialog teacher-dark" aria-label="Skapa med AI">
-    <form method="dialog" class="provl-dialog-inre provl-ai" novalidate>
+  const dlg = el(`<dialog class="larare-ui uv-ruta provl-stor-ruta" ${temaAttribut()} aria-label="Skapa med AI">
+    <form method="dialog" class="provl-dialog-inre provl-ai uv-form teacher-dark" novalidate>
       <div class="provl-dialog-topp"><h2 class="subhead">${icon("sparkle", 20)} Skapa med AI</h2>
         <button type="button" class="btn small ghost" data-stang aria-label="Stäng">${icon("x", 16)}</button></div>
       <ol class="provl-ai-steg">
@@ -52,7 +53,7 @@ export function oppnaAiRuta(prov, onKlar) {
             <label class="provl-check provl-ai-poang"><input type="checkbox" name="poang" ${prov.installningar.poang !== false ? "checked" : ""} /><span>Poängsätt frågorna</span></label>
           </div>
           <fieldset class="provl-grupp"><legend>Frågetyper</legend><div class="provl-ai-typer">
-            ${FRAGETYPER.map((t) => `<label class="provl-check"><input type="checkbox" name="typ" value="${t.id}" ${FORVALDA.includes(t.id) ? "checked" : ""} /><span>${t.ikon} ${esc(t.namn)}</span></label>`).join("")}
+            ${FRAGETYPER.map((t) => `<label class="provl-check"><input type="checkbox" name="typ" value="${t.id}" ${FORVALDA.includes(t.id) ? "checked" : ""} /><span>${esc(t.namn)}</span></label>`).join("")}
           </div></fieldset>
           <label class="provl-falt">Önskemål <span class="hint">(valfritt)</span><textarea name="onskemal" rows="2" placeholder="t.ex. Fokus på handel och resor. Några svårare frågor på slutet."></textarea></label>
           <label class="provl-falt">Material att utgå från <span class="hint">(valfritt – klistra in text, eller bifoga en PDF i AI:n)</span><textarea name="material" rows="3"></textarea></label>
@@ -69,7 +70,7 @@ export function oppnaAiRuta(prov, onKlar) {
         </li>
       </ol>
       <div class="provl-knappar provl-dialog-fot">
-        <button type="button" class="btn gron" data-lagg-till disabled>${icon("plus", 16)}<span>Lägg till i provet</span></button>
+        <button type="button" class="btn uv-huvud" data-lagg-till disabled>${icon("plus", 16)}<span>Lägg till i provet</span></button>
         <button type="button" class="btn ghost" data-stang>Avbryt</button>
       </div>
     </form>

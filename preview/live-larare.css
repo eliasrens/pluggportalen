@@ -1,0 +1,12 @@
+/* Lärarsidans utseende (#996) för förhandsvisningar som bara visar en bit av Live: linka
+   filen och lägg biten i
+   <div class="larare-ui uv-sida live-sida pv-larare" data-tema="ljus"><div class="uv-form teacher-dark live-form"> */
+@import "../src/larare-ui/tokens.css";
+@import "../src/larare-ui/grund.css";
+@import "../src/larare-ui/delar.css";
+@import "../src/larare-undervisning/vy.css";
+@import "../src/larare-undervisning/former.css";
+@import "../src/larare-undervisning/live.css";
+
+.uv-sida.pv-larare { height: auto; min-height: 0; padding: 8px 16px; background: var(--lu-bakgrund); color: var(--lu-text); }
+.uv-sida.pv-larare::before { content: none; }

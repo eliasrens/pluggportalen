@@ -11,19 +11,21 @@
 // med lärarens tak). Förslagen sparas med auto: true direkt.
 // "Rätta alla automatiska frågor" (#764, §6.0) överst i alla flikar
 // (prov-ratta-alla-vy.js); &rattaAlla=1 (knappen i tillfällets översikt) kör den direkt.
-// Tangenter: 1 rätt · 2 delvis · 3 fel · + / − ±0,5 p · Tab nästa svar · N nästa fråga.
+// Tangenterna: prov-ratta-tangenter.js. Rutan "Lämna tillbaka": prov-ratta-lamna.js.
 // Läget och fråga/elev står i hashen (&lage=elev&e=<uid>, &f=<fråga>) men byts
 // med replaceState – vyn laddas inte om. Laddas DYNAMISKT (#271). CSS:
 // prov-ratta.css (.provl-r-) + prov-resultat.css (svaren).
 // ============================================================================
 
-import { el, emptyState, errText, esc, isTeacher, renderGate, teacherHead, teacherNav, wireHashLinks } from "../teacher-shared.js";
+import { errText, isTeacher, renderGate, teacherNav } from "../teacher-shared.js";
 import { getClasses } from "../data-classes.js";
 import { onKlass } from "../teacher-classes-store.js";
 import { getStudentsByIds } from "../data-content.js";
 import { formatKlockslag } from "../class-lock.js";
+import { knapp, sidhuvud, tomtLage } from "../larare-ui/index.js";
+import { enkelYta, felText, oppnaYta, tillbaka } from "../larare-undervisning/vy.js";
 import { STATUS, STATUS_NAMN, fragaNummer } from "./prov-modell.js";
-import { TANGENT_RATT, aterlamnaPlan, ejKlaraText, rattFragor, rattStatusText } from "./prov-rattning-logik.js";
+import { aterlamnaPlan, rattFragor, rattStatusText } from "./prov-rattning-logik.js";
 import { laddaRattning } from "./prov-rattning-data.js";
 import { skapaRattningsLager } from "./prov-ratta-lager.js";
 import { perElev, perFraga } from "./prov-ratta-lagen.js";
@@ -32,15 +34,14 @@ import { elevStatVy, oversiktVy } from "./prov-stat-vy.js";
 import { granserFor } from "./prov-statistik.js";
 import { granserKontroll } from "./prov-granser-kontroll.js";
 import { sparaGranser } from "./prov-rattning-data.js";
-import { ruta } from "./prov-tillfalle-rutor.js";
-import { harMynt, myntRegelText } from "./prov-mynt.js";
+import { lamnaRuta, myntBesked } from "./prov-ratta-lamna.js";
+import { rattaTangenter } from "./prov-ratta-tangenter.js";
 import { gallerElev, tillfalleNamn } from "./prov-anpassningar.js";
 import { lamnadeText } from "./prov-helskarm.js";
+import { LISTA, oversiktHash } from "./prov-tillfalle-val.js";
 import { blanda } from "./typer/delat.js";
 import { h, laddaCss } from "./prov-vy.js";
 
-const LISTA = "#/larare/prov/tillfallen";
-const oversiktHash = (t) => `#/larare/prov/tillfalle?t=${encodeURIComponent(t)}`;
 export const rattaHash = (t, extra = "") => `#/larare/prov/ratta?t=${encodeURIComponent(t)}${extra}`;
 const DOLJ_NYCKEL = "pp:prov:doljNamn";
 const SPARTEXT = {
@@ -56,16 +57,9 @@ export async function pageProvRatta(ctx) {
   const t = q.get("t") || "";
   ctx.renderTopbar();
   if (!isTeacher()) return renderGate(ctx);
-  laddaCss("prov-tillfalle.css");
-  laddaCss("prov-elev.css");
-  laddaCss("prov-resultat.css");
-  laddaCss("prov-ratta.css");
-  laddaCss("prov-statistik.css");
-  const page = el(`<div class="teacher-page teacher-dark provl-sida provl-r-sida"></div>`);
-  page.append(teacherNav(ctx, "provtillfallen"), teacherHead(ctx, "provtillfallen"));
-  const body = el(`<div class="provl-kropp"><div class="spinner">Laddar rättningen…</div></div>`);
-  page.append(body);
-  ctx.app.replaceChildren(page);
+  teacherNav(ctx, "provtillfallen");
+  const rot = await oppnaYta(ctx, { cls: "provl-sida provl-r-sida", laddar: "Laddar rättningen…", stilar: ["former.css", "prov.css"] });
+  await Promise.all(["prov-elev.css", "prov-resultat.css", "prov-statistik.css", "prov-ratta.css"].map(laddaCss));
 
   let data;
   let elever;
@@ -81,16 +75,14 @@ export async function pageProvRatta(ctx) {
     elever = ids.map((id) => ({ id, namn: namn[id] || "Okänd elev" })).sort((a, b) => a.namn.localeCompare(b.namn, "sv"));
     data.tf.klassNamn = klass?.name || data.tf.classId;
   } catch (err) {
-    body.replaceChildren(el(`<div class="panel"><div class="msg error">${esc(errText(err))}</div>
-      <p><a data-hash="${LISTA}" class="provl-lank">← Provtillfällen</a></p></div>`));
-    wireHashLinks(ctx, body);
+    rot.replaceChildren(enkelYta(tillbaka("Provtillfällen", LISTA), sidhuvud({ rubrik: "Rätta prov" }), felText(errText(err))));
     return;
   }
   if (window.location.hash !== route) return;
-  rattningsVy(ctx, body, data, elever, q);
+  rattningsVy(ctx, rot, data, elever, q);
 }
 
-function rattningsVy(ctx, body, data, elever, q) {
+function rattningsVy(ctx, rot, data, elever, q) {
   const { tf, svar } = data;
   const t = tf.id;
   const fragor = tf.fragor || [];
@@ -123,7 +115,7 @@ function rattningsVy(ctx, body, data, elever, q) {
 
   // --- skalet -------------------------------------------------------------------
   const statusRad = h("span", { class: "provl-r-raknare" });
-  const allaKnapp = h("button", { type: "button", class: "btn gron small", text: "Lämna tillbaka till alla rättade", on: { click: () => lamnaAlla() } });
+  const allaKnapp = knapp({ text: "Lämna tillbaka till alla rättade", typ: "huvud", onClick: () => lamnaAlla() });
   // #764: "Rätta alla automatiska frågor" + sammanfattningen (länken går till Per fråga).
   const auto = rattaAllaVy({
     lager, fragor,
@@ -138,7 +130,7 @@ function rattningsVy(ctx, body, data, elever, q) {
   });
   const FLIKAR = { fraga: "Per fråga", elev: "Per elev", oversikt: "Översikt" };
   const flikar = Object.keys(FLIKAR).map((id) => h("button", {
-    type: "button", role: "tab", class: "provl-r-flik", "data-lage": id, text: FLIKAR[id],
+    type: "button", role: "tab", class: "lu-flik provl-r-flik", "data-lage": id, text: FLIKAR[id],
     on: { click: () => { lage = id; statElev = null; ritaInnehall(); } },
   }));
   const innehall = h("div", { class: "provl-r-innehall" });
@@ -149,29 +141,23 @@ function rattningsVy(ctx, body, data, elever, q) {
     onForhandsvisa: (g) => { tf.installningar = { ...tf.installningar, granser: g }; ritaInnehall(); },
     onSpara: (g) => sparaGranser(t, g),
   });
-  const vy = h("div", { class: "provl-r" },
-    h("div", { class: "panel provl-huvud" },
-      h("div", { class: "provl-r-lankar" },
-        h("a", { "data-hash": LISTA, class: "provl-lank", text: "← Provtillfällen" }),
-        h("a", { "data-hash": oversiktHash(t), class: "provl-lank", text: "Översikten" })),
-      h("div", { class: "provl-huvud-rad" },
-        h("h2", { class: "provl-huvud-namn" }, tillfalleNamn(tf), h("span", { class: "provl-klassnamn", text: ` · ${tf.klassNamn}` })),
-        h("span", { class: `provl-status provl-status-${tf.status}`, text: STATUS_NAMN[tf.status] || tf.status })),
-      h("p", { class: "hint provl-fakta", text: [
-        `${rf.length} frågor`, `${med.length} inlämnade prov`,
-        skriver ? `${skriver} skriver fortfarande` : "", ejBorjat ? `${ejBorjat} har inte skrivit` : "",
-        poangsatt ? "" : "utan poäng",
-      ].filter(Boolean).join(" · ") }),
-      tf.status === STATUS.OPPET ? h("p", { class: "msg provl-r-oppet", text: "Provet är fortfarande öppet. Du rättar de inlämnade proven – ladda om sidan när fler har lämnat in." }) : null,
-      h("div", { class: "provl-r-verktyg" }, statusRad, sparStatus, auto.knapp, allaKnapp),
-      granser.el),
+  const vy = h("div", { class: "teacher-dark uv-form provl-r" },
+    h("p", { class: "hint provl-fakta", text: [
+      STATUS_NAMN[tf.status] || tf.status, `${rf.length} frågor`, `${med.length} inlämnade prov`,
+      skriver ? `${skriver} skriver fortfarande` : "", ejBorjat ? `${ejBorjat} har inte skrivit` : "",
+      poangsatt ? "" : "utan poäng",
+    ].filter(Boolean).join(" · ") }),
+    tf.status === STATUS.OPPET ? h("p", { class: "msg provl-r-oppet", text: "Provet är fortfarande öppet. Du rättar de inlämnade proven – ladda om sidan när fler har lämnat in." }) : null,
+    h("div", { class: "provl-r-verktyg" }, statusRad, sparStatus, auto.knapp,
+      h("a", { class: "btn ghost", href: oversiktHash(t), text: "Till provtillfället" })),
+    granser.el,
     auto.panel,
     h("div", { class: "provl-r-flikrad" },
-      h("div", { class: "provl-r-flikar", role: "tablist", "aria-label": "Rättningsläge" }, flikar),
+      h("div", { class: "lu-flikar provl-r-flikar", role: "tablist", "aria-label": "Rättningsläge" }, flikar),
       h("label", { class: "provl-kryss provl-r-dolj" }, doljRuta, " Dölj namn")),
     innehall);
-  body.replaceChildren(vy);
-  wireHashLinks(ctx, vy);
+  rot.replaceChildren(enkelYta(tillbaka("Provtillfällen", LISTA),
+    sidhuvud({ rubrik: tillfalleNamn(tf), klass: tf.klassNamn, knappar: [allaKnapp] }), vy));
 
   function ritaStatus() {
     statusRad.textContent = rattStatusText(lager.status());
@@ -182,10 +168,10 @@ function rattningsVy(ctx, body, data, elever, q) {
   }
 
   if (!med.length) {
-    innehall.replaceChildren(emptyState(ctx, {
-      title: "Inga inlämnade prov än",
+    innehall.replaceChildren(tomtLage({
+      ikon: "inbox",
+      rubrik: "Inga inlämnade prov än",
       text: skriver ? `${skriver} elever skriver fortfarande. Ladda om sidan när de har lämnat in, eller stäng provet.` : "Ingen elev har skrivit provet.",
-      icon: "inbox",
     }));
     [...flikar, allaKnapp, auto.knapp, doljRuta].forEach((x) => (x.disabled = true));
     granser.el.hidden = true;
@@ -212,7 +198,7 @@ function rattningsVy(ctx, body, data, elever, q) {
       lager.andrat(uids);
       ritaStatus();
     },
-    lamnaTillbaka: (uids) => lamnaRuta(uids, 0),
+    lamnaTillbaka: (uids) => lamna(uids, 0),
     // Facit i efterhand (#764): sparas i privat/facit, används nästa gång "Rätta alla" körs.
     async godkannAven(f, g) {
       try {
@@ -260,7 +246,8 @@ function rattningsVy(ctx, body, data, elever, q) {
       f.setAttribute("aria-selected", valt ? "true" : "false");
       f.classList.toggle("provl-r-flik-vald", valt);
     });
-    const scroll = window.scrollY;
+    const lista = rot.querySelector(".lu-lista"); // rullar själv på en dator, annars rullar sidan
+    const scroll = [window.scrollY, lista.scrollTop];
     aktiv = lage === "fraga" ? perFraga(v) : lage === "elev" ? perElev(v) : statElev ? elevStatVy(v, statElev) : oversiktVy(v);
     innehall.replaceChildren(aktiv.el);
     const extra = lage === "elev" ? `&lage=elev&e=${encodeURIComponent(med[index.elev])}`
@@ -279,90 +266,36 @@ function rattningsVy(ctx, body, data, elever, q) {
       innehall.querySelector(".provl-r-kort")?.focus({ preventScroll: true });
       innehall.scrollIntoView({ block: "start", behavior: "smooth" });
     } else if (topp) innehall.scrollIntoView({ block: "start" });
-    else window.scrollTo?.(0, scroll);
+    else {
+      window.scrollTo?.(0, scroll[0]);
+      lista.scrollTop = scroll[1];
+    }
   }
 
   // --- Lämna tillbaka (§7) -------------------------------------------------------
   function lamnaAlla() {
     const plan = aterlamnaPlan(med, lager.rattningar, fragor);
-    lamnaRuta(plan.klara, plan.ejKlara.length);
+    lamna(plan.klara, plan.ejKlara.length);
   }
 
-  function lamnaRuta(uids, ejKlara) {
-    if (!uids.length) return;
-    const en = uids.length === 1;
-    const { box, stang } = ruta(`
-      <h2 class="provl-ruta-rubrik">Lämna tillbaka till ${en ? esc(v.visNamn(uids[0])) : `${uids.length} elever`}?</h2>
-      <p>${en ? "Eleven" : "Eleverna"} ser rättningen och dina kommentarer${poangsatt ? " och poängen" : ""} direkt under Prov.</p>
-      ${ejKlara ? `<p class="msg provl-r-ejklara">${esc(ejKlaraText(ejKlara))}</p>` : ""}
-      ${harMynt(tf.installningar) ? `<p>Pluggmynt: ${esc(myntRegelText(tf.installningar.mynt))}. Har ${en ? "eleven" : "en elev"} redan fått mynt för provet betalas bara skillnaden ut.</p>` : ""}
-      <label class="provl-kryss"><input type="checkbox" data-f="facit" ${tf.installningar?.visaFacit !== false ? "checked" : ""} /> Visa facit för ${en ? "eleven" : "eleverna"}</label>
-      <p class="hint">Förvalt enligt provets inställning. Du kan ångra tillbakalämningen för en elev i taget under Per elev.</p>
-      <div class="provl-tf-knappar">
-        <button class="btn gron" data-act="ok">Lämna tillbaka</button>
-        <button class="btn ghost" data-avbryt>Avbryt</button>
-      </div>
-      <p class="msg error provl-tf-fel" hidden></p>`, { etikett: "Lämna tillbaka" });
-    const ok = box.querySelector('[data-act="ok"]');
-    ok.addEventListener("click", async () => {
-      ok.disabled = true;
-      ok.textContent = "Lämnar tillbaka…";
-      try {
-        visaMynt(await lager.lamnaTillbaka(uids, box.querySelector('[data-f="facit"]').checked));
-        stang();
-        ritaInnehall();
-      } catch (err) {
-        ok.disabled = false;
-        ok.textContent = "Lämna tillbaka";
-        const fel = box.querySelector(".provl-tf-fel");
-        fel.hidden = false;
-        fel.textContent = `Kunde inte lämna tillbaka: ${errText(err)}`;
-      }
-    });
-  }
+  const lamna = (uids, ejKlara) => lamnaRuta(uids, ejKlara, {
+    tf, lager, poangsatt, visNamn: v.visNamn,
+    klar: (ut) => { visaMynt(ut); ritaInnehall(); },
+  });
 
-  // Pluggmyntens utfall (#746) i sparraden – nekade betalas nästa gång vyn öppnas.
+  // Pluggmyntens utfall (#746) i sparraden.
   function visaMynt(ut) {
-    const nekade = ut.filter((b) => b.status === "nekad").length;
-    const betalda = ut.filter((b) => b.status === "betald").length;
-    if (!nekade && !betalda) return;
-    sparStatus.textContent = nekade
-      ? `Pluggmynten kunde inte betalas ut till ${nekade} ${nekade === 1 ? "elev" : "elever"} – det görs nästa gång du öppnar rättningen.`
-      : `Pluggmynt utbetalda till ${betalda} ${betalda === 1 ? "elev" : "elever"}.`;
-    sparStatus.dataset.lage = nekade ? "fel" : "sparat";
+    const b = myntBesked(ut);
+    if (!b) return;
+    sparStatus.textContent = b.text;
+    sparStatus.dataset.lage = b.lage;
   }
 
-  // --- tangentbordet (§6.1) -----------------------------------------------------------
-  function tangent(e) {
-    if (!vy.isConnected || e.ctrlKey || e.metaKey || e.altKey || document.querySelector(".provl-bakgrund")) return;
-    const kort = e.target.closest?.(".provl-r-kort");
-    const paKortet = kort && e.target === kort;
-    if (e.key === "Tab" && paKortet) {
-      const alla = [...innehall.querySelectorAll(".provl-r-kort")];
-      const nasta = alla[alla.indexOf(kort) + (e.shiftKey ? -1 : 1)];
-      if (nasta) {
-        e.preventDefault();
-        nasta.focus();
-        nasta.scrollIntoView({ block: "nearest", behavior: "smooth" });
-      }
-      return;
-    }
-    if (e.target.closest?.("input, textarea, select, [contenteditable]")) return;
-    if (kort && e.key in TANGENT_RATT) {
-      e.preventDefault();
-      kort.__kort?.bedom(TANGENT_RATT[e.key]);
-    } else if (kort && ["+", "-", "−"].includes(e.key)) {
-      // #764: + och − ändrar poängen med 0,5.
-      e.preventDefault();
-      kort.__kort?.stega(e.key === "+" ? 1 : -1);
-    } else if (paKortet && e.key === "Enter") {
-      e.preventDefault();
-      kort.querySelector(".provl-r-poang-falt:not(:disabled), .provl-r-kommentar-falt:not(:disabled)")?.focus();
-    } else if ((e.key === "n" || e.key === "N") && lage === "fraga" && index.fraga < rf.length - 1) {
-      e.preventDefault();
-      v.ga({ fraga: index.fraga + 1, fokus: true });
-    }
-  }
+  const tangent = rattaTangenter({ vy, innehall, nasta: () => {
+    if (lage !== "fraga" || index.fraga >= rf.length - 1) return false;
+    v.ga({ fraga: index.fraga + 1, fokus: true });
+    return true;
+  } });
   document.addEventListener("keydown", tangent);
 
   // Lämnar läraren vyn eller fliken, eller byter klass i menyn, sparas det direkt.
