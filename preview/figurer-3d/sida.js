@@ -6,6 +6,7 @@
 //   window.prov                          valen, ritanropen och trianglarna för det som visas nu
 //   await window.matSiluett(id, val)     { id, fram, bak, … } i procent. val = { klader, enkel }
 //   await window.matAlla(val)            samma för alla registrerade figurer
+//   await window.bildkarta(val)          lägger en karta över många figurer sist på sidan, se karta.js
 
 import { avatarKonstKlar, avatarMarkup, avatarName } from "../../src/avatars.js";
 import { avatarBakMarkup } from "../../src/avatar-bak/avatar-bak.js";
@@ -13,6 +14,7 @@ import { getItem } from "../../src/shop-items.js";
 import { RORELSER, skapaFigur } from "../../src/figur3d/figur3d.js";
 import { REGISTER, STANDARD } from "../../src/figur3d/register.js";
 import { harWebGL, laddaThree } from "../../src/tre/tre-ladda.js";
+import { byggKarta } from "./karta.js";
 import { jamfor, lasDagens, lasDuk } from "./matning.js";
 import { PALL, SANG, byggSak } from "./mobler.js";
 import { TESTREGISTER } from "./testplagg.js";
@@ -220,6 +222,28 @@ async function starta() {
     for (const id of Object.keys(FIGURER)) ut.push(await window.matSiluett(id, o));
     return ut;
   };
+  /** En bild på en figur till kartan: dagens bild, eller 3D-figuren i en rörelse vid tiden t. */
+  async function kartbild(id, { grader, dag, rorelse = "sta", t = 0, klader = [], enkel = false }, b, h) {
+    const duk = document.createElement("canvas");
+    if (dag) {
+      $("matplan").innerHTML = markup(id, klader, bakifran(grader));
+      Object.assign(duk, { width: 280, height: 352 }).getContext("2d").putImageData(new ImageData(await lasDagens($("matplan").firstElementChild), 280, 352), 0, 0);
+      $("matplan").replaceChildren();
+      return duk;
+    }
+    const ny = skapaFigur(T, { avatarId: id, avatarItems: klader, rorelse, enkel, register });
+    const { visas } = await ny.klar;
+    if (!visas) return duk;
+    ny.stega(t);
+    const fore = stativ.children.map((o) => [o, o.visible]);
+    for (const [o] of fore) o.visible = o === mobler[rorelse];
+    await stallIn(ny, id);
+    ritaVy(duk, b, h, grader, 0, SCEN[rorelse] ?? SCEN.annars);
+    ny.slapp();
+    for (const [o, syns] of fore) o.visible = syns;
+    return duk;
+  }
+  window.bildkarta = (o) => byggKarta(kartbild, { figurer: Object.keys(FIGURER), namnPaFigur: avatarName, ...o });
   $("mat").addEventListener("click", async () => {
     $("mat").disabled = true;
     const rader = await window.matAlla({ klader: burna(), enkel: val.form === "enkel" });

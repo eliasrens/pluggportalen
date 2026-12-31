@@ -11,13 +11,14 @@
 //   sticker  [{ namn, fot, spets, r }]   det som sticker upp genom hatten: öron, horn, antenn
 //   hals     { nacke, fram, axlar }     bandets höjd (y) bak och fram, och hur långt ut det går för att ligga ovanpå armarna
 //   hand     { V, H, r }            händernas mitt [x, y, z]. H är till höger i bilden, där saker bärs (led handH)
-//   rygg     { yta(x, y), axlar, djup }   yta = z baktill (negativt), axlar = y där en mantel börjar
+//   rygg     { yta(x, y), axlar, djup, vingar }   yta = z baktill (negativt), axlar = y där en mantel börjar,
+//            vingar = { x, y, z } mitten av figurens egen högra vinge, eller null
 //   svans    { fast, r } eller null       där svansen lämnar ryggen: en mantel måste ge plats
 //   fot      { x, y, z, r }         mitt och radier. x = avståndet från mitten
 //   golv     y under fötterna, med konturen.   buk = y under magen, med konturen
 // ============================================================================
 
-import { LEDER, LINJE } from "./delar.js";
+import { LEDER, LINJE, OGON } from "./delar.js";
 import { kroppYta, kulYta, radieVid } from "./nat.js";
 
 /** Hatten som alla hattar är ritade för. passaHatt flyttar den till figurens huvud. */
@@ -47,20 +48,20 @@ export function aggHuvud(profil, djup, till) {
 }
 
 /** Fyller i det som är lika för de flesta figurer. Receptet anger bara det som skiljer. */
-export function skapaMatt({ kropp, huvud, ansikte = huvud.yta, vila, leder = {}, hals = {}, svans = null, sticker = [], hatt, hand, fot, rygg, golv }) {
+export function skapaMatt({ kropp, huvud, ansikte = huvud.yta, vila, leder = {}, ogon = OGON, mun = 46, hals = {}, svans = null, sticker = [], hatt, hand, fot, rygg, golv }) {
   const fotter = { ...FOT, ...fot }, hander = { ...HAND, ...hand }, bal = kroppYta(kropp.profil, kropp.djup);
   const under = golv ?? fotter.y + fotter.r[1] + LINJE;
-  const egna = { rot: { vid: [50, under, 0] }, handV: { vid: hander.V }, handH: { vid: hander.H }, ...leder };
+  const egna = { rot: { vid: [50, under, 0] }, handV: { vid: hander.V }, handH: { vid: hander.H }, ogon: { vid: [50, ogon.y, 12] }, blund: { vid: [50, ogon.y + 1, 12] }, ...leder };
   const djup = Math.max(...kropp.profil.map(([r]) => r)) * kropp.djup;
   return {
     vila, sticker, svans, huvud,
     leder: Object.fromEntries(Object.entries(LEDER).map(([namn, led]) => [namn, { ...led, ...egna[namn] }])),
     kropp: { ...kropp, yta: bal },
-    ansikte: { yta: ansikte, ogon: { y: 34, dx: 9, r: 6 }, mun: { y: 46 } },
+    ansikte: { yta: ansikte, ogon, mun: { y: mun } },
     hatt: { ...HATT, ...hatt },
     hals: { nacke: 61, fram: 68.4, axlar: 0, ...hals },
     hand: hander,
-    rygg: { yta: (x, y) => -bal(x, y), axlar: 61, djup, ...rygg },
+    rygg: { yta: (x, y) => -bal(x, y), axlar: 61, djup, vingar: null, ...rygg },
     fot: fotter,
     golv: under,
     buk: kropp.profil.at(-1)[1] + LINJE,

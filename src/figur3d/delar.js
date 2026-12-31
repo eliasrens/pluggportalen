@@ -82,20 +82,23 @@ export function benen({ x, y, z, r }, farg, benfarg = farg) {
   });
 }
 
+/** Ögonen när receptet inte säger något annat: eyes() i art-style.js. */
+export const OGON = { y: 34, dx: 9, r: 6 };
+
 /**
  * Ögonen på dagens plats: vita, lite kupiga, med pupill och glimt. Och de slutna ögonen, som visas när figuren blundar.
+ * Andra mått än OGON skrivs också i matt (ogon i skapaMatt), så att ögonen blinkar runt sin egen mitt.
  */
-export function ogon(yta) {
-  const r = 6;
-  return [-9, 9].flatMap((dx) => {
-    const x = 50 + dx, y = 34, kupa = buckla(yta, x, y, r + 1.1, 1.8);
+export function ogon(yta, { y, dx: ut, r } = OGON) {
+  return [-ut, ut].flatMap((dx) => {
+    const x = 50 + dx, kupa = buckla(yta, x, y, r + 1.1, 1.8);
     const skiva = (cx, cy, rad) => fyll(oval(cx, cy, rad, rad, 20), [cx, cy], 3);
     return [
       black("ogon", pa(skiva(x, y, r + 1.1), kupa, 0.3)),
       ritat("ogon", pa(skiva(x, y, r - 1.1), kupa, 0.6), "#ffffff", { glod: 1 }),
-      black("ogon", pa(skiva(x + 0.8, y + 0.9, 3.3), kupa, 0.85)),
-      ritat("ogon", pa(skiva(x + 2.1, y - 1, 1.2), kupa, 1.1), "#ffffff", { glod: 1 }),
-      black("blund", pa(streck(bana(`M${x - 5.5} 34 Q${x} 40 ${x + 5.5} 34`), TUNN + 0.3), yta, 0.5)),
+      black("ogon", pa(skiva(x + 0.8, y + 0.9, r * 0.55), kupa, 0.85)),
+      ritat("ogon", pa(skiva(x + 2.1, y - 1, r * 0.2), kupa, 1.1), "#ffffff", { glod: 1 }),
+      black("blund", pa(streck(bana(`M${x - r + 0.5} ${y} Q${x} ${y + r} ${x + r - 0.5} ${y}`), TUNN + 0.3), yta, 0.5)),
     ];
   });
 }
