@@ -10,7 +10,7 @@ och tända lampor. Inget sparas.
 | Egna filer: `src/rum3d/besok-sida.js` och `besok-djur.js`. `rum-sida.js` är orörd | Ett besök ska inte vara en variant av det egna rummet med saker avstängda. Det som inte laddas kan inte spara |
 | `spar` svarar nej på varje ändring | Ett skydd till, om en ny funktion i rummet skulle försöka spara |
 | Ingen regel ändrades | Reglerna släpper in en klasskamrat till ett olåst hus, och nekar all skrivning. Provat i emulatorn |
-| Adressen med `&klass=` (en grannby) räknas bara när grannbyarna visas (`MELLAN_KLASSER`), och öppnar då rummet i 2D | Besök i andra klasser ingår inte i #1020 |
+| Adressen med `&klass=` (en grannby) räknas bara när grannbyarna visas (`MELLAN_KLASSER`), och öppnar då samma 3D-rum (#1021). Knappen leder tillbaka till grannbyn | 2D-rummet finns inte längre |
 | En elev i en annan klass går inte att besöka: adressen leder till den egna byn. Nekas läsningen visas rutan om att huset är låst | Reglerna släpper bara in klasskamrater (en gemensam klass i `classIds`) |
 | Vyn får allt om rummet i ett objekt, `hem`, och läser inget själv. Läsningarna görs i `src/pages-klasskamrat.js` | Samma vy går att använda för andra rum |
 

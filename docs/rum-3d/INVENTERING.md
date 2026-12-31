@@ -155,7 +155,7 @@ Skriver aldrig. `#/elev/klasskamrat?id=…` (och `&klass=…` från en grannby).
 | Pokaler och Bråkdraken (inte om den är undanstuvad) | `laddaHusPokaler`, `drakeLasNod` | `hittaRattPokaler/{uid}`, `schack`, `brakdrake` |
 | "Rum 2 är fortfarande tomt. 🕸️", tillbaka till klassbyn eller klassens by | `renderRoomStage`, `#back`, `#to-klass` | – |
 
-Byggt i #1020. Skillnaderna och valen: [val/besok.md](val/besok.md). Besök med `&klass=` är kvar i 2D.
+Byggt i #1020. Skillnaderna och valen: [val/besok.md](val/besok.md). Besök med `&klass=` använder samma 3D-rum sedan #1021.
 
 ## 1.10 Datafilerna
 
