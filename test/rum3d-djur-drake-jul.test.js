@@ -101,3 +101,38 @@ test("ett juldjur: julklappsägget har sin form, kläcks till det valda djuret, 
   await skot(igen);
   assert.match(igen.rot.querySelector(".rum3d-djur").textContent, /Renis/);
 });
+
+test("eleven tar en tugga medan ett djur äter: tuggan, matningen och maten på golvet sparas alla", async () => {
+  const t = await rigg.oppna({ ownedItems: ["mat-pizza"], ownedCounts: {}, coins: 1, appleCount: 0, roomAnimals: [], matTugg: { "mat-pizza": 1 },
+    pets: [{ id: "p1", name: "Gnistan", eggBoughtAt: 1, speciesId: "electrofox", hatchedAt: 2, stage: 1, feedCount: 0, pos: { x: 40, y: 80 } }],
+    floorApples: [{ id: "a1", x: 80, y: 66 }], room: { placements: {}, tre: { v: 1, saker: { "mat-pizza": { x: 0, z: 1, r: 0 } }, djur: { p1: { x: 2, z: 2 } } } } });
+  // Servern dröjer med djurets måltid, och under tiden tar eleven en tugga.
+  let slapp, borjat = false;
+  rigg.data.sparrTx = () => { borjat = true; return new Promise((r) => { slapp = r; }); };
+  try {
+    await t.gaIn();
+    const anvand = t.rot.querySelector(".rum3d-anvand");
+    for (let i = 0; i < 80 && !borjat; i++) await t.steg(0.25);
+    assert.ok(borjat, "djuret är framme vid maten");
+    await t.gaTill(() => ({ x: 0, z: 1 }), () => !anvand.hidden && anvand.textContent.includes("ta en tugga"));
+    await t.tangent("e");
+    assert.equal(t.sd().pets[0].feedCount, 0, "måltiden är inte klar än");
+  } finally {
+    delete rigg.data.sparrTx;
+    slapp?.();
+  }
+  await klar(() => t.sd().pets[0].feedCount === 1, "måltiden");
+  await t.steg(3);
+  await t.stang();
+  const sd = t.sd();
+  assert.deepEqual([sd.matTugg["mat-pizza"], sd.pets[0].feedCount, sd.floorApples.length], [2, 1, 0]);
+});
+
+test("ett ägg som står i ett annat rum kläcks: beskedet säger inte att det ligger i lådan", async () => {
+  const s = await rigg.oppna({ ownedItems: ["rum-2"], ownedCounts: {}, coins: 1, roomAnimals: [], room: { placements: {} },
+    pets: [{ id: "e1", name: null, eggBoughtAt: Date.now() - 2 * DYGN, speciesId: null, hatchedAt: null, stage: 0, feedCount: 0, pos: { x: 50, y: 80 } }],
+    extraRooms: { 0: { placements: {}, tre: { v: 1, saker: {}, djur: { e1: { x: 0, z: 0 } } } } } });
+  await klar(() => s.sd().pets[0].hatchedAt, "kläckningen");
+  await klar(() => /kläckts/.test(s.rot.querySelector(".rum3d-besked").textContent), "beskedet");
+  assert.doesNotMatch(s.rot.querySelector(".rum3d-besked").textContent, /lådan/);
+});
