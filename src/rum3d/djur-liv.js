@@ -1,8 +1,8 @@
 // ============================================================================
 // Rummet i 3D (#1018): djuren i scenen. Flyttar bilderna dit djurgången säger, och ger dem storlek och skylt.
 //
-//   const liv = skapaDjurliv({ scen, m, gang, lugnt, djuret, skylt })
-//     djuret(nyckel) → rad ur djurMed | undefined     skylt(djur) → texten på namnskylten
+//   const liv = skapaDjurliv({ scen, m, gang, djuret, skylt, rang })
+//     djuret(nyckel) → rad ur djurMed | undefined     skylt(djur) → texten på namnskylten     rang(nyckel): se djur-skylt.js
 //   liv.visa()              efter scen.visaSaker(): nya djur får sin storlek, och de som ser annorlunda ut ny bild
 //   liv.stega(dt)           → ska rummet ritas om?
 //   liv.rad(nyckel)         → { o, h, djur, skylt }: objektet i scenen, bildens egen höjd, raden ur djurMed och skyltens element
@@ -17,10 +17,10 @@ import { arDjur } from "./rum-ledigt.js";
 
 const GUPP = 0.035, STEG_PER_S = 2; // djuret guppar lite när det går
 
-export function skapaDjurliv({ scen, m, gang, djuret, skylt }) {
+export function skapaDjurliv({ scen, m, gang, djuret, skylt, rang }) {
   const { saker } = scen.tre;
   const rader = new Map(); // nyckel → { o, djur, b, h, vand, fas, skylt }
-  const skyltar = skapaSkyltar(scen);
+  const skyltar = skapaSkyltar(scen, rang);
 
   function glom(nyckel) {
     skyltar.taBort(nyckel);

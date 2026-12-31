@@ -17,6 +17,7 @@
 // När inget djur rör sig ber den aldrig om en ny bild, så då vilar rummet (rum-scen.js).
 // ============================================================================
 
+import { giftReadyIn } from "../farm-core.js";
 import { kannDjur } from "./djur-agg.js";
 import { djurMed, skylten } from "./djur-data.js";
 import { skapaDjurgang } from "./djur-gang.js";
@@ -51,6 +52,17 @@ export function skapaDjur({ meId, lugnt, visa: ritaOm, rummet }) {
   const namnet = (d) => rummet().bilder.namn(d);
   const vard = skapaVard({ meId, rummet, visa: ritaOm, djuret, namnet, gang, lek: () => lek, bitar: () => mat });
 
+  function valt() {
+    const { m } = rummet();
+    return m.hall?.nyckel ?? m.vald ?? vard.nyckel;
+  }
+  /** Vems namnskylt syns när de trängs? Det valda djuret, sedan de med 🎁 och de hungriga. */
+  function rang(nyckel) {
+    const d = djuret(nyckel);
+    if (nyckel === valt()) return 0;
+    return hungrig(d) || (d?.sort === "gard" && d.post && giftReadyIn(d.post)) ? 1 : 2;
+  }
+
   const klackning = skapaKlackning({ hamtaSd: () => rummet().spar?.sd, klack: vard.klack, tick: () => { if (rummet().m) vard.folj(); } });
   const avsluta = [
     klackning.stada,
@@ -77,7 +89,7 @@ export function skapaDjur({ meId, lugnt, visa: ritaOm, rummet }) {
     if (livets !== scen) {
       slappScen();
       if (scen) {
-        liv = skapaDjurliv({ scen, m, gang, djuret, skylt: (d) => skylten(d, namnet(d)) });
+        liv = skapaDjurliv({ scen, m, gang, djuret, skylt: (d) => skylten(d, namnet(d)), rang });
         lek = skapaLek({ lugnt, rad: liv.rad });
         matbitar = skapaMatbitar(scen);
       }
@@ -100,7 +112,7 @@ export function skapaDjur({ meId, lugnt, visa: ritaOm, rummet }) {
     ruta(dt, nu) {
       const { scen, m, markor, gang: eleven } = rummet();
       if (!liv || livets !== scen || !m) return;
-      const { niva } = scen.tre, vald = m.hall?.nyckel ?? m.vald ?? vard.nyckel, soker = (n) => hungrig(djuret(n));
+      const { niva } = scen.tre, vald = valt(), soker = (n) => hungrig(djuret(n));
       gang.stega(dt, {
         niva, mat, hungrig: soker, framme: vard.at, figur: eleven.inne?.plats ?? null,
         // Det valda djuret väntar på eleven. Är det hungrigt får det gå till maten.

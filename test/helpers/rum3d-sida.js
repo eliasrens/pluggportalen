@@ -17,6 +17,13 @@ export async function skapaSidRigg() {
   doc.head = doc.createElement("head");
   doc.head.appendChild = (el) => queueMicrotask(() => el.dispatchEvent(new Handelse("load"))); // stilmallar
   doc.getElementById = (id) => doc.body.querySelector(`#${id}`);
+  // En namnskylt är ungefär så här stor i appen, och rummet 800 × 600 px.
+  const skapa = doc.createElement.bind(doc);
+  doc.createElement = (tag) => {
+    const el = skapa(tag);
+    if (tag === "span") Object.defineProperties(el, { offsetWidth: { get: () => 22 + 9 * [...el.textContent].length }, offsetHeight: { value: 24 } });
+    return el;
+  };
   const spara = ["matchMedia", "ResizeObserver", "requestAnimationFrame", "cancelAnimationFrame", "Event"].map((n) => [n, globalThis[n]]);
   const riktig = performance.now, riktigSlump = Math.random;
   let lugnt = false, nu = 1000, ko = new Map(), nr = 0, oppna = [];

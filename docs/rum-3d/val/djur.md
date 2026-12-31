@@ -95,6 +95,9 @@ Varje djurrad i [INVENTERING.md](../INVENTERING.md) står här, med var den finn
 | Djuren går i omgångar och vilar emellan. På Låg går ett i taget, och rummet ritas högst 20 gånger i sekunden | En svag dator ska få vila |
 | Skyltarna och hjärtan är vanlig text ovanpå 3D-bilden | De är lika skarpa på Låg, Mellan och Hög, och kostar inga ritanrop |
 | Skyltarna tar inga klick, och namnet skrivs som text, aldrig som HTML. De flyttas bara när rummet ändå ritas | Eleven ska kunna klicka på det som är bakom. Eleverna skriver namnen själva. Rummet ska få vila |
+| När skyltarna trängs syns bara några. Först det valda djuret, sedan de med 🎁 och de hungriga mysterydjuren, sedan det som är närmast kameran. En skylt göms om den och en skylt som redan syns täcker varandra med mer än en fjärdedel av den minsta. Likadant på alla skärmar | På en liten skärm blev fem skyltar en oläslig hög. Räknat på den minsta går varje namn som syns att läsa |
+| Hjärtan göms aldrig, och de ligger överst | Eleven ska alltid se att djuret blev glatt |
+| En skylt göms eller kommer tillbaka först när det har varit så i ungefär en halv sekund (upp till en sekund när rummet vilar). Den som syns räknas som 0,3 meter närmare | Annars blinkar skyltarna när djuren går förbi varandra |
 | Säger servern nej läses eleven om, så att panelen visar det som finns | Eleven kan ha ändrat något i en annan flik |
 | All mat finns i ett register i `djur-mat.js`. En ny mat är en rad | Del N ska kunna lägga till mat utan odling |
 | Ägg och djur tar lika stor plats på golvet | Inget flyttas när ägget kläcks |
