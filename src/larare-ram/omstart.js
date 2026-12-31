@@ -17,7 +17,8 @@ import { isTeacher, onAuthChange, onSessionLost } from "../auth.js";
 import { auth } from "../firebase-config.js";
 
 const TAPPAD = "pp:larare:utloggad"; // inloggningen ska säga "Du har loggats ut" även efter omladdningen
-const VILA_MS = 10_000;
+const VILA_MS = 10_000; // mellan försöken utan nät
+const SVAR_MS = 5_000; // längre väntar inloggningen inte på servern
 
 let larare = isTeacher() ? auth.currentUser?.uid ?? null : null; // läraren som är eller har varit inloggad
 let maste = false;
@@ -60,7 +61,7 @@ const annanInloggad = () => Boolean(auth.currentUser && auth.currentUser.uid !==
 /** Ladda om nu, om servern svarar och ingen har loggat in under tiden. Svarar om det blev så. */
 export async function laddaOm() {
   try {
-    const svar = await fetch(location.pathname || "/", { method: "HEAD", cache: "no-store" });
+    const svar = await fetch(location.pathname || "/", { method: "HEAD", cache: "no-store", signal: AbortSignal.timeout(SVAR_MS) });
     if (!svar.ok || auth.currentUser) return false;
   } catch { return false; }
   // Den förra läraren har redan fått frågan om det osparade, så ingen vakt ska stoppa omladdningen.
