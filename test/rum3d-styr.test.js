@@ -108,9 +108,9 @@ test("en möbel följer pekaren i alla lutningar och zoomlägen, och drag bredvi
     o.scen.zooma(zooma);
     o.visa();
     const { avstand, zoom } = mal;
-    o.dra(o.px(0, 0.4, 0), o.px(0.5, 0.4, 0.5), o.px(1, 0.4, 1));
+    o.dra(o.px(0, 0.4, 0), o.px(0.5, 0.4, -0.5), o.px(1, 0.4, -1)); // åt höger på skärmen, så att den inte hamnar över lådan
     const { x, z } = o.m.rum.saker.soffa;
-    assert.ok(Math.abs(x - 1) <= 0.5 && Math.abs(z - 1) <= 0.5, `${lage}: ${x}, ${z}`);
+    assert.ok(Math.abs(x - 1) <= 0.5 && Math.abs(z + 1) <= 0.5, `${lage}: ${x}, ${z}`);
     o.dra([20, 80], [60, 300], [200, 90]);
     assert.equal([mal.avstand, mal.zoom].join(), [avstand, zoom].join(), lage);
     rigg.stang(o.scen);

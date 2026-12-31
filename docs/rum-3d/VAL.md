@@ -44,7 +44,7 @@ Bilder bredvid skissen: [1366×768](jamfor-1366x768.webp), [820×1180](jamfor-82
 | Val | Varför |
 | --- | --- |
 | Rummet är lite mindre på skärmen än i skissen | Annars hamnar ett hörn bakom lådan |
-| Rummet är lika stort hur man än snurrar det | Det ser lugnare ut, och inget hörn försvinner på vägen |
+| Rummet är lika stort hur man än snurrar och lutar det (#1028). Tabellen mot skissen: [val/kamera.md](val/kamera.md) | Bara hjulet, två fingrar och knapparna zoomar. Lutar eleven mycket kan ett hörn hamna bakom lådan |
 | En sak utan recept står som en platt bild vänd mot eleven, med en mjuk skugga under. Mattor ligger ner och väggsaker hänger platt på väggen | En matta eller en tavla som reser sig och följer kameran ser fel ut |
 | Discokulan och misteln hänger på väggen | Rummet har inget tak |
 | En sak som koden inte känner igen blir ett paket med ett frågetecken | Eleven ska se att saken finns kvar |
