@@ -10,6 +10,7 @@ import { RORELSER, skapaFigur } from "../src/figur3d/figur3d.js";
 import { lada, ladaUr, ladYta, tagg } from "../src/figur3d/kantigt.js";
 import { medDetalj, normaler } from "../src/figur3d/nat.js";
 import { recept as halsband } from "../src/figur3d/plagg/parlhalsband.js";
+import { kulle } from "../src/figur3d/plagg/keps.js";
 import { REGISTER, figurLaddare } from "../src/figur3d/register.js";
 import { lada as matten, rigg } from "./helpers/figur3d-rigg.js";
 
@@ -112,8 +113,8 @@ test("får, igelkott, sköldpadda och bi: inget på huvudet går ut genom kepsen
     const { recept: { matt: m, delar } } = utseenden.find((u) => u.namn === id), { kant, bredd, djup } = m.hatt;
     let ute = 0;
     for (const [x, y, z] of delar(m).filter((d) => d.led === "huvud").flatMap((d) => d.nat.pos)) {
-      const h = (kant - y) / 21.5; // 0 vid kepsens nederkant, 1 i toppen. Kullens form är kepsens (plagg/keps.js).
-      if (h > 0.02) ute = Math.max(ute, h < 1 ? Math.hypot((x - 50) / bredd, z / djup) - (1 - h ** 2.3) ** (1 / 2.1) : 1);
+      const h = (kant - y) / 21.5; // 0 vid kepsens nederkant, 1 i toppen.
+      if (h > 0.02) ute = Math.max(ute, h < 1 ? Math.hypot((x - 50) / bredd, z / djup) - kulle(h) / bredd : 1);
     }
     assert.ok(ute < 0.01, `${id}: ${(ute * bredd).toFixed(1)} mått utanför kepsen`);
   }

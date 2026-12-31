@@ -11,7 +11,7 @@ const NOS = nosmatt(46, 9, 6.2, 23.5, huvud), ansikte = hogst(huvud, kulYta(...N
 
 export const recept = {
   matt: stdMatt({
-    huvud: kulHuvud(...HUVUD), ansikte, mun: 48, svans: SVANS, hatt: { bredd: 18.8, djup: 21 }, vila: { upp: 120 },
+    huvud: kulHuvud(...HUVUD), ansikte, mun: 48, svans: SVANS, vila: { upp: 120 },
     sticker: [{ namn: "man", fot: [50, 34, -4], spets: [50, 8, -4], r: 30 }],
   }),
   delar: (matt) => [

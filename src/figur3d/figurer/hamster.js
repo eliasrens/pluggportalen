@@ -8,9 +8,8 @@ const PALS = "#E9B872", LJUS = "#FBEED2", ROSA = "#F5C1CB";
 const NOS = nosmatt(44.5, 7, 5, 21.5), ansikte = hogst(huvud, kulYta(...NOS));
 const PASE = [-1, 1].map((d) => [[50 + d * 16.5, 45, 7], [6.8, 6.8, 7]]); // proppfulla kindpåsar
 
-// Hatten är lite bredare än på andra, så att öronen ryms under den.
 export const recept = {
-  matt: stdMatt({ ansikte: hogst(ansikte, ...PASE.map((p) => kulYta(...p))), mun: 45, hatt: { bredd: 20.8, djup: 19 }, sticker: rundaSticker(6) }),
+  matt: stdMatt({ ansikte: hogst(ansikte, ...PASE.map((p) => kulYta(...p))), mun: 45, sticker: rundaSticker(6) }),
   delar: (matt) => [
     ...stdKropp(matt, PALS, LJUS),
     ...rundaOron(PALS, ROSA, 6),

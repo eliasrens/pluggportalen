@@ -6,6 +6,7 @@ import { CHARACTER_ART } from "../src/art-characters-art.js";
 import { BLACK } from "../src/figur3d/delar.js";
 import { HATT, passaHatt } from "../src/figur3d/fasten.js";
 import { kudde } from "../src/figur3d/nat.js";
+import { kulle } from "../src/figur3d/plagg/keps.js";
 import { REGISTER } from "../src/figur3d/register.js";
 
 const EGNA = ["fox", "cat", "penguin"]; // provets figurer (#1030)
@@ -51,20 +52,26 @@ for (const [id, { matt, delar }] of recept) {
     assert.ok(Math.abs(Math.max(...ogon.map((p) => p[0])) - (50 + dx + r + 1.1)) < 0.2, "ögonen sitter där matt säger");
     assert.equal(matt.leder.ogon.vid[1], y, "ögonen blinkar runt sin mitt");
     assert.ok(matt.hatt.kant < y, "hatten täcker inte ögonens mitt");
-    assert.ok(matt.hatt.bredd >= HATT.bredd && matt.hatt.bredd < 23, "hatten är ungefär lika stor på alla");
   });
 }
 
-test("gris, hamster, rådjur och drake: inget på huvudet går ut genom kepsens kulle", () => {
-  for (const id of ["pig", "hamster", "deer", "dragon"]) {
-    const { matt, delar } = recept.get(id), { kant, bredd, djup } = matt.hatt, hojd = (21.5 * (bredd + djup)) / (HATT.bredd + HATT.djup);
-    let ute = 0;
-    for (const [x, y, z] of delar(matt).filter((d) => d.led === "huvud").flatMap((d) => d.nat.pos)) {
-      const h = (kant - y) / hojd; // 0 vid kepsens nederkant, 1 i toppen. Kullens form är kepsens (plagg/keps.js).
-      if (h > 0.02 && h < 1) ute = Math.max(ute, Math.hypot((x - 50) / bredd, z / djup) - (1 - h ** 2.3) ** (1 / 2.1));
-    }
-    assert.ok(ute < 0.01, `${id}: ${(ute * bredd).toFixed(1)} mått utanför kepsen`);
+/** Så långt utanför kepsens kulle når huvudets delar. */
+function utanforKepsen(id) {
+  const { matt, delar } = recept.get(id), { kant, bredd, djup } = matt.hatt;
+  let ute = 0;
+  for (const [x, y, z] of delar(matt).filter((d) => d.led === "huvud").flatMap((d) => d.nat.pos)) {
+    const h = (kant - y) / 21.5; // 0 vid kepsens nederkant, 1 i toppen
+    if (h > 0.02 && h < 1) ute = Math.max(ute, bredd * Math.hypot((x - 50) / bredd, z / djup) - kulle(h));
   }
+  return ute;
+}
+test("hatten är lika stor som på dagens bild på alla utom grodan, som har den på sned", () => {
+  for (const [id, { matt }] of recept) if (id !== "frog") assert.deepEqual(matt.hatt, HATT, id);
+  assert.deepEqual([HATT.bredd, HATT.djup], [recept.get("frog").matt.hatt.bredd, recept.get("frog").matt.hatt.djup]);
+});
+test("öron och horn mot kepsen som i bilden: rådjurets och drakens horn döljs, grisens och hamsterns öron syns", () => {
+  for (const id of ["deer", "dragon"]) assert.ok(utanforKepsen(id) < 0.01, `${id}: ${utanforKepsen(id).toFixed(1)} mått utanför kepsen`);
+  for (const id of ["pig", "hamster", "fox"]) assert.ok(utanforKepsen(id) > 0.5, `${id}: ${utanforKepsen(id).toFixed(1)}`);
 });
 
 test("grodans hatt lutar bakåt: nederkanten är lägre baktill än framtill", () => {
