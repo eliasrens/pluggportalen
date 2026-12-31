@@ -203,7 +203,11 @@
   };
   function figuren() {
     let p = null;
-    m.scen.traverse((o) => { if (o.isMesh && o.renderOrder === 4) p = o.parent.position; });
+    m.scen.traverse((o) => {
+      if (o.name.startsWith("figur:")) p = o.position; // i 3D (src/figur3d/figur3d.js)
+      else if (o.isMesh && o.renderOrder === 4) p ??= o.parent.position; // platt
+    });
+    if (!p) throw new Error("ingen figur i rummet att styra");
     return p;
   }
 
