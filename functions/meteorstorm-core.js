@@ -332,6 +332,7 @@ export async function avsluta(deps, auth, raw) {
   }
   if (s.result) return { result: s.result, redan: true };
   if (!larare && s.status !== "finished" && deps.now() < w.end) throw new KsError("failed-precondition", "Stormen pågår fortfarande.");
+  const provas = !larare && s.status !== "finished"; // avslutas nu: eleven prövas mot den avslutade matchen
   if (s.status !== "finished") {
     const now = deps.now();
     await db.runTransaction(async (tx) => {
@@ -363,7 +364,7 @@ export async function avsluta(deps, auth, raw) {
       ...(result.lage === "en-klass" ? { stjarnor: result.stjarnor, overlevde: result.overlevde } : {}),
     },
   };
-  return db.runTransaction(async (tx) => {
+  const ut = await db.runTransaction(async (tx) => {
     const d = (await tx.get(r.sess)).data();
     if (d.result) return { result: d.result, redan: true };
     tx.update(r.sess, {
@@ -375,4 +376,6 @@ export async function avsluta(deps, auth, raw) {
     tx.set(r.status, { ...slutStatus, uppdaterad: FieldValue.serverTimestamp() });
     return { result, redan: false };
   });
+  if (provas) await assertVisas(deps, s, auth.uid);
+  return ut;
 }

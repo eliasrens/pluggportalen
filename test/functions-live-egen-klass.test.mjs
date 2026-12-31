@@ -1,14 +1,14 @@
 // ============================================================================
 // Live (#1011): läget och resultatet i en avslutad match lämnas till deltagare som
 // går i någon av matchens klasser (students.classIds) – msLage, msAvsluta, kgTick
-// och kgAvsluta mot Firestore-EMULATORN. En pågående match läser inte elevdokumentet.
+// och kgAvsluta mot Firestore-EMULATORN, även när anropet självt avslutar matchen. En pågående match läser inte elevdokumentet.
 // Körs via:  npm run test:functions
 // ============================================================================
 
 import assert from "node:assert/strict";
 import { describe, it, beforeEach } from "node:test";
 import { lage, avsluta as msAvsluta } from "../functions/meteorstorm-core.js";
-import { tick, avsluta as kgAvsluta } from "../functions/kurragomma-core.js";
+import { starta, tick, avsluta as kgAvsluta } from "../functions/kurragomma-core.js";
 import * as MS from "./helpers/meteorstorm-core-rig.js";
 import * as KG from "./helpers/kurragomma-core-rig.js";
 
@@ -67,6 +67,61 @@ for (const [namn, rig, anropa, falt] of ANROP) {
       await rig.klassFor("cleo", "5a");
       rig.ctl.clock = rig.END + 60_000;
       assert.deepEqual([await prova(sid, "alma"), await prova(sid, "bo"), await prova(sid, "cleo")], ["ok", "ok", "permission-denied"]);
+    });
+  });
+}
+
+// Matcher där tiden är ute men ingen har avslutat dem: elevens anrop avslutar.
+const AVSLUTAR = ANROP.filter(([namn]) => namn !== "msLage");
+async function utanAvslut(rig) {
+  rig.ctl.clock = rig.T0 + 1000;
+  const sid = await rig.makeSession({ participatingClassIds: ["4b"], rewards: { firstPrize: 100, perCorrect: 5, cap: 300 } }, ["alma", "bo"]);
+  if (rig === KG) await starta(KG.deps(), LARARE, { sid });
+  rig.ctl.clock = rig.END + 1000;
+  return sid;
+}
+const UTAN_KLASS = {
+  "har bytt klass": (rig) => rig.klassFor("alma", "5a"),
+  "har tom classIds": (rig) => rig.klassFor("alma"),
+  "saknar classIds": (rig) => rig.db.doc("students/alma").set({ namn: "Alma" }),
+  "saknar elevdokument": (rig) => rig.db.doc("students/alma").delete(),
+};
+
+for (const [namn, rig, anropa] of AVSLUTAR) {
+  describe(`${namn}: elevens anrop avslutar matchen`, () => {
+    for (const [vad, satt] of Object.entries(UTAN_KLASS)) {
+      it(`eleven ${vad}: nekas, och matchen är avslutad med sitt resultat`, async () => {
+        const sid = await utanAvslut(rig);
+        await satt(rig);
+        assert.equal(await rig.code(anropa(rig.deps(), { uid: "alma" }, sid)), "permission-denied");
+        const s = await rig.session(sid);
+        assert.equal(s.status, "finished");
+        assert.ok(s.finishedAt && s.result, "sluttid och resultat är sparade");
+        const larare = await anropa(rig.deps(), LARARE, sid);
+        assert.deepEqual(larare.result, s.result);
+      });
+    }
+
+    it("eleven som går kvar får resultatet i samma anrop; läraren likaså", async () => {
+      for (const auth of [{ uid: "alma" }, LARARE]) {
+        const sid = await utanAvslut(rig);
+        const d = medLogg(rig.deps());
+        const { result } = await anropa(d, auth, sid);
+        const { computedAt, ...sparat } = (await rig.session(sid)).result;
+        assert.deepEqual(result, sparat);
+        assert.deepEqual(d.lasta, auth === LARARE ? [] : ["students/alma"]);
+      }
+    });
+
+    it("någon annan avslutar under anropet: samma prövning", async () => {
+      for (const [klass, vantat] of [["5a", "permission-denied"], ["4b", "ok"]]) {
+        const sid = await utanAvslut(rig);
+        await rig.klassFor("alma", klass);
+        const d = rig.deps();
+        // roll slås upp efter att matchen lästs: läraren hinner före.
+        const roll = async () => { await anropa(rig.deps(), LARARE, sid); return null; };
+        assert.equal(await rig.code(anropa({ ...d, roll }, { uid: "alma" }, sid)), vantat);
+      }
     });
   });
 }

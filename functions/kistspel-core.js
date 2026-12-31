@@ -93,10 +93,11 @@ export function matchUtgangen(s, now) {
 /**
  * Eleven ser en avslutad matchs läge och resultat inom tidsgränsen, och bara när
  * hen går i någon av matchens klasser (students.classIds, som liveDeltagare i
- * firestore.rules). En pågående match läser inget här.
+ * firestore.rules). En pågående match utan resultat läser inget här. Avslutar elevens
+ * eget anrop matchen prövas den avslutade matchen innan resultatet lämnas ut.
  */
 export async function assertVisas(deps, s, uid) {
-  if (s?.status !== "finished") return;
+  if (s?.status !== "finished" && !s?.result) return;
   const nekad = () => new KsError("permission-denied", "Matchen visas inte längre.");
   if (!uid || matchUtgangen(s, deps.now())) throw nekad();
   const egna = (await deps.db.doc(`students/${uid}`).get()).data()?.classIds;

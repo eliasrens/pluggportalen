@@ -143,5 +143,6 @@ export async function avsluta(deps, auth, raw) {
     if (s.status !== "finished" && nu < slut && kvar !== 0) throw new KsError("failed-precondition", "Matchen pågår fortfarande.");
   }
   const ut = await avslutaIntern(deps, sid, s, { nu });
+  if (!larare && s.status !== "finished") await assertVisas(deps, await sessionFor(deps, sid), auth.uid);
   return { ...ut, avslutade: !ut.redan }; // bara det anrop som skrev result (klassbonusen, #839 N5)
 }

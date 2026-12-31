@@ -27,7 +27,7 @@ import { assertVisas } from "./kistspel-core.js";
 import { tystnadVisslar, arFrankopplad, behoverNySokare, valjSlumpade, arSlut } from "./kurragomma/kg-regler.js";
 import { TYSTNAD_MS, FRANKOPPLAD_MS } from "./kurragomma/kg-config.js";
 import { toMs } from "./kistspel/ks-regler.js";
-import { refs, parseSid, tider, playerFor, instFor, namnFor, larareFor, gomdaKvar } from "./kurragomma-sess.js";
+import { refs, parseSid, sessionFor, tider, playerFor, instFor, namnFor, larareFor, gomdaKvar } from "./kurragomma-sess.js";
 import { redo, gorTillSokare } from "./kurragomma-fas.js";
 import { avslutaIntern } from "./kurragomma-resultat.js";
 import { visslaGomd } from "./kurragomma-vissling.js";
@@ -96,7 +96,8 @@ async function alltidEnSokare(deps, sid, s, nu, gomdaKvar) {
 export async function tick(deps, auth, raw) {
   const sid = parseSid(raw);
   let s = await redo(deps, sid);
-  if (!larareFor(deps.roll ? await deps.roll(auth) : null, s)) {
+  const larare = larareFor(deps.roll ? await deps.roll(auth) : null, s);
+  if (!larare) {
     await playerFor(deps, sid, auth?.uid, s);
     await assertVisas(deps, s, auth?.uid);
   }
@@ -106,6 +107,7 @@ export async function tick(deps, auth, raw) {
   const kvar = s.kgFas === "leta" ? await gomdaKvar(deps, sid) : null;
   if (arSlut({ fas: s.kgFas, nu, slutAt: slut, gomdaKvar: kvar })) {
     const { result, redan } = await avslutaIntern(deps, sid, s, { nu });
+    if (!larare) await assertVisas(deps, await sessionFor(deps, sid), auth.uid);
     return { fas: s.kgFas, klart: true, result, avslutade: !redan };
   }
   const ut = { fas: s.kgFas, klart: false, visslade: 0, nySokare: null, rensade: 0 };
