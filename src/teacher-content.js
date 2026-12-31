@@ -204,7 +204,7 @@ export async function pageLarareInnehall(ctx) {
     onSaved: async (value) => {
       await refreshAreaList({ quiet: true });
       visaBesked(`"${value.name}" är sparat i ${subjectName()}.`);
-      if (aterOppna === value.id) kvittoFor = value.id; // beskedet följer med in i detaljerna
+      aterOppna = kvittoFor = value.id; // området öppnas, med beskedet i detaljerna
     },
     onClose: () => visaListan(),
   });

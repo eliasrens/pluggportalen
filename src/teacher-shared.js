@@ -39,7 +39,7 @@ export function esc(s) {
 export function warningsHtml(warnings) {
   if (!Array.isArray(warnings) || warnings.length === 0) return "";
   return `<div class="msg warn" role="status">
-    <div style="margin-bottom:6px">⚠️ Bra att veta (du kan ändå spara):</div>
+    <div style="margin-bottom:6px">Bra att veta (du kan ändå spara):</div>
     <ul class="error-list">${warnings.map((w) => `<li>${esc(w)}</li>`).join("")}</ul>
   </div>`;
 }

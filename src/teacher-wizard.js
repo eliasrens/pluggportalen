@@ -55,7 +55,7 @@ export function createAreaWizard({ getSubjectId, getSubjectName, onSaved, onClos
     <div class="teacher-dark uv-form">
       <ol class="wz-stepper" aria-label="Steg">
         ${WIZARD_STEPS.map(
-          (s) => `<li><button type="button" class="wz-stepbtn" data-go="${s.nr}">
+          (s) => `<li><button type="button" class="wz-stepbtn" data-go="${s.nr}" aria-label="${s.nr} ${esc(s.title)}">
             <span class="wz-stepnr">${s.nr}</span><span class="wz-steplabel">${esc(s.title)}</span>
           </button></li>`
         ).join("")}
@@ -128,7 +128,7 @@ export function createAreaWizard({ getSubjectId, getSubjectName, onSaved, onClos
   wz.areaInput.validateCurrent = () => {
     const res = validateBase();
     if (!wantsGenerator(wz.state) || s3.generatorCtl.getGenerator(null)) return res;
-    const msg = "Räknegenerator: kryssa i minst ett räknesätt med minst en variant (eller välj bort kortet Räkna i steg 2).";
+    const msg = "Räknegenerator: kryssa i minst ett räknesätt med minst en variant (eller kryssa ur Räkna i steg 2).";
     return { ...res, ok: false, errors: [...(res.errors || []), msg] };
   };
 
@@ -160,6 +160,7 @@ export function createAreaWizard({ getSubjectId, getSubjectName, onSaved, onClos
   }
   /** Byt steg med en knapp: fokus till stegets rubrik, för knappen kan försvinna. */
   function byt(n) {
+    leaveBar.replaceChildren();
     go(n);
     steps[current].element.querySelector(".wz-step-title").focus({ preventScroll: true });
   }

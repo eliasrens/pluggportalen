@@ -34,7 +34,7 @@ const CARD_TITLES = {
 export function createStep2(wz) {
   const root = el(`<section class="wz-step" data-step="2" aria-labelledby="wz-h2">
     <h2 class="wz-step-title" id="wz-h2" tabindex="-1">Vad ska området innehålla?</h2>
-    <p class="hint">Klicka på korten för att välja – du kan välja flera. Bara de valda typerna
+    <p class="hint">Kryssa i en eller flera. Bara de valda typerna
       kommer med i AI-prompten.</p>
     <div class="wz-cards" id="ex-types" role="group" aria-label="Övningstyper på området">
       ${EXERCISE_TYPES.map(

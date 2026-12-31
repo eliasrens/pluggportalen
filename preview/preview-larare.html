@@ -37,9 +37,6 @@
       import {
         icon, teacherNav, teacherHead, el,
       } from "/src/teacher-shared.js";
-      import { buildLibraryView, buildSubjectTab } from "/src/teacher-content-view.js";
-      import { buildAreaTable } from "/src/teacher-content-list.js";
-      import { filterSortAreas } from "/src/grades.js";
       import { renderClassAssignments, renderClassAreaModes } from "/src/teacher-class-modes.js";
       import { renderClassStats } from "/src/teacher-class.js";
       import { renderAccountEditor, printLoginCards } from "/src/teacher-login-cards.js";
@@ -96,64 +93,8 @@
       ];
       const subjectsMeta = [{ id: "so", name: "SO", icon: "🌍" }];
 
-      // ======================================================================
-      // 1) INNEHÅLLSSTUDIO – bibliotek (sorterbar tabell + badges + åtgärder)
-      // ======================================================================
-      label("1 · Innehåll – bibliotek (tabell, badges, åtgärder)");
-      {
-        const wrap = page("innehall");
-        const lib = buildLibraryView();
-        wrap.appendChild(lib);
-        // Rendera ämnesflikar för hand (samma markup som teacher-content.js).
-        const tabs = lib.querySelector("#subject-tabs");
-        tabs.append(buildSubjectTab(library[0], true), buildSubjectTab(library[1], false));
-        // Samma sorteringsstate som teacher-content.js: klick = asc, igen = desc.
-        let sort = { key: "order", dir: "asc" };
-        const draw = () => lib.querySelector("#area-cards").replaceChildren(
-          buildAreaTable(filterSortAreas(areasSO, { sort: sort.key, dir: sort.dir }), {
-            subjectId: "so", onEdit: (a) => console.log("onEdit", a.id), onRefresh: () => {}, sort,
-            onSort: (key) => {
-              sort = sort.key === key ? { key, dir: sort.dir === "asc" ? "desc" : "asc" } : { key, dir: "asc" };
-              draw();
-            },
-          })
-        );
-        draw();
-      }
-
-      // ======================================================================
-      // 2) INNEHÅLLSSTUDIO – "Skapa nytt område"-wizarden (#442, 4 steg)
-      // ======================================================================
-      // Laddas dynamiskt precis som i appen (teacher-content.js, #271). Inline-
-      // exemplaret visar steg 1; knapparna öppnar den riktiga modalen (nytt /
-      // redigera ett quiz-område / redigera ett generator-område). Spara går inte
-      // i previewn (inget ämne → "Välj ett ämne först.").
-      label("2 · Innehåll – skapa/redigera-wizard (4 steg)");
-      {
-        const wrap = page("innehall", "book", "Innehållsstudion");
-        const { createAreaWizard } = await import("/src/teacher-wizard.js");
-        const deps = { getSubjectId: () => null, getSubjectName: () => "SO", onSaved: () => {} };
-        const inline = createAreaWizard(deps);
-        const holder = el(`<div class="pv-inline-overlay"></div>`);
-        holder.appendChild(inline.element);
-        wrap.appendChild(holder);
-        inline.openNew();
-        inline.close = () => {}; // inline-exemplaret ska aldrig stängas
-        document.body.classList.remove("composer-open"); // previewn ska gå att scrolla
-        const modal = createAreaWizard(deps);
-        wrap.appendChild(modal.element);
-        const bar = el(`<div class="pv-launch" style="padding:0;margin-top:12px"></div>`);
-        const launch = (text, fn) => {
-          const b = el(`<button class="btn ghost">${text}</button>`);
-          b.addEventListener("click", fn);
-          bar.appendChild(b);
-        };
-        launch("Öppna: nytt område", () => modal.openNew());
-        launch("Öppna: redigera Vikingatiden", () => modal.openEdit(areasSO[0]));
-        launch("Öppna: redigera Multiplikationsträning (gammalt format)", () => modal.openEdit(areasSO[4]));
-        launch("Öppna: redigera Blandad räkning (3 räknesätt, #470)", () => modal.openEdit(areasSO[5]));
-        wrap.appendChild(bar);
-      }
+      // Plugga-områden (listan, detaljerna och guiden) visas i preview-hem.html
+      // #/larare/material/plugga sedan #997.
 
       // ======================================================================
       // 3) KLASS – "Områden"-valet (KONTRAST-BUGGEN som skulle fixas)

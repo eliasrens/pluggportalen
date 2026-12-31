@@ -9,16 +9,26 @@
 .om-urval select { min-height: 40px; padding: 0 var(--lu-avst-4); border: 0; border-bottom: 1px solid var(--lu-kant); background: var(--lu-bakgrund); color: var(--lu-text); font: 400 var(--lu-text-2)/1.45 var(--lu-typsnitt); }
 .om-urval select:focus-visible { outline: 2px solid var(--lu-markering); outline-offset: 3px; }
 /* Områdets symbol tar mindre plats än dagen i läxlistan, som kolumnen är gjord för */
+.om-sida { --uv-atgard: 217px; } /* Använd, Duplicera och ⋯, så att rader utan ⋯ ligger i linje */
 .om-sida .om-rad .uv-medforst { grid-template-columns: 32px minmax(0, 1fr) 18px; }
-.om-sida .om-rad .uv-radfast.uv-medforst { grid-template-columns: 32px minmax(0, 1fr); }
-@media (min-width: 1100px) {
+.om-sida .om-rad .uv-radfast.uv-medforst { grid-template-columns: 32px minmax(0, 1fr); column-gap: var(--lu-avst-12); }
+.om-sida .om-rad .uv-lage { grid-column: 2; }
+@container uv-lista (min-width: 860px) {
   .om-sida .lu-yta:not(.lu-delad) .om-rad .uv-medforst, .om-sida .lu-yta:not(.lu-delad) .om-rad .uv-radfast.uv-medforst { grid-template-columns: 32px minmax(0, 1fr) 264px 18px; }
+  .om-sida .om-rad .uv-lage { grid-column: -3; }
+}
+@container uv-lista (max-width: 700px) {
+  .om-sida .lu-yta:not(.lu-delad) .om-rad .uv-medforst + .uv-atgard { padding-left: calc(32px + var(--lu-avst-12)); }
 }
 .om-nyttamne { padding: var(--lu-avst-16) 0 var(--lu-avst-24); }
+
+/* Beskedet får inte hamna under detaljernas rubrik, som ligger kvar överst */
+.om-sida :is(.lu-detalj .uv-besked, .ai-slot, .om-detalj > div) { scroll-margin-top: 140px; }
 
 /* --- Innehållet i detaljytan --------------------------------------------------- */
 .om-sida .ai-section { display: grid; gap: var(--lu-avst-12); }
 .om-sida .ai-section > * { margin: 0; min-width: 0; }
+.om-sida .ai-section > :empty { display: none; }
 .om-sida .ai-list { margin: 0; padding: 0; list-style: none; }
 .om-sida .ai-item + .ai-item { border-top: 1px solid var(--lu-linje); }
 .om-sida .ai-view:not([hidden]) { display: flex; align-items: flex-start; gap: var(--lu-avst-12); padding: var(--lu-avst-8) 0; }
@@ -41,9 +51,9 @@
 .om-sida .ai-req { color: var(--lu-uppmarksamhet); }
 .om-sida .ai-opt { display: grid; grid-template-columns: 22px 16px minmax(0, 1fr); align-items: center; gap: var(--lu-avst-12); }
 .om-sida .ai-opt-nr { color: var(--lu-text-svag); font-size: var(--lu-text-2); }
-.om-sida .amn-q { display: grid; gap: var(--lu-avst-12); padding: var(--lu-avst-12) 0 !important; border-top: 1px solid var(--lu-linje) !important; }
+.om-sida .uv-form .ai-form .amn-q { position: relative; display: grid; gap: var(--lu-avst-12); padding: var(--lu-avst-12) 0; border: 0; border-top: 1px solid var(--lu-linje); }
 .om-sida .amn-q > legend { float: left; }
-.om-sida .amn-q-del { justify-self: start; }
+.om-sida .amn-q-del { position: absolute; top: var(--lu-avst-4); right: 0; }
 .om-sida .error-list { margin: var(--lu-avst-4) 0 0; padding-left: var(--lu-avst-16); }
 
 /* Tidslinjens spann och minitidslinjen */
@@ -59,6 +69,7 @@
 .om-sida .tl-mini-tick > span { position: absolute; top: 6px; transform: translateX(-50%); color: var(--lu-text-svag); font-size: var(--lu-text-1); white-space: nowrap; }
 .om-sida :is(.tl-mini-cap, .tl-mini-auto) { font-size: var(--lu-text-2); }
 .om-sida .tl-mini-auto { color: var(--lu-text-svag); }
+.om-sida .uv-form .badge { padding: 0; border: 0; background: none; color: var(--lu-text-svag); font-weight: 400; }
 .om-sida .tl-rv-list { margin: 0; padding: 0; list-style: none; }
 .om-sida .tl-rv-item { display: flex; gap: var(--lu-avst-16); padding: var(--lu-avst-8) 0; border-top: 1px solid var(--lu-linje); font-size: var(--lu-text-2); }
 .om-sida .tl-rv-year { flex: none; min-width: 64px; font-weight: 600; font-variant-numeric: tabular-nums; }
@@ -86,6 +97,8 @@
 .larare-ui .amn-preview-reader { padding: var(--lu-avst-16); border-radius: var(--lu-horn-2); background: var(--ljus); }
 .amn-preview-done:not([hidden]) { display: flex; flex-wrap: wrap; align-items: center; gap: var(--lu-avst-4) var(--lu-avst-24); }
 
+.om-sida .uv-form code { padding: 0; background: none; color: inherit; }
+
 /* --- Guiden -------------------------------------------------------------------- */
 .om-sida .wz { max-width: 960px; }
 .om-sida .wz-amne { margin: 0 0 var(--lu-avst-16); }
@@ -97,7 +110,7 @@
 .om-sida .wz-step:not([hidden]) { display: grid; gap: var(--lu-avst-16); }
 .om-sida .wz-step > * { margin: 0 !important; min-width: 0; }
 .om-sida .wz-step [hidden] { display: none; }
-.om-sida .wz-step-title:focus { outline: none; }
+.om-sida .uv-form .wz-step-title:focus { outline: none; }
 .om-sida .wz-falt { display: grid; gap: var(--lu-avst-24); }
 .om-sida .wz .hint { max-width: 720px; margin: 0; }
 .om-sida .wz-leave { margin-top: var(--lu-avst-16); }
@@ -127,6 +140,7 @@
 .om-sida .uv-form .wz-json { min-height: 280px; }
 .om-sida .uv-form .gen-block { margin-top: var(--lu-avst-12); padding-top: var(--lu-avst-12); border-top: 1px solid var(--lu-linje); }
 .om-sida .gen-block > legend { float: left; width: 100%; }
+.om-sida .gen-block > legend + * { clear: both; }
 .om-sida .gen-inline { display: inline-flex; align-items: center; gap: var(--lu-avst-12); font-size: var(--lu-text-2); }
 .om-sida .gen-warn { color: var(--lu-uppmarksamhet); font-size: var(--lu-text-2); }
 .om-lagen { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 0 var(--lu-avst-24); margin-top: var(--lu-avst-8); }

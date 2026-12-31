@@ -125,7 +125,7 @@ export function timelineReviewHtml(timeline, span) {
     )
     .join("");
   return `<section class="tl-review" aria-label="Tidsjakten – granska händelserna">
-    <h4>Tidsjakten <span class="hint">${list.length}</span></h4>
+    <h4>Tidsjakten <span class="badge">${list.length}</span></h4>
     ${miniTimelineHtml(list, span)}
     <ol class="tl-rv-list">${items}</ol>
   </section>`;
