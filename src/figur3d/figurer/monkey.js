@@ -2,10 +2,10 @@
 
 import { hogst, kulYta } from "../nat.js";
 import { BLACK, TUNN, kinder, ogon } from "../delar.js";
-import { SVANS, drag, flack, huvud, nos, nosparti, over, ovaltOra, par, stdHuvud, stdKropp, stdMatt, svansUr } from "../standard.js";
+import { SVANS, drag, flack, huvud, nos, nosmatt, nosparti, over, ovaltOra, par, stdHuvud, stdKropp, stdMatt, svansUr } from "../standard.js";
 
 const PALS = "#A9764E", LJUS = "#E7C39B";
-const NOS = [[50, 47, 9], [9.5, 6, 12.8]], ansikte = hogst(huvud, kulYta(...NOS));
+const NOS = nosmatt(47, 9.5, 6, 21.8), ansikte = hogst(huvud, kulYta(...NOS));
 
 export const recept = {
   matt: stdMatt({ ansikte, mun: 48, svans: SVANS }),

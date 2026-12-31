@@ -63,7 +63,8 @@ export const STDKROPP = profilUr("M50 58.5 Q42 58.5 35 62 C29 82 29 104 50 104",
 
 /** Arm med rund hand. d = armens path i bilden, hand = [x, y]. */
 export function arm(led, d, hand, farg, z = 11) {
-  const p = bana(d, 4).map(([x, y], i, alla) => [x, y, z - (2 * i) / alla.length]);
+  // Axeln sitter lite längre fram, så att den runda änden inte sjunker in i magen.
+  const p = bana(d, 4).map(([x, y], i, alla) => [x, y, z - (2 * i) / alla.length + 2 * Math.max(0, 1 - i / 2)]);
   // Konturen ligger lite framåt: annars syns den inte där armen ligger mot magen, som den gör i bilden.
   return [del(led, ror(p, 4, { nu: 10, nv: 6 }), farg, { kant: 2.25, fram: 2 }), del(led, agg([...hand, z - 1.4], [4.4, 4.4, 4.4], 12, 8), farg, { kant: 2 })];
 }

@@ -2,10 +2,10 @@
 
 import { hogst, kulYta, ror } from "../nat.js";
 import { black, kinder, ogon } from "../delar.js";
-import { huvud, morrhar, nos, nosparti, ovaltOra, par, stdHuvud, stdKropp, stdMatt, stickerPar, svansBana } from "../standard.js";
+import { huvud, morrhar, nos, nosmatt, nosparti, ovaltOra, par, stdHuvud, stdKropp, stdMatt, stickerPar, svansBana } from "../standard.js";
 
 const PALS = "#B9BAC6", LJUS = "#EDE9F0", ROSA = "#F5C1CB";
-const NOS = [[50, 45, 9], [8, 6, 14]], ansikte = hogst(huvud, kulYta(...NOS));
+const NOS = nosmatt(45, 8, 6, 23), ansikte = hogst(huvud, kulYta(...NOS));
 
 export const recept = {
   matt: stdMatt({ ansikte, mun: 47, svans: { fast: [50, 95, -13], r: 1.5 }, sticker: stickerPar("öra", [69, 18], [69, 7], 11) }),

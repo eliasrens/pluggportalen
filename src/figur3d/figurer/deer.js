@@ -2,10 +2,10 @@
 
 import { bana, hogst, kulYta, ror } from "../nat.js";
 import { BLACK, kinder, ogon, ritat } from "../delar.js";
-import { huvud, leende, nos, nosparti, ovaltOra, par, prick, stdHuvud, stdKropp, stdMatt, stickerPar } from "../standard.js";
+import { huvud, leende, nos, nosmatt, nosparti, ovaltOra, par, prick, stdHuvud, stdKropp, stdMatt, stickerPar } from "../standard.js";
 
 const PALS = "#C89B6A", MAGE = "#F0DFC2", LJUS = "#F3E3CE", HORN = "#8A6242", VIT = "#ffffff";
-const NOS = [[50, 47, 8.5], [8, 5.8, 15.5]], ansikte = hogst(huvud, kulYta(...NOS));
+const NOS = nosmatt(47, 8, 5.8, 24), ansikte = hogst(huvud, kulYta(...NOS));
 
 /** Hornkronan: en stam och två grenar. Bruna streck utan kontur, som i bilden. */
 const horn = (d) => {
@@ -19,7 +19,7 @@ export const recept = {
   delar: (matt) => [
     ...stdKropp(matt, PALS, MAGE),
     ...par(horn),
-    ...par((d) => ovaltOra([50 + d * 21, 28], [6.5, 4], PALS)),
+    ...par((d) => ovaltOra([50 + d * 21, 28], [6.5, 4], PALS, null, { streck: false })),
     stdHuvud(PALS),
     ...par((d) => prick("huvud", 50 + d * 15, 30, 1.6, huvud, VIT)),
     nosparti(NOS, LJUS), nos(ansikte, 44, BLACK, 3, 2.3), leende(ansikte, 50, 4),

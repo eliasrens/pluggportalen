@@ -6,7 +6,7 @@
 // ============================================================================
 
 import { kulHuvud, skapaMatt } from "./fasten.js";
-import { agg, bana, fyll, kroppYta, kudde, kulYta, mellan, oronYta, oval, pa, ror, spetsora, streck, svarvad } from "./nat.js";
+import { agg, bana, fyll, kroppYta, kudde, kulYta, mellan, oronYta, oval, pa, ror, spetsora, svarvad } from "./nat.js";
 import { LINJE, STDKROPP, TUNN, arm, benen, black, del, ritat, svans } from "./delar.js";
 
 export const HUVUD = [[50, 36, 0], [20.5, 20.5, 19.5]];
@@ -42,6 +42,20 @@ export const stdHuvud = (farg, [mitt, r] = HUVUD) => del("huvud", agg(mitt, r, 2
 
 // --- Öron ---------------------------------------------------------------------
 
+/** Ett streck med rund genomskärning längs en yta. Det syns också där ytan är brant. sida −1 = på baksidan. */
+export function linje(punkter, yta, bredd = LINJE, nv = 10, sida = 1) {
+  return black("huvud", ror(punkter.map(([x, y]) => [x, y, sida * yta(x, y)]), bredd / 2, { nu: 6, nv }));
+}
+/**
+ * Strecket där huvudet möter örat: huvudets kontur i bilden, 22 från mitten. Det ligger på örats egen yta, fram och bak.
+ * Örats mitt är z = 0. vinklar = var på huvudet örat kan sitta, i grader från hjässan ut åt sidan.
+ */
+function skarv(yta, dir, [fran, till]) {
+  const p = Array.from({ length: 25 }, (_, i) => { const a = ((fran + ((till - fran) * i) / 24) * Math.PI) / 180; return [50 + dir * 22 * Math.sin(a), 36 - 22 * Math.cos(a)]; })
+    .filter(([x, y]) => yta(x, y) > 1);
+  return [1, -1].map((sida) => linje(p, yta, LINJE - 0.4, 6, sida));
+}
+
 const spetsTre = (dir) => { const x = 50 + dir * 14; return [[x - dir * 4.2, 24], [x + dir * 3.9, 5.5], [x + dir * 10, 21]]; };
 /** Spetsiga öron, pointyEar i art-style.js. */
 export const spetsoron = (farg, inne) => par((dir) => {
@@ -49,16 +63,18 @@ export const spetsoron = (farg, inne) => par((dir) => {
   return [
     del("huvud", spetsora(...tre, 5, 0), farg),
     ritat("huvud", pa(mellan([[x - dir * 1.5, 19], [x + dir * 4, 8.5]], [[x + dir * 8, 17], [x + dir * 4, 8.5]], 10, 6), yta, 0.7), inne),
+    ...skarv(yta, dir, [12, 62]),
   ];
 });
 export const SPETSORON = stickerPar("öra", [66.9, 22.5], [67.9, 5.5], 7);
 
-/** Öra som är en oval i bilden. inne = [färg, rx, ry] eller null. */
-export function ovaltOra([x, y], [rx, ry], farg, inne, { z = 0, djup = 4, inX = x } = {}) {
-  const form = [[x, y, z], [rx - LINJE / 2, ry - LINJE / 2, djup]];
+/** Öra som är en oval i bilden. inne = [färg, rx, ry] eller null. streck: false = utan strecket mot huvudet, till små öron på sidan. */
+export function ovaltOra([x, y], [rx, ry], farg, inne, { djup = 4, inX = x, streck = true } = {}) {
+  const form = [[x, y, 0], [rx - LINJE / 2, ry - LINJE / 2, djup]], yta = kulYta(...form), dir = Math.sign(x - 50);
   return [
     del("huvud", agg(...form, 18, 10), farg),
-    ...(inne ? [ritat("huvud", pa(fyll(oval(inX, y, inne[1], inne[2], 16), [inX, y], 3), kulYta(...form), 0.5), inne[0])] : []),
+    ...(inne ? [ritat("huvud", pa(fyll(oval(inX, y, inne[1], inne[2], 16), [inX, y], 3), yta, 0.4), inne[0])] : []),
+    ...(streck ? skarv(yta, dir, [0, 150]) : []),
   ];
 }
 /** Runda öron på huvudet, roundEar i art-style.js. */
@@ -67,19 +83,32 @@ export const rundaSticker = (r = 8.5) => stickerPar("öra", [65, 17], [65, 17 - 
 
 // --- Ansiktet -----------------------------------------------------------------
 
-/** Nosparti: en bula med bildens mått. Samma tal ger ytan, kulYta(...nos). */
-export const nosparti = (nos, farg, val = {}) => del("huvud", agg(...nos, 18, 12), farg, { kant: 1.7, glod: 0.6, ...val });
+/**
+ * Måtten för ett nosparti: bildens mitt y och radier, och hur långt fram det når. Ytan är kulYta(...svaret). Bulan börjar
+ * så djupt inne i huvudet att konturen bara syns från sidan, för i bilden har nospartiet ingen.
+ */
+export function nosmatt(y, rx, ry, spets, yta = huvud) {
+  const z = yta(50, y + ry + 2.2) - 0.8;
+  return [[50, y, z], [rx * 1.08, ry, spets - z]];
+}
+export function nosparti(nos, farg, val = {}) {
+  const { pos, tri } = agg(...nos, 18, 12), bak = nos[0][2] - 3; // platt baktill, så att bulan inte når ut i nacken
+  return del("huvud", { tri, pos: pos.map(([x, y, z]) => [x, y, Math.max(z, bak)]) }, farg, { kant: 1.7, glod: 0.6, ...val });
+}
 export const nos = (yta, y, farg, rx = 3.2, ry = 2.5, djup = 2.4) => del("huvud", agg([50, y, yta(50, y) + 0.2], [rx, ry, djup], 12, 8), farg, { kant: 0, glod: 0.5 });
 /** Ett streck i ansiktet, till exempel munnen. */
-export const drag = (d, yta, bredd = LINJE, lyft = 0.45) => black("huvud", pa(streck(bana(d, 8), bredd), yta, lyft));
-/** smile och laugh i art-style.js. */
+export const drag = (d, yta, bredd = LINJE) => linje(bana(d, 8), over(yta, 0.2), bredd);
+/** smile i art-style.js. */
 export const leende = (yta, y, w) => drag(`M${50 - w} ${y} Q50 ${y + w} ${50 + w} ${y}`, yta);
+/** laugh i art-style.js: en öppen mun som sitter under nosen och lutar in mot halsen. */
 export function skratt(yta, y, w) {
-  const mun = `M${50 - w} ${y} Q50 ${y + w * 1.5} ${50 + w} ${y}`, t = w * 0.45;
+  const fram = yta(50, y), plan = (x, v) => fram - 1.3 * (v - y) - 0.09 * (x - 50) ** 2, t = w * 0.45;
+  const mun = `M${50 - w} ${y} Q50 ${y + w * 1.5} ${50 + w} ${y} L50 ${y} L${50 - w} ${y}`;
+  const gap = kudde(mun, [50, y + w * 0.35], { z: plan, fram: 0.8, bak: 8, inn: 0 });
   return [
-    ritat("huvud", pa(fyll(bana(`${mun} L${50 - w} ${y}`, 10), [50, y + w * 0.35], 3), yta, 0.4), "#7C4A57"),
-    ritat("huvud", pa(fyll(bana(`M${50 - t} ${y + w * 0.55} Q50 ${y + w * 1.05} ${50 + t} ${y + w * 0.55} L${50 - t} ${y + w * 0.55}`, 6), [50, y + w * 0.66], 2), yta, 0.6), "#FF9AA6"),
-    drag(`${mun} L${50 - w} ${y}`, yta, LINJE, 0.75),
+    ritat("huvud", gap, "#7C4A57"),
+    ritat("huvud", pa(fyll(bana(`M${50 - t} ${y + w * 0.5} Q50 ${y + w * 1.05} ${50 + t} ${y + w * 0.5} L${50 - t} ${y + w * 0.5}`, 6), [50, y + w * 0.62], 2), gap.yta, 0.35), "#FF9AA6"),
+    linje(bana(mun, 8), over(plan, 0.6), LINJE, 18),
   ];
 }
 /** Morrhår: från kinden ut i luften och bakåt, så att de syns också från sidan. */
@@ -89,10 +118,10 @@ export const morrhar = (dir, y0, y1) =>
 /** En fläck ur en sluten path i bilden. Hela kanten måste synas från mitten. sida −1 = på baksidan. */
 export const flack = (led, d, mitt, yta, farg, { lyft = 0.45, sida = 1, ringar = 4, steg = 8, ...val } = {}) =>
   ritat(led, pa(fyll(bana(d, steg), mitt, ringar), yta, lyft, sida), farg, { glod: 0.5, ...val });
-export const prick = (led, x, y, r, yta, farg, ry = r) => ritat(led, pa(fyll(oval(x, y, r, ry, 14), [x, y], 2), yta, 0.5), farg, { glod: farg === "#ffffff" ? 0.7 : 0.5 });
+export const prick = (led, x, y, r, yta, farg, ry = r) => ritat(led, pa(fyll(oval(x, y, r, ry, 16), [x, y], r > 5 ? 5 : 2), yta, 0.5), farg, { glod: farg === "#ffffff" ? 0.7 : 0.5 });
 
-/** Horn, tofs, skägg: en kudde ur bildens path. */
-export const form = (led, d, mitt, farg, { kant = LINJE, ...val } = {}) => del(led, kudde(d, mitt, { inn: kant / 2, ...val }), farg, { kant });
+/** Horn, man, skägg, vinge: en kudde ur bildens path. ut = hur långt framåt konturen är flyttad. */
+export const form = (led, d, mitt, farg, { kant = LINJE, ut = 0, glod = 0, ...val } = {}) => del(led, kudde(d, mitt, { inn: kant / 2, ...val }), farg, { kant, fram: ut, glod });
 
 // --- Svansen --------------------------------------------------------------------
 
@@ -102,5 +131,5 @@ export function svansBana(d, z = [-18, -13]) {
   return [[50, 95, -13], [57, 97, -17], ...p.map(([x, y], i) => [x, y, z[0] + ((z[1] - z[0]) * i) / n])];
 }
 /** limb i art-style.js. bredd = strecket i bilden. */
-export const svansUr = (d, farg, bredd = 7) => svans(svansBana(d), bredd / 2, farg, { kant: 2.25, nu: 10, nv: 16 });
+export const svansUr = (d, farg, bredd = 7, nv = 16) => svans(svansBana(d), bredd / 2, farg, { kant: 2.25, nu: 10, nv });
 export const SVANS = { fast: [50, 95, -13], r: 5 };

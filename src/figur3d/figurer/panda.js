@@ -2,10 +2,10 @@
 
 import { fyll, hogst, kulYta, oval, pa } from "../nat.js";
 import { kinder, ogon, ritat } from "../delar.js";
-import { huvud, leende, nos, nosparti, over, par, rundaOron, rundaSticker, stdHuvud, stdKropp, stdMatt } from "../standard.js";
+import { huvud, leende, nos, nosmatt, nosparti, over, par, rundaOron, rundaSticker, stdHuvud, stdKropp, stdMatt } from "../standard.js";
 
 const VIT = "#ffffff", MORK = "#4C4661";
-const NOS = [[50, 46, 8.5], [8.5, 6, 13]], ansikte = hogst(huvud, kulYta(...NOS)), OGON = { y: 34, dx: 9, r: 5 };
+const NOS = nosmatt(46, 8.5, 6, 21.5), ansikte = hogst(huvud, kulYta(...NOS)), OGON = { y: 34, dx: 9, r: 5 };
 
 /** Den svarta fläcken runt ögat lutar 14 grader utåt. */
 function ogonflack(d) {

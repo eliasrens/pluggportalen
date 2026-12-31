@@ -2,10 +2,10 @@
 
 import { agg, hogst, kulYta } from "../nat.js";
 import { TUNN, del, kinder, ogon } from "../delar.js";
-import { drag, huvud, nos, nosparti, par, rundaOron, rundaSticker, stdHuvud, stdKropp, stdMatt } from "../standard.js";
+import { drag, huvud, nos, nosmatt, nosparti, par, rundaOron, rundaSticker, stdHuvud, stdKropp, stdMatt } from "../standard.js";
 
 const PALS = "#E9B872", LJUS = "#FBEED2", ROSA = "#F5C1CB";
-const NOS = [[50, 44.5, 9], [7, 5, 12.5]], ansikte = hogst(huvud, kulYta(...NOS));
+const NOS = nosmatt(44.5, 7, 5, 21.5), ansikte = hogst(huvud, kulYta(...NOS));
 const PASE = [-1, 1].map((d) => [[50 + d * 16.5, 45, 7], [6.8, 6.8, 7]]); // proppfulla kindpåsar
 
 export const recept = {
