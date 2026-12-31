@@ -23,6 +23,8 @@ installeraFirebaseEmulator();
 const data = await import("../src/data.js");
 installeraWebbStubbe();
 globalThis.cancelAnimationFrame ||= () => {};
+const { disableNetwork, enableNetwork } = await import("firebase/firestore");
+const { db: klientDb } = await import("../src/firebase-config.js");
 const { subscribeLiveSession } = await import("../src/live/live-feed.js");
 const { requireGameMode } = await import("../src/live/modes/index.js");
 const { skapaStatusvakt } = await import("../src/live/formats/meteorstorm/meteorstorm-data.js");
@@ -80,6 +82,8 @@ after(async () => {
   await data.logout();
   await aDb.doc("classes/ekl-4a").delete();
   await adminApp.delete().catch(() => {});
+  // SDK:t lämnar en anslutning öppen efter disableNetwork/enableNetwork i node.
+  for (const h of process._getActiveHandles()) if (h.remotePort === Number(process.env.FIRESTORE_EMULATOR_HOST.split(":")[1])) h.unref();
 });
 
 for (const [format, createStage] of Object.entries(SPELYTOR)) {
@@ -106,6 +110,45 @@ for (const [format, createStage] of Object.entries(SPELYTOR)) {
     } finally {
       stage.destroy();
       await aDb.recursiveDelete(ref);
+    }
+  });
+}
+
+// Nätet är borta när eleven går med: Firestore ger först en tom lista ur minnet.
+for (const [format, createStage] of Object.entries(SPELYTOR)) {
+  test(`${format}: ett tomt svar ur minnet räknas inte som läst`, async () => {
+    for (const [fall, spelareFinns] of [["nekas-forst", false], ["samma-innehall", true]]) {
+      await klass("ekl-4a");
+      const { ref, session } = await match(`ekl-nat-${format}-${fall}`, { format });
+      const spelare = ref.collection("players").doc(UID);
+      const mitt = (await spelare.get()).data();
+      if (!spelareFinns) await spelare.delete();
+      const lista = ref.collection(LISTA[format]);
+      let nekade = 0;
+      await disableNetwork(klientDb);
+      const stage = createStage({
+        view: document.body, host: document.body, uid: UID, classId: "ekl-4a", session, mode: requireGameMode(session.gameMode), answerKind: "free",
+        nekad: () => { nekade++; },
+      });
+      try {
+        stage.update({ session, phase: "live", status: "live", result: null, players: [], now: Date.now() }, { uid: UID, classId: "ekl-4a", name: "Elev" });
+        await vila(500);
+        await enableNetwork(klientDb);
+        await vila(1000);
+        if (!spelareFinns) await spelare.set(mitt); // spelardokumentet kommer fram efter läsningen
+        await vila(3500); // ett nytt försök hinner göras
+        assert.equal(nekade, 0, `${fall}: inget besked`);
+        // Listan är läst från servern: nästa nekade svar ger beskedet, en gång.
+        await klass("ekl-5a");
+        await lista.doc("a").set({ uid: "a", index: 0, name: "A", classId: "ekl-4a", gold: 5, scores: {} });
+        await vantaTills(() => nekade > 0, `${fall}: beskedet kommer`);
+        await vila(3500);
+        assert.equal(nekade, 1);
+      } finally {
+        await enableNetwork(klientDb);
+        stage.destroy();
+        await aDb.recursiveDelete(ref);
+      }
     }
   });
 }

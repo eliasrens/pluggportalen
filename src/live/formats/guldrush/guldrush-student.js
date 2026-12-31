@@ -101,6 +101,7 @@ export function createStage({ view, host, uid, classId, session, mode, answerKin
   let grPlayers = [];
   let mine = null; // mitt grPlayers-dokument
   let gotPlayers = false;
+  let last = false; // listan har kommit från servern
   let unsubPlayers = null;
   let retryT = 0;
   let quizQs = [];
@@ -280,11 +281,11 @@ export function createStage({ view, host, uid, classId, session, mode, answerKin
     unsubPlayers = gr.watchGrPlayers(sid, onPlayers, (err) => {
       clearTimeout(retryT);
       if (stageAction(st?.phase) === "slut") return; // slutskärmen använder bara result
-      if (gotPlayers && err?.code === "permission-denied") return nekad?.();
+      if (last && err?.code === "permission-denied") return nekad?.();
       // Läsregeln kräver spelardokumentet – försök igen om en stund.
       unsubPlayers = null;
       retryT = setTimeout(startPlayers, 3000);
-    });
+    }, () => { last = true; });
   }
 
   // Första gången spelet ritas: quizfrågorna + en oöppnad kista / väntande offer.

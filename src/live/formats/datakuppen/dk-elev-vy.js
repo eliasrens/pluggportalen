@@ -103,7 +103,7 @@ export function createDkStage({ view, host, uid, classId, session, mode, answerK
   let dkPlayers = [];
   let mine = null; // mitt dkPlayers-dokument
   let self = null; // mitt dkSelf (kod, förslag, pågående hackkoder)
-  let gotPlayers = false;
+  let gotPlayers = false, last = false; // last: listan har kommit från servern
   let gotSelf = false;
   let unsubPlayers = null;
   let unsubSelf = null;
@@ -302,7 +302,7 @@ export function createDkStage({ view, host, uid, classId, session, mode, answerK
     if (!player || destroyed || stageAction(st?.phase) === "slut") return; // slutskärmen använder bara result
     const retry = () => { clearTimeout(retryT); retryT = setTimeout(startWatch, 3000); };
     // Läsreglerna kräver spelardokumentet – försök igen om en stund.
-    unsubPlayers ||= api.watchDkPlayers(sid, onPlayers, (e) => { if (gotPlayers && e?.code === "permission-denied") return nekad?.(); unsubPlayers = null; retry(); });
+    unsubPlayers ||= api.watchDkPlayers(sid, onPlayers, (e) => { if (last && e?.code === "permission-denied") return nekad?.(); unsubPlayers = null; retry(); }, () => { last = true; });
     unsubSelf ||= api.watchMySelf(sid, uid, onSelf, () => { unsubSelf = null; gotSelf = true; retry(); });
   }
 

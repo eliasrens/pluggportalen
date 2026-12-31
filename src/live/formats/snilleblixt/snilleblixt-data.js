@@ -18,7 +18,8 @@
 //   watchQuestionAnswers(sid, i, cb, onErr) → unsub; cb(svarsdokument[])
 //   getQuestionAnswers(sid, i)      → svarsdokument[]
 // API (alla deltagare)
-//   watchScores(sid, cb, onErr)     → unsub; cb(sbScores[]) i frågeordning
+//   watchScores(sid, cb, onErr, onServer?) → unsub; cb(sbScores[]) i frågeordning,
+//                                   onServer() när svaret är serverns
 //   getScores(sid)                  → sbScores[]
 // API (elev)
 //   submitAnswer({ sid, s, uid, classId, choiceIndex?, answer?, year? })
@@ -32,6 +33,7 @@ import { db } from "../../../firebase-config.js";
 import {
   doc, getDoc, getDocs, collection, query, where, onSnapshot, runTransaction, serverTimestamp,
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { lyssnaLista } from "../../lista-lyssnare.js";
 import { SB_PRIVATE_DOC, answerDocId } from "./snilleblixt-core.js";
 import { planStep, planAnswer, sbMultRecord } from "./snilleblixt-flode.js";
 import { mmLiveWrites, commitMedMm } from "../../../tavling/mm-live.js";
@@ -95,8 +97,8 @@ export async function getScores(sid) {
   return (await getDocs(collection(db, "liveSessions", sid, "sbScores"))).docs.map((d) => d.data()).sort(byIndex);
 }
 
-export function watchScores(sid, cb, onErr) {
-  return onSnapshot(collection(db, "liveSessions", sid, "sbScores"), (snap) => cb(snap.docs.map((d) => d.data()).sort(byIndex)), onErr);
+export function watchScores(sid, cb, onErr, onServer) {
+  return lyssnaLista(collection(db, "liveSessions", sid, "sbScores"), (snap) => cb(snap.docs.map((d) => d.data()).sort(byIndex)), onErr, onServer);
 }
 
 /**
