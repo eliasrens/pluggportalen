@@ -35,6 +35,7 @@ import { createStep1 } from "./teacher-wizard-steg1.js";
 import { createStep2 } from "./teacher-wizard-steg2.js";
 import { createStep3 } from "./teacher-wizard-steg3.js";
 import { createStep4 } from "./teacher-wizard-steg4.js";
+import { harFokus } from "./larare-ui/grund.js";
 import { bekrafta } from "./larare-ui/index.js";
 import { egetFormular } from "./larare-material/vakt.js";
 import { el, esc } from "./teacher-shared.js";
@@ -181,6 +182,7 @@ export function createAreaWizard({ getSubjectId, getSubjectName, onSaved, onClos
     } finally {
       saveBtn.disabled = false;
       saveBtn.innerHTML = old;
+      if (root.isConnected && !harFokus()) saveBtn.focus(); // gick det inte att spara står läraren kvar
     }
   });
 

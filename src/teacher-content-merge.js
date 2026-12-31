@@ -17,6 +17,7 @@
 import * as data from "./data.js";
 import { parseAndMergeArea } from "./merge-area.js";
 import { buildMorePrompt } from "./prompts.js";
+import { fokusNara, foraldrar, harFokus } from "./larare-ui/grund.js";
 import { egetFormular } from "./larare-material/vakt.js";
 import { el, esc, icon, copyText, warningsHtml } from "./teacher-shared.js";
 import { areaExerciseTypes } from "./exercise-types.js";
@@ -202,12 +203,14 @@ export function buildMergeForm(area, slot, { subjectId, onSaved }) {
     } finally {
       saveBtn.disabled = false;
       saveBtn.innerHTML = old;
+      if (!harFokus()) saveBtn.focus(); // låst tappade knappen fokus
     }
   });
 
   f.querySelector('[data-act="m-cancel"]').addEventListener("click", () => {
     slot.hidden = true;
     slot.replaceChildren();
+    fokusNara(foraldrar(slot)); // knappen är borta: tillbaka till områdets rubrik
   });
 
   return f;

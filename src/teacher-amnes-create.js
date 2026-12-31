@@ -28,6 +28,7 @@ import {
 } from "./amneslasning/content.js";
 import { AMNES_TEXTS_PER_LEVEL_DEFAULT, AMNES_TEXTS_PER_LEVEL_RANGE } from "./lasresan/config.js";
 import { openReaderPreview, textMetaHtml } from "./teacher-amnes-preview.js";
+import { harFokus } from "./larare-ui/grund.js";
 import { egetFormular } from "./larare-material/vakt.js";
 import { el, esc, icon, copyText, warningsHtml } from "./teacher-shared.js";
 
@@ -250,6 +251,7 @@ export function buildAmnesCreatePanel(area, { subjectId, subjectName, onSaved, o
       saveMsg.innerHTML = `<div class="msg error">Kunde inte spara till databasen: ${esc(err.message)}</div>`;
     } finally {
       if (saveBtn.isConnected) saveBtn.disabled = false;
+      if (saveBtn.isConnected && !harFokus()) saveBtn.focus(); // låst tappade knappen fokus
     }
   });
 

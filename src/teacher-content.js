@@ -30,6 +30,7 @@ import { filterSortAreas } from "./grades.js";
 import { canEditArea, myRole } from "./teacher-role.js";
 import { errText, isTeacher, renderGate } from "./teacher-shared.js";
 import { bekrafta, detaljyta, flikar, h, knapp, rader, tomtLage } from "./larare-ui/index.js";
+import { fokusNara, harFokus } from "./larare-ui/grund.js";
 import { besked, enkelYta, felText, tillbaka } from "./larare-undervisning/vy.js";
 import { huvud, oppnaSida } from "./larare-material/sida.js";
 import { farLamna, harOsparat } from "./larare-material/vakt.js";
@@ -109,7 +110,10 @@ export async function pageLarareInnehall(ctx) {
     kvitto.visa(text, varningar);
     if (id === null) kvittoplats.append(kvitto.el);
     kvitto.el.scrollIntoView({ block: "nearest" });
+    fokusKvar();
   }
+  /** Knappen man tryckte på kan vara borta: då får beskedet fokus, så att tangentbordet inte börjar om överst. */
+  const fokusKvar = () => { if (!harFokus()) fokusNara([kvitto.el]); };
 
   // --- Listan --------------------------------------------------------------------
   const lista = h("div", { class: "uv-del" });
@@ -148,6 +152,7 @@ export async function pageLarareInnehall(ctx) {
     const kvar = harOsparat(yta.el);
     visaBesked(text, !kvar && yta.vald === id ? id : null, varningar);
     if (!kvar) yta.uppdatera();
+    fokusKvar();
   }
 
   function ritaAmnen() {
@@ -227,7 +232,7 @@ export async function pageLarareInnehall(ctx) {
     rot.replaceChildren(yta.el);
     minnsAdress();
     window.scrollTo(0, 0);
-    if (!aterOppna || !yta.oppna(aterOppna)) vy.querySelector("h1").focus();
+    if (!aterOppna || !yta.oppna(aterOppna, { fokus: true })) vy.querySelector("h1").focus();
   }
 
   if (role.admin) wireNewSubjectForm({

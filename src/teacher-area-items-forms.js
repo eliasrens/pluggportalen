@@ -10,6 +10,7 @@
 // ============================================================================
 
 import { listPairImageKeys } from "./pair-images.js";
+import { harFokus } from "./larare-ui/grund.js";
 import { egetFormular, innehallI } from "./larare-material/vakt.js";
 import { el, esc } from "./teacher-shared.js";
 
@@ -86,6 +87,7 @@ function shell(title, bodyHtml, { collect, precheck, onSubmit, onCancel }) {
       if (f.isConnected) {
         saveBtn.disabled = false;
         saveBtn.innerHTML = old;
+        if (!harFokus()) saveBtn.focus(); // låst tappade knappen fokus
       }
     }
   });

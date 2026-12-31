@@ -17,6 +17,7 @@ import { nextClassOrder } from "./klass-membership.js";
 import { el, esc, icon } from "./teacher-shared.js";
 import { credentialsPanel, usernamePrefix } from "./teacher-class-accounts.js";
 import { renderAccountEditor } from "./teacher-login-cards.js";
+import { fokusNara, harFokus } from "./larare-ui/grund.js";
 import { egetFormular } from "./larare-material/vakt.js";
 
 /** Rendera skapa-formuläret in i `host`. */
@@ -78,6 +79,7 @@ export function renderCreateClass(ctx, store, host) {
     } catch (err) {
       newMsg.innerHTML = `<div class="msg error">Kunde inte skapa klassen: ${esc(err.message)}</div>`;
       submitBtn.disabled = false;
+      if (!harFokus()) submitBtn.focus(); // låst tappade knappen fokus
       return;
     }
     submitBtn.disabled = false;
@@ -150,6 +152,7 @@ export function renderCreateClass(ctx, store, host) {
         store.select(id, "elever");
       },
     });
+    fokusNara([newMsg.firstElementChild]); // formuläret är dolt: läs beskedet, sedan tabellen
     editorHost.querySelector(".ae-create").classList.add("uv-huvud"); // sidans enda ifyllda knapp just nu
   });
 }

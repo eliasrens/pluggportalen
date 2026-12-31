@@ -33,6 +33,7 @@ import { AMNES_QUESTIONS_BY_LEVEL, AMNES_WORD_RANGES, CATEGORY_LABELS } from "./
 import { buildAmnesCreatePanel } from "./teacher-amnes-create.js";
 import { openReaderPreview, textMetaHtml } from "./teacher-amnes-preview.js";
 import { bekrafta } from "./larare-ui/index.js";
+import { harFokus } from "./larare-ui/grund.js";
 import { egetFormular, innehallI } from "./larare-material/vakt.js";
 import { el, esc, icon } from "./teacher-shared.js";
 
@@ -169,6 +170,7 @@ function buildEditForm(text, { onSubmit, onCancel }) {
       if (!klar && f.isConnected) errBox.innerHTML = errList("Kunde inte spara. Rätta det här:", res?.errors || ["Okänt fel."]);
     } finally {
       if (f.isConnected) saveBtn.disabled = false;
+      if (f.isConnected && !harFokus()) saveBtn.focus(); // låst tappade knappen fokus
     }
   });
   f.querySelector(".ai-cancel").addEventListener("click", onCancel);
