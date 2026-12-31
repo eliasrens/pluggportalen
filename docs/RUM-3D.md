@@ -169,8 +169,25 @@ Hos en klasskamrat visas samma ruta. Vad eleven inte kan göra utan 3D: [rum-3d/
 2D-rummets kod finns inte i appen, men i git: taggen `rum-2d-sista` sitter på sista committen på main före bytet (#1021). Vägen tillbaka
 är att göra bytet ogjort med `git revert`. Allt annat som har kommit till main efteråt är kvar.
 
-**Databasen ska inte ändras.** 3D-rummet har aldrig skrivit i 2D-rummets fält. Regler och functions är desamma före och efter bytet, så bara
-webben deployas.
+**Databasen ska inte ändras.** 3D-rummet har aldrig skrivit i 2D-rummets fält. Elevernas 3D-rum och deras rumstid får ligga kvar.
+**Regler och functions ska inte heller ändras.** En regel som 3D eller Rumstid (#1022) har lagt till stör inte 2D-rummet. Därför
+behåller stegen nedan reglerna som de är i main, och bara webben deployas.
+
+### Det som försvinner
+
+Allt i epicen: 3D-rummet, 3D-besöken, Rumstid med lärarens reglage, och att gården är gömd. Gården syns alltså igen. Vill ni ha den gömd
+måste det byggas i 2D-koden, för då fanns inte `GARDEN_SYNS`.
+
+Figurerna i 3D (#1031) kan följa med ut. Se efter så här:
+
+```
+git log --first-parent --oneline rum-2d-sista..origin/main
+git diff --name-only $BYTET^1 $BYTET -- src/figur3d | wc -l
+```
+
+Första raden visar allt som har mergats till main sedan bytet, en rad för varje merge. Den andra räknar figurfilerna som kom med bytet (`BYTET` sätts i
+steg 1). Är talet större än 0 tar revert bort dem, även om #1031 också har en egen rad. Behåll dem om #1031 ska fortsätta: annars räknar git dem som
+redan mergade, och nästa merge därifrån kommer utan dem. 2D-rummet påverkas inte. Kommandot står i steg 1.
 
 ### 1. Gör bytet ogjort
 
@@ -185,13 +202,59 @@ Sista raden ska visa mergen av "Mitt rum i 3D". Gör den inte det: leta upp rät
 `git log --first-parent --oneline rum-2d-sista..HEAD` och sätt `BYTET` till den. Sedan:
 
 ```
-git revert --no-edit -m 1 $BYTET
+git revert --no-commit -m 1 $BYTET
+git checkout HEAD -- firestore.rules storage.rules functions
 ```
 
-Säger git att committen inte är en merge (PR:en slogs ihop till en commit): kör samma rad utan `-m 1`.
+Säger git att committen inte är en merge (PR:en slogs ihop till en commit): kör `git revert --no-commit $BYTET` i stället.
 
-**Blir det konflikt** har någon ändrat samma filer efter bytet. Kör `git revert --abort`. Gör först de ändringarna ogjorda, den nyaste först,
-på samma sätt. Kör sedan raden igen.
+Ska figurerna vara kvar:
+
+```
+git checkout HEAD -- src/figur3d docs/FIGURER-3D.md docs/FIGURER-3D-PROV.md docs/figurer-3d preview/figurer-3d preview/preview-figurer-3d.html $(git ls-tree -r --name-only HEAD test | grep figur3d-)
+```
+
+Säger git "error: could not revert" har någon ändrat samma filer efter bytet: gör nästa avsnitt först. Annars:
+
+```
+git commit -m "Tillbaka till 2D-rummet"
+```
+
+### Om revert krockar
+
+Git har redan lagt tillbaka allt som inte krockar. Lös resten i den här ordningen.
+
+**a) Filer som bara finns för 3D: bort.** Det gäller också nya filer som har kommit till 3D-rummet efter bytet.
+
+```
+git rm -rq --ignore-unmatch -- src/rum3d 'test/rum3d-*' 'test/helpers/rum3d-*' 'preview/rum-3d*' 'preview/preview-rum-3d*'
+git diff --name-only --diff-filter=U | while read -r f; do git cat-file -e "rum-2d-sista:$f" 2>/dev/null || git rm -q -- "$f"; done
+```
+
+**b) Rummets egna filer: hämta från taggen.** Vad någon har ändrat i dem sedan bytet behövs inte.
+
+```
+git checkout rum-2d-sista -- src/varld-rum.js src/varld-rum-djur.js src/varld-rum-djurtray.js src/varld-rum-fonster.js src/varld-rum-mat.js src/varld-rum-vaxlare.js src/pages-rum-pets.js src/pages-rum-pet-panel.js src/brakresan/rum-drake.js src/hitta-ratt/hr-pokal-rum.js src/hitta-ratt/hr-pokal.css src/art-room.js src/rum-promenad.js src/rum-promenad-golv.js src/styles/10-rum.css src/styles/16-husdjur-sida.css src/styles/21-husdjur-rum.css src/styles/54-dekormat.css src/styles/55-sma-rum.css
+```
+
+**c) Resten: för hand.** Se vilka som är kvar med `git diff --name-only --diff-filter=U`. Mellan `<<<<<<<` och `=======` står main, mellan
+`=======` och `>>>>>>>` står 2D-koden. Behåll 2D-koden för det som rör rummet och ändringen från main för allt annat. Kör `git add <fil>` på varje fil.
+`src/styles.css` löses inte för hand:
+
+```
+git checkout rum-2d-sista -- src/styles.css
+npm run build:css
+git add src/styles.css
+```
+
+Är det bråttom går det att ta en hel fil från taggen: `git checkout rum-2d-sista -- <fil>`. Då försvinner ändringen från main i den filen. Se först vad
+det är: `git diff $BYTET HEAD -- <fil>`.
+
+**Hämta aldrig de här från taggen:** `firestore.rules`, `storage.rules`, `functions/` och hela `src`. Då försvinner ändringar som inte har med rummet att göra.
+
+Säger testerna att startgrafen har fel antal filer: rätt tal är det som `node admin/qa-bootgraf-bfs.mjs` skriver.
+
+När `git diff --name-only --diff-filter=U` inte skriver något: `git commit -m "Tillbaka till 2D-rummet"`.
 
 ### 2. Kontrollera
 
@@ -231,8 +294,13 @@ Den som aldrig har öppnat 3D-rummet ser sitt rum precis som det var.
 
 ### Till 3D igen
 
-Gör ångrandet ogjort: `git revert --no-edit <committen från steg 1>`. Att merga 3D-grenen en gång till räcker inte, för git räknar den som
-redan mergad. Elevernas 3D-rum står som de lämnade dem.
+```
+git switch -c rum-3d-igen origin/main
+git revert --no-edit <committen "Tillbaka till 2D-rummet">
+```
+
+Det går lika bra om revert krockade första gången: committen innehåller också det som löstes för hand. Att merga 3D-grenen en gång till
+räcker inte, för git räknar den som redan mergad. Elevernas 3D-rum står som de lämnade dem.
 
 ## Visa gården igen
 
