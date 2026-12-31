@@ -59,3 +59,4 @@ grafikkort. Avståndet, hjulet, nyp, knapparna och att en sak följer pekaren ä
 | Vald sak | Gul kontur, `#ffb400` | Samma. Förut en gul platta | Ändrat | Eget material med gul kontur. Formen, som lika saker delar, rörs inte |
 | Vald sak utan kontur | Finns inte | Gul platta i sakens storlek | Lämnat | Platta bilder och småsaker på nivån Låg har ingen kontur att färga |
 | Väggsak som flyttas | Gul kontur när den får plats, röd när den inte får det. Ingen platta | Samma kontur, och plattan bakom med bock eller kryss | Ändrat | Plattan syns för de saker som är platta bilder |
+| Nivån sänks till Låg medan en småsak är vald | Finns inte | Konturen försvinner. Den gula plattan kommer först vid nästa ändring i rummet | Bara uppskrivet | Händer sällan, och rättar sig så fort eleven gör något |
