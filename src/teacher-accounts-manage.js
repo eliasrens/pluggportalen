@@ -21,8 +21,9 @@ import { ROLE_LABEL, classPicker, passwordField } from "./teacher-accounts-parts
  * @param {object} api  data-teacher-accounts.js
  * @param {object} acc  { uid, displayName, username, role, classIds, active }
  * @param {object[]} classes
- * @param {{ me:string, klasstext:string, klar:(text, uid)=>Promise<void>, kvitto?:HTMLElement }} opts
- *   klar(text, uid) läser om kontona och visar beskedet. kvitto är beskedet, när det gäller det här kontot.
+ * @param {{ me:string, klasstext:string, klar:(text, uid, nytt)=>Promise<void>, kvitto?:HTMLElement }} opts
+ *   klar(text, uid, nytt) visar beskedet och läser om kontona; den kastar aldrig, för ändringen är gjord. nytt är det
+ *   som ändrades, null när kontot är raderat. kvitto är beskedet, när det gäller det här kontot.
  * @returns detaljen till detaljyta()
  */
 export function kontoDetalj(api, acc, classes, { me, klasstext, klar, kvitto }) {
@@ -52,9 +53,10 @@ function namnDel(api, acc, classes, { klar, name }) {
     onSpara: async () => {
       const displayName = namn.value.trim();
       if (!displayName) throw new Error("Skriv ett visningsnamn.");
-      await api.updateTeacher({ uid: acc.uid, displayName, ...(picker ? { classIds: picker.selected() } : {}) });
+      const nytt = { displayName, ...(picker ? { classIds: picker.selected() } : {}) };
+      await api.updateTeacher({ uid: acc.uid, ...nytt });
       spara.andrat(false); // innan listan läses om, så att detaljerna får ritas om
-      await klar(`${displayName} är sparat.${picker ? " Klasserna gäller direkt – läraren behöver inte logga ut." : ""}`, acc.uid);
+      await klar(`${displayName} är sparat.${picker ? " Klasserna gäller direkt – läraren behöver inte logga ut." : ""}`, acc.uid, nytt);
     },
     onAngra: () => {
       namn.value = acc.displayName || "";
@@ -88,7 +90,7 @@ function losenDel(api, acc, klar) {
       await api.setTeacherPassword(acc.uid, password);
       sparat = true;
       koll();
-      await klar(h("span", {}, "Nytt lösenord för ", h("b", {}, acc.username), ": ", h("b", {}, password), " – skriv upp det nu, det sparas inte."), acc.uid);
+      await klar(h("span", {}, "Nytt lösenord för ", h("b", {}, acc.username), ": ", h("b", {}, password), " – skriv upp det nu, det sparas inte."), acc.uid, {});
     } catch (err) {
       fel.textContent = errText(err);
       byt.disabled = false;
@@ -113,11 +115,11 @@ function kontoDel(api, acc, { klar, name }) {
     knapp: till === "admin" ? "Gör till admin" : "Gör till årskurskonto", tabort: false,
   }, async () => {
     await api.updateTeacher({ uid: acc.uid, role: till });
-    await klar(`${name} är nu ${ROLE_LABEL[till].toLowerCase()}. Ändringen gäller när kontot loggar in nästa gång.`, acc.uid);
+    await klar(`${name} är nu ${ROLE_LABEL[till].toLowerCase()}. Ändringen gäller när kontot loggar in nästa gång.`, acc.uid, { role: till, classIds: [] });
   });
   const av = () => fraga({ text: `Stänga av ${name}? Kontot kan inte logga in förrän du aktiverar det igen.`, knapp: "Stäng av kontot", tabort: false }, async () => {
     await api.setTeacherActive(acc.uid, false);
-    await klar(`${name} är avstängt.`, acc.uid);
+    await klar(`${name} är avstängt.`, acc.uid, { active: false });
   });
   const aktivera = async (e) => {
     if (!farLamna(del.closest(".lu-detalj"))) return;
@@ -125,7 +127,7 @@ function kontoDel(api, acc, { klar, name }) {
     k.disabled = true;
     try {
       await api.setTeacherActive(acc.uid, true);
-      await klar(`${name} är aktiverat igen.`, acc.uid);
+      await klar(`${name} är aktiverat igen.`, acc.uid, { active: true });
     } catch (err) {
       k.disabled = false;
       svar.replaceChildren(h("p", { class: "lu-fel", role: "alert" }, errText(err)));
@@ -140,7 +142,7 @@ function kontoDel(api, acc, { klar, name }) {
     }, async () => {
       if (skrivet.value.trim().toLowerCase() !== String(acc.username).toLowerCase()) throw new Error("Användarnamnet stämde inte – inget raderades.");
       await api.deleteTeacher(acc.uid);
-      await klar(`${name} är raderat. Materialet finns kvar och ägs nu av admin.`, acc.uid);
+      await klar(`${name} är raderat. Materialet finns kvar och ägs nu av admin.`, acc.uid, null);
     });
   };
   del.append(detaljknappar([

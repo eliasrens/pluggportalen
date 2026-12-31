@@ -5,6 +5,7 @@
 // former.css), i samma stil som Hem och Undervisning. Här ligger det som är eget:
 //   oppnaSida()  ytan med vakten för osparade ändringar, som städar när man går
 //   huvud()      sidhuvudet, med ? för hjälptexten
+//   bytbarVy()   städningen när en vy ritas om medan sidan kan lämnas
 //   html()       sidans egna meddelanden, som är skrivna som HTML
 // Laddas med import() (#271).
 // ============================================================================
@@ -34,6 +35,26 @@ export async function oppnaSida(ctx, { cls, laddar, stilar = [], stada }) {
     stada?.();
   });
   return rot;
+}
+
+/**
+ * En vy som kan ritas om av sig själv, till exempel efter Spara. stada() städar den som visas. byt(rita) städar den
+ * och ritar nästa, som svarar { destroy }. Har sidan lämnats under tiden städas nästa direkt.
+ */
+export function bytbarVy(stada) {
+  let lamnad = false, nasta = null;
+  return {
+    async byt(rita) {
+      stada();
+      nasta = await rita();
+      if (lamnad) nasta?.destroy?.();
+    },
+    destroy() {
+      lamnad = true;
+      stada();
+      nasta?.destroy?.();
+    },
+  };
 }
 
 let nr = 0;

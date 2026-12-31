@@ -56,7 +56,13 @@ function synliggor(e, rot) {
 /** Finns osparade ändringar i `rot`? */
 export const harOsparat = (rot) => !!(osparadRad(rot) || formular(rot));
 
-/** true = inget är osparat. Annars visas vad som väntar, fokus går dit och svaret är false. */
+/** Avbryt i frågan som väntar på svar (bekrafta()). Den ligger alltid sist. */
+const avbrytIFragan = (rot) => [...([...rot.querySelectorAll(".lu-bekrafta")].at(-1)?.querySelectorAll("button") || [])].at(-1);
+
+/**
+ * true = inget är osparat. Annars visas vad som väntar, fokus går dit och svaret är false. Väntar en fråga
+ * på svar går fokus till dess Avbryt: Enter får aldrig svara ja åt läraren.
+ */
 export function farLamna(rot) {
   const rad = osparadRad(rot), form = formular(rot);
   if (!rad && !form) return true;
@@ -66,6 +72,7 @@ export function farLamna(rot) {
     rad.querySelector(".lu-osparat-text").textContent = "Spara eller ångra ändringarna innan du går vidare";
     rad.querySelector(".lu-knapp-huvud")?.focus();
   }
+  avbrytIFragan(rot)?.focus();
   return false;
 }
 

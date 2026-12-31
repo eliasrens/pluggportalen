@@ -27,7 +27,7 @@ export async function renderMina(ctx, host, { meddelande = "" } = {}) {
   try {
     [katalog, klasser] = await Promise.all([hamtaKatalog(), getClasses().catch(() => [])]);
   } catch (err) {
-    return host.replaceChildren(felText(`Områdena gick inte att läsa: ${err?.message || err}`));
+    return host.replaceChildren(meddelande && h("p", { class: "lu-brod", role: "status" }, meddelande), felText(`Områdena gick inte att läsa: ${err?.message || err}`));
   }
   const { mina, kollegor } = delaKatalog(katalog, auth.currentUser?.uid || "");
   const kvitto = besked();

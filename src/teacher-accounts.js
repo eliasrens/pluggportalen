@@ -18,7 +18,7 @@ import { detaljyta, h, knapp, rader, tomtLage } from "./larare-ui/index.js";
 import { besked, enkelYta, felText, tillbaka } from "./larare-undervisning/vy.js";
 import { listrad } from "./larare-undervisning/rad.js";
 import { huvud, oppnaSida } from "./larare-material/sida.js";
-import { egetFormular, farLamna } from "./larare-material/vakt.js";
+import { egetFormular, farLamna, harOsparat } from "./larare-material/vakt.js";
 import { ROLE_LABEL, classNames, classPicker, passwordField, suggestUsername } from "./teacher-accounts-parts.js";
 import { kontoDetalj } from "./teacher-accounts-manage.js";
 
@@ -36,7 +36,8 @@ export async function pageLarareKonton(ctx) {
   teacherNav(ctx, "konton");
   const rot = await oppnaSida(ctx, { cls: "ta-page", laddar: "Laddar lärarkonton…" });
   if (!rot) return;
-  const fel = (text) => rot.replaceChildren(enkelYta(huvud(ctx, { rubrik: "Lärarkonton" }), felText(text)));
+  // Inloggningen till ett nytt konto går inte att få fram igen, så den visas även när listan inte går att läsa.
+  const fel = (text) => rot.replaceChildren(enkelYta(huvud(ctx, { rubrik: "Lärarkonton" }), nyss && h("div", { class: "uv-besked", role: "status" }, nyss), felText(text)));
   try {
     const api = await import("./data-teacher-accounts.js");
     // Färska claims: en nyss migrerad admin ska inte behöva logga ut och in.
@@ -51,9 +52,10 @@ export async function pageLarareKonton(ctx) {
   }
 }
 
-async function visaLista(ctx, rot, api, { me, oppen }) {
-  const las = () => Promise.all([api.listTeacherAccounts(), getClasses().catch(() => [])]);
-  let [konton, klasser] = await las();
+export async function visaLista(ctx, rot, api, { me, oppen }) {
+  let konton = [], klasser = [];
+  const las = () => Promise.all([api.listTeacherAccounts(), getClasses().catch(() => klasser)]);
+  [konton, klasser] = await las();
   if (!rot.isConnected) return;
   const kvitto = besked(), lista = h("div", { class: "uv-del" }), kvittoplats = h("div", {}, kvitto.el);
   let kvittoFor = null; // kontot som beskedet gäller: då står det i detaljerna
@@ -65,15 +67,25 @@ async function visaLista(ctx, rot, api, { me, oppen }) {
     lage: [a.active === false && "Avstängt", ROLE_LABEL[a.role] || a.role, klasstext(a)].filter(Boolean).join(" · "),
   });
 
-  /** Efter en ändring: läs om kontona och visa beskedet där läraren står. */
-  async function klar(text, uid) {
-    [konton, klasser] = await las();
-    if (!rot.isConnected) return;
-    kvittoFor = hitta(uid) ? uid : null;
+  /**
+   * Servern har sagt ja: visa beskedet direkt där läraren står, med ändringen i listan. Sedan läses kontona om.
+   * Går det inte sägs det för sig, för ändringen är gjord. `nytt` är det som har ändrats, null = kontot är raderat.
+   */
+  async function klar(text, uid, nytt) {
+    konton = nytt ? konton.map((a) => (a.uid === uid ? { ...a, ...nytt } : a)) : konton.filter((a) => a.uid !== uid);
+    kvittoFor = nytt ? uid : null;
     kvittoplats.append(kvitto.el);
     kvitto.visa(text);
     rita();
     kvitto.el.scrollIntoView({ block: "nearest" });
+    const visas = JSON.stringify([konton, klasser]);
+    try {
+      [konton, klasser] = await las();
+    } catch (err) {
+      return kvitto.visa(text, [`Ändringen är gjord, men listan kunde inte läsas om: ${errText(err)} Ladda om sidan om något annat ser gammalt ut.`]);
+    }
+    // Har läraren hunnit skriva något eller fått en fråga ritas detaljerna inte om under händerna.
+    if (rot.isConnected && JSON.stringify([konton, klasser]) !== visas && !harOsparat(yta.el) && !yta.el.querySelector(".lu-bekrafta")) rita();
   }
 
   const vy = h("div", {}, huvud(ctx, { rubrik: "Lärarkonton", hjalp: HJALP,

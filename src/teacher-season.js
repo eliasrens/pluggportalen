@@ -78,7 +78,8 @@ export async function pageLarareSasong(ctx) {
   }
 }
 
-function sasongsform(season, now) {
+/** Formuläret. season är season.js, och now() svarar serverns tid. */
+export function sasongsform(season, now) {
   const cur = season.getSeason();
   // Formulärets läge (sparas först efter bekräftelsen): säsongen + per tillägg
   // { pa, until }. Saknat datum: förvalet om tillägget är av, annars "inget slutdatum".
@@ -128,7 +129,7 @@ function sasongsform(season, now) {
   let sparat = JSON.stringify(val);
   const osparat = () => JSON.stringify(val) !== sparat;
   const koll = egetFormular(form, { osparat, text: "Spara eller ångra ändringarna innan du går vidare.", fel,
-    knapp: () => (sparaRad.hidden ? $(".ts-bekrafta .lu-knapp") : $('[type="submit"]')) });
+    knapp: $('[type="submit"]') }); // står frågan öppen går fokus till dess Avbryt (vakt.js)
 
   const aktivt = (v) => v.pa && (v.until == null || v.until > now());
   const stang = () => {

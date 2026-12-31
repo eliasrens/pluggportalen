@@ -125,7 +125,8 @@ Elias har inte fått frågorna. Det som gör det lättast att hitta har valts, e
     öppen, och flera kan vara öppna samtidigt.
 56. **Guiden är en egen sida** (`plugga?vy=ny` och `vy=redigera&omrade=…`) i stället för en ruta över sidan, så att bakåtknappen
     fungerar. Efter Spara öppnas området i detaljerna. Innehållstyperna är kryssrutor med namn, utan emoji.
-57. **Osparade ändringar stoppar byten i sidan med en fråga i sidan.** Webbläsarens egen fråga finns bara kvar när man lämnar sidan (val 41).
+57. **Osparade ändringar stoppar byten med en rad i sidan** som säger vad som väntar. Det gäller också menyn, länkar och bakåtknappen
+    inom Pluggporten. Webbläsarens egen fråga kommer bara när fliken stängs eller laddas om.
 58. **Hitta rätt! har två flikar,** Mina områden och Färdiga områden. *Skapa nytt område* är sidans huvudknapp i stället för en tredje
     flik. Innehållet i ett färdigt område, och i en kollegas, fälls ut på plats, med Provspela och Duplicera i.
 59. **Bildrutan i Hitta rätt! har inga flikar.** Den öppnas på det man klickade, Sök bild online eller Ladda upp egen, med en knapp till

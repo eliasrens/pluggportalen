@@ -22,6 +22,7 @@ import { IKONER, GRANS, nyttPackId } from "../delat/egna.js";
 import { arEget } from "../hr-egna.js";
 import { bekrafta, h, knapp, knapprad } from "../../larare-ui/index.js";
 import { felText } from "../../larare-undervisning/vy.js";
+import { bytbarVy } from "../../larare-material/sida.js";
 import { egetFormular } from "../../larare-material/vakt.js";
 import {
   GEOER, TYPER, FACIT_VARNING, LAMNA_TEXT, TOPPLISTA_TEXT, VAKT_TEXT, bytKarta, dupliceraPack, facitAndras, formularFranPack,
@@ -245,8 +246,7 @@ function ritaFormular(ctx, host, { f, original, klasser }) {
       };
       const hash = `${HASH}&vy=ny&id=${encodeURIComponent(svar.id)}`;
       history.replaceState(history.state, "", hash);
-      destroy();
-      nasta = await renderRedigera(ctx, host, { id: svar.id });
+      await vyn.byt(() => renderRedigera(ctx, host, { id: svar.id }));
     } catch (err) {
       sparaKnapp.disabled = false;
       sparaKnapp.textContent = "Spara";
@@ -271,15 +271,13 @@ function ritaFormular(ctx, host, { f, original, klasser }) {
     } });
   });
 
-  let nasta = null; // formuläret som ritas efter en sparning
-  function destroy() {
+  const vyn = bytbarVy(() => { // efter en sparning ritas formuläret om
     dod = true;
     st.kartval?.destroy();
     st.kartval = null;
-    nasta?.destroy?.();
-  }
+  });
   host.replaceChildren(vy);
   ritaFragorna();
   if (!f.sparad && !f.kopiaAv) $('[data-k="title"]').focus();
-  return { destroy };
+  return { destroy: vyn.destroy };
 }
