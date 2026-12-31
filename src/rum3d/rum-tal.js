@@ -17,6 +17,10 @@ export const DORR_NASTA = { vagg: 3, u: 2, y: 1 };
 
 /** Figuren i rummet: meter i sekunden, och luften till möbler och väggar. En ruta bred räcker för att komma igenom. */
 export const GANG = { fart: 2.5, luft: 0.1, vagg: 0.2 };
+/** Hoppet: meter, och sekunder med sats och landning för figuren i 3D. Den platta har sin egen tid (tre/figur.js). */
+export const HOPP = { hojd: 0.55, tid: 0.7 };
+/** Tonen på elevens figur på kvällen, samma som på de platta bilderna i rum-ljus.js. */
+export const BILD_KVALL = 0xa9a4d2;
 /** Så långt bort når eleven det som går att använda. */
 export const RACKVIDD = 0.65;
 

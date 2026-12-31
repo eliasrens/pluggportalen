@@ -2,6 +2,7 @@
 //   const rigg = await skapaInneRigg();
 //   const g = await rigg.gaIn({ rum: [{ soffa: { x: 0, z: 0, r: 0 } }, {}], litet: [1] });
 //   klocka: () => ms när testet stegar scenen själv. Annars följer performance.now den tid som g.steg har gått.
+//   utseende = det som laddaUtseende svarar (rum-figur.js). Utan det är figuren platt.
 //   g.ner("w"); g.steg(20); g.upp("w");   …   rigg.efterVarje();   rigg.stada();
 import { bilder } from "./tre-rig.js";
 import { Handelse } from "./prov-mini-dom.js";
@@ -49,7 +50,7 @@ export async function skapaInneRigg() {
 
   return {
     ...rigg, harPlats, fonster,
-    gaIn({ sd, lugnt = false, start = 0, plats = null, spar: extra = {}, klocka = null, ...o }) {
+    gaIn({ sd, utseende = { ...bilder(), verktyg: null, handsak: null }, lugnt = false, start = 0, plats = null, spar: extra = {}, klocka = null, ...o }) {
       let nu = 100;
       satKlocka(klocka ?? (() => nu));
       const spar = { sd: sd ?? elevMed(o), pokaler: null, ...extra };
@@ -61,7 +62,7 @@ export async function skapaInneRigg() {
       const yta = globalThis.document.createElement("div");
       globalThis.document.body.append(yta);
       const inne = skapaInne({
-        scen, bilder: { ...bilder(), verktyg: null, handsak: null }, lugnt, yta, rum: m.rum, plats,
+        scen, utseende, lugnt, yta, rum: m.rum, plats,
         vid: {
           tips: (t) => { logg.tips = t; }, sag: (t) => logg.sagt.push(t), ut: () => { logg.ut++; }, spar,
           visa() { // som visa() i rum-sida.js

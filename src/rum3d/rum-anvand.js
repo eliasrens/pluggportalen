@@ -8,6 +8,7 @@
 //     id: "klappa",
 //     passar: (sak) => sak.nyckel.startsWith("djur:"),
 //     text: (sak, v) => "klappa",              visas som "Tryck E: klappa". null = går inte att använda just nu
+//                                              "för att klappa" visas som "Tryck E för att klappa", och som "klappa" på en pekskärm
 //     gor: (sak, v) => { v.sag("Mjau!"); },
 //   });
 //
@@ -19,6 +20,7 @@
 //          ruta = [x0, z0, x1, z1] på golvet. pa = möbeln den står på. till = rummet dörren leder till
 //   v    det en rad får göra:
 //          v.sitt(sak)            figuren sätter sig, enligt receptets `sitt`
+//          v.sov(sak)             figuren lägger sig, enligt receptets `sov`
 //          v.arTand(nyckel), v.tand(nyckel, pa)
 //          v.gaTill(rum)          till ett annat rum, genom rätt dörr
 //          v.sag(text)            ett besked som försvinner av sig självt
@@ -40,6 +42,7 @@ export function registrera(rad) {
   };
 }
 
+registrera({ id: "sova", passar: (s) => !!s.recept.sov, text: () => "för att sova", gor: (s, v) => v.sov(s) });
 registrera({ id: "sitta", passar: (s) => !!s.recept.sitt, text: () => "sätt dig", gor: (s, v) => v.sitt(s) });
 
 const tandare = (id, passar, pa, av) => registrera({

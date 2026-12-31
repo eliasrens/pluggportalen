@@ -27,7 +27,7 @@ test("E sätter figuren i soffan och E reser den på samma plats. Pil framåt re
   g.tryck("e");
   g.steg(5);
   assert.deepEqual([g.inne.sitter, g.logg.tips, g.inne.figur.vy], ["soffa", "res dig", "fram"]);
-  assert.ok(g.inne.figur.grupp.position.y > 0.2 && nara(g.inne.figur.kropp.position.x, 0.5) && nara(g.inne.figur.kropp.position.z, -2.4));
+  assert.ok(g.inne.figur.grupp.position.y > 0.2 && nara(g.inne.figur.kropp.position.x, 0.5) && nara(g.inne.figur.kropp.position.z, -2.5 + receptAv("soffa").sitt[1]));
   g.upp("w");
   g.steg();
   g.tryck("e");

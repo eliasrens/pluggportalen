@@ -3,7 +3,7 @@
 //
 //   const hud = skapaGaHud({ vid })      vid { ut(), anvand(), hoppa(), knapp({ x, y } | null) }
 //   hud.delar                 elementen som ska läggas i rummet
-//   hud.tips(text | null)     "Tryck E: sätt dig". Går att trycka på, och är knappen på en pekskärm
+//   hud.tips(text | null)     "Tryck E: sätt dig" eller "Tryck E för att sova". Går att trycka på, och är knappen på en pekskärm
 //   hud.slapp()               fingret släppte pilarna, till exempel när fönstret tappade fokus
 //   hud.stada()
 //
@@ -11,6 +11,7 @@
 // ============================================================================
 
 const DOD = 0.22; // del av plattans halva bredd: mitt på den händer inget
+const FOR_ATT = "för att ";
 const PILAR = [["fram", "▲"], ["vanster", "◀"], ["hoger", "▶"], ["bak", "▼"]];
 
 /** Var på plattan fingret är → riktningen. Snett = båda. */
@@ -32,7 +33,7 @@ export function skapaGaHud({ vid }) {
   const ut = knapp("rum3d-mobleraknapp", "🛋️ <span>Möblera</span>", vid.ut);
   ut.title = "Tillbaka till möbleringen (Escape)";
   const anvand = knapp("rum3d-anvand", `<span class="rum3d-tryck">Tryck E: </span><span class="rum3d-gor"></span>`, vid.anvand);
-  const gor = anvand.children[1];
+  const [tryck, gor] = anvand.children;
   anvand.hidden = true;
   const hoppa = knapp("rum3d-hoppa", "Hoppa", () => {});
   hoppa.addEventListener("pointerdown", (e) => {
@@ -75,7 +76,10 @@ export function skapaGaHud({ vid }) {
     delar,
     tips(text) {
       anvand.hidden = !text;
-      if (text) gor.textContent = text;
+      if (!text) return;
+      const lang = text.startsWith(FOR_ATT);
+      tryck.textContent = lang ? `Tryck E ${FOR_ATT}` : "Tryck E: "; // syns inte på en pekskärm
+      gor.textContent = lang ? text.slice(FOR_ATT.length) : text;
     },
     slapp,
     stada() {

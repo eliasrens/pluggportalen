@@ -64,7 +64,7 @@ export async function skapaSidRigg() {
         });
       };
       const sida = oppnaRumSida({
-        lager, titel, laddaScen: async () => (o) => (scen = skapaRumScen({ T: scenen.T, skapaRenderare, ...o, fastNiva: niva })),
+        lager, titel, avatar: () => ({ avatarId: sd.avatarId, avatarItems: sd.avatarItems }), laddaScen: async () => (o) => (scen = skapaRumScen({ T: scenen.T, skapaRenderare, ...o, fastNiva: niva })),
       });
       const rot = lager.children[0];
       const s = {
@@ -111,7 +111,8 @@ export async function skapaSidRigg() {
           await s.knapp("Gå in i rummet");
           for (let i = 0; i < 400 && !rot.classList.contains("rum3d-inne"); i++) await new Promise((r) => setTimeout(r, 2));
           if (!rot.classList.contains("rum3d-inne")) throw new Error(`kom inte in: ${rot.querySelector(".rum3d-besked").textContent}`);
-          s.figur = scen.varld.children.find((g) => !fore.has(g) && !g.isMesh).children[0];
+          const grupp = scen.varld.children.find((g) => !fore.has(g) && !g.isMesh);
+          s.figur = grupp.name.startsWith("figur:") ? grupp : grupp.children[0]; // i 3D flyttas gruppen, den platta har kroppen i den
           await s.steg(1.5);
         },
         async hall(key, sek) {

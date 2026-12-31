@@ -35,6 +35,7 @@ function rundLada(T, [b, h, d], runda) {
 }
 
 function delGeo(T, { form, matt, runda = RUNDA, sidor = SIDOR }) {
+  if (form === "egen") return matt(T);
   if (form === "cyl") return new T.CylinderGeometry(...matt, sidor);
   if (form === "kula") return new T.SphereGeometry(matt[0], 16, 12);
   return runda ? rundLada(T, matt, runda) : new T.BoxGeometry(...matt);

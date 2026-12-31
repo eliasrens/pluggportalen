@@ -1,15 +1,15 @@
 // ============================================================================
 // Rummet i 3D (#1012): eleven går i rummet med sin egen figur.
 //
-//   const inne = skapaInne({ scen, bilder, lugnt, yta, rum, plats, vid })
-//     bilder  laddaFigurBilder(…) i tre/figur-bild.js
+//   const inne = skapaInne({ scen, utseende, lugnt, yta, rum, plats, vid })
+//     utseende  laddaUtseende(…) i rum-figur.js: elevens figur i 3D, eller bilderna på den
 //     plats   inne.plats från förra gången, eller null: då börjar eleven innanför dörren
 //     vid     { tips(text | null), sag(text), gaTill(rum), ut(), arTand(nyckel), tand(nyckel, pa), spar, visa(), slappt(), losa() }
 //             losa() → det på golvet som inte är möbler eller djur (maten), som `sak` i rum-anvand.js
 //   inne.styr                       rum-ga-styr.js. Samma hela tiden, också när rummet byts
 //   inne.satRum(rum, { fran })      ett annat rum: in genom dörren mot rummet `fran`. Samma rum: möblerna är ändrade
 //   inne.anvand(), inne.hoppa()     som E och mellanslag
-//   inne.byt(bilder)                eleven bytte kläder
+//   inne.byt(utseende)              eleven bytte kläder. Figuren står, sitter eller sover vidare
 //   inne.plats                      { rum, x, z, riktning }
 //   inne.stada()
 //   harPlats(rum)                   finns det någonstans att stå?
@@ -20,84 +20,81 @@
 
 import { skapaFoljKamera } from "../adventure/tre/kamera.js";
 import { skapaStyrning } from "../adventure/tre/styrning.js";
-import { itemIdFromKey } from "../shop-items.js";
-import { HOJD, HOPP_TID, byggFigur } from "../tre/figur.js";
-import { slappAllt } from "../tre/geometri.js";
+import { HOJD } from "../tre/figur.js";
 import { narmastAnvandbar } from "./rum-anvand.js";
 import { dorrGolv, rumDorrar } from "./rum-dorrar.js";
+import { byggRumsfigur } from "./rum-figur.js";
 import { skapaGaStyr } from "./rum-ga-styr.js";
 import { skapaGolv } from "./rum-golv.js";
-import { arDjur, djurNyckel, receptAv } from "./rum-ledigt.js";
-import { platsIRum } from "./rum-plats.js";
+import { foljDjuren, lasSaker } from "./rum-nara.js";
 import { skapaSkymt } from "./rum-skymt.js";
+import { skapaTacke } from "./rum-tacke.js";
 import { GANG } from "./rum-tal.js";
+import { mattHojd, sittplats, sovplats } from "./rum-vila.js";
 
 const KAMERA = { bakom: 2.9, upp: 1.95, blick: 0.85, fram: 1.2, svang: 7 }; // skissens tal
 const SYNFALT = 55, SMALAST = 38, STORST = 74; // grader: på höjden, minst på bredden, och mest på höjden
-const LUTNING = 0.05; // kameran sitter lågt, så bilden behöver knappt luta
-const NER = -0.08; // figur.js ställer figuren en bit över marken, för Gruvans räls
-const SKUGGA = 0.65;
-const SJUNK = 0.3; // sittande: benen är nere i sitsen
+const SYNS_FRAN = 0.3; // vilar figuren börjar den så här långt under sitsen, för det som skymmer
+// Den som sover ses snett uppifrån och lite från sidan, så att ansiktet, täcket och z:na syns: så långt runt, bort och upp
+// från figuren är kameran, och så fort glider den dit.
+const SANG = { runt: 0.6, bort: 1.75, upp: 1.95, blick: 0.2, mot: 0.15, takt: 5 }; // blicken: så högt, och så långt mot huvudet
+const SOVER = { lagger: 0.7, takt: 1 / 12 }; // när figuren har lagt sig räcker tolv bilder i sekunden till andetagen
 const INNANFOR = 0.7; // så långt in från dörren börjar eleven
+const STILLA = { nagot: false, gar: false, fart: 0 };
 const DORR = { fram: 0.35, bredd: 0.45, na: 0.9 };
-const HOPP = { hojd: 0.55 };
-const BILD_KVALL = 0xa9a4d2; // som de platta bilderna i rum-ljus.js
 const TEXT = {
   trangt: "Det är trångt här. Tryck på Möblera och flytta en möbel om du inte kommer fram.",
   res: "res dig",
+  vakna: "vakna",
 };
 
 export const harPlats = (rum) => !!skapaGolv(rum).narmast({ x: 0, z: 0 });
 
-/** Allt i rummet som går att stå vid, och lådorna runt det som kan skymma. */
-function lasSaker(rum) {
-  const saker = [], lador = [];
-  const lagg = (nyckel, id, plats, pa) => {
-    const recept = receptAv(nyckel), [b, d] = plats.r % 2 ? [...recept.yta].reverse() : recept.yta;
-    const ruta = [plats.x - b / 2, plats.z - d / 2, plats.x + b / 2, plats.z + d / 2];
-    saker.push({ nyckel, id, recept, plats, ruta, pa });
-    if (!pa && recept.sort !== "matta") lador.push({ nyckel, x0: ruta[0], z0: ruta[1], x1: ruta[2], z1: ruta[3], y1: recept.hojd });
-  };
-  for (const [nyckel, p] of Object.entries(rum.saker)) {
-    if (!("vagg" in p)) lagg(nyckel, itemIdFromKey(nyckel), platsIRum(rum.saker, nyckel), p.pa);
-    else {
-      const { x, z, in: inat } = dorrGolv(rum.matt, p), halv = receptAv(nyckel).yta[0] / 2;
-      const [hx, hz] = [Math.abs(inat.z) * halv, Math.abs(inat.x) * halv];
-      saker.push({ nyckel, id: itemIdFromKey(nyckel), recept: receptAv(nyckel), plats: { x, z, r: 0 }, ruta: [x - hx, z - hz, x + hx, z + hz] });
-    }
-  }
-  for (const [id, p] of Object.entries(rum.djur)) lagg(djurNyckel(id), djurNyckel(id), { ...p, r: 0 });
-  return { saker, lador };
-}
-
-export function skapaInne({ scen, bilder, lugnt, yta, rum: forstaRum, plats = null, vid }) {
+export function skapaInne({ scen, utseende, lugnt, yta, rum: forstaRum, plats = null, vid }) {
   const { T, kamera } = scen.tre;
-  let figur, skyltar;
-  const skymt = skapaSkymt();
+  let figur, tacke = null;
+  const skymt = skapaSkymt(), blick = new T.Vector3();
 
   let rum = null, golv, saker, lador, dorrar;
-  let p, styrning, foljare; // p = där figuren står, också när den sitter
-  let sitter = null; // { nyckel, x, y, z, riktning, slappt }
-  let nara = null, tips, armerad = null, luft = 0, forra = "", kvall = null;
+  let p, styrning, foljare; // p = där figuren står på golvet, också när den sitter eller sover
+  let vilar = null, slappt = false; // platsen den sitter eller sover på (rum-vila.js), och har eleven släppt pilen sedan dess?
+  let vilat = 0, vantar = 0; // sekunder i sängen, och sekunder sedan andetaget ritades
+  let ovan = 0, over = null; // hur långt kameran har kommit till sin plats över sängen (0–1), och den platsen
+  let nara = null, tips, armerad = null, forra = "", kvall = null;
 
-  function klaPa(nya) {
-    if (figur) slappAllt(figur.grupp);
-    figur = byggFigur(T, { bilder: nya, lugnt, lutning: LUTNING });
-    skyltar = [figur.sidor, figur.handsak].filter(Boolean).flatMap(Object.values);
+  function klaPa(nytt) {
+    figur?.slapp();
+    figur = byggRumsfigur(T, nytt, { lugnt });
     kvall = null;
     scen.varld.add(figur.grupp);
+    if (vilar?.sort === "sova") lagg(saker.find((s) => s.nyckel === vilar.nyckel)); // den nya figuren har egna mått
     scen.andrat({ skugga: false });
+  }
+
+  /** Figuren reser sig, på golvet där den stod. */
+  function res() {
+    vilar = null;
+    tacke?.slapp();
+    tacke = null;
+  }
+  function vila(plats) {
+    res();
+    vilar = plats;
+    slappt = false;
+    vilat = vantar = 0;
+  }
+  function lagg(sak) {
+    const matt = figur.matt();
+    vila(sovplats(sak, matt));
+    tacke = skapaTacke(T, { material: scen.tre.saker.objekt(sak.nyckel).kropp.material, vila: vilar, matt, lugnt });
+    scen.varld.add(tacke.grupp);
   }
 
   function las(nytt) {
     rum = nytt;
     golv = skapaGolv(rum);
-    ({ saker, lador } = lasSaker(rum));
     dorrar = rumDorrar(rum).map((d) => ({ ...d, golv: dorrGolv(rum.matt, d.plats) }));
-    for (const { nyckel, till, golv: { x, z, in: inat } } of dorrar) {
-      const ruta = [x - Math.abs(inat.z) / 2, z - Math.abs(inat.x) / 2, x + Math.abs(inat.z) / 2, z + Math.abs(inat.x) / 2];
-      saker.push({ nyckel, id: "dorr", recept: receptAv("dorr"), plats: { x, z, r: 0 }, ruta, till });
-    }
+    ({ saker, lador } = lasSaker(rum, dorrar));
   }
 
   /** Figuren ställs på plats, och kameran rakt bakom. Tangenterna rörs inte. */
@@ -107,7 +104,9 @@ export function skapaInne({ scen, bilder, lugnt, yta, rum: forstaRum, plats = nu
     const f = foljare;
     styrning = skapaStyrning({ yaw: () => f.yaw, riktning: dit.riktning });
     f.folj(p, dit.riktning, 0);
-    sitter = null;
+    res();
+    [ovan, over] = [0, null];
+    figur.flytta();
     armerad = { ...p };
     scen.lysVid(p);
     if (golv.trangt(p, dorrar.filter((d) => d.till !== null).map((d) => d.golv))) vid.sag(TEXT.trangt);
@@ -122,27 +121,20 @@ export function skapaInne({ scen, bilder, lugnt, yta, rum: forstaRum, plats = nu
     get p() { return p; },
     get spar() { return vid.spar; },
     arTand: vid.arTand, tand: vid.tand, sag: vid.sag, gaTill: vid.gaTill, visa: vid.visa,
-    sitt({ nyckel, plats: { x, z, r }, recept: { sitt: [hojd, fram], yta: [bredd] } }) {
-      // I en bred soffa sitter figuren på den sida den kom ifrån.
-      const [s, c] = [Math.sin((r * Math.PI) / 2), Math.cos((r * Math.PI) / 2)], halv = Math.max(0, bredd / 2 - 0.75);
-      const sida = Math.max(-halv, Math.min(halv, (p.x - x) * c - (p.z - z) * s));
-      sitter = { nyckel, x: x + s * fram + c * sida, y: hojd - SJUNK, z: z + c * fram - s * sida, riktning: Math.atan2(c, s), slappt: false };
-    },
+    sitt: (sak) => vila(sittplats(sak, p)),
+    sov: lagg,
   };
 
   function anvand() {
-    if (sitter) sitter = null;
+    if (vilar) res();
     else if (nara) nara.gor();
     else return false;
     scen.vakna(300);
     return true;
   }
   function hoppa() {
-    if (sitter) sitter = null;
-    else {
-      figur.hoppa(HOPP);
-      luft = HOPP_TID;
-    }
+    if (vilar) res();
+    else figur.hoppa();
     scen.vakna(300);
   }
 
@@ -156,18 +148,21 @@ export function skapaInne({ scen, bilder, lugnt, yta, rum: forstaRum, plats = nu
       && hall.x * inat.x + hall.y * inat.z < -0.5);
   }
 
+  /** I sängen väcker varje pil. I soffan ser sig eleven omkring med höger och vänster. */
+  const vacker = (dir, pekar) => !!dir.y || pekar || (vilar.sort === "sova" && !!dir.x);
+
   function ga(dt) {
     const dir = styr.dir(), pekar = styr.pekar(), nagot = !!(dir.x || dir.y);
     if (!nagot) armerad = null; // släppte eleven tangenten menar hen det nästa gång
-    if (sitter) {
-      if (!dir.y && !pekar) sitter.slappt = true;
-      else if (sitter.slappt) sitter = null;
-      if (sitter && pekar) return false;
+    if (vilar) {
+      if (vacker(dir, pekar)) {
+        if (slappt) res();
+      } else slappt = true;
+      if (vilar && (pekar || vilar.sort === "sova")) return STILLA;
     }
-    const hall = styrning.styr(dir, dt, { pekar }), gar = !sitter && !!(hall.x || hall.y);
-    figur.satGar(gar);
+    const hall = styrning.styr(dir, dt, { pekar }), gar = !vilar && !!(hall.x || hall.y), fart = GANG.fart * (hall.fart ?? 1);
     if (gar) {
-      const langd = GANG.fart * (hall.fart ?? 1) * dt, fran = p;
+      const langd = fart * dt, fran = p;
       p = golv.ga(p, hall.x * langd, hall.y * langd);
       if (p.x !== fran.x || p.z !== fran.z) scen.lysVid(p);
       const dorr = genomDorr(hall);
@@ -176,64 +171,75 @@ export function skapaInne({ scen, bilder, lugnt, yta, rum: forstaRum, plats = nu
         vid.gaTill(dorr.till);
       }
     }
-    return nagot;
-  }
-
-  /** Djuren går omkring: det eleven når och det som skymmer är där de är nu. */
-  function foljDjuren() {
-    for (const s of saker) {
-      const o = arDjur(s.nyckel) && scen.tre.saker.objekt(s.nyckel);
-      if (!o) continue;
-      const { x, z } = o.grupp.position, [b, d] = s.recept.yta;
-      s.plats = { x, z, r: 0 };
-      s.ruta = [x - b / 2, z - d / 2, x + b / 2, z + d / 2];
-      const l = lador.find((r) => r.nyckel === s.nyckel);
-      if (l) Object.assign(l, { x0: s.ruta[0], z0: s.ruta[1], x1: s.ruta[2], z1: s.ruta[3] });
-    }
+    return { nagot, gar, fart: hall.backar ? -fart : fart };
   }
 
   function visaTips() {
-    nara = sitter ? null : narmastAnvandbar(vid.losa ? [...saker, ...vid.losa()] : saker, v, styrning.riktning);
-    const nytt = sitter ? TEXT.res : nara?.text ?? null;
+    nara = vilar ? null : narmastAnvandbar(vid.losa ? [...saker, ...vid.losa()] : saker, v, styrning.riktning);
+    const nytt = vilar ? (vilar.sort === "sova" ? TEXT.vakna : TEXT.res) : nara?.text ?? null;
     if (nytt !== tips) vid.tips((tips = nytt));
   }
 
   function satKvall() {
     if (kvall === scen.tre.kvall) return;
     kvall = scen.tre.kvall;
-    for (const s of skyltar) s.material.color.setHex(kvall ? BILD_KVALL : 0xffffff);
+    figur.satKvall(kvall);
+  }
+
+  /** Figuren och täcket ett steg. Den som sover ritas sällan: då vilar datorn nästan som när figuren står still. */
+  function stegaFigur(kam, dt, { gar, fart }) {
+    const sover = vilar?.sort === "sova";
+    if (sover && (vilat += dt) > SOVER.lagger) {
+      vantar += dt;
+      if (lugnt || vantar < SOVER.takt - 0.001) return false;
+      [dt, vantar] = [vantar, 0];
+    }
+    const ror = figur.stega({ p, golv: mattHojd(saker, p), riktning: styrning.riktning, kam: kam.position, dt, gar, fart, vila: vilar });
+    tacke?.stega(dt, kam);
+    return ror || sover;
+  }
+
+  /** Kamerans plats när figuren sover: vid fötterna (dit pekar riktningen), på den sida av sängen där rummet är störst. */
+  function overSangen({ x, z, hojd, riktning }) {
+    const plats = (sida) => {
+      const v = riktning + sida * SANG.runt;
+      return new T.Vector3(x + Math.cos(v) * SANG.bort, hojd + SANG.upp, z + Math.sin(v) * SANG.bort);
+    };
+    const [a, b] = [plats(1), plats(-1)];
+    return { oga: Math.hypot(a.x, a.z) <= Math.hypot(b.x, b.z) ? a : b, blick: new T.Vector3(x - Math.cos(riktning) * SANG.mot, hojd + SANG.blick, z - Math.sin(riktning) * SANG.mot) };
   }
 
   function stega(kam, dt) {
-    const rorde = ga(dt), har = sitter ?? p;
+    const gang = ga(dt), har = vilar ?? p;
     satKvall();
     const k = foljare.folj(har, styrning.riktning, dt, styr.pekar());
+    const sover = vilar?.sort === "sova";
+    ovan += ((sover ? 1 : 0) - ovan) * (lugnt ? 1 : 1 - Math.exp(-SANG.takt * dt));
+    if (sover) over = overSangen(vilar);
     // En smal skärm behöver ett högre synfält, annars syns bara figuren.
     kam.fov = Math.min(STORST, Math.max(SYNFALT, (2 * 180 / Math.PI) * Math.atan(Math.tan((SMALAST * Math.PI) / 360) / kam.aspect)));
     kam.updateProjectionMatrix();
     kam.position.set(k.x, k.y, k.z);
-    kam.lookAt(k.mal.x, k.mal.y, k.mal.z);
-    figur.grupp.position.y = NER + (sitter ? sitter.y : 0);
-    figur.stega(har, sitter ? sitter.riktning : styrning.riktning, k, dt);
-    figur.skugga.visible = !sitter;
-    figur.skugga.scale.multiplyScalar(SKUGGA); // ljust rum: mindre och ljusare än i gruvan
-    figur.skugga.material.opacity *= SKUGGA;
-    // Det som skymmer är dolt, så figuren ritas ovanpå resten: annars skär möbeln intill av armen. I soffan döljer sitsen benen.
-    for (const s of skyltar) s.material.depthTest = !!sitter;
-    foljDjuren();
-    skymt.uppdatera(lador, k, { x: har.x, y: sitter ? sitter.y : 0, z: har.z });
+    blick.set(k.mal.x, k.mal.y, k.mal.z);
+    if (over) {
+      kam.position.lerp(over.oga, ovan);
+      blick.lerp(over.blick, ovan);
+    }
+    kam.lookAt(blick);
+    const ror = stegaFigur(kam, dt, gang);
+    foljDjuren(saker, lador, scen.tre.saker.objekt);
+    skymt.uppdatera(lador, kam.position, { x: har.x, y: vilar ? vilar.hojd - SYNS_FRAN : 0, z: har.z });
     visaTips();
-    luft = Math.max(0, luft - dt);
-    const nu = [k.x, k.z, k.mal.x, k.mal.z, har.x, har.z].map((t) => t.toFixed(4)).join();
-    const ror = rorde || luft > 0 || nu !== forra;
+    const nu = [k.x, k.z, k.mal.x, k.mal.z, ovan, p.x, p.z].map((t) => t.toFixed(4)).join();
+    const flyttat = gang.nagot || ror || nu !== forra;
     forra = nu;
-    return ror;
+    return flyttat;
   }
 
-  /** Göms saken, göms också det som står på den. Det figuren sitter i syns alltid. */
+  /** Göms saken, göms också det som står på den. Det figuren sitter eller sover i syns alltid. */
   function dold(nyckel) {
     const under = rum.saker[nyckel]?.pa ?? nyckel;
-    return under !== sitter?.nyckel && skymt.dold(under);
+    return under !== vilar?.nyckel && skymt.dold(under);
   }
 
   const styr = skapaGaStyr({
@@ -244,8 +250,8 @@ export function skapaInne({ scen, bilder, lugnt, yta, rum: forstaRum, plats = nu
     },
     vid: { anvand, hoppa, ut: vid.ut, slappt: vid.slappt },
   });
-  klaPa(bilder);
   las(forstaRum);
+  klaPa(utseende);
   stallIn(plats?.rum === rum.index ? plats : innanfor(dorrar[0]));
   scen.satKamera(stega, dold);
   scen.vakna(500);
@@ -255,22 +261,25 @@ export function skapaInne({ scen, bilder, lugnt, yta, rum: forstaRum, plats = nu
     byt: klaPa,
     get figur() { return figur; },
     get plats() { return { rum: rum.index, ...p, riktning: styrning.riktning }; },
-    get sitter() { return sitter?.nyckel ?? null; },
+    /** Nyckeln på det figuren sitter eller sover i, och vilket: "sitta" | "sova" | null. */
+    get sitter() { return vilar?.nyckel ?? null; },
+    get vila() { return vilar?.sort ?? null; },
     satRum(nytt, { fran = null } = {}) {
       if (nytt === rum) return;
-      const annat = nytt.index !== rum.index;
+      const annat = nytt.index !== rum.index, fore = vilar && JSON.stringify(rum.saker[vilar.nyckel]);
       las(nytt);
       if (annat) stallIn(innanfor(dorrar.find((d) => d.till === fran) ?? dorrar[0]));
       else {
         p = golv.narmast(p) ?? p;
-        if (sitter && !rum.saker[sitter.nyckel]) sitter = null;
+        if (vilar && JSON.stringify(rum.saker[vilar.nyckel]) !== fore) res(); // borta, eller flyttad
       }
     },
     stada() {
       styr.stada();
       scen.satKamera(null);
       scen.lysVid(null);
-      slappAllt(figur.grupp);
+      res();
+      figur.slapp();
       vid.tips(null);
     },
   };

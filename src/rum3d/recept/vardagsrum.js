@@ -40,7 +40,7 @@ export const VARDAGSRUM = {
     ],
   },
   sittpuff: {
-    yta: [1, 1], hojd: 0.6, sitt: [0.42, 0],
+    yta: [1, 1], hojd: 0.6, sitt: [0.58, 0.26],
     delar: [
       kula(0.48, GRON, [0, 0.3, 0], { skala: [1, 0.68, 1] }),
       kula(0.3, "#7fd6bf", [0, 0.52, 0.02], { skala: [1, 0.3, 1], kant: 0 }),
@@ -53,7 +53,7 @@ export const VARDAGSRUM = {
     ],
   },
   fatolj: {
-    yta: [1, 1], hojd: 1.2, sitt: [0.6, 0.1],
+    yta: [1, 1], hojd: 1.2, sitt: [0.62, 0.28],
     delar: [
       ...ben(0.33, 0.32, 0.2, TRAM),
       lada([0.95, 0.3, 0.9], "#9c7ed0", [0, 0.33, 0], { runda: 0.12 }),
@@ -66,7 +66,7 @@ export const VARDAGSRUM = {
     ],
   },
   soffa: {
-    yta: [2.5, 1], hojd: 1.1, sitt: [0.62, 0.1],
+    yta: [2.5, 1], hojd: 1.1, sitt: [0.64, 0.3],
     delar: [
       ...ben(1.05, 0.32, 0.2, TRAM),
       lada([2.4, 0.3, 0.95], GRONM, [0, 0.33, 0], { runda: 0.12 }),
@@ -80,7 +80,7 @@ export const VARDAGSRUM = {
     ],
   },
   gungstol: {
-    yta: [1, 1], hojd: 1.2, sitt: [0.6, 0.06],
+    yta: [1, 1], hojd: 1.2, sitt: [0.63, 0.17],
     delar: [
       // Medar, ben och armstöd, lika på båda sidor.
       ...[-0.33, 0.33].flatMap((x) => [
