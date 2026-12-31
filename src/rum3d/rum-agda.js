@@ -7,6 +7,7 @@
 //
 // `pokaler` = listan från laddaHusPokaler ([{ nyckel, namn, … }]), eller null när den
 // inte är läst: då räknas en pokal som står framme som elevens, så att den inte försvinner.
+// Detsamma gäller kartpokalerna när listan har utanKartor (deras dokument saknas eller gick inte att läsa).
 // Säsongs-, köks- och matvarorna läggs i katalogen först av loadCollectionArt(). Ett id
 // som katalogen inte känner till räknas därför som ägt (okand: true), aldrig som borta.
 // ============================================================================
@@ -30,7 +31,8 @@ function arRumssak(id) {
 function agerPokal(sd, nyckel, pokaler) {
   if (!pokaler || pokaler.some((p) => p.nyckel === nyckel)) return 1;
   // Schackets pokaler står i elevens egen data. De kan saknas i listan när de inte gick att ladda.
-  return nyckel.startsWith(SCHACKPOKAL) && sd?.schack?.pokaler?.[nyckel.slice(SCHACKPOKAL.length)] != null ? 1 : 0;
+  if (nyckel.startsWith(SCHACKPOKAL)) return sd?.schack?.pokaler?.[nyckel.slice(SCHACKPOKAL.length)] != null ? 1 : 0;
+  return pokaler.utanKartor ? 1 : 0;
 }
 
 export function agerAntal(sd, id, pokaler = null) {

@@ -110,6 +110,7 @@ function clearAllSessionCaches() {
 // är gammalt (krav 2); alla skrivvägar i data.js/data-room.js/data-reading-
 // level.js anropar den efter lyckad skrivning.
 const _studentDataCache = createTtlCache();
+let _minSenaste = null; // { id, sd }: se minSenasteData
 
 /** Invalidera studentData-cachen för en elev (anropas av ALLA skrivvägar). */
 export function invalidateStudentData(studentId = currentStudentId()) {
@@ -119,6 +120,15 @@ export function invalidateStudentData(studentId = currentStudentId()) {
 /** Töm hela studentData-cachen (in-/utloggning, test). */
 export function clearStudentDataCache() {
   _studentDataCache.clear();
+  _minSenaste = null;
+}
+
+/**
+ * Den inloggade elevens data som den såg ut när den lästes senast, eller null. Läser aldrig. För sådant som
+ * figuren på ett besök (#1020), där något gammalt duger och en läsning till inte är värd det.
+ */
+export function minSenasteData() {
+  return _minSenaste?.id === currentStudentId() ? _minSenaste?.sd ?? null : null;
 }
 
 // Standardvärdena bor i klass-membership.js (delas med admin/importera-elever.mjs, #831).
@@ -144,11 +154,13 @@ export async function ensureStudentData(studentId, avatarId) {
  *  (session-cachad per studentId, se _studentDataCache). */
 export async function getStudentData(studentId = currentStudentId()) {
   if (!studentId) throw new Error("Ingen elev inloggad.");
-  return _studentDataCache.read(studentId, async () => {
+  const sd = await _studentDataCache.read(studentId, async () => {
     const ref = doc(db, "studentData", studentId);
     const snap = await getDoc(ref);
     return snap.exists() ? snap.data() : await ensureStudentData(studentId);
   });
+  if (studentId === currentStudentId()) _minSenaste = { id: studentId, sd };
+  return sd;
 }
 
 // --- Coins ------------------------------------------------------------------

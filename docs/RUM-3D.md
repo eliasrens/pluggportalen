@@ -18,12 +18,17 @@ PORT=8000 node server.mjs
 | `?som=elev1` | Alva: tre rum, möbler av alla slag, tio djur, två maträtter, kläder och två pokaler. Ett ägg kläcks en minut efter `?reset` |
 | `?som=elev2` | Bilal: ett rum och få saker |
 | `?som=elev3` | Cleo: sju rum och tre av nästan varje sak, för en full låda |
+| `?som=elev4` | Dana: en klasskamrat att besöka, med tre rum som redan är möblerade i 3D (det tredje är tomt) |
+| `?som=elev5` | Emil: en klasskamrat med låst hus |
 
 Rutan **Servern** stänger av databasen: "nekar" (varje skrivning misslyckas) eller "svarar inte" (som utan nät). Utloggning och
-inloggning fungerar med användarnamnet `elev1`, `elev2` eller `elev3` och vilket lösenord som helst.
+inloggning fungerar med användarnamnen `elev1` till `elev5` och vilket lösenord som helst.
 
 En runda att prova: dra ut fem saker, vrid en, ångra, byt rum, ladda om. Allt ska stå kvar. Tryck sedan på **Gå in i rummet**:
 sätt dig i soffan, släck en lampa, gå genom dörren till höger och tillbaka.
+
+En runda för besöket (#1020), som `elev1`: gå ut till klassbyn, klicka på Danas hus, gå genom dörren, tillbaka till byn och hem.
+Bilal och Cleo har inte möblerat i 3D, och Emils hus är låst.
 
 Bara scenen, utan app: `preview/preview-rum-3d.html`. Varje möbel för sig: `preview/rum-3d-mobler.html`.
 
@@ -60,12 +65,21 @@ Allt ligger i `src/rum3d/` och laddas med `import()` från `pages-varld.js`, ald
 | `rum-fonster.js`, `rum-moln.js` | Utsikten i fönstret, julens lampor (#1016) och molnen som driver (#1019) |
 | `rum-tips.js` | Raderna när rummet eller lådan är tom (#1019) |
 | `rum-ljusval.js` | Dag eller kväll och släckta lampor, i den här fliken |
+| `besok-sida.js`, `besok-djur.js` | Besöket hos en klasskamrat (#1020), se nedan |
 | `rum-scen.js` med `rum-kamera.js`, `rum-saker.js`, `recept/` med flera | Scenen (#1010) |
 
 **Maten:** tuggsteget (0 till 3) kommer från `matSteg(sd, id)`. Scenen frågar `stegFor(id)` varje gång sakerna ritas och byter form
 när steget är ett annat. En form hör till id och steg (`formNyckel` i `rum-bygg.js`), och den gamla släpps direkt.
 
 Rutnätet är 0,5 meter. Saker utan recept visas som platta bilder.
+
+## Besöket hos en klasskamrat
+
+`src/pages-klasskamrat.js` läser kamraten och öppnar `besok-sida.js`, som får allt den ska visa i `hem` och inte läser något själv. Den återanvänder scenen, golvet, dörrarna och
+gåendet, men laddar ingen fil som sparar: i stället för `rum-spara.js` får rummet ett `spar` där varje ändring svarar nej.
+Därför kan en ny rad i `rum-anvand.js` inte skriva något under ett besök, så länge den går genom `v.spar`. En rad som skriver på
+annat sätt ska registreras i en fil som bara det egna rummet laddar, och tas bort när rummet stängs.
+Valen: [rum-3d/val/besok.md](rum-3d/val/besok.md).
 
 ## Lägg till något som går att använda
 
@@ -153,6 +167,9 @@ fastnar. `rum3d-anvand.test.js` prövar E, lampor och registret, `rum3d-ga.test.
 katalogen, och `rum3d-vila-sida.test.js` räknar läsningar, skrivningar och ritanrop i den riktiga sidan.
 
 `rum3d-djur-*.test.js` kör djuren i den riktiga sidan (`test/helpers/rum3d-sida.js`) och jämför det som sparas med samma anrop utan 3D.
+
+`rum3d-besok.test.js` går runt hos en klasskamrat i den riktiga sidan och räknar varje läsning och skrivning.
+`firestore-rules-rum3d-besok.test.js` prövar samma besök mot de riktiga reglerna (`npm run test:rules`).
 
 `rum3d-matning.test.js` bevakar ritanropen med 40 och 60 saker, och att ett kort hack aldrig tar bort rummet. `rum3d-matare.test.js`
 och `rum3d-matare-sida.test.js` prövar själva mätkommandot utan webbläsare.

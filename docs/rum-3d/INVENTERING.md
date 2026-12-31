@@ -28,7 +28,7 @@ Fälten ligger i `studentData/{uid}` om inget annat står.
 | Ändringar sparas 250 ms efter den sista, och direkt vid rumsbyte | `scheduleSaveRoom`, `flushRoomSave` | → `placements` | klart i A (`rum-spara.js`) |
 | Klick på en maträtt = en tugga (hel, 3/4, 1/2, 1/4, borta), "Nom!" / "Mums!", **ljud** `sound.nom`, flash; backar om det inte sparades | `tugga`, `matSteg` | `matTugg` → `matTugg`, `placements` | Mat (`tugga` finns i A) |
 | Byta rum: sparar, byter vägg, möbler, fönster, djur och mat; avmarkerar | `goToRoom`, `applyWallPalette` | `rooms` → – | B1 (väggen), C (dörren), B2 (rumsväljaren) |
-| Pokalerna laddas efter rummet. Tappad ledning → pokalen försvinner. Ny pokal → "🏆 Du leder topplistan! …" (en gång per sidladdning) | sist i `mountRumScen`, `laddaHusPokaler` | `hittaRattMeta/ledare`, `schack.pokaler` → `placements` (städning) | Mat |
+| Pokalerna laddas efter rummet. Tappad ledning → pokalen försvinner. Ny pokal → "🏆 Du leder topplistan! …" (en gång per sidladdning) | sist i `mountRumScen`, `laddaHusPokaler` | `hittaRattPokaler/{uid}`, `schack.pokaler` → `placements` (städning) | Mat |
 | Bråkdraken laddas efter rummet, ritas under djuren | import av `rum-drake.js` | `brakdrake` → – | Djur |
 | Väggfärg för rummet man är i | `setWallPalette`, `wallPaletteId` | → `paletteId` (rum 1 även klassprojektionen) | B2 (`vagg` finns i A) |
 | Mat-läget och panelerna stänger varandra | `exitMat`, `onMatActivate` | – | Mat |
@@ -118,7 +118,7 @@ utan att synas: djurdelen måste visa dem i 3D eller låta eleven plocka upp dem
 | "… har vuxit och får inte plats där den står …" (en gång per nivå) | `stageNode` | – | Djur |
 | Klick öppnar drakpanelen: namn, stjärnor, Guldjakt, "Låt draken vila i Mina djur 🐾" | `oppnaDrakpanel`, `oppnaPanel` | Bråkresans `state` → namn och jakt via Cloud Functions | Djur |
 | Dra, byta rum, stuva undan | `flytt`, `setRoom`, `setStowed`, `scheduleSave`, `skriv` | → `brakdrake.pos/room/stowed` | Djur (3D skriver bara `tre.djur.brakdraken`) |
-| Pokaler: Kartmästare per karta och schackpokaler, med skylt | `laddaHusPokaler`, `laddaSchackPokaler`, `hamtaLedare`, `invalideraLedare`, `pokalSakHtml`, `pokalLadaHtml`, `pokalLasHtml`, `ritaPokal`, `skylt`, `esc`, `ensureStyles`, `minaPokaler`, `schackPokaler`, `rensaPokaler` | `hittaRattMeta/ledare`, `schack.pokaler` → – | Mat |
+| Pokaler: Kartmästare per karta och schackpokaler, med skylt | `laddaHusPokaler`, `laddaSchackPokaler`, `hamtaPokaler`, `invalideraPokaler`, `pokalSakHtml`, `pokalLadaHtml`, `pokalLasHtml`, `ritaPokal`, `skylt`, `esc`, `ensureStyles`, `minaPokaler`, `schackPokaler`, `rensaPokaler` | `hittaRattPokaler/{uid}`, `schack.pokaler` → – | Mat |
 
 `laddaHusPokaler({ rum })` tar bort tappade pokaler ur kartorna den får. 3D ska anropa den **utan** `rum`, så att 2D:s
 placeringar inte ändras, och ge `[...pokaler.values()]` till `ladan` och `lasRum3d`. Blir svaret `null` ska `pokaler` vara `null`.
@@ -152,10 +152,10 @@ Skriver aldrig. `#/elev/klasskamrat?id=…` (och `&klass=…` från en grannby).
 | Rummet: vägg, fönster, möbler vridna som de står, mat i sitt tuggsteg. Går inte att äta | `renderRoomStage`, `ramI` | `room`, `extraRooms`, `ownedItems`, `matTugg` |
 | Bläddra mellan rummen med dörrar och rumslista. Dörrarna står på standardplatsen | `mountRumVaxlare` | `ownedItems` |
 | Husdjur med namn, vanliga djur med **artens** namn, stilla. Undanstuvade djur visas också. Ägg och gårdsdjur visas inte | `petReadonlyNode`, `animalReadonlyNode`, `djurI`, `homeRoomFor` | `pets`, `roomAnimals`, `farm.placedAnimals` |
-| Pokaler och Bråkdraken (inte om den är undanstuvad) | `laddaHusPokaler`, `drakeLasNod` | `hittaRattMeta/ledare`, `schack`, `brakdrake` |
+| Pokaler och Bråkdraken (inte om den är undanstuvad) | `laddaHusPokaler`, `drakeLasNod` | `hittaRattPokaler/{uid}`, `schack`, `brakdrake` |
 | "Rum 2 är fortfarande tomt. 🕸️", tillbaka till klassbyn eller klassens by | `renderRoomStage`, `#back`, `#to-klass` | – |
 
-Den som inte har möblerat i 3D har ett tomt rum för besökaren. Besöksdelen behöver en vänlig text för det.
+Byggt i #1020. Skillnaderna och valen: [val/besok.md](val/besok.md). Besök med `&klass=` är kvar i 2D.
 
 ## 1.10 Datafilerna
 

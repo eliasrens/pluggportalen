@@ -42,7 +42,7 @@ Ta bort `?reset` före omladdning. Inget annat sägs: använd `elev1`.
 | Julens och Halloweens figurer | `hamtaFigur` i `rum-ga.js` hämtar bilden för elevens `avatarId` | Finns inte i provappens data | kod |
 | Pokalerna laddas efter rummet | `hamtaPokaler` i `rum-pokaler.js` | Fliken Pokaler för `elev1`: Sveriges län och Damens besegrare | kod. webbläsare |
 | Pokalen går att ställa ut, flytta, vrida och lägga i lådan. 2D:s plats är orörd | `rum-mobler.js`, som en möbel. `laddaHusPokaler` anropas utan `rum` | Ställ ut båda, flytta, Lägg i lådan, ladda om. `placements` i databasen har kvar `hrpokal-sverige-lan` | test `rum3d-mat`. webbläsare: ställa ut, och kvar efter omladdning. Flytta, vrida och lägga i lådan: testaren |
-| Tappad ledning: pokalen försvinner | `agerPokal` i `rum-agda.js` | Ta bort `elev1` ur `hittaRattMeta/ledare` i `seed.js`, ladda om med `?reset` | test `rum3d-lada` |
+| Tappad ledning: pokalen försvinner | `agerPokal` i `rum-agda.js` | Töm `packs` i `hittaRattPokaler/elev1` i `seed.js`, ladda om med `?reset` | test `rum3d-lada`, `rum3d-pokaler-las` |
 | "Du leder topplistan! …" en gång | `pokalBesked` i `rum-pokaler.js` | Syns när rummet öppnas för `elev1`, inte nästa gång man går in från huset | test `rum3d-mat`. webbläsare |
 | Pokalens namn (skylten) | Raden för vald sak och `title` i lådan | Välj pokalen | test `rum3d-pokalnamn` |
 
@@ -51,10 +51,10 @@ Ta bort `?reset` före omladdning. Inget annat sägs: använd `elev1`.
 | Rad | Var i 3D | Så provas det | Provat |
 | --- | --- | --- | --- |
 | Rummet ritas med vägg, golv, fönster, mattor och möbler | `rum-scen.js`, `rum-saker.js`, `rum-skal.js` | Öppna rummet | test `rum3d-scen` |
-| Bara det eleven äger ritas | `lasRum3d` i `rum-data.js` | – | test `rum3d-lada` |
+| Bara det eleven äger ritas | `lasRum3d` i `rum-data.js` | – | test `rum3d-lada`, `rum3d-pokaler-las` |
 | Texten i ett tomt rum | `tomtRum` i `rum-tips.js` | `?reset`: välkomsttexten. Ställ ut en sak, gå till rum 2: "Rum 2 är tomt …" | test `rum3d-mat`. webbläsare (välkomsttexten). Rum 2: testaren |
 | Ett klick ställer ut saken | `m.laggUt` i `rum-mobler.js` | Klicka i lådan | test `rum3d-mobler` |
-| Lådan visar det som är kvar, med antal, över alla rum | `rum-lada.js`, `rum-lada-vy.js` | Ställ ut en av fyra stolar: 3 kvar | test `rum3d-lada` |
+| Lådan visar det som är kvar, med antal, över alla rum | `rum-lada.js`, `rum-lada-vy.js` | Ställ ut en av fyra stolar: 3 kvar | test `rum3d-lada`, `rum3d-pokaler-las` |
 | Tips i lådan: inga saker, allt framme | `tomLada` i `rum-tips.js`, på fliken som öppnas först: Djur eller Väggfärg | `?som=elev2`: ställ ut soffan och lampan, ladda om | test `rum3d-mat`. webbläsare (Väggfärg, i mobilens storlek). På Djur: testaren |
 | Dra en sak på golvet och på väggen | `rum-styr.js`, `rum-ledigt.js` | Dra soffan och tavlan | test `rum3d-styr`, `rum3d-mobler` |
 | Köksmöblerna kant i kant | Rutnätet, `rum-ledigt.js` | Två köksbänkar bredvid varandra | test `rum3d-mobler` |
@@ -136,7 +136,7 @@ Filerna `rum-promenad-golv.js`, `rum-promenad.js` och `rum-inredning.js` är or�
 | Butiken | Texterna, se Shoppen nedan | – | – |
 | Profilen och menyn: "🛏️ Mitt rum" och "Hem" | Går till `#/elev/rum` och `#/elev/hus`, som förut | Profilen → Mitt rum. Menyn → Hem | orörd, läst i koden |
 | Bråkresan: `drakpanel.js` | Panelen är orörd på Bråkresans sida. Draken i rummet: #1018 | Bråkresan → draken | orörd, läst i koden |
-| Hitta rätt: `invalideraLedare` | `hr-data.js` tömmer listan över ledare när topplistan ändras, och 3D läser samma lista genom `laddaHusPokaler` | Ta ledningen på en karta, gå in i rummet: pokalen ligger i lådan | läst i koden |
+| Hitta rätt: `invalideraPokaler` | `hr-data.js` tömmer pokalcachen när eleven har skickat en omgång, och 3D läser samma dokument genom `laddaHusPokaler` | Ta ledningen på en karta, gå in i rummet: pokalen ligger i lådan | läst i koden |
 
 ## Servern, reglerna och skripten (3.2, 3.3)
 

@@ -14072,6 +14072,17 @@ html:has(.rum3d), html:has(.rum3d) body { overscroll-behavior-x: none; }
   .rum3d-djur, .rum3d-inne .rum3d-djur { left: 8px; right: 8px; top: auto; bottom: 8px; width: auto; max-height: 46%; z-index: 1; }
 }
 
+/* Besöket hos en klasskamrat (#1020, besok-sida.js): ingen låda och ingen möblering, och kamratens figur till vänster. */
+.rum3d-besok { --rum3d-lada: 0px; }
+.rum3d-vard {
+  position: absolute; left: 12px; top: 66px; z-index: var(--z-scen-ui); box-sizing: border-box; max-width: 130px; padding: 8px 12px 4px;
+  border: 2px solid #3b3350; border-radius: 16px; background: rgba(255, 255, 255, 0.92); color: #3b3350; text-align: center; pointer-events: none;
+}
+.rum3d-vard .klasskamrat-figur { margin: 0; font-size: 3.4rem; }
+.rum3d-vard h1 { margin: 0; overflow: hidden; font-size: 1rem; line-height: 1.5; text-overflow: ellipsis; white-space: nowrap; }
+/* Meddelandet står bredvid kamratens kort, aldrig under det: vänsterkanten är kortets plats och största bredd, och lite luft. */
+.rum3d-besok .rum3d-besked { left: 150px; right: 150px; margin: 0 auto; transform: none; max-width: calc(100% - 300px); }
+
 .rum3d-reserv { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 80px 24px 24px; text-align: center; font-weight: 700; }
 
 @container (min-width: 1000px) {
@@ -14091,6 +14102,7 @@ html:has(.rum3d), html:has(.rum3d) body { overscroll-behavior-x: none; }
   .rum3d-finger .rum3d-anvand { bottom: 190px; }
   .rum3d-inne .rum3d-osparat { top: 154px; max-width: calc(100% - 16px); }
   .rum3d-besked, .rum3d-osparat { max-width: calc(100% - 16px); font-size: 14px; padding: 6px 12px; }
+  .rum3d-besok .rum3d-besked { right: 8px; max-width: calc(100% - 158px); }
 }
 @media (max-width: 700px) {
   /* 2D-rummets höjd följde bredden (20-varld-ui.css). 3D-rummet och lådan behöver hela. */
@@ -14098,6 +14110,10 @@ html:has(.rum3d), html:has(.rum3d) body { overscroll-behavior-x: none; }
     height: clamp(380px, calc(100vh - 120px), 760px);
     height: clamp(380px, calc(100dvh - 120px), 760px);
   }
+  .rum3d-vard { left: 8px; top: 58px; max-width: 96px; padding: 5px 8px 2px; }
+  .rum3d-vard .klasskamrat-figur { font-size: 2.3rem; }
+  .rum3d-vard h1 { font-size: 0.85rem; }
+  .rum3d-besok .rum3d-besked { left: 112px; right: 8px; max-width: calc(100% - 120px); }
   .rum3d-rum i { display: none; }
   .rum3d-fler { font-size: 0.78rem; }
   .rum3d-titel { flex: 1 1 0; flex-wrap: nowrap; }
