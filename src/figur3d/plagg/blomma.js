@@ -14,4 +14,4 @@ const blomma = () => [
   ...bada((s) => kula([B.x(20), B.y(16.5), s * 1.6], 6 * B.s, "#F7C948", TUNN * B.s, { platt: [1, 1, 0.6], nu: 14, nv: 8 }).del),
 ];
 
-export const recept = handrecept(blomma);
+export const recept = handrecept(blomma, { lut: 18, ut: 1.5 });

@@ -3,8 +3,8 @@ import { normaler } from "../../src/figur3d/nat.js";
 
 const DEL = 2, X0 = 10, Y0 = -14, B = 80 * DEL, H = 40 * DEL; // rutor per mått, och utsnittet runt huvudets övre halva
 
-/** Varje ruta får numret på den del som syns där, -1 = ingen. Som i bygg.js: fyllningen framifrån, konturen från insidan. */
-export function synligt(delar) {
+/** Varje ruta får numret på den del som syns där, -1 = ingen. Som i bygg.js: fyllningen framifrån, konturen från insidan. topp = utsnittets överkant. */
+export function synligt(delar, topp = Y0) {
   const djup = new Float64Array(B * H).fill(-Infinity), vem = new Int16Array(B * H).fill(-1);
   const rita = (pos, tri, nr, vand) => {
     for (const [a, b, c] of tri) {
@@ -12,9 +12,9 @@ export function synligt(delar) {
       const yta = (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0]);
       if (yta <= 1e-9) continue; // vänd bort
       const x0 = Math.max(0, Math.floor((Math.min(p[0], q[0], r[0]) - X0) * DEL)), x1 = Math.min(B - 1, Math.ceil((Math.max(p[0], q[0], r[0]) - X0) * DEL));
-      const y0 = Math.max(0, Math.floor((Math.min(p[1], q[1], r[1]) - Y0) * DEL)), y1 = Math.min(H - 1, Math.ceil((Math.max(p[1], q[1], r[1]) - Y0) * DEL));
+      const y0 = Math.max(0, Math.floor((Math.min(p[1], q[1], r[1]) - topp) * DEL)), y1 = Math.min(H - 1, Math.ceil((Math.max(p[1], q[1], r[1]) - topp) * DEL));
       for (let j = y0; j <= y1; j++) for (let i = x0; i <= x1; i++) {
-        const x = X0 + (i + 0.5) / DEL, y = Y0 + (j + 0.5) / DEL;
+        const x = X0 + (i + 0.5) / DEL, y = topp + (j + 0.5) / DEL;
         const u = ((q[0] - x) * (r[1] - y) - (q[1] - y) * (r[0] - x)) / yta, v = ((r[0] - x) * (p[1] - y) - (r[1] - y) * (p[0] - x)) / yta, w = 1 - u - v;
         if (u < 0 || v < 0 || w < 0) continue;
         const z = u * p[2] + v * q[2] + w * r[2], k = j * B + i;
@@ -31,6 +31,10 @@ export function synligt(delar) {
   });
   return vem;
 }
+/** Figuren vänd med ryggen fram. */
+export const bakifran = (delar) => delar.map((d) => ({ ...d, nat: { tri: d.nat.tri, pos: d.nat.pos.map(([x, y, z]) => [100 - x, y, -z]) } }));
+/** Så stor yta där något av delarna med numren `nr` syns, i bildens mått i kvadrat. */
+export const yta = (vem, nr) => vem.reduce((n, v) => n + (v >= 0 && nr(v) ? 1 : 0), 0) / DEL ** 2;
 /** Ytan av `uppe` bredvid hatten, räknat med hattens kontur, och utanför huvudet: ute(x, y). kropp = det andra som skymmer. */
 export function synligYta(kropp, hatten, uppe, ute) {
   const vem = synligt([...uppe, ...kropp, ...hatten]), skymt = synligt(hatten);

@@ -15,4 +15,4 @@ const paket = () => [
   ...["M20 32.6 Q13 25 15 31 L20 32.6", "M20 32.6 Q27 25 25 31 L20 32.6"].map((d, i) => skiva(B.d(d), [B.x(i ? 23.4 : 16.6), B.y(30)], 1.6, GULD, KANT * 0.8).del),
 ];
 
-export const recept = handrecept(paket, { lut: 0, fram: 11 });
+export const recept = handrecept(paket, { lut: 0, fram: 11, ut: 1 });

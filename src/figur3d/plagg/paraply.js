@@ -30,4 +30,4 @@ const paraply = () => {
   ];
 };
 
-export const recept = handrecept(paraply, { lut: 18, ut: 1 });
+export const recept = handrecept(paraply, { lut: 20, ut: 2.5 });

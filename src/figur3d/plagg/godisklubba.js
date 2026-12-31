@@ -19,4 +19,4 @@ function godisklubba() {
   ];
 }
 
-export const recept = handrecept(godisklubba);
+export const recept = handrecept(godisklubba, { lut: 18, ut: 1.5 });

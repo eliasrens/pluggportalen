@@ -15,7 +15,8 @@ const haxstav = () => [
   ...[30, 37, 44].map((y) => ritat("handH", ror([-1, -0.5, 0, 0.5, 1].flatMap((t) => [[B.x(20 + 2.2 * t), B.y(y + 1.5 + 1.5 * t), -2.2 * B.s * Math.sqrt(1 - t * t)]]), 0.8 * B.s, { nu: 5, nv: 6 }), GUL)),
   del("handH", strimma(bage(22.5, 14, 11, -87, -321), bage(27, 12, 9.85, -114, -294), { fram: 2.2, inn: KANT / 2, nu: 26 }), GUL, { kant: KANT }),
   ...kors(B.x(35), B.y(10), 3 * B.s, 2.2 * B.s, "#F49E4C"),
-  ...kors(B.x(7), B.y(33), 3 * B.s, 2.2 * B.s, "#6FC66F"),
+  // närmast kroppen: som på trollstaven
+  ...kors(B.x(10), B.y(33), 3 * B.s, 2.2 * B.s, "#6FC66F", 4),
   ritat("handH", agg([B.x(33), B.y(27), 0], [1.6 * B.s, 1.6 * B.s, 1.6 * B.s], 8, 5), "#B79BE0"),
 ];
 

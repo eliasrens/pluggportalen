@@ -1,0 +1,130 @@
+// Figurerna i 3D (#1037): hand- och ansiktssakerna mot kropparna. Saken släpper aldrig handen och går fri från kroppen, sängen
+// och golvet, och det i ansiktet ligger utanpå och syns inte bakifrån. Likheten med dagens bild granskas på provsidan.
+import test from "node:test";
+import assert from "node:assert/strict";
+import { PER_METER } from "../src/figur3d/delar.js";
+import { GREPP, liggvinkel } from "../src/figur3d/handsaker.js";
+import { normaler } from "../src/figur3d/nat.js";
+import { REGISTER } from "../src/figur3d/register.js";
+import { HOJDER, SJUNK, stallning } from "../src/figur3d/rorelser.js";
+import { avstand } from "./helpers/figur3d-avstand.js";
+import { djupast, glest, hinder, stallbar } from "./helpers/figur3d-krock.js";
+import { rigg } from "./helpers/figur3d-rigg.js";
+import { bakifran, synligt, yta } from "./helpers/figur3d-synligt.js";
+
+const T = await rigg();
+const plagg = await Promise.all(Object.entries(REGISTER.plagg).map(async ([id, ladda]) => ({ id, ...(await ladda()).recept })));
+const pa = (plats) => plagg.filter((p) => p.plats === plats), handsaker = pa("hand"), ansiktssaker = pa("ansikte");
+const alla = Object.entries(REGISTER.figurer);
+for (const [id, senare] of Object.entries(REGISTER.utveckling)) for (const [namn, ladda] of Object.entries(senare)) alla.push([`${id} ${namn}`, ladda]);
+const figurer = await Promise.all(alla.map(async ([namn, ladda]) => ({ namn, ...(await ladda()).recept })));
+const figur = (namn) => figurer.find((f) => f.namn === namn);
+const TIDER = { sta: [0], ga: [0.1, 0.21, 0.42, 0.63], hoppa: [0.35, 0.5, 0.65], sitta: [0], sova: [0], vinka: [0, 0.17] };
+/** Hörnen med konturen. */
+const ytterst = (delar) => delar.flatMap(({ nat, kant }) => { const n = normaler(nat); return nat.pos.map((p, i) => p.map((v, k) => v + n[i][k] * kant)); });
+
+test("alla 15 handsaker och 13 ansiktssaker finns", () => assert.deepEqual([handsaker.length, ansiktssaker.length], [15, 13]));
+
+test("handen håller i saken på alla figurer, och släpper den inte i någon rörelse", () => {
+  for (const { namn, matt } of figurer) {
+    for (const { id, delar } of handsaker) {
+      const nara = Math.min(...delar(matt).map((d) => avstand(matt.hand.H, d.nat)));
+      assert.ok(nara < matt.hand.r + 0.5, `${namn} ${id}: ${nara.toFixed(1)} från handen`);
+    }
+    // Handen sitter på armen, och saken på handen: båda ska ge samma punkt.
+    const s = stallbar(T, matt);
+    for (const [rorelse, tider] of Object.entries(TIDER)) for (const t of tider) {
+      s.stall(stallning(rorelse, t, matt, { bar: true }), 0.7);
+      const [a, b] = ["armH", "handH"].map((led) => s.flytt(led)(matt.hand.H));
+      assert.ok(Math.hypot(...a.map((v, k) => v - b[k])) < 0.01, `${namn} ${rorelse}`);
+    }
+  }
+  assert.deepEqual(GREPP, [81, 77]);
+});
+
+test("det som bärs går fritt från kroppen och huvudet på alla figurer i alla rörelser", () => {
+  const fel = [];
+  for (const { namn, matt, delar } of figurer) {
+    const s = stallbar(T, matt), h = hinder({ matt, delar });
+    for (const sak of handsaker) {
+      const p = glest(sak.delar(matt)), ligger = liggvinkel(sak, matt);
+      for (const [rorelse, tider] of Object.entries(TIDER)) for (const t of tider) {
+        s.stall(stallning(rorelse, t, matt, { bar: true }), ligger);
+        const d = djupast(s, "handH", p, h);
+        if (d.djup > 1.2) fel.push(`${namn} ${sak.id} ${rorelse} ${t}: ${d.djup.toFixed(1)} vid ${d.var}`);
+      }
+    }
+  }
+  assert.deepEqual(fel, []);
+});
+
+test("det som bärs går inte ner i madrassen eller golvet", () => {
+  const fel = [];
+  for (const { namn, matt } of figurer) {
+    const s = stallbar(T, matt);
+    for (const sak of handsaker) {
+      const p = ytterst(sak.delar(matt)).filter((_, i) => i % 3 === 0), ligger = liggvinkel(sak, matt);
+      for (const [rorelse, tider] of Object.entries(TIDER)) for (const t of tider) {
+        s.stall(stallning(rorelse, t, matt, { bar: true }), ligger);
+        const under = rorelse === "sova" ? HOJDER.sova - SJUNK : 0, lagst = Math.min(...p.map(s.flytt("handH")).map((v) => v[1] * PER_METER));
+        if (lagst < under - 1.5) fel.push(`${namn} ${sak.id} ${rorelse} ${t}: ${(under - lagst).toFixed(1)} under`);
+      }
+    }
+  }
+  assert.deepEqual(fel, []);
+});
+
+test("den som bär något vinkar med den andra handen", () => {
+  for (const { namn, matt } of figurer) {
+    const utan = stallning("vinka", 0, matt), med = stallning("vinka", 0, matt, { bar: true });
+    assert.equal(med.armV.ut, utan.armH.ut, namn);
+    assert.ok(Math.abs(med.armH.ut - (matt.vila.bar * Math.PI) / 180) < 1e-9, namn);
+    assert.ok(matt.vila.bar >= matt.vila.armH - 1e-9, namn);
+  }
+});
+
+const TOPPAR = [18, 40]; // djupbufferten är 40 mått hög: ansiktet och skägget
+test("ansiktssakerna syns inte bakifrån, som i dagens bild", () => {
+  const fel = [];
+  for (const { namn, matt, delar } of figurer) {
+    const kropp = bakifran(delar(matt).filter((d) => d.led !== "blund"));
+    for (const sak of ansiktssaker) {
+      const lista = [...kropp, ...bakifran(sak.delar(matt))], syns = TOPPAR.reduce((n, y) => n + yta(synligt(lista, y), (nr) => nr >= kropp.length), 0);
+      if (syns > 25) fel.push(`${namn} ${sak.id}: ${syns}`);
+    }
+  }
+  assert.deepEqual(fel, []);
+});
+
+test("glasen och maskerna täcker ögonen, och genom spökmasken syns de", () => {
+  const fel = [];
+  for (const { namn, matt, delar } of figurer) {
+    if (Math.abs(matt.ansikte.ogon.y - 34) > 6) continue; // grodans ögon sitter ovanför, som i dagens bild
+    const kropp = delar(matt).filter((d) => d.led !== "blund"), oga = (nr) => kropp[nr]?.led === "ogon", utan = yta(synligt(kropp, 18), oga);
+    for (const sak of ansiktssaker) {
+      const kvar = yta(synligt([...kropp, ...sak.delar(matt)], 18), oga) / utan;
+      if (["glasogon", "pilotglasogon", "snorkelmask", "glad-mask"].includes(sak.id) && kvar > 0.02) fel.push(`${namn} ${sak.id}: ${kvar.toFixed(2)} av ögonen syns`);
+      if (["hw-spokmask", "mustasch", "jul-rosiga-kinder", "jul-tomteskagg", "hw-mumiebandage"].includes(sak.id) && kvar < 0.6) fel.push(`${namn} ${sak.id}: bara ${kvar.toFixed(2)} av ögonen syns`);
+    }
+  }
+  assert.deepEqual(fel, []);
+});
+
+test("tomteskägget ligger framför alla halssaker, också på tomtenissen", () => {
+  const skagg = ansiktssaker.find((p) => p.id === "jul-tomteskagg"), fel = [];
+  for (const namn of ["fox", "penguin", "robot", "elephant", "jul-av-tomtenisse", "jul-av-snogubbe"]) {
+    const { matt } = figur(namn), fram = skagg.delar(matt), bara = synligt(fram, 40);
+    for (const hals of pa("hals")) {
+      const vem = synligt([...fram, ...hals.delar(matt)], 40);
+      let skymt = 0, hela = 0;
+      vem.forEach((nr, k) => { if (bara[k] >= 0) { hela++; if (nr >= fram.length) skymt++; } });
+      if (skymt > 0.03 * hela) fel.push(`${namn} ${hals.id}: ${Math.round((100 * skymt) / hela)} % av skägget skyms`);
+    }
+  }
+  assert.deepEqual(fel, []);
+});
+
+test("bara de rosiga kinderna är genomskinliga: glasen är täckande i dagens bild", () => {
+  const { matt } = figur("fox");
+  assert.deepEqual([...handsaker, ...ansiktssaker].filter((p) => p.delar(matt).some((d) => d.genom !== undefined)).map((p) => p.id), ["jul-rosiga-kinder"]);
+});

@@ -18,4 +18,4 @@ function trollspo() {
   ];
 }
 
-export const recept = handrecept(trollspo);
+export const recept = handrecept(trollspo, { lut: 18, ut: 1.5 });
