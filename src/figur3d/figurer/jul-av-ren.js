@@ -11,8 +11,8 @@ const NOS = nosmatt(47, 8.6, 6.3, 24), ansikte = hogst(huvud, kulYta(...NOS));
 /** Hornet: en stam och två grenar, med kontur som i bilden. Spetsarna sticker ut vid sidan av en hatt. */
 const horn = (d) => {
   const x = (v) => 50 + d * v;
-  return [[`M${x(8)} 18 Q${x(14)} 6 ${x(12)} 1`, 8], [`M${x(11)} 10 Q${x(18)} 8 ${x(21)} 3`, 5], [`M${x(12)} 5 Q${x(7)} 2 ${x(5)} 3`, 4]]
-    .map(([p, nv]) => del("huvud", ror(bana(p, 6).map(([a, b]) => [a, b, 0]), 1.5, { nu: 8, nv }), HORN, { kant: 2.25 }));
+  return [[`M${x(8)} 18 Q${x(14)} 6 ${x(12)} 1`, 6], [`M${x(11)} 10 Q${x(18)} 8 ${x(21)} 3`, 4], [`M${x(12)} 5 Q${x(7)} 2 ${x(5)} 3`, 3]]
+    .map(([p, nv]) => del("huvud", ror(bana(p, 6).map(([a, b]) => [a, b, 0]), 1.5, { nu: 6, nv }), HORN, { kant: 2.25 }));
 };
 
 export const recept = {
@@ -25,7 +25,7 @@ export const recept = {
     ...par(horn),
     ...par((d) => ovaltOra([50 + d * 22, 29], [7, 4], PALS, null, { sidan: true, hang: -18 })),
     stdHuvud(PALS),
-    flack("huvud", "M44 17 Q50 22 56 17 Q53 24 50 24 Q47 24 44 17", [50, 21.4], huvud, MAGE), // tofs i pannan
+    flack("huvud", "M44 17 Q50 22 56 17 Q53 24 50 24 Q47 24 44 17", [50, 21.4], huvud, MAGE, { steg: 5 }), // tofs i pannan
     nosparti(NOS, MULE), nos(ansikte, 43.5, "#5A4A44", 3.6, 2.6), leende(ansikte, 49.5, 4),
     ...ogon(huvud), ...kinder(huvud, 44),
   ],

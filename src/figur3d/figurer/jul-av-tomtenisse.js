@@ -16,12 +16,12 @@ const luva = () => utat(rutnat(antal(26, 14), LUVA.length - 1, (u, _v, _i, j) =>
   return [(v + h) / 2 + ((h - v) / 2) * Math.cos(a), y, d * Math.sin(a)];
 }));
 /** Den vita kanten, lite högre fram så att den går fri från ögonen. */
-const kant = () => slinga(Array.from({ length: 29 }, (_, i) => { const a = (i / 28) * 2 * Math.PI; return [50 + 20.7 * Math.sin(a), 29.3 - 1.1 * Math.cos(a), 20.2 * Math.cos(a)]; }), 2.75, 10);
+const kant = () => slinga(Array.from({ length: 25 }, (_, i) => { const a = (i / 24) * 2 * Math.PI; return [50 + 20.7 * Math.sin(a), 29.3 - 1.1 * Math.cos(a), 20.2 * Math.cos(a)]; }), 2.75, 8);
 
 /** Skägget följer ansiktet och hänger ner framför halsen. */
 const haka = (x, y) => (y <= 50 ? huvud(x, y) : huvud(x, 50) * (1 - 0.012 * (y - 50)));
 const SKAGG = "M29.6 41 Q28 58 40 62 Q50 66 60 62 Q72 58 70.4 41 Q65 47 58 47 Q50 52 42 47 Q35 47 29.6 41";
-const skagg = () => kudde(SKAGG, [50, 54], { z: haka, fram: 2.6, bak: 3, varv: 6 });
+const skagg = () => kudde(SKAGG, [50, 54], { z: haka, fram: 2.6, bak: 3, varv: 4, steg: 4 });
 
 /** Spännet: en guldram på bältet. */
 const spanne = () => ritat("bal", slinga(bana("M46 86 L50 86 L54 86 Q55 86 55 87 L55 89 L55 91 Q55 92 54 92 L50 92 L46 92 Q45 92 45 91 L45 89 L45 87 Q45 86 46 86", 2).map(([x, y]) => [x, y, KROPPEN.djup(89) + 1.1]), 1.1), GULD, { glod: 0.6 });
@@ -34,7 +34,7 @@ export const recept = {
       ...stdKropp(matt, ROD, null, { fotter: SKOR, ben: SKOR, handfarg: VANTE }),
       band("bal", KROPPEN, 89.2, 6, BLACK, { sida: 2.2, glod: 2 }), spanne(),
       stdHuvud(HUD),
-      ...harfall((a) => 78 + 72 * Math.min(1, Math.max(0, (Math.abs(a) - 72) / 45)), ROD), // luvan går ner i nacken
+      ...harfall((a) => 78 + 72 * Math.min(1, Math.max(0, (Math.abs(a) - 72) / 45)), ROD, { nu: 28, nv: 6 }), // luvan går ner i nacken
       del("huvud", ror([[63, 12, 0], [71, 15.6, 0], [76, 22, 0], [77.6, 29, 0]], (t) => 6 - 2.4 * t, { nu: 10, nv: 8 }), ROD),
       del("huvud", luva(), ROD),
       del("huvud", agg([78, 33, 0], [3.5, 3.5, 3.5], 12, 8), VIT),

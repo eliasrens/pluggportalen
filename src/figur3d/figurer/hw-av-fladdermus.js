@@ -12,13 +12,13 @@ const vingdjup = (x) => { const ut = Math.abs(x - 50); return -11 - 6.5 * Math.m
 const vinge = (d) => {
   const x = (v) => 50 + d * v;
   return form("bal", `M${x(8)} 63 Q${x(30)} 52 ${x(42)} 60 Q${x(38)} 66 ${x(40)} 72 Q${x(33)} 70 ${x(31)} 77 Q${x(26)} 73 ${x(21)} 79 Q${x(19)} 72 ${x(8)} 71 L${x(8)} 63`,
-    [x(25), 66], VINGE, { z: vingdjup, fram: 1.4, varv: 5 });
+    [x(25), 66], VINGE, { z: vingdjup, fram: 1.4, varv: 4, steg: 4 });
 };
 
 export const recept = {
   matt: stdMatt({
     ansikte, mun: 46.5, sticker: SPETSORON,
-    rygg: { djup: 21.3, sjunk: 4.5, vingar: { x: 75, y: 66, z: -19 } },
+    rygg: { djup: 21.5, sjunk: 4.5, vingar: { x: 75, y: 66, z: -19 } },
   }),
   delar: (matt) => [
     ...par(vinge),

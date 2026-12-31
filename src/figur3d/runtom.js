@@ -55,5 +55,5 @@ export function harfall(kant, farg, { lyft = 0.7, streckad = true, nu = 36, nv =
 
 /** Bjällra i ett halsband, framför kroppen på höjden y. */
 export function bjallra(y, r, farg) {
-  return del("bal", agg([50, y, KROPPEN.djup(y) + 0.4], [r - TUNN / 2, r - TUNN / 2, 1.8], 14, 8), farg, { kant: TUNN });
+  return del("bal", agg([50, y, KROPPEN.djup(y) + 0.4], [r - TUNN / 2, r - TUNN / 2, 1.8], 12, 6), farg, { kant: TUNN });
 }

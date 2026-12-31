@@ -19,7 +19,7 @@ const hals = (y) => { const v = mjuk(68, 50, y); return [["huvud", v], ["bal", 1
 const fall = (a) => 105 - 3.6 * Math.abs(Math.sin((VAGOR / 2) * a));
 
 function tyget() {
-  const n = TYGET.length - 1, nv = antal(n, 9), nu = antal(60, 40);
+  const n = TYGET.length - 1, nv = antal(n, 9), nu = antal(60, 30);
   // Under fållen går tyget in under sig självt, så att det är stängt.
   const under = [[FALL[0], 0], [FALL[0] - 2, -0.6], [12, -4], [0, -5]];
   return utat(rutnat(nu, nv + under.length, (u, _v, _i, j) => {

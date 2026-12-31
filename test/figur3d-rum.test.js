@@ -20,11 +20,23 @@ async function figur(val) {
 /** Stegar tills figuren har kommit fram (övergången är 0,3 s). */
 const framme = (f) => { for (let i = 0; i < 8; i++) f.stega(0.05); };
 
+/** Figurer utan ben: spöket svävar, och snögubben står på sin nedersta boll. Talet är luften under dem i meter. */
+const UTAN_BEN = {};
+for (const id of ALLA) {
+  const { matt, delar } = (await REGISTER.figurer[id]()).recept;
+  if (!delar(matt).some((d) => d.led === "benV")) UTAN_BEN[id] = (matt.golv - matt.buk) / 80;
+}
+test("bara spöket och snögubben saknar ben, och bara spöket svävar", () => {
+  assert.deepEqual(Object.keys(UTAN_BEN), ["hw-av-spoke", "jul-av-snogubbe"]);
+  assert.ok(UTAN_BEN["hw-av-spoke"] > 0.08 && UTAN_BEN["hw-av-spoke"] < 0.13 && UTAN_BEN["jul-av-snogubbe"] === 0, JSON.stringify(UTAN_BEN));
+});
+
 for (const avatarId of ALLA) {
+  const luft = UTAN_BEN[avatarId] ?? 0;
   test(`${avatarId}: fötterna står på y = 0, och figuren är lika stor som i dag`, async () => {
     const f = await figur({ avatarId, lugnt: true });
     const { min, max } = lada(T, f);
-    nara(min.y, 0, 0.2 * CM, "fötterna");
+    nara(min.y, luft, (luft ? 1 : 0.2) * CM, "fötterna");
     // Bilden är 120 mått och HOJD meter hög, med luft över öronen och under fötterna.
     assert.ok(max.y > 0.8 * HOJD && max.y <= HOJD, `höjden ${max.y}`);
     f.slapp();
@@ -37,7 +49,7 @@ for (const avatarId of ALLA) {
         f.stega(0.05);
         const { min } = lada(T, f);
         assert.ok(min.y > -1.5 * CM, `${rorelse}: ${min.y}`);
-        if (rorelse === "ga") assert.ok(min.y < 5 * CM, `svävar: ${min.y}`);
+        if (rorelse === "ga") assert.ok(min.y < luft + 5 * CM, `svävar: ${min.y}`);
       }
       f.slapp();
     }
@@ -278,7 +290,7 @@ async function mataGang(avatarId, tempo) {
 }
 
 test("gå: i farten GANGFART gånger tempot glider inte foten som är på golvet", async (t) => {
-  for (const avatarId of ALLA) for (const tempo of [1, 2, 2.5 / GANGFART]) {
+  for (const avatarId of ALLA.filter((id) => !(id in UTAN_BEN))) for (const tempo of [1, 2, 2.5 / GANGFART]) {
     const { fart, mark, steg, lagst } = await mataGang(avatarId, tempo), ratt = GANGFART * tempo;
     t.diagnostic(`${avatarId} tempo ${tempo.toFixed(1)} (${ratt.toFixed(2)} m/s): foten ${fart.toFixed(2)} m/s, ${steg.toFixed(1)} steg/s, på golvet ${Math.round(100 * mark)} %`);
     nara(fart, ratt, 0.12 * ratt, `${avatarId} i tempo ${tempo.toFixed(1)}, m/s`);

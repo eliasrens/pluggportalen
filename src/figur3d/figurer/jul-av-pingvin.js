@@ -33,7 +33,7 @@ const ytan = (x, y) => DJUP * Math.sqrt(Math.max(0, radieVid(AGG, y) ** 2 - (x -
 const flik = () => kudde("M33.5 62 L40.5 63 L38.5 80 L31.5 78 L33.5 62", [36, 71], { z: (x, y) => ytan(x, y) + 0.6, fram: 1.6, inn: 1.1, steg: 4 });
 
 export const recept = {
-  matt: pingvinMatt({ kropp: { runt }, vila: { armH: 9 + LYFT }, hand: { H: vrid([76, 82, 0]) } }),
+  matt: pingvinMatt({ kropp: { runt }, rygg: { djup: 21.4, sjunk: 1.5 }, vila: { armH: 9 + LYFT }, hand: { H: vrid([76, 82, 0]) } }),
   delar: ({ fot }) => {
     const fliken = flik();
     return [
