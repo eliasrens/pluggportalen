@@ -10,7 +10,7 @@ const AGG = profilUr("M50 14 C26 14 24 42 26 68 C28 96 36 106 50 106", 16);
 
 const kropp = kroppYta(AGG, DJUP);
 const hals = (y) => { const v = mjuk(68, 50, y); return [["huvud", v], ["bal", 1 - v]]; };
-const vinge = (led, dir) => vingarm(led, dir, "M27 56 Q16 70 26 84", "M33 62 Q32 76 26 84", VINGE);
+const vinge = (led, dir) => vingarm(led, dir, "M27 56 Q16 70 26 84", "M33 62 Q32 76 26 84", VINGE, { profil: AGG, djup: DJUP });
 
 /** Näbben: bildens form vid ansiktet, som smalnar av framåt och nedåt. */
 const NABBEN = kudde("M50 39 L45 45 Q50 49 55 45 L50 39", [50, 44], { z: kropp(50, 44) - 1, fram: 7, bak: 1, inn: 1.1 });
@@ -42,7 +42,7 @@ export const recept = {
     flack(hals, "M35 62 Q50 54 65 62 Q68 92 50 98 Q32 92 35 62", [50, 76], kropp, LJUS, { ringar: 8 }),
     ...["M40 74 Q44 79 48 74", "M52 74 Q56 79 60 74", "M44 84 Q48 89 52 84"].map((d) => black("bal", pa(streck(bana(d), TUNN), kropp, 0.8))),
     flack(hals, "M32 34 Q50 22 68 34 Q60 46 50 46 Q40 46 32 34", [50, 36], kropp, LJUS),
-    vinge("armV", -1), vinge("armH", 1),
+    ...vinge("armV", -1), ...vinge("armH", 1),
     ...ogon(over(kropp), OGON), ...kinder(kropp, 46, 16),
     // strecket runt näbben
     black("huvud", pa(fyll(bana("M50 36.8 L42.8 45.8 Q50 51.2 57.2 45.8 L50 36.8", 6), [50, 44.5], 3), kropp, 0.6)),

@@ -23,17 +23,17 @@ const lampor = (y, r, yta, dx = 8) => [[-dx, GUL], [0, ROD], [dx, GRON]].map(([x
 
 /**
  * En robot. huvud, kropp, fot, ora = <rect> i bilden (de två sista till höger), med halva djupet sist.
- * armar = { V, H } paths, hander = { V, H, r }. invid = så långt in mot kroppen ligger
- * armarnas kant, när armarna ligger tätt mot lådans sida.
+ * armar = { V, H } paths, hander = { V, H, r }.
+ * Axeln (armarnas första punkt) ligger strax utanför lådans sida.
  */
-function robot({ metall = METALL, mork = MORK, huvud, kropp, fot, ora, ogon: oga, mun, kind, armar, hander, armbredd, handkant = TUNN, invid = 0, vila, sticker, rygg, hals, ansikte, extra }) {
+function robot({ metall = METALL, mork = MORK, huvud, kropp, fot, ora, ogon: oga, mun, kind, armar, hander, armbredd, handkant = TUNN, vila, sticker, rygg, hals, ansikte, extra }) {
   const H = ladaUr(huvud.slice(0, 5), huvud[5]), K = ladaUr(kropp.slice(0, 5), kropp[5]);
   const F = ladaUr(fot.slice(0, 5), fot[5], 3), hy = ladYta(H), ky = ladYta(K), hylla = (y) => (x, v) => ky(x, v) + y;
   const V = [...hander.V, HANDFRAM], HO = [...hander.H, HANDFRAM], start = (d) => d.match(/M([\d.]+) ([\d.]+)/).slice(1).map(Number);
   const val = { tjock: armbredd / 2, nave: hander.r ? hander.r - handkant / 2 : 0, handfarg: mork, handkant };
   return {
     matt: skapaMatt({
-      kropp: ladKropp(K), huvud: ladHuvud(H), ogon: oga, mun, vila,
+      kropp: ladKropp(K), huvud: ladHuvud(H), ogon: oga, mun, vila: { upp: 115, sova: 12, ...vila },
       leder: { armV: { vid: [...start(armar.V), 0] }, armH: { vid: [...start(armar.H), 0] } },
       hand: { V, H: HO, r: (hander.r || 5) - 1 },
       fot: { x: F.c[0] - 50, y: F.c[1], z: 3, r: F.halv, horn: Math.min(F.r, F.halv[1]) },
@@ -51,7 +51,6 @@ function robot({ metall = METALL, mork = MORK, huvud, kropp, fot, ora, ogon: oga
       del("bal", lada(K), metall),
       black("bal", ror([[50, K.c[1] - K.halv[1] + 2, 0], [50, H.c[1] + H.halv[1] - 2, 0]], 7, { nu: 12, nv: 2 })), // halsen: strecket mellan huvud och kropp
       ...arm("armV", armar.V, hander.V, metall, 0, val), ...arm("armH", armar.H, hander.H, metall, 0, val),
-      ...(invid ? [["armV", armar.V, V, 1], ["armH", armar.H, HO, -1]].map(([led, d, hand, inat]) => armkant(led, d, hand, inat * invid, armbredd / 2 + 2.8)) : []),
       del("huvud", lada(H), metall),
       ...(ora ? par((d) => skruvora(d, ora, { ...H, mork })) : []),
       ...ansikte(hy), ...ogon(hy, oga), ...kinder(hy, ...kind),
@@ -59,9 +58,6 @@ function robot({ metall = METALL, mork = MORK, huvud, kropp, fot, ora, ogon: oga
     ],
   };
 }
-
-/** Strecket runt en arm som ligger mot sidan: ett platt svart rör innanför armen, som bara syns från sidan. */
-const armkant = (led, d, hand, inat, r) => black(led, ror([...bana(d, 3).map(([x, y]) => [x + inat, y, 0]), [hand[0] + inat, hand[1], hand[2]]], r, { nu: 10, nv: 5, platt: [0.3, 1] }));
 
 /** Skruvörat och strecket där det sitter fast. */
 function skruvora(d, [x, y, b, h], H) {
@@ -124,7 +120,7 @@ function axlar([x, y, b, h, r], djup, farg) {
 
 /** Det som är lika i alla tre grenarna i steg 3 (robot3Frame). */
 const STOR = {
-  huvud: [21, 10, 58, 47, 15, 21], kropp: [26, 57, 48, 48, 12, 15.5], ora: null, vila: { armV: 26, armH: 26 },
+  huvud: [21, 10, 58, 47, 15, 21], kropp: [26, 57, 48, 48, 12, 15.5], ora: null, vila: { armV: 26, armH: 26, sova: 0 },
 };
 const storFot = (mork) => [54, 101, 24, 12, 6, 10, blanda(mork)];
 /** Vitt till hälften ovanpå fotens färg, som i bilden. */
@@ -135,7 +131,7 @@ function blanda(farg) {
 const K = { metall: "#9FB6D6", mork: "#6E87A8" };
 const kraftrobot = robot({
   ...STOR, ...K, fot: storFot(K.mork), ogon: { y: 33, dx: 11, r: 7 }, mun: 46, kind: [45, 18],
-  armar: { V: "M31 64 Q18 72 17 84", H: "M69 64 Q82 72 83 84" }, hander: { V: [17, 86], H: [83, 86], r: 8 }, handkant: LINJE, armbredd: 10,
+  armar: { V: "M28.5 64 Q18 72 17 84", H: "M71.5 64 Q82 72 83 84" }, hander: { V: [17, 86], H: [83, 86], r: 8 }, handkant: LINJE, armbredd: 10,
   sticker: [{ namn: "antenn", fot: [50, 10, 0], spets: [50, -1.4, 0], r: 3.2 }],
   rygg: { djup: 16.2 }, hals: { nacke: 64.5 }, // bakom och under axelplattorna
   ansikte: (yta) => [drag("M39 46 Q50 54 61 46", yta)],
@@ -153,7 +149,7 @@ const kraftrobot = robot({
 const T = { metall: "#8FA6C4", mork: "#5E7694" }, KLINGA = "#DDE6F2";
 const taggrobot = robot({
   ...STOR, ...T, fot: storFot(T.mork), ogon: { y: 33, dx: 11, r: 6.5 }, mun: 48, kind: [38, 19],
-  armar: { V: "M31 64 Q22 70 20 79", H: "M69 64 Q78 70 80 79" }, hander: { V: [20, 80], H: [80, 80], r: 0 }, armbredd: 8, invid: 2,
+  armar: { V: "M28.5 64 Q21.5 70 20 79", H: "M71.5 64 Q78.5 70 80 79" }, hander: { V: [20, 80], H: [80, 80], r: 0 }, armbredd: 8,
   sticker: [{ namn: "tagg", fot: [50, 12, 0], spets: [50, -1, 0], r: 5 }, ...stickerPar("tagg", [64.6, 13], [64.6, 2], 3.5)],
   ansikte: (yta) => [linje(tat([[38, 45], [42, 51], [46, 45], [50, 51], [54, 45], [58, 51], [62, 45]]), over(yta, 0.2), LINJE, 30)],
   extra: (r) => [
@@ -172,10 +168,10 @@ function flackStreck(d, yta, farg, led = "bal", bredd = 3) {
 
 const B = { metall: "#F7C948", mork: "#E08A3C" }, GNISTA = "#7FC7E8";
 const blixtrobot = robot({
-  ...STOR, ...B, fot: storFot(B.mork), ogon: { y: 33, dx: 11, r: 6.5 }, mun: 48, kind: [41, 19], vila: { armV: 18, armH: 18 },
-  armar: { V: "M31 64 Q24 72 25 82", H: "M69 64 Q76 72 75 82" }, hander: { V: [25, 83], H: [75, 83], r: 5.6 }, armbredd: 8, invid: 2,
+  ...STOR, ...B, fot: storFot(B.mork), ogon: { y: 33, dx: 11, r: 6.5 }, mun: 48, kind: [41, 19], vila: { armV: 18, armH: 18, sving: 0.5 },
+  armar: { V: "M28.5 64 Q24 72 24.5 82", H: "M71.5 64 Q76 72 75.5 82" }, hander: { V: [25, 83], H: [75, 83], r: 5.6 }, armbredd: 8,
   sticker: [{ namn: "antenn", fot: [50, 10, 0], spets: [54, 0, 0], r: 1.5 }],
-  rygg: { djup: 20.5, sjunk: 5, vingar: { x: 82, y: 75, z: -16 } }, // raketerna
+  rygg: { djup: 23.5, sjunk: 8, vingar: { x: 82, y: 75, z: -19 } }, // raketerna: armarna svänger halvt så långt för deras skull
   ansikte: (yta) => [
     flack("huvud", "M40 45 Q50 55 60 45 L50 45 L40 45", [50, 47.3], yta, "#7C4A57"),
     drag("M40 45 Q50 55 60 45", yta), drag("M40 45 Q50 45 60 45", yta),
@@ -186,9 +182,9 @@ const blixtrobot = robot({
     ...par((d) => {
       const x = 50 + d * 32;
       return [
-        del("bal", ror([[x, 68, -16], [x, 75, -16], [x, 82, -16]], 4.5, { nu: 12, nv: 4 }), B.mork),
-        del("bal", tagg([x, 88, -16], [x, 97.5, -16], 2.6, 8), ROD, { kant: TUNN }),
-        del("bal", ror([[50 + d * 20, 75, -12], [50 + d * 28, 75, -16]], 2, { nu: 8, nv: 2 }), B.mork, { kant: TUNN }),
+        del("bal", ror([[x, 68, -19], [x, 75, -19], [x, 82, -19]], 4.5, { nu: 12, nv: 4 }), B.mork),
+        del("bal", tagg([x, 88, -19], [x, 97.5, -19], 2.6, 8), ROD, { kant: TUNN }),
+        del("bal", ror([[50 + d * 20, 75, -12], [50 + d * 28, 75, -19]], 2, { nu: 8, nv: 2 }), B.mork, { kant: TUNN }),
       ];
     }),
     flack("bal", "M56 66 L42 82 L50 82 L45 96 L60 78 L52 78 L56 66", [51, 80], r.ky, GNISTA),

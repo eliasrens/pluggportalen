@@ -11,7 +11,7 @@ const LUGG = "M29 30 Q31 17 41 23 Q45 14 50 22 Q55 14 59 23 Q69 17 71 30 Q60 33 
 const LUGGEN = kudde(LUGG, [50, 26], { z: huvud, fram: 2.6, inn: 0 }); // ytan: lite tjockare på mitten
 
 /** Puffarna: [avstånd från mitten, y, z, radie]. De sitter bakom armarna, så att en arm som svänger går fri. */
-const PUFFAR = par((d) => [[16, 70, -6, 7.2], [18, 88, -6, 7.2], [10, 100, -1, 7.2], [12, 80, -11, 6.5]].map(([x, y, z, r]) => [[50 + d * x, y, z], r]));
+const PUFFAR = par((d) => [[13, 69, -11, 6.8], [18, 88, -7, 7.2], [10, 100, -1, 7.2], [13, 79.5, -13, 6]].map(([x, y, z, r]) => [[50 + d * x, y, z], r]));
 
 /** Alla puffar med streck där de möter kroppen och varandra. */
 function puffar() {
@@ -24,7 +24,7 @@ function puffar() {
 }
 
 export const recept = {
-  matt: stdMatt({ mun: 48, vila: { armV: 31, armH: 55, ga: 45 }, buk: 109.1, rygg: { djup: 16.3 } }),
+  matt: stdMatt({ mun: 48, vila: { armV: 31, armH: 55, ga: 45 }, buk: 109.1, rygg: { djup: 17.8 } }),
   delar: ({ fot }) => [
     ...benen(fot, MORK),
     del("bal", svarvad(STDKROPP, DJUP, 26), ULL),

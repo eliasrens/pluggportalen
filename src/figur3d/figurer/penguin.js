@@ -11,7 +11,7 @@ const AGG = profilUr("M50 14 C26 14 24 44 26 70 C28 96 36 106 50 106", 16);
 const kropp = kroppYta(AGG, DJUP);
 const hals = (y) => { const v = mjuk(68, 50, y); return [["huvud", v], ["bal", 1 - v]]; };
 
-const vinge = (led, dir) => vingarm(led, dir, "M27 58 Q15 70 25 84", "M32 62 Q31 76 25 84", FJADER);
+const vinge = (led, dir) => vingarm(led, dir, "M27 58 Q15 70 25 84", "M32 62 Q31 76 25 84", FJADER, { profil: AGG, djup: DJUP });
 
 /** Näbben: bildens form vid ansiktet, som smalnar av framåt. */
 function nabb() {
@@ -41,7 +41,7 @@ export const recept = {
     ...benen(fot, NABB, FJADER),
     del(hals, svarvad(AGG, DJUP, 28), FJADER),
     ritat(hals, pa(fyll(bana("M50 22 C38 22 34 30 35 44 C30 56 32 88 50 96 C68 88 70 56 65 44 C66 30 62 22 50 22", 12), [50, 60], 10), kropp, 0.45), "#ffffff", { glod: 0.75 }),
-    vinge("armV", -1), vinge("armH", 1),
+    ...vinge("armV", -1), ...vinge("armH", 1),
     ...ogon(kropp), ...kinder(kropp, 45, 14.5),
     black("huvud", pa(fyll(bana("M42.6 40.4 Q50 36.6 57.4 40.4 Q54.2 49.3 50 49.3 Q45.8 49.3 42.6 40.4", 6), [50, 43.4], 3), kropp, 0.6)),
     del("huvud", nabb(), NABB, { kant: TUNN, fram: -1.5 }),

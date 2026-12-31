@@ -12,7 +12,7 @@
 // ============================================================================
 
 import { O } from "../art-style.js";
-import { agg, bana, buckla, fyll, langsYtan, oval, pa, ror, rutnat, streck, utat } from "./nat.js";
+import { agg, bana, buckla, fyll, langsYtan, oval, pa, radieVid, ror, rutnat, slinga, streck, utat } from "./nat.js";
 
 /** 1 meter = 80 av bildens mått: bilden är 120 hög och figuren i rummen 1,5 meter (HOJD i tre/figur.js). */
 export const PER_METER = 80;
@@ -97,17 +97,23 @@ export function benen({ x, y, z, r }, farg, benfarg = farg, { tjock = 4, kant = 
 
 /**
  * Vinge som en arm, ur bildens löv: smal framifrån och bred från sidan. ut och inn = lövets två kanter till vänster i
- * bilden, från axeln till spetsen. dir = −1 vänster, 1 höger.
+ * bilden, från axeln till spetsen. dir = −1 vänster, 1 höger. kropp = { profil, djup }: utsidan ligger utanpå kroppen
+ * hela vägen, och ett streck följer vingens kant, så att den har en hel kontur från sidan.
  */
-export function vingarm(led, dir, ut, inn, farg, z = 0) {
+export function vingarm(led, dir, ut, inn, farg, { profil, djup: platt }) {
+  const kroppen = (y, z) => { const r = radieVid(profil, y); return r * Math.sqrt(Math.max(0, 1 - (z / (r * platt)) ** 2)); };
   const a0 = bana(ut, 10), b0 = bana(inn, 10), NV = a0.length - 1;
+  const djup = (j) => (j === 0 || j === NV ? 0 : 7.5 * Math.sin(Math.PI * (0.18 + (0.82 * j) / NV)) ** 0.7);
   const nat = rutnat(12, NV, (u, _v, _i, j) => {
-    const a = u * 2 * Math.PI, [x0, y0] = a0[j], [x1, y1] = b0[j], t = j / NV;
-    const halv = Math.max(0, (x1 - x0) / 2 - 1.3), mitt = (x0 + x1) / 2, djup = 7.5 * Math.sin(Math.PI * (0.18 + 0.82 * t)) ** 0.7;
-    const slut = j === 0 || j === NV ? 0 : 1;
-    return [50 + dir * (50 - (mitt + halv * slut * Math.cos(a))), (y0 + y1) / 2 + ((y1 - y0) / 2) * slut * Math.cos(a), z + djup * slut * Math.sin(a)];
+    const a = u * 2 * Math.PI, [x0, y0] = a0[j], [x1, y1] = b0[j], halv = Math.max(0, (x1 - x0) / 2 - 1.3), slut = djup(j) ? 1 : 0;
+    const y = (y0 + y1) / 2 + ((y1 - y0) / 2) * slut * Math.cos(a), z = djup(j) * Math.sin(a), fran = 50 - (x0 + x1) / 2 - halv * slut * Math.cos(a);
+    return [50 + dir * (Math.cos(a) < 0.3 ? Math.max(fran, kroppen(y, z) + 2) : fran), y, z];
   });
-  return del(led, utat(nat), farg);
+  const kant = [1, -1].flatMap((sida) => a0.map((_, k) => {
+    const j = sida > 0 ? k : NV - k, y = (a0[j][1] + b0[j][1]) / 2 + (j === 0 ? -1.2 : j === NV ? 1.2 : 0), z = sida * (djup(j) + (djup(j) ? 1.2 : 0));
+    return [50 + dir * Math.max(50 - (a0[j][0] + b0[j][0]) / 2, kroppen(y, z) + 1), y, z];
+  }).slice(0, -1));
+  return [del(led, utat(nat), farg), black(led, slinga([...kant, kant[0]], 1.4))];
 }
 
 /** Ögonen när receptet inte säger något annat: eyes() i art-style.js. */

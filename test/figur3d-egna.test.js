@@ -88,6 +88,25 @@ for (const { namn, recept: { matt: m, delar }, bild, senare } of utseenden) {
   });
 }
 
+test("alla figurer: armarna sitter mitt i kroppens djup, vid sidan, och halsbandet ligger innanför dem", async () => {
+  const alla = [...utseenden.filter((u) => u.senare)];
+  for (const [id, ladda] of Object.entries(REGISTER.figurer)) alla.push({ namn: id, recept: (await ladda()).recept });
+  assert.ok(alla.length >= 34);
+  for (const { namn, recept: { matt: m, delar } } of alla) {
+    const lista = delar(m);
+    for (const [arm, hand, sida] of [["armV", "V", -1], ["armH", "H", 1]]) {
+      const p = lista.filter((d) => d.led === arm).flatMap((d) => d.nat.pos), z = p.map((q) => q[2]);
+      assert.ok(Math.abs((Math.min(...z) + Math.max(...z)) / 2) < 2, `${namn}: armens mitt på djupet`);
+      assert.ok(Math.abs(m.leder[arm].vid[2]) < 1 && Math.abs(m.hand[hand][2]) < 2, `${namn}: leden och handen`);
+      const ute = Math.max(...p.map((q) => sida * (q[0] - 50))), axel = m.leder[arm].vid;
+      assert.ok(ute > Math.max(...m.kropp.profil.map(([r]) => r)) + 4, `${namn}: armen försvinner in i kroppen`);
+      // Smycket och pärlorna fram ligger framför armen, inte utanpå den.
+      const band = halsband.delar(m).flatMap((d) => d.nat.pos).map((q) => sida * (q[0] - 50));
+      assert.ok(Math.max(...band) < Math.max(ute, Math.abs(axel[0] - 50) + 6), `${namn}: halsbandet går utanpå armen`);
+    }
+  }
+});
+
 test("får, sköldpadda och bi: inget på huvudet går ut genom kepsens kulle", () => {
   for (const id of ["sheep", "turtle", "bee"]) {
     const { recept: { matt: m, delar } } = utseenden.find((u) => u.namn === id), { kant, bredd, djup } = m.hatt;
