@@ -26,7 +26,7 @@ Den som sköter utläggningen gör det här, i den här ordningen, **efter ditt 
 
 ### Kvar
 
-@@KVAR@@
+- **En knapp är tom i smala fönster.** Är fönstret högst 700 px brett, till exempel halva skärmen, saknar den lila knappen "Tryck E: sätt dig" sin text. Den fungerar ändå. På mobil med finger syns texten. Rättas i #1044.
 - **Prova på en av elevernas HP-datorer** innan klasserna får det. Vi vet inte hur rummet går där.
 - Prova också med fingret på en riktig telefon eller surfplatta. Här är pekskärmen bara efterliknad.
 - Minnet ökade med 1,4 MB när rummet öppnades elva gånger i rad. Varför är inte undersökt.
@@ -99,4 +99,136 @@ Alla val, med skäl: [VAL.md](rum-3d/VAL.md) (data, möblering, gåendet, mätni
 
 # Detaljer
 
-@@DETALJER@@
+## 1. Så testades det
+
+- **Version:** `9d32e4ab`, 31 december 2026. Jämfört med `main` i `9e32f1d3`. @@NYVERSION@@
+- **Dator:** en bärbar med Intel Core i5-12450H, 16 GB minne, Linux och Chrome 159 utan fönster. Den inbyggda Intel-grafiken ritade, om inget annat står.
+- **Mus, tangentbord och finger** skickades av skript till webbläsaren. Pekskärmen är efterliknad, 390 × 844.
+
+| Ord | Betyder |
+| --- | --- |
+| Provappen | Hela appen, med en låtsasdatabas i webbläsaren. `preview/preview-rum-3d-app.html` |
+| Emulatorn | En testdatabas på datorn med de riktiga reglerna och serverns kod, och ett påhittat projekt |
+
+### Inte provat
+
+- Elevernas HP-datorer och Chromebooks.
+- Riktig telefon, surfplatta eller pekskärm. Safari och Firefox. Skärmläsare.
+- Det riktiga Firebase-projektet.
+- Ljudet när eleven äter: ingen har lyssnat på det.
+- En riktig lektion med många elever samtidigt.
+@@INTEPROVAT@@
+
+## 2. Provrundan
+
+Provappen, 1366 × 768, om inget annat står. Allt i tabellen är godkänt.
+
+| Prov | Vad som hände |
+| --- | --- |
+| Elev med 2D-rum öppnar 3D första gången | Tomt rum. Alla möbler låg i lådan i rätt antal, också de som står framme i 2D |
+| Möblera | Dra, vrid, ångra, lägg i lådan, väggfärg, golv och fönster. Allt stod kvar efter omladdning |
+| Gå in | Sitta, resa sig, sova, tända och släcka, hoppa, och genom dörren till nästa rum och tillbaka |
+| Maten | Alla tio rätter. Åtta av dem åts upp helt, fyra tuggor var: borta från rummet, hel i lådan |
+| Djuren | Ett sjätte djur får nej. Klappa, döpa, hö, gåva (+8 mynt), Mysterymat och magiskt bär. Ett ägg kläcktes. Tecken som `<b>` i ett namn blir vanlig text |
+| Kläder | Figuren byter direkt. 14 säsongsplagg på 12 säsongsfigurer visades i 3D i soffan |
+| Höga hattar i soffa och fåtölj mot väggen | Sju hattar på räven och fyra på elefanten, pingvinen och grodan. Minst 43 cm till väggen |
+| Besök | Dana: gå, sitta, sova och lampor, noll skrivningar, och omladdning fungerar. Bilal: "har inte möblerat i 3D än". Emil: låst. En elev i en annan klass: tillbaka till byn |
+| Resor | Rum, hus och by, framåt och med bakåtknappen, och snabbt ut och in |
+| Rumstid | Läraren slår på, tiden tar slut, fel svar ger inget, två rätt gav 20 sekunder, tre mynt från plugg gav 30. Omladdning gav ingen tid tillbaka. Läraren slår av: klockan försvinner och inget mer skrivs |
+| Litet rum, fullt | Går att gå in, med tipset "Det är trångt här" |
+| 40 och 60 saker | Går att öppna och gå in. Sak 61 får nej |
+| Sju rum | Alla går att byta mellan. Tre fåtöljer gick att ställa ut, inte fler än eleven äger |
+| 30 djur | Alla ligger i lådan. Fem får plats |
+| Sak utan recept | Visas som ett paket med frågetecken. Tolv sådana i ett rum, ingen försvann |
+| Delad dator | Alva loggade ut med något osparat. Bilal såg inget av det. När Alva loggade in igen sparades det |
+| Två flikar | Båda flikarnas ändringar fanns kvar |
+| Tappat nät | "Inget försvinner. Vi försöker igen." Det sparades när databasen svarade igen, också efter omladdning |
+| Utan WebGL | Rutan "går inte att visa på den här datorn" med vägar vidare, dator och mobil, och på besök |
+| För långsam dator | Utan grafikkort, 1920 × 1080 och 60 saker: rutan "Datorn orkar inte" kom efter ungefär 20 sekunder. "Försök igen" öppnade rummet |
+| Efterliknad pekskärm | Dra ut en soffa, nypa, gå med plattan, och knappen "Sätt dig" |
+| Namnskyltar på mobil | Går att läsa på nivåerna Mellan och Hög |
+
+**Uppgifterna i databasen:** en hel runda med möblering, gång, besök, resor och omladdning. Alla 572 uppgifter som fanns före var lika efteråt. Av dem hör 85 till
+2D-rummet och 28 till gården. Hö, gåvor, bär, namn och kläder provades för sig. De ändrade bara det eleven själv gjorde.
+
+| Dator | Mobil |
+| --- | --- |
+| ![Möblerat rum med lådan under](qa-rum-3d/moblera-dator.webp) | ![Samma rum på mobil](qa-rum-3d/moblera-mobil.webp) |
+| ![Hos Dana, på dator](qa-rum-3d/besok-dator.webp) | ![Hos Dana, på mobil](qa-rum-3d/besok-mobil.webp) |
+| ![Rutan när rumstiden är slut](qa-rum-3d/rumstid-slut-dator.webp) | ![Samma ruta på mobil](qa-rum-3d/rumstid-slut-mobil.webp) |
+
+| Första gången | Figuren sover |
+| --- | --- |
+| ![Tomt rum och full låda](qa-rum-3d/forsta-gangen-dator.webp) | ![Räven med keps under täcket](qa-rum-3d/sover-dator.webp) |
+
+| 60 saker | Datorn orkar inte |
+| --- | --- |
+| ![Ett rum med 60 saker och fem djur](qa-rum-3d/60-saker-dator.webp) | ![Rutan med Försök igen, Till shoppen och Till byn](qa-rum-3d/orkar-inte-dator.webp) |
+
+## 3. Farten
+
+Mätt för sig på `909ab43f`, 31 december 2026, på datorn i §1 med den inbyggda Intel-grafiken. I slutkontrollen räknades tabellen igenom, men mätningen gjordes inte om.
+Rummet hade 40 saker, fem djur och figuren i 3D. Alla tal och hur man mäter: [MATNING.md](rum-3d/MATNING.md).
+
+| Mål, 40 saker | Sämsta värdet |
+| --- | --- |
+| Medel minst 40 bilder i sekunden | 58,3 |
+| Aldrig under 25 | 53 i den sämsta sekunden |
+| Högst 120 ritanrop | 95 |
+
+- **60 saker**, som är mer än målet gäller: medel 58,8, sämsta sekund 56 och 129 ritanrop.
+- **Kvällen är tyngst.** En bild tar då upp till 19 av de 25 millisekunder som målet tillåter. Ett svagare grafikkort får problem där först, och då sänker rummet sig till en enklare nivå.
+- Ett av tio mätfall mättes om för sig, för något annat tog för mycket av datorn i den hela omgången.
+
+## 4. Acceptansen i epicen, punkt för punkt
+
+| Krav | Svar | Så vet vi |
+| --- | --- | --- |
+| 3D för alla, utan knapp eller reglage | Ja | Sett i provappen. 2D-rummets kod är borta ur appen |
+| Tomt rum första gången, allt i lådan | Ja | Sett. `rum3d-lada.test.js`: 400 slumpade elever, inget borta och inget dubbelt |
+| Högst fem djur framme per rum | Ja | Sett med tio och med 30 djur. `rum3d-andra.test.js` |
+| Flera rum som i dag, bara köpta | Ja | Sett med tre och sju rum. `rum3d-lada.test.js`: alla 64 kombinationer har samma antal, ordning och storlek som i 2D |
+| Rumstid av från början, läraren slår på | Ja | Sett. `rumstid-reglage.test.js`, `rum3d-rumstid-lage.test.js` |
+| Allt från 2D-rummet finns i 3D, även besök | Ja, utom det som är valt bort | Sett. Listan med varje sak: [AVPRICKNING.md](rum-3d/AVPRICKNING.md). Bortvalt: spegelvända, flytta dörrar och gå till gården |
+| 2D-uppgifterna ändras aldrig | Ja | 572 av 572 uppgifter lika efter en hel runda. `rum3d-andra.test.js`: 250 elever med 40 ändringar var. `firestore-rules-rum3d.test.js` mot de riktiga reglerna |
+| Minst 40 bilder/s, aldrig under 25, högst 120 ritanrop | Ja, på den här datorn | 58,3, 53 och 95 som sämst ([§3](#3-farten)). Inte mätt på elevernas datorer |
+| En sak utan 3D-recept visas platt och försvinner aldrig | Ja | Alla 114 saker i shoppen har recept i dag, så den platta bilden syns inte i appen. Den provas i `rum3d-recept.test.js`. En sak som koden inte alls känner igen blir ett paket med frågetecken: tolv sådana sedda, ingen försvann |
+| `RUM-3D.md` visar vägen tillbaka till 2D | Ja | [Vägen tillbaka](RUM-3D.md#vägen-tillbaka). Provad i en kopia i #1021 och #1042, inte om här |
+
+## 5. Testerna
+
+@@TESTTABELL@@
+
+78 testfiler är nya i epicen, och ingen fil från `main` är borttagen. Reglerna för 3D-rummet (`firestore-rules-rum3d.test.js`) och för Rumstid
+(`firestore-rules-rumstid.test.js`) är gröna mot emulatorn.
+
+**Så kördes de:**
+
+- En fil i taget, med högst 3 GB minne, och utan internet.
+- Emulatortesterna kördes i kopior av grenen och `main`. Där var projektets riktiga id utbytt mot det påhittade `demo-qa-1024`, så att inget kunde nå det riktiga projektet. Inget annat var ändrat.
+- Kommandona i `package.json`, till exempel `npm run test:rules`, kördes inte rakt av, för de saknar `--project`. Samma testfiler kördes i stället för hand.
+- Det finns ingen låsfil i git. Paketen är därför de versioner som `npm install` gav den här dagen.
+
+**Bra att veta:**
+
+- **Functions-testerna klarar inte att köras i ett svep med 3 GB.** Emulatorn startar en process per funktion och behåller dem. Efter 28 filer tog minnet slut. Resten kördes i omgångar om tio filer, med en ny emulator varje gång.
+- `laxor-lank-982.test.js` har varit röd ibland på en upptagen dator, också utan våra ändringar. Den här gången var den grön på båda sidor.
+@@TESTNOTER@@
+
+## 6. Gården
+
+**Gården är gömd, inget är raderat.** Gamla länkar till gården öppnar huset. Grödorna står still så länge.
+
+**Djuren matas utan odling:** hästen, kon och grisen får hö i 3D-rummet. Det är gratis och tar aldrig slut. Hö en gång om dagen ger +25 trivsel. Ställ ut djuret i rummet och
+tryck på **Sköt om**.
+
+**Slå på den igen:** sätt `GARDEN_SYNS` till `true` i `src/gard-syns.js` och merga. Inga regler eller functions behövs. Stegen: [RUM-3D.md](RUM-3D.md#visa-gården-igen).
+
+Provat med gården påslagen: skylten vid huset, laggården, skörda, så, och mata Rosa med klöver i 3D-rummet i stället för hö. Knappen "Till gården" finns i rutan utan 3D, också på besök.
+De 25 testfilerna som guiden räknar upp är gröna också med gården på.
+
+## 7. Dokumenten
+
+- [RUM-3D.md](RUM-3D.md) är läst mot koden: adresserna, sparningen, rutorna, Rumstid och gården stämmer. Alla länkar i den och i `rum-3d/` leder till en fil.
+- **Vägen tillbaka** är läst här. Den provades i en kopia av repot i #1021 och #1042. Startgrafen är 100 filer på grenen och 109 på `main`, som guiden säger.
+- Tre inaktuella rader är rättade i [DATAMODELL.md](DATAMODELL.md) och [VAL.md](rum-3d/VAL.md): gårdsdjuren i lådan, maten och figuren. I VAL.md står också att felet med snabba resor är rättat.
