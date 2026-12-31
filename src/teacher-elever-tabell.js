@@ -1,5 +1,5 @@
 // ============================================================================
-// Pluggporten – lärarsidan: Mina klasser → Elever (teacher-elever-tabell.js)
+// Pluggporten – lärarsidan: Klassen → Elever (teacher-elever-tabell.js)
 // ----------------------------------------------------------------------------
 // #805 (epic #802 §3.4). Kompakt elevtabell, EN rad per elev i stället för
 // förra medlemshanterarens höga kort:

@@ -147,8 +147,8 @@ describe("listan (§5.2)", () => {
 
 describe("fliken (§5.1)", () => {
   const shared = readFileSync(new URL("../src/teacher-shared.js", import.meta.url), "utf8");
-  it("Fråga klassen i gruppen live, #/larare/fraga, ikon chat, lat import", () => {
-    assert.match(shared, /tab\("fraga", "#\/larare\/fraga", "live", "Fråga klassen", "Fråga klassen", "chat", \(\) => import\("\.\/fraga\/larare\/page-larare-fraga\.js"\), "pageLarareFraga"\)/);
+  it("Fråga klassen i gruppen Undervisning, #/larare/fraga, ikon chat, lat import", () => {
+    assert.match(shared, /tab\("fraga", "#\/larare\/fraga", "undervisning", "Fråga klassen", "Fråga klassen", "chat", \(\) => import\("\.\/fraga\/larare\/page-larare-fraga\.js"\), "pageLarareFraga"\)/);
     assert.match(shared, /\n  chat: '/, "linje-ikonen chat finns");
   });
   it("sidmodulen exporterar route-handlern och D/E-routes finns i app.js", async () => {

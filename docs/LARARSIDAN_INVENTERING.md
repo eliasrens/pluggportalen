@@ -2,6 +2,7 @@
 
 Allt lärarsidan kan i dag, med ny plats och antal klick före och efter. **Listan är facit för delarna C–H:** det som inte
 står här riskerar att försvinna. Uppdraget: [`UTVECKLINGSUPPDRAG_LARARSIDA_NY_DESIGN.md`](UTVECKLINGSUPPDRAG_LARARSIDA_NY_DESIGN.md).
+**Del C är byggd** (#994): vänstermenyn, klassväljaren och adresserna i §2, §3.1 och §8. Kolumnerna "i dag" visar läget före del C.
 Inventeringen inför #802 finns i git (`git show f3676527:docs/LARARSIDAN_INVENTERING.md`).
 
 Gjord mot `main` f3676527, som är inmergad i epicgrenen (8fa91e5f), genom att läsa koden och klicka i förhandsvisningen
@@ -23,7 +24,7 @@ Gjord mot `main` f3676527, som är inmergad i epicgrenen (8fa91e5f), genom att l
   Samma regler gäller före och efter.
 - **Klick efter** räknas med menyn som den ser ut första gången: Klassen och Undervisning är öppna, Material och Admin är
   stängda. Att öppna en grupp, en hopfälld del eller panelen till höger är 1 klick. **Fet stil** betyder fler klick än i dag.
-- **Adresser** skrivs utan `#/larare/` framför. De nya är förslag som C bestämmer slutligt. `?klass=<id eller namn>` hör till
+- **Adresser** skrivs utan `#/larare/` framför. De nya gäller sedan #994. `?klass=<id eller namn>` hör till
   alla sidor under Klassen men skrivs inte ut i varje rad.
 - **Del** är den sub-issue som flyttar raden: C, D, E, F eller H. "–" betyder att den ligger kvar.
 
@@ -64,6 +65,21 @@ Elias har inte fått frågorna. Det som gör det lättast att hitta har valts, e
     alltid en gång när sidan Klasscentret öppnas, oavsett flik. Rummet i elevernas värld ändras inte. Att byta flik läser inget nytt. Raden med
     antalet texter visas i Pokaler. Annars skulle pokalerna utebli för den som går rakt till Rummet.
 
+**Val från del C (#994)**
+
+16. **Klassen byts på plats.** Under Klassen, i Live och i Fråga klassen byts klassen utan att sidan laddas om, och det man skrivit i
+    ett formulär ligger kvar. I Läxor och Ny läxa byts adressen, så att varningen för osparade ändringar frågar först. Avbryt behåller
+    klassen. En sparad läxa och en kopia hör till sin klass och ändras inte av menyn.
+17. **Läxors egna klassknappar är borta.** Klassen väljs bara i menyn, och listans rubrik visar vilken klass det gäller.
+18. **Varje webbläsarflik minns sin klass** medan den är öppen. Nästa besök börjar med den klass som valdes senast.
+19. **En grupp man har stängt förblir stängd vid omladdning,** även om man står på en sida i den. Rubriken visar då att man är där.
+    Går man till en ny sida, eller kommer via en länk, öppnas gruppen.
+20. **Mina prov och Provtillfällen är två flikar på sidan Prov,** med samma adresser som förut. Menyn har en rad för Prov.
+21. **`admin?verktyg=dopom` och `tabort` öppnar verktyget på sidan Klasser** tills det flyttar in i ⋯ i del F.
+22. **På 800–1 099 px står sidornas namn under ikonerna,** så att inget är gömt bakom hovring. Klassen väljs där i en
+    rullgardin, och har man fler än åtta klasser finns sökfältet kvar ovanför.
+23. **Logga ut väntar tills det sista i rättningen har sparats,** men högst tre sekunder, så att det går att logga ut även utan nät.
+
 ## 2. Sidorna
 
 Koderna är raderna i [`src/teacher-struktur.js`](../src/teacher-struktur.js). `test/lararsida-inventering.test.js` kräver att varje kod
@@ -72,15 +88,20 @@ står i det här dokumentet.
 | Sida i dag | Kod | Vem | Ny plats | Adress i dag | Ny adress | Klick i dag → efter | Del |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Hem | `flikar.hem` | alla | Hem | `hem` | `hem` | 1 → 1 | C, E |
-| Mina klasser | `flikar.klasser` | alla | Gruppen Klassen, fem sidor | `mina-klasser` | `klassen/…` | 1 → 1 | C, D |
-| Material | `flikar.material` | alla | Gruppen Material, två sidor | `material` | `material/plugga`, `material/spel` | 1 → **2** | C, F |
+| Mina klasser → Hur går det? | `flikar.hur` | alla | Klassen → Hur går det? | `mina-klasser` | `klassen/hur` | 1 → 1 | C, D |
+| Mina klasser → Elever | `flikar.elever` | alla | Klassen → Elever | `mina-klasser?flik=elever` | `klassen/elever` | 2 → 1 | C, D |
+| Mina klasser → Vad eleverna ser | `flikar.ser` | alla | Klassen → Vad eleverna ser | `mina-klasser?flik=ser` | `klassen/ser` | 2 → 1 | C, D |
+| Mina klasser → Fokusläge | `flikar.schema` | alla | Klassen → Schema och fokus | `mina-klasser?flik=fokus` | `klassen/schema` | 2 → 1 | C, D |
+| Mina klasser → Elever → Klasscentret | `flikar.klasscentret` | admin | Klassen → Klasscentret | `mina-klasser?flik=elever` | `klassen/klasscentret` | 2 → 1 | C, D |
+| Material → Plugga-områden | `flikar.plugga` | alla | Material → Plugga-områden | `material` | `material/plugga` | 1 → **2** | C, F |
+| Material → spelens flikar | `flikar.spel` | alla | Material → Spel och resor | `material?flik=…` | `material/spel?flik=…` | 2 → **3** | C, F |
 | Mina prov | `flikar.prov` | alla | Undervisning → Prov → Mina prov | `prov` | `prov` | 1 → 1 | C, E |
 | Provtillfällen | `flikar.provtillfallen` | alla | Undervisning → Prov → Provtillfällen | `prov/tillfallen` | `prov/tillfallen` | 2 → 2 | C, E |
 | Läxor | `flikar.laxor` | alla | Undervisning → Läxor | `laxor` | `laxor` | 1 → 1 | C, E |
 | Live | `flikar.live` | alla | Undervisning → Live | `live` | `live` | 1 → 1 | C, E |
 | Fråga klassen | `flikar.fraga` | alla | Undervisning → Fråga klassen | `fraga` | `fraga` | 2 → 1 | C, E |
 | Mattematchen | `flikar.mattematchen` | admin | Undervisning → Mattematchen | `mattematchen` | `mattematchen` | 2 → 1 | C, E |
-| Admin → Översikt | `flikar.admin` | admin | Admin → Klasser | `admin` | `admin/klasser` | 1 → **2** | C, F |
+| Admin → Översikt | `flikar.klasser` | admin | Admin → Klasser | `admin` | `admin/klasser` | 1 → **2** | C, F |
 | Admin → Lärarkonton | `flikar.konton` | admin | Admin → Lärarkonton | `konton` | `konton` | 2 → 2 | C, F |
 | Admin → Säsong | `flikar.sasong` | admin | Admin → Säsong | `admin/sasong` | `admin/sasong` | 2 → 2 | C, F |
 | Hjälp och guide | `flikar.hjalp` | alla | Profilmenyn → Hjälp och guide | `hjalp` | `hjalp` | 2 → 2 | C, H |
@@ -150,7 +171,7 @@ Så många rader flyttar varje del:
 | Admin (genväg) | admin | Profilmenyn uppe till höger | Vänstermenyn → Admin, syns alltid för admin | alla sidor | `admin/klasser` | 2 → 1 | C |
 | Hjälp och guide | alla | Profilmenyn uppe till höger | Profilmenyn längst ned i vänstermenyn | alla sidor | alla sidor | 2 → 2 | C |
 | Logga ut | alla | Profilmenyn uppe till höger | Profilmenyn längst ned i vänstermenyn | alla sidor | alla sidor | 2 → 2 | C |
-| Mörkt eller ljust läge – nytt val, kom med i Elias beslut | alla | Profilmenyn uppe till höger | Profilmenyn längst ned i vänstermenyn | alla sidor | alla sidor | – → 2 | C |
+| Mörkt eller ljust läge – nytt val, kom med i Elias beslut. Valet sparas sedan C (`pp:larare:tema`) men syns i menyn från H | alla | Profilmenyn uppe till höger | Profilmenyn längst ned i vänstermenyn | alla sidor | alla sidor | – → 2 | C |
 | Användarnamn, Lösenord, Logga in | alla | Lärarinloggningen | Lärarinloggningen, oförändrad | den sida man ville till | den sida man ville till | 1 → 1 | – |
 | ← Tillbaka | alla | Lärarinloggningen | Lärarinloggningen, oförändrad | den sida man ville till | den sida man ville till | 1 → 1 | – |
 | Rutan "Det här kan bara admin göra." | årskurs | Lärarinloggningen | Lärarinloggningen, oförändrad | den sida man ville till | den sida man ville till | 0 → 0 | – |
@@ -1022,7 +1043,7 @@ Bilder: [förbered](lararsida-fore/elevkonton-1-forbered.webp) · [fel i rader](
 
 ## 8. Adresser
 
-Alla gamla adresser ska fungera genom `TEACHER_REDIRECTS`. Parametrar som inte nämns följer med oförändrade.
+Alla gamla adresser fungerar genom `TEACHER_REDIRECTS`, med ett test per rad i `test/larare-adresser.test.js`. Parametrar som inte nämns följer med oförändrade.
 
 **Adresser som gäller i dag och får en ny**
 
@@ -1037,7 +1058,7 @@ Alla gamla adresser ska fungera genom `TEACHER_REDIRECTS`. Parametrar som inte n
 | `material?flik=lasresan`, `ekvationsresan`, `brakresan`, `schack` eller `hitta-ratt` | `material/spel` med samma `flik` och övriga parametrar |
 | `admin` | `admin/klasser` |
 | `admin?verktyg=skapa` | `admin/klasser?vy=ny` |
-| `admin?verktyg=dopom`, `admin?verktyg=tabort` | `admin/klasser` |
+| `admin?verktyg=dopom`, `admin?verktyg=tabort` | `admin/klasser` med samma `verktyg` |
 
 **Adresser som redan är gamla**
 
@@ -1076,10 +1097,10 @@ Alla gamla adresser ska fungera genom `TEACHER_REDIRECTS`. Parametrar som inte n
 | `?verktyg=` | Admin | Se tabellen ovan |
 | `?oppen=`, `?elev=` | Finns inte i dag | Nya: utfälld del, och elevens panel |
 
-**Två saker C behöver veta**
-- `admin/klasser` är i dag en gammal adress som skickar vidare. Den blir en riktig sida men ska fortfarande leda till Elever när
+**Två saker som C tog hand om**
+- `admin/klasser` var en gammal adress som skickade vidare. Den är nu en riktig sida men leder fortfarande till Elever när
   `?klass=` finns med.
-- Koden länkar själv till gamla adresser: `innehall` på 17 ställen och `klasser` på 13. De, hjälptexterna och guiderna ska peka på de nya.
+- Koden länkade själv till gamla adresser: `innehall` på 17 ställen och `klasser` på 13. De, hjälptexterna och guiderna pekar nu på de nya.
 
 **Från classroom.** `eliasrens/classroom` är läst med `gh` (main 52a6c55, alla 54 grenar och hela historiken). **Där finns ingen länk
 in till lärarsidan.** Det som hör ihop med Pluggporten är:

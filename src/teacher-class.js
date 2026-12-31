@@ -205,7 +205,7 @@ async function renderSubjectStats(ctx, host, { students, subjects, studentById, 
       emptyState(ctx, {
         emoji: "🧑‍🎓",
         title: "Klassen har inga elever än",
-        text: "Lägg till elever under fliken Elever så syns deras framsteg här.",
+        text: "Lägg till elever under Klassen → Elever så syns deras framsteg här.",
       })
     );
     return;
@@ -217,7 +217,7 @@ async function renderSubjectStats(ctx, host, { students, subjects, studentById, 
         title: "Inga ämnen än",
         text: "Lägg in ditt första arbetsområde så dyker klassens framsteg upp här.",
         actionLabel: "Lägg in innehåll",
-        actionHash: "#/larare/innehall",
+        actionHash: "#/larare/material/plugga",
       })
     );
     return;
@@ -272,7 +272,7 @@ async function renderSubjectStats(ctx, host, { students, subjects, studentById, 
           title: "Ämnet har inga arbetsområden än",
           text: "Lägg in innehåll i ämnet så visas elevernas stjärnor per område.",
           actionLabel: "Lägg in innehåll",
-          actionHash: "#/larare/innehall",
+          actionHash: "#/larare/material/plugga",
         })
       );
       return;

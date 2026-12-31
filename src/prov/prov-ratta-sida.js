@@ -19,6 +19,7 @@
 
 import { el, emptyState, errText, esc, isTeacher, renderGate, teacherHead, teacherNav, wireHashLinks } from "../teacher-shared.js";
 import { getClasses } from "../data-classes.js";
+import { onKlass } from "../teacher-classes-store.js";
 import { getStudentsByIds } from "../data-content.js";
 import { formatKlockslag } from "../class-lock.js";
 import { STATUS, STATUS_NAMN, fragaNummer } from "./prov-modell.js";
@@ -364,12 +365,14 @@ function rattningsVy(ctx, body, data, elever, q) {
   }
   document.addEventListener("keydown", tangent);
 
-  // Lämnar läraren vyn eller fliken sparas det direkt.
+  // Lämnar läraren vyn eller fliken, eller byter klass i menyn, sparas det direkt.
   const spola = () => lager.spola();
   const synlighet = () => { if (document.hidden) spola(); };
+  const slutaFoljaKlass = onKlass(spola);
   const bort = () => {
     if (window.location.hash === route) return;
     spola();
+    slutaFoljaKlass();
     document.removeEventListener("keydown", tangent);
     window.removeEventListener("hashchange", bort);
     window.removeEventListener("pagehide", spola);

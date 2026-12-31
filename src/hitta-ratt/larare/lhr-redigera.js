@@ -28,7 +28,7 @@ import { hamtaOfficielltPack, hamtaPack, laddaOmraden, raderaPack, sattTopplista
 import { ritaFragor } from "./lhr-fragor.js";
 import { skapaKartval } from "./lhr-kartval.js";
 
-const HASH = "#/larare/material?flik=hitta-ratt"; // Material → Hitta rätt! (#806)
+const HASH = "#/larare/material/spel?flik=hitta-ratt"; // Material → Hitta rätt! (#806)
 let flash = null; // { id, html } – meddelande efter sparning, visas en gång
 
 export async function renderRedigera(ctx, host, { id, kopia } = {}) {

@@ -12,7 +12,7 @@ import { grupperaPack, PACK_IKON, SVARIGHET } from "../hr-start-vy.js";
 import { TYPER, geoNamn } from "./lhr-modell.js";
 import { hamtaOfficielltPack, hamtaPackIndex } from "./lhr-data.js";
 
-const HASH = "#/larare/material?flik=hitta-ratt"; // Material → Hitta rätt! (#806)
+const HASH = "#/larare/material/spel?flik=hitta-ratt"; // Material → Hitta rätt! (#806)
 
 /** Frågorna i ett pack som en lista (lärarvyn får visa namnen). */
 export function innehallHtml(pack) {

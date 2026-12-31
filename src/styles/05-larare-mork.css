@@ -4,7 +4,7 @@
    ALL styling här är scopad under lärar-roten `.teacher-dark` (som sätts på
    lärarsidans yttersta container, .teacher-page.teacher-dark). Inget läcker
    till elevvyerna – elevsidan använder aldrig .teacher-dark. Detta är FÖRSTA
-   biten (dashboard + toppnav + gate) och sätter designspråket som resten av
+   biten (dashboard + gate) och sätter designspråket som resten av
    lärarvyerna ärver genom att lägga till .teacher-dark på sin rot.
 
    Delade komponentklasser (.panel, .btn, .field, .msg, tabeller …) omdefinieras
@@ -51,111 +51,10 @@ body.larare-lage .container {
 
 /* Linje-ikoner ärver textfärg och sitter snyggt på baslinjen. */
 .teacher-dark .t-icon,
-.tnav .t-icon,
 .teacher-page-ic .t-icon {
   display: inline-block;
   vertical-align: -0.16em;
   flex: none;
-}
-
-/* --- Toppnav -------------------------------------------------------------- */
-.teacher-dark .teacher-nav {
-  margin: -24px -20px 26px;
-  padding: 14px 22px;
-  background: rgba(14, 19, 25, 0.85);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  border-bottom: 1px solid var(--t-border);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
-}
-
-.teacher-dark .teacher-nav-inner {
-  gap: 6px;
-}
-
-.teacher-dark .teacher-nav-brand {
-  display: inline-flex;
-  align-items: center;
-  gap: 9px;
-  margin-right: 10px;
-  color: var(--t-text);
-  font-weight: 700;
-  letter-spacing: 0.2px;
-}
-.teacher-dark .teacher-nav-logo {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 34px;
-  height: 34px;
-  border-radius: 10px;
-  color: var(--t-accent);
-  background: var(--t-accent-soft);
-  border: 1px solid rgba(46, 193, 110, 0.28);
-}
-.teacher-dark .teacher-nav-wordmark {
-  font-size: 1.02rem;
-}
-.teacher-dark .teacher-nav-tabs {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  margin-left: 6px;
-}
-
-.teacher-dark .tnav {
-  gap: 8px;
-  padding: 9px 14px;
-  border-radius: 10px;
-  background: transparent;
-  color: var(--t-muted);
-  font-weight: 600;
-  font-size: 0.96rem;
-  box-shadow: none;
-  border: 1px solid transparent;
-  transition: color 0.14s ease, background 0.14s ease, border-color 0.14s ease;
-}
-.teacher-dark .tnav:hover {
-  transform: none;
-  color: var(--t-text);
-  background: rgba(255, 255, 255, 0.05);
-  border-color: var(--t-border);
-  box-shadow: none;
-}
-.teacher-dark .tnav.active {
-  color: #eafff2;
-  background: var(--t-accent-soft);
-  border-color: rgba(46, 193, 110, 0.4);
-  box-shadow: none;
-}
-.teacher-dark .tnav.active .tnav-ic {
-  color: var(--t-accent);
-}
-.teacher-dark .tnav.active:hover {
-  transform: none;
-  border-color: rgba(46, 193, 110, 0.55);
-}
-.teacher-dark .tnav.logout {
-  margin-left: auto;
-  background: transparent;
-  color: var(--t-muted);
-  box-shadow: none;
-}
-.teacher-dark .tnav.logout:hover {
-  color: #ff9b9b;
-  background: rgba(235, 87, 87, 0.1);
-  border-color: rgba(235, 87, 87, 0.32);
-}
-
-/* Kompaktare nav på små skärmar: göm ordmärket, låt flikarna scrolla. */
-@media (max-width: 640px) {
-  .teacher-dark .teacher-nav-wordmark { display: none; }
-  .teacher-dark .teacher-nav-tabs { margin-left: 2px; }
-}
-@media (max-width: 460px) {
-  .teacher-dark .tnav .tnav-txt { display: none; }
-  .teacher-dark .tnav { padding: 9px 11px; }
-  .teacher-dark .tnav.logout .tnav-txt { display: none; }
 }
 
 /* --- Sidtitel ------------------------------------------------------------- */

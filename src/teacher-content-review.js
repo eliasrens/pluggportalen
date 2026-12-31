@@ -2,7 +2,7 @@
 // Pluggporten – lärarsidan: "granska" innehållet i ett befintligt område
 // (teacher-content-review.js, issue #66)
 // ----------------------------------------------------------------------------
-// Read-only utfällbar vy som öppnas under en områdesrad i #/larare/innehall.
+// Read-only utfällbar vy som öppnas under en områdesrad i #/larare/material/plugga.
 // Visar det faktiska innehållet (quiz med rätt svar markerat, begreppspar och
 // texter) så läraren snabbt kan se över området utan att gå in i elevvyn eller
 // öppna JSON:en. Rör INTE spara/ersätt/ta bort-flödena. UI-delen är utbruten hit

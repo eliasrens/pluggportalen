@@ -1,5 +1,5 @@
 // ============================================================================
-// Pluggporten – lärarsidan: sektionen Veckoschema i fliken Fokusläge (#901)
+// Pluggporten – lärarsidan: sektionen Veckoschema på Schema och fokus (#901)
 // ----------------------------------------------------------------------------
 // docs/VECKOSCHEMA.md, Del C. ENKELT FÖRST: överst kryssrutan "Aktivera
 // veckoschemat" (alltid synlig, ett klick), under den raden om läget, veckan

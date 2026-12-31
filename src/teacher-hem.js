@@ -20,6 +20,7 @@ import { el, esc, icon, isTeacher, renderGate, teacherHead, teacherNav, wireHash
 import { filterClasses, myRole } from "./teacher-role.js";
 import { activeLock, formatKlockslag, lockLabel } from "./class-lock.js";
 import { clearClassLock, serverNow } from "./data-class-lock.js";
+import { klasserAndrade } from "./teacher-classes-store.js";
 import {
   LAGRING, SNABBVAL, attGoraRader, harOmraden, inaktiva, klassKort, komIgangSteg, synligaKlasser, visaKomIgang,
 } from "./teacher-hem-logik.js";
@@ -87,7 +88,7 @@ export async function pageLarareHem(ctx) {
       <div class="hem-kort-grid"></div>
     </section>
   </div>`);
-  page.prepend(teacherNav(ctx, "hem"), teacherHead(ctx, { icon: "home", title: `Hej ${role.name}!` }));
+  page.prepend(teacherNav(ctx, "hem", { klasser: classes }), teacherHead(ctx, { icon: "home", title: `Hej ${role.name}!` }));
   wireHashLinks(ctx, page.querySelector(".hem-snabb"));
 
   // --- Kom igång ----------------------------------------------------------------
@@ -147,6 +148,7 @@ export async function pageLarareHem(ctx) {
         await clearClassLock(b.dataset.stang);
         const c = classes.find((k) => k.id === b.dataset.stang);
         if (c) delete c.lock;
+        klasserAndrade();
         ritaAtt();
         ritaKort();
       } catch (err) {
@@ -182,7 +184,7 @@ export async function pageLarareHem(ctx) {
         wireHashLinks(ctx, kort);
         return kort;
       })
-      : [el(`<p class="hint">${role.admin ? (classes.length ? "Alla klasser är dolda." : "Inga klasser än – skapa dem under Admin → Skapa klass.")
+      : [el(`<p class="hint">${role.admin ? (classes.length ? "Alla klasser är dolda." : "Inga klasser än – skapa dem under Admin → Klasser.")
         : "Kontot har inga klasser än – admin väljer dem under Lärarkonton."}</p>`)]));
     grid.querySelectorAll("[data-dolj]").forEach((b) => b.addEventListener("click", () => {
       const id = b.dataset.dolj;

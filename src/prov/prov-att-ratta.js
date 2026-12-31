@@ -1,5 +1,5 @@
 // ============================================================================
-// Prov (#807, epic #802 §1.3 + DEL 5): märket på Prov i toppmenyn ("Prov 18")
+// Prov (#807, epic #802 §1.3 + DEL 5): märket på Prov i menyn ("18 att rätta")
 // och rutan "Att rätta" överst på Prov → Mina prov (Hem visar samma rader).
 // Siffrorna kommer från räknarna på tillfällena (prov-raknare.js) – inga svar-
 // eller rättningsdokument läses.
@@ -9,7 +9,7 @@
 // träff, minst en). Två likhetsvillkor = inget sammansatt index. Svaret cachas i
 // sessionen (CACHE_MS) och töms när rättningen, Stäng, Öppna igen eller Radera
 // ändrar räknarna, så att märket inte läser om vid varje sidbyte.
-// Laddas med import() från teacherNav (teacher-shared.js), Mina prov och Hem –
+// Laddas med import() från menyn (larare-ram/ram.js), Mina prov och Hem –
 // aldrig i bootgrafen (#271).
 // ============================================================================
 
@@ -80,25 +80,20 @@ export async function hamtaAttRatta({ classes, role } = {}) {
 }
 
 /** Lärarens rader utan Hem-dolda klasser (admin) – märket och Mina prov. Tyst vid fel. */
-async function minaRader() {
+async function minaRader({ classes, role } = {}) {
   try {
-    const role = await myRole();
-    return utanDolda(await hamtaAttRatta({ role }), role);
+    role ||= await myRole();
+    return utanDolda(await hamtaAttRatta({ classes, role }), role);
   } catch {
     return [];
   }
 }
 
-/** Märket "Prov 18" på toppmenyns Prov (och samma val i ☰-menyn); "50+" när frågan slog i taket. */
-export async function provMarke(nav) {
-  const rader = await minaRader();
+/** Märket på Prov i menyn: "18", "50+" när frågan slog i taket, och "" när inget väntar. */
+export async function provMarke(o) {
+  const rader = await minaRader(o);
   const n = summaAttRatta(rader);
-  if (!n || !nav.isConnected) return;
-  const text = `${n}${rader.fler ? "+" : ""}`;
-  nav.querySelectorAll('.tnav[data-hash="#/larare/prov"]').forEach((a) => {
-    a.querySelector(".tnav-marke")?.remove();
-    a.append(el(`<span class="tnav-marke" title="${text} prov att rätta"><span class="sr-only">, </span>${text}<span class="sr-only"> att rätta</span></span>`));
-  });
+  return n ? `${n}${rader.fler ? "+" : ""}` : "";
 }
 
 /** En rad i "Att rätta": provnamn · klass, siffrorna och knappen Rätta. */

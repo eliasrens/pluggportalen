@@ -2,7 +2,7 @@
 // Pluggporten – lärarsidan: elevtabellens åtgärder (teacher-elever-atgarder.js)
 // ----------------------------------------------------------------------------
 // #805 (epic #802 §3.4). Panelerna som öppnas under en rad (valen i menyn ⋯)
-// och under knapparna för hela klassen i Mina klasser → Elever:
+// och under knapparna för hela klassen i Klassen → Elever:
 //   rad:   namn → Ändra namn och avatar · mynt → Ge mynt ·
 //          ur → Ta ur klassen · bort → Ta bort konto (båda bekräftas här)
 //   klass: mynt → Ge hela klassen mynt · lagg-till → Lägg till elev

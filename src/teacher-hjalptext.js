@@ -1,13 +1,13 @@
 // ============================================================================
 // Pluggporten – lärarsidan: hopfällbara hjälptexter (teacher-hjalptext.js, #808)
 // ----------------------------------------------------------------------------
-// Epic #802 DEL 8. Varje flik i Mina klasser och varje underflik i Material har en
+// Epic #802 DEL 8. Varje sida under Klassen och varje flik i Spel och resor har en
 // kort hjälptext (1–2 meningar) överst. hjalpRuta(nyckel, html, ctx) ritar den som en
 // ruta man kan fälla ihop; valet ("hopfälld") sparas per ruta i localStorage
 // (`pp:larare:hjalp:<nyckel>`). Sidan fungerar utan lagring (privat läge, blockerad
 // lagring): allt ligger i try/catch och rutan är då öppen som standard.
 // Länkarna i texten är vanliga `<a data-hash>` och kopplas med wireHashLinks. Texterna
-// ligger bredvid sina flikar (MINA_FLIKAR, MATERIAL_FLIKAR) så att test/lararsida-hjalp.test.js
+// ligger bredvid sina flikar (KLASS_SIDOR, MATERIAL_FLIKAR) så att test/lararsida-hjalp.test.js
 // kan kontrollera att varje länk pekar på en riktig route och flik.
 // Laddas med import() ur de lata sidorna – aldrig i bootgrafen (#271).
 // ============================================================================

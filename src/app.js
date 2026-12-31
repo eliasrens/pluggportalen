@@ -53,7 +53,7 @@ import {
 } from "./pages-elev.js";
 // Lärarsidans flikar (#440): routes registreras ur flik-registryn TEACHER_TABS;
 // sidmodulerna laddas med import() (utanför den statiska bootgrafen, #271).
-import { TEACHER_TABS, teacherRedirect } from "./teacher-shared.js";
+import { TEACHER_TABS, teacherRedirect, visaMeny } from "./teacher-shared.js";
 // Klasskamratens rum (#/elev/klasskamrat) – läs-endast vy av en annan elevs rum.
 import { pageElevKlasskamrat } from "./pages-klasskamrat.js";
 import { pageElevShop } from "./pages-shop.js";
@@ -403,10 +403,8 @@ function router(e) {
   // mellan flik-byten, då den gamla .teacher-dark-vyn tas bort en kort stund och
   // body:has(.teacher-dark) slutar matcha (→ annars blänker elevsidans ljusa
   // gradient till vitt). Elevsidan saknar klassen och behåller sin ljusa bakgrund.
-  document.body.classList.toggle(
-    "larare-lage",
-    path === "/larare" || path.startsWith("/larare/")
-  );
+  document.body.classList.toggle("larare-lage", path === "/larare" || path.startsWith("/larare/"));
+  visaMeny(raw); // lärarsidans vänstermeny (#994): gör plats före sidan, så att inget hoppar
   const handler = routes[path] || pageNotFound;
   // Elev-grinden (sparrMal): dolda moduler (#412) och fokusläget (#436) nås inte
   // ens via direktlänk. replace() så bakåtknappen inte studsar in i grinden.

@@ -16,6 +16,7 @@ import {
 } from "../class-lock.js";
 import { serverNow, syncServerClock } from "../data-class-lock.js";
 import { filterClasses, myRole } from "../teacher-role.js";
+import { gallandeKlass } from "../teacher-classes-store.js";
 import { arFraga } from "./prov-fragetyper.js";
 import { STATUS } from "./prov-modell.js";
 import { arOmprov, rensaExtraTid, tillfalleNamn } from "./prov-anpassningar.js";
@@ -159,13 +160,14 @@ export async function korIKlass(ctx, provEllerId, { onKlar } = {}) {
   }
   const [role, klasser] = await Promise.all([myRole(), getClasses()]);
   const mina = filterClasses(klasser, role);
+  const forvald = gallandeKlass(mina)?.id; // klassen i menyn
   const std = tolkaTidsgrans(prov.installningar?.tidsgransMin) ?? null;
   const { box, stang } = ruta(`
     <h2 class="provl-ruta-rubrik">Kör i klass: ${esc(prov.namn)}</h2>
     <p class="hint">${antalFragor(prov.fragor)} frågor. Eleverna ser provet först när du öppnar det.</p>
     ${mina.length ? "" : `<div class="msg warn">Du har inga klasser än.</div>`}
     <label class="provl-tf-falt">Klass
-      <select class="select" data-f="klass" autofocus>${mina.map((c) => `<option value="${esc(c.id)}">${esc(c.name || c.id)}</option>`).join("")}</select>
+      <select class="select" data-f="klass" autofocus>${mina.map((c) => `<option value="${esc(c.id)}"${c.id === forvald ? " selected" : ""}>${esc(c.name || c.id)}</option>`).join("")}</select>
     </label>
     ${tidsgransFalt(std)}
     <div data-plats="extra"></div>

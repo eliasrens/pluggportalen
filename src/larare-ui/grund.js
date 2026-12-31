@@ -26,12 +26,13 @@ export function h(tag, attr = {}, ...barn) {
 /** Ikonerna som teacher-shared.js saknar. Samma linjer som i skissen M2. */
 const EGNA = {
   dots: '<path d="M5.5 12h.01M12 12h.01M18.5 12h.01" stroke-width="2.6"/>',
+  menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
   chev: '<path d="M7 10l5 5 5-5"/>',
 };
 const svg = (inre, px) =>
   `<svg width="${px}" height="${px}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${inre}</svg>`;
 
-/** Linje-ikon som element. Namnen är de i teacher-shared.js, plus dots och chev. */
+/** Linje-ikon som element. Namnen är de i teacher-shared.js, plus dots, menu och chev. */
 export function ikon(namn, px = 18, cls = "") {
   const e = h("span", { class: `lu-ikon ${cls}`.trim(), "aria-hidden": "true" });
   e.innerHTML = EGNA[namn] ? svg(EGNA[namn], px) : icon(namn, px);

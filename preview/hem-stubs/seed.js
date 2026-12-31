@@ -50,10 +50,19 @@ export function seed(satt) {
   const fragor = [{ id: "q1", typ: "flerval", fraga: "Vem var Oden?", alternativ: ["En gud", "En kung"], poang: 1 }];
   satt("prov/p-vikingar", { namn: "Vikingatiden – avstämning", createdBy: "stub-admin", createdByName: "Elias", fragor });
   satt("prov/p-brak", { namn: "Bråk – diagnos", createdBy: "stub-admin", createdByName: "Elias", fragor });
+  // 4B:s prov har svar att rätta (#994): poäng och kommentar sparas när man går vidare i menyn.
+  const attRatta = [...fragor, { id: "q2", typ: "fritext", fraga: "Beskriv livet på en vikingagård.", poang: 4 }];
+  satt("provTillfallen/t-vik-4b/privat/facit", { facit: { q1: 0 } });
+  for (const [i, n] of ["hugo", "ines", "jonas", "klara", "liam", "maja"].entries()) {
+    satt(`provTillfallen/t-vik-4b/svar/stub-${n}`, {
+      elevId: `stub-${n}`, classId: "4b", inlamnad: true, inlamnadNar: "elev", startad: ts(3 * 864e5 - 6e4),
+      svar: { q1: i % 2, q2: ["De hade kor och bodde i långhus.", "Alla hjälptes åt på åkern."][i % 2] },
+    });
+  }
   satt("provTillfallen/t-vik-4b", {
     provId: "p-vikingar", provNamn: "Vikingatiden – avstämning", classId: "4b", createdBy: "stub-admin", createdByName: "Elias",
-    status: "stangt", fragor, installningar: {}, tidsgransMin: 40, skapad: ts(3 * 864e5), oppnad: ts(3 * 864e5), stangd: ts(3 * 864e5 - 40 * 6e4),
-    fokus: { pa: false, doljOvrigt: true }, rattStatus: { antal: 6, rattade: 2, tillbaka: 0 }, attRatta: true,
+    status: "stangt", fragor: attRatta, installningar: {}, tidsgransMin: 40, skapad: ts(3 * 864e5), oppnad: ts(3 * 864e5), stangd: ts(3 * 864e5 - 40 * 6e4),
+    fokus: { pa: false, doljOvrigt: true }, rattStatus: { antal: 6, rattade: 0, tillbaka: 0 }, attRatta: true,
   });
   satt("provTillfallen/t-brak-4a", {
     provId: "p-brak", provNamn: "Bråk – diagnos", classId: "4a", createdBy: "stub-admin", createdByName: "Elias",

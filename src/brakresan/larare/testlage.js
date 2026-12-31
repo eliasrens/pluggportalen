@@ -8,9 +8,9 @@
 // kan därför inte ändras; servern nekar dessutom lärarkonton i alla
 // brakresa*-callables (functions/index.js, test/functions-brakresan*.mjs).
 //
-//   #/larare/material?flik=brakresan                         alla 50, i ämnesgrupper
-//   #/larare/material?flik=brakresan&u=NN[&seed=…]           granska: tio uppgifter med facit och hjälp
-//   #/larare/material?flik=brakresan&u=NN&vy=spela[&seed=…]  spela som en elev (demoBackend)
+//   #/larare/material/spel?flik=brakresan                         alla 50, i ämnesgrupper
+//   #/larare/material/spel?flik=brakresan&u=NN[&seed=…]           granska: tio uppgifter med facit och hjälp
+//   #/larare/material/spel?flik=brakresan&u=NN&vy=spela[&seed=…]  spela som en elev (demoBackend)
 // (förr #/larare/brakresan – omdirigeras, #806)
 // "Ny variant" byter seed – samma seed ger alltid samma tio uppgifter.
 // Ritas som underfliken Bråkresan i Material (teacher-material.js), laddad med import() (#271).
@@ -22,7 +22,7 @@ import { CHALLENGES, SECTIONS, challengeMeta, extraLabel, isChallengeId } from "
 import { loadChallenge } from "../utmaningar/index.js";
 import { laddaLarareCss } from "./vy-delat.js";
 
-const HASH = "#/larare/material?flik=brakresan"; // Material → Bråkresan (#806)
+const HASH = "#/larare/material/spel?flik=brakresan"; // Material → Bråkresan (#806)
 const STEG = { orientering: "Orientering", princip: "Princip", modellering: "Modellering", atergang: "Nu provar du själv" };
 const nySeed = () => `larare-${Date.now().toString(36)}-${Math.floor(Math.random() * 1e6).toString(36)}`;
 const rensaSeed = (s) => (typeof s === "string" ? s.replace(/[^A-Za-z0-9_-]/g, "").slice(0, 40) : "");
@@ -95,7 +95,7 @@ export async function pageLarareBrakresan(ctx) {
   const vy = p.vy === "spela" ? "spela" : "granska";
   await laddaLarareCss();
   const sida = el(`<div class="teacher-page teacher-dark brl-testsida"></div>`);
-  if (!ctx.embedded) sida.append(teacherNav(ctx, "material"), teacherHead(ctx, "material")); // Material (#806) har ramen
+  if (!ctx.embedded) sida.append(teacherNav(ctx, "spel"), teacherHead(ctx, "spel")); // Material (#806) har ramen
   sida.append(el(BANNER));
   ctx.app.replaceChildren(sida);
 

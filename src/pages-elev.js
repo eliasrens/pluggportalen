@@ -30,7 +30,7 @@ export async function pageElevLogin() {
   // hus-scenens visaNiva-genväg ritar aldrig om den → menyn blev kvar gömd.
   if (data.isLoggedIn() || isTeacher()) {
     glomMal(); // hör inte till den som redan är inne (#982)
-    return go(data.isLoggedIn() ? "#/elev/hus" : "#/larare/klasser");
+    return go(data.isLoggedIn() ? "#/elev/hus" : "#/larare/hem");
   }
   renderTopbar();
 

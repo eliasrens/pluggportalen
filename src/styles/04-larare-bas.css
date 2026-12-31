@@ -12,90 +12,9 @@
   cursor: pointer;
 }
 
-/* --- Flik-navigation (sticky) --------------------------------------------- */
-
-.teacher-nav {
-  position: sticky;
-  top: 0;
-  z-index: var(--z-flik-nav);
-  /* Blöd ut till innehållsytans kanter så bandet täcker hela bredden. */
-  margin: -24px -20px 22px;
-  padding: 14px 20px;
-  background: rgba(247, 250, 255, 0.9);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  border-bottom: 1px solid rgba(31, 45, 74, 0.07);
-}
-
-.teacher-nav-inner {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  align-items: center;
-}
-
-.tnav {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 9px 15px;
-  border-radius: 999px;
-  background: #fff;
-  color: var(--text);
-  font-weight: 700;
-  font-size: 0.96rem;
-  cursor: pointer;
-  text-decoration: none;
-  white-space: nowrap;
-  box-shadow: 0 2px 6px rgba(31, 45, 74, 0.08);
-  border: 2px solid transparent;
-  transition: transform 0.12s ease, box-shadow 0.12s ease, background 0.12s ease,
-    color 0.12s ease, border-color 0.12s ease;
-}
-
-.tnav:hover {
-  transform: translateY(-2px);
-  border-color: #d7e3f7;
-  box-shadow: 0 5px 12px rgba(31, 45, 74, 0.13);
-}
-
-.tnav.active {
-  background: linear-gradient(160deg, #56ccf2, var(--bla));
-  color: #fff;
-  box-shadow: 0 4px 12px rgba(47, 128, 237, 0.35);
-}
-
-.tnav.active:hover {
-  border-color: transparent;
-  transform: translateY(-2px);
-}
-
-.tnav.logout {
-  margin-left: auto;
-  background: #fff0f0;
-  color: #b3261e;
-  box-shadow: 0 2px 6px rgba(179, 38, 30, 0.12);
-}
-
-.tnav.logout:hover { border-color: #ffd0d0; }
-
-/* Mobil: låt flikarna scrolla i en snygg rad i stället för att brytas. */
-@media (max-width: 560px) {
-  .teacher-nav-inner {
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    padding-bottom: 4px;
-    scrollbar-width: none;
-    -webkit-overflow-scrolling: touch;
-  }
-  .teacher-nav-inner::-webkit-scrollbar { display: none; }
-  .tnav { flex: 0 0 auto; }
-  .tnav.logout { margin-left: 4px; }
-}
-
 /* --- Diskret sidtitel på undersidor --------------------------------------- */
 /* Översikts-hubben (hero + genvägskort) och det stora hjälte-sidhuvudet med
-   brödsmula/ingress är borttagna (issue #304) – toppnaven orienterar. Kvar är
+   brödsmula/ingress är borttagna (issue #304) – menyn orienterar. Kvar är
    bara en diskret sidtitel. */
 
 .teacher-head-slim {

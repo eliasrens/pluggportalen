@@ -96,7 +96,7 @@ export async function createAccountsFromEntries(entries, onProgress) {
   return created;
 }
 
-// --- Byggstenar för elevtabellen (Mina klasser → Elever, #805) --------------
+// --- Byggstenar för elevtabellen (Klassen → Elever, #805) --------------
 // Flyttade oförändrade ur förra medlemshanteraren (renderMemberManager, #440):
 // ge mynt, namn/avatar, skapa nya konton och lägg till befintliga elever.
 // Tabellen själv bor i teacher-elever-tabell.js / teacher-elever-atgarder.js.

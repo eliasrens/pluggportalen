@@ -26,7 +26,7 @@ export function modulAv(cls, id) {
 export function avNotis(ctx, pane, tab, opts) {
   const namn = TOGGLABLE_MODULES.find((m) => m.id === tab.modul)?.label || tab.label;
   const klass = opts.cls.name || opts.cls.id;
-  const href = `#/larare/mina-klasser?${new URLSearchParams({ klass: opts.cls.id, flik: "ser" })}`;
+  const href = `#/larare/klassen/ser?${new URLSearchParams({ klass: opts.cls.id, del: "spel" })}`;
   const box = el(`<div class="stats-av-notis msg warn" role="status">
     <b>${esc(namn)} är avstängd för ${esc(klass)}.</b> Eleverna ser den inte. Slå på den under
     <a href="${esc(href)}" class="stats-av-lank">Vad eleverna ser</a>.

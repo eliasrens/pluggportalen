@@ -1,7 +1,7 @@
 // ============================================================================
 // Pluggporten – AI-prompter (prompts.js)
 // ----------------------------------------------------------------------------
-// Läraren bygger en prompt på innehållssidan (#/larare/innehall): hen kryssar i
+// Läraren bygger en prompt på innehållssidan (#/larare/material/plugga): hen kryssar i
 // vilka övningstyper området ska ha och får en prompt som är anpassad efter just
 // de valen. Prompten klistras in i valfri AI (ChatGPT, Claude, Gemini ...)
 // tillsammans med en PDF/lektionstext eller ett eget önskemål. AI:n svarar med

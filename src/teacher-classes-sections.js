@@ -5,7 +5,7 @@
 // Issue #440 (epic #438, Del 6): detaljytans flikar byggs ur CLASS_SECTIONS.
 // En rad = { key, label, icon, svg?, what, render(ctx, cls, host, store) } (svg(size) =
 // egen flikikon i stället för icon(), #781). En ny klass-modul krokas i med EN
-// rad + en plats i MINA_FLIKAR (teacher-mina-val.js) och teacher-struktur.js.
+// rad + en plats i KLASS_SIDOR (teacher-mina-val.js) och teacher-struktur.js.
 //
 // Raderna är TUNNA adaptrar runt de befintliga renderarna, som anropas
 // OFÖRÄNDRADE (samma data-anrop, samma sparning). `what` används i laddnings-
@@ -14,13 +14,9 @@
 // Lead-beslut D-1: 6 sektioner – Moduler + Byar staplade i "Synlighet",
 // Läsresan stannar som underflik i Statistik (X-07).
 //
-// #679: sektionerna fördelas på tre sidlägen (CLASS_PAGE_MODES) – Klasser,
-// Statistik och Admin → Klasser & elevkonton. Sektionerna själva är oförändrade;
 // "Inloggning" är elevtabellen utan adminval (det årskurskonton får, #805).
-// #804 (epic #802): Klasser + Statistik → Mina klasser med flikarna MINA_FLIKAR
-// (teacher-mina-val.js/teacher-mina-klasser.js); Schack är nu statistikens
-// underflik (STATS_TABS). #805: Admin → Klasser & elevkonton (Master-Detail-
-// vyn teacher-classes-page/-master/-detail.js) är borta – se CLASS_PAGE_MODES.
+// Vilken sida under Klassen som visar vilka sektioner, och för vilken roll, står i
+// KLASS_SIDOR (teacher-mina-val.js). Schack är statistikens underflik (STATS_TABS).
 // ============================================================================
 
 import { el, esc, errText, isAdmin } from "./teacher-shared.js";
@@ -183,21 +179,8 @@ export const CLASS_SECTIONS = [
       const studentById = new Map(students.map((s) => [s.id, s]));
       await renderClassStats(ctx, host, {
         students: classStudents, subjects, studentById, loadAreas, classId: cls.id, cls, classes: store.sorted(),
-        ...store.statsOpts, // #804: { tab, onTab, visaSer } från Mina klasser
+        ...store.statsOpts, // #804: { tab, onTab, visaSer } från teacher-mina-klasser.js
       });
     },
   },
 ];
-
-/**
- * Sidlägen (#679, spec §5.1; #804; #805). tab = flik i TEACHER_TABS, base =
- * route, sections = sektionsnycklar som visas där, admin = bara admin ser dem.
- * #804: Klasser + Statistik blev EN sida, Mina klasser (MINA_FLIKAR i
- * teacher-mina-val.js). #805: Admin → Klasser & elevkonton finns inte längre –
- * elever, mynt och Klasscentret ligger i Mina klasser → Elever (bara admin),
- * skapa/döp om/ta bort klass på Admin-sidan (teacher-admin.js).
- */
-export const CLASS_PAGE_MODES = {
-  mina: { tab: "klasser", base: "#/larare/mina-klasser", sections: ["statistik", "omraden", "synlighet", "lagen", "fokus", "inloggning", "anpassningar"], manage: false },
-  minaAdmin: { tab: "klasser", base: "#/larare/mina-klasser", sections: ["elever", "klasscenter"], manage: false, admin: true },
-};

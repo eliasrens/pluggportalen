@@ -17,7 +17,7 @@
 import { el, esc, icon } from "../../teacher-shared.js";
 import { filterClasses, myRole } from "../../teacher-role.js";
 import { getClasses } from "../../data-classes.js";
-import { readSavedClass, saveClass } from "../../teacher-classes-store.js";
+import { gallandeKlass, saveClass } from "../../teacher-classes-store.js";
 import { armeraLamnaVakt } from "../../hitta-ratt/hr-lamna-vakt.js";
 import { GRANS } from "../typer/delat.js";
 import {
@@ -48,8 +48,7 @@ export async function renderForm(ctx, host, { id, kopia, mall, klass } = {}) {
   if (!mina.length) return fel(ctx, host, "Du har inga klasser än – läxor läggs upp till en klass.");
 
   const nu = Date.now();
-  const start = [klass, readSavedClass()].find((k) => k && mina.some((c) => c.id === k));
-  const klasser = start ? [start] : [];
+  const klasser = [gallandeKlass(mina, klass).id]; // klassen i menyn
   const utkast = id ? utkastFranLaxa(kalla, nu)
     : kopia ? utkastKopia(kalla, nu)
     : mall === "laslaxa" ? lasLaxaMall({ nu, klasser })

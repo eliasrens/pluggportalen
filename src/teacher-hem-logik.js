@@ -13,8 +13,7 @@
 // övning godkänd, projection-sync.js ovatIdag) – EN läsning per klass.
 // ============================================================================
 
-const MINA = "#/larare/mina-klasser";
-const minaHash = (id, flik) => `${MINA}?${new URLSearchParams(id ? { klass: id, flik } : { flik })}`;
+const klassHash = (id, sida) => `#/larare/klassen/${sida}${id ? `?${new URLSearchParams({ klass: id })}` : ""}`;
 
 /** localStorage-nycklar (per webbläsare; *Uid = per lärarkonto). */
 export const LAGRING = {
@@ -27,10 +26,10 @@ export const LAGRING = {
 
 /** Kom igång (2.1): fyra steg som bockas av automatiskt. */
 export const KOM_IGANG = [
-  { key: "kort", text: "Skriv ut inloggningskort till eleverna", hash: minaHash(null, "elever") },
-  { key: "omraden", text: "Välj vilka områden din klass ska jobba med", hash: minaHash(null, "ser") },
+  { key: "kort", text: "Skriv ut inloggningskort till eleverna", hash: klassHash(null, "elever") },
+  { key: "omraden", text: "Välj vilka områden din klass ska jobba med", hash: `${klassHash(null, "ser")}?del=omraden` },
   { key: "prov", text: "Skapa eller kör ett prov", hash: "#/larare/prov?vy=ny" },
-  { key: "live", text: "Testa Live med klassen", hash: "#/larare/live" },
+  { key: "live", text: "Testa Live med klassen", hash: "#/larare/live?vy=ny" },
 ];
 
 /** Stegen med klar true/false ur { kort, omraden, prov, live }. */
@@ -44,11 +43,11 @@ export const harOmraden = (classes) => (classes || []).some((c) => Array.isArray
 
 /** Snabbval (2.3). */
 export const SNABBVAL = [
-  { key: "omraden", titel: "Välj områden åt en klass", text: "Bestäm vad eleverna ser i Plugga", hash: minaHash(null, "ser"), icon: "users" },
-  { key: "omrade", titel: "Skapa nytt område", text: "Frågor, par och texter", hash: "#/larare/material?flik=plugga", icon: "book" },
+  { key: "omraden", titel: "Välj områden åt en klass", text: "Bestäm vad eleverna ser i Plugga", hash: `${klassHash(null, "ser")}?del=omraden`, icon: "users" },
+  { key: "omrade", titel: "Skapa nytt område", text: "Frågor, par och texter", hash: "#/larare/material/plugga", icon: "book" },
   { key: "prov", titel: "Skapa ett prov", text: "Blandade frågetyper", hash: "#/larare/prov?vy=ny", icon: "clipboard" },
   { key: "laxa", titel: "Lägg upp läxa", text: "PDF, länk eller text till klassen", hash: "#/larare/laxor?vy=ny", icon: "bag" }, // #938
-  { key: "live", titel: "Starta Live", text: "Tävling i klassen eller mot en annan", hash: "#/larare/live", icon: "bolt" },
+  { key: "live", titel: "Starta Live", text: "Tävling i klassen eller mot en annan", hash: "#/larare/live?vy=ny", icon: "bolt" },
   // Fråga klassen (#931): direkt till formuläret.
   { key: "fraga", titel: "Fråga klassen", text: "Rösta, önska eller tyck till", hash: "#/larare/fraga?vy=ny", icon: "chat" },
 ];
@@ -136,7 +135,7 @@ export function klassKort(c, { lock = null, members = null, namnKarta = {}, now 
     fokus: lock ? { sluttid } : null,
     omraden: omradesNamn(c.assignedAreas, namnKarta),
     ovat: members ? ovatDenHarVeckan(members, c.studentIds, now) : null,
-    hash: minaHash(c.id, "hur"),
+    hash: klassHash(c.id, "hur"),
   };
 }
 
@@ -171,7 +170,7 @@ export function attGoraRader({ attRatta = [], oppnaProv = [], fokus = [], live =
     ...ina.filter((k) => k.elever.length).map((k) => ({
       typ: "inaktiva", ikon: "users", ton: "bla",
       titel: `${k.elever.length} ${k.elever.length === 1 ? "elev" : "elever"} i ${k.klass} har inte övat på 2 veckor`,
-      text: namnLista(k.elever.map((e) => e.namn)), knapp: "Visa", hash: minaHash(k.classId, "elever"),
+      text: namnLista(k.elever.map((e) => e.namn)), knapp: "Visa", hash: klassHash(k.classId, "elever"),
     })),
   ];
 }

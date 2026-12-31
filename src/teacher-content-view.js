@@ -1,7 +1,7 @@
 // ============================================================================
 // Pluggporten – lärarsidan: vy-mallar för Innehållsstudion (teacher-content-view.js)
 // ----------------------------------------------------------------------------
-// Innehållssidan (#/larare/innehall) är ombyggd (issue #303) till en STUDIO med
+// Innehållssidan (#/larare/material/plugga) är ombyggd (issue #303) till en STUDIO med
 // två lägen:
 //   1) BIBLIOTEK (landningsvyn)  – buildLibraryView(): ämnesflikar + sorterbar
 //      tabell med arbetsområden + "Skapa nytt område". Tabellen byggs i

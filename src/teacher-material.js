@@ -1,17 +1,18 @@
 // ============================================================================
-// Pluggporten – lärarsidan: Material med underflikar (teacher-material.js, #806)
+// Pluggporten – lärarsidan: Material (teacher-material.js, #806, #994)
 // ----------------------------------------------------------------------------
-// Epic #802 DEL 4. EN sida, #/larare/material?flik=<plugga|lasresan|ekvationsresan|
-// brakresan|hitta-ratt|schack>, med flikraden, en hopfällbar hjälptext (vad fliken är till, var klassinställningarna
-// finns) och en yta där flikens vy ritas. Vyerna är de gamla sidorna, flyttade:
+// Två sidor i samma vy: #/larare/material/plugga (Plugga-områden) och
+// #/larare/material/spel?flik=<lasresan|ekvationsresan|brakresan|hitta-ratt|schack>
+// (Spel och resor), med flikraden, en hopfällbar hjälptext (vad fliken är till, var
+// klassinställningarna finns) och en yta där flikens vy ritas. Vyerna är de gamla sidorna:
 // materialtabellen (teacher-content.js), Bråkresans testläge, Hitta rätt!-sidan.
 // Flikarna står i teacher-material-flikar.js och laddas med import() (#271).
 //
 // Vyerna ritas i `sub` = lärarkontexten med app = ytan (och embedded: true, så att de
-// hoppar över toppmeny och sidhuvud som Materialet redan har). En flik som rollen inte
+// hoppar över meny och sidhuvud som Materialet redan har). En flik som rollen inte
 // har visas inte; en direktlänk till en admin-flik ger det vanliga "bara admin"-beskedet.
-// De gamla adresserna (#/larare/innehall, /brakresan, /hitta-ratt?prov=…) omdirigeras
-// hit via TEACHER_REDIRECTS.
+// De gamla adresserna (#/larare/material?flik=…, /innehall, /brakresan, /hitta-ratt?prov=…)
+// omdirigeras hit via TEACHER_REDIRECTS.
 // ============================================================================
 
 import { ADMIN_ONLY, el, esc, icon, isAdmin, isTeacher, renderGate, teacherHead, teacherNav, wireHashLinks } from "./teacher-shared.js";
@@ -19,11 +20,13 @@ import { materialFlik, materialFlikar } from "./teacher-material-flikar.js";
 import { hjalpRuta } from "./teacher-hjalptext.js";
 import { getParams } from "./ui.js";
 
-export const MATERIAL_HASH = "#/larare/material";
+const SPEL_HASH = "#/larare/material/spel";
+const sidan = () => location.hash.split("?")[0];
+let visad = null; // adressen (utan parametrar) som vyn hör till
 let stada = null; // städar den visade vyn (t.ex. schackmotorns worker) när man byter flik eller lämnar sidan
 
 function lamnar() {
-  if (location.hash.startsWith(MATERIAL_HASH)) return;
+  if (sidan() === visad) return;
   window.removeEventListener("hashchange", lamnar);
   stada?.();
   stada = null;
@@ -36,16 +39,18 @@ export async function pageLarareMaterial(ctx) {
   if (!isTeacher()) return renderGate(ctx);
   const admin = isAdmin();
   const params = getParams();
-  const synliga = materialFlikar(admin);
-  const vald = materialFlik(params.flik);
-  const flik = vald || synliga[0];
+  const spel = sidan() === SPEL_HASH;
+  const nyckel = spel ? "spel" : "plugga"; // raden i menyn
+  const synliga = spel ? materialFlikar(admin).filter((f) => f.key !== "plugga") : [];
+  const vald = spel ? materialFlik(params.flik) : materialFlik("plugga");
+  const flik = (spel && vald?.key === "plugga" ? null : vald) || synliga[0];
   // Provspelet i Hitta rätt! (?prov=) är en helskärmsvy som styr hela sidan, som förut.
   if (flik.helsida?.(params) && (!flik.admin || admin)) return flik.rita({ ...ctx, embedded: false });
 
   const sida = el(`<div class="teacher-page teacher-dark mat-sida"></div>`);
-  sida.append(teacherNav(ctx, "material"), teacherHead(ctx, "material"));
-  const flikrad = el(`<nav class="mat-flikar" aria-label="Material">${synliga.map((f) =>
-    `<a class="mat-flik${f.key === flik.key ? " active" : ""}" href="${MATERIAL_HASH}?flik=${f.key}" data-hash="${MATERIAL_HASH}?flik=${f.key}"${
+  sida.append(teacherNav(ctx, nyckel), teacherHead(ctx, nyckel));
+  const flikrad = el(`<nav class="mat-flikar" aria-label="Spel och resor"${spel ? "" : " hidden"}>${synliga.map((f) =>
+    `<a class="mat-flik${f.key === flik.key ? " active" : ""}" href="${SPEL_HASH}?flik=${f.key}" data-hash="${SPEL_HASH}?flik=${f.key}"${
       f.key === flik.key ? ' aria-current="page"' : ""}>${icon(f.icon, 16)}<span>${esc(f.label)}</span></a>`).join("")}</nav>`);
   sida.append(flikrad);
   const host = el(`<div class="mat-host"></div>`);
@@ -62,6 +67,7 @@ export async function pageLarareMaterial(ctx) {
   wireHashLinks(ctx, flikrad);
   ctx.app.replaceChildren(sida);
 
+  visad = sidan();
   window.addEventListener("hashchange", lamnar);
   const sub = { ...ctx, app: host, renderTopbar() {}, embedded: true };
   try {

@@ -156,7 +156,7 @@ export async function renderClassPlugga(ctx, host, { students, subjects, loadAre
       emptyState(ctx, {
         icon: "users",
         title: "Klassen har inga elever än",
-        text: "Lägg till elever under fliken Elever så syns deras resultat här.",
+        text: "Lägg till elever under Klassen → Elever så syns deras resultat här.",
       })
     );
     return;
@@ -168,7 +168,7 @@ export async function renderClassPlugga(ctx, host, { students, subjects, loadAre
         title: "Inga ämnen än",
         text: "Lägg in ditt första arbetsområde så dyker klassens resultat upp här.",
         actionLabel: "Lägg in innehåll",
-        actionHash: "#/larare/innehall",
+        actionHash: "#/larare/material/plugga",
       })
     );
     return;
@@ -280,7 +280,7 @@ export async function renderClassPlugga(ctx, host, { students, subjects, loadAre
           title: "Ämnet har inga arbetsområden än",
           text: "Lägg in innehåll i ämnet så visas elevernas resultat här.",
           actionLabel: "Lägg in innehåll",
-          actionHash: "#/larare/innehall",
+          actionHash: "#/larare/material/plugga",
         })
       );
       return;

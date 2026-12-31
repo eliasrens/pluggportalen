@@ -1,7 +1,7 @@
 // ============================================================================
 // Pluggporten – lärarsidan: Innehållsstudion (teacher-content.js)
 // ----------------------------------------------------------------------------
-// #/larare/innehall, ombyggd (issue #303) från en tät JSON-vägg till en STUDIO:
+// #/larare/material/plugga, ombyggd (issue #303) från en tät JSON-vägg till en STUDIO:
 //   • BIBLIOTEK (landning): ETT studiokort (#453) med sidhuvud, ämnesflikar,
 //     verktygsrad och sorterbar tabell per arbetsområde (ärlig status, #441).
 //     Klick på rad → utfällda underrader (#454) där frågor/par/texter
@@ -65,7 +65,7 @@ export async function pageLarareInnehall(ctx) {
     console.error("Wizarden kunde inte laddas:", err);
     const container = el(`<div class="teacher-page teacher-dark"></div>`);
     if (!ctx.embedded) {
-      container.appendChild(teacherNav(ctx, "material"));
+      container.appendChild(teacherNav(ctx, "plugga"));
       container.appendChild(teacherHead(ctx, { icon: "book", title: "Innehållsstudion" }));
     }
     container.appendChild(
@@ -155,7 +155,7 @@ export async function pageLarareInnehall(ctx) {
         onItemsSaved: () => refreshAreaList({ quiet: true }),
         role,
         // Använd = välj området för en klass (Klasser → Områden).
-        onUse: () => ctx.go("#/larare/klasser?sektion=omraden"),
+        onUse: () => ctx.go("#/larare/klassen/ser?del=omraden"),
         // Duplicera byggs i #680 (data.duplicateArea) – utan den visas ingen knapp.
         onDuplicate: typeof data.duplicateArea === "function" ? duplicate : null,
       })
@@ -214,7 +214,7 @@ export async function pageLarareInnehall(ctx) {
   });
 
   const container = el(`<div class="teacher-page teacher-dark"></div>`);
-  if (!ctx.embedded) container.appendChild(teacherNav(ctx, "material")); // Material (#806) har redan toppmenyn
+  if (!ctx.embedded) container.appendChild(teacherNav(ctx, "plugga")); // Material (#806) har redan menyn
   // Sidhuvudet (ikon + titel + undertitel) ligger INNE i studiokortet (#453).
   container.appendChild(lib);
   container.appendChild(wizard.element);
