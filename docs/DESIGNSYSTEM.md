@@ -290,7 +290,8 @@ delar överallt. Alla visas i mörkt, ljust och fyra bredder i
   och elevvyer som visas inuti lärarsidan där. Provets elevvy (`.provv-rot`)
   får det av sig själv.
 - **Vakter:** `test/larare-ui-tokens.test.js` (Hav, kontrast, skalor,
-  avgränsning, bootgraf), `test/larare-ui-delar.test.js` (hur delarna fungerar) och
+  avgränsning, bootgraf), `test/larare-ui-delar.test.js` och
+  `test/larare-ui-detaljyta.test.js` (hur delarna fungerar) och
   `test/larare-fargkoder.test.js` (inga lösa färgkoder; listan med dagens
   filer får bara krympa).
 

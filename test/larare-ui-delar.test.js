@@ -1,123 +1,18 @@
 // ============================================================================
-// Lärarsidans byggstenar (#993): hur de fungerar. Detaljytan (stängd från början,
-// byter innehåll, Stäng och Esc, fokus tillbaka), ihopfällbara delar som inte rör
+// Lärarsidans byggstenar (#993): hur de fungerar. Ihopfällbara delar som inte rör
 // varandra, reglage som hoppar tillbaka, osparat, menyn ⋯, flikar och bekräftelse.
 // Körs i mini-DOM:en; utseendet och riktiga tangenter: preview/larare-ui.html.
+// Detaljytan: larare-ui-detaljyta.test.js.
 // Ren Node: node --test test/larare-ui-delar.test.js
 // ============================================================================
 
-import { after, before, beforeEach, describe, it } from "node:test";
+import { before, describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { installeraFirebaseStubbe, installeraWebbStubbe } from "./helpers/firebase-stub-loader.js";
-import { El, Handelse, installeraDom } from "./helpers/prov-mini-dom.js";
+import { installera, klick, lage, lugn, paSidan, tryck } from "./helpers/larare-ui-dom.js";
 
-let ui, dom, doc, smalt = false;
-const klick = (el, detail = 1) => el.dispatchEvent(new Handelse("click", { detail }));
-/** Tangenten når först elementet och sedan dokumentet, som i webbläsaren. */
-const tryck = (key, el = doc.activeElement) => {
-  const e = new Handelse("keydown", { key });
-  el.dispatchEvent(e);
-  for (const fn of [...(doc._ls.keydown || [])]) fn(e);
-  return e;
-};
-const lugn = () => new Promise((r) => setTimeout(r, 0));
-const paSidan = (el) => { doc.body.replaceChildren(el); return el; };
-
-before(async () => {
-  installeraFirebaseStubbe();
-  dom = installeraDom();
-  doc = dom.doc;
-  Object.defineProperty(El.prototype, "isConnected", { configurable: true, get() { return doc.body.contains(this); } });
-  El.prototype.scrollIntoView = () => {};
-  Object.assign(globalThis.window, { scrollY: 0, scrollTo() {} });
-  Object.assign(globalThis, { matchMedia: () => ({ matches: smalt }), innerHeight: 900 });
-  installeraWebbStubbe();
-  ui = await import("../src/larare-ui/index.js");
-});
-after(() => dom.avinstallera());
-beforeEach(() => { smalt = false; doc.body.replaceChildren(); doc.activeElement = null; });
-
-describe("detaljytan", () => {
-  function yta(o = {}) {
-    const bytt = [];
-    const y = ui.detaljyta({
-      lista: ui.rader(["schack", "quiz"].map((id) => ui.rad({ id, namn: id }))), sidnamn: "Vad eleverna ser",
-      visa: (id) => (id === "borta" ? null : { rubrik: `Om ${id}`, innehall: ui.h("p", {}, id) }), onByt: (id) => bytt.push(id), ...o,
-    });
-    paSidan(y.el);
-    const [lista, detalj] = [y.el.querySelector(".lu-lista"), y.el.querySelector(".lu-detalj")];
-    return { y, bytt, lista, detalj, rad: (id) => lista.querySelector(`[data-lu-valj="${id}"]`) };
-  }
-  it("är stängd från början, öppnas av en rad och låter listan ligga kvar", () => {
-    const { y, lista, detalj, rad } = yta();
-    assert.equal(detalj.hidden, true);
-    klick(rad("schack"));
-    assert.equal(detalj.hidden, false);
-    assert.equal(y.vald, "schack");
-    assert.equal(lista.querySelectorAll("[data-lu-valj]").length, 2);
-    assert.equal(rad("schack").getAttribute("aria-current"), "true");
-  });
-  it("visar en sak i taget: en annan rad byter innehållet", () => {
-    const { bytt, detalj, rad } = yta();
-    klick(rad("schack"));
-    klick(rad("quiz"));
-    assert.equal(detalj.querySelectorAll(".lu-detaljrubrik").length, 1);
-    assert.match(detalj.textContent, /Om quiz/);
-    assert.doesNotMatch(detalj.textContent, /schack/);
-    assert.equal(rad("schack").getAttribute("aria-current"), null);
-    assert.deepEqual(bytt, ["schack", "quiz"]);
-  });
-  it("Stäng och Esc stänger, och fokus går tillbaka till raden", () => {
-    const { bytt, detalj, rad } = yta();
-    for (const stang of [() => klick(detalj.querySelector(".lu-stang")), () => tryck("Escape", detalj)]) {
-      klick(rad("quiz"), 0);
-      assert.equal(doc.activeElement, detalj.querySelector(".lu-detaljrubrik"), "tangentbordet följer med in");
-      stang();
-      assert.equal(detalj.hidden, true);
-      assert.equal(doc.activeElement, rad("quiz"));
-    }
-    assert.deepEqual(bytt, ["quiz", null, "quiz", null]);
-    assert.equal(doc._ls.keydown.length, 0, "inget lyssnar kvar");
-  });
-  it("smal skärm: fokus till rubriken, och vägen tillbaka säger vart", () => {
-    smalt = true;
-    const { detalj, rad } = yta();
-    klick(rad("schack"));
-    assert.equal(doc.activeElement, detalj.querySelector(".lu-detaljrubrik"));
-    const tillbaka = detalj.querySelector(".lu-tillbaka");
-    assert.equal(tillbaka.textContent, "Tillbaka till Vad eleverna ser");
-    klick(tillbaka);
-    assert.equal(doc.activeElement, rad("schack"));
-  });
-  it("osparade ändringar håller kvar raden", () => {
-    let far = false;
-    const { y, rad } = yta({ farLamna: () => far });
-    klick(rad("schack"));
-    klick(rad("quiz"));
-    tryck("Escape", rad("schack"));
-    assert.equal(y.vald, "schack");
-    far = true;
-    klick(rad("quiz"));
-    assert.equal(y.vald, "quiz");
-  });
-  it("en rad som inte finns längre lämnar ytan stängd", () => {
-    const { y, detalj, rad } = yta();
-    klick(rad("schack"));
-    assert.equal(y.oppna("borta"), false);
-    assert.equal(detalj.hidden, true);
-    assert.equal(y.vald, null);
-  });
-  it("Esc i en öppen meny stänger bara menyn", () => {
-    const { y, detalj, rad } = yta({ visa: () => ({ rubrik: "x", efter: ui.meny({ namn: "Fler val", val: [{ text: "A" }] }) }) });
-    klick(rad("schack"));
-    klick(detalj.querySelector(".lu-ikonknapp"));
-    tryck("Escape");
-    assert.equal(detalj.querySelector(".lu-menylista").hidden, true);
-    assert.equal(y.vald, "schack");
-    tryck("Escape");
-    assert.equal(y.vald, null);
-  });
-});
+let ui, doc;
+installera();
+before(() => ({ ui, doc } = lage));
 
 it("ihopfällbara delar: aria-expanded följer med, och att öppna en stänger aldrig en annan", () => {
   const delar = ["A", "B", "C"].map((rubrik) => ui.fallbar({ rubrik, innehall: rubrik }));
@@ -241,6 +136,30 @@ describe("bekräftelsen", () => {
     assert.deepEqual([ja, nej], [0, 1]);
     assert.equal(plats.children.length, 0);
     assert.equal(doc.activeElement, knapp);
+  });
+  /** Rubrik, en knapp som öppnar frågan och platsen för den. */
+  function fraga(onJa) {
+    const knapp = ui.knapp({ text: "Ta bort" }), plats = ui.h("div"), rubrik = ui.avsnitt("Klass 5C"), del = ui.h("section", {}, rubrik, knapp, plats);
+    paSidan(ui.h("div", {}, ui.avsnitt("Klasser"), del));
+    knapp.focus();
+    const ruta = ui.bekrafta(plats, { text: "Ta bort?", knapp: "Ja", onJa: () => onJa({ knapp, del }) });
+    klick(ruta.querySelector("button"));
+    return { rubrik };
+  }
+  it("tar onJa bort knappen som öppnade frågan går fokus till närmaste rubrik som finns kvar", async () => {
+    const { rubrik } = fraga(({ knapp }) => knapp.remove());
+    await lugn();
+    assert.equal(doc.activeElement, rubrik);
+    assert.equal(rubrik.getAttribute("tabindex"), "-1");
+    fraga(({ del }) => del.remove());
+    await lugn();
+    assert.equal(doc.activeElement.textContent, "Klasser", "hela avsnittet togs bort");
+  });
+  it("har onJa själv flyttat fokus stannar det där", async () => {
+    const annan = ui.knapp({ text: "Nästa" });
+    fraga(({ del }) => { del.append(annan); annan.focus(); });
+    await lugn();
+    assert.equal(doc.activeElement, annan);
   });
   it("ett fel visas i rutan, och det går att försöka igen", async () => {
     let gang = 0;

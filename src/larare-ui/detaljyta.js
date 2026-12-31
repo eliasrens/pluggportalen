@@ -8,7 +8,7 @@
 // tillbaka (delar.css). Raderna är knappar med data-lu-valj (rad(), tabell()).
 // ============================================================================
 
-import { h, ikon, nyttId, pilfokus } from "./grund.js";
+import { fokusNara, h, ikon, nyttId, pilfokus } from "./grund.js";
 import { knapp } from "./knappar.js";
 
 const SMALT = "(max-width: 1099px)";
@@ -17,11 +17,11 @@ const SMALT = "(max-width: 1099px)";
  * lista: innehållet till vänster. sidnamn: "Vad eleverna ser" ("Tillbaka till …").
  * visa(id) → { rubrik, bild?, under?, efter?, innehall }, eller null när raden inte finns.
  * farLamna() kan svara false för att stanna kvar (osparat().farLamna).
- * onByt(id | null) anropas när ytan öppnas, byter eller stängs, till exempel för adressen.
+ * onByt(id | null) anropas när ytan öppnas, byter eller stängs (även när raden försvunnit), till exempel för adressen.
  */
 export function detaljyta({ lista, sidnamn, visa, farLamna, onByt }) {
   const rubrikId = nyttId("detalj");
-  let vald = null, sidaY = 0;
+  let vald = null, plats = 0, sidaY = 0;
   const vanster = h("div", { class: "lu-lista", on: {
     click: (e) => {
       const b = e.target.closest("[data-lu-valj]");
@@ -33,9 +33,12 @@ export function detaljyta({ lista, sidnamn, visa, farLamna, onByt }) {
   const el = h("div", { class: "lu-yta" }, vanster, hoger);
   const knappar = () => [...vanster.querySelectorAll("[data-lu-valj]")];
   const radFor = (id) => knappar().find((b) => b.getAttribute("data-lu-valj") === id);
+  const iDetaljen = () => hoger.contains(document.activeElement);
+  const tillRubriken = () => hoger.querySelector(".lu-detaljrubrik").focus({ preventScroll: true });
   const smalt = () => matchMedia(SMALT).matches;
 
   function rita() {
+    if (radFor(vald)) plats = knappar().indexOf(radFor(vald));
     const d = vald === null ? null : visa(vald);
     if (d) {
       hoger.replaceChildren(
@@ -70,15 +73,19 @@ export function detaljyta({ lista, sidnamn, visa, farLamna, onByt }) {
   function oppna(id, { fokus = false } = {}) {
     if (id === vald) { if (fokus) hoger.querySelector(".lu-detaljrubrik")?.focus(); return true; }
     if (vald !== null && farLamna?.() === false) return false;
-    if (vald === null) {
+    const forra = vald, inne = iDetaljen();
+    if (forra === null) {
       sidaY = window.scrollY;
       document.addEventListener("keydown", esc);
     }
     medRadenKvar(id, () => { vald = id; rita(); });
     hoger.scrollTop = 0;
-    if (vald === null) { document.removeEventListener("keydown", esc); return false; }
+    if (vald === null) {
+      if (forra === null) document.removeEventListener("keydown", esc); else stada(forra, inne);
+      return false;
+    }
     if (smalt()) window.scrollTo(0, 0);
-    if (fokus || smalt()) hoger.querySelector(".lu-detaljrubrik").focus({ preventScroll: true });
+    if (fokus || inne || smalt()) tillRubriken();
     onByt?.(vald);
     return true;
   }
@@ -86,15 +93,37 @@ export function detaljyta({ lista, sidnamn, visa, farLamna, onByt }) {
     if (vald === null) return true;
     if (farLamna?.() === false) return false;
     const id = vald;
-    document.removeEventListener("keydown", esc);
     medRadenKvar(id, () => { vald = null; rita(); });
-    if (smalt()) window.scrollTo(0, sidaY);
-    const rad = radFor(id);
-    rad?.focus({ preventScroll: true });
-    rad?.scrollIntoView({ block: "nearest" });
-    onByt?.(null);
+    stada(id, true);
     return true;
   }
+  /** Efter varje stängning, även när den valda raden inte finns längre. */
+  function stada(id, flyttaFokus) {
+    document.removeEventListener("keydown", esc);
+    if (smalt()) window.scrollTo(0, sidaY);
+    if (flyttaFokus) {
+      // Är raden borta: den som tog dess plats, annars rubriken över den tomma listan.
+      const rad = radFor(id) ?? knappar()[Math.min(plats, knappar().length - 1)];
+      rad?.focus({ preventScroll: true });
+      rad?.scrollIntoView({ block: "nearest" });
+      if (!rad) fokusNara([vanster]);
+    }
+    onByt?.(null);
+  }
+  /** Rita om detaljerna och markeringen, till exempel när listan har ritats om. Fokus stannar på samma knapp eller fält. */
+  function uppdatera() {
+    const id = vald, inne = iDetaljen(), har = document.activeElement;
+    const nr = inne ? kontroller().indexOf(har) : -1;
+    medRadenKvar(id, rita);
+    if (id === null) return;
+    if (vald === null) return stada(id, inne);
+    if (!inne) return;
+    const ny = kontroller()[nr];
+    if (ny && ny.tagName === har.tagName && namn(ny) === namn(har)) ny.focus({ preventScroll: true });
+    if (!iDetaljen()) tillRubriken();
+  }
+  const kontroller = () => [...hoger.querySelectorAll("button, a, input, select, textarea")];
+  const namn = (e) => e.getAttribute("aria-label") ?? e.textContent;
   /** Lyssnar på hela sidan, för i Safari får en klickad knapp inte fokus. En öppen meny eller dialog går före. */
   function esc(e) {
     if (!el.isConnected) return document.removeEventListener("keydown", esc);
@@ -104,9 +133,7 @@ export function detaljyta({ lista, sidnamn, visa, farLamna, onByt }) {
     stang();
   }
   return {
-    el, oppna, stang,
-    /** Rita om detaljerna och markeringen, till exempel när listan har ritats om. */
-    uppdatera: rita,
+    el, oppna, stang, uppdatera,
     get vald() { return vald; },
   };
 }

@@ -25,14 +25,16 @@
   border-radius: var(--lu-horn-1);
 }
 
-/* --- Text ------------------------------------------------------------------ */
+/* --- Text ------------------------------------------------------------------
+   Rubriker, fält och celler anger alltid sin egen färg: den gamla mörka stilen
+   (.teacher-dark h2, th, input:focus …) gäller tills sidan runt om är ombyggd. */
 .larare-ui .lu-svag { color: var(--lu-text-svag); font-size: var(--lu-text-2); font-weight: 400; }
 .larare-ui .lu-brod { margin: 0; }
-.larare-ui .lu-avsnitt { margin: var(--lu-avst-24) 0 var(--lu-avst-4); font-size: var(--lu-text-4); font-weight: 600; line-height: 1.35; letter-spacing: -0.01em; }
+.larare-ui .lu-avsnitt { margin: var(--lu-avst-24) 0 var(--lu-avst-4); color: var(--lu-text); font-size: var(--lu-text-4); font-weight: 600; line-height: 1.35; letter-spacing: -0.01em; }
 .larare-ui .lu-avsnitt .lu-svag { margin-left: var(--lu-avst-8); letter-spacing: 0; }
 /* Överst i en spalt eller under flikarna står luften redan utanför */
 .larare-ui :is(.lu-spalter > *, .lu-panel) > .lu-avsnitt:first-child { margin-top: 0; }
-.larare-ui .lu-underrubrik { margin: 0 0 var(--lu-avst-4); font-size: var(--lu-text-2); font-weight: 600; }
+.larare-ui .lu-underrubrik { margin: 0 0 var(--lu-avst-4); color: var(--lu-text); font-size: var(--lu-text-2); font-weight: 600; }
 .larare-ui .lu-pagar { color: var(--lu-uppmarksamhet); font-size: var(--lu-text-2); font-weight: 600; }
 .larare-ui .lu-tal { font-variant-numeric: tabular-nums; }
 .larare-ui .lu-ikon { display: inline-grid; flex: none; }
@@ -92,8 +94,10 @@
 .larare-ui .lu-inmatning::placeholder { color: var(--lu-text-svag); opacity: 1; }
 .larare-ui input.lu-kryss {
   appearance: none; display: grid; place-items: center; flex: none; width: 22px; height: 22px; margin: 0;
-  border: 1.5px solid var(--lu-kant); border-radius: var(--lu-horn-1); background: var(--lu-bakgrund); cursor: pointer;
+  border: 1.5px solid var(--lu-kant); border-radius: var(--lu-horn-1); background: var(--lu-bakgrund); accent-color: auto; cursor: pointer;
 }
+/* Fokus är ringen ovan, inte den gamla sidans gröna sken */
+.larare-ui :is(.lu-inmatning, .lu-kryss):focus { border-color: var(--lu-kant); box-shadow: none; }
 .larare-ui input.lu-kryss:checked { border-color: var(--lu-knapp); background: var(--lu-knapp); }
 .larare-ui input.lu-kryss:checked::after { content: ""; width: 7px; height: 12px; border: solid var(--lu-knapp-text); border-width: 0 2.5px 2.5px 0; transform: translateY(-1.5px) rotate(45deg); }
 

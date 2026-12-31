@@ -52,6 +52,26 @@ export function pilfokus(e, alla, { fram = "ArrowDown", bak = "ArrowUp" } = {}) 
   return alla[till];
 }
 
+const RUBRIKER = ".lu-detaljrubrik, .lu-underrubrik, .lu-avsnitt, .lu-sidrubrik, .lu-tomtrubrik";
+/** Står fokus på något som finns kvar på sidan? Tas elementet bort hamnar fokus på body. */
+export const harFokus = () => { const a = document.activeElement; return !!a && a !== document.body && a.isConnected; };
+
+/**
+ * Fokus till närmaste rubrik, när det man stod på är borta. `vag` är elementen inifrån och ut
+ * (foraldrar()), sparade medan de fanns. Finns ingen rubrik får det närmaste elementet fokus.
+ */
+export function fokusNara(vag) {
+  const kvar = vag.filter((e) => e.isConnected);
+  const mal = [...kvar.flatMap((e) => [...e.querySelectorAll(RUBRIKER)]), ...kvar.filter((e) => e !== document.body && e !== document.documentElement)];
+  for (const e of mal) {
+    if (!e.hasAttribute("tabindex")) e.setAttribute("tabindex", "-1");
+    e.focus({ preventScroll: true });
+    if (document.activeElement === e) return; // en dold rubrik kan inte få fokus
+  }
+}
+/** Elementet och allt det ligger i, inifrån och ut. */
+export function foraldrar(e) { const ut = []; for (; e; e = e.parentElement) ut.push(e); return ut; }
+
 let laddar = null;
 /** Hämta stilarna en gång. Väntar högst en kort stund: går det fel visas sidan ändå. */
 export function laddaLarareUi() {

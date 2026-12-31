@@ -7,20 +7,24 @@
 // ============================================================================
 
 import { errText } from "../teacher-shared.js";
-import { h, nyttId } from "./grund.js";
+import { fokusNara, foraldrar, h, harFokus, nyttId } from "./grund.js";
 import { knapp, knapprad } from "./knappar.js";
 
 /**
  * Visa frågan i `plats` (ersätter innehållet). onJa får vara asynkron. Efteråt,
- * och vid Avbryt eller Esc, försvinner rutan och fokus går tillbaka dit det var.
+ * och vid Avbryt eller Esc, försvinner rutan och fokus går tillbaka dit det var. Tog
+ * onJa bort den knappen går fokus till närmaste rubrik, om onJa inte själv flyttat det.
  */
 export function bekrafta(plats, { text, knapp: jaText, tabort = true, onJa, onAvbryt }) {
-  const fore = document.activeElement, id = nyttId("fraga");
+  const fore = document.activeElement, vag = foraldrar(plats), id = nyttId("fraga");
   const fel = h("p", { class: "lu-fel", role: "alert" });
   let upptagen = false;
   const stang = () => {
+    const flyttat = harFokus() && !ruta.contains(document.activeElement);
     ruta.remove();
+    if (flyttat) return;
     if (fore?.isConnected) fore.focus();
+    if (!harFokus()) fokusNara(vag);
   };
   const avbryt = () => { if (!upptagen) { stang(); onAvbryt?.(); } };
   const ja = knapp({ text: jaText, typ: tabort ? "tabort" : "vanlig", onClick: async () => {

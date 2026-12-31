@@ -101,6 +101,16 @@ describe("stilen stannar på lärarsidan", () => {
       }
     }
   });
+  it("den gamla mörka stilen runt om (.teacher-dark h2, th, input:focus …) slår inte igenom", () => {
+    const css = DELAR.map((d) => d[1]).join("\n");
+    const regler = (klass) => [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].filter(([, v]) => v.split(",").some((x) => x.trim() === `.larare-ui .${klass}`)).map((m) => m[2]).join(";");
+    const js = readdirSync(MAPP).filter((f) => f.endsWith(".js")).map((f) => las(`src/larare-ui/${f}`)).join("\n");
+    const rubriker = [...js.matchAll(/\bh\((?:"h[1-6]"|`h\$\{\w+\}`), \{ class: "([\w-]+)/g)].map((m) => m[1]);
+    assert.deepEqual([...new Set(rubriker)].sort(), ["lu-avsnitt", "lu-detaljrubrik", "lu-fallrubrik", "lu-sidrubrik", "lu-tomtrubrik"]);
+    for (const klass of [...rubriker, "lu-underrubrik", "lu-tabell", "lu-cell", "lu-falt"]) assert.match(regler(klass), /(^|[;\s])color: var\(--lu-/, klass);
+    assert.match(css, /:is\(\.lu-inmatning, \.lu-kryss\):focus \{[^}]*border-color: var\(--lu-kant\); box-shadow: none;/);
+    assert.match(regler("lu-cell"), /border-color: var\(--lu-linje\) !important/);
+  });
   it("det som ärvs får body:s värden tillbaka i .lu-orord och i provets elevvy", () => {
     const body = block(utanKommentar(las("src/styles/01-grund.css")), "\n\nbody");
     for (const d of ["font-weight: 500", "font-size: 18px", "line-height: 1.5", "color: var(--text)", "font-family: var(--font)"]) assert.ok(body.includes(d), d);
