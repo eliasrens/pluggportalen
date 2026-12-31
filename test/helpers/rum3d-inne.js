@@ -6,7 +6,6 @@
 import { bilder } from "./tre-rig.js";
 import { Handelse } from "./prov-mini-dom.js";
 import { YTOR, skapaRumRigg } from "./rum3d-scen.js";
-import { matSteg } from "../../src/data-room.js";
 import { ROOM_UPGRADE_IDS, getItem, itemIdFromKey } from "../../src/shop-items.js";
 
 const STORA = ROOM_UPGRADE_IDS.filter((id) => !getItem(id).litet), SMA = ROOM_UPGRADE_IDS.filter((id) => getItem(id).litet);
@@ -29,6 +28,7 @@ export async function skapaInneRigg() {
   const { fonster } = rigg.rig;
   const { skapaInne, harPlats } = await import("../../src/rum3d/rum-inne.js");
   const { skapaMoblering } = await import("../../src/rum3d/rum-mobler.js");
+  const { matSteg } = await import("../../src/data-room.js");
   let oppna = [];
   // scen.vakna() läser performance.now. I appen är det samma klocka som ruta() får, så den måste följa testets också här:
   // annars är scenen vaken hela testet när processen har varit igång länge.

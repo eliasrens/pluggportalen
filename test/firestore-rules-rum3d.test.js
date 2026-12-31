@@ -11,7 +11,9 @@ import { after, before, beforeEach, describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { assertFails, assertSucceeds } from "@firebase/rules-unit-testing";
 import { deleteField, doc, getDoc, setDoc, updateDoc } from "firebase/firestore";
+import { installeraFirebaseStubbe } from "./helpers/firebase-stub-loader.js";
 import { createRollerEnv, seedRoller } from "./helpers/roller-env.js";
+import { MAT_VAROR } from "../src/mat-katalog.js";
 
 let env;
 before(async () => { env = await createRollerEnv("pluggportalen-rules-test-rum3d"); });
@@ -47,6 +49,28 @@ describe("room.tre och extraRooms.<n>.tre (#1009)", () => {
     await assertSucceeds(updateDoc(sd("e4a"), uppAten));
     const efter = (await getDoc(sd("e4a"))).data();
     assert.deepEqual([efter.matTugg, efter.room.tre.saker, efter.room.placements], [{}, {}, START.room.placements]);
+  });
+
+  it("alla tio rätter: de fyra skrivningar som E ger går igenom, och placements är identisk (#1019)", async () => {
+    installeraFirebaseStubbe(); // bara SDK:n från CDN byts ut. Skrivningarna går till emulatorn
+    const { BORT, tugga } = await import("../src/rum3d/rum-andra.js");
+    await (await import("../src/art-items.js")).loadCollectionArt();
+    const ratter = MAT_VAROR.map((v) => v.id);
+    const placements = { soffa: { x: 20, y: 70, rot: 1 }, ...Object.fromEntries(ratter.map((id, i) => [id, { x: 10 + i, y: 60 }])) };
+    const saker = Object.fromEntries(ratter.map((id, i) => [id, { x: -3 + i * 0.5, z: 0, r: 0 }]));
+    let nu = { coins: 40, ownedItems: ["soffa", ...ratter], room: { placements, paletteId: "mynta", tre: { v: 1, saker } }, extraRooms: { 0: { placements: { soffa: { x: 1, y: 70 } } } } };
+    await env.seed((db) => setDoc(doc(db, "studentData", "e4a"), nu));
+    const { extraRooms } = nu;
+    for (const id of ratter) for (const steg of [1, 2, 3, 4]) {
+      const svar = tugga(nu, { id });
+      assert.equal(svar.steg, steg, id);
+      await assertSucceeds(updateDoc(sd("e4a"), Object.fromEntries(Object.entries(svar.patch).map(([vag, v]) => [vag, v === BORT ? deleteField() : v]))));
+      nu = (await getDoc(sd("e4a"))).data();
+      assert.equal(nu.matTugg[id], steg === 4 ? undefined : steg, id);
+      assert.equal(Object.hasOwn(nu.room.tre.saker, id), steg < 4, id);
+      assert.deepEqual([nu.room.placements, nu.extraRooms], [placements, extraRooms], `${id} ${steg}`);
+    }
+    assert.deepEqual([nu.matTugg, nu.room.tre.saker], [{}, {}]);
   });
 
   it("en klasskamrat och en utloggad kan inte ändra rummet", async () => {
