@@ -10,6 +10,9 @@ export const TRE_VERSION = 1;
 // Ett litet rum har samma djup och halva bredden. Storleken kommer alltid från getRoomSize.
 export const RUM_MATT = { normal: { b: 8, d: 6, h: 3 }, litet: { b: 4, d: 6, h: 3 } };
 
+/** Dörren sitter på vänster vägg, som i skissen. */
+export const DORR = { vagg: 1, u: -2, y: 1 };
+
 /** Rutnätet på golvet, och steget längs och uppför väggarna. */
 export const RUTA = 0.5;
 export const VAGG_STEG = 0.25;

@@ -9,10 +9,9 @@ import { getPalette } from "../room-palettes.js";
 import { byggForm, glodMaterial } from "./rum-bygg.js";
 import { INK, TRAM, lada } from "./recept/delar.js";
 import { vaggLage, vaggLangd, vaggSyns } from "./rum-plats.js";
-import { RUM_MATT, RUTA } from "./rum-tal.js";
+import { DORR, RUM_MATT, RUTA } from "./rum-tal.js";
 
 const LISTFARG = "#fff8ea";
-const DORR = { vagg: 1, u: -2, y: 1 }; // som i skissen
 const PX = 64; // per ruta på golvet
 const FORST = -2, SEDAN = -1; // renderOrder
 
