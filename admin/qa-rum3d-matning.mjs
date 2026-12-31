@@ -127,8 +127,14 @@ const FALL = {
 };
 
 const valda = val.fall ? val.fall.split(",") : ["40", "vakt", "stilla", "60", "litet", "litet60", "lag", "hog", "minne"];
-const lasten = last();
-console.log(`Datorns last före: ${tal(lasten.upptaget, 1)} % av ${lasten.karnor} kärnor. Mest: ${lasten.mest.join(", ") || "inget över 10 %"}`);
+const laster = [];
+/** Läses av före varje fall, medan sidan är tom: allt som syns är något annat än mätningen. */
+async function lasLast(fall) {
+  await s.tomSida();
+  const l = last();
+  laster.push({ fall, ...l });
+}
+const visaLast = (l) => `${tal(l.upptaget, 1)} % av ${l.karnor} kärnor${l.mest.length ? ` (${l.mest.join(", ")})` : ""}`;
 let kod = "";
 try { kod = execFileSync("git", ["-C", rot, "describe", "--always", "--dirty"], { encoding: "utf8" }).trim(); } catch { /* ingen git */ }
 s = await oppna({ rot, kort });
@@ -140,6 +146,7 @@ try {
   console.log("| Fall | Moment | Medel, bilder/s | Sämsta sekund | Längsta bildruta, ms | Ritade per s | Ritanrop | … med skuggan | Kod per bildruta, ms | Nivå | Duk |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |");
   for (const f of valda) {
     if (!FALL[f]) throw new Error(`okänt fall: ${f}. Finns: ${Object.keys(FALL).join(", ")}`);
+    await lasLast(f);
     await FALL[f]();
   }
   if (s.fel().length) brister.push(`fel i konsolen: ${s.fel().join("; ")}`);
@@ -149,6 +156,8 @@ try {
   await s.stang();
 }
 
+console.log("\nDatorns last precis före varje fall, enligt top:");
+for (const l of laster) console.log(`- ${l.fall}: ${visaLast(l)}`);
 console.log("\nTid att rita en bild, vänta på kortet:");
 for (const r of rader) if (r.kostarDag) console.log(`- ${r.fall}: ${tal(r.kostarDag, 1)} ms i möbleringen på dagen, ${tal(r.kostarKvall, 1)} ms i rummet på kvällen`);
 const stilla = rader.find((r) => r.moment === "stilla");
@@ -168,5 +177,5 @@ if (mal.length) {
   console.log(`- Längsta bildruta: ${tal(mest("langst").langst)} ms (${mest("langst").fall}, ${mest("langst").moment})`);
 }
 console.log(brister.length ? `\nBRISTER:\n- ${brister.join("\n- ")}` : "\nInga brister.");
-if (val.json) writeFileSync(val.json, JSON.stringify({ kod, lasten, rader, minne, brister }, null, 1));
+if (val.json) writeFileSync(val.json, JSON.stringify({ kod, laster, rader, minne, brister }, null, 1));
 process.exit(brister.length ? 1 : 0);

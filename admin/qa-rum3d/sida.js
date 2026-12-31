@@ -16,7 +16,7 @@
     if (skarm || skugga) bilder.push([skarm, skugga]);
     skarm = skugga = 0;
   };
-  const G = WebGL2RenderingContext.prototype, ytor = new WeakMap(), dukar = new Set();
+  const G = WebGL2RenderingContext.prototype, ytor = new WeakMap(), sedda = new WeakSet(), dukar = []; // svaga: mätaren får inte hålla kvar minne
   const bind = G.bindFramebuffer;
   G.bindFramebuffer = function (mal, yta) {
     if (mal !== this.READ_FRAMEBUFFER) ytor.set(this, yta);
@@ -33,8 +33,9 @@
   const hamta = HTMLCanvasElement.prototype.getContext;
   HTMLCanvasElement.prototype.getContext = function (typ, ...a) {
     const gl = hamta.call(this, typ, ...a);
-    if (gl && String(typ).startsWith("webgl") && !dukar.has(gl)) {
-      dukar.add(gl);
+    if (gl && String(typ).startsWith("webgl") && !sedda.has(gl)) {
+      sedda.add(gl);
+      dukar.push(new WeakRef(gl));
       this.addEventListener("webglcontextlost", () => { if (this.isConnected) m.tappade++; });
     }
     return gl;
@@ -111,7 +112,7 @@
       saker: nycklar.filter((n) => !n.startsWith("djur:")).length, djur: nycklar.filter((n) => n.startsWith("djur:")).length,
       former: m.r?.info.memory.geometries, bilder: m.r?.info.memory.textures, trianglar: m.r?.info.render.triangles,
       ljus: m.scen?.children.filter((o) => o.isPointLight && o.visible && o.intensity > 0).length,
-      oppnaKort: [...dukar].filter((g) => !g.isContextLost()).length,
+      oppnaKort: dukar.filter((g) => g.deref()?.isContextLost() === false).length,
     };
   };
   m.kostar = (ganger = 12) => {
@@ -218,24 +219,24 @@
 
   /** Går runt hela tiden: framåt, en sväng då och då, och runt när något är i vägen. Stannar i rummet. */
   m.ga = async (ms) => {
-    let forra = null, senast = 0, svang = 0, sida = "ArrowLeft", stracka = 0;
+    let forra = null, senast = 0, svang = 0, sida = "ArrowLeft", stracka = 0, motDorr = false;
     await varjeRuta(ms, (t) => {
-      if (t - senast > 400) {
+      if (t - senast > (motDorr ? 100 : 250)) {
         const p = figuren(), nu = { x: p.x, z: p.z }, langd = forra ? Math.hypot(nu.x - forra.x, nu.z - forra.z) : 1;
         stracka += forra ? langd : 0;
         [forra, senast] = [nu, t];
         // Vänder i god tid före en dörr: annars mäts ett annat rum.
-        const motDorr = ["dorr", "dorr-nasta"].some((n) => {
+        motDorr = ["dorr", "dorr-nasta"].some((n) => {
           const d = saker().get(n)?.position, bort = d ? Math.hypot(d.x - p.x, d.z - p.z) : Infinity;
           return d?.lengthSq() > 0 && bort < 2 && Math.cos(Math.atan2(d.z - p.z, d.x - p.x) - hall()) > 0.2;
         });
-        if (langd < 0.35 || motDorr) svang = t + 700;
-        else if (Math.floor(t / 400) % 7 === 0) {
+        if (langd < 0.2 || motDorr) svang = t + 700;
+        else if (Math.floor(t / 250) % 11 === 0) {
           svang = t + 350;
           sida = sida === "ArrowLeft" ? "ArrowRight" : "ArrowLeft";
         }
       }
-      tangent("ArrowUp", true);
+      tangent("ArrowUp", !motDorr);
       tangent(sida, t < svang);
       tangent(sida === "ArrowLeft" ? "ArrowRight" : "ArrowLeft", false);
     });

@@ -102,6 +102,7 @@ export async function oppna({ rot, kort }) {
       (await import("node:fs")).writeFileSync(fil, Buffer.from(data, "base64"));
     },
     vanta,
+    tomSida: () => cdp("Page.navigate", { url: "about:blank" }),
     forbiStoppet: () => vanta(Math.max(0, startad + CHROMES_STOPP_MS - Date.now())),
     async stang() { await c.stang(); srv.stang(); },
   };
