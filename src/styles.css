@@ -13471,6 +13471,7 @@ html:has(.rum3d), html:has(.rum3d) body { overscroll-behavior-x: none; }
 .rum3d .rum3d-gain, .rum3d .rum3d-anvand { background: var(--lila, #7c5cd6); color: #fff; }
 .rum3d-mobleraknapp { position: absolute; left: 12px; top: 66px; min-height: 42px; }
 .rum3d-anvand { position: absolute; left: 50%; bottom: 22px; transform: translateX(-50%); min-height: 48px; font-size: 17px; white-space: nowrap; }
+.rum3d-anvand span { display: inline; } /* också i smala fönster, där 20-varld-ui.css döljer texten på knapparna */
 .rum3d-pilar, .rum3d-hoppa { display: none; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 .rum3d-finger .rum3d-tryck { display: none; }
 .rum3d-finger .rum3d-gor::first-letter { text-transform: uppercase; }
