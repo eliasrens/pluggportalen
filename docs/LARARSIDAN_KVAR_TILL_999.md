@@ -30,9 +30,10 @@ Bocka av med commit eller prov. Filerna och raderna gäller den gren där felet 
 
 ## Måste provas
 
+- [ ] Sökfältet (#998): 1920 px i mörkt och ljust, uppmätt kontrast och vad en skärmläsare får höra.
 - [ ] **Två lärare efter varandra i samma flik:** logga ut som en och in som en annan utan att ladda om. Inget från den förra får
   finnas kvar: klasser, elever, vald klass, ifyllda fält eller öppna detaljer. Prova alla sidor, som två årskurslärare och som admin
-  följd av årskurslärare. Felet fanns i sökningen (#998) och kan finnas på fler ställen som sparar i minnet.
+  följd av årskurslärare. Sökfältet är rättat men bara provat i node. Felet fanns i sökningen (#998) och kan finnas på fler ställen som sparar i minnet.
 - [ ] Hela sviten med firebase-paketen på plats: 19 testfiler kunde inte starta utan dem (#997).
 - [ ] De sex flödena mot emulatorn, som guiden listar. Testfilen är borta och skrivs om (#997). Även sidorna i webbläsaren mot emulatorn.
 - [ ] Hela Tab-genomgången och riktig bild- och platssökning i Hitta rätt! (#997).
