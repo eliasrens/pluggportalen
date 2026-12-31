@@ -38,8 +38,8 @@ import { DEFAULT_AVATAR } from "../../avatars.js";
 const RETRY_MS = 5_000;
 
 /**
- * Riktiga laddaren: klassprojektionen (1 getDoc, sessionscachad 30 s). För
- * eleven hämtas de egna klasserna, övriga elever får standardavataren.
+ * Riktiga laddaren: klassprojektionen (1 getDoc, sessionscachad 30 s). Eleven
+ * läser bara sina egna klasser – andra klassers elever får standardavataren.
  */
 async function projectionLoad(classId, { fresh = false } = {}) {
   const [dc, { kanLasaKlass }] = await Promise.all([import("../../data-content.js"), import("../../data-classes.js")]);

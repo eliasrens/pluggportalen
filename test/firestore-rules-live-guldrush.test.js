@@ -64,7 +64,7 @@ beforeEach(async () => {
   await testEnv.withSecurityRulesDisabled(async (ctx) => {
     const db = ctx.firestore();
     await setDoc(doc(db, "classes", "4b"), { name: "4B", studentIds: ["alma", "bo", "omar"] });
-    for (const u of ["alma", "bo", "omar"]) await setDoc(doc(db, "students", u), { namn: u });
+    for (const u of ["alma", "bo", "omar"]) await setDoc(doc(db, "students", u), { namn: u, classIds: ["4b"] });
   });
   await seed("lobby", { ...sessionDoc(), createdAt: ts(-H) });
   await seed("pagar", liveDoc());
@@ -115,7 +115,7 @@ describe("Guldrushen: skapa sessionen", () => {
     await assertFails(b3.commit(), "antalet måste stämma");
   });
 
-  it("facit kan eleven aldrig läsa; frågorna (utan facit) kan alla inloggade läsa; ingen ändrar dem", async () => {
+  it("facit kan eleven aldrig läsa; frågorna (utan facit) kan klassens elever läsa; ingen ändrar dem", async () => {
     await assertFails(getDoc(doc(elev("alma"), "liveSessions", "quiz", "grPrivate", "snapshot")));
     await assertSucceeds(getDoc(doc(teacher(), "liveSessions", "quiz", "grPrivate", "snapshot")));
     await assertSucceeds(getDoc(doc(elev("alma"), "liveSessions", "quiz", "grPublic", "questions")));

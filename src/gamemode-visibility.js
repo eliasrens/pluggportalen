@@ -367,14 +367,16 @@ export function visibleVillageClasses(classes, meId) {
 
 /**
  * Det som visar eller blandar uppgifter MELLAN klasser, del för del. Det enda
- * stället i klienten: vyerna frågar visar("…").
+ * stället i klienten: vyerna frågar visar("…"). Reglerna och hittaRattSubmit
+ * läser inte listan – eleven läser bara sina egna klasser oavsett läget här.
  *   grannbyar   skylten "Andra byar", #/elev/skolan och #/elev/grannby
  *   besok       hus, rum och Klasscenter i en annan klass
  *   topplistor  skolans listor i Hitta rätt och Matchdagen, Mattematchens Topp 25
  *   utmaningar  Mattematchens Klasskamp
  *   live        Live-matcher med fler än en klass
- * grannbyar och besok behöver också att elevens klasslista (data-classes.js
- * getClasses) hämtar de andra klasserna.
+ * Att slå på en del kräver också regler som släpper läsningen, och för grannbyar
+ * och besok att elevens klasslista (data-classes.js getClasses) hämtar de andra
+ * klasserna.
  * globalThis.__PP_MELLAN_KLASSER ersätter hela listan (testerna).
  */
 export const MELLAN_KLASSER = Object.freeze({

@@ -70,10 +70,10 @@ beforeEach(async () => {
     await setDoc(doc(db, "classes", "4b"), { name: "4B", studentIds: ["alma", "omar"] });
     await setDoc(doc(db, "classes", "5e"), { name: "5E", studentIds: ["clara"] });
     await setDoc(doc(db, "classes", "3a"), { name: "3A", studentIds: ["utan"] });
-    await setDoc(doc(db, "students", "alma"), { namn: "Alma" });
-    await setDoc(doc(db, "students", "omar"), { namn: "Omar" });
-    await setDoc(doc(db, "students", "clara"), { namn: "Clara" });
-    await setDoc(doc(db, "students", "utan"), { namn: "Utan" });
+    await setDoc(doc(db, "students", "alma"), { namn: "Alma", classIds: ["4b"] });
+    await setDoc(doc(db, "students", "omar"), { namn: "Omar", classIds: ["4b"] });
+    await setDoc(doc(db, "students", "clara"), { namn: "Clara", classIds: ["5e"] });
+    await setDoc(doc(db, "students", "utan"), { namn: "Utan", classIds: ["3a"] });
     await setDoc(doc(db, "mathCompetitions", "mm1"), competition());
     await setDoc(doc(db, "mathCompetitions", "kommande"), competition({ startAt: ts(H), endAt: ts(2 * H) }));
     await setDoc(doc(db, "mathCompetitions", "slut"), competition({ startAt: ts(-2 * H), endAt: ts(-H) }));
@@ -166,14 +166,19 @@ describe("Mattematchen: svar + räknare", () => {
     await assertFails(deleteDoc(ref));
   });
 
-  it("läsning: Topp 25 + klasskamp för alla, egen statistik/svar bara för en själv", async () => {
+  it("läsning: klassens Topp 25 och räknare, egen statistik/svar bara för en själv", async () => {
     await assertSucceeds(commit(elev("alma"), mm("alma")));
     const db = elev("omar");
     const scores = collection(db, "mathCompetitions", "mm1", "scores");
-    await assertSucceeds(getDocs(query(scores, orderBy("correct", "desc"), limit(25))));
-    await assertFails(getDocs(query(scores, orderBy("correct", "desc"), limit(26))));
+    const topp = (samling, n) => getDocs(query(samling, where("classId", "==", "4b"), orderBy("correct", "desc"), limit(n)));
+    await assertSucceeds(topp(scores, 25));
+    await assertFails(topp(scores, 26));
+    await assertFails(topp(collection(elev("clara"), "mathCompetitions", "mm1", "scores"), 25));
+    await assertFails(getDocs(query(scores, orderBy("correct", "desc"), limit(25))));
     await assertFails(getDocs(scores));
-    await assertSucceeds(getDocs(collection(db, "mathCompetitions", "mm1", "classCounters")));
+    const raknare = (d) => query(collection(d, "mathCompetitions", "mm1", "classCounters"), where("classId", "==", "4b"));
+    await assertSucceeds(getDocs(raknare(db)));
+    await assertFails(getDocs(raknare(elev("clara"))));
     await assertFails(getDoc(doc(db, "mathCompetitions", "mm1", "studentStats", "alma")));
     await assertSucceeds(getDoc(doc(elev("alma"), "mathCompetitions", "mm1", "studentStats", "alma")));
     await assertFails(getDocs(collection(db, "mathCompetitions", "mm1", "answers")));
@@ -196,7 +201,9 @@ describe("Mattematchen: svar + räknare", () => {
 
 describe("Live: sessioner, närvaro, svar", () => {
   it("lärare skapar lobby; ALLA lärare styr; elever kan inte", async () => {
-    const create = { ...sessionDoc(), createdBy: "larare1", createdAt: serverTimestamp() };
+    const create = {
+      ...sessionDoc({ participatingClassIds: ["4b"], classDivisors: { "4b": 17 } }), createdBy: "larare1", createdAt: serverTimestamp(),
+    };
     await assertFails(setDoc(doc(elev("alma"), "liveSessions", "s2"), create));
     await assertSucceeds(setDoc(doc(teacher(), "liveSessions", "s2"), create));
     await assertFails(setDoc(doc(teacher(), "liveSessions", "s3"), { ...create, status: "live" }));
@@ -279,7 +286,8 @@ describe("Live: sessioner, närvaro, svar", () => {
     await assertSucceeds(getDocs(collection(teacher(), "liveSessions", "live1", "counters")));
     await assertSucceeds(getDocs(collection(teacher(), "liveSessions", "live1", "players")));
     await assertSucceeds(getDocs(query(collection(elev("omar"), "liveSessions"),
-      where("participatingClassIds", "array-contains", "4b"))));
+      where("status", "in", ["lobby", "live"]), where("participatingClassIds", "array-contains-any", ["4b"]))));
+    await assertFails(getDocs(query(collection(elev("omar"), "liveSessions"), where("participatingClassIds", "array-contains", "5e"))));
     await assertSucceeds(getDoc(doc(elev("alma"), "liveSessions", "live1", "players", "alma")));
     await assertFails(getDoc(doc(elev("omar"), "liveSessions", "live1", "players", "alma")));
     await assertFails(getDocs(collection(elev("omar"), "liveSessions", "live1", "counters")));

@@ -27,7 +27,8 @@
 //                joinedAt, lastSeenAt }],  // alla anslutna (lärare, tider i ms)
 //                                    // – avatarer/händelser (#571), närvaro (#559)
 //     result,                        // sparad historik (efter slut) eller null
-//     stangd,                        // true = matchen går inte längre att läsa
+//     stangd,                        // true = eleven läser inte längre matchen (en
+//                                    // avslutad match mellan klasser, efter en timme)
 //     now,                           // server-korrigerad tid för renderingen
 //   }
 //
@@ -88,7 +89,7 @@ export function subscribeLiveSession(sid, cb, opts = {}) {
   let lastKey = "";
   let countersOn = false;
   let closed = false;
-  let stangd = false; // matchen går inte längre att läsa
+  let stangd = false; // eleven läser inte längre matchen (en avslutad match mellan klasser)
   let finishTried = false;
   let resultTimer = 0;
   let endsTried = false;

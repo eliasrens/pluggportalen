@@ -36,9 +36,9 @@ beforeEach(async () => {
   });
 });
 
-describe("Klass-projektion (#231/#232): läs öppet, skriv för klassmedlem", () => {
-  // Projektionen bär bara kosmetisk översikts-data; läsning är öppen för
-  // inloggade (speglar #114), skrivning kräver klassmedlemskap (eller lärare).
+describe("Klass-projektion (#231/#232): läsning och skrivning för klassen", () => {
+  // Projektionen bär bara kosmetisk översikts-data; läsning och skrivning kräver
+  // klassmedlemskap (eller lärare).
   beforeEach(async () => {
     await testEnv.withSecurityRulesDisabled(async (ctx) => {
       const db = ctx.firestore();
@@ -48,9 +48,9 @@ describe("Klass-projektion (#231/#232): läs öppet, skriv för klassmedlem", ()
     });
   });
 
-  it("inloggad elev FÅR läsa en klass-projektion (även icke-medlem, kosmetiskt)", async () => {
+  it("klassens elev läser, en elev i en annan klass inte (classProjections)", async () => {
     await assertSucceeds(getDoc(doc(elev("elev1"), "classProjections", "6a")));
-    await assertSucceeds(getDoc(doc(elev("elev2"), "classProjections", "6a")));
+    await assertFails(getDoc(doc(elev("elev2"), "classProjections", "6a")));
   });
 
   it("obehörig (ej inloggad) får INTE läsa eller skriva projektionen", async () => {
@@ -111,7 +111,7 @@ describe("Klass-projektion (#231/#232): läs öppet, skriv för klassmedlem", ()
   });
 });
 
-describe("Klassprojekt (#331): läs öppet, skriv för klassmedlem (speglar projektionen)", () => {
+describe("Klassprojekt (#331): läsning och skrivning för klassen (speglar projektionen)", () => {
   // classProjects/{classId} bär klass-gemensam, okänslig insamlings-data
   // (mål/insamlat/bidrag till byns gemensamma ytor) – samma postur som
   // classProjections. ⚠️ Regeln är LIVE först efter
@@ -127,9 +127,9 @@ describe("Klassprojekt (#331): läs öppet, skriv för klassmedlem (speglar proj
     });
   });
 
-  it("inloggad elev FÅR läsa klassprojekt (även icke-medlem)", async () => {
+  it("klassens elev läser, en elev i en annan klass inte (classProjects)", async () => {
     await assertSucceeds(getDoc(doc(elev("elev1"), "classProjects", "6a")));
-    await assertSucceeds(getDoc(doc(elev("elev2"), "classProjects", "6a")));
+    await assertFails(getDoc(doc(elev("elev2"), "classProjects", "6a")));
   });
 
   it("obehörig (ej inloggad) får INTE läsa eller skriva", async () => {
