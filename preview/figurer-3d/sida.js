@@ -142,9 +142,9 @@ async function starta() {
 
   /** Dagens bild har luft under fötterna: ställ figuren där bildens fötter är, så att de går att lägga på varandra. */
   async function stallIn(ny, id) {
+    stativ.add(ny.grupp);
     const { golv } = (await register.figurer[id]()).recept.matt;
     ny.grupp.position.y = (BILDENS_GOLV - golv) / 80;
-    stativ.add(ny.grupp);
   }
 
   byt = async () => {
@@ -161,7 +161,7 @@ async function starta() {
     if (!visas) return;
     figur.satEnkel(val.form === "enkel");
     figur.satRorelse(val.rorelse);
-    if (frusen !== null) figur.stega(frusen);
+    figur.stega(frusen ?? 0);
     for (const [namn, sak] of Object.entries(mobler)) sak.visible = namn === val.rorelse;
     rita(dukar);
     const ritanrop = renderer.info.render.calls - (val.rorelse in mobler ? 1 : 0), trianglar = figur.trianglar();

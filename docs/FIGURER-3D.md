@@ -100,3 +100,96 @@ En mjuk fläck på golvet, som i provet. Den göms av sig själv när figuren si
 ### Ljuset
 
 Materialet är som möblernas i `rum3d/rum-bygg.js`: matt, färg per hörn, och konturen i samma geometri med samma färg i allt ljus. Figuren lyser dessutom hälften själv, så att färgerna håller sig nära bildens. På kvällen tonas det med samma färg som rummets platta bilder: `figur.satEgenljus(0xa9a4d2)`, och `0xffffff` på dagen.
+
+### Den enklare formen
+
+Samma recept med färre steg i varje form, runt en fjärdedel av trianglarna. Använd den när figuren är **under 200 bildpunkter hög** på skärmen. Då syns ingen skillnad. I närbild blir konturen kantig.
+
+| | Hel | Enklare | Hel, fem plagg | Enklare, fem plagg |
+|---|---|---|---|---|
+| Räven | 12 486 | 3 334 (27 %) | 24 540 | 7 292 |
+| Katten | 12 084 | 3 284 (27 %) | 24 138 | 7 242 |
+| Pingvinen | 8 116 | 2 387 (29 %) | 20 170 | 6 345 |
+
+Gränser i testet: 13 000 och 4 000 trianglar för en figur, 5 000 och 1 800 för ett plagg.
+
+### Ritanrop
+
+Högst fyra, hur många plagg figuren än bär: kroppen, alla kläder, det genomskinliga i kläderna, och skuggan. Mätt med `renderer.info` på provsidan.
+
+## Lägg till en figur
+
+1. Skriv `src/figur3d/figurer/<avatar-id>.js`. Utgå från `cat.js` (vanlig kropp) eller `penguin.js` (egen kropp).
+2. Lägg en rad under `figurer` i `register.js`.
+3. Ta bort id:t ur `test/helpers/figur3d-saknas.js`.
+4. Kör testerna och mät siluetten (nedan).
+
+```js
+export const recept = {
+  matt: skapaMatt({ kropp, huvud, ansikte, vila, hals, svans, sticker }), // fasten.js: kläderna läser det här
+  delar: (matt) => [ /* del(), ritat(), black(), arm(), benen(), ogon() … ur delar.js */ ],
+};
+```
+
+Mått och punkter tas rakt ur SVG-konsten: x åt höger, y nedåt, 100 × 120. z är framåt. Formerna finns i `nat.js`. **Bygg alla former inne i `delar()`**, inte på modulnivå, annars får den enklare formen lika många trianglar. Bygger receptet ett eget `rutnat` frågar det `antal(steg)`.
+
+`matt` måste stämma med det som ritas, för det är allt kläderna vet om figuren. Alla fält står överst i `fasten.js`. Det som skiljer sig från räven anges, resten fylls i. Det som sticker upp genom en hatt (öron, horn, antenn) står i `sticker`.
+
+## Lägg till ett plagg
+
+1. Skriv `src/figur3d/plagg/<plaggets id>.js`.
+2. Lägg en rad under rätt plats i `register.js`.
+3. Ta bort id:t ur `test/helpers/figur3d-saknas.js`.
+4. Titta på plagget på alla registrerade figurer, i alla sex rörelser.
+
+```js
+export const recept = { plats: "hatt", delar: ({ hatt }) => passaHatt(keps(), hatt) };
+```
+
+| Plats | Led | Mått att läsa |
+|---|---|---|
+| hatt | `huvud` | `hatt`, `sticker`. Rita hatten för standardhuvudet och låt `passaHatt` flytta den |
+| ansikte | `huvud` | `ansikte.yta`, `ansikte.ogon`, `ansikte.mun`, `huvud.bredd(y)` för skalmar |
+| hals | `bal` | `kropp`, `hals` |
+| hand | `handH` | `hand.H`. Leden hålls upprätt när armen svänger |
+| rygg | `bal` | `rygg`, `svans` |
+
+- Inget plagg får ha figurens namn i koden. Saknas ett mått läggs det till i `fasten.js`.
+- Genomskinligt görs med `glas()`. En sådan del har ingen kontur, för den hade synts genom delen. Behövs en kant ritas den som en egen del, som bågen runt ett glasögonglas. Är saken täckande i dagens bild ska den vara det i 3D också.
+- `preview/figurer-3d/testplagg.js` har provisoriska glasögon, ballong och mantel. De visar hur fästena används och tas bort när de riktiga finns. Se dem med `?testplagg=1`.
+
+## Provsidan och mätningen
+
+`preview/preview-figurer-3d.html` visar allt som finns i registret. Adressen tar `?figur=fox&rorelse=ga&klader=keps,parlhalsband&vrid=30&enkel=1&tid=0`.
+
+Knappen **Mät siluetterna** eller konsolen ger likheten i procent:
+
+```js
+await matSiluett("fox")                        // { fram: 94.9, bak: 85.3, fargFram, fargBak, trianglar }
+await matAlla({ klader: ["keps"], enkel: true }) // alla registrerade figurer
+```
+
+Metoden är provets: 3D-figuren och dagens bild ritas i 280 × 352 bildpunkter, och siluetten är det båda täcker delat med det någon av dem täcker. Färgtalet är medelskillnaden per färgkanal, 0–255.
+
+| | Fram | Bak | Provet, samma mätning | Enklare form |
+|---|---|---|---|---|
+| Räven | 94,9 % | 85,3 % | 94,6 / 84,6 % | 94,2 / 84,3 % |
+| Katten | 94,0 % | 96,6 % | 93,5 / 96,1 % | 92,7 / 94,5 % |
+| Pingvinen | 98,5 % | 99,1 % | 98,3 / 98,4 % | 98,0 / 98,2 % |
+
+Formerna är desamma som i provet. Skillnaden kommer av att provets duk var mindre än mätrutan.
+
+## Tester
+
+`test/figur3d-rum.test.js` (det rummet räknar med), `test/figur3d-klader.test.js` (ritanrop, klädval, frigöring) och `test/figur3d-register.test.js` (katalogerna, recepten, laddningen). Listan över det som saknar 3D ska stämma exakt: testet blir rött både när ett id saknas i listan och när ett står kvar för länge.
+
+## Valen
+
+- **En figur är ett skinn med leder.** Kroppen och konturen är en geometri, som möblerna i 3D-rummet. Alla kläder slås ihop till en till, som byggs om vid klädbyte (runt 20 ms). Annars hade fem plagg blivit sju ritanrop.
+- **Saknas något göms hela 3D-figuren** i stället för att visas utan plagget.
+- **Sista klädvalet vinner.** Varje val väntar in sina recept, och ett val som inte längre är det senaste byggs aldrig. Alla löften svarar för det som visas till slut.
+- **Fästena räknas ut ur figurens form** (`skapaMatt`), så att ett recept bara anger det som skiljer.
+- **Handen har en egen led** som hålls upprätt. Annars hade en ballong pekat bakåt när armen svänger.
+- **Fötterna står på y = 0 på riktigt.** I dagens bilder svävar pingvinen 2 mått högre än räven. I 3D står båda på golvet.
+- **Gången:** foten som går bakåt står på golvet och den andra lyfts. I tempo 1 är rörelsen annars provets, med 2,4 steg per sekund. I högre tempo svänger benen mer, och mellan stegen är båda fötterna i luften, som små skutt. I rummets 2,5 m/s blir det 4,0 steg per sekund för räven och katten och 4,4 för pingvinen, i stället för 7,6 med lika långa steg som i tempo 1. Foten som är på golvet följer det inom några procent i alla tempon.
+- **En ny figur på eleven är en ny `skapaFigur`**, inte ett byte. Då behöver inget i figuren kunna bli något annat.

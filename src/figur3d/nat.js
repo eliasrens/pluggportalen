@@ -180,7 +180,8 @@ export const langsYtan = (nat, yta, cx) => ({ tri: nat.tri, pos: nat.pos.map(([x
 
 /** Lägger ett platt nät [x, y] på ytan. sida −1 = på baksidan. */
 export function pa(nat, yta, lyft = 0.3, sida = 1) {
-  const n = { pos: nat.pos.map(([x, y]) => [x, y, sida * (yta(x, y) + lyft)]), tri: nat.tri };
+  const ut = detalj === 1 ? lyft : 2 * lyft; // stora trianglar skär annars ner i ytan
+  const n = { pos: nat.pos.map(([x, y]) => [x, y, sida * (yta(x, y) + ut)]), tri: nat.tri };
   const z = normaler(n).reduce((s, v) => s + v[2], 0);
   return z * sida < 0 ? vand(n) : n;
 }
