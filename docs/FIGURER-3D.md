@@ -1,6 +1,6 @@
 # Figurerna i 3D
 
-Elevens figur med kläder i 3D: `src/figur3d/` (#1032, epic #1031). Modulen är inte inkopplad i appen än. Provet som ledde hit finns i [FIGURER-3D-PROV.md](FIGURER-3D-PROV.md).
+Elevens figur med kläder i 3D: `src/figur3d/` (#1032, epic #1031). 24 figurer finns: provets tre och de 21 på standardkroppen (#1033). Modulen är inte inkopplad i appen än. Provet som ledde hit finns i [FIGURER-3D-PROV.md](FIGURER-3D-PROV.md).
 
 Titta själv: `preview/preview-figurer-3d.html`.
 
@@ -119,7 +119,7 @@ Högst fyra, hur många plagg figuren än bär: kroppen, alla kläder, det genom
 
 ## Lägg till en figur
 
-1. Skriv `src/figur3d/figurer/<avatar-id>.js`. Utgå från `cat.js` (vanlig kropp) eller `penguin.js` (egen kropp).
+1. Skriv `src/figur3d/figurer/<avatar-id>.js`. Utgå från `bjorn.js` (vanlig kropp, byggd av `standard.js`) eller `penguin.js` (egen kropp).
 2. Lägg en rad under `figurer` i `register.js`.
 3. Ta bort id:t ur `test/helpers/figur3d-saknas.js`.
 4. Kör testerna och mät siluetten (nedan).
@@ -131,7 +131,9 @@ export const recept = {
 };
 ```
 
-Mått och punkter tas rakt ur SVG-konsten: x åt höger, y nedåt, 100 × 120. z är framåt. Formerna finns i `nat.js`. **Bygg alla former inne i `delar()`**, inte på modulnivå, annars får den enklare formen lika många trianglar. Bygger receptet ett eget `rutnat` frågar det `antal(steg)`.
+Mått och punkter tas rakt ur SVG-konsten: x åt höger, y nedåt, 100 × 120. z är framåt. Formerna finns i `nat.js`. **Bygg alla former inne i `delar()`**, inte på modulnivå, annars får den enklare formen lika många trianglar. `standard.js` har standardkroppen, huvudet, öronen, nospartiet, munnarna och svansen ur `art-style.js`. `form()` gör en kudde av en sluten path i bilden: horn, man, vingar, skägg.
+
+Bygger receptet ett eget `rutnat` frågar det `antal(steg)`.
 
 `matt` måste stämma med det som ritas, för det är allt kläderna vet om figuren. Alla fält står överst i `fasten.js`. Det som skiljer sig från räven anges, resten fylls i. Det som sticker upp genom en hatt (öron, horn, antenn) står i `sticker`.
 
@@ -179,9 +181,46 @@ Metoden är provets: 3D-figuren och dagens bild ritas i 280 × 352 bildpunkter, 
 
 Provet är mätt om med lika stor duk. Formerna är desamma, så skillnaden på någon tiondel är brus.
 
+### De 21 på standardkroppen (#1033)
+
+Bilder: [fram och bak bredvid dagens bild](figurer-3d/fram-och-bak.webp), [från sidan och i rörelse](figurer-3d/rorelser-21.webp) (rutan klipper toppen när figuren sitter eller hoppar).
+
+| Figur | Fram | Bak | Enklare form, fram / bak | Trianglar | Enklare |
+|---|---|---|---|---|---|
+| Hund (`dog`) | 96,3 % | 97,9 % | 94,3 / 95,6 % | 11 437 | 3 112 |
+| Panda (`panda`) | 97,8 % | 98,0 % | 95,8 / 95,3 % | 11 240 | 2 958 |
+| Groda (`frog`) | 97,5 % | 97,7 % | 96,3 / 95,3 % | 9 856 | 2 562 |
+| Enhörning (`unicorn`) | 95,3 % | 97,0 % | 93,9 / 95,4 % | 12 464 | 3 500 |
+| Drake (`dragon`) | 92,3 % | 95,6 % | 90,8 / 93,5 % | 11 197 | 3 116 |
+| Lejon (`lion`) | 93,1 % | 95,6 % | 92,1 / 94,7 % | 11 924 | 3 264 |
+| Koala (`koala`) | 97,9 % | 98,1 % | 95,5 / 95,0 % | 11 120 | 2 946 |
+| Björn (`bjorn`) | 97,8 % | 98,0 % | 95,8 / 95,3 % | 11 120 | 2 946 |
+| Tiger (`tiger`) | 95,8 % | 92,0 % | 93,6 / 88,9 % | 12 946 | 3 708 |
+| Kanin (`rabbit`) | 97,3 % | 97,9 % | 95,3 / 95,3 % | 10 478 | 2 752 |
+| Gris (`pig`) | 95,7 % | 96,5 % | 94,3 / 94,5 % | 9 580 | 2 610 |
+| Ko (`cow`) | 95,4 % | 97,3 % | 93,4 / 95,1 % | 12 209 | 3 175 |
+| Apa (`monkey`) | 95,5 % | 97,7 % | 93,4 / 95,6 % | 12 224 | 3 226 |
+| Hamster (`hamster`) | 97,5 % | 96,5 % | 96,0 / 94,4 % | 12 272 | 3 202 |
+| Mus (`mouse`) | 95,9 % | 97,0 % | 93,4 / 94,1 % | 11 624 | 3 216 |
+| Kyckling (`chick`) | 97,0 % | 97,3 % | 95,5 / 95,1 % | 8 268 | 2 282 |
+| Varg (`wolf`) | 94,8 % | 96,6 % | 93,4 / 95,1 % | 12 164 | 3 296 |
+| Rådjur (`deer`) | 97,4 % | 97,6 % | 95,6 / 95,1 % | 11 584 | 3 086 |
+| Tvättbjörn (`raccoon`) | 94,9 % | 96,6 % | 93,4 / 95,3 % | 12 908 | 3 460 |
+| Elefant (`elephant`) | 98,0 % | 98,2 % | 95,4 / 94,9 % | 10 892 | 2 890 |
+| Get (`goat`) | 97,7 % | 97,8 % | 95,8 / 95,3 % | 11 092 | 2 874 |
+
+Alla ligger över 90 % i hela formen. De lägsta:
+
+- **Tigern bakifrån, 92,0 %** (88,9 % i den enklare formen). Tigerns baksida är handritad med en längre svans än framsidan har. 3D-figuren har bara en svans, och den följer framsidan. Ränderna och den mörka tippen kommer från baksidan och syns därför också framifrån.
+- **Draken framifrån, 92,3 %, och lejonet, 93,1 %.** Hornens, spadsvansens och manens spetsar är lite kortare och smalare än i bilden, för konturen i 3D rundar av dem.
+
+Mätt med keps och pärlhalsband ligger alla på 90 % eller mer utom draken framifrån, 89,5 %. Draken är lägst redan utan kläder, och hatten är större än i bilden, se nedan.
+
+`await bildkarta({ figurer, kolumner, spalter, bredd })` i konsolen gör en sådan karta sist på provsidan (`preview/figurer-3d/karta.js`).
+
 ## Tester
 
-`test/figur3d-rum.test.js` (det rummet räknar med), `test/figur3d-klader.test.js` (ritanrop, klädval, frigöring) och `test/figur3d-register.test.js` (katalogerna, recepten, laddningen). Listan över det som saknar 3D ska stämma exakt: testet blir rött både när ett id saknas i listan och när ett står kvar för länge.
+`test/figur3d-rum.test.js` (det rummet räknar med), `test/figur3d-klader.test.js` (ritanrop, klädval, frigöring) och `test/figur3d-register.test.js` (katalogerna, recepten, laddningen). `test/figur3d-figurer.test.js` jämför de 21 med dagens konst: färgerna, att ingen del är lös och att fästena stämmer. Listan över det som saknar 3D ska stämma exakt: testet blir rött både när ett id saknas i listan och när ett står kvar för länge.
 
 ## Valen
 
@@ -193,3 +232,21 @@ Provet är mätt om med lika stor duk. Formerna är desamma, så skillnaden på 
 - **Fötterna står på y = 0 på riktigt.** I dagens bilder svävar pingvinen 2 mått högre än räven. I 3D står båda på golvet.
 - **Gången:** foten som går bakåt står på golvet och den andra lyfts. I tempo 1 är rörelsen annars provets, med 2,4 steg per sekund. I högre tempo svänger benen mer, och mellan stegen är båda fötterna i luften, som små skutt. I rummets 2,5 m/s blir det 4,0 steg per sekund för räven och katten och 4,4 för pingvinen, i stället för 7,6 med lika långa steg som i tempo 1. Foten som är på golvet följer det inom några procent i alla tempon.
 - **En ny figur på eleven är en ny `skapaFigur`**, inte ett byte. Då behöver inget i figuren kunna bli något annat.
+
+### Figurerna mot kläderna (#1033)
+
+- **Elefantens snabel** hänger framför halsbandet. Bandet hänger lägre än på andra (`hals.fram` 73), så att smycket syns under snabeln. I dagens bild ligger smycket ovanpå snabeln.
+- **Enhörningens horn** döljs av kepsen, som i bilden. Det står rakt upp från hjässan och finns i `sticker`, så en lägre hatt får hornet genom sig.
+- **Rådjurets och drakens horn** döljs också av kepsen, som i bilden. Därför är hatten ungefär 15 % större på dem (`hatt`).
+- **Grodans hatt** sitter 9 mått högre än i bilden, ovanpå ögonbulorna. På bildens plats hade den täckt ögonen.
+- **Grodans `ansikte.ogon`** är där ögonen sitter, uppe på hjässan (y 17). Dagens glasögon sitter längre ner, på y 34, under ögonen. I 3D hamnar de framför ögonen.
+- **Drakens vingar** står i `rygg.vingar`. En mantel hänger mellan dem.
+- **Lejonets man** står i `sticker` och sticker ut runt hatten, som i bilden.
+
+### Figurerna mot bilden (#1033)
+
+- **Svansen börjar mitt på ryggen** och går ut åt sidan bakom kroppen. Framifrån och bakifrån syns den där bilden har den. Kaninens svans sitter vid sidan, som i bilden.
+- **Det som saknar kontur i bilden saknar den i 3D också:** rådjurets horn, enhörningens svans, grisens och musens svansstreck.
+- **Från sidan finns ingen bild.** Nosarnas längd, manens djup bakåt och öronens tjocklek är valda.
+- **Strecket där huvudet möter örat** är ritat på örat, fram och bak. Räven och katten från provet har inte det strecket.
+- **Axeln** är flyttad 2 mått framåt på alla figurer med arm, också räven och katten. Innan sjönk den in i magen.
