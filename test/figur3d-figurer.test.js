@@ -71,7 +71,7 @@ test("hatten är lika stor som på dagens bild på alla utom grodan, som har den
 });
 test("öron och horn mot kepsen som i bilden: rådjurets och drakens horn döljs, grisens och hamsterns öron syns", () => {
   for (const id of ["deer", "dragon"]) assert.ok(utanforKepsen(id) < 0.01, `${id}: ${utanforKepsen(id).toFixed(1)} mått utanför kepsen`);
-  for (const id of ["pig", "hamster", "fox"]) assert.ok(utanforKepsen(id) > 0.5, `${id}: ${utanforKepsen(id).toFixed(1)}`);
+  for (const id of ["pig", "hamster", "mouse"]) assert.ok(utanforKepsen(id) > 0.5, `${id}: ${utanforKepsen(id).toFixed(1)}`);
 });
 
 test("grodans hatt lutar bakåt: nederkanten är lägre baktill än framtill", () => {

@@ -155,7 +155,8 @@ Bygger receptet ett eget `rutnat` frågar det `antal(steg)`.
 
 - Det som döljs av hatten i bilden ska rymmas i den i 3D. Biets antennknoppar och Megarobotens antenner sitter därför en aning längre in än i bilden.
 - **Roboten är undantaget, i alla fem utseenden.** Hatten har rätt storlek men sitter högre än i bilden: 4 mått på roboten, 6 på Megaroboten och 9 på stegen efter. Den lutar 12 grader bakåt. Huvudet är en låda med platt ovansida, och på bildens höjd hade lådans hörn gått rakt igenom hatten.
-- Grisen, hamstern, rådjuret och draken har fortfarande större hatt (#1033). Det rättas i hattärendet.
+- **Grodans hatt** har också rätt storlek, men sitter högre och lutar bakåt, se [Valen](#figurerna-mot-kläderna-1033).
+- **Undersidan** (`insida()` i `hattar.js`) är en skiva i hattens mörka färg, vänd neråt. Den syns när figuren ligger i sängen, och mellan ögonen på en hatt som lutar. Utan den, eller med en skiva som är vänd åt båda hållen, blir det svarta fläckar.
 
 ## Lägg till ett plagg
 
@@ -238,7 +239,7 @@ Alla ligger över 90 % i hela formen. De lägsta:
 - **Tigern bakifrån, 91,6 %** (89,1 % i den enklare formen). Tigerns baksida är handritad med en längre svans än framsidan har. 3D-figuren har bara en svans, och den följer framsidan. Ränderna och den mörka tippen kommer från baksidan och syns därför också framifrån.
 - **Draken framifrån, 92,1 %, och lejonet, 92,6 %.** Hornens, spadsvansens och manens spetsar är lite kortare och smalare än i bilden, för konturen i 3D rundar av dem.
 
-Mätt med keps och pärlhalsband ligger alla på 90 % eller mer utom draken framifrån, 89,4 %. Draken är lägst redan utan kläder, och hatten är större än i bilden, se nedan.
+Mätt med keps och pärlhalsband ligger alla på 90 % eller mer. Draken framifrån är lägst, 91,9 %. (Mätt om efter att hatten fick rätt storlek, #1036.)
 
 ### De sex med egen form, och robotens steg (#1034)
 
@@ -306,9 +307,11 @@ Mätt med keps och pärlhalsband är vampyren framifrån lägst, 92,9 %.
 
 - **Elefantens snabel** hänger framför halsbandet. Bandet hänger lägre än på andra (`hals.fram` 73), så att smycket syns under snabeln. I dagens bild ligger smycket ovanpå snabeln.
 - **Enhörningens horn** döljs av kepsen, som i bilden. Det står rakt upp från hjässan och finns i `sticker`, så en lägre hatt får hornet genom sig.
-- **Rådjurets och drakens horn** döljs också av kepsen, som i bilden. Därför är hatten ungefär 15 % större på dem (`hatt`).
-- **Grisens och hamsterns öron** döljs helt av kepsen. I bilden sticker en liten bit av dem ut. Hatten är bredare på dem, 22 % på grisen och 14 % på hamstern.
-- **Grodans hatt** sitter 6 mått högre än i bilden och lutar 15 grader bakåt (`hatt.lut`). Framtill går den fri från ögonen och baktill når den ner på huvudet. Undersidan syns mellan ögonen och är därför mörk som konturen på en hatt som lutar, och en mörk söm följer kanten där hatten möter huvudet. Robotarnas hattar har samma. På bildens plats hade den täckt ögonen.
+- **Rådjurets och drakens horn** döljs också av kepsen, som i bilden. Hatten har samma storlek som på alla andra (#1036). Hornens spetsar är en dryg enhet kortare än i bilden, så att de ryms.
+- **Grisens och hamsterns öron** sticker ut lite genom kepsen vid sidan, som i bilden (#1036). Grisens öronspets är en enhet längre, för konturen rundar av den i 3D.
+- **Kepsens kulle** är fyrkantigare än förut, som i bilden (#1036). Skärmen slutar inne i kullen vid sidorna.
+- **Lejonets man** är 2 mått tunnare i nacken (#1036), så att den går under kepsen och inte genom den.
+- **Grodans hatt** sitter 6 mått högre än i bilden och lutar 15 grader bakåt (`hatt.lut`). Framtill går den fri från ögonen och baktill når den ner på huvudet. Undersidan syns mellan ögonen, i hattens mörka färg, och en mörk söm följer kanten där hatten möter huvudet. Robotarnas hattar har samma. På bildens plats hade den täckt ögonen.
 - **Grodans `ansikte.ogon`** är där ögonen sitter, uppe på hjässan (y 17). Dagens glasögon sitter längre ner, på y 34, under ögonen. I 3D hamnar de framför ögonen.
 - **Drakens vingar** står i `rygg.vingar`. En mantel hänger mellan dem.
 - **Lejonets man** står i `sticker` och sticker ut runt hatten, som i bilden.
