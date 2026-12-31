@@ -276,11 +276,12 @@ vara gröna ändå. Kör därför båda:
 
 ```
 git grep -nE 'gard-syns|GARDEN_SYNS|rum3d/|varld-gard-djurplats|reservRuta' -- src
-node -e 'const fs=require("fs"),p=require("path");for(const f of require("child_process").execSync("git ls-files src").toString().split("\n"))if(f.endsWith(".js"))for(const m of fs.readFileSync(f,"utf8").matchAll(/(?:from|import)\s*\(?\s*["\x27](\.[^"\x27?]+\.js)/g))if(!fs.existsSync(p.join(p.dirname(f),m[1])))console.log("saknas",f,m[1])'
+node -e 'const fs=require("fs"),p=require("path");for(const f of require("child_process").execSync("git ls-files src").toString().split("\n"))if(f.endsWith(".js"))for(const m of fs.readFileSync(f,"utf8").replace(/^\s*(\/\/|\*).*$/gm,"").matchAll(/(?:from|import)\s*\(?\s*["\x27](\.[^"\x27?]+\.js)/g))if(!fs.existsSync(p.join(p.dirname(f),m[1])))console.log("saknas",m[1],"i",f)'
 ```
 
 Ingen av dem ska skriva något. Den första letar efter det som bara fanns med 3D-rummet, den andra efter varje import av en fil som inte finns. Skriver
-någon av dem en rad: ta bort importen och det som använder den, committa och kör igen. Skriver `qa-bootgraf-bfs.mjs` "saknas …" är det samma fel, och då
+någon av dem en rad: ta bort importen och det som använder den, kör `git commit -a --amend --no-edit` och sök igen. Då ligger allt i en commit, och det
+behövs för "Till 3D igen". Skriver `qa-bootgraf-bfs.mjs` "saknas …" är det samma fel, och då
 är talet ett för högt för varje sådan fil.
 
 Titta på rummet: `PORT=8000 node server.mjs` och öppna <http://localhost:8000/preview/preview-sma-rum-926-app.html>.
