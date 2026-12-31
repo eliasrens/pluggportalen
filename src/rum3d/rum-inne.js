@@ -31,10 +31,11 @@ import { platsIRum } from "./rum-plats.js";
 import { skapaSkymt } from "./rum-skymt.js";
 import { GANG } from "./rum-tal.js";
 
-const KAMERA = { bakom: 2.9, upp: 1.95, blick: 0.85, fram: 1.2 };
+const KAMERA = { bakom: 3.4, upp: 2.2, blick: 0.8, fram: 1.2 };
 const SYNFALT = 55, SMALAST = 38, STORST = 74; // grader: på höjden, minst på bredden, och mest på höjden
 const LUTNING = 0.05; // kameran sitter lågt, så bilden behöver knappt luta
 const NER = -0.08; // figur.js ställer figuren en bit över marken, för Gruvans räls
+const SKUGGA = 0.65;
 const SJUNK = 0.3; // sittande: benen är nere i sitsen
 const INNANFOR = 0.7; // så långt in från dörren börjar eleven
 const DORR = { fram: 0.35, bredd: 0.45, na: 0.9 };
@@ -199,8 +200,10 @@ export function skapaInne({ scen, bilder, lugnt, yta, rum: forstaRum, plats = nu
     kam.position.set(k.x, k.y, k.z);
     kam.lookAt(k.mal.x, k.mal.y, k.mal.z);
     figur.grupp.position.y = NER + (sitter ? sitter.y : 0);
-    figur.skugga.visible = !sitter;
     figur.stega(har, sitter ? sitter.riktning : styrning.riktning, k, dt);
+    figur.skugga.visible = !sitter;
+    figur.skugga.scale.multiplyScalar(SKUGGA); // ljust rum: mindre och ljusare än i gruvan
+    figur.skugga.material.opacity *= SKUGGA;
     // Det som skymmer är dolt, så figuren ritas ovanpå resten: annars skär möbeln intill av armen. I soffan döljer sitsen benen.
     for (const s of skyltar) s.material.depthTest = !!sitter;
     skymt.uppdatera(lador, k, { x: har.x, y: sitter ? sitter.y : 0, z: har.z });
