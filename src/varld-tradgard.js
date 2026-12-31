@@ -84,7 +84,7 @@ export function mountTradgard({ uteLager, tray, trayHint, sd, gard }) {
   for (const [key, pos] of Object.entries(saved)) {
     const id = itemIdFromKey(key);
     if (pos && data.ownedCount(sd, id) > 0 && isGardenItem(id)) {
-      placements[key] = {
+      placements[key] = !gard && pos.scen === "gard" ? { ...pos } : { // på den gömda gården (#1027): orört
         x: clamp(pos.x, 3, 97), y: clamp(pos.y, 8, 96),
         ...(pos.scen === "gard" ? { scen: "gard" } : {}),
         ...riktningsFalt(pos), // rot/flip (#699); saknas = ovänd

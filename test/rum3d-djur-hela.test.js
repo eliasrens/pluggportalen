@@ -1,5 +1,6 @@
 // Testarens prov av djuren i 3D-rummet (#1018): hela elever genom allt man kan göra, det värsta fallet för ritanropen, och krockar.
 // Kör: node --test test/rum3d-djur-hela.test.js
+import "./helpers/gard-pa.js"; // gården påslagen: skörden matar djuren. Gömd gård: gard-djur.test.js (#1027)
 import { after, afterEach, before, test } from "node:test";
 import assert from "node:assert/strict";
 import { matRum } from "../admin/qa-rum3d/matrum.mjs";
