@@ -1,8 +1,19 @@
 # Djuren lever i 3D (#1018): raderna och valen
 
 Varje djurrad i [INVENTERING.md](../INVENTERING.md) står här, med var den finns i 3D och hur den är provad.
-**gång, sida, vård, kläck** är testfilerna `test/rum3d-djur-gang.test.js`, `-sida`, `-vard` och `-klack`. Texten efter är början på testets namn.
+**gång, sida, vård, kläck, server, hela** är testfilerna `test/rum3d-djur-gang.test.js`, `-sida`, `-vard`, `-klack`, `-server` och `-hela`. Texten efter är början på testets namn.
 **App** betyder provat i förhandsvisningen med riktig 3D (31 december 2026).
+
+## Skillnader mot dagens rum
+
+| I 2D | I 3D | Varför |
+| --- | --- | --- |
+| Mysterydjuret får en glad min efter mat och lek, och en nyfiken min när musen är över | Minen är alltid densamma. Djuret stannar när eleven är nära, får hjärtan och gör ett skutt eller lägger sig på rygg | Bilden måste byggas om och laddas två gånger varje gång, och djuret skulle blinka till |
+| Draken blinkar och andas | Draken är helt stilla | Annars måste rummet ritas hela tiden |
+| Djuret dras till en dörr för att byta rum | Djuret väljs i lådan. Där står i vilket rum det är framme, och ett klick eller drag flyttar det hit | Samma sätt som för allt annat i lådan |
+| Mysterymaten syns direkt och tas bort igen om servern säger nej | Maten syns när servern har svarat | Eleven ser aldrig mat som inte finns |
+| Eleven klickar på golvet där maten ska ligga | Maten läggs på golvet bredvid djuret | Den hamnar aldrig under en möbel |
+| Draken kan växa så att den inte får plats | Draken får alltid plats | Den växer långsammare än i 2D |
 
 ## 1.1 och 1.2: djuren i rummet
 
@@ -15,9 +26,9 @@ Varje djurrad i [INVENTERING.md](../INVENTERING.md) står här, med var den finn
 | Djuren går omkring, pausar, undviker möbler och varandra | `djur-gang.js` | gång: "fem djur i tio minuter", "en möbel som ställs på djuret". App |
 | Klappa husdjur: på rygg och sprattlar, 💖 | "Sköt om", "Klappa" i panelen, eller E i rummet | vård: "klappa". App |
 | Klappa vanligt djur: skutt med 💖 | Samma knappar | vård: "klappa". App |
-| Nyfiken min när musen är över. Humör efter mat och lek | **Annorlunda.** Djuret stannar när eleven är nära och får hjärtan efter mat och lek. Minen byts inte | gång: "eleven står bredvid", vård: "klappa" |
+| Nyfiken min när musen är över. Humör efter mat och lek | **Annorlunda**, se ovan | gång: "eleven står bredvid", vård: "klappa", hela: "glädjen syns" |
 | Namnskylten (✏️ tills djuret har ett namn) öppnar panelen | Skylten är över djuret. Klick på djuret väljer det, och "Sköt om" öppnar panelen | sida: "namnskylten följer". App |
-| Äggpanelen: nedräkning, värmelampan, vem som bor i valda ägg | Djurets panel | kläck: "ett ägg ser likadant ut" |
+| Äggpanelen: nedräkning, värmelampan, vem som bor i valda ägg | Djurets panel | hela: "raderna som ingen annan provar" (tiden går), kläck: "ett ägg ser likadant ut" (lampan och arten) |
 | Djurpanelen: steg 1–3, mätaren 🍎 n / 10, tips om Mysterymat | Djurets panel | vård: "Mysterymat". App |
 | Döpa och byta namn på husdjur, högst 16 tecken, konfetti | Djurets panel | vård: "döpa och byta namn". App |
 | Döpa vanligt djur eller gårdsdjur | Djurets panel | vård: "döpa och byta namn", kläck: "dagens gåva". App (häst) |
@@ -26,20 +37,20 @@ Varje djurrad i [INVENTERING.md](../INVENTERING.md) står här, med var den finn
 | Mata gårdsdjur: trivsel, favoritmat, dagens gåva | Djurets panel | kläck: "hästen i hagen", "dagens gåva". App (häst i hagen, ko i ladan) |
 | Stuva undan och ta fram ett djur | "Lägg i lådan" och fliken Djur. `stowed` skrivs aldrig | vård: "lägg i lådan från panelen", sida: "0, 5, 6 och 30 djur". App |
 | Dra ett djur på golvet | Som en möbel, men i vilken riktning som helst | sida: "drag" |
-| Dra ett djur till en dörr: det flyttar till nästa rum | **Annorlunda.** Lägg djuret i lådan och ta fram det i det andra rummet | sida: "två rum" |
+| Dra ett djur till en dörr: det flyttar till nästa rum | **Annorlunda.** Gå till det andra rummet och klicka på djuret i lådan | sida: "två rum: djur som är framme i ett annat rum" |
 | Ägg kläcks när rummet öppnas och var 15:e sekund, också i lådan | `djur-klack.js` | kläck: "ett ägg som är klart", "ett ägg kläcks medan". App |
-| Mina djur: undanstuvade djur tas fram med ett klick | Fliken Djur | sida: "0, 5, 6 och 30 djur". App |
-| Mina djur: välja rum för varje djur | Djuret ställs ut i det rum eleven är i | sida: "två rum" |
+| Mina djur: undanstuvade djur tas fram med ett klick | Fliken Djur. Den visar alla djur som inte är i rummet eleven är i | sida: "0, 5, 6 och 30 djur". App |
+| Mina djur: välja rum för varje djur | Fliken Djur. Är djuret framme i ett annat rum står det "I rum 2". Ett klick eller drag flyttar det till rummet eleven är i | sida: "två rum: djur som är framme i ett annat rum" |
 | Mina djur: gårdsdjur i rum, hagen eller ladan | Hagen och ladan väljs i laggården, som förut. 3D ändrar aldrig valet | sida: "en häst i hagen". App |
 
 ## 1.3: Mysterymat
 
 | Rad | I 3D | Provat |
 | --- | --- | --- |
-| Knappen 🍎 Mysterymat (n), grå när ingen finns | I hungriga mysterydjurs panel. Utan mat står det att den finns i shoppen | vård: "Mysterymat". App |
+| Knappen 🍎 Mysterymat (n), grå när ingen finns | I hungriga mysterydjurs panel. Utan mat står det att den finns i shoppen | vård: "Mysterymat", hela: "raderna som ingen annan provar" (ingen mat). App |
 | Placera-läget och Escape | **Finns inte.** Biten läggs på golvet bredvid djuret | vård: "Mysterymat". App |
-| Lägga ut | `placeApple` | vård: "Mysterymat". App |
-| Plocka upp | E vid maten, eller "Plocka upp maten (n)" i panelen | vård: "maten ligger i sitt rum", "inne i rummet: E klappar" |
+| Lägga ut | `placeApple`. Maten syns när servern har svarat | vård: "Mysterymat", server: "Mysterymaten är slut på servern". App |
+| Plocka upp | E vid maten, eller "Plocka upp maten (n)" i panelen | vård: "maten ligger i sitt rum", "inne i rummet: E klappar", server: "maten på golvet är redan borta" |
 | Maten i rummet ritas utan att djuren stannar | `djur-matbitar.js`, också mat som lades ut i 2D | vård: "maten ligger i sitt rum" |
 | Ett hungrigt mysterydjur går dit och äter, växer vid 10 och 20 | `eatApple` | vård: "Mysterymat", "två hungriga djur". App |
 
@@ -67,7 +78,8 @@ Varje djurrad i [INVENTERING.md](../INVENTERING.md) står här, med var den finn
 | Djuret börjar där eleven ställde det nästa gång rummet öppnas | Promenaderna sparas inte. Det spar skrivningar |
 | Klick på ett djur när man möblerar väljer det. "Sköt om" klappar det och öppnar panelen | Samma klick som för möbler, så att djuret går att dra |
 | Mysterymaten är till djuret som eleven matade. Ett annat hungrigt djur tar den bara om det första inte kan komma | Annars äter fel djur, fast det står "Snart kommer Blixtra och äter!" |
-| Namnskylten är ungefär lika stor på skärmen hur nära man än är | Den ska gå att läsa på en liten skärm men inte täcka djuren i rummet |
+| Namnskylten är lika stor på skärmen hur nära man än är, 24 px hög (22 på en smal skärm) | Den ska gå att läsa utan att täcka djuren |
+| Skylten syns framför möbler och figuren som står i vägen | Texten ligger ovanpå 3D-bilden |
 | Gårdsdjurens humör och 🎁 syns på skylten | Eleven ser vem som har en gåva utan att öppna panelen |
 | Gårdsdjur ligger alltid i lådan, också de som bor i hagen eller ladan | De går att ställa ut i 3D utan att gårdens val ändras. Det ersätter valet från B2 |
 | Panelen stängs när eleven går bort från djuret | Då är det klart vilket djur den gäller |
@@ -81,7 +93,8 @@ Varje djurrad i [INVENTERING.md](../INVENTERING.md) står här, med var den finn
 | Val | Varför |
 | --- | --- |
 | Djuren går i omgångar och vilar emellan. På Låg går ett i taget, och rummet ritas högst 20 gånger i sekunden | En svag dator ska få vila |
-| Draken blinkar inte | Annars måste rummet ritas hela tiden |
+| Skyltarna och hjärtan är vanlig text ovanpå 3D-bilden | De är lika skarpa på Låg, Mellan och Hög, och kostar inga ritanrop |
+| Säger servern nej läses eleven om, så att panelen visar det som finns | Eleven kan ha ändrat något i en annan flik |
 | All mat finns i ett register i `djur-mat.js`. En ny mat är en rad | Del N ska kunna lägga till mat utan odling |
 | Ägg och djur tar lika stor plats på golvet | Inget flyttas när ägget kläcks |
 | Det går inte att lägga ut mat utan nät. Eleven får veta det | Mysterymat kostar mynt och räknas på servern, som i 2D |
@@ -90,7 +103,10 @@ Varje djurrad i [INVENTERING.md](../INVENTERING.md) står här, med var den finn
 
 Räknat i test, inte mätt på en riktig dator:
 
-- 40 saker, fyra djur och ett ägg med skyltar, mat på golvet och hjärtan: 80 ritanrop, 102 med skuggan. Gränsen är 120.
-- Fem djur i tio minuter: rummet ritas i 69 % av bilderna på Hög och 11 % på Låg. Utan djur, eller med minskad rörelse, två bilder i sekunden.
+- Värsta fallet: 95 ritanrop med skuggan. Gränsen är 112, så att 3D-figuren (#1029) får plats. 40 saker, häst, ko, hund, fullvuxet
+  mysterydjur och drake på nivå 15 med skyltar, tolv bitar mat och eleven i rummet. Allt räknas, också det som är utanför bilden.
+  Med tolv hjärtan på en gång medan eleven möblerar: 93. Hjärtan och skyltar är text och kostar inget.
+  Testarens fall med fem djur som går att klappa ger 96.
+- Fem djur i tio minuter: rummet ritas i ungefär 70 % av bilderna på Hög och 11 % på Låg. Utan djur, eller med minskad rörelse, två bilder i sekunden.
 
 Bilder per sekund behöver mätas på Intel-kortet: `node admin/qa-rum3d-matning.mjs` (se [MATNING.md](../MATNING.md)).

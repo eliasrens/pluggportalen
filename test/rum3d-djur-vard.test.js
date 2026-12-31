@@ -21,6 +21,7 @@ const hund = (o = {}) => ({ uid: "hund#1", id: "hund", name: "Bamse", pos: { x: 
 const elev = (djur, o = {}) => ({ ownedItems: ["soffa"], ownedCounts: {}, appleCount: 0, floorApples: [], room: { placements: {}, tre: { v: 1, saker: {}, djur } }, ...o });
 const PLATS = { x: 0, z: 0 };
 const panel = (s) => s.rot.querySelector(".rum3d-djur");
+const hjartan = (s) => s.rot.querySelectorAll(".rum3d-hjartan").reduce((n, h) => n + h.children.length, 0);
 const besked = (s) => s.rot.querySelector(".rum3d-besked").textContent;
 /** Väljer djuret med tangentbordet och trycker på Sköt om. */
 async function skot(s) {
@@ -48,10 +49,10 @@ test("klappa: mysterydjuret lägger sig på rygg, hunden gör ett skutt, hjärta
     const { kropp, grupp } = s.objekt(nyckel), fore = grupp.position.clone();
     await s.steg(rygg ? 1.5 : 0.2);
     assert.ok(rygg ? Math.abs(kropp.rotation.z - Math.PI) < 0.3 : kropp.position.y > 0.05);
-    assert.ok(grupp.children.filter((c) => c.isSprite).length > 1, "namnskylten och hjärtan");
+    assert.equal(hjartan(s), 3);
     await s.steg(6);
     assert.deepEqual([kropp.rotation.z, ...kropp.position.toArray()], [0, 0, 0, 0]);
-    assert.equal(grupp.children.filter((c) => c.isSprite).length, 1);
+    assert.equal(hjartan(s), 0);
     assert.deepEqual(grupp.position.toArray(), fore.toArray(), "står kvar medan panelen är öppen");
     assert.deepEqual(s.sd(), sd);
     await s.stang();
@@ -62,11 +63,10 @@ test("minskad rörelse: djuret ligger still, ett hjärta syns en stund, och rumm
   const s = await rigg.oppna(elev({ p1: PLATS }, { pets: [pet("p1")] }), { stilla: true });
   await skot(s);
   await s.steg(0.5);
-  const { kropp, grupp } = s.objekt("djur:p1");
-  assert.equal(kropp.rotation.z, 0);
-  assert.equal(grupp.children.filter((c) => c.isSprite).length, 2);
+  assert.equal(s.objekt("djur:p1").kropp.rotation.z, 0);
+  assert.equal(hjartan(s), 1);
   await s.steg(20);
-  assert.equal(grupp.children.filter((c) => c.isSprite).length, 1);
+  assert.equal(hjartan(s), 0);
   assert.ok(await s.steg(10) <= 21);
 });
 

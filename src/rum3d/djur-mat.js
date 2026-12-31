@@ -82,7 +82,7 @@ registreraMat({
   mat: skorden,
   tom: (namn) => `Skörda grödor i odlingsbädden på gården, så kan du bjuda ${namn} på något gott! 🌱`,
   async ge({ djur, mat, namn }) {
-    if (Date.now() - (matade.get(djur.id) ?? -Infinity) < TUGGAR_MS) return { ok: false, text: `${namn} tuggar fortfarande. Vänta en liten stund! 😋` };
+    if (Date.now() - (matade.get(djur.id) ?? -Infinity) < TUGGAR_MS) return { ok: true, text: `${namn} tuggar fortfarande. Vänta en liten stund! 😋` };
     matade.set(djur.id, Date.now());
     return { ok: true, hjarta: true, text: `${namn} mumsar glatt på ${mat.namn.toLowerCase()}! ${mat.bild} 💚` };
   },

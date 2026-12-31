@@ -43,7 +43,18 @@ export async function skapaSidRigg() {
       const lager = doc.createElement("div"), titel = doc.createElement("div"), ritat = { bilder: 0, slappt: 0 };
       doc.body.append(titel, lager);
       let scen = null;
-      const skapaRenderare = () => Object.assign(renderare(ritat), { shadowMap: {}, getContext: () => null });
+      const skapaRenderare = () => {
+        const r = renderare(ritat), rita = r.render;
+        return Object.assign(r, {
+          shadowMap: {}, getContext: () => null,
+          render(varlden, kamera) { // som WebGLRenderer: matriserna först, och scenen får veta när den är ritad
+            rita(varlden, kamera);
+            varlden.updateMatrixWorld();
+            kamera.updateMatrixWorld();
+            varlden.onAfterRender(r, varlden, kamera);
+          },
+        });
+      };
       const sida = oppnaRumSida({
         lager, titel, laddaScen: async () => (o) => (scen = skapaRumScen({ T: scenen.T, skapaRenderare, ...o, fastNiva: niva })),
       });

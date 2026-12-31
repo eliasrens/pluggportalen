@@ -5,11 +5,11 @@
 //     djuret(nyckel) → rad ur djurMed | undefined     skylt(djur) → texten på namnskylten
 //   liv.visa()              efter scen.visaSaker(): nya djur får sin storlek, och de som ser annorlunda ut ny bild
 //   liv.stega(dt)           → ska rummet ritas om?
-//   liv.rad(nyckel)         → { o, h, djur }: objektet i scenen, bildens egen höjd och raden ur djurMed
+//   liv.rad(nyckel)         → { o, h, djur, skylt }: objektet i scenen, bildens egen höjd, raden ur djurMed och skyltens element
 //   liv.slapp()
 //
-// Äggen har en form och står still. Djuren är platta bilder som vänder sig mot kameran (rum-saker.js). Bilderna tittar åt höger. Går djuret åt vänster på
-// skärmen spegelvänds den.
+// Äggen har en form och står still. Djuren är platta bilder som vänder sig mot kameran (rum-saker.js). Bilderna tittar åt
+// höger. Går djuret åt vänster på skärmen spegelvänds den.
 // ============================================================================
 
 import { skapaSkyltar } from "./djur-skylt.js";
@@ -19,7 +19,7 @@ const GUPP = 0.035, STEG_PER_S = 2; // djuret guppar lite när det går
 
 export function skapaDjurliv({ scen, m, gang, djuret, skylt }) {
   const { saker } = scen.tre;
-  const rader = new Map(); // nyckel → { o, djur, b, h, vand, fas }
+  const rader = new Map(); // nyckel → { o, djur, b, h, vand, fas, skylt }
   const skyltar = skapaSkyltar(scen);
 
   function glom(nyckel) {
@@ -53,7 +53,7 @@ export function skapaDjurliv({ scen, m, gang, djuret, skylt }) {
         rader.set(nyckel, (rad = { o, b, h, vand: false, fas: 0 }));
       }
       rad.djur = djur;
-      skyltar.visa(nyckel, o.grupp, skylt(djur), djur.matt.hojd);
+      rad.skylt = skyltar.visa(nyckel, o.grupp, skylt(djur), djur.matt.hojd);
     }
   }
 
@@ -68,7 +68,7 @@ export function skapaDjurliv({ scen, m, gang, djuret, skylt }) {
     visa,
     rad: (nyckel) => rader.get(nyckel),
     stega(dt) {
-      let rita = skyltar.satKvall();
+      let rita = false;
       for (const [nyckel, rad] of rader) {
         if (m.hall?.nyckel === nyckel) continue;
         const p = gang.plats(nyckel), { grupp, kropp, vands } = rad.o;

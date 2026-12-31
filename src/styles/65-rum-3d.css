@@ -101,6 +101,24 @@ html:has(.rum3d), html:has(.rum3d) body { overscroll-behavior-x: none; }
 /* Pilarna och Hoppa är längst ner när eleven går. */
 .rum3d-inne .rum3d-osparat { left: 50%; right: auto; top: 116px; bottom: auto; transform: translateX(-50%); max-width: calc(100% - 150px); }
 
+/* Namnen över djuren (djur-skylt.js), ovanpå 3D-bilden. Storleken gäller på skärmen, hur nära man än är. */
+.rum3d-skyltar { position: absolute; inset: 0; overflow: hidden; contain: strict; isolation: isolate; pointer-events: none; }
+.rum3d-skylt { position: absolute; transform: translate(-50%, -100%); }
+.rum3d-skylt[hidden] { display: none; }
+.rum3d-skylt > span { display: block; padding: 0 9px; border: 2px solid #3b3350; border-radius: 999px; background: #fffaf2; font-size: 14px; font-weight: 800; line-height: 20px; white-space: nowrap; }
+.rum3d-hjartan { position: absolute; left: 50%; bottom: 100%; display: flex; transform: translateX(-50%); font-size: 22px; line-height: 1.2; }
+.rum3d-hjartan i { font-style: normal; animation: rum3d-hjarta 1.3s ease-out both; }
+.rum3d-hjartan i:nth-child(2) { animation-delay: 0.22s; }
+.rum3d-hjartan i:nth-child(3) { animation-delay: 0.44s; }
+@keyframes rum3d-hjarta {
+  0% { opacity: 0; transform: scale(0.2); }
+  20% { opacity: 1; transform: translateY(-8px); }
+  75% { opacity: 1; }
+  100% { opacity: 0; transform: translateY(-46px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rum3d-hjartan i { animation: none; }
+}
 /* Djurets panel (djur-panel.js): till vänster, ovanför knapparna och lådan. */
 .rum3d-djur {
   position: absolute; left: 12px; top: 66px; box-sizing: border-box; width: 300px; max-height: calc(100% - var(--rum3d-lada, 160px) - 134px); overflow-y: auto;
@@ -131,6 +149,7 @@ html:has(.rum3d), html:has(.rum3d) body { overscroll-behavior-x: none; }
 .rum3d-djur-form input { flex: 1 1 130px; min-width: 0; min-height: 42px; box-sizing: border-box; padding: 4px 12px; border: 2px solid #3b3350; border-radius: 12px; background: #fff; color: inherit; font: inherit; font-size: 16px; }
 .rum3d-djur-form input:focus-visible { outline: 3px solid var(--lila, #7c5cd6); outline-offset: 1px; }
 @container (max-width: 700px) {
+  .rum3d-skylt > span { padding: 0 7px; font-size: 13px; line-height: 18px; }
   /* Som ett blad längst ner, så att djuret syns ovanför. */
   .rum3d-djur, .rum3d-inne .rum3d-djur { left: 8px; right: 8px; top: auto; bottom: 8px; width: auto; max-height: 46%; z-index: 1; }
 }

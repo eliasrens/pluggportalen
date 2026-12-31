@@ -98,6 +98,7 @@ export function lager(o = {}) {
   Object.assign(elev, {
     ownedItems: [...kop, ...Object.keys(raknare)], ownedCounts: raknare,
     room: { paletteId: "persika", placements: {}, tre: tre(rummen[0]) },
+    pets: elev.pets.filter((p) => DJUR.flat().includes(p.id)), // inget ägg som kläcks mitt i mätningen
     extraRooms: Object.fromEntries(rummen.slice(1).map((r, i) => [i, { paletteId: "mint", placements: {}, tre: tre(r) }])),
   });
   return ut;

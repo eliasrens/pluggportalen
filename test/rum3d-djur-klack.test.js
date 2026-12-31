@@ -103,7 +103,7 @@ test("ett ägg kläcks medan rummet är öppet, också i lådan, och servern fr�
   assert.deepEqual([rigg.data.skrivningar(), las()], [fore, lasta]);
   t.mock.timers.tick(15000);
   await klar(() => s.sd().pets[0].hatchedAt);
-  await klar(() => /Ett ägg i lådan har kläckts! 🎉/.test(besked(s)));
+  await klar(() => /Ett av dina ägg har kläckts! 🎉/.test(besked(s)));
   assert.equal(panel(s).hidden, true);
   assert.equal(s.sd().room.tre.djur.e1, undefined, "ligger kvar i lådan");
 });

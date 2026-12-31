@@ -1,92 +1,60 @@
 // ============================================================================
-// Rummet i 3D (#1018): namnskyltarna över djuren. Ett ritanrop var. De vänder sig själva mot kameran.
+// Rummet i 3D (#1018): namnskyltarna över djuren. Vanlig text ovanpå 3D-bilden, så att de är skarpa och lika stora på Låg,
+// Mellan och Hög, och inte kostar några ritanrop. De flyttas varje gång rummet ritas, till samma bild.
 //
-//   const skyltar = skapaSkyltar(scen)
-//   skyltar.visa(nyckel, grupp, text, hojd)    skylten sitter i djurets grupp och följer med när det går
+//   const skyltar = skapaSkyltar(scen)       scen.el ska ligga i sidan
+//   skyltar.visa(nyckel, grupp, text, hojd) → elementet     sitter `hojd` meter över gruppen och följer med den
 //   skyltar.taBort(nyckel), skyltar.slapp()
-//   skyltar.satKvall()                         → blev det kväll eller dag sedan sist?
+//
+// Bara för ögat: skärmläsaren får namnen i lådan, i raden för det valda och i "Tryck E".
 // ============================================================================
 
-import { INK } from "./recept/delar.js";
-
-const PX = 64; // höjden på duken
-const ANDEL = 0.032, MINST = 0.12, STORST = 0.42; // av bildens höjd, och i meter: går att läsa långt bort och täcker inget nära
 const LUFT = 0.04;
-const TYPSNITT = "800 42px system-ui, sans-serif";
-const KVALL = 0xa9a4d2; // som de platta bilderna i rum-ljus.js
-
-function rita(text) {
-  const duk = document.createElement("canvas"), matt = duk.getContext("2d");
-  matt.font = TYPSNITT;
-  const bredd = Math.ceil(matt.measureText(text)?.width || text.length * 23) + 36;
-  duk.width = bredd;
-  duk.height = PX;
-  const g = duk.getContext("2d");
-  g.font = TYPSNITT; // storleken på duken nollställer allt
-  g.lineWidth = 4;
-  g.strokeStyle = INK;
-  g.fillStyle = "#fffaf2";
-  g.beginPath();
-  g.arc(PX / 2, PX / 2, PX / 2 - 3, Math.PI / 2, -Math.PI / 2);
-  g.arc(bredd - PX / 2, PX / 2, PX / 2 - 3, -Math.PI / 2, Math.PI / 2);
-  g.closePath();
-  g.fill();
-  g.stroke();
-  g.fillStyle = INK;
-  g.textAlign = "center";
-  g.textBaseline = "middle";
-  g.fillText(text, bredd / 2, PX / 2 + 2);
-  return duk;
-}
-
-/** Körs av three precis innan skylten ritas, så att storleken följer kameran i samma bild. */
-function storlek(ritare, scenen, kamera) {
-  const e = this.matrixWorld.elements, { x, y, z } = kamera.position;
-  const h = Math.min(STORST, Math.max(MINST, 2 * ANDEL * Math.hypot(e[12] - x, e[13] - y, e[14] - z) * Math.tan((kamera.fov * Math.PI) / 360)));
-  if (Math.abs(h - this.scale.y) < 1e-4) return;
-  this.scale.set((h * this.material.map.image.width) / PX, h, 1);
-  this.updateMatrixWorld();
-}
 
 export function skapaSkyltar(scen) {
-  const { T } = scen.tre;
-  const alla = new Map(); // nyckel → { sprite, text }
-  let kvall = scen.tre.kvall;
+  const { T, scen: varlden } = scen.tre;
+  const alla = new Map(); // nyckel → { el, grupp, hojd }
+  const lager = document.createElement("div"), p = new T.Vector3();
+  lager.className = "rum3d-skyltar";
+  lager.setAttribute("aria-hidden", "true");
+  scen.el.parentNode.append(lager);
+
+  varlden.onAfterRender = (ritare, vad, kamera) => {
+    for (const { el, grupp, hojd } of alla.values()) {
+      p.setFromMatrixPosition(grupp.matrixWorld).setY(p.y + hojd + LUFT).project(kamera);
+      el.hidden = !grupp.visible || p.z > 1; // bakom kameran
+      el.style.left = `${((p.x + 1) * 50).toFixed(2)}%`;
+      el.style.top = `${((1 - p.y) * 50).toFixed(2)}%`;
+      el.style.zIndex = Math.round((1 - p.z) * 1e5); // den närmaste överst
+    }
+  };
 
   function taBort(nyckel) {
-    const s = alla.get(nyckel);
-    if (!s) return;
-    s.sprite.removeFromParent();
-    s.sprite.material.map.dispose();
-    s.sprite.material.dispose();
+    alla.get(nyckel)?.el.remove();
     alla.delete(nyckel);
   }
 
   return {
     visa(nyckel, grupp, text, hojd) {
-      const fore = alla.get(nyckel);
-      if (fore?.text === text && fore.sprite.parent === grupp) return;
-      taBort(nyckel);
-      const duk = rita(text), map = new T.CanvasTexture(duk);
-      map.colorSpace = T.SRGBColorSpace;
-      const sprite = new T.Sprite(new T.SpriteMaterial({ map, color: kvall ? KVALL : 0xffffff, depthWrite: false }));
-      sprite.scale.set((STORST * duk.width) / PX, STORST, 1);
-      sprite.center.set(0.5, 0);
-      sprite.onBeforeRender = storlek;
-      sprite.position.y = hojd + LUFT;
-      sprite.renderOrder = 3;
-      grupp.add(sprite);
-      alla.set(nyckel, { sprite, text });
+      let s = alla.get(nyckel);
+      if (!s) {
+        const el = document.createElement("div");
+        el.className = "rum3d-skylt";
+        el.hidden = true; // tills rummet har ritats
+        el.append(document.createElement("span"));
+        lager.append(el);
+        alla.set(nyckel, (s = { el }));
+      }
+      Object.assign(s, { grupp, hojd });
+      const [namn] = s.el.children;
+      if (namn.textContent !== text) namn.textContent = text;
+      return s.el;
     },
     taBort,
-    satKvall() {
-      if (kvall === scen.tre.kvall) return false;
-      kvall = scen.tre.kvall;
-      for (const { sprite } of alla.values()) sprite.material.color.setHex(kvall ? KVALL : 0xffffff);
-      return true;
-    },
     slapp() {
-      for (const nyckel of [...alla.keys()]) taBort(nyckel);
+      varlden.onAfterRender = () => {};
+      alla.clear();
+      lager.remove();
     },
   };
 }

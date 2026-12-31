@@ -78,7 +78,7 @@ export function skapaDjur({ meId, lugnt, visa: ritaOm, rummet }) {
       slappScen();
       if (scen) {
         liv = skapaDjurliv({ scen, m, gang, djuret, skylt: (d) => skylten(d, namnet(d)) });
-        lek = skapaLek({ scen, lugnt, rad: liv.rad });
+        lek = skapaLek({ lugnt, rad: liv.rad });
         matbitar = skapaMatbitar(scen);
       }
       livets = scen;

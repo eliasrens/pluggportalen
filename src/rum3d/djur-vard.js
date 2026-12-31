@@ -18,11 +18,12 @@
 
 import { saveAnimalName } from "../data-animals.js";
 import { saveFarmAnimalName } from "../data-farm.js";
-import { currentStudentId, getStudentData } from "../data.js";
+import { currentStudentId, getStudentData, invalidateStudentData } from "../data.js";
 import { cleanPetName, eatApple, hatchReadyPets, setPetName } from "../data-pet.js";
 import { newAppleId, pickUpApple, placeApple } from "../data-pet-mat.js";
 import { confetti } from "../fx.js";
 import { helskarmElement } from "../helskarm.js";
+import { renderTopbar } from "../ui.js";
 import { hamtaGava } from "./djur-gard.js";
 import { djurKort } from "./djur-kort.js";
 import { hungrig, matTill, vaxte } from "./djur-mat.js";
@@ -35,7 +36,8 @@ const TEXT = {
   fel: "Det gick inte just nu. Försök igen om en stund.",
   namn: "Skriv ett namn först! ✏️",
   klackt: "Ett ägg har kläckts i ditt rum! 🎉",
-  klacktLada: "Ett ägg i lådan har kläckts! 🎉",
+  klacktAnnat: "Ett av dina ägg har kläckts! 🎉",
+  matBorta: "Den maten är redan borta.",
   draken: "Draken gick inte att hämta just nu. Försök igen om en stund.",
 };
 const DOP = { husdjur: setPetName, djur: saveAnimalName, gard: saveFarmAnimalName };
@@ -72,7 +74,9 @@ export function skapaVard({ meId, rummet, visa, djuret, namnet, gang, lek, bitar
     const denna = ko.then(async () => {
       if (currentStudentId() !== meId) return null;
       try {
-        return await fn();
+        const res = await fn();
+        if (res?.ok === false) invalidateStudentData(meId); // servern har något annat än det som visas
+        return res;
       } catch (err) {
         console.warn("Rummet i 3D: djuren", err);
         if (!tyst) sag(TEXT.fel);
@@ -126,6 +130,7 @@ export function skapaVard({ meId, rummet, visa, djuret, namnet, gang, lek, bitar
   async function gava(n) {
     const djur = djuret(n);
     if (djur) beratta(n, await fran(() => hamtaGava(djur, namnet(djur), meId)));
+    renderTopbar().catch(() => {}); // mynten i sidomenyn
   }
   function beratta(n, res) {
     if (!res) return;
@@ -144,7 +149,10 @@ export function skapaVard({ meId, rummet, visa, djuret, namnet, gang, lek, bitar
     sag(vaxte(namnet(djur), res));
   }
 
-  const plocka = (matId) => skriv(() => pickUpApple(matId, meId));
+  async function plocka(matId) {
+    const res = await skriv(() => pickUpApple(matId, meId));
+    if (res && !res.ok) sag(TEXT.matBorta);
+  }
 
   async function dop(n, text) {
     const djur = djuret(n), rent = cleanPetName(text);
@@ -204,7 +212,7 @@ export function skapaVard({ meId, rummet, visa, djuret, namnet, gang, lek, bitar
     if (!res?.justHatchedIds?.length || stangd) return;
     const { m, gang: eleven } = rummet(), nya = res.justHatchedIds.map(djurNyckel), har = nya.find((n) => gang.plats(n));
     fira();
-    sag(har ? TEXT.klackt : TEXT.klacktLada);
+    sag(har ? TEXT.klackt : TEXT.klacktAnnat);
     if (!har || !m || m.hall || panel.el.contains(document.activeElement)) return; // eleven håller på med något annat
     nyklackt = har;
     if (!eleven.inne) {

@@ -79,6 +79,8 @@ export function skapaMoblering({ spar, djuren = null }) {
     return spar.andra(stallUt, { id, rum: index, plats });
   };
 
+  const iAnnatRum = (id) => arDjur(id) && alla().some((r) => Object.hasOwn(r.djur, djurId(id)));
+
   /** Får det plats en till? Svarar innan eleven har börjat dra. */
   function plats(id) {
     if (id === FONSTER) return JA;
@@ -146,7 +148,7 @@ export function skapaMoblering({ spar, djuren = null }) {
       if (!hall) return JA;
       const { nyckel, id, ok, plats: dit, fran } = hall;
       hall = null;
-      if (!ok) return nej(fran || id === FONSTER ? TEXT.rott : TEXT.rottLada);
+      if (!ok) return nej(fran || id === FONSTER || iAnnatRum(id) ? TEXT.rott : TEXT.rottLada);
       const svar = andra(() => (fran ? stallNer(nyckel, dit) : taFram(id, dit)));
       if (svar.ok) {
         vald = svar.nyckel ?? nyckel;

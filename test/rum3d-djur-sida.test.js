@@ -2,7 +2,7 @@
 // Kör: node --test test/rum3d-djur-sida.test.js
 import { after, afterEach, before, test } from "node:test";
 import assert from "node:assert/strict";
-import { matRum } from "../admin/qa-rum3d/matrum.mjs";
+import { lager, matRum } from "../admin/qa-rum3d/matrum.mjs";
 import { djurFalt, slump, utan3d } from "./helpers/rum3d-elev.js";
 import { skapaSidRigg } from "./helpers/rum3d-sida.js";
 
@@ -29,7 +29,7 @@ const klicka = async (k) => {
   k.dispatchEvent(new rigg.Handelse("click", { detail: 1 }));
   await rigg.vanta();
 };
-const skylt = (s, nyckel) => s.objekt(nyckel).grupp.children.find((c) => c.isSprite);
+const skyltar = (s) => s.rot.querySelectorAll(".rum3d-skylt");
 
 test("0, 5, 6 och 30 djur: fem får plats, det sjätte får en rad, och 2D är identiskt efteråt", async () => {
   for (const n of [0, 5, 6, 30]) {
@@ -93,27 +93,62 @@ test("utan djur och med minskad rörelse ritas två bilder i sekunden, och djure
   }
 });
 
-test("40 saker, fyra djur och ett ägg, med skyltar, mat på golvet och hjärtan: högst 120 ritanrop", async (t) => {
-  const rum = matRum({ antal: 40 }), ids = Object.keys(rum.saker).map((n) => n.split("#")[0]);
+test("värsta fallet: 40 saker, fem djur, alla hjärtan på en gång, mat på golvet och eleven i rummet: högst 112 ritanrop", async (t) => {
+  const rum = matRum({ antal: 40, djur: 0 }), ids = Object.keys(rum.saker).map((n) => n.split("#")[0]);
   const s = await rigg.oppna(elev({
     ownedItems: [...new Set(ids)], ownedCounts: Object.fromEntries([...new Set(ids)].map((id) => [id, ids.filter((x) => x === id).length])),
-    room: framme({ ...Object.fromEntries([1, 2, 3, 4].map((n) => [`hund#${n}`, { x: n - 3, z: 0 }])), agg: { x: 2, z: 0 } }, rum.saker), roomAnimals: [1, 2, 3, 4].map(hund),
-    pets: [{ id: "agg", eggBoughtAt: Date.now(), hatchedAt: null, stage: 0 }], floorApples: Array.from({ length: 12 }, (_, i) => ({ id: `a${i}`, x: 8 * i, y: 80 })),
+    room: framme({ "animal_horse#1": { x: -2, z: 0 }, "animal_cow#1": { x: -1, z: 0 }, "hund#1": { x: 0, z: 0 }, p1: { x: 1, z: 0 }, brakdraken: { x: 2, z: 0 } }, rum.saker),
+    farm: GARD, roomAnimals: [hund(1)], brakdrake: { id: "d", level: 15, name: "Bråkis" },
+    pets: [{ id: "p1", name: "Stor", speciesId: "electrofox", eggBoughtAt: 1, hatchedAt: 2, stage: 3, feedCount: 25, pos: { x: 1, y: 2 } }],
+    floorApples: Array.from({ length: 12 }, (_, i) => ({ id: `a${i}`, x: 8 * i, y: 80 })),
   }));
   assert.equal(s.scen.tre.saker.alla().length, 45);
-  let mest = 0;
+  /** Allt som syns, också det som är utanför bilden just nu, och allt som kastar skugga: mer än så kan en bild aldrig kosta. */
+  const kostar = () => {
+    let antal = 0;
+    s.scen.tre.scen.traverseVisible((o) => {
+      if (!(o.isMesh || o.isSprite || o.isPoints) || !o.geometry.attributes.position?.count) return;
+      for (const m of [o.material].flat()) antal += m.transparent && m.side === rigg.T.DoubleSide && !m.forceSinglePass ? 2 : 1;
+      if (o.isMesh && o.castShadow) antal++;
+    });
+    return antal;
+  };
   s.yta.focus();
-  while (!s.rot.querySelector(".rum3d-vald").textContent.startsWith("Hund")) await s.tangent("ArrowRight");
-  for (let i = 0; i < 60; i++) {
-    if (i % 4 === 0) await s.knapp(i ? "Klappa" : "Sköt om");
-    await s.steg(0.5);
-    s.scen.snurra(0.3);
-    mest = Math.max(mest, s.ritanrop());
+  const klappade = new Set();
+  for (let i = 0; i < 60 && klappade.size < 4; i++) {
+    await s.tangent("ArrowRight");
+    const vald = s.rot.querySelector(".rum3d-vald").textContent;
+    if (!/^(Pärlan|Ko|Hund 1|Stor)$/.test(vald) || klappade.has(vald)) continue;
+    klappade.add(vald);
+    await s.knapp("Sköt om");
   }
-  let skuggor = 0;
-  s.scen.tre.scen.traverseVisible((o) => { if (o.isMesh && o.castShadow) skuggor++; });
-  assert.ok(mest > 60 && mest + skuggor <= 120, `${mest} ritanrop, ${mest + skuggor} med skuggan`);
-  t.diagnostic(`${mest} ritanrop, ${mest + skuggor} med skuggan`);
+  await s.steg(0.1);
+  assert.equal(s.rot.querySelectorAll(".rum3d-hjartan").reduce((n, h) => n + h.children.length, 0), 12, "tre hjärtan från alla som går att klappa, samtidigt");
+  assert.equal(skyltar(s).length, 5);
+  const med = kostar();
+  await s.steg(5);
+  assert.equal(s.rot.querySelectorAll(".rum3d-hjartan").length, 0);
+  assert.equal(med, kostar(), "hjärtan är text och kostar inga ritanrop");
+  await s.tangent("Escape");
+  await s.gaIn();
+  let mest = 0;
+  for (let i = 0; i < 40; i++) {
+    await s.steg(0.5);
+    mest = Math.max(mest, kostar());
+  }
+  t.diagnostic(`värsta fallet: ${mest} ritanrop med skuggan när eleven går i rummet, ${med} när hen möblerar`);
+  assert.ok(Math.max(med, mest) <= 112 && mest > 60, `${mest} och ${med} ritanrop med skuggan`);
+});
+
+test("mätningens rum (admin/qa-rum3d): de fem djuren står framme, och inget ägg kläcks mitt i", async () => {
+  for (const [val, rum] of [[{}, "room"], [{ litet: true }, "extraRooms"]]) {
+    const sd = structuredClone(lager(val)["studentData/elev1"]);
+    const s = await rigg.oppna(sd);
+    if (rum === "extraRooms") await s.knapp("2", s.titel);
+    assert.deepEqual(iScenen(s).sort(), ["djur:brakdraken", "djur:hund~1", "djur:kanin~1", "djur:katt~1", "djur:katt~2"]);
+    assert.ok(s.sd().pets.every((p) => p.hatchedAt || Date.now() - p.eggBoughtAt < 3600000));
+    await s.stang();
+  }
 });
 
 test("en häst i hagen och en ko i ladan: ut i 3D-rummet, och gårdens val skrivs aldrig", async () => {
@@ -183,21 +218,48 @@ test("en möbel får ställas där ett djur står, och djuret går undan", async
 
 test("namnskylten följer med djuret: namnet, pennan tills det har ett, och ruvar för ägg", async () => {
   const s = await rigg.oppna(elev({ roomAnimals: [hund(1)], room: framme({ "hund#1": { x: 0, z: 0 } }) }));
-  const hundens = skylt(s, "djur:hund~1"), { kamera } = s.scen.tre;
-  assert.ok(hundens, "sitter i djurets grupp");
-  // Skylten är lika stor i bilden vid olika avstånd, men växer aldrig över djuret när eleven står bredvid.
-  const hojdVid = (avstand) => {
-    s.scen.tre.scen.updateMatrixWorld(true);
-    const [x, y, z] = [12, 13, 14].map((i) => hundens.matrixWorld.elements[i]);
-    hundens.onBeforeRender(null, null, { fov: kamera.fov, position: { x, y, z: z + avstand } });
-    return hundens.scale.y;
-  };
-  assert.ok(Math.abs(hojdVid(16) / hojdVid(12) - 16 / 12) < 1e-6);
-  assert.equal(hojdVid(1), 0.12);
+  const [hundens] = skyltar(s);
+  assert.deepEqual([skyltar(s).length, hundens.textContent, hundens.hidden], [1, "Hund 1", false]);
+  for (let i = 0; i < 20; i++) { // mitt över djuret i bilden, medan det går och kameran snurrar
+    s.scen.snurra(0.3);
+    await s.steg(1);
+    const v = s.objekt("djur:hund~1").grupp.position.clone().setY(0.79).project(s.ritat.kamera);
+    assert.ok(Math.abs(parseFloat(hundens.style.left) - (v.x + 1) * 50) < 0.1 && Math.abs(parseFloat(hundens.style.top) - (1 - v.y) * 50) < 0.1);
+  }
   const { skylten } = await import("../src/rum3d/djur-data.js");
   assert.equal(skylten({ sort: "djur", namn: "Bamse" }, "Bamse"), "Bamse");
   assert.equal(skylten({ sort: "djur", namn: null }, "Hund"), "Hund ✏️");
   assert.equal(skylten({ sort: "agg", namn: null }, "Ägg"), "ruvar…");
+});
+
+test("två rum: djur som är framme i ett annat rum finns i lådan med sitt rum, och ett klick flyttar hit dem", async () => {
+  const sd = elev({
+    ownedItems: ["soffa", "rum-2"], roomAnimals: [1, 2, 3, 4, 5, 6, 7].map(hund),
+    room: framme({ "hund#1": { x: 0, z: 0 } }), extraRooms: { 0: framme(Object.fromEntries([2, 3, 4, 5].map((n) => [`hund#${n}`, { x: n - 3, z: 0 }]))) },
+  });
+  const s = await rigg.oppna(structuredClone(sd));
+  const iLadan = () => djurIFliken(s).map((k) => k.textContent.replace(/\s+/g, " ").trim());
+  const kort = (n) => djurIFliken(s).find((k) => k.dataset.sak === `djur:hund~${n}`);
+  await flik(s, "Djur");
+  assert.deepEqual(iLadan(), ["Hund 6", "Hund 7", "Hund 2 , I rum 2", "Hund 3 , I rum 2", "Hund 4 , I rum 2", "Hund 5 , I rum 2"]);
+  await klicka(kort(2));
+  assert.deepEqual(iScenen(s).sort(), ["djur:hund~1", "djur:hund~2"]);
+  assert.ok(!kort(2));
+  await s.knapp("Ångra");
+  assert.ok(kort(2), "tillbaka i rum 2");
+  await klicka(kort(2));
+  await s.knapp("2", s.titel);
+  assert.deepEqual(iScenen(s).sort(), ["djur:hund~3", "djur:hund~4", "djur:hund~5"]);
+  assert.deepEqual(iLadan(), ["Hund 6", "Hund 7", "Hund 1 , I rum 1", "Hund 2 , I rum 1"]);
+  await klicka(kort(6));
+  await klicka(kort(7));
+  await klicka(kort(1));
+  assert.equal(iScenen(s).length, 5);
+  assert.match(s.rot.querySelector(".rum3d-besked").textContent, /Det får plats 5 djur/);
+  await s.stang();
+  const efter = s.sd();
+  assert.deepEqual([efter.room, efter.extraRooms[0]].map((r) => Object.keys(r.tre.djur).sort()), [["hund#1", "hund#2"], [3, 4, 5, 6, 7].map((n) => `hund#${n}`)]);
+  assert.deepEqual(utan3d(efter), utan3d(sd), "bara tre skrivs");
 });
 
 test("två rum: djuret är i ett rum i taget, och kan inte stå i en möbel i något av dem", async () => {
