@@ -1,0 +1,139 @@
+// ============================================================================
+// Rummet i 3D (#1012): in i rummet och ut till möbleringen igen.
+//
+//   const gang = skapaGang({ rot, yta, lugnt, ljus, avatar, rummet, vid })
+//     avatar() → { avatarId, avatarItems }
+//     rummet() → { scen, m, spar, hud }     det som är öppet just nu, scen = null när 3D inte går att visa
+//     vid { in(), ut(), bytRum(i), visa() }   sidan stänger av möbleringen, och slår på den igen
+//   gang.inne                 rum-inne.js, eller null när eleven möblerar
+//   gang.gaIn(), gang.gaUt()
+//   gang.nyttRum(rum, fran)   ett annat rum, in genom dörren mot rummet `fran`
+//   gang.nyaKlader()
+//   gang.avsluta()            scenen försvinner. Eleven kommer tillbaka till samma plats nästa gång
+//   gang.stada()
+// ============================================================================
+
+import { FIGUR_BREDD, laddaFigurBilder } from "../tre/figur-bild.js";
+import { skapaGaHud } from "./rum-ga-hud.js";
+import { harPlats, skapaInne } from "./rum-inne.js";
+
+const FIGUR_MS = 4000; // så länge väntar eleven som mest på sin figur
+const YTA = {
+  moblera: "Rummet. Välj en sak med pilarna, lyft den med Enter.",
+  inne: "Rummet. Gå med pilarna, använd saker med E och hoppa med mellanslag. Escape går tillbaka till möbleringen.",
+};
+const TEXT = {
+  tangenter: "Gå med pilarna eller WASD. Hoppa med mellanslag.",
+  finger: "Håll fingret dit du vill gå, eller använd pilarna.",
+  fullt: "Rummet är fullt, så det finns ingenstans att stå. Lägg en möbel i lådan först.",
+  figur: "Din figur gick inte att visa. Försök igen.",
+};
+const FINGER = "rum3d-finger", INNE = "rum3d-inne";
+
+export function skapaGang({ rot, yta, lugnt, ljus, avatar, rummet, vid, laddaFigur = laddaFigurBilder }) {
+  let inne = null, knappar = null, figur = null, plats = null, paVag = false;
+  yta.setAttribute("aria-label", YTA.moblera);
+
+  /** Bilderna på elevens figur. De ritas om när kläderna är andra. */
+  async function hamtaFigur() {
+    const o = avatar(), nyckel = JSON.stringify([o.avatarId, o.avatarItems]);
+    if (figur?.nyckel !== nyckel) figur = { nyckel, bilder: await laddaFigur({ ...o, bredd: FIGUR_BREDD, gransMs: FIGUR_MS }) };
+    return figur.bilder;
+  }
+
+  async function gaIn() {
+    const { scen, m, spar, hud } = rummet();
+    if (inne || paVag || !scen || m.hall) return;
+    if (!harPlats(m.rum)) return hud.sag(TEXT.fullt);
+    spar.nu();
+    paVag = true;
+    let bilder = null;
+    try {
+      bilder = await hamtaFigur();
+    } catch (err) {
+      console.warn("Rummet i 3D: figuren gick inte att rita", err);
+    } finally {
+      paVag = false;
+    }
+    if (rummet().scen !== scen || m.hall) return; // rummet stängdes, eller eleven tog upp en möbel under tiden
+    if (!bilder) return hud.sag(TEXT.figur);
+    if (!harPlats(m.rum)) return hud.sag(TEXT.fullt);
+
+    m.valj(null);
+    vid.in();
+    rot.classList.add(INNE);
+    yta.setAttribute("aria-label", YTA.inne);
+    knappar = skapaGaHud({ vid: { ut: gaUt, anvand: () => inne?.anvand(), hoppa: () => inne?.hoppa(), knapp: (dir) => inne?.styr.knapp(dir) } });
+    rot.append(...knappar.delar);
+    hud.sag(rot.classList.contains(FINGER) ? TEXT.finger : TEXT.tangenter);
+    inne = skapaInne({
+      scen, bilder, lugnt, yta, rum: m.rum, plats,
+      vid: {
+        tips: (text) => knappar.tips(text), sag: hud.sag, gaTill: vid.bytRum, ut: gaUt, visa: vid.visa, slappt: () => knappar?.slapp(),
+        arTand: (nyckel) => !ljus.slackta.has(nyckel),
+        tand(nyckel, pa) {
+          scen.tand(nyckel, pa);
+          ljus.spara();
+        },
+        get spar() { return rummet().spar; },
+      },
+    });
+    vid.visa();
+    yta.focus();
+  }
+
+  function avsluta() {
+    if (!inne) return;
+    plats = inne.plats;
+    inne.stada();
+    knappar.stada();
+    inne = knappar = null;
+    rot.classList.remove(INNE);
+    yta.setAttribute("aria-label", YTA.moblera);
+  }
+  function gaUt() {
+    if (!inne) return;
+    avsluta();
+    rummet().hud.sag("");
+    vid.ut();
+    yta.focus();
+  }
+
+  /** Ett nytt rum tonas in. Styrningen gäller hela tiden. */
+  function tona() {
+    if (lugnt) return;
+    const slor = document.createElement("div");
+    slor.className = "rum3d-slor";
+    slor.addEventListener("animationend", () => slor.remove());
+    yta.append(slor);
+  }
+
+  /** Pilarna på skärmen visas för den som använder fingret, inte för den som använder musen. */
+  const vidPekare = (e) => { if (e.pointerType) rot.classList.toggle(FINGER, e.pointerType === "touch"); };
+  /** En knapp som eleven klickat på ska inte ta emot mellanslag när hen går. */
+  const vidKlick = (e) => { if (inne && e.detail > 0 && e.target.closest("button")) yta.focus(); };
+  rot.addEventListener("pointerdown", vidPekare, true);
+  rot.addEventListener("click", vidKlick);
+  rot.classList.toggle(FINGER, matchMedia("(pointer: coarse)").matches);
+
+  return {
+    get inne() { return inne; },
+    gaIn,
+    gaUt,
+    avsluta,
+    nyttRum(rum, fran) {
+      inne.satRum(rum, { fran });
+      tona();
+    },
+    async nyaKlader() {
+      if (!inne) return; // annars ritas de när eleven går in
+      const bilder = await hamtaFigur().catch(() => null);
+      if (bilder && figur.bilder === bilder) inne?.byt(bilder);
+    },
+    stada() {
+      avsluta();
+      rot.removeEventListener("pointerdown", vidPekare, true);
+      rot.removeEventListener("click", vidKlick);
+    },
+  };
+}

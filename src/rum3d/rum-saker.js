@@ -1,13 +1,15 @@
 // ============================================================================
 // Rummet i 3D (#1010): sakerna i rummet, var och en högst två ritanrop.
 //
-//   const saker = skapaSaker(T, { material, bildFor, paAndrad });
+//   const saker = skapaSaker(T, { material, bildFor, slackta, paAndrad });
+//   slackta                      Set med nycklarna på det som är släckt. Den som startar scenen äger den, så det som är
+//                                släckt förblir släckt när eleven går till ett annat rum och tillbaka
 //   saker.visa(karta, matt)      `saker` ur lasRum3d. Bara det som är ändrat byggs om eller flyttas
-//   saker.objekt(nyckel)         { nyckel, id, recept, grupp, kropp, kant, vagg, tand } | undefined
+//   saker.objekt(nyckel)         { nyckel, id, recept, grupp, kropp, kant, vagg } | undefined
 //   saker.alla()                 alla objekt. grupp.userData.nyckel leder tillbaka från ett klick
 //   saker.tand(nyckel, pa)       tänder eller släcker det som lyser
 //   saker.lampor()               platserna för de tända lamporna
-//   saker.vand(kamera, vaggar)   platta bilder mot kameran, väggsaker med sin vägg
+//   saker.vand(kamera, vaggar, dold)   platta bilder mot kameran, väggsaker med sin vägg. dold(nyckel) → göm saken
 // ============================================================================
 
 import { itemIdFromKey } from "../shop-items.js";
@@ -21,7 +23,7 @@ const LUTNING = 0.26; // en platt bild lutar bakåt, så att den inte ser hoptry
 const FRAN_VAGG = 0.03;
 const FRAN_GOLV = 0.02;
 
-export function skapaSaker(T, { material, bildFor, paAndrad = () => {} }) {
+export function skapaSaker(T, { material, bildFor, slackta = new Set(), paAndrad = () => {} }) {
   const grupp = new T.Group();
   const finns = new Map();
   const former = skapaFormer(T);
@@ -69,11 +71,12 @@ export function skapaSaker(T, { material, bildFor, paAndrad = () => {} }) {
 
   function ny(nyckel) {
     const id = itemIdFromKey(nyckel), recept = receptFor(id);
-    const o = { nyckel, id, recept, grupp: new T.Group(), kropp: null, kant: null, vands: null, vagg: null, tand: true };
+    const o = { nyckel, id, recept, grupp: new T.Group(), kropp: null, kant: null, vands: null, vagg: null };
     o.grupp.userData.nyckel = nyckel;
     if (recept.delar) byggRecept(o);
     else byggBild(o);
     satKontur(o);
+    satTand(o);
     grupp.add(o.grupp);
     finns.set(nyckel, o);
     return o;
@@ -81,6 +84,10 @@ export function skapaSaker(T, { material, bildFor, paAndrad = () => {} }) {
 
   function satKontur(o) {
     if (o.kant) o.kant.visible = konturer || o.recept.sort !== "smasak";
+  }
+
+  function satTand(o) {
+    if (o.kant) o.kropp.material = slackta.has(o.nyckel) ? material.slackt : material.kropp;
   }
 
   function stall(o, plats, karta, matt) {
@@ -120,22 +127,22 @@ export function skapaSaker(T, { material, bildFor, paAndrad = () => {} }) {
       bilder.stada(ids);
     },
     tand(nyckel, pa) {
+      if (pa) slackta.delete(nyckel);
+      else slackta.add(nyckel);
       const o = finns.get(nyckel);
-      if (!o) return;
-      o.tand = pa;
-      if (o.kant) o.kropp.material = pa ? material.kropp : material.slackt;
+      if (o) satTand(o);
     },
-    lampor: () => [...finns.values()].filter((o) => o.recept.lyser && o.tand)
+    lampor: () => [...finns.values()].filter((o) => o.recept.lyser && !slackta.has(o.nyckel))
       .map(({ grupp: { position: p }, recept }) => ({ x: p.x, y: p.y + recept.lyser, z: p.z })),
     satKonturer(pa) {
       konturer = pa;
       finns.forEach(satKontur);
     },
     satTon: bilder.satTon,
-    vand({ x, z }, vaggar) {
+    vand({ x, z }, vaggar, dold = () => false) {
       for (const o of finns.values()) {
-        if (o.vagg !== null) o.grupp.visible = vaggar[o.vagg].visible;
-        else if (o.vands) o.vands.rotation.y = Math.atan2(x - o.grupp.position.x, z - o.grupp.position.z) - o.grupp.rotation.y;
+        o.grupp.visible = o.vagg !== null ? vaggar[o.vagg].visible : !dold(o.nyckel);
+        if (o.vands) o.vands.rotation.y = Math.atan2(x - o.grupp.position.x, z - o.grupp.position.z) - o.grupp.rotation.y;
       }
     },
     slapp() {

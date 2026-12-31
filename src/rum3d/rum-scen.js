@@ -1,7 +1,7 @@
 // ============================================================================
 // Rummet i 3D (#1010): scenen. Laddas bara med import() (rum-ladda.js).
 //
-//   const scen = skapaRumScen({ T, lugnt, bildFor, tillReserv, fastNiva });
+//   const scen = skapaRumScen({ T, lugnt, bildFor, slackta, tillReserv, fastNiva });
 //   bildFor(id) → SVG | { form, ladda } | null, för bilder som bara den som startar scenen vet om (kartans pokal, djuren). fastNiva: vakten sänker aldrig
 //
 //   el                                   canvasen. Den som startar scenen lägger den i sidan
@@ -9,10 +9,12 @@
 //   visaRum(rum)                         ett rum ur lasRum3d: storlek, färg, golv, fönster och saker
 //   visaSaker(saker)                     efter en ändring i samma rum. Bara skillnaden ritas om
 //   visaFonster({ vagg, u, y } | null)   flyttar fönstret. null = inget fönster
+//   visaDorrar(dorrar)                   rumDorrar(rum) i rum-dorrar.js
 //   satKvall(pa), tand(nyckel, pa)       dag eller kväll, och en lampa eller skärm för sig
+//   lysVid({ x, z } | null)              de tända lamporna närmast punkten får lysa. null = de första
 //   satNiva(0 | 1 | 2)                   Låg, Mellan, Hög
 //   snurra(rad), luta(rad), zooma(gånger), hem()
-//   satKamera(styr | null)               egen kamera: styr(kamera, dt) → true medan den rör sig
+//   satKamera(styr | null, dold)         egen kamera: styr(kamera, dt) → true medan den rör sig. dold(nyckel) → göm saken
 //   andrat({ skugga })                   något i scenen flyttades utifrån: rita om
 //   vakna(ms)                            rita i full fart en stund
 //   ruta(dt, nu) → bool                  en bildruta, från requestAnimationFrame. false = inget ritades
@@ -34,6 +36,7 @@ import { skapaVakt } from "../tre/vakt.js";
 import { byggForm, byggMaterial } from "./rum-bygg.js";
 import { skapaRumKamera } from "./rum-kamera.js";
 import { LANGSAM_NYCKEL, NIVA_NYCKEL, SKARP_NYCKEL } from "./rum-ladda.js";
+import { rumDorrar } from "./rum-dorrar.js";
 import { byggLjus } from "./rum-ljus.js";
 import { fonsterPlats, vaggLage } from "./rum-plats.js";
 import { receptFor } from "./recept.js";
@@ -44,7 +47,7 @@ const VILA_MS = 500; // mellan bilderna när inget rör sig
 const START_MS = 16000; // så lång tid tar det att höja skärpan stegvis (skarpa.js)
 
 /** @param {(canvas:HTMLCanvasElement)=>object} [o.skapaRenderare]  byts ut i testerna */
-export function skapaRumScen({ T, lugnt = false, bildFor, tillReserv = () => {}, fastNiva = null, skapaRenderare }) {
+export function skapaRumScen({ T, lugnt = false, bildFor, slackta, tillReserv = () => {}, fastNiva = null, skapaRenderare }) {
   const canvas = document.createElement("canvas");
   canvas.setAttribute("aria-hidden", "true");
   canvas.style.display = "block";
@@ -61,14 +64,14 @@ export function skapaRumScen({ T, lugnt = false, bildFor, tillReserv = () => {},
   const ljus = byggLjus(T);
   const skal = byggSkal(T, { material });
   let smutsig = true;
-  const saker = skapaSaker(T, { material, bildFor, paAndrad: () => { smutsig = true; } });
+  const saker = skapaSaker(T, { material, bildFor, slackta, paAndrad: () => { smutsig = true; } });
   const varld = new T.Group();
   scen.add(...ljus.delar, skal.grupp, saker.grupp, varld);
 
   // Fönstret och dörren hör till rummet, inte till sakerna. Fönstrets utsikt är en annan på kvällen.
   const fastaFormer = Object.fromEntries(["fonster", "fonster-kvall", "dorr"].map((id) => [id, byggForm(T, receptFor(id).delar)]));
-  const fast = Object.fromEntries(["fonster", "dorr"].map((id) => {
-    const grupp = new T.Group(), { kropp: form, kant } = fastaFormer[id];
+  const fast = Object.fromEntries(["fonster", "dorr", "dorr-nasta"].map((id) => {
+    const grupp = new T.Group(), { kropp: form, kant } = fastaFormer[id] ?? fastaFormer.dorr;
     const kropp = new T.Mesh(form, material.kropp);
     kropp.receiveShadow = true;
     grupp.add(kropp, new T.Mesh(kant, material.kant));
@@ -78,7 +81,8 @@ export function skapaRumScen({ T, lugnt = false, bildFor, tillReserv = () => {},
   }));
 
   const rumKamera = skapaRumKamera({ lugnt });
-  let egenKamera = null;
+  let egenKamera = null, dold; // eleven går i rummet
+  let lysMitt = null;
   let yta = null, rum = null, kvall = false;
   let vakenTill = -Infinity, senast = -Infinity, startad = false;
 
@@ -100,7 +104,7 @@ export function skapaRumScen({ T, lugnt = false, bildFor, tillReserv = () => {},
     if (!egenKamera) rumKamera.rikta(kamera);
     skal.visaVaggar(kamera.position);
     for (const { grupp, plats } of Object.values(fast)) grupp.visible = !!plats && skal.vaggar[plats.vagg].visible;
-    saker.vand(kamera.position, skal.vaggar);
+    saker.vand(kamera.position, skal.vaggar, dold);
   }
   function rita() {
     rikta();
@@ -146,10 +150,24 @@ export function skapaRumScen({ T, lugnt = false, bildFor, tillReserv = () => {},
   satKvall(false);
   const vakt = skapaVakt({ canvas, niva, satNiva, skarpa, satSkarpa: satYta, tillReserv, nivaNyckel: NIVA_NYCKEL, langsamNyckel: LANGSAM_NYCKEL });
 
+  function satLampor() {
+    const tanda = saker.lampor();
+    if (lysMitt) {
+      const bort = (l) => Math.hypot(l.x - lysMitt.x, l.z - lysMitt.z);
+      tanda.sort((a, b) => bort(a) - bort(b));
+    }
+    ljus.satLampor(tanda);
+  }
+
   function visaSaker(karta) {
     saker.visa(karta, rum.matt);
-    ljus.satLampor(saker.lampor());
+    satLampor();
     andrat();
+  }
+
+  function visaDorrar(dorrar) {
+    for (const nyckel of ["dorr", "dorr-nasta"]) satFast(nyckel, dorrar.find((d) => d.nyckel === nyckel)?.plats ?? null);
+    smutsig = true;
   }
 
   return {
@@ -169,12 +187,13 @@ export function skapaRumScen({ T, lugnt = false, bildFor, tillReserv = () => {},
       rum = nytt;
       skal.sat(rum);
       if (nyttMatt) rumKamera.satRum(rum.matt);
-      satFast("dorr", skal.dorr);
+      visaDorrar(rumDorrar(rum));
       satFast("fonster", fonsterPlats(rum));
       visaSaker(rum.saker);
       saker.stada();
     },
     visaSaker,
+    visaDorrar,
     visaFonster(plats) {
       satFast("fonster", plats);
       andrat();
@@ -182,16 +201,21 @@ export function skapaRumScen({ T, lugnt = false, bildFor, tillReserv = () => {},
     satKvall,
     tand(nyckel, pa) {
       saker.tand(nyckel, pa);
-      ljus.satLampor(saker.lampor());
+      satLampor();
       andrat({ skugga: false });
+    },
+    lysVid(p) {
+      lysMitt = p;
+      satLampor();
     },
     satNiva,
     snurra: rumKamera.snurra,
     luta: rumKamera.luta,
     zooma: rumKamera.zooma,
     hem: rumKamera.hem,
-    satKamera(styr) {
+    satKamera(styr, skymmer) {
       egenKamera = styr;
+      dold = skymmer;
       kamera.clearViewOffset();
       if (yta) kamera.aspect = yta.bredd / yta.hojd;
       kamera.updateProjectionMatrix();
