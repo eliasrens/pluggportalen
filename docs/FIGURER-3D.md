@@ -195,19 +195,19 @@ Bilder: [fram och bak bredvid dagens bild](figurer-3d/fram-och-bak.webp), [från
 | Lejon (`lion`) | 93,1 % | 95,6 % | 92,1 / 94,7 % | 11 924 | 3 264 |
 | Koala (`koala`) | 97,9 % | 98,1 % | 95,5 / 95,0 % | 11 120 | 2 946 |
 | Björn (`bjorn`) | 97,8 % | 98,0 % | 95,8 / 95,3 % | 11 120 | 2 946 |
-| Tiger (`tiger`) | 95,8 % | 92,0 % | 93,6 / 88,9 % | 12 946 | 3 708 |
+| Tiger (`tiger`) | 95,8 % | 92,0 % | 93,6 / 88,9 % | 12 692 | 3 528 |
 | Kanin (`rabbit`) | 97,3 % | 97,9 % | 95,3 / 95,3 % | 10 478 | 2 752 |
 | Gris (`pig`) | 95,7 % | 96,5 % | 94,3 / 94,5 % | 9 580 | 2 610 |
-| Ko (`cow`) | 95,4 % | 97,3 % | 93,4 / 95,1 % | 12 209 | 3 175 |
+| Ko (`cow`) | 95,4 % | 97,3 % | 93,4 / 95,1 % | 12 776 | 3 410 |
 | Apa (`monkey`) | 95,5 % | 97,7 % | 93,4 / 95,6 % | 12 224 | 3 226 |
 | Hamster (`hamster`) | 97,5 % | 96,5 % | 96,0 / 94,4 % | 12 272 | 3 202 |
 | Mus (`mouse`) | 95,9 % | 97,0 % | 93,4 / 94,1 % | 11 624 | 3 216 |
 | Kyckling (`chick`) | 97,0 % | 97,3 % | 95,5 / 95,1 % | 8 268 | 2 282 |
 | Varg (`wolf`) | 94,8 % | 96,6 % | 93,4 / 95,1 % | 12 164 | 3 296 |
-| Rådjur (`deer`) | 97,4 % | 97,6 % | 95,6 / 95,1 % | 11 584 | 3 086 |
+| Rådjur (`deer`) | 97,4 % | 97,6 % | 95,6 / 95,1 % | 12 088 | 3 306 |
 | Tvättbjörn (`raccoon`) | 94,9 % | 96,6 % | 93,4 / 95,3 % | 12 908 | 3 460 |
 | Elefant (`elephant`) | 98,0 % | 98,2 % | 95,4 / 94,9 % | 10 892 | 2 890 |
-| Get (`goat`) | 97,7 % | 97,8 % | 95,8 / 95,3 % | 11 092 | 2 874 |
+| Get (`goat`) | 97,7 % | 97,8 % | 95,8 / 95,3 % | 11 596 | 3 094 |
 
 Alla ligger över 90 % i hela formen. De lägsta:
 
@@ -238,7 +238,8 @@ Mätt med keps och pärlhalsband ligger alla på 90 % eller mer utom draken fram
 - **Elefantens snabel** hänger framför halsbandet. Bandet hänger lägre än på andra (`hals.fram` 73), så att smycket syns under snabeln. I dagens bild ligger smycket ovanpå snabeln.
 - **Enhörningens horn** döljs av kepsen, som i bilden. Det står rakt upp från hjässan och finns i `sticker`, så en lägre hatt får hornet genom sig.
 - **Rådjurets och drakens horn** döljs också av kepsen, som i bilden. Därför är hatten ungefär 15 % större på dem (`hatt`).
-- **Grodans hatt** sitter 9 mått högre än i bilden, ovanpå ögonbulorna. På bildens plats hade den täckt ögonen.
+- **Grisens och hamsterns öron** döljs helt av kepsen. I bilden sticker en liten bit av dem ut. Hatten är bredare på dem, 22 % på grisen och 14 % på hamstern.
+- **Grodans hatt** sitter 6 mått högre än i bilden och lutar 15 grader bakåt (`hatt.lut`). Framtill går den fri från ögonen och baktill når den ner på huvudet. På bildens plats hade den täckt ögonen.
 - **Grodans `ansikte.ogon`** är där ögonen sitter, uppe på hjässan (y 17). Dagens glasögon sitter längre ner, på y 34, under ögonen. I 3D hamnar de framför ögonen.
 - **Drakens vingar** står i `rygg.vingar`. En mantel hänger mellan dem.
 - **Lejonets man** står i `sticker` och sticker ut runt hatten, som i bilden.

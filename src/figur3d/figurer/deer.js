@@ -20,7 +20,7 @@ export const recept = {
   delar: (matt) => [
     ...stdKropp(matt, PALS, MAGE),
     ...par(horn),
-    ...par((d) => ovaltOra([50 + d * 21, 28], [6.5, 4], PALS, null, { streck: false })),
+    ...par((d) => ovaltOra([50 + d * 21, 28], [6.5, 4], PALS, null, { liten: true })),
     stdHuvud(PALS),
     ...par((d) => prick("huvud", 50 + d * 15, 30, 1.6, huvud, VIT)),
     nosparti(NOS, LJUS), nos(ansikte, 44, BLACK, 3, 2.3), leende(ansikte, 50, 4),

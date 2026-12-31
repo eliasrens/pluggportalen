@@ -7,8 +7,9 @@ import { form, huvud, leende, nosmatt, nosparti, par, prick, stdHuvud, stdKropp,
 const PALS = "#F5A9C0", MAGE = "#FBD3E0", TRYNE = "#EF9BB4";
 const NOS = nosmatt(46, 9, 6.5, 23.5), ansikte = hogst(huvud, kulYta(...NOS));
 
+// Hatten är bredare än på andra, så att öronen ryms under den.
 export const recept = {
-  matt: stdMatt({ ansikte, mun: 52, svans: { fast: [50, 95, -13], r: 1.5 }, sticker: stickerPar("öra", [61, 20], [70, 9], 5) }),
+  matt: stdMatt({ ansikte, mun: 52, hatt: { bredd: 22.3, djup: 19.5 }, svans: { fast: [50, 95, -13], r: 1.5 }, sticker: stickerPar("öra", [61, 20], [70, 9], 5) }),
   delar: (matt) => [
     ...stdKropp(matt, PALS, MAGE),
     black("svans", ror(svansBana("M64 96 Q74 96 74 88 Q74 82 68 84"), 1.5, { nu: 6, nv: 18 })), // virvelsvansen är ett streck i bilden

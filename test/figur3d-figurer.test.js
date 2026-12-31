@@ -4,7 +4,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { CHARACTER_ART } from "../src/art-characters-art.js";
 import { BLACK } from "../src/figur3d/delar.js";
-import { HATT } from "../src/figur3d/fasten.js";
+import { HATT, passaHatt } from "../src/figur3d/fasten.js";
 import { kudde } from "../src/figur3d/nat.js";
 import { REGISTER } from "../src/figur3d/register.js";
 
@@ -51,9 +51,27 @@ for (const [id, { matt, delar }] of recept) {
     assert.ok(Math.abs(Math.max(...ogon.map((p) => p[0])) - (50 + dx + r + 1.1)) < 0.2, "ögonen sitter där matt säger");
     assert.equal(matt.leder.ogon.vid[1], y, "ögonen blinkar runt sin mitt");
     assert.ok(matt.hatt.kant < y, "hatten täcker inte ögonens mitt");
-    assert.ok(matt.hatt.bredd >= HATT.bredd && matt.hatt.bredd < 22, "hatten är ungefär lika stor på alla");
+    assert.ok(matt.hatt.bredd >= HATT.bredd && matt.hatt.bredd < 23, "hatten är ungefär lika stor på alla");
   });
 }
+
+test("gris, hamster, rådjur och drake: inget på huvudet går ut genom kepsens kulle", () => {
+  for (const id of ["pig", "hamster", "deer", "dragon"]) {
+    const { matt, delar } = recept.get(id), { kant, bredd, djup } = matt.hatt, hojd = (21.5 * (bredd + djup)) / (HATT.bredd + HATT.djup);
+    let ute = 0;
+    for (const [x, y, z] of delar(matt).filter((d) => d.led === "huvud").flatMap((d) => d.nat.pos)) {
+      const h = (kant - y) / hojd; // 0 vid kepsens nederkant, 1 i toppen. Kullens form är kepsens (plagg/keps.js).
+      if (h > 0.02 && h < 1) ute = Math.max(ute, Math.hypot((x - 50) / bredd, z / djup) - (1 - h ** 2.3) ** (1 / 2.1));
+    }
+    assert.ok(ute < 0.01, `${id}: ${(ute * bredd).toFixed(1)} mått utanför kepsen`);
+  }
+});
+
+test("grodans hatt lutar bakåt: nederkanten är lägre baktill än framtill", () => {
+  const bak = [50, HATT.kant, -HATT.djup], fram = [50, HATT.kant, HATT.djup];
+  const [{ nat }] = passaHatt([{ nat: { pos: [bak, fram], tri: [] } }], recept.get("frog").matt.hatt);
+  assert.ok(nat.pos[0][1] > 18 && nat.pos[1][1] < 12, JSON.stringify(nat.pos));
+});
 
 test("kudde: håller sig innanför bildens kant, buktar ut på mitten, och ytan stämmer med formen", () => {
   const k = kudde("M10 10 L30 10 L30 30 L10 30 L10 10", [20, 20], { z: 5, fram: 4, bak: 2, inn: 1 });

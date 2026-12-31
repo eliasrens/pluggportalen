@@ -68,13 +68,31 @@ export const spetsoron = (farg, inne) => par((dir) => {
 });
 export const SPETSORON = stickerPar("öra", [66.9, 22.5], [67.9, 5.5], 7);
 
-/** Öra som är en oval i bilden. inne = [färg, rx, ry] eller null. streck: false = utan strecket mot huvudet, till små öron på sidan. */
-export function ovaltOra([x, y], [rx, ry], farg, inne, { djup = 4, inX = x, streck = true } = {}) {
+/** Ringen runt ett litet öra, på huvudets yta. */
+function faste([[cx, cy], [rx, ry, djup]], dir) {
+  const ring = Array.from({ length: 17 }, (_, i) => {
+    const a = (i / 16) * 2 * Math.PI;
+    const vid = (s) => { const k = Math.sqrt(Math.max(0, 1 - s * s)); return [cx + dir * rx * s, cy + (ry + 1.7) * k * Math.sin(a), (djup + 1.7) * k * Math.cos(a)]; };
+    let inne = -1, ute = 1; // hur långt ut längs örat ytan möter huvudet
+    for (let n = 0; n < 20; n++) {
+      const s = (inne + ute) / 2, p = vid(s), r = HUVUD[0].reduce((sum, c, k) => sum + ((p[k] - c) / HUVUD[1][k]) ** 2, 0);
+      if (r < 1) inne = s; else ute = s;
+    }
+    return vid(ute);
+  });
+  return black("huvud", ror(ring, 1.7, { nu: 6, nv: 16 }));
+}
+
+/**
+ * Öra som är en oval i bilden. inne = [färg, rx, ry] eller null. liten = ett litet öra på sidan: strecket går runt hela
+ * örat där det sitter fast, så att det har en hel kontur också rakt från sidan.
+ */
+export function ovaltOra([x, y], [rx, ry], farg, inne, { djup = 4, inX = x, liten = false } = {}) {
   const form = [[x, y, 0], [rx - LINJE / 2, ry - LINJE / 2, djup]], yta = kulYta(...form), dir = Math.sign(x - 50);
   return [
     del("huvud", agg(...form, 18, 10), farg),
     ...(inne ? [ritat("huvud", pa(fyll(oval(inX, y, inne[1], inne[2], 16), [inX, y], 3), yta, 0.4), inne[0])] : []),
-    ...(streck ? skarv(yta, dir, [0, 150]) : []),
+    ...(liten ? [faste(form, dir)] : skarv(yta, dir, [0, 150])),
   ];
 }
 /** Runda öron på huvudet, roundEar i art-style.js. */
