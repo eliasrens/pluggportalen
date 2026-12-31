@@ -2509,7 +2509,7 @@ Allt importeras med `import()`. DOM-fritt och testat (`test/fraga-typer.test.js`
     väggen från mitten, `y` = höjden. Talen finns i `src/rum3d/rum-tal.js`.
   - **Nyckeln** är sak-id:t eller `"<id>#<n>"`, som i `placements`, men unik i **hela huset** och oförändrad när
     saken flyttar till ett annat rum. Pokaler: `hrpokal-…`. `djur-id` = `pets[].id`, `roomAnimals[].uid`,
-    `farm.animals[].uid` (bara djur som gården säger bor i huset) eller `brakdraken`.
+    `farm.animals[].uid` (alla gårdsdjur, också de som bor i hagen eller ladan, #1018) eller `brakdraken`.
   - **Liten sak på en möbel:** `x`, `z` och `r` räknas från möbelns mitt, i möbelns egen riktning. Flyttas eller
     vrids möbeln skrivs därför bara möbelns nyckel, och saken följer med. Bara en nivå: inget står på en sak som
     själv står på en möbel. Läggs möbeln i lådan följer det som står på den med.

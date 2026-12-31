@@ -93,7 +93,7 @@ Prova själv: [RUM-3D.md](../RUM-3D.md).
 | Går 3D inte att visa kommer en vänlig ruta med "Försök igen", inte 2D-rummet. Har datorn varit för långsam körs nästa försök med lägsta skärpan | 2D-rummet ska inte gå att nå. Två rum som ser olika ut förvirrar |
 | Flyttas en ko från gården till huset står det "Djuret väntar nu i lådan i ditt rum! 🛏️" | Eleven väljer själv var i 3D-rummet den ska stå |
 
-**Går inte att göra i rummet just nu:** Äta maten (Mat). Den är kvar i elevens data. Djuren kom i #1018: [val/djur.md](val/djur.md).
+Djuren kom i #1018: [val/djur.md](val/djur.md). Att äta maten kom i #1019: [val/mat.md](val/mat.md).
 
 **Sådant som rör datan och koden**
 
@@ -131,7 +131,7 @@ Bilder: [1366×768 på kvällen](ga-in-1366x768.webp), [390×844 med pekskärm](
 | Dag eller kväll, och vilka lampor och TV-apparater som är släckta, gäller i den här fliken. Det överlever en omladdning men sparas inte på servern | Det är ett läge, inget eleven äger |
 | Lampor och TV är tända från början. Lamporna lyser upp rummet bara på kvällen | Då ser rummet ut som i möbleringen |
 | Når figuren flera saker gäller den som eleven tittar på | Annars går lampan bredvid soffan inte att tända |
-| Kameran står kvar när figuren sätter sig, och benen sjunker ner i sitsen | Då syns ansiktet. Figuren är en platt bild och kan inte böja benen |
+| Kameran står kvar när figuren sätter sig, och benen sjunker ner i sitsen | Då syns ansiktet. Sedan #1029 är figuren i 3D och sätter sig på riktigt: [val/figur.md](val/figur.md) |
 | Pil framåt, mellanslag eller E reser figuren. En pil som redan hölls nere gör det inte | Annars reser den sig direkt |
 | Dra fingret dit figuren ska gå. En tapp använder saken, eller hoppar om det inte finns någon | Samma styrning som i 3D-Gruvan |
 | Pilarna och Hoppa på skärmen syns bara för den som använder fingret | De är i vägen för den som har tangentbord |
@@ -175,5 +175,5 @@ inte provade.
 | Mätkommandot räknar bara bilder som rummet ritar, och rumsbytena har samma gränser som resten | Webbläsaren visar 60 bilder i sekunden också när rummet står stilla |
 | Ett fall räknas inte om andra program tar mer än 15 % av datorn | Då mäts något annat än rummet |
 
-**Inte rättat:** går eleven till gården och direkt tillbaka kan rummet försvinna när datorn är upptagen. Orsaken ligger troligen i resan till gården, utanför
-`src/rum3d/`. Det får ett eget ärende i epicen. Minnesmätningen går därför via huset, inte gården.
+**Rättat i #1025:** gick eleven till gården och direkt tillbaka kunde rummet försvinna. Se [val/resor.md](val/resor.md).
+Minnesmätningen går därför via huset, inte gården.
