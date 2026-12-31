@@ -1,7 +1,7 @@
 // ============================================================================
 // Butiken på servern (#854, epic #851, docs/SAKERHET-MYNT.md §6 B2) – den rena
 // kärnan src/butik-core.js (kopVara), synken till functions/butik/, klientlagret
-// src/butik-kop.js och bootgrafen (101).
+// src/butik-kop.js och bootgrafen (102).
 //   varje kategori (K1–K8 + mysterylådan E6), priset ur katalogen (klientens pris
 //   finns inte ens i anropet), för lite pengar, okänd vara, comingSoon, mystery-vara
 //   direkt, säsong av/på, single som redan ägs, multi-räknaren +1, ägget med
@@ -308,7 +308,7 @@ describe("synken till functions/butik/ (admin/sync-butik-functions.mjs)", () => 
   });
 });
 
-describe("klienten: alla köp via butikKop, bootgrafen 101", () => {
+describe("klienten: alla köp via butikKop, bootgrafen 102", () => {
   it("pages-shop.js och data-mystery.js laddar butik-kop.js dynamiskt; inga klientköp kvar", () => {
     assert.match(kod("src/pages-shop.js"), /await import\("\.\/butik-kop\.js"\)/);
     assert.match(kod("src/data-mystery.js"), /await import\("\.\/butik-kop\.js"\)/);
@@ -334,9 +334,9 @@ describe("klienten: alla köp via butikKop, bootgrafen 101", () => {
   it("plantSeed skriver markören lastFro", () => {
     assert.match(kod("src/data-farm.js"), /\["ownedCounts\." \+ cropId\]: seeds - 1,\s*lastFro: cropId,/);
   });
-  it("bootgrafen är kvar på 101 utan butik-kop.js, butik-core.js eller Functions-SDK:t", () => {
+  it("bootgrafen är kvar på 102 utan butik-kop.js, butik-core.js eller Functions-SDK:t", () => {
     const g = bootgraf();
-    assert.equal(g.size, 101);
+    assert.equal(g.size, 102);
     for (const f of ["src/butik-kop.js", "src/butik-core.js", "src/halloween/hw-djur-katalog.js"]) assert.ok(!g.has(f), f);
     for (const f of g) assert.doesNotMatch(las(f), /^\s*import[^;]*firebase-functions\.js/m, f);
   });

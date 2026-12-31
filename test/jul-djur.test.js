@@ -175,11 +175,13 @@ test("Renis blir hungrig, äter Mysterymat och växer genom alla tre stegen", as
 
 test("texterna: julklappsägg 🎁 för Jul-djuren, pumpaägg 🎃 för Halloween som förut", async () => {
   const { kopMeddelande } = await import("../src/pages-shop-kopt.js");
+  const { GARDEN_SYNS } = await import("../src/gard-syns.js");
   assert.equal(kopMeddelande(butikVara("jul-djur-renis"), {}), "Du köpte ett julklappsägg med Renis i! 🎁 Det ruvar nu i Mitt rum.");
   assert.equal(kopMeddelande(butikVara("hw-djur-spokis"), {}), "Du köpte ett pumpaägg med Spökis i! 🎃 Det ruvar nu i Mitt rum.");
   // Sant i 2D och i 3D, där djuret väntar i lådan (#1018).
   assert.equal(kopMeddelande({ id: "hund", name: "Hund", emoji: "🐶" }, {}), "Du köpte Hund! 🐶 Du hittar den i Mitt rum.");
-  assert.equal(kopMeddelande({ id: "animal_cow", name: "Ko", emoji: "🐄" }, {}), "Du köpte Ko! 🐄 Du hittar den i Mitt rum. I laggården kan du välja om den ska bo i hagen eller ladan.");
+  assert.equal(kopMeddelande({ id: "animal_cow", name: "Ko", emoji: "🐄" }, {}),
+    `Du köpte Ko! 🐄 Du hittar den i Mitt rum.${GARDEN_SYNS ? " I laggården kan du välja om den ska bo i hagen eller ladan." : ""}`); // gömd gård: #1027
   // Rummet och panelen tar äggets emoji/namn från arten (ingen hårdkodad 🎃 kvar).
   for (const f of ["src/pages-rum-pets.js", "src/pages-rum-pet-panel.js"]) {
     assert.doesNotMatch(readFileSync(new URL("../" + f, import.meta.url), "utf8"), /🎃/, f);

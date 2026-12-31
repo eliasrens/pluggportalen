@@ -42,7 +42,7 @@ Hagen och ladan (`placedAnimals`), grödorna, nivåerna och ladans utseende skri
 
 | Val | Varför |
 | --- | --- |
-| Konstanten ligger i en egen fil utan importer | Bootgrafen växer med en enda fil, från 101 till 102 |
+| Konstanten ligger i en egen fil utan importer | Bootgrafen växer med en enda fil, från 101 till 102. 19 test som räknar filerna har fått det nya talet |
 | Adressen byts i `pages-varld.js`, inte i `app.js` | Då provas den av samma rigg som resorna i #1025 |
 | Höet (`feedFarmAnimalHay` i `data-farm.js`) lånar en portion av djurets favoritgröda till `feedFarmAnimalIn` | Reglerna finns bara på ett ställe, och `farm-core.js` och serverns kopia är oförändrade |
 | Servern säljer fortfarande frön och lador om någon anropar den direkt | Att stoppa det kräver ny serverkod. Shoppen visar dem inte, och ett köp vore inte förlorat |

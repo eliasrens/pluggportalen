@@ -1,7 +1,7 @@
 // ============================================================================
 // Läxor (#937, spec docs/UTVECKLINGSUPPDRAG_LAXOR.md §0 + §8): grunden.
 //   • bootgrafen (#271): ingen fil i src/laxor/ laddas statiskt från app.js,
-//     och grafen är kvar på 101 filer (som test/prov-grund.test.js)
+//     och grafen är kvar på 102 filer (som test/prov-grund.test.js)
 //   • de rena modulerna (bilagetyper, veckans-laxor, laxa-validera, typerna)
 //     importerar inget utanför src/laxor/ – Klassrumsverktyget ska kunna ta
 //     veckans-laxor.js som den är (§0.1)
@@ -51,7 +51,7 @@ describe("bootgrafen (#271)", () => {
     const seen = statiskGraf(join(SRC, "app.js"));
     const laxor = [...seen].filter((f) => f.startsWith(LAXOR + "/"));
     assert.deepEqual(laxor, [], "src/laxor/ i den statiska bootgrafen");
-    assert.equal(seen.size, 101, "bootgrafen ska vara kvar på 101 filer");
+    assert.equal(seen.size, 102, "bootgrafen ska vara kvar på 102 filer");
   });
 });
 
