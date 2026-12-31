@@ -21,6 +21,7 @@ import { createFullscreenButton } from "../helskarm.js";
 import { laddaHusPokaler } from "../hitta-ratt/hr-pokal-rum.js";
 import { skapaDjur } from "./djur-sida.js";
 import { skapaEgnaBilder } from "./rum-djurbild.js";
+import { kannPokaler } from "./recept/pokaler.js";
 import { rumDorrar } from "./rum-dorrar.js";
 import { skapaGang } from "./rum-ga.js";
 import { skapaHud } from "./rum-hud.js";
@@ -348,6 +349,7 @@ export function oppnaRumSida({ lager, titel, vidFarg = () => {}, avatar = () => 
     const res = await laddaHusPokaler({ uid: meId, schack: mitt.sd.schack }).catch(() => null);
     if (!res || stangd || spar !== mitt) return;
     mitt.pokaler = [...res.pokaler.values()];
+    kannPokaler(mitt.pokaler);
     visa();
   }
 

@@ -17,7 +17,7 @@
   <body>
     <!-- Scenen i src/rum3d/ med ett påhittat rum (#1010). Dra för att snurra och luta, hjulet zoomar.
          Rutan längst ner står där lådan kommer (B2): hela rummet ska synas ovanför den.
-         Adressen styr: ?antal=0|23|40|60|skiss &litet=1 &blandat=1 &kvall=1 &niva=0|1|2 (utan den väljer vakten) &golv=… &palett=…
+         Adressen styr: ?antal=0|23|40|60|skiss &litet=1 &blandat=1 &kvall=1 &niva=0|1|2 (utan den väljer vakten) &golv=… &palett=… &sasong=host|vinter &jul=1
          &ren=1 döljer valen och texten, för skärmdumpar. window.rum3d = scenen, för mätningar. -->
     <div id="yta"></div>
     <form id="val">
@@ -26,6 +26,8 @@
       <label><input type="checkbox" name="blandat" /> Även utan recept</label>
       <label><input type="checkbox" name="kvall" /> Kväll</label>
       <label>Nivå <select name="niva"><option value="auto">Som hos eleven</option><option value="0">Låg</option><option value="1">Mellan</option><option value="2">Hög</option></select></label>
+      <label>Årstid <select name="sasong"><option value="">Sommar</option><option value="host">Höst</option><option value="vinter">Vinter</option></select></label>
+      <label><input type="checkbox" name="jul" /> Jul</label>
       <label>Golv <select name="golv"></select></label>
       <label>Vägg <select name="palett"></select></label>
       <button type="button" id="v" aria-label="Snurra åt vänster">⟲</button><button type="button" id="h" aria-label="Snurra åt höger">⟳</button>
@@ -44,9 +46,19 @@
       const $ = (id) => document.getElementById(id), form = $("val").elements, fraga = new URLSearchParams(location.search);
       for (const g of GOLV) form.golv.add(new Option(g.namn, g.id));
       for (const [id, p] of Object.entries(ROOM_PALETTES)) form.palett.add(new Option(p.namn, id));
-      for (const falt of ["antal", "niva", "golv", "palett"]) if (fraga.has(falt)) form[falt].value = fraga.get(falt);
-      for (const falt of ["litet", "blandat", "kvall"]) form[falt].checked = fraga.get(falt) === "1";
+      for (const falt of ["antal", "niva", "golv", "palett", "sasong"]) if (fraga.has(falt)) form[falt].value = fraga.get(falt);
+      for (const falt of ["litet", "blandat", "kvall", "jul"]) form[falt].checked = fraga.get(falt) === "1";
       if (fraga.get("ren") === "1") { $("val").style.display = "none"; $("rad").hidden = true; }
+
+      // Som season-world.js: läget står på <html>, och fönstret följer med medan rummet är öppet.
+      function satSasong() {
+        const { dataset } = document.documentElement;
+        if (form.sasong.value) dataset.sasong = form.sasong.value;
+        else delete dataset.sasong;
+        if (form.jul.checked) dataset.jul = "1";
+        else delete dataset.jul;
+      }
+      satSasong();
 
       const lugnt = matchMedia("(prefers-reduced-motion: reduce)").matches;
       const skapa = await laddaRumScen();
@@ -70,7 +82,8 @@
       oppna();
 
       $("val").addEventListener("change", (e) => {
-        if (e.target.name === "kvall") scen.satKvall(form.kvall.checked);
+        if (["sasong", "jul"].includes(e.target.name)) satSasong();
+        else if (e.target.name === "kvall") scen.satKvall(form.kvall.checked);
         else if (e.target.name === "niva") { scen.stada(); oppna(); }
         else scen.visaRum(rummet());
       });
