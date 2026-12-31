@@ -23,6 +23,7 @@ import { CHALLENGES } from "../schema/katalog.js";
 import { MAX_TOTAL_STARS, CHALLENGE_COUNT } from "../schema/regler.js";
 import { aktivSedan, elevRad, klassSumma, momentOversikt, svaraOchLatta, utmaningsAggregat } from "./statistik.js";
 import { DASH, esc, indikatorHtml, laddaLarareCss, namnPa, pctHtml, senastText, underlagText } from "./vy-delat.js";
+import { onAuthChange } from "../../auth.js";
 
 const defaultApi = async () => (await import("./data-larare.js")).API;
 
@@ -43,6 +44,7 @@ const PERIODER = [
 
 let sortering = { key: "namn", dir: "asc" };
 let period = 0;
+onAuthChange(() => (period = 0)); // nästa lärare i samma flik (#999)
 
 /** Sortera elevraderna; rader utan värde (–) hamnar alltid sist. */
 export function sorteraRader(rader, { key, dir }) {

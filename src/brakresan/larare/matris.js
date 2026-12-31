@@ -13,8 +13,10 @@ import { avatarEmoji } from "../../avatars.js";
 import { CHALLENGES, SECTIONS } from "../schema/katalog.js";
 import { matrisCell } from "./statistik.js";
 import { esc, namnPa } from "./vy-delat.js";
+import { onAuthChange } from "../../auth.js";
 
 let filter = "alla";
+onAuthChange(() => (filter = "alla")); // nästa lärare i samma flik (#999)
 
 function cellHtml(studentId, c, entry, saknas) {
   if (saknas) return `<td class="brm-cell brm-saknas"><span aria-label="kunde inte läsas">–</span></td>`;

@@ -122,7 +122,7 @@ describe("kommer ihåg klass och underflik (sidbyte + omladdning)", () => {
   });
   it("vald klass sparas i localStorage (delas med hela lärarsidan)", () => {
     const s = src("teacher-classes-store.js");
-    assert.match(s, /localStorage\.setItem\(SELECTED_KEY, id\)/);
+    assert.match(s, /localStorage\.setItem\(nyckel\(\), id\)/);
     assert.match(src("teacher-mina-klasser.js"), /saveClass\(id\)/);
     assert.match(src("teacher-mina-klasser.js"), /history\[steg \? "pushState" : "replaceState"\]\(history\.state, "", adress\(\)\)/);
   });

@@ -17,10 +17,12 @@
 
 import { modulAndring, okandaId, partiRader, schackPa, skapaNamnFor, skapaVakt, statistikRader, topplista } from "./schack-larare-delar.js";
 import { esc, modulHtml, partiListaHtml, statistikHtml, topplistaHtml } from "./schack-larare-markup.js";
+import { onAuthChange } from "../../auth.js";
 
 const CSS_URL = new URL("./schack-larare.css", import.meta.url).href;
 // Datorpartierna per klass, hämtade under sessionen (läses bara på knapptryck).
 const datorCache = new Map();
+onAuthChange(() => datorCache.clear()); // nästa lärare i samma flik (#999)
 
 function laddaCss() {
   if (document.querySelector('link[data-schack-larare-css]')) return;

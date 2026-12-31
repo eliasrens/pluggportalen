@@ -29,9 +29,11 @@ import { bedomningFalt } from "./provl-bedomning.js";
 import { felText, hamtaProv, sparaProv } from "./provl-data.js";
 import { HASH } from "./page-larare-prov.js";
 import { fragaRadera, korIKlass } from "./provl-lista.js";
+import { onAuthChange } from "../../auth.js";
 
 const LAMNA_TEXT = "Du har ändringar i provet som inte är sparade. Vill du lämna utan att spara?";
 let flash = null; // { id, html } – meddelande efter sparning, visas en gång
+onAuthChange(() => (flash = null)); // nästa lärare i samma flik (#999)
 
 export async function renderRedigera(ctx, host, { id, kopia } = {}) {
   // Direkt, före första läsningen: ett sparat formulär ska vara borta när det kollar om något är osparat.

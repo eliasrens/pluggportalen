@@ -20,8 +20,10 @@ import { serverNow } from "./live-clock.js";
 import { phaseAt, formatClock } from "./live-core.js";
 import { bekrafta, h, knapp, rader } from "../larare-ui/index.js";
 import { direktknapp, listrad, plats } from "../larare-undervisning/rad.js";
+import { onAuthChange } from "../auth.js";
 
 const finishTried = new Set();
+onAuthChange(() => finishTried.clear()); // nästa lärare i samma flik (#999)
 function avslutaUtgangna(lista) {
   for (const s of lista) {
     if (phaseAt(s, serverNow()).phase === "ended" && !finishTried.has(s.id)) {

@@ -12,6 +12,7 @@
 //   * klassadress.js – vad ett klassbyte gör med adressen
 //   * profil.js      – Hjälp och guide och Logga ut
 //   * utloggning.js  – det sista sparas innan läraren loggas ut
+//   * kontobyte.js   – inget från den förra läraren är kvar när nästa loggar in
 //   * ram.css        – utseendet; platsen bredvid sidan ligger i styles/42-larare-meny.css
 // Vilka adresser som har menyn bestämmer visaMeny() i teacher-shared.js.
 //
@@ -35,6 +36,7 @@ import { profil } from "./profil.js";
 import { sokfalt } from "./sok.js";
 import { allaSparade } from "../larare-klassen/tur.js";
 import { sparaKlart, TAK_MS } from "./utloggning.js";
+import "./kontobyte.js";
 
 /** Låset och kalendern vid klasserna följer klockan. */
 const TICK_MS = 15_000;
