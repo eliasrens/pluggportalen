@@ -1,9 +1,11 @@
 # QA-rapport: Mitt rum i 3D (epic #1008, slutkontroll #1024)
 
-**3D-rummet fungerar, och inget som eleverna har i dag ändras.** @@SLUTSATS@@ Det är inte infört i `main` och inte utlagt.
+**3D-rummet fungerar, och inget som eleverna har i dag ändras.** Alla testfiler är körda. En är röd, och den är röd av samma skäl på `main` ([testerna](#5-testerna)). Det är inte infört i `main` och inte utlagt.
 **Ingen elevdator är provad.**
 
-**Rapporten gäller commit `66a7bf02`.** Figurernas alla kläder i 3D (#1031) kommer in efteråt och släpps tillsammans med rummen. Då görs en egen, kort omkontroll
+**Rapporten gäller commit `66a7bf02`.** Det mesta provades på commiten före, `9d32e4ab`. Skillnaden är bara en knapps utseende och ett nytt test, och de provades för sig ([§1](#1-så-testades-det)).
+
+Figurernas alla kläder i 3D (#1031) kommer in efteråt och släpps tillsammans med rummen. Då görs en egen, kort omkontroll
 med ny mätning. Det som ändras då står samlat i [tabellen här](#ändras-när-kläderna-kommer-in).
 
 ## Innan det läggs ut
@@ -105,7 +107,7 @@ Alla val, med skäl: [VAL.md](rum-3d/VAL.md) (data, möblering, gåendet, mätni
 
 ## Ändras när kläderna kommer in
 
-De här talen gäller `66a7bf02`. De ska bytas efter omkontrollen, och de står bara här.
+De här talen gäller `66a7bf02`. De ska bytas efter omkontrollen, och de står bara här och i tabellen i §5.
 
 | Vad | Nu |
 | --- | --- |
@@ -113,7 +115,7 @@ De här talen gäller `66a7bf02`. De ska bytas efter omkontrollen, och de står 
 | Bilder i sekunden, sämsta sekunden, 40 saker (mål: aldrig under 25) | 53 |
 | Ritanrop, 40 saker (mål: högst 120) | 95 som mest |
 | Samma tre tal med 60 saker, som är mer än målet gäller | 58,8, 56 och 129 |
-| Testfiler | 725, varav 79 nya i epicen |
+| Testfiler | Tabellen i [§5](#5-testerna) |
 | Figurer i 3D | Alla 42 |
 | Plagg i 3D | 33 av 70 |
 | Plagg som gör att figuren visas platt | 37: allt som sitter i ansiktet, i handen eller på ryggen |
@@ -126,7 +128,7 @@ De 37 plaggen:
 
 ## 1. Så testades det
 
-- **Version:** `9d32e4ab`, 31 december 2026. Jämfört med `main` i `9e32f1d3`. Efter provrundan togs `66a7bf02` in, där bara en knapps utseende är ändrad (`src/styles/65-rum-3d.css`, `src/styles.css` och ett nytt test). På den koden kördes alla 50 testfiler som börjar på `rum3d-` om, och knappen provades i fem skärmbredder.
+- **Version:** `9d32e4ab`, provad 31 december 2026 och 1 januari 2027. Jämfört med `main` i `9e32f1d3`. Efter provrundan togs `66a7bf02` in, där bara en knapps utseende är ändrad (`src/styles/65-rum-3d.css`, `src/styles.css` och ett nytt test). På den koden kördes alla 50 testfiler som börjar på `rum3d-` om, och knappen provades i fem skärmbredder.
 - **Dator:** en bärbar med Intel Core i5-12450H, 16 GB minne, Linux och Chrome 159 utan fönster. Den inbyggda Intel-grafiken ritade, om inget annat står.
 - **Mus, tangentbord och finger** skickades av skript till webbläsaren. Pekskärmen är efterliknad, 390 × 844.
 
@@ -179,7 +181,7 @@ Provappen, 1366 × 768, om inget annat står. Allt i tabellen är godkänt.
 | Efterliknad pekskärm | Dra ut en soffa, nypa, gå med plattan, och knappen "Sätt dig" |
 | Namnskyltar på mobil | Går att läsa på nivåerna Mellan och Hög |
 
-**Appen mot emulatorn**, med de riktiga reglerna, serverns kod och riktiga inloggningar, på `9d32e4ab`:
+**Appen mot emulatorn**, med de riktiga reglerna, serverns kod och påhittade konton som loggar in på riktigt. Kördes på `9d32e4ab`, och skillnaden mot `66a7bf02` är bara knappens stil och ett nytt test:
 
 | Prov | Vad som hände |
 | --- | --- |
@@ -236,7 +238,7 @@ Alla tre målen klarades. Talen står i [tabellen](#ändras-när-kläderna-komme
 
 @@TESTTABELL@@
 
-Ingen testfil från `main` är borttagen. Reglerna för 3D-rummet (`firestore-rules-rum3d.test.js`) och för Rumstid
+Ingen testfil från `main` är borttagen, och 79 är nya i epicen. Reglerna för 3D-rummet (`firestore-rules-rum3d.test.js`) och för Rumstid
 (`firestore-rules-rumstid.test.js`) är gröna mot emulatorn.
 
 **Så kördes de:**
