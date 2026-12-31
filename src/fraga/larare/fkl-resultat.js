@@ -10,9 +10,11 @@
 // en gång (bara med namn). Anonym: namnen läses aldrig.
 // ============================================================================
 
-import { el, errText, esc, icon, wireHashLinks } from "../../teacher-shared.js";
+import { el, errText, esc } from "../../teacher-shared.js";
 import { getClasses } from "../../data-classes.js";
 import { getStudentsByIds } from "../../data-content.js";
+import { knapp, sidhuvud } from "../../larare-ui/index.js";
+import { enkelYta, felText, tillbaka } from "../../larare-undervisning/vy.js";
 import { h } from "../delat.js";
 import { csvFilnamn, resultatCsv } from "../fraga-csv.js";
 import { hamtaFragestund, lyssnaSvar } from "../fraga-data.js";
@@ -38,7 +40,7 @@ function laddaNer(text, filnamn) {
 function fragaSektion(f, i, antalFragor, s) {
   const typ = fragetyp(f.typ);
   return h("section", { class: "panel fkl-res-fraga", "data-fraga": f.id },
-    h("p", { class: "fkl-res-typ", text: `${antalFragor > 1 ? `Fråga ${i + 1} av ${antalFragor} · ` : ""}${typ.ikon} ${typ.namn}` }),
+    h("p", { class: "fkl-res-typ", text: `${antalFragor > 1 ? `Fråga ${i + 1} av ${antalFragor} · ` : ""}${typ.namn}` }),
     h("h3", { class: "fkl-res-fragetext", text: f.text }),
     h("p", { class: "hint fkl-res-antal", text: s?.antal === 1 ? "1 elev har svarat på frågan" : `${s?.antal || 0} elever har svarat på frågan` }),
     typ.renderResultat(f, s, {}));
@@ -54,12 +56,8 @@ export async function renderResultat(ctx, host, { id, route = window.location.ha
   // Kvar på samma vy? Hashen kan vara densamma igen efter fram och tillbaka – då är host utbytt.
   const kvar = () => window.location.hash === route && host.isConnected;
   if (!kvar()) return;
-  host.replaceChildren(el(`<div class="spinner">Laddar resultatet…</div>`));
-  const tillbaka = `<a class="fkl-lank" data-hash="${esc(HASH)}">← Fråga klassen</a>`;
-  const visaFel = (text) => {
-    host.replaceChildren(el(`<div class="panel fkl-besked"><div class="msg error">${esc(text)}</div><p>${tillbaka}</p></div>`));
-    wireHashLinks(ctx, host);
-  };
+  const bakat = () => tillbaka("Fråga klassen", HASH);
+  const visaFel = (text) => host.replaceChildren(enkelYta(bakat(), felText(text)));
 
   let fs, klass, namn;
   try {
@@ -81,26 +79,17 @@ export async function renderResultat(ctx, host, { id, route = window.location.ha
   const klassens = new Set(klass?.studentIds || []);
   const elever = klassens.size;
   const klassNamn = klass?.name || fs.classId;
-  const vy = el(`<div class="fkl-res">
-    <div class="panel fkl-res-huvud">
-      ${tillbaka}
-      <div class="fkl-res-rad">
-        <h2 class="fkl-res-titel">${esc(fs.titel)} <span class="fkl-res-klass">· ${esc(klassNamn)}</span></h2>
-        <span class="fkl-status fkl-status-${esc(fs.status)}">${esc(STATUS_NAMN[fs.status] || fs.status)}</span>
-      </div>
-      <p class="fkl-res-svarat" aria-live="polite" data-svarat></p>
-      <p class="hint fkl-res-val">${esc(antalFragorText(fragor.length))} · ${anonym ? esc(ANONYM_TEXT) : "Med namn – du ser vilka som inte har svarat än."}</p>
-      <div class="fkl-knappar fkl-res-knappar">
-        <button type="button" class="btn small" data-act="exportera">${icon("save", 15)}<span>Exportera</span></button>
-        <button type="button" class="btn ghost small" data-hash="${esc(projektorHash(fs.id))}">${icon("eye", 15)}<span>Projektor</span></button>
-      </div>
-      <div class="fkl-msg" aria-live="polite" data-fel></div>
-    </div>
-    <div class="fkl-res-saknas" data-saknas></div>
-    <div class="fkl-res-fragor" data-fragor><div class="spinner">Laddar svaren…</div></div>
+  const exportera = knapp({ text: "Exportera", ikon: "save", onClick: exporteraCsv });
+  const projektor = knapp({ text: "Projektor", ikon: "eye", typ: "huvud", onClick: () => ctx.go(projektorHash(fs.id)) });
+  const lage = STATUS_NAMN[fs.status] || fs.status;
+  const vy = el(`<div class="teacher-dark uv-form uv-smal fkl-res">
+    <p class="fkl-res-svarat" aria-live="polite" data-svarat></p>
+    <p class="hint fkl-res-val">${esc(lage)} · ${esc(antalFragorText(fragor.length))} · ${anonym ? esc(ANONYM_TEXT) : "Med namn – du ser vilka som inte har svarat än."}</p>
+    <div aria-live="polite" data-fel></div>
+    <div data-saknas></div>
+    <div data-fragor><p class="hint">Laddar svaren…</p></div>
   </div>`);
   const $ = (sel) => vy.querySelector(sel);
-  const exportera = $('[data-act="exportera"]');
   let svar = null;
 
   const rita = () => {
@@ -119,10 +108,10 @@ export async function renderResultat(ctx, host, { id, route = window.location.ha
       saknas.length
         ? [h("h3", { class: "fkl-res-vem-rubrik", text: `${rubrik} (${saknas.length})` }),
           h("ul", { class: "fkl-res-namn" }, saknas.map((e) => h("li", { text: e.namn })))]
-        : h("p", { class: "fkl-res-alla", text: elever ? "Alla har svarat! 🎉" : "Klassen har inga elever." })));
+        : h("p", { class: "fkl-res-alla", text: elever ? "Alla har svarat!" : "Klassen har inga elever." })));
   };
 
-  exportera.addEventListener("click", async () => {
+  async function exporteraCsv() {
     if (!svar) return;
     $("[data-fel]").replaceChildren();
     try {
@@ -137,10 +126,9 @@ export async function renderResultat(ctx, host, { id, route = window.location.ha
     } catch (err) {
       $("[data-fel]").replaceChildren(el(`<div class="msg error">Kunde inte exportera: ${esc(errText(err))}</div>`));
     }
-  });
+  }
 
-  wireHashLinks(ctx, vy);
-  host.replaceChildren(vy);
+  host.replaceChildren(enkelYta(bakat(), sidhuvud({ rubrik: fs.titel, klass: klassNamn, knappar: [exportera, projektor] }), vy));
 
   // EN lyssnare (§8) – stängs när man lämnar vyn.
   const avsluta = lyssnaSvar(fs.id, (docs) => {

@@ -82,6 +82,11 @@ body:has(.uv-sida) .container.container { max-width: none; margin: 0; padding: 0
   .uv-sida .lu-yta:not(.lu-delad) .uv-atgard > .lu-meny { margin-left: auto; }
 }
 
+/* Mobil: tre knappar och ⋯ får plats på samma rad */
+@container uv-lista (max-width: 400px) {
+  .uv-sida .lu-yta:not(.lu-delad) .uv-atgard { column-gap: var(--lu-avst-8); }
+}
+
 @media print {
   .uv-sida { height: auto; }
 }

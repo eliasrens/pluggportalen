@@ -104,6 +104,9 @@ dialog.larare-ui.uv-ruta > .uv-form { padding: var(--lu-avst-24) var(--lu-avst-3
 :is(.uv-sida, .uv-ruta) .uv-form .uv-osparat:empty { display: none; }
 :is(.uv-sida, .uv-ruta) .uv-form .uv-spararad:has(.uv-osparat:not(:empty)) { border-top-color: var(--lu-uppmarksamhet); }
 
+/* Fältet som får fokus hamnar aldrig bakom raden */
+.uv-form:has(.uv-spararad) :is(input, select, textarea, button) { scroll-margin-block: 120px; }
+
 /* På en dator rullar listan i en egen ruta med luft längst ned: raden täcker den också */
 @media (min-width: 1100px) {
   :is(.uv-sida, .uv-ruta) .uv-form .uv-spararad { bottom: calc(-1 * var(--lu-avst-24)); padding-bottom: var(--lu-avst-24); }

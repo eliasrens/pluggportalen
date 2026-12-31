@@ -55,7 +55,6 @@ const UNDANTAG = {
   "styles/43-larare-mina-klasser.css": 4,
   "styles/45-larare-elever-admin.css": 7,
   "styles/48-matchdagen.css": 3,
-  "styles/56-larare-fraga.css": 46,
   "styles/59-laxor-larare.css": 1,
   "tavling/mm-larare.css": 20,
   "teacher-accounts.css": 6,
