@@ -272,7 +272,7 @@ test("kameran glider upp över sängen när figuren sover och ner igen. Med mins
 
 test("byter eleven rum från sängen, från soffan och under gång är figuren och kameran på plats i första bilden", async () => {
   for (const id of ["sang", "soffa", null]) for (const utseende of [() => i3d("fox"), platt]) {
-    const start = { rum: 0, x: MITT.x, z: MITT.z + 1.55, riktning: -Math.PI / 2 };
+    const start = { rum: 0, x: MITT.x, z: MITT.z + (id ? receptAv(id).yta[1] / 2 : 1) + 0.3, riktning: -Math.PI / 2 };
     const g = rigg.gaIn({ rum: [id ? { [id]: { ...MITT, r: 0 } } : {}, {}], plats: start, utseende: await utseende() }), vad = `${id} ${g.inne.figur.rorelse ? "3D" : "platt"}`;
     if (id) g.tryck("e");
     else g.ner("w");
