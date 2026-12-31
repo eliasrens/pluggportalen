@@ -1,6 +1,6 @@
 # Figurerna i 3D
 
-Elevens figur med kläder i 3D: `src/figur3d/` (#1032, epic #1031). 24 figurer finns: provets tre och de 21 på standardkroppen (#1033). Modulen är inte inkopplad i appen än. Provet som ledde hit finns i [FIGURER-3D-PROV.md](FIGURER-3D-PROV.md).
+Elevens figur med kläder i 3D: `src/figur3d/` (#1032, epic #1031). 30 figurer finns: provets tre, de 21 på standardkroppen (#1033), och ugglan, fåret, igelkotten, sköldpaddan, biet och roboten (#1034). Roboten har också sina fyra senare utseenden. Modulen är inte inkopplad i appen än. Provet som ledde hit finns i [FIGURER-3D-PROV.md](FIGURER-3D-PROV.md).
 
 Titta själv: `preview/preview-figurer-3d.html`.
 
@@ -16,7 +16,7 @@ Två filer används utifrån. Ladda båda med `import()`, aldrig i appens startv
 ### Finns allt i 3D?
 
 ```js
-const saknas = saknasI3d(avatarId, avatarItems); // ["owl", "halsduk"], eller [] när allt finns
+const saknas = saknasI3d(avatarId, avatarItems); // ["hw-av-mumie", "halsduk"], eller [] när allt finns
 ```
 
 Svaret kommer direkt. Varken three eller något recept laddas. **Är listan inte tom visar anroparen hela figuren som platt bild** (`avatarMarkup`), med alla kläder. Ett plagg får aldrig tyst försvinna. Ett id som ingen katalog känner till räknas också som saknat.
@@ -39,6 +39,7 @@ figur.slapp();
 | Namn | Standard | |
 |---|---|---|
 | `avatarId` | `"fox"` när det är tomt | samma id som i dag |
+| `evo` | inget | robotens utveckling, `{ stage, branch }`, samma som `characterSvg(id, evo)` tar emot. Se nedan |
 | `avatarItems` | `[]` | samma lista som `avatarMarkup` tar emot |
 | `rorelse` | `"sta"` | rörelsen från början |
 | `lugnt` | `false` | prefers-reduced-motion, se nedan |
@@ -66,6 +67,8 @@ figur.slapp();
 `visas: false` betyder att något inte finns eller inte gick att ladda (`saknas` säger vad), eller att figuren är borttagen (`saknas` är tom). Saknas något göms hela 3D-figuren, så att den aldrig syns utan sitt plagg. Löftet avvisas inte. Efter ett klädbyte som gått bra behöver bilden ritas om en gång.
 
 Byter eleven figur skapas en ny med `skapaFigur`.
+
+**Utvecklingen.** `evo` väljer utseende precis som i den platta bilden: steg 1 när inget anges, Megarobot i steg 2, och Kraftrobot, Taggrobot eller Blixtrobot i steg 3 (`branch` = `kraft`, `vass`, `blixt`). Steg 3 utan vald gren ser ut som steg 2. Figurer utan utveckling struntar i `evo`. Utseendena står under `utveckling` i `register.js`, och `figurLaddare(id, evo)` där gör valet. Appen skickar inte med `evo` än.
 
 ### Mått och håll
 
@@ -109,7 +112,7 @@ Samma recept med färre steg i varje form, runt en fjärdedel av trianglarna. An
 |---|---|---|---|---|
 | Räven | 12 486 | 3 334 (27 %) | 24 540 | 7 292 |
 | Katten | 12 084 | 3 284 (27 %) | 24 138 | 7 242 |
-| Pingvinen | 8 116 | 2 387 (29 %) | 20 170 | 6 345 |
+| Pingvinen | 8 524 | 2 555 (30 %) | 20 578 | 6 513 |
 
 Gränser i testet: 13 000 och 4 000 trianglar för en figur, 5 000 och 1 800 för ett plagg.
 
@@ -131,11 +134,25 @@ export const recept = {
 };
 ```
 
-Mått och punkter tas rakt ur SVG-konsten: x åt höger, y nedåt, 100 × 120. z är framåt. Formerna finns i `nat.js`. **Bygg alla former inne i `delar()`**, inte på modulnivå, annars får den enklare formen lika många trianglar. `standard.js` har standardkroppen, huvudet, öronen, nospartiet, munnarna och svansen ur `art-style.js`. `form()` gör en kudde av en sluten path i bilden: horn, man, vingar, skägg.
+Mått och punkter tas rakt ur SVG-konsten: x åt höger, y nedåt, 100 × 120. z är framåt. Formerna finns i `nat.js`. **Bygg alla former inne i `delar()`**, inte på modulnivå, annars får den enklare formen lika många trianglar. `standard.js` har standardkroppen, huvudet, öronen, nospartiet, munnarna och svansen ur `art-style.js`. `form()` gör en kudde av en sluten path i bilden: horn, man, vingar, skägg. `kantigt.js` har lådor med runda hörn och taggar.
 
 Bygger receptet ett eget `rutnat` frågar det `antal(steg)`.
 
 `matt` måste stämma med det som ritas, för det är allt kläderna vet om figuren. Alla fält står överst i `fasten.js`. Det som skiljer sig från räven anges, resten fylls i. Det som sticker upp genom en hatt (öron, horn, antenn) står i `sticker`.
+
+- **Armarna** sitter vid kroppens sida, mitt i djupet (z = 0 i `LEDER`). `armar(farg)` i `delar.js` ger standardkroppens två. Har figuren egna armar ska axeln stå på samma ställe i `arm()` och `matt.leder`, och handen på samma ställe i `matt.hand`.
+- **`vila`** har också det som skiljer i rörelserna: `ga` (hur långt ut armen är när figuren går), `sving` (hur långt den svänger), `upp` (när den vinkar) och `sova`.
+- **`kropp.runt(a, y)`** är kroppens kant åt hållet a, för det som går runt kroppen. Anges när kroppen inte är rund: skal, låda.
+- **`rygg.djup`** är hur långt bak ryggen når. `rygg.sjunk` är hur mycket djupare än andra figuren trycks ner i madrassen, för skal, taggar och raketer.
+- **`fot.horn`** anges när foten är en låda, och `fot.kant` när foten saknar kontur. Annars går foten genom golvet i steget.
+
+### Hatten (`matt.hatt`)
+
+**Hatten är lika stor på figuren som i dagens bild**, alltså `HATT.bredd` och `HATT.djup`. Öron, horn och antenner som syns utanför eller genom hatten i dagens bild ska göra det i 3D också. Gör inte hatten större för att gömma dem.
+
+- Det som döljs av hatten i bilden ska rymmas i den i 3D. Biets antennknoppar och Megarobotens antenner sitter därför en aning längre in än i bilden.
+- **Roboten är undantaget, i alla fem utseenden.** Hatten har rätt storlek men sitter högre än i bilden: 4 mått på roboten, 6 på Megaroboten och 9 på stegen efter. Den lutar 12 grader bakåt. Huvudet är en låda med platt ovansida, och på bildens höjd hade lådans hörn gått rakt igenom hatten.
+- Grisen, hamstern, rådjuret och draken har fortfarande större hatt (#1033). Det rättas i hattärendet.
 
 ## Lägg till ett plagg
 
@@ -152,7 +169,7 @@ export const recept = { plats: "hatt", delar: ({ hatt }) => passaHatt(keps(), ha
 |---|---|---|
 | hatt | `huvud` | `hatt`, `sticker`. Rita hatten för standardhuvudet och låt `passaHatt` flytta den |
 | ansikte | `huvud` | `ansikte.yta`, `ansikte.ogon`, `ansikte.mun`, `huvud.bredd(y)` för skalmar |
-| hals | `bal` | `kropp`, `hals` |
+| hals | `bal` | `kropp.runt`, `hals`. Bandet ligger nära kroppen, innanför armarna |
 | hand | `handH` | `hand.H`. Leden hålls upprätt när armen svänger |
 | rygg | `bal` | `rygg`, `svans` |
 
@@ -162,7 +179,7 @@ export const recept = { plats: "hatt", delar: ({ hatt }) => passaHatt(keps(), ha
 
 ## Provsidan och mätningen
 
-`preview/preview-figurer-3d.html` visar allt som finns i registret. Adressen tar `?figur=fox&rorelse=ga&klader=keps,parlhalsband&vrid=30&enkel=1&tid=0`.
+`preview/preview-figurer-3d.html` visar allt som finns i registret. Robotens senare steg heter `robot-2`, `robot-kraft`, `robot-vass` och `robot-blixt` där och i mätningen. Adressen tar `?figur=fox&rorelse=ga&klader=keps,parlhalsband&vrid=30&enkel=1&tid=0`.
 
 Knappen **Mät siluetterna** eller konsolen ger likheten i procent:
 
@@ -173,13 +190,15 @@ await matAlla({ klader: ["keps"], enkel: true }) // alla registrerade figurer
 
 Metoden är provets: 3D-figuren och dagens bild ritas i 280 × 352 bildpunkter, och siluetten är det båda täcker delat med det någon av dem täcker. Färgtalet är medelskillnaden per färgkanal, 0–255.
 
-| | Fram | Bak | Provet, samma mätning | Enklare form |
+| | Fram | Bak | Enklare form | Provet, samma mätning |
 |---|---|---|---|---|
-| Räven | 94,9 % | 85,3 % | 94,9 / 85,3 % | 94,2 / 84,3 % |
-| Katten | 94,0 % | 96,6 % | 94,0 / 96,6 % | 92,7 / 94,5 % |
-| Pingvinen | 98,5 % | 99,1 % | 98,6 / 98,9 % | 98,0 / 98,2 % |
+| Räven | 94,7 % | 85,3 % | 94,2 / 84,5 % | 94,9 / 85,3 % |
+| Katten | 93,7 % | 96,4 % | 92,8 / 94,9 % | 94,0 / 96,6 % |
+| Pingvinen | 98,9 % | 99,1 % | 98,3 / 98,2 % | 98,6 / 98,9 % |
 
-Provet är mätt om med lika stor duk. Formerna är desamma, så skillnaden på någon tiondel är brus.
+Räven bakifrån är den enda siffran under 90 % i hela formen. Baksidan i dagens bild har en bredare svans än framsidan, och 3D-figurens enda svans följer framsidan.
+
+Alla siffror är mätta efter att armarna flyttades (#1034). Flytten kostade ungefär en halv procentenhet på de flesta figurer.
 
 ### De 21 på standardkroppen (#1033)
 
@@ -187,40 +206,59 @@ Bilder: [fram och bak bredvid dagens bild](figurer-3d/fram-och-bak.webp), [från
 
 | Figur | Fram | Bak | Enklare form, fram / bak | Trianglar | Enklare |
 |---|---|---|---|---|---|
-| Hund (`dog`) | 96,3 % | 97,9 % | 94,3 / 95,6 % | 11 437 | 3 112 |
-| Panda (`panda`) | 97,8 % | 98,0 % | 95,8 / 95,3 % | 11 240 | 2 958 |
-| Groda (`frog`) | 97,0 % | 97,3 % | 95,7 / 94,9 % | 10 648 | 2 742 |
-| Enhörning (`unicorn`) | 95,3 % | 97,0 % | 93,9 / 95,4 % | 12 464 | 3 500 |
-| Drake (`dragon`) | 92,3 % | 95,6 % | 90,8 / 93,5 % | 11 197 | 3 116 |
-| Lejon (`lion`) | 93,1 % | 95,6 % | 92,1 / 94,7 % | 11 924 | 3 264 |
-| Koala (`koala`) | 97,9 % | 98,1 % | 95,5 / 95,0 % | 11 120 | 2 946 |
-| Björn (`bjorn`) | 97,8 % | 98,0 % | 95,8 / 95,3 % | 11 120 | 2 946 |
-| Tiger (`tiger`) | 95,8 % | 92,0 % | 93,6 / 88,9 % | 12 692 | 3 528 |
-| Kanin (`rabbit`) | 97,3 % | 97,9 % | 95,3 / 95,3 % | 10 478 | 2 752 |
-| Gris (`pig`) | 95,7 % | 96,5 % | 94,3 / 94,5 % | 9 580 | 2 610 |
-| Ko (`cow`) | 95,4 % | 97,3 % | 93,4 / 95,1 % | 12 776 | 3 410 |
-| Apa (`monkey`) | 95,5 % | 97,7 % | 93,4 / 95,6 % | 12 200 | 3 206 |
-| Hamster (`hamster`) | 97,5 % | 96,5 % | 96,0 / 94,4 % | 12 272 | 3 202 |
-| Mus (`mouse`) | 95,9 % | 97,0 % | 93,4 / 94,1 % | 11 624 | 3 216 |
-| Kyckling (`chick`) | 97,0 % | 97,3 % | 95,5 / 95,1 % | 8 268 | 2 282 |
-| Varg (`wolf`) | 94,8 % | 96,6 % | 93,4 / 95,1 % | 12 164 | 3 296 |
-| Rådjur (`deer`) | 97,4 % | 97,6 % | 95,6 / 95,1 % | 12 088 | 3 306 |
-| Tvättbjörn (`raccoon`) | 94,9 % | 96,6 % | 93,4 / 95,3 % | 12 908 | 3 460 |
-| Elefant (`elephant`) | 98,0 % | 98,2 % | 95,4 / 94,9 % | 10 868 | 2 870 |
-| Get (`goat`) | 97,7 % | 97,8 % | 95,8 / 95,3 % | 11 596 | 3 094 |
+| Hund (`dog`) | 95,8 % | 97,4 % | 94,2 / 95,7 % | 11 437 | 3 112 |
+| Panda (`panda`) | 97,2 % | 97,6 % | 95,5 / 95,6 % | 11 240 | 2 958 |
+| Groda (`frog`) | 96,4 % | 96,9 % | 95,5 / 95,2 % | 10 648 | 2 742 |
+| Enhörning (`unicorn`) | 94,8 % | 96,6 % | 93,7 / 95,5 % | 12 464 | 3 500 |
+| Drake (`dragon`) | 92,1 % | 95,5 % | 90,5 / 93,7 % | 11 197 | 3 116 |
+| Lejon (`lion`) | 92,6 % | 95,2 % | 91,9 / 94,8 % | 11 924 | 3 264 |
+| Koala (`koala`) | 97,3 % | 97,6 % | 95,3 / 95,3 % | 11 120 | 2 946 |
+| Björn (`bjorn`) | 97,3 % | 97,6 % | 95,6 / 95,6 % | 11 120 | 2 946 |
+| Tiger (`tiger`) | 95,2 % | 91,6 % | 93,4 / 89,1 % | 12 692 | 3 528 |
+| Kanin (`rabbit`) | 96,8 % | 97,5 % | 95,0 / 95,6 % | 10 478 | 2 752 |
+| Gris (`pig`) | 95,1 % | 96,1 % | 94,0 / 94,8 % | 9 580 | 2 610 |
+| Ko (`cow`) | 94,8 % | 96,8 % | 93,1 / 95,3 % | 12 776 | 3 410 |
+| Apa (`monkey`) | 95,0 % | 97,2 % | 93,3 / 95,7 % | 12 200 | 3 206 |
+| Hamster (`hamster`) | 96,9 % | 96,1 % | 95,7 / 94,7 % | 12 272 | 3 202 |
+| Mus (`mouse`) | 95,4 % | 96,6 % | 93,2 / 94,3 % | 11 624 | 3 216 |
+| Kyckling (`chick`) | 96,4 % | 96,9 % | 95,2 / 95,4 % | 8 268 | 2 282 |
+| Varg (`wolf`) | 94,3 % | 96,2 % | 93,2 / 95,4 % | 12 164 | 3 296 |
+| Rådjur (`deer`) | 96,8 % | 97,2 % | 95,3 / 95,4 % | 12 088 | 3 306 |
+| Tvättbjörn (`raccoon`) | 94,4 % | 96,2 % | 93,2 / 95,4 % | 12 908 | 3 460 |
+| Elefant (`elephant`) | 97,5 % | 97,8 % | 95,2 / 95,2 % | 10 868 | 2 870 |
+| Get (`goat`) | 97,1 % | 97,4 % | 95,6 / 95,6 % | 11 596 | 3 094 |
 
 Alla ligger över 90 % i hela formen. De lägsta:
 
-- **Tigern bakifrån, 92,0 %** (88,9 % i den enklare formen). Tigerns baksida är handritad med en längre svans än framsidan har. 3D-figuren har bara en svans, och den följer framsidan. Ränderna och den mörka tippen kommer från baksidan och syns därför också framifrån.
-- **Draken framifrån, 92,3 %, och lejonet, 93,1 %.** Hornens, spadsvansens och manens spetsar är lite kortare och smalare än i bilden, för konturen i 3D rundar av dem.
+- **Tigern bakifrån, 91,6 %** (89,1 % i den enklare formen). Tigerns baksida är handritad med en längre svans än framsidan har. 3D-figuren har bara en svans, och den följer framsidan. Ränderna och den mörka tippen kommer från baksidan och syns därför också framifrån.
+- **Draken framifrån, 92,1 %, och lejonet, 92,6 %.** Hornens, spadsvansens och manens spetsar är lite kortare och smalare än i bilden, för konturen i 3D rundar av dem.
 
-Mätt med keps och pärlhalsband ligger alla på 90 % eller mer utom draken framifrån, 89,5 %. Draken är lägst redan utan kläder, och hatten är större än i bilden, se nedan.
+Mätt med keps och pärlhalsband ligger alla på 90 % eller mer utom draken framifrån, 89,4 %. Draken är lägst redan utan kläder, och hatten är större än i bilden, se nedan.
+
+### De sex med egen form, och robotens steg (#1034)
+
+Bilder: [fram och bak bredvid dagens bild](figurer-3d/fram-och-bak-egna.webp), [från sidan och i rörelse](figurer-3d/rorelser-egna.webp).
+
+| Figur | Fram | Bak | Enklare form, fram / bak | Trianglar | Enklare |
+|---|---|---|---|---|---|
+| Uggla (`owl`) | 97,1 % | 97,3 % | 96,9 / 97,1 % | 8 432 | 2 693 |
+| Får (`sheep`) | 96,1 % | 97,3 % | 94,6 / 95,4 % | 12 512 | 3 744 |
+| Igelkott (`hedgehog`) | 95,7 % | 95,1 % | 94,9 / 94,4 % | 12 234 | 3 920 |
+| Sköldpadda (`turtle`) | 97,0 % | 97,3 % | 95,8 / 95,9 % | 12 300 | 3 858 |
+| Bi (`bee`) | 96,2 % | 96,6 % | 94,2 / 95,4 % | 10 412 | 2 774 |
+| Robot (`robot`) | 98,1 % | 98,7 % | 96,5 / 96,8 % | 10 064 | 3 090 |
+| Megarobot (`robot-2`) | 97,7 % | ingen bild | 96,6 % | 11 378 | 3 604 |
+| Kraftrobot (`robot-kraft`) | 98,3 % | ingen bild | 97,7 % | 10 148 | 3 282 |
+| Taggrobot (`robot-vass`) | 96,3 % | ingen bild | 95,8 % | 8 600 | 2 962 |
+| Blixtrobot (`robot-blixt`) | 96,5 % | ingen bild | 95,5 % | 11 264 | 3 814 |
+
+Alla ligger över 94 %, också i den enklare formen. Mätt med keps och pärlhalsband är Blixtroboten lägst, 92,7 %, för hatten sitter högre än i bilden. Robotens senare steg har ingen bild bakifrån i appen, så där finns inget att mäta mot.
 
 `await bildkarta({ figurer, kolumner, spalter, bredd })` i konsolen gör en sådan karta sist på provsidan (`preview/figurer-3d/karta.js`).
 
 ## Tester
 
-`test/figur3d-rum.test.js` (det rummet räknar med), `test/figur3d-klader.test.js` (ritanrop, klädval, frigöring) och `test/figur3d-register.test.js` (katalogerna, recepten, laddningen). `test/figur3d-figurer.test.js` jämför de 21 med dagens konst: färgerna, att ingen del är lös och att fästena stämmer. Listan över det som saknar 3D ska stämma exakt: testet blir rött både när ett id saknas i listan och när ett står kvar för länge.
+`test/figur3d-rum.test.js` (det rummet räknar med), `test/figur3d-klader.test.js` (ritanrop, klädval, frigöring) och `test/figur3d-register.test.js` (katalogerna, recepten, laddningen). `test/figur3d-figurer.test.js` jämför de 21 med dagens konst: färgerna, att ingen del är lös och att fästena stämmer. `test/figur3d-egna.test.js` gör samma sak för de sex och robotens steg, och prövar valet av steg, hattens storlek, halsbandet och armarnas plats på alla. Listan över det som saknar 3D ska stämma exakt: testet blir rött både när ett id saknas i listan och när ett står kvar för länge.
 
 ## Valen
 
@@ -250,4 +288,24 @@ Mätt med keps och pärlhalsband ligger alla på 90 % eller mer utom draken fram
 - **Det som saknar kontur i bilden saknar den i 3D också:** rådjurets horn, enhörningens svans, grisens och musens svansstreck.
 - **Från sidan finns ingen bild.** Nosarnas längd, manens djup bakåt och öronens tjocklek är valda.
 - **Strecket där huvudet möter örat** är ritat på örat, fram och bak. Räven och katten från provet har inte det strecket.
-- **Axeln** är flyttad 2 mått framåt på alla figurer med arm, också räven och katten. Innan sjönk den in i magen.
+
+### Armarna (#1034)
+
+Elias tyckte att armarna satt för långt fram. [Före och efter](figurer-3d/armar-fore-efter.webp).
+
+- **Axeln sitter mitt i kroppens djup, vid sidan**, på alla figurer. Förut satt den 11 mått framåt, på magen.
+- **Axeln är flyttad 2 mått utåt** jämfört med bilden, så att armen inte försvinner in i kroppen.
+- **Axelns böjda streck framifrån är nästan borta.** I bilden går det in över magen, och där finns ingen arm längre. Strecket mellan armen och magen syns längre ner.
+- **Halsbandet ligger innanför armarna**, nära kroppen. `hals.axlar` är borttaget.
+- **Pingvinens och ugglans vingar** har ett eget streck längs kanten. Vingen ligger så tätt mot kroppen att den vanliga konturen blev ojämn från sidan.
+
+### De sex med egen form (#1034)
+
+- **Biets vingar sitter tätt mot ryggen, innanför manteln.** Framifrån syns de med mantel på, och bakifrån täcker manteln insidan av dem, som i dagens bilder. De är täckande, inte genomskinliga som i bilden, för en genomskinlig del får ingen kontur.
+- **Sköldpaddan** har magens rutmönster framtill och skalet baktill, med en kant där de möts. I dagens bild är skalet slätt bakifrån. I 3D har det rutor, så att man ser att det är ett skal.
+- **Fårets ull** är puffar på sidorna och ryggen, bakom armarna. Halsbandet går fritt ovanför dem. Bakifrån syns fler puffar än i bilden.
+- **Igelkottens taggar** ligger över ryggen, hjässan och nacken och pekar bakåt och nedåt. I dagens bild är ryggen slät.
+- **Ugglans och pingvinens halsband** går runt kroppen ovanför vingarna, för de har ingen hals.
+- **I sängen** sjunker skalet, taggarna och raketerna ner i madrassen. Blixtrobotens raketer sticker ut vid sidan av täcket.
+- **Robotens rygg i de senare stegen är vald:** steg 1:s rygg med luckan i rätt storlek och figurens färger. Dagens bilder klipper antennerna och taggarna i överkant. I 3D är de hela.
+- **Blixtrobotens armar svänger hälften så långt** när den går, för raketerna sitter bakom dem. Alla robotar vinkar lite lägre än de andra, så att handen går fri från det breda huvudet.
