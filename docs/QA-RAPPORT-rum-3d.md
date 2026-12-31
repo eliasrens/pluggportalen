@@ -26,7 +26,6 @@ Den som sköter utläggningen gör det här, i den här ordningen, **efter ditt 
 
 ### Kvar
 
-- **En knapp är tom i smala fönster.** Är fönstret högst 700 px brett, till exempel halva skärmen, saknar den lila knappen "Tryck E: sätt dig" sin text. Den fungerar ändå. På mobil med finger syns texten. Rättas i #1044.
 - **Prova på en av elevernas HP-datorer** innan klasserna får det. Vi vet inte hur rummet går där.
 - Prova också med fingret på en riktig telefon eller surfplatta. Här är pekskärmen bara efterliknad.
 - Minnet ökade med 1,4 MB när rummet öppnades elva gånger i rad. Varför är inte undersökt.
@@ -101,7 +100,7 @@ Alla val, med skäl: [VAL.md](rum-3d/VAL.md) (data, möblering, gåendet, mätni
 
 ## 1. Så testades det
 
-- **Version:** `9d32e4ab`, 31 december 2026. Jämfört med `main` i `9e32f1d3`. @@NYVERSION@@
+- **Version:** `9d32e4ab`, 31 december 2026. Jämfört med `main` i `9e32f1d3`. Efter provrundan togs `66a7bf02` in, där bara en knapps utseende är ändrad (`src/styles/65-rum-3d.css`, `src/styles.css` och ett nytt test). På den koden kördes alla 50 testfiler som börjar på `rum3d-` om, och knappen provades i fem skärmbredder.
 - **Dator:** en bärbar med Intel Core i5-12450H, 16 GB minne, Linux och Chrome 159 utan fönster. Den inbyggda Intel-grafiken ritade, om inget annat står.
 - **Mus, tangentbord och finger** skickades av skript till webbläsaren. Pekskärmen är efterliknad, 390 × 844.
 
@@ -109,6 +108,11 @@ Alla val, med skäl: [VAL.md](rum-3d/VAL.md) (data, möblering, gåendet, mätni
 | --- | --- |
 | Provappen | Hela appen, med en låtsasdatabas i webbläsaren. `preview/preview-rum-3d-app.html` |
 | Emulatorn | En testdatabas på datorn med de riktiga reglerna och serverns kod, och ett påhittat projekt |
+
+### Hittat och rättat
+
+- **Knappen "Tryck E: sätt dig" var tom i smala fönster**, högst 700 px, till exempel halva skärmen. Rättad i #1044. Provad efteråt i 390, 640, 683, 720 och 1366 px med mus och tangentbord, och i 390 px med finger: texten syns, och klick, E och finger fungerar.
+  Ett långt djurnamn får plats eller kortas med tre punkter, och knappen står still under musen.
 
 ### Inte provat
 
@@ -145,6 +149,7 @@ Provappen, 1366 × 768, om inget annat står. Allt i tabellen är godkänt.
 | Tappat nät | "Inget försvinner. Vi försöker igen." Det sparades när databasen svarade igen, också efter omladdning |
 | Utan WebGL | Rutan "går inte att visa på den här datorn" med vägar vidare, dator och mobil, och på besök |
 | För långsam dator | Utan grafikkort, 1920 × 1080 och 60 saker: rutan "Datorn orkar inte" kom efter ungefär 20 sekunder. "Försök igen" öppnade rummet |
+| Smala fönster, 390 och 683 px | Djurens panel, drakens panel, menyn Verktyg, Måla om, Nytt hus, Trädgård, Kläder och rumstidens klocka. Inget hamnar utanför skärmen och ingen knapp är tom |
 | Efterliknad pekskärm | Dra ut en soffa, nypa, gå med plattan, och knappen "Sätt dig" |
 | Namnskyltar på mobil | Går att läsa på nivåerna Mellan och Hög |
 
