@@ -13,6 +13,10 @@ med ny mätning. Det som ändras då står samlat i [tabellen här](#ändras-nä
 Den som sköter utläggningen gör det här, i den här ordningen, **efter ditt ja**:
 
 1. **Reglerna läggs ut före mergen.** Annars kan läraren inte slå på Rumstid. Kommandot står överst i [RUM-3D.md](RUM-3D.md).
+   Det ersätter hela regelfilen, och besöksepicen (#1040) ändrar samma fil. Därför:
+   - Har den ena epicen redan släppts läggs reglerna bara ut från en version som har bådas ändringar. Den som släpps sist tar in `main` först och lägger ut därifrån.
+   - Kontrollera före utläggningen att det senaste från `main` är med i `firestore.rules`, och att `validRumstid` finns kvar.
+   - Lägg aldrig ut en gammal hel regelfil, inte heller på vägen tillbaka.
 2. **Taggen `rum-2d-sista`** sätts på den sista committen på `main` före mergen, och pushas. Utan den fungerar inte
    [vägen tillbaka till 2D](RUM-3D.md#vägen-tillbaka).
 3. Sedan mergas epicen, när kläderna är inne och omkontrollen är klar. Inga functions behöver läggas ut.
@@ -236,7 +240,34 @@ Alla tre målen klarades. Talen står i [tabellen](#ändras-när-kläderna-komme
 
 ## 5. Testerna
 
-@@TESTTABELL@@
+Varje testfil i git har körts, på grenen och på `main`. **Inget är rött på grenen som inte också är rött på `main`.**
+
+| Testfiler | Grenen | `main` |
+| --- | --- | --- |
+| Gröna | 723 | 644 |
+| Röda | 1 | 1 |
+| Körda i två delar, mäter bara | 1 | 1 |
+| Inte körda | 0 | 0 |
+| **Summa** | **725** | **646** |
+
+Antal filer, och antal test i dem:
+
+| Grupp | Grenen | `main` |
+| --- | --- | --- |
+| Vanliga, utan emulator | 507 filer, 7078 test | 432 filer, 6060 test |
+| Reglerna i Firestore | 129 filer, 1414 test | 125 filer, 1386 test |
+| Reglerna för filer | 1 fil, 14 test | 1 fil, 14 test |
+| Reglerna i Realtime Database | 2 filer, 24 test | 2 filer, 24 test |
+| Functions | 76 filer, 767 test | 76 filer, 767 test |
+| Import av elever och konton | 5 filer, 46 test, ett rött | 5 filer, 46 test, ett rött |
+| Inloggning, regler och data i en kedja | 1 fil, 5 test | 1 fil, 5 test |
+| Räknare i Prov | 3 filer, 11 test | 3 filer, 11 test |
+| Marginalen i Matchdagen | 1 fil | 1 fil |
+
+- Den röda är `test/elevkonto-klient.test.mjs`, samma test på båda sidor. Orsaken står under "Bra att veta".
+- Sju test på grenen hoppas över, och ett på `main`. Sex av grenens gäller ett läge i taget: gården gömd eller visad.
+- Två test i Functions är märkta som ännu inte gjorda, på båda sidor.
+- Fem äldre testfiler har färre test än på `main`. De borttagna testen gällde hur 2D-rummet ritades och möblerades.
 
 Ingen testfil från `main` är borttagen, och 79 är nya i epicen. Reglerna för 3D-rummet (`firestore-rules-rum3d.test.js`) och för Rumstid
 (`firestore-rules-rumstid.test.js`) är gröna mot emulatorn.
@@ -250,7 +281,7 @@ Ingen testfil från `main` är borttagen, och 79 är nya i epicen. Reglerna för
 
 **Bra att veta:**
 
-- **Functions-testerna klarar inte att köras i ett svep med 3 GB.** Emulatorn startar en process per funktion och behåller dem. Minnet tog slut två gånger, efter 28 filer och sedan efter sex. Inget test blev rött av det, och filen som var igång kördes om. Sedan kördes de med tre filer i taget.
+- **Functions-testerna klarar inte att köras i ett svep med 3 GB.** Emulatorn startar en process per funktion och behåller dem. Minnet tog slut två gånger, efter 28 filer och sedan efter sex. Inget test blev rött av det, och filen som var igång kördes om. Därför kördes de första 34 filerna på grenen i större omgångar, och resten med tre filer i taget. På `main` kördes alla med tre i taget.
 - `admin/qa-matchdagen-marginal.test.js` mäter marginalen i Matchdagens regler och ställer inga krav. Den kördes i två delar, för den blev inte klar i ett svep på någon sida: på grenen tog emulatorns minne slut, på `main` tiden.
   Alla 18 mätningar är klara, och talen är lika på grenen och `main`. En av dem, `lagerMatch`, får nej direkt på båda sidor och ger därför inget mått.
 - `test/elevkonto-klient.test.mjs` har ett rött test när den körs direkt efter `importera-elever.test.mjs`, som lämnar kvar klasser i emulatorn. Det är likadant på `main`. Ensam är den grön på båda sidor.

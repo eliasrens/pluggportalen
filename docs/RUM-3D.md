@@ -7,6 +7,12 @@
 > ```
 > firebase deploy --only firestore:rules --project pluggportalen-so-2026
 > ```
+>
+> **Kommandot ersätter hela regelfilen**, och besöksepicen (#1040) ändrar samma fil. Därför:
+>
+> - Har den ena epicen redan släppts läggs reglerna bara ut från en version som har bådas ändringar. Den som släpps sist tar in `main` först och lägger ut därifrån.
+> - Kontrollera före utläggningen att det senaste från `main` är med i `firestore.rules`, och att `validRumstid` finns kvar.
+> - Lägg aldrig ut en gammal hel regelfil, inte heller på [vägen tillbaka](#vägen-tillbaka).
 
 Rumsnivån i husvärlden (`#/elev/rum`) är ett rum i 3D som eleven möblerar själv. Uppdraget står i
 [UTVECKLINGSUPPDRAG_RUM_3D.md](UTVECKLINGSUPPDRAG_RUM_3D.md), valen vi gjort i [rum-3d/VAL.md](rum-3d/VAL.md), datan i
