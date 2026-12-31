@@ -13,7 +13,12 @@
 
 const osparadRad = (rot) => [...(rot?.querySelectorAll(".lu-osparat") || [])].find((r) => !r.hidden);
 const formular = (rot) => rot?.querySelector("[data-osparat]");
-const kontotabell = (rot) => rot?.querySelector(".acct-editor"); // teacher-login-cards.js
+/** Tabellen för nya konton (teacher-login-cards.js). Gick det fel är knapparna låsta, och då finns inget kvar att skapa. */
+const kontotabell = (rot) => {
+  const tabell = rot?.querySelector(".acct-editor");
+  return tabell && !(skapar(tabell) && tabell.querySelector(".ae-flash").querySelector(".gc-err")) ? tabell : null;
+};
+const skapar = (tabell) => tabell.querySelector(".ae-cancel").disabled;
 
 /** Finns osparade ändringar i `rot`? */
 export const harOsparat = (rot) => !!(osparadRad(rot) || formular(rot) || kontotabell(rot));
@@ -29,6 +34,7 @@ export function farLamna(rot) {
     return false;
   }
   if (!rad) {
+    if (skapar(konton)) return false; // "Skapar konton… 2/5" står redan där
     konton.querySelector(".ae-flash").innerHTML = `<span class="gc-err">Skapa kontona eller avbryt innan du går vidare.</span>`;
     konton.querySelector(".ae-create").focus();
     return false;

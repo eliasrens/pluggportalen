@@ -62,6 +62,18 @@ describe("varningen för osparade ändringar", () => {
     rad.andrat(false);
     assert.equal(farLamna(rot), true);
   });
+  it("nya elevkonton stoppar tills de skapas eller avbryts, men inte när allt redan har gått fel", () => {
+    const flash = ui.h("span", { class: "ae-flash" }), avbryt = ui.h("button", { class: "ae-cancel" });
+    const rot = paSidan(ui.h("div", {}, ui.h("div", { class: "acct-editor" }, ui.h("button", { class: "ae-create" }), avbryt, flash)));
+    avbryt.disabled = false;
+    assert.equal(farLamna(rot), false);
+    avbryt.disabled = true; // kontona skapas
+    flash.replaceChildren("Skapar konton… 1/2");
+    assert.equal(farLamna(rot), false);
+    assert.equal(flash.textContent, "Skapar konton… 1/2");
+    flash.replaceChildren(ui.h("span", { class: "gc-err" }, "Ett fel uppstod")); // Skapa och Avbryt är låsta
+    assert.equal(farLamna(rot), true);
+  });
   it("routern frågar: adressen läggs tillbaka, och en sida som är borta vaktar inget", () => {
     const { rad, rot } = formular(), win = fonster();
     vaktaSidan(rot, win);
