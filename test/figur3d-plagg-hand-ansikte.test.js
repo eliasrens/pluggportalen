@@ -2,7 +2,7 @@
 // och golvet, och det i ansiktet ligger utanpå och syns inte bakifrån. Likheten med dagens bild granskas på provsidan.
 import test from "node:test";
 import assert from "node:assert/strict";
-import { PER_METER } from "../src/figur3d/delar.js";
+import { BLACK, PER_METER } from "../src/figur3d/delar.js";
 import { GREPP, liggvinkel } from "../src/figur3d/handsaker.js";
 import { normaler } from "../src/figur3d/nat.js";
 import { REGISTER } from "../src/figur3d/register.js";
@@ -10,7 +10,7 @@ import { HOJDER, SJUNK, stallning } from "../src/figur3d/rorelser.js";
 import { avstand } from "./helpers/figur3d-avstand.js";
 import { djupast, glest, hinder, stallbar } from "./helpers/figur3d-krock.js";
 import { rigg } from "./helpers/figur3d-rigg.js";
-import { bakifran, synligt, yta } from "./helpers/figur3d-synligt.js";
+import { bakifran, synligt, utanStreck, vriden, yta } from "./helpers/figur3d-synligt.js";
 
 const T = await rigg();
 const plagg = await Promise.all(Object.entries(REGISTER.plagg).map(async ([id, ladda]) => ({ id, ...(await ladda()).recept })));
@@ -107,6 +107,40 @@ test("glasen och maskerna täcker ögonen, och genom spökmasken syns de", () =>
       const kvar = yta(synligt([...kropp, ...sak.delar(matt)], 18), oga) / utan;
       if (["glasogon", "pilotglasogon", "glad-mask", "snorkelmask"].includes(sak.id) && kvar > (sak.id === "snorkelmask" ? 0.4 : 0.2)) fel.push(`${namn} ${sak.id}: ${kvar.toFixed(2)} av ögonen syns`);
       if (["hw-spokmask", "mustasch", "jul-rosiga-kinder", "jul-tomteskagg", "hw-mumiebandage"].includes(sak.id) && kvar < 0.5) fel.push(`${namn} ${sak.id}: bara ${kvar.toFixed(2)} av ögonen syns`);
+    }
+  }
+  assert.deepEqual(fel, []);
+});
+
+const utanBlund = ({ matt, delar }) => delar(matt).filter((d) => d.led !== "blund");
+/** Så stor del av saken som syns när den sitter på figuren, som minst rakt framifrån och 35 grader åt sidorna. */
+const heltFramme = (sak, kropp) => Math.min(...[0, 35, -35].map((g) => {
+  const saken = vriden(sak, g), bara = synligt(saken, 20), vem = synligt([...saken, ...vriden(kropp, g)], 20);
+  return yta(bara.map((v, k) => (v >= 0 && vem[k] >= 0 && vem[k] < saken.length ? 0 : -1)), () => true) / yta(bara, () => true);
+}));
+// Hela glas och masker syns. Hjärtglasögonens och ögonlappens smala band, bandagets ändar och spökmaskens hål går en bit in i ansiktet på alla.
+const FRAMME = { glasogon: 0.95, pilotglasogon: 0.95, "glad-mask": 0.95, snorkelmask: 0.94, "myst-stjarnglas": 0.95, hjartglasogon: 0.92, ogonlapp: 0.87, "hw-mumiebandage": 0.87, "hw-spokmask": 0.87 };
+test("glas, masker och band ligger utanpå ansiktet, och utanpå tomtenissens egen luva", () => {
+  const fel = [];
+  for (const f of figurer) {
+    const kropp = utanBlund(f);
+    for (const { id, delar } of ansiktssaker.filter((p) => FRAMME[p.id])) {
+      const grans = f.namn === "jul-av-snogubbe" && id === "hjartglasogon" ? 0.87 : FRAMME[id]; // moroten sticker fram framför
+      const syns = heltFramme(delar(f.matt), kropp);
+      if (syns < grans) fel.push(`${f.namn} ${id}: ${syns.toFixed(2)} syns`);
+    }
+  }
+  assert.deepEqual(fel, []);
+});
+
+test("tomteskägget är helt och har streck runt om på robotarna och tomtenissen", () => {
+  const skagg = ansiktssaker.find((p) => p.id === "jul-tomteskagg"), fel = [];
+  for (const namn of ["robot", "robot 2", "robot kraft", "robot vass", "robot blixt", "jul-av-tomtenisse"]) {
+    const kropp = utanBlund(figur(namn)), saken = skagg.delar(figur(namn).matt), syns = heltFramme(saken, kropp);
+    if (syns < 0.97) fel.push(`${namn}: ${syns.toFixed(2)} syns`);
+    for (const g of [0, 35, -35, 60, 90]) {
+      const utan = utanStreck(vriden(saken, g), vriden(kropp, g), (d) => d.farg === BLACK, 38);
+      if (utan > 15) fel.push(`${namn} ${g} grader: ${utan} av kanten saknar streck`);
     }
   }
   assert.deepEqual(fel, []);

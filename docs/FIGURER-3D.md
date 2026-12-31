@@ -300,7 +300,7 @@ Bilder: [alla 23 hattar bredvid dagens bild](figurer-3d/hattar.webp), [alla 10 h
 
 Bilder: [alla 13 ansiktssaker på räven och pingvinen](figurer-3d/ansiktssaker.webp), [alla 15 handsaker fram och bak](figurer-3d/handsaker.webp), [handsakerna i alla sex rörelser](figurer-3d/handsaker-rorelser.webp), [ansiktssakerna på svåra ansikten och med hatt och halssak](figurer-3d/ansiktssaker-figurer.webp).
 
-Tyngst är tomteskägget med 3 668 trianglar, 1 072 i den enklare formen. En räv med något på alla fem platser ritas med 4 ritanrop, också när ett plagg är genomskinligt.
+Tyngst är tomteskägget med 3 668 trianglar, 1 072 i den enklare formen. På robotarna och tomtenissen är det 4 364 och 1 344, för där har det ett eget streck. En räv med något på alla fem platser ritas med 4 ritanrop, också när ett plagg är genomskinligt.
 
 ## Tester
 
@@ -506,9 +506,14 @@ Så långt når hatten ovanför hjässan när figuren sover, i meter. Hattarna h
 - **Bara de rosiga kinderna är genomskinliga** (0,85, som i bilden). De kostar ett ritanrop till.
 - **Bakifrån** har dagens bild inga ansiktssaker. Skalmar och band går därför in i huvudet vid sidan. Bandagets varv och mustaschens spetsar syns som en smal kant bakifrån. Tomteskägget är bredare än huvudet framifrån, som i bilden, och därför syns dess kanter bakifrån också.
 - **Konturen är flyttad 2,6 mått framåt** (`KANTFRAM` i `ansikten.js`), annars går den ner i ansiktet på platta ytor som robotens. Spökmasken har den inte, för där hade den täckt ögonen.
-- **Spökmaskens hål** följer figurens egna ögon. Grodans ögon sitter ovanför masken, så där syns ansiktet genom hålen, som i bilden.
+- **Spökmaskens hål** följer figurens egna ögon. Grodans ögon sitter ovanför masken, så där syns ansiktet genom två hela runda hål, som i bilden. Hålen har en egen ring som streck, och maskens nederkant viker undan för den.
 - **Ögonlappens band** går snett över ansiktet, också över det andra ögat, som i bilden.
 - **De rosiga kinderna** sitter 1–2 mått längre in än i bilden på runda huvuden. Annars hänger de utanför ansiktet snett framifrån.
 - **Tomteskägget** hänger framför halsdukarna, slipsen och vampyrkragen, och framför tomtenissens eget skägg. I dagens bild ligger det som tas på sist överst, så där kan halsduken ligga på skägget. Fjäderboan, flugan och smyckena sticker fram nedanför skägget. Snögubbens halsduk sitter högre upp och täcker skäggets nederkant.
-- **Elefantens snabel och snögubbens morot** sticker fram genom mustaschen och skägget. I den platta bilden täcks de.
+- **På robotarna och tomtenissen** följer ett eget streck skäggets kant. Robotens kind viker så tvärt, och tomtenissens eget skägg ligger så nära, att den vanliga konturen gick ner i ansiktet. Skägget går också fritt från taggarna i Taggrobotens krage (`hals.haka`).
+- **Tomtenissens egen luva** har en vit kant som når ner till ögonen. Glas, masker och band ligger utanpå den (`ansikte.brattet`), som i bilden. Från sidan står mustaschen ut en bit, för den ligger utanpå hans näsa.
+- **Den glada masken på pingvinen och julpingvinen** har en urringning för näbben, som sitter högre än på kycklingen och ugglan. I bilden ligger masken platt över näbbens överkant.
+- **Elefantens snabel och snögubbens morot** sticker fram genom mustaschen och skägget. I den platta bilden täcks de. Moroten sticker också fram framför den glada masken, glasögonen och spökmasken.
+- **Rävens svans** täcker bakifrån nästan hela paketet och delar av boken, gitarren och godispåsen när räven står. I dagens bild ligger saken ovanpå svansen.
+- **Pärlhalsbandet under tomteskägget på pingvinen:** de flesta pärlorna är dolda, och några syns som halva prickar längs skäggets kant. Bara hänget syns helt nedanför.
 - **Snett framifrån** syns ögats vita bredvid ögonlappen och snorkelmasken, för de är smalare än ögonen.

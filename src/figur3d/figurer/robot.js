@@ -6,7 +6,7 @@
 
 import { ladHuvud, ladKropp, ladYta, lada, ladaUr, tagg } from "../kantigt.js";
 import { skapaMatt } from "../fasten.js";
-import { agg, bana, ror } from "../nat.js";
+import { agg, bana, mjuk, ror } from "../nat.js";
 import { rekt } from "../plaggbild.js";
 import { BLACK, HANDFRAM, LINJE, TUNN, arm, benen, black, del, kinder, ogon, ritat } from "../delar.js";
 import { drag, flack, form, gommer, linje, over, par, prick, stickerPar, tat, uppstick } from "../standard.js";
@@ -161,7 +161,8 @@ const kraftrobot = robot({
 
 const T = { metall: "#8FA6C4", mork: "#5E7694" }, KLINGA = "#DDE6F2";
 const taggrobot = robot({
-  ...STOR, ...T, fot: storFot(T.mork), ogon: { y: 33, dx: 11, r: 6.5 }, mun: 48, kind: [38, 19],
+  // kragens taggar sticker fram vid sidorna av hakan
+  ...STOR, ...T, hals: { haka: (_x, y) => 17.5 * mjuk(42, 51, y) }, fot: storFot(T.mork), ogon: { y: 33, dx: 11, r: 6.5 }, mun: 48, kind: [38, 19],
   armar: { V: "M28.5 64 Q21.5 70 20 79", H: "M71.5 64 Q78.5 70 80 79" }, hander: { V: [20, 80], H: [80, 80], r: 0 }, armbredd: 8,
   sticker: [{ namn: "tagg", fot: [50, 12, 0], spets: [50, -1, 0], r: 5 }, ...stickerPar("tagg", [64.6, 13], [64.6, 2], 3.5)],
   ansikte: (yta) => [linje(tat([[38, 45], [42, 51], [46, 45], [50, 51], [54, 45], [58, 51], [62, 45]]), over(yta, 0.2), LINJE, 30)],

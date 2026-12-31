@@ -16,11 +16,13 @@ const G = Math.PI / 180;
 /** Så långt fram ögat når utanför huvudet: buckla och lager i ogon() (delar.js). */
 const OGAT = 3.1;
 
+/** Går figurens egen luva utanför huvudet på höjden y? */
+const vidBrattet = (brattet, y) => !!brattet && y > brattet.over && y < brattet.under;
 /** Huvudets kant i hållet a (grader från rakt fram) på höjden y: [x från mitten, z]. En låda har fyrkantig omkrets. */
-export function runtHuvudet({ huvud, hatt }) {
+export function runtHuvudet({ huvud, hatt, ansikte: { brattet } }) {
   const n = hatt.platt ? 4 : 2;
   return (a, y) => {
-    const s = Math.sin(a * G), c = Math.cos(a * G), b = huvud.bredd(y), d = huvud.djup(y);
+    const utanpa = vidBrattet(brattet, y), s = Math.sin(a * G), c = Math.cos(a * G), b = utanpa ? brattet.bredd : huvud.bredd(y), d = utanpa ? brattet.djup : huvud.djup(y);
     if (b < 0.1 || d < 0.1) return [0, 0];
     const R = (Math.abs(s / b) ** n + Math.abs(c / d) ** n) ** (-1 / n);
     return [R * s, R * c];
@@ -33,10 +35,10 @@ export const KANTFRAM = 2.6;
 /** Sitter ögonen på standardhöjden? Grodans sitter ovanför glasögonen. */
 export const vidOgonen = ({ ansikte: { ogon } }) => Math.abs(ogon.y - 34) < 6;
 
-export function framsida({ huvud, ansikte: { yta, ogon: { y: oy, dx, r } } }, { nos = true, max = Infinity } = {}) {
+export function framsida({ huvud, ansikte: { yta, brattet, ogon: { y: oy, dx, r } } }, { nos = true, max = Infinity } = {}) {
   return (x, y) => {
     const h = huvud.yta(x, y), d = Math.hypot(Math.abs(x - 50) - dx, y - oy) / (r + 1.4), nara = Math.abs(oy - 34) < 6;
-    const z = nos ? Math.min(yta(x, y), h + max) : h;
+    const z = Math.max(nos ? Math.min(yta(x, y), h + max) : h, vidBrattet(brattet, y) ? brattet.djup * Math.sqrt(Math.max(0, 1 - ((x - 50) / brattet.bredd) ** 2)) : 0);
     return d < 1 && nara ? Math.max(z, h + 1.1 + (OGAT - 1.1) * Math.sqrt(1 - d * d)) : z;
   };
 }
