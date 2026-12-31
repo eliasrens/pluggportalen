@@ -13,7 +13,7 @@ let v;
 before(async () => { v = await skapaVarld(); });
 const arPa = (hash, var_) => stammer(v, hash, var_);
 
-test("eleven lämnar rummet medan dess kod laddas: inget rum öppnas", async () => {
+test("eleven lämnar rummet medan dess kod laddas: inget rum är öppet efteråt", async () => {
   for (const sist of ["#/elev/shop", "#/elev/hus", "#/elev/skolan", "#/elev/gard"]) {
     await v.starta("#/elev/hus");
     const slapp = v.haller("rumkod");
@@ -24,7 +24,9 @@ test("eleven lämnar rummet medan dess kod laddas: inget rum öppnas", async () 
     slapp();
     await v.lugn();
     arPa(sist, `hus → rum → ${sist}`);
-    assert.equal(v.oppningar, 0, sist);
+    // Till gården står eleven kvar i rummet medan gårdens kod laddas. Då får rummet öppnas, och det
+    // stängs när kameran är framme vid huset (arPa ovan).
+    if (sist !== "#/elev/gard") assert.equal(v.oppningar, 0, sist);
   }
 });
 

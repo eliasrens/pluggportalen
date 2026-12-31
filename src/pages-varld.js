@@ -593,21 +593,27 @@ export async function pageElevVarld(startNiva) {
   // --- Overlay-UI per nivå --------------------------------------------------
   // --- Mitt rum i 3D (#1011): laddas med import() när eleven går in, och stängs
   // (= sparas och städas) när hen går ut. Bara ett rum i taget är öppet.
-  let rumSida = null, rumOnskad = false;
+  // Löftet i rumSida är den öppning som gäller (#1025): har eleven gått vidare när koden
+  // laddat öppnas inget. Rummet öppnas bara i en scen som sitter i sidan.
+  let rumSida = null;
   let buret = sd.avatarItems || []; // kläderna just nu
   function oppnaRum() {
-    rumOnskad = true;
     if (rumSida) return;
-    rumSida = import("./rum3d/rum-sida.js").then((mod) => (rumOnskad
-      ? mod.oppnaRumSida({ lager: rumLager, titel: rumTitel, avatar: () => ({ avatarId, avatarItems: buret }), stangOverst, vidFarg: (rum, id) => { if (rum === 0) satHusfarg(id); } })
-      : null))
-      .catch((err) => {
-        flash("Kunde inte öppna rummet: " + err.message, true);
-        return null;
-      });
+    const min = import("./rum3d/rum-sida.js").then((mod) => {
+      if (rumSida !== min) return null;
+      if (!stage.isConnected) return (rumSida = null); // öppnas när scenen visas, om den gör det
+      // Rummet stänger sig självt när det försvinner ur sidan, men bara om det har synts.
+      requestAnimationFrame(() => { if (rumSida === min && !stage.isConnected) stangRum(); });
+      return mod.oppnaRumSida({ lager: rumLager, titel: rumTitel, avatar: () => ({ avatarId, avatarItems: buret }), stangOverst, vidFarg: (rum, id) => { if (rum === 0) satHusfarg(id); } });
+    }).catch((err) => {
+      if (rumSida !== min) return null;
+      if (!stage.isConnected) return (rumSida = null);
+      flash("Kunde inte öppna rummet: " + err.message, true);
+      return null;
+    });
+    rumSida = min;
   }
   function stangRum() {
-    rumOnskad = false;
     rumSida?.then((sida) => sida?.stang());
     rumSida = null;
   }
@@ -982,9 +988,10 @@ export async function pageElevVarld(startNiva) {
   }
 
   const sz = await szP;
-  if (!galler()) return stangRum(); // rummet öppnas redan innan sidan visas
+  if (!galler()) return stangRum(); // rummets kod laddas redan innan sidan visas
   sz?.applyCachedTheme();
   app.replaceChildren(view);
+  if (startNiva === "rum") oppnaRum();
   sz?.mountVarldSasong(stage);
 
   // Djuplänk till en kompis: zooma in till deras hus när scenen står i DOM:en.
