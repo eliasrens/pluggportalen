@@ -103,10 +103,11 @@ describe("Hitta rätt! attacker mot personbästa och topplista (§4.2)", () => {
     await assertFails(updateDoc(doc(teacher(), "hittaRattBoards", "sverige-stader"), { "entries.omar.s": 1 }));
   });
 
-  it("läsning: topplista + ledare för alla inloggade, personbästa bara ägaren/lärare", async () => {
-    const snap = await assertSucceeds(getDoc(doc(elev("ines"), "hittaRattBoards", "sverige-stader")));
+  it("läsning: topplista + ledare bara lärare, personbästa ägaren/lärare", async () => {
+    const snap = await assertSucceeds(getDoc(doc(teacher(), "hittaRattBoards", "sverige-stader")));
     assert.equal(snap.data().entries.omar.s, 1943);
-    await assertSucceeds(getDoc(doc(elev("ines"), "hittaRattMeta", "ledare")));
+    await assertFails(getDoc(doc(elev("alma"), "hittaRattBoards", "sverige-stader")));
+    await assertFails(getDoc(doc(elev("ines"), "hittaRattMeta", "ledare")));
     await assertFails(getDoc(doc(unauth(), "hittaRattBoards", "sverige-stader")));
     await assertSucceeds(getDoc(doc(elev("alma"), "hittaRattBest", "alma")));
     await assertFails(getDoc(doc(elev("omar"), "hittaRattBest", "alma")));

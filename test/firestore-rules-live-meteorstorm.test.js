@@ -34,6 +34,8 @@ const sessionDoc = (over = {}) => ({
   msSeed: 123456, msInstallningar: { lage: "klass-mot-klass", attacker: "milda" }, showNames: true,
   ...over,
 });
+// En ny match har en klass; en match mellan klasser som redan finns seedas.
+const EN = { participatingClassIds: ["4b"], classNames: { "4b": "4B" }, msInstallningar: { lage: "en-klass", attacker: "milda" } };
 const QUESTIONS = [{ id: "q1", text: "Huvudstad?", options: ["Oslo", "Stockholm"] }, { id: "q2", text: "2+2?", options: ["4", "5"] }];
 const FACIT = [{ answerIndex: 1 }, { answerIndex: 0 }];
 const quizOver = { gameMode: "plugga_quiz", answerKind: "choice", questionCount: 2, quiz: { subjectId: "so", areaId: "x" } };
@@ -77,7 +79,10 @@ beforeEach(async () => {
 
 describe("Meteorstormen: skapa sessionen", () => {
   it("läraren skapar en lobby (multiplikation)", async () => {
-    await assertSucceeds(setDoc(sess(teacher(), "ny"), sessionDoc()));
+    await assertSucceeds(setDoc(sess(teacher(), "ny"), sessionDoc(EN)));
+  });
+  it("två klasser vid skapandet nekas", async () => {
+    await assertFails(setDoc(sess(teacher(), "ny"), sessionDoc()));
   });
   it("En klass med en klass, Attacker av", async () => {
     await assertSucceeds(setDoc(sess(teacher(), "en"), sessionDoc({
@@ -86,9 +91,9 @@ describe("Meteorstormen: skapa sessionen", () => {
   });
   it("quiz: frågorna + facit i samma batch; utan dem nekas", async () => {
     const db = teacher();
-    await assertFails(setDoc(sess(db, "q0"), sessionDoc(quizOver)));
+    await assertFails(setDoc(sess(db, "q0"), sessionDoc({ ...EN, ...quizOver })));
     const b = writeBatch(db);
-    b.set(sess(db, "q1"), sessionDoc(quizOver));
+    b.set(sess(db, "q1"), sessionDoc({ ...EN, ...quizOver }));
     b.set(sub(db, "q1", "msPublic", "questions"), { questions: QUESTIONS });
     b.set(sub(db, "q1", "msPrivate", "snapshot"), { facit: FACIT });
     await assertSucceeds(b.commit());
@@ -96,13 +101,13 @@ describe("Meteorstormen: skapa sessionen", () => {
   it("quizets dokument: fel id (status) eller fel antal nekas", async () => {
     const db = teacher();
     const b = writeBatch(db);
-    b.set(sess(db, "q2"), sessionDoc(quizOver));
+    b.set(sess(db, "q2"), sessionDoc({ ...EN, ...quizOver }));
     b.set(sub(db, "q2", "msPublic", "questions"), { questions: QUESTIONS });
     b.set(sub(db, "q2", "msPrivate", "snapshot"), { facit: FACIT });
     b.set(sub(db, "q2", "msPublic", "status"), { questions: QUESTIONS });
     await assertFails(b.commit());
     const c = writeBatch(db);
-    c.set(sess(db, "q3"), sessionDoc(quizOver));
+    c.set(sess(db, "q3"), sessionDoc({ ...EN, ...quizOver }));
     c.set(sub(db, "q3", "msPublic", "questions"), { questions: QUESTIONS.slice(0, 1) });
     c.set(sub(db, "q3", "msPrivate", "snapshot"), { facit: FACIT });
     await assertFails(c.commit());
@@ -116,18 +121,18 @@ describe("Meteorstormen: skapa sessionen", () => {
       { okant: 1 },
       { msSeed: -1 }, { msSeed: 1.5 }, { msSeed: "abc" },
       { msInstallningar: { lage: "alla-mot-alla", attacker: "milda" } },
-      { msInstallningar: { lage: "klass-mot-klass", attacker: "brutala" } },
-      { msInstallningar: { lage: "klass-mot-klass", attacker: "milda", extra: 1 } },
-      { msInstallningar: { lage: "en-klass", attacker: "av" } }, // två klasser i En klass
-      { participatingClassIds: ["4b"], classNames: { "4b": "4B" } }, // en klass i Klass mot klass
+      { msInstallningar: { lage: "en-klass", attacker: "brutala" } },
+      { msInstallningar: { lage: "en-klass", attacker: "milda", extra: 1 } },
+      { participatingClassIds: ["4b", "4d"], classNames: { "4b": "4B", "4d": "4D" } }, // två klasser i En klass
+      { msInstallningar: { lage: "klass-mot-klass", attacker: "milda" } }, // en klass i Klass mot klass
       { durationSeconds: 240 }, { durationSeconds: 1260 }, { durationSeconds: 630 },
       { gameMode: "plugga_quiz", answerKind: "free", questionCount: 2 },
       { msStationer: [{ classId: "4b", aktiva: 99 }] },
       { result: { winner: "4b" } },
       { startedAt: serverTimestamp() },
     ];
-    for (const [i, over] of fel.entries()) await assertFails(setDoc(sess(db, `fel${i}`), sessionDoc(over)));
-    const utanFro = sessionDoc();
+    for (const [i, over] of fel.entries()) await assertFails(setDoc(sess(db, `fel${i}`), sessionDoc({ ...EN, ...over })));
+    const utanFro = sessionDoc(EN);
     delete utanFro.msSeed;
     await assertFails(setDoc(sess(db, "utan"), utanFro));
   });

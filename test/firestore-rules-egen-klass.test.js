@@ -11,7 +11,7 @@
 import { test, before, beforeEach, after } from "node:test";
 import { assertFails, assertSucceeds } from "@firebase/rules-unit-testing";
 import {
-  Timestamp, collection, deleteDoc, doc, getDoc, getDocs, query, setDoc, updateDoc, where, writeBatch,
+  Timestamp, collection, deleteDoc, doc, getDoc, getDocs, limit, orderBy, query, serverTimestamp, setDoc, updateDoc, where, writeBatch,
 } from "firebase/firestore";
 import { createKontonEnv, provaKonton, seedKonton } from "./helpers/konton-env.js";
 
@@ -77,4 +77,134 @@ test("mattematchKlass: en tävling med 50 klasser sparas i en batch", async () =
   batch.set(doc(db, "mathCompetitions/t1"), { ...falt, participatingClassIds: ids });
   for (const id of ids) batch.set(doc(db, "mattematchKlass", `t1_${id}`), kopia(id));
   await assertSucceeds(batch.commit());
+});
+
+// --- Klasser och klasskamrater ---
+
+test("classes: eleven listar klasserna där hen står i studentIds", async () => {
+  await prova("egna", (db, konto) => getDocs(query(collection(db, "classes"), where("studentIds", "array-contains", konto))),
+    ["elev", "annan", "bada", "klasslos", "gammal", ...LARARE]);
+  await prova("någon annans", (db) => getDocs(query(collection(db, "classes"), where("studentIds", "array-contains", "kompis"))), LARARE);
+  await prova("5a", (db) => getDoc(doc(db, "classes/5a")), ["annan", "bada", ...LARARE]);
+});
+
+test("en raderad klass: elever och lärare får ett tomt svar", async () => {
+  await prova("classes", (db) => getDoc(doc(db, "classes/borta")), ["elev", "annan", "bada", "klasslos", "gammal", ...LARARE]);
+  for (const stig of ["classProjections/borta", "classProjects/borta", "classCenters/borta/layout/current"]) {
+    await prova(stig, (db) => getDoc(doc(db, stig)), LARARE);
+  }
+});
+
+test("students: eleven själv och klasskamrater; ett uid som inte finns nekas en elev", async () => {
+  await env.seed((db) => setDoc(doc(db, "students/utan-klass"), { namn: "utan klass" }));
+  await prova("kompis", (db) => getDoc(doc(db, "students/kompis")), ["elev", "bada", ...LARARE]);
+  await prova("en elev utan klass", (db) => getDoc(doc(db, "students/utan-klass")), LARARE);
+  await prova("finns inte", (db) => getDoc(doc(db, "students/finns-inte")), LARARE);
+  await prova("eget", (db, konto) => getDoc(doc(db, "students", konto)),
+    ["utan", "elev", "annan", "bada", "klasslos", "gammal", ...LARARE]);
+  await prova("klassens elever", (db) => getDocs(query(collection(db, "students"), where("classIds", "array-contains", "4a"))),
+    ["elev", "bada", ...LARARE]);
+});
+
+test("studentData: eget alltid, klasskamratens när huset är olåst, aldrig som lista", async () => {
+  await env.seed((db) => setDoc(doc(db, "studentData/kompis"), { coins: 1 }));
+  await prova("eget", (db, konto) => getDoc(doc(db, "studentData", konto)),
+    ["utan", "elev", "annan", "bada", "klasslos", "gammal", ...LARARE]);
+  await prova("lista", (db) => getDocs(collection(db, "studentData")), ["admin"]);
+});
+
+// --- Mattematchen ---
+
+test("scores och classCounters: klassens rader med classId i frågan, högst 25", async () => {
+  await env.seed(async (db) => {
+    await setDoc(doc(db, "mathCompetitions/c1"), { name: "T", participatingClassIds: ["4a", "5a"] });
+    for (const [uid, classId] of [["kompis", "4a"], ["annan", "5a"]]) {
+      await setDoc(doc(db, "mathCompetitions/c1/scores", uid), { uid, classId, name: uid, correct: 3 });
+      await setDoc(doc(db, "mathCompetitions/c1/classCounters", `${classId}_0`), { classId, correct: 3 });
+    }
+  });
+  const topp = (db, classId, n) => getDocs(query(collection(db, "mathCompetitions/c1/scores"),
+    where("classId", "==", classId), orderBy("correct", "desc"), limit(n)));
+  await prova("4a, 25", (db) => topp(db, "4a", 25), ["elev", "bada", ...LARARE]);
+  await prova("4a, 26", (db) => topp(db, "4a", 26), ["ak4", "admin"]);
+  await prova("5a, 25", (db) => topp(db, "5a", 25), ["annan", "bada", ...LARARE]);
+  await prova("raden i 5a", (db) => getDoc(doc(db, "mathCompetitions/c1/scores/annan")), ["annan", "bada", ...LARARE]);
+  await prova("räknarna i 4a", (db) => getDocs(query(collection(db, "mathCompetitions/c1/classCounters"), where("classId", "==", "4a"))),
+    ["elev", "bada", ...LARARE]);
+  await prova("alla räknare", (db) => getDocs(collection(db, "mathCompetitions/c1/classCounters")), LARARE);
+});
+
+// --- Klasscentret ---
+
+test("classCenters: klassens samlingar som lista", async () => {
+  for (const sub of ["expShards", "fund", "trophies", "layout", "layoutHistory"]) {
+    await prova(sub, (db) => getDocs(collection(db, "classCenters/4a", sub)), ["elev", "bada", ...LARARE]);
+  }
+});
+
+// --- Live ---
+
+const match = (falt = {}) => ({
+  name: "4A mot 5A", gameMode: "multiplication_0_10", participatingClassIds: ["4a", "5a"], classDivisors: { "4a": 2, "5a": 2 },
+  durationSeconds: 300, countdownSeconds: 4, counterShards: 10, status: "live", createdBy: "admin",
+  createdAt: Timestamp.fromMillis(nu - 7_200_000), startedAt: Timestamp.fromMillis(nu - 60_000), ...falt,
+});
+const minuter = (n) => Timestamp.fromMillis(nu - n * 60_000);
+
+test("liveSessions: eleven hittar pågående matcher med sina klasser", async () => {
+  await env.seed(async (db) => {
+    await setDoc(doc(db, "liveSessions/ena"), match({ participatingClassIds: ["4a"] }));
+    await setDoc(doc(db, "liveSessions/andra"), match({ participatingClassIds: ["5a"], status: "lobby" }));
+  });
+  const fraga = (db, ids, ...status) => getDocs(query(collection(db, "liveSessions"),
+    where("status", "in", status), where("participatingClassIds", "array-contains-any", ids)));
+  await prova("4a", (db) => fraga(db, ["4a"], "lobby", "live"), ["elev", "bada", ...LARARE]);
+  await prova("4a och 5a", (db) => fraga(db, ["4a", "5a"], "lobby", "live"), ["bada", ...LARARE]);
+  await prova("avslutade", (db) => fraga(db, ["4a"], "finished"), LARARE);
+  await prova("match i 5a", (db) => getDoc(doc(db, "liveSessions/andra")), ["annan", "bada", ...LARARE]);
+  await prova("raderad lobby", (db) => getDoc(doc(db, "liveSessions/borta")), ["elev", "annan", "bada", "klasslos", "gammal", ...LARARE]);
+});
+
+test("liveSessions: en avslutad match mellan klasser läses i en timme, en med en klass utan gräns", async () => {
+  const slut = (finishedAt, falt = {}) => match({ status: "finished", finishedAt, result: { winner: "4a" }, ...falt });
+  await env.seed(async (db) => {
+    await setDoc(doc(db, "liveSessions/nyss"), slut(minuter(50)));
+    await setDoc(doc(db, "liveSessions/forr"), slut(minuter(61)));
+    await setDoc(doc(db, "liveSessions/egen"), slut(minuter(9000), { participatingClassIds: ["4a"] }));
+  });
+  const las = (sid) => (db) => getDoc(doc(db, "liveSessions", sid));
+  await prova("50 minuter", las("nyss"), ["elev", "annan", "bada", ...LARARE]);
+  await prova("61 minuter", las("forr"), LARARE);
+  await prova("en klass", las("egen"), ["elev", "bada", ...LARARE]);
+});
+
+test("Live: en ny match har exakt en klass; en match mellan klasser som finns startas, styrs och avslutas", async () => {
+  const db = env.som("admin");
+  const ny = (ids) => {
+    const { startedAt, ...data } = match({
+      participatingClassIds: ids, classDivisors: Object.fromEntries(ids.map((id) => [id, 2])), status: "lobby", createdAt: serverTimestamp(),
+    });
+    return setDoc(doc(db, "liveSessions", `ny-${ids.length}`), data);
+  };
+  await assertSucceeds(ny(["4a"]));
+  await assertFails(ny(["4a", "5a"]));
+  await assertFails(ny([]));
+  const { startedAt, ...lobby } = match({ status: "lobby" });
+  await env.seed((d) => setDoc(doc(d, "liveSessions/finns"), lobby));
+  const ref = doc(db, "liveSessions/finns");
+  await assertSucceeds(updateDoc(ref, { "classDivisors.4a": 3 }));
+  await assertSucceeds(updateDoc(ref, { status: "live", startedAt: serverTimestamp() }));
+  await prova("under matchen", (d) => getDoc(doc(d, "liveSessions/finns")), ["elev", "annan", "bada", ...LARARE]);
+  await assertSucceeds(updateDoc(ref, { status: "finished", finishedAt: serverTimestamp() }));
+  await prova("resultatet", (d) => getDoc(doc(d, "liveSessions/finns")), ["elev", "annan", "bada", ...LARARE]);
+});
+
+test("Live: frågorna (grPublic, dkPublic) läses av matchens klasser", async () => {
+  await env.seed(async (db) => {
+    await setDoc(doc(db, "liveSessions/m"), match({ participatingClassIds: ["5a"] }));
+    for (const sub of ["grPublic", "dkPublic"]) await setDoc(doc(db, "liveSessions/m", sub, "questions"), { questions: [] });
+  });
+  for (const sub of ["grPublic", "dkPublic"]) {
+    await prova(sub, (db) => getDoc(doc(db, "liveSessions/m", sub, "questions")), ["annan", "bada", ...LARARE]);
+  }
 });

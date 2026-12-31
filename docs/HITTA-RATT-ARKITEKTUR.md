@@ -367,10 +367,10 @@ svårighet, geo).
 | --- | --- | --- | --- |
 | `hittaRattAttempts/{attemptId}` | `{ uid, packId, startedAt, status: "open"\|"done", result? }` | ägaren, lärare | **create** av ägaren (`startedAt == request.time`, `status == "open"`, `hasOnly`). Allt annat: bara functionen |
 | `hittaRattBest/{uid}` | `{ packs: { [packId]: { typ, s?\|r?, t?, max, n, attempts, at } } }` | ägaren, lärare | bara functionen |
-| `hittaRattBoards/{packId}` | `{ packId, typ, titel, entries: { [uid]: { n: namn, k: klass, s \| r,t, at } }, leaders: [uid], updatedAt }` | alla inloggade | bara functionen |
-| `hittaRattMeta/ledare` | `{ packs: { [packId]: { uids: [uid], titel, typ } }, updatedAt }` | alla inloggade | bara functionen |
+| `hittaRattBoards/{packId}` | `{ packId, typ, titel, entries: { [uid]: { n: namn, k: klass, s \| r,t, at } }, leaders: [uid], updatedAt }` | lärare | bara functionen |
+| `hittaRattMeta/ledare` | `{ packs: { [packId]: { uids: [uid], titel, typ } }, updatedAt }` | lärare | bara functionen |
 | `hittaRattPokaler/{uid}` (#1011) | `{ packs: { [packId]: { titel, typ, scope? } }, updatedAt }` – alla kartor eleven leder | eleven själv, klasskamrater, lärare | bara functionen, i samma transaktion som `ledare` |
-| `classes/{id}.enabledModules` | `["hittaratt"]` (opt-in, ≤ 20) | alla inloggade | lärare (§6) |
+| `classes/{id}.enabledModules` | `["hittaratt"]` (opt-in, ≤ 20) | klassen, lärare | lärare (§6) |
 | `studentData/{uid}.room.placements["hrpokal-<packId>"]` | `{ x, y }` – bara **placeringen** av en pokal | (befintligt) | (befintligt: eleven) |
 
 Fältförkortningar i `entries` (som `members` i classProjections): `s` =
@@ -895,7 +895,7 @@ match /hittaRattBilder/{bildId} {     // F
 - `hittaRattAttempts` behöver ingen ändring. `e-…` passar packId-regexen.
   Klasskontrollen görs vid submit, inte vid start, eftersom reglerna inte kan
   fråga `classes`.
-- **Varför läsning för alla inloggade:**
+- **Varför läsning för alla riktiga konton:**
   - Reglerna kan bara avgöra klass via `students/{uid}.classIds`. Det skulle
     kosta en `get()` per läsning och kunna glida isär från
     `classes.studentIds` (servern använder det senare).

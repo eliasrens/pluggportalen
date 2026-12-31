@@ -1304,7 +1304,7 @@ ingen läsning. Bygget:
    Matchdagen på/av ändrar inga karriärer – **känd gräns:** slår läraren av Matchdagen syns eleven på listan i
    högst 6 timmar till.
 
-Reglerna: `mdTopplista/{docId}` läses av varje inloggad (som `hittaRattBoards` – namn, lag och klass för topp 5) och
+Reglerna: `mdTopplista/{docId}` läses av lärare (som `hittaRattBoards` – namn, lag och klass för topp 5) och
 skrivs aldrig av någon klient (`test/firestore-rules-matchdagen-topplista.test.js`). Servern:
 `test/functions-matchdagen-topplista.test.mjs`; det rena: `test/matchdagen-topplista.test.js`.
 Förhandsvisning: `preview/preview-matchdagen.html?vy=topplista` (`&ak=3|4|6|ovriga`, `&topp=utanfor|tom`).

@@ -1,11 +1,12 @@
 // ============================================================================
 // Regel-tester: Kartmästare-pokalerna (Hitta rätt! #610, test 12).
 // ----------------------------------------------------------------------------
-// Pokalen ritas ur hittaRattMeta/ledare – bara Cloud Functionen skriver den.
+// Ledarna (hittaRattMeta/ledare) och elevens pokaler (hittaRattPokaler) skriver bara
+// Cloud Functionen; elevens läsning av pokalerna: firestore-rules-egen-klass.test.js.
 // Eleven sparar bara PLACERINGEN (studentData.room.placements["hrpokal-…"]),
 // som inte ger någon pokal i sig. Här: ingen kan göra sig själv till ledare,
-// ta någon annans pokal eller behålla en tappad pokal genom skrivningar; alla
-// inloggade kan läsa ledarna (kompisens hus), utloggade inte.
+// ta någon annans pokal eller behålla en tappad pokal genom skrivningar; bara
+// lärare läser ledarna.
 // Körs av `npm run test:rules` (emulatorn).
 // ============================================================================
 
@@ -64,9 +65,9 @@ describe("Kartmästare: ledarna kan bara skrivas av servern", () => {
     await assertFails(updateDoc(doc(omar, "hittaRattMeta", "ledare"), { "packs.sverige-landskap.uids": ["alma", "omar"] }));
   });
 
-  it("läsning: alla inloggade (eget och kompisars hus), inte utloggade", async () => {
-    await assertSucceeds(getDoc(doc(elev("alma"), "hittaRattMeta", "ledare")));
-    await assertSucceeds(getDoc(doc(elev("nyelev"), "hittaRattMeta", "ledare")));
+  it("läsning: bara lärare", async () => {
+    await assertFails(getDoc(doc(elev("alma"), "hittaRattMeta", "ledare")));
+    await assertFails(getDoc(doc(elev("nyelev"), "hittaRattMeta", "ledare")));
     await assertSucceeds(getDoc(doc(teacher(), "hittaRattMeta", "ledare")));
     await assertFails(getDoc(doc(unauth(), "hittaRattMeta", "ledare")));
   });

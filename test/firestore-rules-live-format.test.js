@@ -17,17 +17,17 @@ import { buildSessionDoc } from "../src/live/live-core.js";
 let testEnv, elev, teacher;
 const H = 3600 * 1000;
 const ts = (ms) => Timestamp.fromMillis(Date.now() + ms);
-const sessionDoc = (over = {}) => ({
+const sessionDoc = (over = {}, classIds = ["4b", "5e"]) => ({
   ...buildSessionDoc({
-    name: "4B mot 5E", gameMode: "multiplication_0_10", classIds: ["4b", "5e"],
+    name: "4B mot 5E", gameMode: "multiplication_0_10", classIds,
     classNames: { "4b": "4B", "5e": "5E" }, durationMin: 20, divisors: { "4b": 17, "5e": 22 },
   }, { uid: "larare1" }),
   createdAt: ts(-2 * H),
   ...over,
 });
 // En session som skapades före #547 (inget format-fält).
-const gammal = (over = {}) => {
-  const { format, ...utan } = sessionDoc(over);
+const gammal = (over = {}, classIds) => {
+  const { format, ...utan } = sessionDoc(over, classIds);
   return utan;
 };
 const create = (data) => setDoc(doc(teacher(), "liveSessions", "ny"), { ...data, createdAt: serverTimestamp() });
@@ -53,16 +53,16 @@ beforeEach(async () => {
 describe("Live-format: skapa", () => {
   it("nya sessioner får format \"klassmatch\" (buildSessionDoc) och godtas", async () => {
     assert.equal(sessionDoc().format, "klassmatch");
-    await assertSucceeds(create(sessionDoc({ createdBy: "larare1" })));
+    await assertSucceeds(create(sessionDoc({ createdBy: "larare1" }, ["4b"])));
   });
 
   it("utan format (äldre klienter) godtas fortfarande", async () => {
-    await assertSucceeds(create(gammal({ createdBy: "larare1" })));
+    await assertSucceeds(create(gammal({ createdBy: "larare1" }, ["4b"])));
   });
 
   it("okänt format, fel typ och null nekas", async () => {
     for (const format of ["snilleblixt_ej_byggd", "", "KLASSMATCH", 1, null, ["klassmatch"]]) {
-      await assertFails(create(sessionDoc({ createdBy: "larare1", format })));
+      await assertFails(create(sessionDoc({ createdBy: "larare1", format }, ["4b"])));
     }
   });
 });

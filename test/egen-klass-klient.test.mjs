@@ -106,6 +106,8 @@ after(async () => {
   stopMattematchWatch();
   stopLiveWatch();
   await klientAuth.signOutCurrent();
+  // Emulatorn delas med de andra filerna i test:import.
+  for (const id of Object.keys(KLASSER)) await aDb.doc(`classes/${id}`).delete();
   await adminApp.delete().catch(() => {});
 });
 
