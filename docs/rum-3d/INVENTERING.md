@@ -250,7 +250,7 @@ ljus, sittplats och om skissen redan har den.
 
 | Var | Vad den gör med rummet | Att tänka på |
 | --- | --- | --- |
-| **Gården:** `src/varld-lada-verktyg.js` (`mountLadaVerktyg`, `rita`, `stang`, `visa`), kopplad i `src/varld-gard.js` | Flyttar gårdsdjur mellan huset, hagen och ladan genom **2D-rummets kontroller**: `listFarmDjur`, `placeraFarmDjur`, `farmBarnCap` från `mountRumScen` | Försvinner 2D-rummet slutar panelen i laggården fungera. De tre funktionerna måste finnas kvar någon annanstans (Djur eller Bort) |
+| **Gården:** `src/varld-lada-verktyg.js` (`mountLadaVerktyg`, `rita`, `stang`, `visa`), kopplad i `src/varld-gard.js` | Flyttar gårdsdjur mellan huset, hagen och ladan genom **2D-rummets kontroller**: `listFarmDjur`, `placeraFarmDjur`, `farmBarnCap` från `mountRumScen` | Klart i B2: funktionerna ligger i `src/varld-gard-djurplats.js` och laddas med gården |
 | **Gården:** `src/data-farm.js` (`setAnimalPlacement`) | Den enda vägen som skriver `farm.placedAnimals` från appen. 2D-rummet, Mina djur och laggårdens panel går alla genom den | När 2D tas bort är laggårdens panel den som är kvar. Filen behålls |
 | **Gården:** `src/gard-djur.js` | Ritar gårdsdjur vars plats är hage eller lada, och lånar `rum-promenad.js` | `placedAnimals` är sanningen. 3D läser den (`agdaDjur`) och får inte kopiera den. `rum-promenad.js` behålls |
 | **Klasscentret:** `src/klasscenter/kc-rum-session.js`, `kc-rum-vy.js`, `kc-layout-plan.js` | Egen data (klassens layout), men samma kod: `rum-inredning.js`, `rum-promenad-golv.js` och CSS:en `.room-stage` / `.room-item` | Filerna och stilarna måste vara kvar |

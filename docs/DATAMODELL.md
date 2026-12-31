@@ -2493,6 +2493,8 @@ Allt importeras med `import()`. DOM-fritt och testat (`test/fraga-typer.test.js`
   - **Skrivning** (`rum-andra.js` räknar, `rum-spara.js` sparar): dot-path på enskilda nycklar i **en** `updateDoc`,
     800 ms efter sista ändringen. En flytt mellan två rum är alltså en enda skrivning. Skrivs till eleven som var
     inloggad när rummet öppnades.
+    Det servern inte har bekräftat ligger i webbläsaren, `pp:rum3d:kvar:<uid>` i localStorage, och görs om (`rum-kvar.js`,
+    #1011). Hur sparningen fungerar: `docs/RUM-3D.md`.
   - **2D-fälten ändras aldrig** av 3D (`placements`, `window`, `doors`, `pos`, `stowed`, `placedAnimals`); `skrivPatch`
     kastar fel om någon försöker. Två saker är gemensamma: väggfärgen `paletteId` (`saveRoomAt`) och tuggsteget `matTugg`.
     Sista tuggan i 3D tar bort `matTugg.<id>` och nyckeln i `tre.saker`, men låter rätten stå i 2D:s `placements`.
