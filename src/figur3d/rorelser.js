@@ -1,20 +1,32 @@
 // ============================================================================
-// Prov: figurerna i 3D (#1030). Rörelserna, samma för alla figurer. Rena tal, inget three.
+// Figurerna i 3D (#1032): rörelserna, samma för alla figurer. Rena tal, inget three.
 //
-//   stallning(rorelse, t, vila) → hur alla leder står vid tiden t (sekunder)
+//   stallning(rorelse, t, matt, val) → hur alla leder står t sekunder in i rörelsen
+//     matt  figurens mått (fasten.js)
+//     val   { hojd, tid }   hojd = sitsens, liggytans eller hoppets höjd i bildens mått. tid = hela hoppet i sekunder
 //
 // Vinklar i radianer. lyft och bak = hela figurens läge i bildens mått. lut = hela figuren bakåt (−π/2 = på rygg).
-// Armen: ut = från rakt ner och utåt sidan, fram = svängd framåt. vila = figurens egna armar i dagens bild.
-// benFram = höfterna framåt, så att fötterna når ut över kanten när figuren sitter.
+// Armen: ut = från rakt ner och utåt sidan, fram = svängd framåt. benFram = höfterna framåt, så att fötterna når ut
+// över kanten när figuren sitter.
+//
+// Vid t = 0 är varje rörelse en stilla ställning. Den används när inget får röra sig (lugnt, andas: false).
 // ============================================================================
 
-const { PI, abs, cos, max, min, sin } = Math;
+import { LEDER, LINJE } from "./delar.js";
+
+const { PI, abs, cos, hypot, max, min, sin } = Math;
 const G = PI / 180;
 
 export const RORELSER = { sta: "Stå", ga: "Gå", hoppa: "Hoppa", sitta: "Sitta", sova: "Sova", vinka: "Vinka" };
 
-/** Så högt är sitsen och madrassen (mobler.js), och så högt upp är magens undersida när figuren står. */
-export const SITS = 36, MADRASS = 44, BUK = 13;
+/** Rörelserna där figuren är på samma plats och bara andas, blinkar och rör svansen lite. */
+export const VILA = new Set(["sta", "sitta", "sova"]);
+
+/** Höjderna i bildens mått när anroparen inte säger något, och hoppets tid i sekunder. */
+export const HOJDER = { sitta: 36, sova: 44, hoppa: 22 };
+export const HOPP_TID = 1.3;
+const SJUNK = 2.5; // så djupt sjunker figuren ner i dynan eller madrassen
+export const LUGN_DEL = 3; // hoppet är en tredjedel så högt med lugnt, som i tre/figur.js
 
 const mjuk = (a, b, v) => { const t = min(1, max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
 /** Blinkar snabbt var fjärde sekund. */
@@ -24,6 +36,12 @@ const RAK = () => ({
   lyft: 0, bak: 0, lut: 0, rull: 0, bred: 1, hog: 1,
   bal: [0, 0, 0], huvud: [0, 0, 0], armV: { ut: 0, fram: 0 }, armH: { ut: 0, fram: 0 }, benV: 0, benH: 0, benFram: 0, svans: [0, 0, 0], blund: 0,
 });
+
+/** Så mycket längre ner foten når när benet är svängt vinkeln v än när det hänger rakt ner. */
+function fotNer({ fot }, v) {
+  const [, hoft, z0] = LEDER.benV.vid, y = fot.y - hoft, z = fot.z - z0, ry = fot.r[1] + LINJE, rz = fot.r[2] + LINJE;
+  return y * cos(v) + z * sin(v) + hypot(ry * cos(v), rz * sin(v)) - y - ry;
+}
 
 const POSER = {
   sta(p, t) {
@@ -35,23 +53,24 @@ const POSER = {
     p.armH.ut += 0.05 * a;
     p.svans = [0, 0.16 * sin(t * 1.7), 0.05 * sin(t * 1.7 + 1)];
   },
-  ga(p, t) {
+  ga(p, t, matt) {
     const f = t * 7.5, s = sin(f);
     p.benV = 0.75 * s;
     p.benH = -0.75 * s;
-    p.lyft = 3 * abs(cos(f));
     p.rull = 0.07 * s;
+    // Den fot som når längst ner står på golvet.
+    p.lyft = max(3 * abs(cos(f)), fotNer(matt, p.benV), fotNer(matt, p.benH)) + matt.fot.x * abs(sin(p.rull));
     p.bal = [0.05, 0.1 * s, 0];
     p.huvud = [-0.03, -0.1 * s, -0.05 * s];
     p.armV = { ut: min(p.armV.ut, 25 * G), fram: -0.75 * s };
     p.armH = { ut: min(p.armH.ut, 25 * G), fram: 0.75 * s };
     p.svans = [0, 0.3 * sin(f), 0];
   },
-  hoppa(p, t) {
-    const s = (t % 1.3) / 1.3; // sats 0–0,25, luft 0,25–0,75, landning
+  hoppa(p, t, _matt, { hojd, tid }) {
+    const s = min(1, t / tid); // sats 0–0,25, luft 0,25–0,75, landning
     const ner = mjuk(0, 0.2, s) * (1 - mjuk(0.2, 0.3, s)) + mjuk(0.72, 0.8, s) * (1 - mjuk(0.8, 1, s));
     const l = min(1, max(0, (s - 0.25) / 0.5)), luft = 4 * l * (1 - l);
-    p.lyft = 22 * luft;
+    p.lyft = hojd * luft;
     p.hog = 1 - 0.13 * ner + 0.05 * luft;
     p.bred = 1 + 0.08 * ner - 0.03 * luft;
     p.benV = p.benH = 0.35 * luft;
@@ -60,9 +79,9 @@ const POSER = {
     p.huvud = [0.08 * ner - 0.1 * luft, 0, 0];
     p.svans = [-0.35 * luft, 0, 0];
   },
-  sitta(p, t) {
+  sitta(p, t, { golv, buk }, { hojd }) {
     const a = sin(t * 2);
-    p.lyft = SITS - BUK;
+    p.lyft = hojd - (golv - buk) - SJUNK;
     p.benFram = 11;
     p.benV = -(78 + 7 * sin(t * 2.6)) * G;
     p.benH = -(78 - 7 * sin(t * 2.6)) * G;
@@ -72,11 +91,11 @@ const POSER = {
     p.huvud = [0, 0.18 * sin(t * 0.7), 0.05 * sin(t * 0.9)];
     p.svans = [0, 0.18 * sin(t * 1.7), 0];
   },
-  sova(p, t) {
+  sova(p, t, { rygg }, { hojd }) {
     const a = sin(t * 1.3);
     p.lut = -PI / 2;
-    p.lyft = MADRASS + 16.5;
-    p.bak = 44; // huvudet på kudden
+    p.lyft = hojd + rygg.djup + LINJE - SJUNK;
+    p.bak = 44; // figurens mitt hamnar över gruppens mitt, med huvudet bakåt
     p.bred = 1 + 0.02 * a;
     p.huvud = [0.16, 0, 0.12];
     p.armV = { ut: 22 * G, fram: 0.1 };
@@ -89,14 +108,15 @@ const POSER = {
     p.armH = { ut: (138 + 17 * sin(t * 9)) * G, fram: 0.25 };
     p.huvud = [0, 0, -0.08 + 0.03 * sin(t * 4.5)];
     p.rull = 0.025;
+    p.lyft = 0.25;
   },
 };
 
-export function stallning(rorelse, t, vila) {
+export function stallning(rorelse, t, matt, { hojd = HOJDER[rorelse], tid = HOPP_TID } = {}) {
   const p = RAK();
-  p.armV.ut = vila.armV * G;
-  p.armH.ut = vila.armH * G;
-  POSER[rorelse](p, t);
+  p.armV.ut = matt.vila.armV * G;
+  p.armH.ut = matt.vila.armH * G;
+  POSER[rorelse](p, t, matt, { hojd, tid });
   p.blund = max(p.blund, blink(t));
   return p;
 }

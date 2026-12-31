@@ -1,8 +1,9 @@
-// Prov: pingvinen i 3D (#1030). Måtten kommer ur penguinArt (src/art-characters-art.js).
+// Pingvinen i 3D. Måtten kommer ur penguinArt (src/art-characters-art.js).
 // Huvud och kropp är ett enda ägg, som i bilden. Ägget böjer sig mjukt vid halsen, så att huvudet kan röra sig.
 
-import { bana, fyll, kroppYta, mjuk, pa, rutnat, svarvad, utat } from "./nat.js";
-import { LEDER, TUNN, ben, black, del, kinder, ogon, profilUr, ritat } from "./kropp.js";
+import { aggHuvud, skapaMatt } from "../fasten.js";
+import { bana, fyll, kroppYta, mjuk, pa, rutnat, svarvad, utat } from "../nat.js";
+import { TUNN, benen, black, del, kinder, ogon, profilUr, ritat } from "../delar.js";
 
 const FJADER = "#46557A", NABB = "#F2A93B", DJUP = 0.86;
 const AGG = profilUr("M50 14 C26 14 24 44 26 70 C28 96 36 106 50 106", 16);
@@ -12,7 +13,7 @@ const hals = (y) => { const v = mjuk(68, 50, y); return [["huvud", v], ["bal", 1
 
 /** Vingen ur bildens löv: smal framifrån och bred från sidan. dir = −1 vänster, 1 höger. */
 function vinge(led, dir) {
-  const ut = bana("M27 58 Q15 70 25 84", 10), inn = bana("M32 62 Q31 76 25 84", 10), NV = 10;
+  const ut = bana("M27 58 Q15 70 25 84", 10), inn = bana("M32 62 Q31 76 25 84", 10), NV = ut.length - 1;
   const nat = rutnat(12, NV, (u, _v, _i, j) => {
     const a = u * 2 * Math.PI, [x0, y0] = ut[j], [x1, y1] = inn[j], t = j / NV;
     const halv = Math.max(0, (x1 - x0) / 2 - 1.3), mitt = (x0 + x1) / 2, djup = 7.5 * Math.sin(Math.PI * (0.18 + 0.82 * t)) ** 0.7;
@@ -32,14 +33,22 @@ function nabb() {
   }));
 }
 
-export const PINGVIN = {
-  matt: {
-    namn: "Pingvinen", id: "penguin", vila: { armV: 9, armH: 9 },
-    leder: { ...LEDER, armV: { i: "bal", vid: [30, 61, 4.5] }, armH: { i: "bal", vid: [70, 61, 4.5] } },
-    kropp: { profil: AGG, djup: DJUP }, hals: { nacke: 54.5, axlar: 0 },
-  },
-  delar: [
-    ...ben("benV", 40, NABB, { benfarg: FJADER, y: 108, ry: 3.1 }), ...ben("benH", 60, NABB, { benfarg: FJADER, y: 108, ry: 3.1 }),
+/** Näbbens yta ungefär, för det som ska sitta på eller ovanför den. */
+const nabbYta = (x, y) => kropp(50, 44) + 8.5 * Math.sqrt(Math.max(0, 1 - ((x - 50) / 6) ** 2 - ((y - 43.4) / 4.5) ** 2));
+
+export const recept = {
+  matt: skapaMatt({
+    kropp: { profil: AGG, djup: DJUP },
+    huvud: aggHuvud(AGG, DJUP, 68), // huvudet är äggets övre del
+    ansikte: (x, y) => Math.max(kropp(x, y), nabbYta(x, y)),
+    vila: { armV: 9, armH: 9 },
+    leder: { armV: { vid: [30, 61, 4.5] }, armH: { vid: [70, 61, 4.5] } },
+    hals: { nacke: 54.5, axlar: 0 },
+    hand: { V: [24, 82, 4.5], H: [76, 82, 4.5], r: 3 }, // vingspetsarna
+    fot: { y: 108, r: [6.5, 3.1, 9] },
+  }),
+  delar: ({ fot }) => [
+    ...benen(fot, NABB, FJADER),
     del(hals, svarvad(AGG, DJUP, 28), FJADER),
     ritat(hals, pa(fyll(bana("M50 22 C38 22 34 30 35 44 C30 56 32 88 50 96 C68 88 70 56 65 44 C66 30 62 22 50 22", 12), [50, 60], 10), kropp, 0.45), "#ffffff", { glod: 0.75 }),
     vinge("armV", -1), vinge("armH", 1),

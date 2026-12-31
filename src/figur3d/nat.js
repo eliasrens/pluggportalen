@@ -1,11 +1,24 @@
 // ============================================================================
-// Prov: figurerna i 3D (#1030). Formerna, som rena tal utan three.
+// Figurerna i 3D (#1032): formerna, som rena tal utan three.
 //
 // Allt mäts i dagens bilds egna mått (viewBox 0 0 100 120, art-style.js), så att punkterna kan tas rakt ur
-// SVG-konsten: x åt höger och y nedåt som i bilden, och z mot den som tittar. figur.js vänder på y.
+// SVG-konsten: x åt höger och y nedåt som i bilden, och z mot den som tittar. bygg.js vänder på y och gör meter.
 //
 // Ett nät är { pos: [[x, y, z] …], tri: [[a, b, c] …] }. Alla former är ett rutnät (u, v) som böjs i rummet.
+//
+// Den enklare formen på håll är samma recept byggt inne i medDetalj(0.5, …): varje form tar då färre steg. Ett recept
+// som bygger ett eget rutnat() frågar antal(steg) i stället för att skriva talet.
 // ============================================================================
+
+let detalj = 1;
+/** Kör bygg() med färre steg i alla former. Bara det som byggs direkt i bygg() påverkas. */
+export function medDetalj(del, bygg) {
+  const forra = detalj;
+  detalj = del;
+  try { return bygg(); } finally { detalj = forra; }
+}
+/** Antal steg i en form, lägst `minst` när formen är enklare. */
+export const antal = (n, minst = 3) => (detalj === 1 ? n : Math.min(n, Math.max(minst, Math.round(n * detalj))));
 
 export const klam = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 export const mjuk = (a, b, v) => { const t = klam((v - a) / (b - a)); return t * t * (3 - 2 * t); };
@@ -58,16 +71,19 @@ export function normaler({ pos, tri }) {
 // --- Kroppar ----------------------------------------------------------------
 
 /** Ellipsoid. c = mitten, r = [rx, ry, rz] */
-export const agg = (c, r, nu = 16, nv = 10) => utat(rutnat(nu, nv, (u, v) => {
+export const agg = (c, r, nu = 16, nv = 10) => utat(rutnat(antal(nu, 6), antal(nv, 4), (u, v) => {
   const a = u * 2 * Math.PI, b = v * Math.PI;
   return [c[0] + r[0] * Math.sin(b) * Math.cos(a), c[1] - r[1] * Math.cos(b), c[2] + r[2] * Math.sin(b) * Math.sin(a)];
 }));
 
 /** Svarvad kropp. profil = [[radie, y] …] uppifrån och ner, djup = hur tjock den är mot sin bredd. */
-export const svarvad = (profil, djup = 1, nu = 24) => utat(rutnat(nu, profil.length - 1, (u, _v, _i, j) => {
-  const a = u * 2 * Math.PI, [r, y] = profil[j];
-  return [50 + r * Math.cos(a), y, r * djup * Math.sin(a)];
-}));
+export function svarvad(profil, djup = 1, nu = 24) {
+  const sist = profil.length - 1, nv = antal(sist, 8);
+  return utat(rutnat(antal(nu, 10), nv, (u, v) => {
+    const a = u * 2 * Math.PI, [r, y] = profil[Math.round(v * sist)];
+    return [50 + r * Math.cos(a), y, r * djup * Math.sin(a)];
+  }));
+}
 
 /** Kroppens radie på höjden y, ur samma profil. */
 export function radieVid(profil, y) {
@@ -91,7 +107,8 @@ export function kurva(p, t) {
  * val: nu sidor, nv steg, platt [bredd, djup] gör röret platt, fran/till ritar en bit av röret,
  * tagg = hur långt snittet vid fran/till går i zickzack.
  */
-export function ror(punkter, radie, { nu = 10, nv = 12, fran = 0, till = 1, tagg = 0, platt = [1, 1] } = {}) {
+export function ror(punkter, radie, { nu: sidor = 10, nv: steg = 12, fran = 0, till = 1, tagg = 0, platt = [1, 1] } = {}) {
+  const halva = antal(sidor, 5), nu = tagg ? halva + (halva % 2) : halva, nv = antal(steg, 3); // taggarna behöver ett jämnt antal sidor
   const r = typeof radie === "function" ? radie : () => radie;
   // Riktningen följer med längs kurvan, så att röret inte vrider sig.
   const N = 48, ramar = [];
@@ -108,7 +125,7 @@ export function ror(punkter, radie, { nu = 10, nv = 12, fran = 0, till = 1, tagg
     const [rikt, s, k] = ramar[Math.round(klam(t) * N)], p = kurva(punkter, klam(t)), R = r(klam(t));
     return p.map((v, i) => v + R * krymp * (platt[1] * s[i] * Math.cos(a) + platt[0] * k[i] * Math.sin(a)) + rikt[i] * R * ut);
   };
-  const KUPOL = 3; // extra varv i varje rund ände
+  const KUPOL = antal(3, 2); // extra varv i varje rund ände
   const varv = [];
   if (fran === 0) for (let k = 0; k < KUPOL; k++) { const b = (k / KUPOL) * (Math.PI / 2); varv.push([0, Math.sin(b), -Math.cos(b)]); }
   for (let j = 0; j <= nv; j++) varv.push([fran + ((till - fran) * j) / nv, 1, 0]);
@@ -121,7 +138,8 @@ export function ror(punkter, radie, { nu = 10, nv = 12, fran = 0, till = 1, tagg
 }
 
 /** Spetsigt öra ur bildens triangel: a och b vid huvudet, spetsen upptill. Runt i genomskärning. */
-export function spetsora(a, spets, b, djup, z, nu = 14, nv = 8) {
+export function spetsora(a, spets, b, djup, z, sidor = 14, steg = 8) {
+  const nu = antal(sidor, 6), nv = antal(steg, 4);
   const rad = (v) => {
     const t = Math.min(v, 0.93); // rund topp
     const v0 = bland(a, spets, t), v1 = bland(b, spets, t);
@@ -168,14 +186,14 @@ export function pa(nat, yta, lyft = 0.3, sida = 1) {
 }
 
 /** Punkterna längs en SVG-path med M, L, Q, C och Z (stora bokstäver), n per kurva. */
-export function bana(d, n = 8) {
-  const ut = [];
+export function bana(d, steg = 8) {
+  const ut = [], n = antal(steg, 3);
   for (const [, kod, rest] of d.matchAll(/([MLQCZ])([^MLQCZ]*)/g)) {
-    const tal = (rest.match(/-?\d*\.?\d+/g) ?? []).map(Number), steg = { M: 2, L: 2, Q: 4, C: 6 }[kod];
-    for (let i = 0; steg && i < tal.length; i += steg) {
+    const tal = (rest.match(/-?\d*\.?\d+/g) ?? []).map(Number), tar = { M: 2, L: 2, Q: 4, C: 6 }[kod];
+    for (let i = 0; tar && i < tal.length; i += tar) {
       const p = [];
-      for (let k = i; k < i + steg; k += 2) p.push([tal[k], tal[k + 1]]);
-      if (steg === 2) { ut.push(p[0]); continue; }
+      for (let k = i; k < i + tar; k += 2) p.push([tal[k], tal[k + 1]]);
+      if (tar === 2) { ut.push(p[0]); continue; }
       const alla = [ut.at(-1), ...p];
       for (let s = 1; s <= n; s++) {
         let q = alla;
@@ -186,25 +204,28 @@ export function bana(d, n = 8) {
   }
   return ut;
 }
-export const oval = (cx, cy, rx, ry = rx, n = 20) =>
-  Array.from({ length: n + 1 }, (_, i) => { const a = (i / n) * 2 * Math.PI; return [cx + rx * Math.cos(a), cy + ry * Math.sin(a)]; });
+export function oval(cx, cy, rx, ry = rx, steg = 20) {
+  const n = antal(steg, 8);
+  return Array.from({ length: n + 1 }, (_, i) => { const a = (i / n) * 2 * Math.PI; return [cx + rx * Math.cos(a), cy + ry * Math.sin(a)]; });
+}
 
 /** Fylld form: ringar från mitten ut till kanten. Hela kanten måste synas från mitten. */
-export const fyll = (kant, [mx, my], ringar = 3) => rutnat(kant.length - 1, ringar, (_u, v, i) => [mx + (kant[i][0] - mx) * v, my + (kant[i][1] - my) * v]);
+export const fyll = (kant, [mx, my], ringar = 3) => rutnat(kant.length - 1, antal(ringar, 2), (_u, v, i) => [mx + (kant[i][0] - mx) * v, my + (kant[i][1] - my) * v]);
 
 /** Fylld form mellan två linjer, till exempel en skära. */
 export function mellan(over, under, n = 16, m = 3) {
   const vid = (p, t) => { const s = t * (p.length - 1), i = Math.min(p.length - 2, Math.floor(s)); return bland(p[i], p[i + 1], s - i); };
-  return rutnat(n, m, (u, v) => bland(vid(over, u), vid(under, u), v));
+  return rutnat(antal(n, 5), antal(m, 1), (u, v) => bland(vid(over, u), vid(under, u), v));
 }
 
 /** Penseldrag med runda ändar längs punkterna. */
 export function streck(p, bredd) {
   const h = bredd / 2, rad = [];
   const rikt = (i) => { const d = minus(p[Math.min(p.length - 1, i + 1)], p[Math.max(0, i - 1)]), l = langd(d); return d.map((v) => v / l); };
-  for (const a of [90, 60, 30]) rad.push([0, -Math.sin((a * Math.PI) / 180), Math.cos((a * Math.PI) / 180)]);
+  const runt = detalj === 1 ? [90, 60, 30] : [90, 45];
+  for (const a of runt) rad.push([0, -Math.sin((a * Math.PI) / 180), Math.cos((a * Math.PI) / 180)]);
   p.forEach((_, i) => rad.push([i, 0, 1]));
-  for (const a of [30, 60, 90]) rad.push([p.length - 1, Math.sin((a * Math.PI) / 180), Math.cos((a * Math.PI) / 180)]);
+  for (const a of [...runt].reverse()) rad.push([p.length - 1, Math.sin((a * Math.PI) / 180), Math.cos((a * Math.PI) / 180)]);
   return rutnat(2, rad.length - 1, (u, _v, _i, j) => {
     const [i, ut, w] = rad[j], [dx, dy] = rikt(i), s = (u * 2 - 1) * w * h;
     return [p[i][0] + dx * ut * h - dy * s, p[i][1] + dy * ut * h + dx * s];

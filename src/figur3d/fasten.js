@@ -1,0 +1,75 @@
+// ============================================================================
+// Figurerna i 3D (#1032): figurens mått, `matt`. Kläderna läser bara det här, så att samma plagg passar alla kroppar.
+// Allt är i bildens mått (nat.js): x åt höger, y nedåt, z framåt. Mitten är x = 50.
+//
+//   vila     { armV, armH }        armarnas vinkel i dagens bild, grader ut från kroppen
+//   leder    alla leder            { i, vid } ur LEDER, med receptets egna ändringar
+//   kropp    { profil, djup, yta(x, y) }                 bålen. yta = z framtill
+//   huvud    { mitt, r, topp, bredd(y), djup(y), yta(x, y) }   utan öron och nos. topp = hjässans y, halva bredden och djupet
+//   ansikte  { yta(x, y), ogon: { y, dx, r }, mun: { y } }     yta = z längst fram, med nos eller näbb
+//   hatt     { kant, bredd, djup }  hattens nederkant (y) och dess halva bredd och djup där
+//   sticker  [{ namn, fot, spets, r }]   det som sticker upp genom hatten: öron, horn, antenn
+//   hals     { nacke, fram, axlar }     bandets höjd (y) bak och fram, och hur långt ut det går för att ligga ovanpå armarna
+//   hand     { V, H, r }            händernas mitt [x, y, z]. H är till höger i bilden, där saker bärs (led handH)
+//   rygg     { yta(x, y), axlar, djup }   yta = z baktill (negativt), axlar = y där en mantel börjar
+//   svans    { fast, r } eller null       där svansen lämnar ryggen: en mantel måste ge plats
+//   fot      { x, y, z, r }         mitt och radier. x = avståndet från mitten
+//   golv     y under fötterna, med konturen.   buk = y under magen, med konturen
+// ============================================================================
+
+import { LEDER, LINJE } from "./delar.js";
+import { kroppYta, kulYta, radieVid } from "./nat.js";
+
+/** Hatten som alla hattar är ritade för. passaHatt flyttar den till figurens huvud. */
+export const HATT = { kant: 21, bredd: 18.3, djup: 18.3 };
+const FOT = { x: 10, y: 109, z: 3, r: [6.5, 3.7, 9] };
+const HAND = { V: [28, 81, 9.6], H: [79, 77, 9.6], r: 4.4 };
+
+const rund = (v) => Math.sqrt(Math.max(0, 1 - v * v));
+
+/** Ett runt huvud. */
+export const kulHuvud = (mitt, r) => ({
+  mitt, r, topp: mitt[1] - r[1],
+  bredd: (y) => r[0] * rund((y - mitt[1]) / r[1]),
+  djup: (y) => r[2] * rund((y - mitt[1]) / r[1]),
+  yta: kulYta(mitt, r),
+});
+
+/** Huvudet när det är övre delen av en svarvad kropp, ner till höjden `till`. */
+export function aggHuvud(profil, djup, till) {
+  const topp = profil[0][1], y = (topp + till) / 2, r = radieVid(profil, y);
+  return {
+    mitt: [50, y, 0], r: [r, (till - topp) / 2, r * djup], topp,
+    bredd: (v) => radieVid(profil, v),
+    djup: (v) => radieVid(profil, v) * djup,
+    yta: kroppYta(profil, djup),
+  };
+}
+
+/** Fyller i det som är lika för de flesta figurer. Receptet anger bara det som skiljer. */
+export function skapaMatt({ kropp, huvud, ansikte = huvud.yta, vila, leder = {}, hals = {}, svans = null, sticker = [], hatt, hand, fot, rygg, golv }) {
+  const fotter = { ...FOT, ...fot }, hander = { ...HAND, ...hand }, bal = kroppYta(kropp.profil, kropp.djup);
+  const under = golv ?? fotter.y + fotter.r[1] + LINJE;
+  const egna = { rot: { vid: [50, under, 0] }, handV: { vid: hander.V }, handH: { vid: hander.H }, ...leder };
+  const djup = Math.max(...kropp.profil.map(([r]) => r)) * kropp.djup;
+  return {
+    vila, sticker, svans, huvud,
+    leder: Object.fromEntries(Object.entries(LEDER).map(([namn, led]) => [namn, { ...led, ...egna[namn] }])),
+    kropp: { ...kropp, yta: bal },
+    ansikte: { yta: ansikte, ogon: { y: 34, dx: 9, r: 6 }, mun: { y: 46 } },
+    hatt: { ...HATT, ...hatt },
+    hals: { nacke: 61, fram: 68.4, axlar: 0, ...hals },
+    hand: hander,
+    rygg: { yta: (x, y) => -bal(x, y), axlar: 61, djup, ...rygg },
+    fot: fotter,
+    golv: under,
+    buk: kropp.profil.at(-1)[1] + LINJE,
+  };
+}
+
+/** Flyttar en hatt som är ritad för HATT till figurens huvud. Konturen är lika tjock på alla. */
+export function passaHatt(delar, { kant, bredd, djup }) {
+  const b = bredd / HATT.bredd, d = djup / HATT.djup, h = (b + d) / 2;
+  if (b === 1 && d === 1 && kant === HATT.kant) return delar;
+  return delar.map((del) => ({ ...del, nat: { tri: del.nat.tri, pos: del.nat.pos.map(([x, y, z]) => [50 + (x - 50) * b, kant + (y - HATT.kant) * h, z * d]) } }));
+}
