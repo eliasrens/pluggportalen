@@ -92,7 +92,7 @@ const POSER = {
     p.huvud = [-0.03, -0.1 * s, -0.05 * s];
     p.armV = { ut: matt.vila.ga * G, fram: -sving * matt.vila.sving * s };
     p.armH = { ut: matt.vila.ga * G, fram: sving * matt.vila.sving * s };
-    p.svans = [0, 0.3 * sin(f), 0];
+    p.svans = [0, -0.3 * sin(f), 0];
   },
   hoppa(p, t, { vila }, { hojd, tid }) {
     const s = min(1, t / tid); // sats 0–0,25, luft 0,25–0,75, landning
@@ -134,7 +134,7 @@ const POSER = {
   },
   vinka(p, t, { vila }) {
     POSER.sta(p, t);
-    p.armH = { ut: (vila.upp + 17 * sin(t * 9)) * G, fram: 0.25 };
+    p.armH = { ut: (vila.upp + 17 * sin(t * 9)) * G, fram: vila.lut };
     p.huvud = [0, 0, -0.08 + 0.03 * sin(t * 4.5)];
     p.rull = 0.025;
     p.lyft = 0.25;

@@ -110,9 +110,9 @@ Samma recept med färre steg i varje form, mellan en fjärdedel och en tredjedel
 
 | | Hel | Enklare | Hel, fem plagg | Enklare, fem plagg |
 |---|---|---|---|---|
-| Räven | 12 486 | 3 334 (27 %) | 24 540 | 7 292 |
-| Katten | 12 084 | 3 284 (27 %) | 24 138 | 7 242 |
-| Pingvinen | 8 524 | 2 555 (30 %) | 20 578 | 6 513 |
+| Räven | 12 486 | 3 334 (27 %) | 24 140 | 7 148 |
+| Katten | 12 084 | 3 284 (27 %) | 23 738 | 7 098 |
+| Pingvinen | 8 516 | 2 547 (30 %) | 20 570 | 6 505 |
 
 Gränser i testet: 13 000 och 4 000 trianglar för en figur, 5 000 och 1 800 för ett plagg.
 
@@ -141,7 +141,7 @@ Bygger receptet ett eget `rutnat` frågar det `antal(steg)`.
 `matt` måste stämma med det som ritas, för det är allt kläderna vet om figuren. Alla fält står överst i `fasten.js`. Det som skiljer sig från räven anges, resten fylls i. Det som sticker upp genom en hatt (öron, horn, antenn) står i `sticker`.
 
 - **Armarna** sitter vid kroppens sida, mitt i djupet (z = 0 i `LEDER`). `armar(farg)` i `delar.js` ger standardkroppens två. Har figuren egna armar ska axeln stå på samma ställe i `arm()` och `matt.leder`, och handen på samma ställe i `matt.hand`.
-- **`vila`** har också det som skiljer i rörelserna: `ga` (hur långt ut armen är när figuren går), `sving` (hur långt den svänger), `upp` (när den vinkar) och `sova`.
+- **`vila`** har också det som skiljer i rörelserna: `ga` (hur långt ut armen är när figuren går), `sving` (hur långt den svänger), `upp` (när den vinkar), `lut` (hur långt framåt den lutar då) och `sova`.
 - **`kropp.runt(a, y)`** är kroppens kant åt hållet a, för det som går runt kroppen. Anges när kroppen inte är rund: skal, låda.
 - **`rygg.djup`** är hur långt bak ryggen når. `rygg.sjunk` är hur mycket djupare än andra figuren trycks ner i madrassen, för skal, taggar och raketer.
 - **`fot.horn`** anges när foten är en låda, och `fot.kant` när foten saknar kontur. Annars går foten genom golvet i steget.
@@ -192,8 +192,8 @@ Metoden är provets: 3D-figuren och dagens bild ritas i 280 × 352 bildpunkter, 
 
 | | Fram | Bak | Enklare form | Provet, samma mätning |
 |---|---|---|---|---|
-| Räven | 94,7 % | 85,3 % | 94,2 / 84,5 % | 94,9 / 85,3 % |
-| Katten | 93,7 % | 96,4 % | 92,8 / 94,9 % | 94,0 / 96,6 % |
+| Räven | 94,8 % | 85,3 % | 94,0 / 84,4 % | 94,9 / 85,3 % |
+| Katten | 93,7 % | 96,5 % | 92,8 / 95,1 % | 94,0 / 96,6 % |
 | Pingvinen | 98,4 % | 98,6 % | 97,9 / 97,8 % | 98,6 / 98,9 % |
 
 Räven bakifrån är den enda siffran under 90 % i hela formen. Baksidan i dagens bild har en bredare svans än framsidan, och 3D-figurens enda svans följer framsidan.
@@ -258,7 +258,7 @@ Alla ligger över 94 %, också i den enklare formen. Mätt med keps och pärlhal
 
 ## Tester
 
-`test/figur3d-rum.test.js` (det rummet räknar med), `test/figur3d-klader.test.js` (ritanrop, klädval, frigöring) och `test/figur3d-register.test.js` (katalogerna, recepten, laddningen). `test/figur3d-figurer.test.js` jämför de 21 med dagens konst: färgerna, att ingen del är lös och att fästena stämmer. `test/figur3d-halsband.test.js` prövar lyfta armar på alla utseenden: varje pärla är hel utanför armen eller helt dold, och handen går inte in i huvudet. `test/figur3d-egna.test.js` gör samma sak som testet för de 21 för de sex och robotens steg, och prövar valet av steg, hattens storlek, halsbandet och armarnas plats på alla. Listan över det som saknar 3D ska stämma exakt: testet blir rött både när ett id saknas i listan och när ett står kvar för länge.
+`test/figur3d-rum.test.js` (det rummet räknar med), `test/figur3d-klader.test.js` (ritanrop, klädval, frigöring) och `test/figur3d-register.test.js` (katalogerna, recepten, laddningen). `test/figur3d-figurer.test.js` jämför de 21 med dagens konst: färgerna, att ingen del är lös och att fästena stämmer. `test/figur3d-halsband.test.js` prövar lyfta armar på alla utseenden: varje pärla är hel utanför armen eller helt dold, handen går inte in i huvudet, och armarna går fria från svansen genom hela steget. `test/figur3d-egna.test.js` gör samma sak som testet för de 21 för de sex och robotens steg, och prövar valet av steg, hattens storlek, halsbandet och armarnas plats på alla. Listan över det som saknar 3D ska stämma exakt: testet blir rött både när ett id saknas i listan och när ett står kvar för länge.
 
 ## Valen
 
@@ -297,7 +297,8 @@ Elias tyckte att armarna satt för långt fram. [Före och efter](figurer-3d/arm
 - **Axeln är flyttad 2 mått utåt** jämfört med bilden, så att armen inte försvinner in i kroppen.
 - **Axelns böjda streck framifrån är nästan borta.** I bilden går det in över magen, och där finns ingen arm längre. Strecket mellan armen och magen syns längre ner.
 - **Halsbandet ligger innanför armarna**, nära kroppen. `hals.axlar` är borttaget. Där axeln sitter har bandet inga pärlor (`hals.axel`, grader från mitten fram), annars hade en lyft arm skurit genom dem.
-- **Hunden, lejonet, elefanten och de stora robotarna vinkar lägre** (`vila.upp`), så att handen inte går in i örat, manen eller huvudet.
+- **Hunden, lejonet, elefanten och de stora robotarna vinkar lägre** (`vila.upp`), så att handen inte går in i örat, manen eller huvudet. Musen och katten vinkar också lägre, för annars låg morrhåren över handen.
+- **Svansen vajar åt samma håll som armen bredvid** när figuren går, så att armen inte svänger in i den. Rävens och kattens svanstopp är dessutom flyttad 3–6 mått bakåt. Det syns bara från sidan. [Alla 14 svansar bakifrån, ett helt steg](figurer-3d/svansar-gang.webp).
 - **Pingvinens och ugglans vingar** har ett eget streck längs kanten. Vingen ligger så tätt mot kroppen att den vanliga konturen blev ojämn från sidan. Vingen är bredare än i provet, så att den är ett helt löv också framifrån. Det kostade ungefär en halv procentenhet.
 
 ### De sex med egen form (#1034)
@@ -306,7 +307,7 @@ Elias tyckte att armarna satt för långt fram. [Före och efter](figurer-3d/arm
 - **Sköldpaddan** har magens rutmönster framtill och skalet baktill, med en kant där de möts. I dagens bild är skalet slätt bakifrån. I 3D har det rutor, så att man ser att det är ett skal.
 - **Fårets ull** är puffar på sidorna och ryggen, bakom armarna. Halsbandet går fritt ovanför dem. Bakifrån syns fler puffar än i bilden. Hjässan är mörk framifrån och bakhuvudet vitt, som i bilderna, och gränsen går strax bakom öronen. Där sidopuffarna möter kroppen syns fortfarande ett tunt extra streck på nära håll, rakt framifrån och på det bortre benet snett framifrån. Enstaka mörka bildpunkter på magen finns på alla ljusa figurer, också pandan. De finns kvar. Bilderna är ritade utan grafikkort, och det är inte prövat om de syns på en vanlig skärm.
 - **Igelkottens taggar** ligger över ryggen, hjässan och nacken och pekar bakåt och nedåt. I dagens bild är ryggen slät. Taggarna i nacken börjar under kepsens kant, och en krage av taggar sitter under hakan.
-- **Ugglans och pingvinens halsband** går runt kroppen ovanför vingarna, för de har ingen hals. Vingarna lyfts till vågrätt, inte högre, så att de går fria från bandet. När de går hålls vingarna lite ut och svänger hälften så långt, annars går vingens kant in i kroppen.
+- **Ugglans och pingvinens halsband** går runt kroppen ovanför vingarna, för de har ingen hals. Vingarna lyfts till vågrätt, inte högre, så att de går fria från bandet. När de går hålls vingarna lite ut och svänger hälften så långt, annars går vingens kant in i kroppen. När de vinkar lutar vingen inte framåt som en arm, för då syntes undersidan som ett extra streck.
 - **I sängen** sjunker skalet, taggarna och raketerna ner i madrassen. Blixtrobotens raketer sticker ut vid sidan av täcket på provsidan. Provsidans täcke har fast form och är breddat för robotens senare steg.
 - **I appens säng ryms alla steg.** Täcket i 3D-rummet (#1029, `rum-tacke.js`, inte i den här grenen) formas efter den som ligger där. Sängarna är 0,92–1,38 m breda. Liggande är robotarna 0,68 m (steg 1), 0,78 (Megarobot), 0,82 (Kraftrobot), 0,83 (Taggrobot) och 0,99 (Blixtrobot). Blixtrobotens raketer når alltså 3–4 cm utanför madrassen på de smalaste sängarna. Täcket går 12 cm utanför på varje sida, så de ryms under det. Draken är bredast av alla, 1,04 m. Det är räknat, inte prövat i rummet.
 - **Robotens rygg i de senare stegen är vald:** steg 1:s rygg med luckan i rätt storlek och figurens färger. Dagens bilder klipper antennerna och taggarna i överkant. I 3D är de hela.

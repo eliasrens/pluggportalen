@@ -5,7 +5,7 @@
 //   vila     { armV, armH }        armarnas vinkel i dagens bild, grader ut från kroppen. Och det som skiljer i rörelserna:
 //            ga = när figuren går, mer för den som har ull, skal eller taggar som armen ska svänga förbi
 //            sving = hur långt fram och bak armen svänger, 1 = som de andra. upp = när figuren vinkar, mindre för den
-//            som har ett brett huvud. sova = i sängen
+//            som har ett brett huvud. lut = så mycket framåt, i radianer. sova = i sängen
 //   leder    alla leder            { i, vid } ur LEDER, med receptets egna ändringar
 //   kropp    { profil, djup, yta(x, y), runt(a, y) }     bålen. yta = z framtill. runt = [x från mitten, z] på höjden y åt
 //            hållet a (0 = rakt fram), till det som går runt kroppen också när den inte är rund: skal, låda
@@ -61,7 +61,7 @@ export function skapaMatt({ kropp, huvud, ansikte = huvud.yta, vila, leder = {},
   const egna = { rot: { vid: [50, under, 0] }, handV: { vid: hander.V }, handH: { vid: hander.H }, ogon: { vid: [50, ogon.y, 12] }, blund: { vid: [50, ogon.y + 1, 12] }, ...leder };
   const djup = Math.max(...kropp.profil.map(([r]) => r)) * kropp.djup;
   return {
-    vila: { ga: Math.min(25, vila.armV, vila.armH), sving: 1, upp: 138, sova: 22, ...vila }, sticker, svans, huvud,
+    vila: { ga: Math.min(25, vila.armV, vila.armH), sving: 1, upp: 138, lut: 0.25, sova: 22, ...vila }, sticker, svans, huvud,
     leder: Object.fromEntries(Object.entries(LEDER).map(([namn, led]) => [namn, { ...led, ...egna[namn] }])),
     kropp: { runt: (a, y) => { const r = radieVid(kropp.profil, y); return [r * Math.sin(a), r * kropp.djup * Math.cos(a)]; }, ...kropp, yta: bal },
     ansikte: { yta: ansikte, ogon, mun: { y: mun } },

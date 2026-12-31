@@ -85,32 +85,70 @@ for (const [namn, ladda] of alla) {
   });
 }
 
+/** Den färdiga figuren. stall(rorelse, t, val) ställer den, och iLed(p, fran, till) ger punkten p på den ena leden sedd från den andra. */
+async function fardig(T, avatarId, evo) {
+  const { recept: { matt, delar } } = evo ? await REGISTER.utveckling[avatarId][evo.branch ?? evo.stage]() : await REGISTER.figurer[avatarId]();
+  const figur = skapaFigur(T, { avatarId, evo });
+  await figur.klar;
+  let skelett;
+  figur.grupp.traverse((o) => { skelett ??= o.skeleton; });
+  const led = (namn) => { const i = skelett.bones.findIndex((b) => b.name === namn); return new T.Matrix4().multiplyMatrices(skelett.bones[i].matrixWorld, skelett.boneInverses[i]); };
+  return {
+    matt, lista: delar(matt), figur,
+    stall(rorelse, t, val) {
+      figur.satRorelse("sta");
+      figur.stega(2);
+      figur.satRorelse(rorelse, val);
+      for (let i = 0; i < Math.round(t * 60); i++) figur.stega(1 / 60);
+      figur.grupp.updateMatrixWorld(true);
+    },
+    iLed(punkter, fran, till) {
+      const m = led(till).invert().multiply(led(fran));
+      return punkter.map(([x, y, z]) => {
+        const v = new T.Vector3((x - 50) / PER_METER, (matt.golv - y) / PER_METER, z / PER_METER).applyMatrix4(m);
+        return [v.x * PER_METER + 50, matt.golv - v.y * PER_METER, v.z * PER_METER];
+      });
+    },
+  };
+}
+const narmst = (punkter, nat) => Math.min(...punkter.map((p) => Math.min(...nat.map((n) => avstand(p, n)))));
+
 // Mätt på den färdiga figuren, för huvudet lutar också. Nära 1 är en hand som nuddar.
 test("handen går inte in i huvudet, öronen eller manen när armen är som högst", async () => {
   const T = await rigg(), fel = [], val = Object.keys(REGISTER.figurer).map((avatarId) => ({ avatarId }));
   val.push({ avatarId: "robot", evo: { stage: 2 } }, ...["kraft", "vass", "blixt"].map((branch) => ({ avatarId: "robot", evo: { stage: 3, branch } })));
   for (const { avatarId, evo } of val) {
-    const { recept: { matt, delar } } = evo ? await REGISTER.utveckling[avatarId][evo.branch ?? evo.stage]() : await REGISTER.figurer[avatarId]();
-    const lista = delar(matt), huvud = lista.filter((d) => d.led === "huvud" && d.kant && d.nat.tri.length > 60).map((d) => d.nat);
-    const f = skapaFigur(T, { avatarId, evo });
-    await f.klar;
-    let skelett;
-    f.grupp.traverse((o) => { skelett ??= o.skeleton; });
-    const led = (namn) => { const i = skelett.bones.findIndex((b) => b.name === namn); return new T.Matrix4().multiplyMatrices(skelett.bones[i].matrixWorld, skelett.boneInverses[i]); };
+    const { matt, lista, figur, stall, iLed } = await fardig(T, avatarId, evo), huvud = lista.filter((d) => d.led === "huvud" && d.kant && d.nat.tri.length > 60).map((d) => d.nat);
+    const hand = lista.filter((d) => d.led === "armH").flatMap((d) => d.nat.pos).filter((p) => Math.hypot(...minus(p, matt.leder.armH.vid)) > 11).filter((_, i) => i % 2);
     for (const [rorelse, t] of [["hoppa", 0.65], ["vinka", 0.87]]) {
-      f.satRorelse("sta");
-      f.stega(2);
-      f.satRorelse(rorelse);
-      for (let i = 0; i < Math.round(t * 60); i++) f.stega(1 / 60);
-      f.grupp.updateMatrixWorld(true);
-      const till = led("huvud").invert().multiply(led("armH")), hand = lista.filter((d) => d.led === "armH").flatMap((d) => d.nat.pos).filter((p) => Math.hypot(...minus(p, matt.leder.armH.vid)) > 11).filter((_, i) => i % 2);
-      const djup = Math.min(...hand.map(([x, y, z]) => {
-        const v = new T.Vector3((x - 50) / PER_METER, (matt.golv - y) / PER_METER, z / PER_METER).applyMatrix4(till);
-        return Math.min(...huvud.map((n) => avstand([v.x * PER_METER + 50, matt.golv - v.y * PER_METER, v.z * PER_METER], n)));
-      }));
+      stall(rorelse, t);
+      const djup = narmst(iLed(hand, "armH", "huvud"), huvud);
       if (djup < -1.2) fel.push(`${avatarId} ${evo?.branch ?? ""} ${rorelse} ${t}: ${djup.toFixed(1)}`);
     }
-    f.slapp();
+    figur.slapp();
   }
+  assert.deepEqual(fel, []);
+});
+
+test("armarna går fria från svansen genom hela steget, i alla tempon, och i de andra rörelserna", async () => {
+  const T = await rigg(), fel = [];
+  let antal = 0;
+  for (const avatarId of Object.keys(REGISTER.figurer)) {
+    const { matt, lista, figur, stall, iLed } = await fardig(T, avatarId), svans = lista.filter((d) => d.led === "svans").map((d) => d.nat);
+    antal += Boolean(svans.length);
+    assert.equal(svans.length > 0, matt.svans !== null, avatarId);
+    // Ett varv i gången är 0,84 s. Svansen vajar långsamt när figuren står: som mest framåt efter 2,8 s.
+    const ga = [0.1, 0.2, 0.3, 0.4, 0.5, 0.55, 0.6, 0.65, 0.7, 0.75, 0.8, 0.9];
+    const fall = [...ga.map((t) => ["ga", t]), ...[0.1, 0.2, 0.3].map((t) => ["ga", t, { tempo: 2.5 / figur.gangfart }]), ["sta", 0.8], ["hoppa", 0.3], ["hoppa", 0.65], ["vinka", 0.52], ["sitta", 0.8]];
+    if (svans.length) for (const [rorelse, t, val] of fall) {
+      stall(rorelse, t, val);
+      for (const arm of ["armV", "armH"]) {
+        const fritt = narmst(iLed(lista.filter((d) => d.led === arm).flatMap((d) => d.nat.pos).filter((_, i) => i % 2), arm, "svans"), svans);
+        if (fritt < 1.5) fel.push(`${avatarId} ${arm} ${rorelse} ${t}: ${fritt.toFixed(1)}`);
+      }
+    }
+    figur.slapp();
+  }
+  assert.ok(antal >= 14, `${antal} figurer med svans`);
   assert.deepEqual(fel, []);
 });

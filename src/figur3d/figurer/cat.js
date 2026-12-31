@@ -28,7 +28,7 @@ export const recept = {
   matt: skapaMatt({
     kropp: { profil: STDKROPP, djup: DJUP },
     huvud: kulHuvud(...HUVUD), ansikte,
-    vila: { armV: 31, armH: 55 },
+    vila: { armV: 31, armH: 55, upp: 106 },
     svans: { fast: [50, 95, -13], r: 5 },
     sticker: ORON,
   }),
@@ -38,7 +38,7 @@ export const recept = {
     ritat("bal", pa(fyll(oval(50, 87, 12.5, 13.5, 24), [50, 87], 5), kropp, 0.5), MAGE, { glod: 0.5 }),
     ...armar(PALS),
     // svans som ringlar
-    ...svans([[50, 95, -13], [60, 98, -18], [72, 98.5, -18], [81, 94, -16], [83.5, 85, -14], [80.5, 79, -12], [74, 78, -11]], 3.5, PALS, { kant: 2.25, nu: 10, nv: 18 }),
+    ...svans([[50, 95, -13], [60, 98, -18], [72, 98.5, -18], [81, 94, -17], [83.5, 85, -16], [80.5, 79, -15], [74, 78, -14]], 3.5, PALS, { kant: 2.25, nu: 10, nv: 18 }),
     ...ora(-1), ...ora(1),
     del("huvud", agg(...HUVUD, 28, 18), PALS),
     del("huvud", agg(...NOS, 18, 12), PALS, { kant: 2.2 }),

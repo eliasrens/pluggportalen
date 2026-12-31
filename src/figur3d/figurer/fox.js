@@ -37,7 +37,7 @@ export const recept = {
     ritat("bal", pa(fyll(oval(50, 87, 12.5, 13.5, 24), [50, 87], 5), kropp, 0.5), MAGE, { glod: 0.5 }),
     ...armar(PALS),
     // yvig svans med vit tipp
-    ...svans([[50, 93, -13], [58, 93, -18], [70, 89.5, -18], [79.5, 84, -15], [83, 76, -12], [79, 69, -10]],
+    ...svans([[50, 93, -13], [58, 93, -18], [70, 89.5, -18], [79.5, 84, -18], [83, 76, -17], [79, 69, -16]],
       (t) => 3.2 + 4.6 * Math.sin(Math.min(1, t * 1.25) * Math.PI * 0.62) - 4.6 * Math.max(0, t - 0.7) ** 1.2 * 3, PALS,
       { tipp: 0.62, tippfarg: VIT, tagg: 0.04, nu: 14, nv: 16 }),
     ...ora(-1), ...ora(1),

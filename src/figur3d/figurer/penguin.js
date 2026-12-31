@@ -31,7 +31,7 @@ export const recept = {
     kropp: { profil: AGG, djup: DJUP },
     huvud: aggHuvud(AGG, DJUP, 68), // huvudet är äggets övre del
     ansikte: (x, y) => Math.max(kropp(x, y), nabbYta(x, y)),
-    vila: { armV: 9, armH: 9, ga: 16, sving: 0.5, upp: 90 },
+    vila: { armV: 9, armH: 9, ga: 16, sving: 0.5, upp: 90, lut: -0.1 },
     leder: { armV: { vid: [30, 61, 0] }, armH: { vid: [70, 61, 0] } },
     hals: { nacke: 47, axel: null }, // ovanför vingarna också när de är lyfta
     hand: { V: [24, 82, 0], H: [76, 82, 0], r: 3 }, // vingspetsarna
