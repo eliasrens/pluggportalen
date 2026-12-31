@@ -104,7 +104,7 @@ test("i sängen ligger ryggsakerna platt på madrassen, under figuren, och ryms 
 
 /** Så stor del av saken som syns bakifrån på figuren, mot när den är ensam. */
 function syns(sak, figur, klader = []) {
-  const saken = bakifran(sak.delar(figur.matt, { figur, klader })), annat = bakifran([...figur.delar(figur.matt).filter((d) => d.led !== "blund"), ...klader.flatMap((p) => p.delar(figur.matt))]);
+  const saken = bakifran(sak.delar(figur.matt, { figur, klader }).filter((d) => !d.faste)), annat = bakifran([...figur.delar(figur.matt).filter((d) => d.led !== "blund"), ...klader.flatMap((p) => p.delar(figur.matt))]);
   let hela = 0, kvar = 0;
   for (const topp of [16, 56]) {
     const bara = synligt(saken, topp), vem = synligt([...saken, ...annat], topp);

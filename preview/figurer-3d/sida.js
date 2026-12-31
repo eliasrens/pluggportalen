@@ -20,7 +20,6 @@ import { harWebGL, laddaThree } from "../../src/tre/tre-ladda.js";
 import { byggKarta } from "./karta.js";
 import { jamfor, lasDagens, lasDuk } from "./matning.js";
 import { PALL, SANG, byggSak } from "./mobler.js";
-import { TESTREGISTER } from "./testplagg.js";
 
 const PLATSER = { hatt: "Hatt", ansikte: "Ansikte", hals: "Hals", hand: "Hand", rygg: "Rygg" };
 const FORMER = { hel: "Hela formen", enkel: "Enklare form" };
@@ -33,14 +32,13 @@ const SCEN = { sova: { vrid: 50, upp: 42, zoom: 0.74, mitt: 0.575 }, annars: { v
 
 const $ = (id) => document.getElementById(id);
 const fraga = new URLSearchParams(location.search);
-const register = fraga.has("testplagg") ? TESTREGISTER : REGISTER;
 /** Allt som går att välja: figurerna, och robotens senare steg som "robot-2" och "robot-kraft". */
-const FIGURER = Object.fromEntries(Object.keys(register.figurer).map((id) => [id, { avatarId: id }]));
-for (const [id, senare] of Object.entries(register.utveckling)) for (const steg of Object.keys(senare)) {
+const FIGURER = Object.fromEntries(Object.keys(REGISTER.figurer).map((id) => [id, { avatarId: id }]));
+for (const [id, senare] of Object.entries(REGISTER.utveckling)) for (const steg of Object.keys(senare)) {
   FIGURER[`${id}-${steg}`] = { avatarId: id, evo: steg === "2" ? { stage: 2 } : { stage: 3, branch: steg } };
 }
 const figurnamn = (nyckel) => { const { avatarId, evo } = FIGURER[nyckel]; return evo ? characterSvg(avatarId, evo).match(/aria-label="([^"]*)"/)[1] : avatarName(avatarId); };
-const plats = Object.fromEntries(await Promise.all(Object.entries(register.plagg).map(async ([id, ladda]) => [id, (await ladda()).recept.plats])));
+const plats = Object.fromEntries(await Promise.all(Object.entries(REGISTER.plagg).map(async ([id, ladda]) => [id, (await ladda()).recept.plats])));
 await avatarKonstKlar(); // säsongens figurer och plagg
 
 const val = {
@@ -159,7 +157,7 @@ async function starta() {
 
   /** Dagens bild har luft under fötterna: höjden där bildens fötter är, så att figurerna går att lägga på varandra. */
   async function fothojd(id) {
-    const { golv } = (await figurLaddare(FIGURER[id].avatarId, FIGURER[id].evo, register)()).recept.matt;
+    const { golv } = (await figurLaddare(FIGURER[id].avatarId, FIGURER[id].evo)()).recept.matt;
     return (BILDENS_GOLV - golv) / 80;
   }
 
@@ -175,7 +173,7 @@ async function starta() {
     if (!figur || visad !== val.figur || frusen !== null) {
       figur?.slapp();
       visad = val.figur;
-      figur = skapaFigur(T, { ...FIGURER[visad], avatarItems: burna(), rorelse: val.rorelse, enkel: val.form === "enkel", register });
+      figur = skapaFigur(T, { ...FIGURER[visad], avatarItems: burna(), rorelse: val.rorelse, enkel: val.form === "enkel" });
       const ny = figur;
       stativ.add(ny.grupp);
       ny.grupp.position.y = await fothojd(visad);
@@ -224,7 +222,7 @@ async function starta() {
   }
 
   window.matSiluett = async (id, { klader = [], enkel = false } = {}) => {
-    const matt = skapaFigur(T, { ...FIGURER[id], avatarItems: klader, lugnt: true, enkel, register });
+    const matt = skapaFigur(T, { ...FIGURER[id], avatarItems: klader, lugnt: true, enkel });
     const { visas, saknas } = await matt.klar;
     if (!visas) return { id, saknas };
     matt.grupp.position.y = await fothojd(id);
@@ -263,7 +261,7 @@ async function starta() {
       $("matplan").replaceChildren();
       return duk;
     }
-    const ny = skapaFigur(T, { ...FIGURER[id], avatarItems: klader, rorelse, enkel, register });
+    const ny = skapaFigur(T, { ...FIGURER[id], avatarItems: klader, rorelse, enkel });
     const { visas } = await ny.klar;
     if (!visas) return duk;
     ny.stega(t);

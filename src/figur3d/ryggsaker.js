@@ -16,6 +16,7 @@ import { bana, klam, kudde, medDetalj, normaler, ror, rutnat, antal, utat } from
 import { SJUNK } from "./rorelser.js";
 
 const B = 101, H = 118, TOMT = -40, LUFT = 2; // kartans storlek, inget där, och så brett runt varje punkt kartan räknar
+const TACKE = 77; // höjden på figuren där täcket börjar, ungefär
 const VAGG = 1; // radianer: så långt svänger armen när figuren springer
 
 /** Trianglarnas största avstånd bakåt i varje ruta. */
@@ -160,9 +161,10 @@ export function vingar(bak, d, mitt, farg, { tjock = 1.5, streck = LINJE, steg =
  * Svaret: { platt, fram, lut, vik, sida } platt = så mycket av tjockleken som är kvar.
  */
 export function ligglage({ sover = {} }, delar, { rygg, leder }) {
-  const { tjock = 3, lut = 0, vik = 0, sida = 0 } = sover, noll = leder.rygg.vid[2];
-  const z = delar.filter((d) => d.kant && !d.faste).flatMap((d) => { const n = normaler(d.nat); return d.nat.pos.map((p, i) => p[2] + n[i][2] * d.kant); });
-  const [bort, hit] = [Math.min(...z), Math.max(...z)], platt = Math.min(1, tjock / (hit - bort));
-  const madrass = -(rygg.djup + LINJE - SJUNK - rygg.sjunk);
-  return { platt, fram: madrass + 0.3 - noll - platt * (bort - noll), lut: (lut * Math.PI) / 180, vik: (vik * Math.PI) / 180, sida };
+  const { tjock = 3, lut = 0, vik = 0, sida = 0 } = sover, [, y0, z0] = leder.rygg.vid, G = Math.PI / 180, c = Math.cos(lut * G), s = Math.sin(lut * G);
+  const p = delar.filter((d) => d.kant && !d.faste).flatMap((d) => { const n = normaler(d.nat); return d.nat.pos.map((q, i) => [q[1] + n[i][1] * d.kant, q[2] + n[i][2] * d.kant]); });
+  const platt = Math.min(1, tjock / (Math.max(...p.map(([, z]) => z)) - Math.min(...p.map(([, z]) => z))));
+  // Det lägsta som ligger ovanför täcket vilar på madrassen, också när saken lutar.
+  const lagst = Math.min(...p.filter(([y]) => y < TACKE).map(([y, z]) => platt * (z - z0) * c + (y0 - y) * s));
+  return { platt, fram: -(rygg.djup + LINJE - SJUNK - rygg.sjunk) + 0.3 - z0 - lagst, lut: lut * G, vik: vik * G, sida };
 }

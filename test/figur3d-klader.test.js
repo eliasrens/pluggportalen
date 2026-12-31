@@ -1,7 +1,6 @@
 // Figurerna i 3D (#1032): kläderna. Högst 6 ritanrop, sista valet vinner, inget plagg försvinner tyst, och allt släpps.
 import test, { before } from "node:test";
 import assert from "node:assert/strict";
-import { FEM_PLAGG, TESTREGISTER } from "../preview/figurer-3d/testplagg.js";
 import { PER_METER } from "../src/figur3d/delar.js";
 import { skapaFigur } from "../src/figur3d/figur3d.js";
 import { REGISTER, saknasI3d } from "../src/figur3d/register.js";
@@ -11,6 +10,8 @@ let T;
 before(async () => { T = await rigg(); });
 
 const ALLA = Object.keys(REGISTER.figurer), GRANS = 6;
+/** Ett plagg på var och en av de fem platserna. Kinderna är genomskinliga, och kräver ett eget ritanrop. */
+const FEM_PLAGG = ["keps", "jul-rosiga-kinder", "parlhalsband", "ballong", "cape"];
 
 /** Ett register där testet bestämmer när varje recept är klart: slapp(id) eller fela(id). */
 function styrt(bas = REGISTER) {
@@ -30,10 +31,10 @@ const trianglar = (figur, namn) => {
 };
 
 test("högst 6 ritanrop med ett plagg på var och en av de fem platserna, också med genomskinliga delar", async () => {
-  const platser = await Promise.all(FEM_PLAGG.map(async (id) => (await TESTREGISTER.plagg[id]()).recept.plats));
+  const platser = await Promise.all(FEM_PLAGG.map(async (id) => (await REGISTER.plagg[id]()).recept.plats));
   assert.deepEqual([...platser].sort(), ["ansikte", "hals", "hand", "hatt", "rygg"]);
   for (const avatarId of ALLA) for (const enkel of [false, true]) {
-    const f = skapaFigur(T, { avatarId, enkel, register: TESTREGISTER });
+    const f = skapaFigur(T, { avatarId, enkel });
     await f.klar;
     assert.deepEqual(ritas(f), ["kropp", "skugga"]);
     assert.deepEqual(await f.kla(FEM_PLAGG), { visas: true, saknas: [] });
@@ -47,7 +48,7 @@ test("högst 6 ritanrop med ett plagg på var och en av de fem platserna, också
 });
 
 test("två snabba klädbyten där det äldre laddas klart sist: det sista valet vinner", async () => {
-  const r = styrt(TESTREGISTER), f = skapaFigur(T, { avatarId: "fox", register: r });
+  const r = styrt(REGISTER), f = skapaFigur(T, { avatarId: "fox", register: r });
   r.slapp("fox");
   await f.klar;
   const forst = f.kla(["keps"]), sedan = f.kla(["jul-rosiga-kinder"]);
@@ -65,7 +66,7 @@ test("två snabba klädbyten där det äldre laddas klart sist: det sista valet 
 });
 
 test("nytt klädval medan figuren själv laddas: bara det sista syns, och figuren byggs en gång", async () => {
-  const { T: R, kvar } = raknande(T), r = styrt(TESTREGISTER);
+  const { T: R, kvar } = raknande(T), r = styrt(REGISTER);
   const f = skapaFigur(R, { avatarId: "cat", avatarItems: ["keps"], register: r });
   const start = f.klar;
   f.kla(["cape"]);
@@ -99,7 +100,7 @@ test("ta bort figuren medan den laddas: inget byggs efteråt och inget läcker",
 
 test("slapp frigör allt: geometrier, material, skuggans bild och skelettet, också efter många byten", async () => {
   const { T: R, kvar } = raknande(T), scen = new T.Group();
-  const f = skapaFigur(R, { avatarId: "penguin", avatarItems: FEM_PLAGG, register: TESTREGISTER });
+  const f = skapaFigur(R, { avatarId: "penguin", avatarItems: FEM_PLAGG });
   scen.add(f.grupp);
   await f.klar;
   const fullt = kvar();

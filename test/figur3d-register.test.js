@@ -4,7 +4,6 @@ import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { TESTREGISTER } from "../preview/figurer-3d/testplagg.js";
 import { AVATARS, DEFAULT_AVATAR } from "../src/avatars.js";
 import { LEDER, PER_METER } from "../src/figur3d/delar.js";
 import { medDetalj } from "../src/figur3d/nat.js";
@@ -37,7 +36,7 @@ test("registret har bara id:n som finns i katalogerna, och varje plagg sitter p�
   assert.equal(STANDARD, DEFAULT_AVATAR);
   assert.equal(PER_METER, 120 / HOJD);
   for (const id of Object.keys(REGISTER.figurer)) assert.ok(figurer.includes(id), id);
-  for (const [id, ladda] of Object.entries(TESTREGISTER.plagg)) {
+  for (const [id, ladda] of Object.entries(REGISTER.plagg)) {
     const it = plagg.find((p) => p.id === id);
     assert.ok(it, id);
     assert.equal((await ladda()).recept.plats, it.slot, id);
@@ -49,12 +48,12 @@ const antalTrianglar = (delar) => delar.reduce((s, d) => s + d.nat.tri.length * 
 const recepten = (lador) => Promise.all(Object.entries(lador).map(async ([id, ladda]) => [id, (await ladda()).recept]));
 
 test("alla figurer med alla plagg: riktiga hörn, leder som finns, och inom gränsen för trianglar", async (t) => {
-  const klader = await recepten(TESTREGISTER.plagg);
+  const klader = await recepten(REGISTER.plagg);
   for (const [id, { matt, delar }] of await recepten(REGISTER.figurer)) {
     assert.deepEqual(Object.keys(matt.leder).sort(), Object.keys(LEDER).sort(), `${id}: leder`);
     const former = {};
     for (const [form, detalj] of [["hel", 1], ["enkel", 0.5]]) {
-      const allt = medDetalj(detalj, () => [["kroppen", delar(matt)], ...klader.map(([p, r]) => [p, r.delar(matt)])]);
+      const allt = medDetalj(detalj, () => [["kroppen", delar(matt)], ...klader.map(([p, r]) => [p, r.delar(matt, { figur: { matt, delar } })])]);
       for (const [namn, lista] of allt) for (const d of lista) {
         const vad = `${id}, ${namn}, ${form}`, antal = d.nat.pos.length;
         assert.ok(antal && d.nat.tri.length, `${vad}: tom del`);

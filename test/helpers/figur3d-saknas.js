@@ -13,14 +13,5 @@ export const SAKNAS = {
   hand: [
   ],
   rygg: [
-    "cape",
-    "myst-fevingar",
-    "myst-fjarilsvingar",
-    "myst-drakvingar",
-    "myst-anglavingar",
-    "hw-fladdervingar",
-    "hw-vampyrmantel",
-    "jul-tomtesack",
-    "jul-snoangelvingar",
   ],
 };
