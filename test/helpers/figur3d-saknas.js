@@ -3,20 +3,7 @@
 // nytt plagg utan 3D. Ett id per rad, så att två ärenden kan ändra samtidigt.
 
 export const SAKNAS = {
-  figurer: [
-    "hw-av-spoke",
-    "hw-av-fladdermus",
-    "hw-av-pumpgubbe",
-    "hw-av-mumie",
-    "hw-av-haxkatt",
-    "hw-av-vampyr",
-    "jul-av-pepparkaksgubbe",
-    "jul-av-snogubbe",
-    "jul-av-ren",
-    "jul-av-pingvin",
-    "jul-av-isbjorn",
-    "jul-av-tomtenisse",
-  ],
+  figurer: [],
   hatt: [
     "partyhatt",
     "krona",
