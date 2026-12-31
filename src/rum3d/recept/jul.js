@@ -2,7 +2,7 @@
 
 import { cyl, kula, lada, BLA, GUL, INK, KRAM, LILA, TRA } from "./delar.js";
 import { bojtRor, medKant, lutad, ror, skiva, stjarna } from "./former-hem.js";
-import { TUNN, bakfram, friKant, krans, ljus, luta, ogon, paket, prick } from "./former-sasong.js";
+import { TUNN, friKant, krans, ljus, luta, ogon, paket, prick, varv } from "./former-sasong.js";
 
 export const JULROD = "#d94f4f";
 const RODM = "#b23a3f", GRAN = "#3f8c6b", GRANM = "#2f6b55", GRANL = "#58a77f", GULDM = "#d9a72e", SKEN = "#fde9a8";
@@ -35,7 +35,7 @@ const strumpa = (x, y, z, s, farg) => [
   ...[-0.13, -0.18].map((dy) => lada([0.07 * s, 0.016 * s, 0.012], VIT, [x, y + dy * s, z + 0.045 * s], { runda: 0, kant: 0 })),
 ];
 
-/** Klotet i snögloben. Bilderna ligger på glaset, fram och bak, för man ser inte in i det. */
+/** Klotet i snögloben. Bilderna ligger på glaset, på fyra håll, för man ser inte in i det. */
 const GLOB = { mitt: [0, 0.265, 0], r: [0.135, 0.135, 0.135] };
 const UPP = [Math.PI / 2, Math.PI, 0]; // en trekant med spetsen uppåt
 const motiv = [
@@ -85,13 +85,16 @@ export const JUL = {
   "jul-pepparkaksfat": {
     yta: [0.5, 0.5], hojd: 0.2, sort: "smasak",
     delar: [
-      cyl([0.235, 0.15, 0.03], VIT, [0, 0.017, 0], { sidor: 28, kant: TUNN }),
-      ...runt(18, (v) => lada([0.034, 0.006, 0.01], "#e48a8a", [Math.sin(v) * 0.2, 0.031, Math.cos(v) * 0.2], { runda: 0, kant: 0, vrid: [0, v, 0] })),
+      // Konturen är en egen platta: runt en så låg och utfälld kant syns den vanliga inte uppifrån.
+      cyl([0.253, 0.24, 0.014], INK, [0, 0.018, 0], { sidor: 28, kant: 0 }),
+      cyl([0.235, 0.235, 0.02], VIT, [0, 0.026, 0], { sidor: 28, kant: 0 }),
+      cyl([0.19, 0.17, 0.012], VIT, [0, 0.006, 0], { sidor: 28, kant: 0 }),
+      ...runt(18, (v) => lada([0.034, 0.006, 0.01], "#e48a8a", [Math.sin(v) * 0.2, 0.036, Math.cos(v) * 0.2], { runda: 0, kant: 0, vrid: [0, v, 0] })),
       // Kakorna lutar mot varandra, och en till ligger bakom så att fatet inte är tomt bakifrån.
       ...luta(GUBBE, -0.55, [0, 0.108, -0.045]),
       ...luta(HJARTA, -0.95, [-0.11, 0.085, 0.035]),
       ...luta(STJARNA, -0.95, [0.11, 0.08, 0.035]),
-      ...[-0.09, 0.09].flatMap((x) => medKant(cyl([0.045, 0.045, 0.018], PEPPAR, [x, 0.042, -0.12], { sidor: 14 }), 0.009, 0.004)),
+      ...[-0.09, 0.09].flatMap((x) => medKant(cyl([0.045, 0.045, 0.018], PEPPAR, [x, 0.046, -0.12], { sidor: 14 }), 0.009, 0.004)),
     ],
   },
   "jul-julbock": {
@@ -149,10 +152,10 @@ export const JUL = {
     delar: [
       cyl([0.095, 0.14, 0.14], TRA, [0, 0.071, 0], { sidor: 24, kant: TUNN }),
       ...krans(0.123, 0.06, 0.008, TRAM, { bitar: 24, sidor: 5 }),
-      kula(0.135, "#ddeffa", GLOB.mitt, { kant: 0.02 }),
+      kula(0.135, "#bfe1f7", GLOB.mitt, { kant: 0.02 }),
       // Snön är ett lika stort klot lite längre ner: det sticker ut bara där det ska ligga snö.
       kula(0.1285, SNO, [0, 0.235, 0], { kant: 0 }),
-      ...motiv, ...bakfram(motiv),
+      ...runt(4, (v) => varv(motiv, v)),
       ...runt(3, (v) => [...prick(GLOB, v - 0.5, 0.85, 0.028, VIT, { form: [1.6, 0.5] }),
         ...[[0.35, 0.62], [-0.1, 0.72], [1, 0.3], [-0.95, 0.35]].flatMap(([a, h]) => prick(GLOB, v + a, h, 0.009, VIT, { sidor: 6 }))]),
     ],

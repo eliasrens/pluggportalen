@@ -21,18 +21,22 @@ import { bojtRor, lutad, remsa } from "./former-hem.js";
 
 export const TUNN = 0.018; // konturen på en liten sak
 
-/** Vrider delar som är byggda med framsidan mot +z ett stycke runt lodlinjen. Går bara när de inte redan är lutade framåt. */
+/** Vrider delar ett stycke runt lodlinjen. Vridningen är som i three: X, sedan Y, sedan Z. */
 export const varv = (delar, a) => delar.map((d) => {
   const [x, y, z] = d.pos, [vx = 0, vy = 0, vz = 0] = d.vrid ?? [], [s, c] = [Math.sin(a), Math.cos(a)];
-  if (vx) throw new Error("varv: delen lutar framåt");
-  return { ...d, pos: [x * c + z * s, y, z * c - x * s], vrid: [0, vy + a, vz] };
+  const [sx, cx, sy, cy, sz, cz] = [vx, vy, vz].flatMap((v) => [Math.sin(v), Math.cos(v)]);
+  // Rad 1 och 3 vrids, rad 2 är kvar.
+  const rad1 = [cy * cz, -cy * sz, sy], rad2 = [cx * sz + sx * sy * cz, cx * cz - sx * sy * sz, -sx * cy], rad3 = [sx * sz - cx * sy * cz, sx * cz + cx * sy * sz, cx * cy];
+  const [m11, m12, m13] = rad1.map((v, i) => v * c + rad3[i] * s), m33 = rad3[2] * c - rad1[2] * s, m32 = rad3[1] * c - rad1[1] * s;
+  const rakt = Math.abs(m13) > 0.9999999;
+  return {
+    ...d, pos: [x * c + z * s, y, z * c - x * s],
+    vrid: [rakt ? Math.atan2(m32, rad2[1]) : Math.atan2(-rad2[2], m33), Math.asin(Math.max(-1, Math.min(1, m13))), rakt ? 0 : Math.atan2(-m12, m11)],
+  };
 });
 
-/** Samma delar på baksidan: ett halvt varv runt lodlinjen. */
-export const bakfram = (delar) => delar.map((d) => {
-  const [x, y, z] = d.pos, [vx = 0, vy = 0, vz = 0] = d.vrid ?? [];
-  return { ...d, pos: [-x, y, -z], vrid: [-vx, vy + Math.PI, vz] };
-});
+/** Samma delar på baksidan. */
+export const bakfram = (delar) => varv(delar, Math.PI);
 
 /** Lutar delar runt den vågräta axeln genom origo och flyttar dem till `pos`. */
 export const luta = (delar, v, [px, py, pz]) => delar.map((d) => {

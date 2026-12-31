@@ -53,11 +53,14 @@ const spindel = (x, y) => {
   ];
 };
 
-/** En gardin med vågig fåll. Allt ligger i samma plan med konturen bakom. */
+/** En gardin med vågig fåll. Bågarna ligger 2 cm bakom tygets framsida och har sneda kanter.
+ *  Raka kanter tätt bakom tyget syns som prickar i det. */
 const gardin = (x) => [
-  lada([0.78, 1.62, 0.07], TYG, [x, 0.07, 0.055], { runda: 0.03 }),
-  ...[-0.26, 0, 0.26].map((dx) => skiva(0.13, 0.07, TYG, [x + dx, -0.74, 0.055], { sidor: 16, skala: [1, 1, 0.9] })),
-  lada([0.7, 0.2, 0.074], TYG, [x, -0.64, 0.055], { runda: 0, kant: 0 }),
+  lada([0.836, 1.688, 0.07], INK, [x, 0.104, 0.043], { runda: 0, kant: 0 }),
+  lada([0.78, 1.66, 0.07], TYG, [x, 0.09, 0.055], { runda: 0, kant: 0 }),
+  ...[-0.252, 0, 0.252].flatMap((dx) => [[[0.158, 0.168, 0.038], INK, 0.039], [[0.13, 0.138, 0.03], TYG, 0.055]].map(([matt, farg, z]) =>
+    cyl(matt, farg, [x + dx, -0.74, z], { sidor: 20, vrid: [Math.PI / 2, 0, 0], kant: 0 }))),
+  lada([0.78, 0.08, 0.012], INK, [x, 0.855, 0.092], { runda: 0, kant: 0 }), // stångens kontur mot tyget
 ];
 const veck = (x, s) => bojtRor([[x, 0.8, 0.094], [x - s * 0.03, 0.2, 0.094], [x + s * 0.02, -0.5, 0.094]], 0.014, "#cfbfea", { sidor: 6, kant: 0 });
 const platt = (x, y, r, farg, z = 0.096, form = [1, 1]) => skiva(1, 0.012, farg, [x, y, z], { sidor: 16, skala: [r * form[0], 1, r * form[1]], kant: 0 });
@@ -135,8 +138,8 @@ export const HALLOWEEN = {
     delar: [
       ...gardin(-0.46), ...gardin(0.46),
       ...veck(-0.7, 1), ...veck(-0.18, -1), ...veck(0.18, 1), ...veck(0.7, -1),
-      ror([-0.94, 0.9, 0.09], [0.94, 0.9, 0.09], 0.05, NATT, { sidor: 14, kant: 0.02 }),
-      ...[-0.93, 0.93].map((x) => kula(0.065, LILA, [x, 0.9, 0.09], { kant: 0.02 })),
+      ror([-0.94, 0.9, 0.105], [0.94, 0.9, 0.105], 0.05, NATT, { sidor: 14, kant: 0.02 }),
+      ...[-0.93, 0.93].map((x) => kula(0.065, LILA, [x, 0.9, 0.105], { kant: 0.02 })),
       ...oga(-0.55, 0.16, 0.06), ...oga(-0.35, 0.16, 0.06), platt(-0.45, 0, 0.05, INK, 0.096, [1, 1.25]),
       ...oga(0.36, 0.08, 0.06), ...oga(0.56, 0.08, 0.06),
       ...bojtRor([[0.38, -0.06, 0.094], [0.42, -0.095, 0.094], [0.46, -0.105, 0.094], [0.5, -0.095, 0.094], [0.54, -0.06, 0.094]], 0.012, INK, { sidor: 6, kant: 0 }),
@@ -199,14 +202,16 @@ export const HALLOWEEN = {
       cyl([0.06, 0.21, 0.1], NATT, [0, 0.052, 0], { sidor: 20, kant: 0.022 }),
       cyl([0.032, 0.032, 1.2], NATT, [0, 0.68, 0], { sidor: 10, kant: 0.02 }),
       kula(0.205, "#fffbef", SPOKE.mitt, { skala: [1, 1.12, 1], glod: true, kant: 0.02 }),
-      cyl([0.2, 0.2, 0.25], "#fffbef", [0, 1.4, 0], { sidor: 24, glod: true, kant: 0.02 }),
+      // Kroppens konturer ligger på kloten. En kontur på cylindern hade synts som ett streck tvärs över.
+      kula(0.19, "#fffbef", [0, 1.37, 0], { skala: [1, 0.8, 1], glod: true, kant: 0.03 }),
+      cyl([0.199, 0.199, 0.2], "#fffbef", [0, 1.4, 0], { sidor: 36, glod: true, kant: 0 }),
       // Den vågiga fållen.
-      ...runt(6, (v) => kula(0.075, "#fffbef", [Math.sin(v) * 0.13, 1.28, Math.cos(v) * 0.13], { skala: [1, 0.9, 1], glod: true, kant: 0.018 }), Math.PI / 6),
+      ...runt(6, (v) => kula(0.075, "#fffbef", [Math.sin(v) * 0.122, 1.3, Math.cos(v) * 0.122], { skala: [1, 1.15, 1], glod: true, kant: 0.011 }), Math.PI / 6),
       ...ogon(SPOKE, 0.42, 0.12, 0.034),
-      ...prick(SPOKE, 0, -0.32, 0.03, INK, { form: [1, 1.25] }),
+      ...prick(SPOKE, 0, -0.32, 0.03, INK, { form: [1, 1.25], ut: 0.01 }),
       ...[-0.85, 0.85].flatMap((a) => prick(SPOKE, a, -0.22, 0.03, KIND, { form: [1.1, 0.65], ut: 0.006, glod: true })),
       ror([0.14, 1.2, 0.1], [0.14, 1.06, 0.1], 0.007, INK, { sidor: 6, kant: 0 }),
-      kula(0.028, GUL, [0.14, 1.04, 0.1], { kant: 0.011 }),
+      cyl([0.022, 0.03, 0.045], GUL, [0.14, 1.04, 0.1], { sidor: 10, kant: 0.011 }),
     ],
   },
   "hw-haxkittel": {
