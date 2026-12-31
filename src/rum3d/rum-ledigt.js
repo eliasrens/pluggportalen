@@ -13,7 +13,8 @@
 //   krockar(rum)                  → [[nyckel, nyckel]]  allt som står i vägen för något annat
 //
 // Reglerna: mattor krockar bara med mattor. Möbler, småsaker på golvet och djur krockar med varandra.
-// En småsak på en möbel ska få plats på den. Väggsaker krockar med varandra, fönstret och dörren.
+// En småsak på en möbel ska få plats på den. Hörnen på en rund skiva räknas inte, men det som redan står där står kvar.
+// Väggsaker krockar med varandra, fönstret och dörren.
 // Djur har nyckeln `djur:<id>` här och i scenen, och fönstret `fonster`.
 // ============================================================================
 
@@ -91,6 +92,18 @@ function bordUnder(rum, { x, z }, utan) {
   });
 }
 
+/** På en rund skiva är hörnen luft. Varje ruta som saken [b, d] täcker ska ha sin mitt en bit innanför kanten. */
+const RUND_KANT = 0.9;
+function paSkivan(rum, bord, { x, z }, [b, d]) {
+  const { yta: [bb, bd], rundSkiva } = receptAv(bord);
+  if (!rundSkiva) return true;
+  for (let i = RUTA / 2; i < b; i += RUTA) for (let j = RUTA / 2; j < d; j += RUTA) {
+    const p = platsPaMobel(rum.saker[bord], { x: x - b / 2 + i, z: z - d / 2 + j });
+    if (Math.hypot(p.x / bb, p.z / bd) * 2 > RUND_KANT) return false;
+  }
+  return true;
+}
+
 export function prova(rum, id, punkt, utan = null) {
   const { yta: matt, sort, hojd } = receptAv(id);
   if (sort === "vagg") {
@@ -111,7 +124,8 @@ export function prova(rum, id, punkt, utan = null) {
     r,
   };
   const plats = bord ? { pa: bord, ...platsPaMobel(rum.saker[bord], mitt) } : arDjur(id) ? { x: mitt.x, z: mitt.z } : mitt;
-  return { ok: ledigt(rum, id, plats, yta(id, mitt), utan), plats, punkt: mitt };
+  const ok = (!bord || paSkivan(rum, bord, mitt, [b, d])) && ledigt(rum, id, plats, yta(id, mitt), utan);
+  return { ok, plats, punkt: mitt };
 }
 
 export function punktFor(rum, nyckel) {
