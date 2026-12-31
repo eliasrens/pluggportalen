@@ -27,4 +27,4 @@ const stjarnkrona = () => [
   ...[-45, 135].map((g) => juvel(g, "#EF6F6C")), ...[45, -135].map((g) => juvel(g, "#7FC7E8")),
 ];
 
-export const recept = hattrecept(stjarnkrona);
+export const recept = hattrecept(stjarnkrona, undefined, { upp: 5 });

@@ -18,4 +18,4 @@ function manhatt() {
   ];
 }
 
-export const recept = hattrecept(manhatt, 19);
+export const recept = hattrecept(manhatt, 19, { ut: 4 });

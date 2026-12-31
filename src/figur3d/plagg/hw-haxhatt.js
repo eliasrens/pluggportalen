@@ -27,4 +27,4 @@ const haxhatt = () => [
   ...bratte(18.3, 16.6, "#4C4661", { tjock: 1.3 }),
 ];
 
-export const recept = hattrecept(haxhatt, 18.8);
+export const recept = hattrecept(haxhatt, 18.8, { ut: 4 });

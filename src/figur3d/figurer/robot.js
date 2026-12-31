@@ -8,7 +8,7 @@ import { ladHuvud, ladKropp, ladYta, lada, ladaUr, tagg } from "../kantigt.js";
 import { skapaMatt } from "../fasten.js";
 import { agg, bana, ror } from "../nat.js";
 import { BLACK, HANDFRAM, LINJE, TUNN, arm, benen, black, del, kinder, ogon, ritat } from "../delar.js";
-import { drag, flack, form, linje, doljs, over, par, prick, stickerPar, tat } from "../standard.js";
+import { drag, flack, form, linje, over, par, prick, stickerPar, tat, uppstick } from "../standard.js";
 
 const METALL = "#A9C2DE", MORK = "#7E97B8", GUL = "#F2A93B", ROD = "#EF6F6C", GRON = "#6FC66F", VIT = "#ffffff";
 
@@ -26,7 +26,7 @@ const lampor = (y, r, yta, dx = 8) => [[-dx, GUL], [0, ROD], [dx, GRON]].map(([x
  * armar = { V, H } paths, hander = { V, H, r }.
  * Axeln (armarnas första punkt) ligger strax utanför lådans sida.
  */
-function robot({ metall = METALL, mork = MORK, huvud, kropp, fot, ora, ogon: oga, mun, kind, armar, hander, armbredd, handkant = TUNN, vila, sticker, rygg, hals, platar, leder, spetsar, ansikte, extra }) {
+function robot({ metall = METALL, mork = MORK, huvud, kropp, fot, ora, ogon: oga, mun, kind, armar, hander, armbredd, handkant = TUNN, vila, sticker, rygg, hals, platar, leder, ansikte, extra }) {
   const H = ladaUr(huvud.slice(0, 5), huvud[5]), K = ladaUr(kropp.slice(0, 5), kropp[5]);
   const F = ladaUr(fot.slice(0, 5), fot[5], 3), hy = ladYta(H), ky = ladYta(K), hylla = (y) => (x, v) => ky(x, v) + y;
   const V = [...hander.V, HANDFRAM], HO = [...hander.H, HANDFRAM], start = (d) => d.match(/M([\d.]+) ([\d.]+)/).slice(1).map(Number);
@@ -43,7 +43,6 @@ function robot({ metall = METALL, mork = MORK, huvud, kropp, fot, ora, ogon: oga
       hatt: { kant: H.c[1] - H.halv[1] + 0.5, lut: 12, platt: true },
       sticker, rygg,
     }),
-    ...(spetsar && { spetsar }), // hatten som döljer resten, se hattar.js
     delar: (matt) => [
       ...benen(matt.fot, mork, mork, { tjock: 3.4, form: (led, fx) => [
         del(led, lada({ ...F, c: [fx, F.c[1], F.c[2]] }), mork),
@@ -103,11 +102,10 @@ const megarobot = robot({
   ogon: { y: 34, dx: 10, r: 6.5 }, mun: 47, kind: [45, 16], vila: { armV: 26, armH: 50 },
   armar: { V: "M32 64 Q23 72 23 82", H: "M68 64 Q78 68 80 77" }, hander: { V: [23, 83], H: [81, 79], r: 6 }, armbredd: 8.5,
   sticker: stickerPar("antenn", [60, 13], [62, 0.7], 3), hals: { nacke: 65.5 }, // under axelplattorna
-  spetsar: () => par((d) => [trad("huvud", [[50 + d * 10, 9, 0], [50 + d * 14, 6.5, 0], [50 + d * 18, 4, 0]]), kula("huvud", [50 + d * 18.5, 3.7, 0], 3, d < 0 ? ROD : GRON)]),
   ansikte: (yta) => [drag("M41 47 Q50 53 59 47", yta)],
   extra: (r) => [
     // lite rakare än i bilden, så att de ryms under en hatt
-    ...doljs(par((d) => [trad("huvud", [[50 + d * 9.6, 15, 0], [50 + d * 10.8, 9, 0], [50 + d * 11.8, 4, 0]]), kula("huvud", [50 + d * 12.1, 3.7, 0], 3, d < 0 ? ROD : GRON)])),
+    ...uppstick(par((d) => [trad("huvud", [[50 + d * 9.6, 15, 0], [50 + d * 10.8, 9, 0], [50 + d * 11.8, 4, 0]]), kula("huvud", [50 + d * 12.1, 3.7, 0], 3, d < 0 ? ROD : GRON)]), { krona: { ut: -3 } }),
     lock("bal", [37, 68, 26, 17, 5], r.ky, MORK),
     flack("bal", "M53 70 L45 78 L50 78 L47 83 L55 75 L50 75 L53 70", [50, 76.5], r.ky, GUL, { lyft: 0.9 }),
     ...lampor(97, 2.8, r.ky),
@@ -166,7 +164,7 @@ const taggrobot = robot({
   sticker: [{ namn: "tagg", fot: [50, 12, 0], spets: [50, -1, 0], r: 5 }, ...stickerPar("tagg", [64.6, 13], [64.6, 2], 3.5)],
   ansikte: (yta) => [linje(tat([[38, 45], [42, 51], [46, 45], [50, 51], [54, 45], [58, 51], [62, 45]]), over(yta, 0.2), LINJE, 30)],
   extra: (r) => [
-    ...[[35.4, 3, 3.5], [50, 0.5, 5], [64.6, 3, 3.5]].map(([x, y, b]) => del("huvud", tagg([x, 13.5, 0], [x, y, 0], b, 8), T.mork, { kant: TUNN })),
+    ...uppstick([[35.4, 3, 3.5], [50, 0.5, 5], [64.6, 3, 3.5]].map(([x, y, b]) => del("huvud", tagg([x, 13.5, 0], [x, y, 0], b, 8), T.mork, { kant: TUNN }))),
     ...par((d) => form(d < 0 ? "armV" : "armH", `M${50 + d * 26} 74 L${50 + d * 45} 90 L${50 + d * 25} 90 L${50 + d * 26} 74`, [50 + d * 31, 85], KLINGA, { z: 1.6, fram: 2.2 })),
     ...par((d) => form("bal", `M${50 + d * 22} 58 L${50 + d * 32} 50 L${50 + d * 20} 51 L${50 + d * 22} 58`, [50 + d * 24.5, 53], T.mork, { z: 14, fram: 3, kant: TUNN })),
     lock("bal", [36, 70, 28, 16, 5], r.ky, T.mork),

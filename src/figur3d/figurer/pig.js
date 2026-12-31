@@ -2,7 +2,7 @@
 
 import { fyll, hogst, kulYta, oval, pa, ror } from "../nat.js";
 import { BLACK, black, kinder, ogon } from "../delar.js";
-import { form, huvud, leende, nosmatt, nosparti, par, prick, stdHuvud, stdKropp, stdMatt, stickerPar, svansBana } from "../standard.js";
+import { form, huvud, leende, nosmatt, nosparti, par, prick, stdHuvud, stdKropp, stdMatt, stickerPar, svansBana, uppstick } from "../standard.js";
 
 const PALS = "#F5A9C0", MAGE = "#FBD3E0", TRYNE = "#EF9BB4";
 const NOS = nosmatt(46, 9, 6.5, 23.5), ansikte = hogst(huvud, kulYta(...NOS));
@@ -12,7 +12,7 @@ export const recept = {
   delar: (matt) => [
     ...stdKropp(matt, PALS, MAGE),
     black("svans", ror(svansBana("M64 96 Q74 96 74 88 Q74 82 68 84"), 1.5, { nu: 6, nv: 18 })), // virvelsvansen är ett streck i bilden
-    ...par((d) => form("huvud", `M${50 + d * 16} 22 L${50 + d * 21} 8.4 L${50 + d * 5} 18 L${50 + d * 16} 22`, [50 + d * 14.5, 16.5], PALS, { fram: 4 })),
+    ...uppstick(par((d) => form("huvud", `M${50 + d * 16} 22 L${50 + d * 21} 8.4 L${50 + d * 5} 18 L${50 + d * 16} 22`, [50 + d * 14.5, 16.5], PALS, { fram: 4 })), { ut: 2 }),
     stdHuvud(PALS),
     black("huvud", pa(fyll(oval(50, 46, 10.1, 7.6, 24), [50, 46], 3), huvud, 0.5)), // trynets kontur mot huvudet
     nosparti(NOS, TRYNE), ...par((d) => prick("huvud", 50 + d * 3.5, 46, 1.6, ansikte, BLACK, 2.3)),

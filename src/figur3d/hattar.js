@@ -1,7 +1,7 @@
 // ============================================================================
 // Figurerna i 3D (#1036): det som hattarna delar. En hatt ritas för standardhuvudet, och passaHatt (fasten.js) flyttar den.
 //
-//   hattrecept(bygg, vila, tacker)   receptet. vila = höjden där hatten möter hjässan, till figurer med platt huvud
+//   hattrecept(bygg, vila, stick)   receptet. vila = höjden där hatten möter hjässan, till figurer med platt huvud
 //   insida, fotstreck, bratte, vulst, kupa, krona, bygel   formerna
 //
 // Huvudet är en kula. En hatt som är smalare än huvudet når därför inte lika långt ner i pannan som i den platta bilden:
@@ -17,10 +17,10 @@ export const STRECK = 2.4;
 
 /**
  * Alla hattar utom kepsen, som är så vid att den går utanpå också en egen luva. hatt.luva = så mycket högre de andra står på en sådan.
- * tacker = hatten är så tät att horn, öron och antenner som är märkta `doljs` inte ritas under den. "allt" = inget syns, som i
- * bilden. "spetsar" = figurens `spetsar` ritas i stället: hela bitar som går rent genom hatten.
+ * stick = { ut, upp }: så mycket längre ut och upp hatten når i 3D än i bilden. Horn, öron och antenner flyttas lika mycket, så att
+ * de sticker ut genom den som där (genom.js).
  */
-export const hattrecept = (bygg, vila, tacker) => ({ plats: "hatt", ...(tacker && { tacker }), delar: ({ hatt }) => passaHatt(bygg(hatt), { ...hatt, kant: hatt.kant - (hatt.luva ?? 0) }, vila) });
+export const hattrecept = (bygg, vila, stick) => ({ plats: "hatt", stick, delar: ({ hatt }) => passaHatt(bygg(hatt), { ...hatt, kant: hatt.kant - (hatt.luva ?? 0) }, vila) });
 
 /** Hattens undersida: en skiva på höjden y, vänd neråt. Utan den syns hattens insida som svarta fläckar. */
 export const insida = (r, y, farg) => ritat("huvud", rutnat(antal(24, 12), 2, (u, v) => {

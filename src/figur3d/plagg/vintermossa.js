@@ -22,4 +22,4 @@ function vintermossa() {
   ];
 }
 
-export const recept = hattrecept(vintermossa, undefined, "spetsar");
+export const recept = hattrecept(vintermossa, undefined, { ut: 1.5 });

@@ -31,4 +31,4 @@ const luciakrona = () => [
   ...LJUS.flatMap(ljus),
 ];
 
-export const recept = hattrecept(luciakrona, 20);
+export const recept = hattrecept(luciakrona, 20, { ut: 5, upp: 3 });

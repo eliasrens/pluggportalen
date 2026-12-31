@@ -18,4 +18,4 @@ function partyhatt() {
   ];
 }
 
-export const recept = hattrecept(partyhatt, 18.6);
+export const recept = hattrecept(partyhatt, 18.6, { ut: 4 });

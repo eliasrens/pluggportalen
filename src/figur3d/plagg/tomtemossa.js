@@ -21,4 +21,4 @@ const tomtemossa = () => [
   fotstreck(13.6),
 ];
 
-export const recept = hattrecept(tomtemossa, 19, "spetsar");
+export const recept = hattrecept(tomtemossa, 19, { ut: 4 });

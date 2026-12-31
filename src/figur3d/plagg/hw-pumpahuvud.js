@@ -26,4 +26,4 @@ const pumpahuvud = () => [
   del("huvud", kudde(B.d("M33 10 Q42 3 48 8 Q41 14 33 10"), [B.x(41), B.y(8.8)], { inn: 0.3, fram: 1.2 }), "#6FC66F", { kant: TUNN * 0.8 }),
 ];
 
-export const recept = hattrecept(pumpahuvud, 20.5);
+export const recept = hattrecept(pumpahuvud, 20.5, { ut: 3 });

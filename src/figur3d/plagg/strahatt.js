@@ -17,4 +17,4 @@ function strahatt() {
   ];
 }
 
-export const recept = hattrecept(strahatt, 19, "spetsar");
+export const recept = hattrecept(strahatt, 19, { ut: 3.5 });

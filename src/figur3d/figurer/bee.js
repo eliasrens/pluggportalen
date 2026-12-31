@@ -3,7 +3,7 @@
 
 import { agg, antal, radieVid, ror, rutnat } from "../nat.js";
 import { BLACK, STDKROPP, TUNN, del, kinder, ogon, ritat } from "../delar.js";
-import { DJUP, doljs, huvud, kropp, leende, par, stdHuvud, stdKropp, stdMatt, stickerPar } from "../standard.js";
+import { DJUP, huvud, kropp, leende, par, stdHuvud, stdKropp, stdMatt, stickerPar, uppstick } from "../standard.js";
 
 const PALS = "#F7C948", RAND = "#3B3350", VINGE = "#DDEBF7", VINGE_Z = -15;
 
@@ -33,7 +33,7 @@ export const recept = {
     ...par(vinge),
     ...stdKropp(matt, PALS, null, { fotter: RAND, ben: RAND }),
     ...[74, 86, 97.5].map(rand),
-    ...doljs(par(antenn)),
+    ...uppstick(par(antenn)),
     stdHuvud(PALS), leende(huvud, 47, 5),
     ...ogon(huvud), ...kinder(huvud),
   ],

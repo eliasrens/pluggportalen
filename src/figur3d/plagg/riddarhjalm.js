@@ -21,4 +21,4 @@ const riddarhjalm = () => [
   fotstreck(10.6),
 ];
 
-export const recept = hattrecept(riddarhjalm, 18.6);
+export const recept = hattrecept(riddarhjalm, 18.6, { ut: 3 });

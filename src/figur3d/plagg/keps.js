@@ -46,4 +46,4 @@ function keps(lutar) {
   ];
 }
 
-export const recept = { plats: "hatt", tacker: "allt", delar: ({ hatt }) => passaHatt(keps(!!hatt.lut), hatt) };
+export const recept = { plats: "hatt", stick: { ut: 0 }, delar: ({ hatt }) => passaHatt(keps(!!hatt.lut), hatt) };

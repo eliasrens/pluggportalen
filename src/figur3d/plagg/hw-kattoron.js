@@ -21,4 +21,4 @@ const kattoron = (hatt) => [
   ]),
 ];
 
-export const recept = hattrecept(kattoron, 15);
+export const recept = hattrecept(kattoron, 15, { upp: 2 });

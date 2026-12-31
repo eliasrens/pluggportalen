@@ -17,4 +17,4 @@ const krona = () => [
   ...[-90, 90].map((g) => juvel(g, B.y(27), 2, ROD)),
 ];
 
-export const recept = hattrecept(krona);
+export const recept = hattrecept(krona, undefined, { upp: 5 });

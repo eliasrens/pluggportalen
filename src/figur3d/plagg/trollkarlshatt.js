@@ -19,4 +19,4 @@ function trollkarlshatt() {
   ];
 }
 
-export const recept = hattrecept(trollkarlshatt, 18.5);
+export const recept = hattrecept(trollkarlshatt, 18.5, { ut: 4 });

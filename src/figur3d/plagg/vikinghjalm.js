@@ -20,4 +20,4 @@ function vikinghjalm() {
   ];
 }
 
-export const recept = hattrecept(vikinghjalm, undefined, "allt");
+export const recept = hattrecept(vikinghjalm);

@@ -19,4 +19,4 @@ function cowboyhatt() {
   ];
 }
 
-export const recept = hattrecept(cowboyhatt, 19);
+export const recept = hattrecept(cowboyhatt, 19, { ut: 4 });

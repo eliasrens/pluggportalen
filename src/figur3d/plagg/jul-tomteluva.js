@@ -30,4 +30,4 @@ const tomteluva = () => [
   ]),
 ];
 
-export const recept = hattrecept(tomteluva);
+export const recept = hattrecept(tomteluva, undefined, { ut: 3 });

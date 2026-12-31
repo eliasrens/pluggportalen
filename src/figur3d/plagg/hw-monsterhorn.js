@@ -21,4 +21,4 @@ const monsterhorn = (hatt) => [
   }),
 ];
 
-export const recept = hattrecept(monsterhorn, 15);
+export const recept = hattrecept(monsterhorn, 15, { upp: 2 });

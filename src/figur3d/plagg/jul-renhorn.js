@@ -19,4 +19,4 @@ const renhorn = (hatt) => [
   ]),
 ];
 
-export const recept = hattrecept(renhorn, 15);
+export const recept = hattrecept(renhorn, 15, { upp: 2 });
