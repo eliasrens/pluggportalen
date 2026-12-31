@@ -14,9 +14,10 @@ import { YTOR, ritanrop, skapaRumRigg } from "./rum3d-scen.js";
 
 /** Besöket laddar scenen själv. Utan WebGL i node får det riggens scen, på samma ställe som laddaRumScen. */
 const BESOKETS_SCEN = `export const laddaRumScen = () => globalThis.__besokScen(), provaIgen = () => {}, varLangsam = () => false;`;
-/** ui.js laddas innan riggens sida finns. Besökssidan får riggens #app. */
+/** ui.js laddas innan riggens sida finns. Besökssidan får riggens #app, och riggen minns för vilka adresser sidomenyn ritades. */
 const BESOKETS_UI = `export * from ${JSON.stringify(new URL("../../src/ui.js", import.meta.url).href)};
-export const app = globalThis.__besokApp, loading = () => app.replaceChildren(), pageError = (text) => { app.textContent = text; };`;
+export const app = globalThis.__besokApp, loading = () => app.replaceChildren(), pageError = (text) => { app.textContent = text; };
+export const renderTopbar = async () => { globalThis.__besokMeny.push(window.location.hash); };`;
 const BESOKETS_KROK = `export async function resolve(spec, ctx, next) {
   if (spec === "./ui.js" && ctx.parentURL?.endsWith("/pages-klasskamrat.js")) return { shortCircuit: true, url: ${JSON.stringify(`data:text/javascript,${encodeURIComponent(BESOKETS_UI)}`)} };
   if (spec === "./rum-ladda.js" && ctx.parentURL?.endsWith("/besok-sida.js")) return { shortCircuit: true, url: ${JSON.stringify(`data:text/javascript,${encodeURIComponent(BESOKETS_SCEN)}`)} };
@@ -53,6 +54,7 @@ export async function skapaSidRigg() {
   const { renderare } = await import("./tre-rig.js");
   const app = globalThis.__besokApp = doc.createElement("main");
   doc.body.append(app);
+  const menyer = globalThis.__besokMeny = [];
   const vanta = async (n = 6) => { for (let i = 0; i < n; i++) await new Promise((r) => setImmediate(r)); };
 
   const renderareFor = (ritat) => () => {
@@ -206,7 +208,7 @@ export async function skapaSidRigg() {
       await b.steg(1.5);
       return b;
     },
-    app,
+    app, menyer,
     slingor: () => ko.size, // väntande bildrutor
     async efterVarje() {
       app.replaceChildren();

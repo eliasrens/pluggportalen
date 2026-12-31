@@ -284,6 +284,21 @@ test("låst hus och nekad läsning: samma vänliga ruta, och tillbaka till rätt
   assert.deepEqual(skrivet(), []);
 });
 
+test("sidomenyn ritas för ett besök, ett låst hus och en nekad läsning, också när besöket är det första som öppnas", async () => {
+  const meny = async (sd, sparr = null, o = {}) => {
+    await kamrat(sd);
+    data.clearStudentDataCache();
+    rigg.data.sparrLas = sparr;
+    rigg.menyer.length = 0;
+    await rigg.besok("bilal", "?id=alva", o);
+    return [...rigg.menyer];
+  };
+  const ett = ["#/elev/klasskamrat?id=alva"];
+  assert.deepEqual(await meny(alva()), ett);
+  assert.deepEqual(await meny({ ...alva(), husLast: true }), ett);
+  assert.deepEqual(await meny(alva(), async (ref) => { if (/alva$/.test(ref.path)) throw Object.assign(new Error("nej"), { code: "permission-denied" }); }), ett);
+});
+
 test("knappen leder till klassbyn, och från en grannby är rummet detsamma i 3D men knappen leder tillbaka dit", async () => {
   await kamrat(alva());
   const b = await rigg.besok("bilal", "?id=alva");

@@ -138,9 +138,9 @@ export function skapaSaker(T, { material, bildFor, stegFor = () => 0, slackta = 
     return [p.x, p.y, p.z, rotation.y].some((v, i) => v !== fore[i]);
   }
 
-  /** Skuggfläckarna under de platta bilderna som syns, alla i ett ritanrop. */
+  /** Skuggfläckarna under de platta bilderna som syns, alla i ett ritanrop. En bild som laddas har ingen än. */
   function stallFlackar() {
-    const med = [...finns.values()].filter((o) => o.flack && o.grupp.visible);
+    const med = [...finns.values()].filter((o) => o.flack && o.grupp.visible && o.kropp.material.visible);
     const lage = med.map(({ nyckel, grupp: { position: p, rotation } }) => [nyckel, p.x, p.y, p.z, rotation.y]).join();
     if (lage === flackLage) return;
     flackLage = lage;

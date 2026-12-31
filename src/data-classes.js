@@ -106,7 +106,7 @@ export async function upsertClass(classId, { name, order } = {}) {
 
 /** Ta bort en klass (elevkontona rörs inte – bara grupperingen försvinner).
  *  Städar även bort klass-id:t ur medlemmarnas students/{id}.classIds så att
- *  reglernas kamratläsning (sharesClass) inte lämnar kvar stale-åtkomst. */
+ *  reglernas kamratläsning (minaKlasser och klasskamrat i firestore.rules) inte lämnar kvar stale-åtkomst. */
 export async function deleteClass(classId) {
   const snap = await getDoc(doc(db, "classes", classId));
   const members = snap.exists() && Array.isArray(snap.data().studentIds)

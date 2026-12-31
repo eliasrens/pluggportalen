@@ -10,14 +10,14 @@
 //   * En elev kan ingå i FLERA klasser. Byn ska då visa kamrater ur ALLA
 //     elevens klasser (unionen), inte bara den första som råkar matcha – annars
 //     tappas kamrater när en elev har mer än en klass. Reglerna tillåter ändå
-//     läsning av var och en (sharesClass matchar delad klass), så unionen är
+//     läsning av var och en (det räcker med en gemensam klass), så unionen är
 //     behörighetssäker.
 //   * Eleven själv är alltid med (först i listan), även utan klass – då blir byn
 //     bara det egna huset (samma snälla fallback som förr).
 //
 // OBS: att en kamrat finns i listan garanterar inte att läsningen LYCKAS – det
 // kräver att den denormaliserade students/{id}.classIds är i synk (se
-// firestore.rules sharesClass + admin/backfill-class-ids.mjs). getStudentsWithLooks
+// klasskamrat i firestore.rules + admin/backfill-class-ids.mjs). getStudentsWithLooks
 // hoppar tyst över nekade läsningar per elev, så byn tål osynk utan att falla.
 //
 // #831: här bor även hur en NY elev och en NY klass ser ut (students,

@@ -10,7 +10,7 @@
 
 import * as data from "./data.js";
 import { avatarMarkup, DEFAULT_AVATAR, avatarName } from "./avatars.js";
-import { app, el, go, loading, pageError, getParams, reservRuta } from "./ui.js";
+import { app, el, go, loading, pageError, getParams, renderTopbar, reservRuta } from "./ui.js";
 import { loadCollectionArt } from "./art-items.js";
 import { possessiv } from "./text-format.js";
 import { classmateIds } from "./klass-membership.js";
@@ -25,8 +25,8 @@ function esc(s) {
 
 /**
  * Sant när ett fel beror på att Firestore NEKADE läsningen (behörighet). Det är
- * INTE ett äkta fel – det betyder att kamraten har låst sitt hus (husLast==true
- * gör att sharesClass-grenen i firestore.rules inte matchar) → vi visar den
+ * INTE ett äkta fel – det betyder att kamraten har låst sitt hus (med husLast==true
+ * läser bara eleven själv och läraren, se studentData i firestore.rules) → vi visar den
  * vänliga låst-vyn i stället för den generiska felrutan.
  */
 function isPermissionDenied(err) {
@@ -125,6 +125,7 @@ export async function pageElevKlasskamrat() {
   if (otherId === meId) return go("#/elev/rum");
 
   loading("Kikar in i hemmet…");
+  renderTopbar().catch(() => {}); // sidomenyn, också efter en omladdning här. Besöket väntar inte på den
 
   // Besök i andra klasser visas inte: gamla länkar dit landar i egna byn.
   if (!visar("besok")) {
@@ -138,7 +139,7 @@ export async function pageElevKlasskamrat() {
   try {
     // Endast LÄSNING av den andra elevens data. Hämta bara DEN eleven per
     // dokument (getStudent) – en elev får inte lista hela students-kollektionen,
-    // bara läsa klasskamrater i samma klass (se firestore.rules sharesClass).
+    // bara läsa klasskamrater i samma klass (minaKlasser i firestore.rules).
     const [sdRes, studentRes] = await Promise.all([
       data.getStudentData(otherId),
       data.getStudent(otherId).catch(() => null),

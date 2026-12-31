@@ -2,6 +2,8 @@
 
 > **Före merge till main:** lägg ut reglerna. Annars nekas läraren när hen slår på Rumstid (#1023).
 >
+> **Varning: kommandot ändrar reglerna i den riktiga databasen direkt, för alla elever och lärare.** Det körs bara av den som har fått ja till det.
+>
 > ```
 > firebase deploy --only firestore:rules --project pluggportalen-so-2026
 > ```
@@ -9,6 +11,8 @@
 Rumsnivån i husvärlden (`#/elev/rum`) är ett rum i 3D som eleven möblerar själv. Uppdraget står i
 [UTVECKLINGSUPPDRAG_RUM_3D.md](UTVECKLINGSUPPDRAG_RUM_3D.md), valen vi gjort i [rum-3d/VAL.md](rum-3d/VAL.md), datan i
 [DATAMODELL.md](DATAMODELL.md) (sök på "Rummet i 3D") och vad 2D-rummet kunde i [rum-3d/INVENTERING.md](rum-3d/INVENTERING.md).
+
+Vad varje fil i `src/rum3d/` gör, och hur man lägger till något att använda, en mat eller en figur: [rum-3d/KODEN.md](rum-3d/KODEN.md).
 
 ## Prova utan server
 
@@ -45,51 +49,6 @@ sedan kommer rutan. Räkna två tal, gå tillbaka in och vänta tills tiden är 
 klockan och rutan ska försvinna och komma tillbaka utan omladdning. De korta tiderna finns bara i provappen (`preview/rum-3d-app/rum-tal.js`).
 
 Bara scenen, utan app: `preview/preview-rum-3d.html`. Varje möbel för sig: `preview/rum-3d-mobler.html`.
-
-## Så hänger det ihop
-
-Allt ligger i `src/rum3d/` och laddas med `import()` från `pages-varld.js`, aldrig i bootgrafen.
-
-| Fil | Gör |
-| --- | --- |
-| `rum-sida.js` | Öppnar och stänger rummet, kopplar ihop resten |
-| `rum-mobler.js` | Möbleringen: vad som är valt, vad eleven håller i, ångra (40 steg). Ingen DOM |
-| `rum-ledigt.js` | Får saken plats, var finns en ledig plats, går det att gå från dörren |
-| `rum-styr.js` | Mus, finger och tangenter |
-| `rum-lada-vy.js`, `rum-hud.js`, `rum-markor.js` | Lådan, knapparna och raderna, den gröna och röda plattan, konturen runt den valda saken |
-| `rum-djurbild.js` | Bilder och namn på elevens egna djur |
-| `djur-sida.js` | Kopplar ihop djuren med rummet. Den enda djurfilen som `rum-sida.js` anropar |
-| `djur-data.js`, `djur-agg.js` | Storlek, skylt och bild för varje djur, och äggens former. Ren logik |
-| `djur-gang.js` | Promenaderna: runt möblerna, till maten, vila. Ingen DOM |
-| `djur-liv.js`, `djur-skylt.js`, `djur-lek.js`, `djur-matbitar.js` | Det som syns i scenen: djuren, namnen, klappandet och maten på golvet |
-| `djur-vard.js`, `djur-kort.js`, `djur-panel.js` | "Sköt om": det eleven gör, det som står i panelen, och panelen |
-| `djur-mat.js`, `djur-gard.js`, `djur-klack.js` | Registret över mat, gårdsdjuren, och äggen som kläcks |
-| `rum-spara.js`, `rum-ko.js`, `rum-kvar.js` | Sparningen, se nedan |
-| `rum-andra.js`, `rum-data.js`, `rum-lada.js`, `rum-agda.js` | Reglerna för datan (#1009) |
-| `rum-ga.js` | Går in i rummet och ut igen, hämtar elevens figur och byter den när kläderna byts |
-| `rum-inne.js` | Figuren, kameran, dörrarna och tipset "Tryck E" medan eleven går |
-| `rum-figur.js` | Väljer om figuren visas i 3D eller platt, och laddar den. `rum-figur-3d.js` och `rum-figur-platt.js` är de två sorterna (#1029) |
-| `rum-vila.js`, `rum-tacke.js` | Var figuren hamnar när den sitter och sover, och täcket och z:na (#1029) |
-| `rum-nara.js` | Allt i rummet som eleven kan stå vid |
-| `rum-ga-styr.js`, `rum-ga-hud.js` | Tangenter och finger, och knapparna på skärmen |
-| `rum-golv.js`, `rum-dorrar.js`, `rum-skymt.js` | Var man får gå, var dörrarna sitter, vad som är i vägen för kameran. Ingen DOM |
-| `rum-anvand.js` | Registret över vad som händer med E, se nedan |
-| `rum-mat.js` | Äta maten med E, "Nom!" och ljudet (#1019) |
-| `rum-pokaler.js` | Hämtar elevens pokaler, och beskedet om en ny (#1019) |
-| `rum-fonster.js`, `rum-moln.js` | Utsikten i fönstret, julens lampor (#1016) och molnen som driver (#1019) |
-| `rum-tips.js` | Raderna när rummet eller lådan är tom (#1019) |
-| `rum-sparlage.js` | Raderna om att något inte är sparat |
-| `rumstid-lage.js` | Rumstid (#1022): gäller läget? Går klockan eller står den still? Den enda Rumstid-filen som `rum-sida.js` anropar |
-| `rumstid.js`, `rumstid-ruta.js`, `rumstid-djur.js` | Klockan, rutan med räkningen, och djuren när tiden är slut. Laddas bara när läget är på |
-| `rumstid-rakna.js`, `rumstid-spara.js` | Vad som ger tid och hur mycket. Kvittot och sparningen |
-| `rum-ljusval.js` | Dag eller kväll och släckta lampor, i den här fliken |
-| `besok-sida.js`, `besok-djur.js` | Besöket hos en klasskamrat (#1020), se nedan |
-| `rum-scen.js` med `rum-kamera.js`, `rum-saker.js`, `recept/` med flera | Scenen (#1010) |
-
-**Maten:** tuggsteget (0 till 3) kommer från `matSteg(sd, id)`. Scenen frågar `stegFor(id)` varje gång sakerna ritas och byter form
-när steget är ett annat. En form hör till id och steg (`formNyckel` i `rum-bygg.js`), och den gamla släpps direkt.
-
-Rutnätet är 0,5 meter. Saker utan recept visas som platta bilder.
 
 ## Besöket hos en klasskamrat
 
@@ -132,51 +91,6 @@ JAVA_BIN=<jre25>/bin APP_PORT=4823 FS_PORT=8723 AUTH_PORT=9723 bash admin/qa-min
 
 Logga in som `qaarskurs4` på `/#/larare` i ett fönster, och som `4a01` på `/#/elev` i ett annat (egen profil eller privat fönster).
 Lösenordet är `lilla123`. Eleven står på `#/elev/rum` när läraren ändrar reglaget för 4A.
-
-## Lägg till något som går att använda
-
-Djur, mat och nya saker lägger till en rad i registret. Inget annat behöver ändras:
-
-```js
-import { registrera } from "./rum-anvand.js";
-
-registrera({
-  id: "klappa",
-  passar: (sak) => sak.nyckel.startsWith("djur:"),
-  text: () => "klappa",                       // visas som "Tryck E: klappa". null = går inte just nu
-  gor: (sak, v) => { v.sag("Mjau!"); },
-});
-```
-
-Den som registreras sist frågas först, och samma `id` ersätter. Vad `sak` och `v` innehåller står överst i `rum-anvand.js`.
-Ska något sparas går det genom `v.spar` (`rum-spara.js`), och sedan `v.visa()`. En möbel man kan sitta på, sova i eller tända behöver
-bara `sitt`, `sov` eller `lyser` i sitt recept (`recept/delar.js`).
-
-## Elevens figur
-
-Figuren är den i 3D ([FIGURER-3D.md](FIGURER-3D.md)). Saknas figuren eller ett enda plagg i `src/figur3d/register.js`, eller går
-laddningen fel, visas hela figuren som platt bild. En ny figur eller ett nytt plagg i registret syns i rummet utan ändringar här.
-Valen: [rum-3d/val/figur.md](rum-3d/val/figur.md). Titta på en figur i en möbel: `preview/rum-3d-figur.html?figur=fox&mobel=sang&lage=sova`.
-
-## Lägg till en mat till djuren
-
-All mat som går att ge ett djur står i ett register. En ny mat är en rad, och blir en knapp i djurets panel:
-
-```js
-import { registreraMat } from "./djur-mat.js";
-
-registreraMat({
-  id: "ho",
-  passar: (djur) => djur.sort === "gard",
-  mat: (sd) => [{ id: "ho", namn: "Hö", bild: "🌾", antal: 3 }],   // det eleven har. [] = ingen knapp
-  tom: () => "Höet är slut.",                                       // raden som visas då
-  ge: async ({ djur, mat, namn, meId }) => ({ ok: true, hjarta: true, text: `${namn} mumsar!` }),
-});
-```
-
-`ge` anropar appens egen datafunktion. Raderna och valen: [rum-3d/val/djur.md](rum-3d/val/djur.md).
-
-Gården är gömd med `GARDEN_SYNS` i `src/gard-syns.js` (#1027). Då äter hästen, kon och grisen hö: [rum-3d/val/garden.md](rum-3d/val/garden.md).
 
 ## Sparningen
 
@@ -221,9 +135,10 @@ Hos en klasskamrat visas samma ruta. Vad eleven inte kan göra utan 3D: [rum-3d/
 2D-rummets kod finns inte i appen, men i git: taggen `rum-2d-sista` sitter på sista committen på main före bytet (#1021). Vägen tillbaka
 är att göra bytet ogjort med `git revert`. Allt annat som har kommit till main efteråt är kvar.
 
-**Databasen ska inte ändras.** 3D-rummet har aldrig skrivit i 2D-rummets fält. Elevernas 3D-rum och deras rumstid får ligga kvar.
-**Regler och functions ska inte heller ändras.** En regel som 3D eller Rumstid (#1022) har lagt till stör inte 2D-rummet. Därför
-behåller stegen nedan reglerna som de är i main, och bara webben deployas.
+**Databasen ska inte ändras.** 3D-rummet har aldrig skrivit i 2D-rummets fält. Elevernas 3D-rum, deras rumstid och klassernas
+`rumstid` får ligga kvar.
+**Regler och functions ska inte heller ändras.** Regeln för `rumstid` (#1023) och 3D-rummets regler ligger kvar och stör inte 2D-rummet.
+Därför behåller stegen nedan reglerna som de är i main, och bara webben läggs ut. Reglernas egna test för 3D och Rumstid följer med ut.
 
 ### Det som försvinner
 
@@ -231,6 +146,10 @@ Allt i epicen: 3D-rummet, 3D-besöken, Rumstid med lärarens reglage, och att g�
 måste det byggas i 2D-koden, för då fanns inte `GARDEN_SYNS`.
 
 Figurerna i 3D (#1031) kan följa med ut. Steg 1 visar hur man ser efter, och hur man behåller dem.
+
+**Läraren** ser inte reglaget Rumstid längre: rubriken "Mitt rum" under Mina klasser → Vad eleverna ser är borta. En lärarsida som redan är
+öppen visar det tills den laddas om, men det styr inget. En klass som hade Rumstid på har kvar valet i databasen. Kommer 3D-rummet
+tillbaka går klockan där igen.
 
 ### 1. Gör bytet ogjort
 
@@ -258,10 +177,11 @@ Gör bytet ogjort:
 
 ```
 git revert --no-commit -m 1 $BYTET
-git checkout HEAD -- firestore.rules storage.rules functions docs/RUM-3D.md
+git checkout HEAD -- firestore.rules storage.rules functions src/klass-membership.js docs/RUM-3D.md
 ```
 
-Den andra raden behåller reglerna, och den här guiden som annars försvinner mitt i arbetet. Den ska köras efter revert, också om revert krockar.
+Den andra raden behåller reglerna, och den här guiden som annars försvinner mitt i arbetet. `src/klass-membership.js` är med för att den
+ska vara lika med sin kopia i `functions/butik/`. Kör raden efter revert, också om revert krockar.
 
 Raderna är desamma om PR:en slogs ihop till en commit (provat med git 2.53). Säger en äldre git att committen inte är en merge har inget hänt än:
 kör `git revert --no-commit $BYTET`, och sedan den andra raden en gång till. Utan den blir reglerna också de gamla.
@@ -282,23 +202,34 @@ git commit -m "Tillbaka till 2D-rummet"
 
 Git har redan lagt tillbaka allt som inte krockar. Lös resten i den här ordningen.
 
-**a) Filer som bara finns för 3D: bort.** Det gäller också nya filer som har kommit till 3D-rummet efter bytet.
+**a) Filer som kom med bytet: bort.** Det gäller också nya filer som har kommit till 3D-rummet och Rumstid efter bytet.
+
+**Kommandona tar utan att fråga bort rättningar som har gjorts i de filerna efter bytet**, också i filer som används utanför rummet,
+till exempel gårdens `src/varld-gard-djurplats.js`. Lista dem först:
 
 ```
-git rm -rq --ignore-unmatch -- src/rum3d 'test/rum3d-*' 'test/helpers/rum3d-*' 'preview/rum-3d*' 'preview/preview-rum-3d*'
+git log --format='%n%h %s' --name-only $BYTET..HEAD -- $(git diff --name-only --no-renames --diff-filter=A $BYTET^1 $BYTET -- src ':!src/figur3d' ':!src/rum3d')
+```
+
+Skriver den inget finns inga sådana rättningar. Annars står varje commit med filerna den ändrade. Rör rättningen något som finns kvar i 2D,
+till exempel gården, ska den göras om i 2D-koden: se den med `git show <commit> -- <fil>`, och gör den i steg c. Gårdens djurplatser
+låg då i `src/varld-rum-djur.js`. Ta sedan bort filerna:
+
+```
+git rm -rq --ignore-unmatch -- src/rum3d 'src/rumstid*' src/data-class-rumstid.js 'test/rum3d-*' 'test/rumstid-*' 'test/helpers/rum3d-*' 'preview/rum-3d*' 'preview/preview-rum-3d*'
 for f in $(git diff --name-only --diff-filter=U); do git cat-file -e "rum-2d-sista:$f" 2>/dev/null || git rm -q -- "$f"; done
 ```
 
 **b) Filer som bara 2D-rummet använder: hämta från taggen.** Kommandot tar bara dem som krockar.
 
 ```
-for f in $(git diff --name-only --diff-filter=U -- 'src/varld-rum*.js' 'src/pages-rum-pet*.js' src/brakresan/rum-drake.js src/hitta-ratt/hr-pokal.css src/styles/16-husdjur-sida.css src/styles/54-dekormat.css src/styles/55-sma-rum.css); do git checkout rum-2d-sista -- "$f"; done
+for f in $(git diff --name-only --diff-filter=U -- 'src/varld-rum*.js' 'src/pages-rum-pet*.js' src/brakresan/rum-drake.js src/hitta-ratt/hr-pokal.css src/styles/16-husdjur-sida.css src/styles/54-dekormat.css src/styles/55-sma-rum.css ':!src/varld-rum-wear.js'); do git checkout rum-2d-sista -- "$f"; done
 ```
 
 **c) Resten: för hand.** Se vilka som är kvar med `git diff --name-only --diff-filter=U`. Mellan `<<<<<<<` och `=======` står main, mellan
 `=======` och `>>>>>>>` står 2D-koden. Behåll 2D-koden för det som rör rummet och ändringen från main för allt annat. Kör `git add <fil>` på varje fil.
-De här låter som rummets egna men används också av andra delar av appen, till exempel gården, trädgården och Klasscentret. Lös dem för hand:
-`src/art-room.js`, `src/rum-promenad.js`, `src/rum-promenad-golv.js`, `src/hitta-ratt/hr-pokal-rum.js`, `src/styles/10-rum.css` och `src/styles/21-husdjur-rum.css`.
+De här låter som rummets egna men används också av andra delar av appen, till exempel gården, trädgården, Klasscentret och klädlådan. Lös dem för hand:
+`src/varld-rum-wear.js`, `src/art-room.js`, `src/rum-promenad.js`, `src/rum-promenad-golv.js`, `src/hitta-ratt/hr-pokal-rum.js`, `src/styles/10-rum.css` och `src/styles/21-husdjur-rum.css`.
 
 `src/styles.css` löses inte för hand. Ta den sist, när de andra är klara:
 
@@ -316,7 +247,8 @@ det är: `git diff $BYTET HEAD -- <fil>`.
 När `git diff --name-only --diff-filter=U` inte skriver något: `git commit -m "Tillbaka till 2D-rummet"`.
 
 Säger testerna i steg 2 att startgrafen har fel antal filer: rätt tal är `node admin/qa-bootgraf-bfs.mjs | wc -l`, efter committen och utan någon
-rad med "saknas". Vid bytet var det 109 med 2D-rummet och 100 med 3D-rummet.
+rad med "saknas". Vid bytet var det 109 med 2D-rummet och 100 med 3D-rummet. Rätta talet i testerna och lägg det i samma commit med
+`git commit -a --amend --no-edit`. En egen commit följer inte med när ni går till 3D igen.
 
 ### 2. Kontrollera
 
@@ -325,7 +257,7 @@ git diff --stat rum-2d-sista -- src/varld-rum.js src/pages-varld.js src/pages-kl
 npm run build:css
 git status --short
 node admin/qa-bootgraf-bfs.mjs | wc -l
-systemd-run --user --scope -q -p MemoryMax=3G -p MemorySwapMax=0 timeout 600 node --test --test-concurrency=2 test/hopp-bootgraf.test.js test/sma-rum.test.js test/dekormat.test.js test/kok-mobler.test.js test/rum-promenad-golv.test.js test/rum-inredning.test.js
+systemd-run --user --scope -q -p MemoryMax=3G -p MemorySwapMax=0 timeout 600 node --test --test-concurrency=2 test/hopp-bootgraf.test.js test/sma-rum.test.js test/dekormat.test.js test/kok-mobler.test.js test/rum-promenad-golv.test.js test/rum-inredning.test.js test/butik-core.test.js
 ```
 
 De två `git`-raderna ska inte skriva något, om ingen annan har ändrat filerna efter bytet. Testerna ska vara gröna.
@@ -334,11 +266,11 @@ De två `git`-raderna ska inte skriva något, om ingen annan har ändrat filerna
 vara gröna ändå. Kör därför båda:
 
 ```
-git grep -nE 'gard-syns|GARDEN_SYNS|rum3d/|varld-gard-djurplats|reservRuta' -- src ':!src/figur3d'
+git grep -nE 'gard-syns|GARDEN_SYNS|rum3d/|rumstid|foljKlasser|varld-gard-djurplats|skapaResor|minSenasteData|feedFarmAnimalHay|reservRuta' -- src ':!src/figur3d'
 node -e 'const fs=require("fs"),p=require("path");for(const f of require("child_process").execSync("git ls-files src test :!test/fraga-karna-sync.test.js :!test/klass-schema.test.mjs :!test/live-guldrush-delat.test.js :!test/matchdagen-fragor.test.js").toString().split("\n"))if(/\.m?js$/.test(f))for(const m of fs.readFileSync(f,"utf8").replace(/^\s*(\/\/|\*).*$/gm,"").matchAll(/(?:from|import)\s*\(?\s*["\x27](\.[^"\x27?]+\.m?js)/g))if(!fs.existsSync(p.join(p.dirname(f),m[1])))console.log("saknas",m[1],"i",f)'
 ```
 
-Ingen av dem ska skriva något. Den första letar efter det som bara fanns med 3D-rummet, den andra efter varje import av en fil som inte finns, i appen
+Ingen av dem ska skriva något. Den första letar efter det som bara fanns med 3D-rummet, också lärarens reglage om det har flyttats till en annan sida, den andra efter varje import av en fil som inte finns, i appen
 och i testerna. De fyra testfiler den hoppar över har importer som bara är text. Skriver någon av dem en rad: ta bort importen och det som använder den,
 eller hela testet om det bara provar 3D-rummet. Kör `git commit -a --amend --no-edit` och sök igen. Då ligger allt i en commit, och det behövs för
 "Till 3D igen". Skriver `qa-bootgraf-bfs.mjs` "saknas …" är det samma fel, och då är talet ett för högt för varje sådan fil.
@@ -349,12 +281,16 @@ Titta på rummet: `PORT=8000 node server.mjs` och öppna <http://localhost:8000/
 
 ### 3. Ut till eleverna
 
+**Varning: kommandot skickar grenen till det riktiga repot på GitHub, som är publikt.** Det körs bara av den som har fått ja till det.
+
 ```
 git push -u origin rum-2d-tillbaka
 ```
 
-Gör en PR av grenen och merga den till main. GitHub Pages deployar av sig själv. Kör sedan
-`firebase deploy --only hosting --project pluggportalen-so-2026` från main. Deploya inga regler och inga functions.
+Gör en PR av grenen och merga den till main, då deployar GitHub Pages av sig själv.
+web.app läggs ut för hand av den som sköter utläggningen, efter ett ja från Elias. Se [docs/ADMIN.md](ADMIN.md).
+
+Lägg inte ut några regler och inga functions.
 Eleverna får 2D-rummet när de laddar om sidan, inom ungefär tio minuter.
 
 ### Det eleven ser i 2D-rummet efteråt
@@ -388,10 +324,15 @@ och oftast PR:ens rubrik, men det är ändå den som ska användas. Stämmer det
 
 ```
 git revert --no-edit $TILLBAKA
+```
+
+**Varning: kommandot skickar grenen till det riktiga repot på GitHub, som är publikt.** Det körs bara av den som har fått ja till det.
+
+```
 git push -u origin rum-3d-igen
 ```
 
-Gör en PR och deploya som i steg 3.
+Gör en PR och merga den till main. Resten är som i steg 3, också för web.app.
 
 Det går lika bra om revert krockade första gången: committen innehåller också det som löstes för hand. Att merga 3D-grenen en gång till
 räcker inte, för git räknar den som redan mergad. Elevernas 3D-rum står som de lämnade dem.
@@ -438,4 +379,5 @@ och `rum3d-matare-sida.test.js` prövar själva mätkommandot utan webbläsare.
 node admin/qa-rum3d-matning.mjs
 ```
 
-Tar 15 till 20 minuter. Resultatet, hur man läser det och vad en ny möbel får kosta står i [rum-3d/MATNING.md](rum-3d/MATNING.md).
+Tar 15 till 20 minuter. Resultatet och hur man läser det står i [rum-3d/MATNING.md](rum-3d/MATNING.md), och vad en ny
+möbel får kosta i [rum-3d/matning-1013.md](rum-3d/matning-1013.md).
