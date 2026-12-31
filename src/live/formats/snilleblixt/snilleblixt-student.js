@@ -96,7 +96,7 @@ const KORT = {
   hoppad: { ikon: "⏭️", rubrik: "Frågan hoppades över", text: "Nästa fråga kommer snart …" },
 };
 
-export function createStage({ view, host, uid, classId, session, mode, answerKind }) {
+export function createStage({ view, host, uid, classId, session, mode, answerKind, nekad }) {
   ensureLiveCss([CSS]);
   view.classList.add("sb-elev-vy");
   const sid = session.id;
@@ -125,7 +125,7 @@ export function createStage({ view, host, uid, classId, session, mode, answerKin
   let player = null;
   let scores = [];
   let unsubScores = null;
-  let scoresRetry = 0;
+  let scoresRetry = 0, gotScores = false;
   const mineBy = new Map(); // fråga → svarsdokument | null (vet att inget svar finns)
   let fetchedFirst = false;
   let shownIndex = null; // frågan som visas i svarskomponenten
@@ -197,9 +197,10 @@ export function createStage({ view, host, uid, classId, session, mode, answerKin
 
   function startScores() {
     if (unsubScores || !player || destroyed) return;
-    unsubScores = watchScores(sid, (list) => { scores = list; sync(); }, () => {
+    unsubScores = watchScores(sid, (list) => { gotScores = true; scores = list; sync(); }, (err) => {
       clearTimeout(scoresRetry);
       if (stageAction(st?.phase) === "slut") return; // poängen som lästs visas kvar
+      if (gotScores && err?.code === "permission-denied") return nekad?.();
       // Läsregeln kräver spelardokumentet – försök igen om en stund.
       unsubScores = null;
       scoresRetry = setTimeout(startScores, 3000);

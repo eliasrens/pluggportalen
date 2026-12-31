@@ -354,7 +354,7 @@ export function createKgStage({ view, host, uid, session, mode, answerKind }, { 
       const [a, b] = AVSLUTA_EFTER_MS;
       const forsok = (kvar) => {
         if (destroyed || st?.result || !player) return;
-        api.avsluta(sid).catch(() => { if (kvar > 0) avslutaT = setTimeout(() => forsok(kvar - 1), 15_000); });
+        api.avsluta(sid).catch((e) => { if (kvar > 0 && e?.code !== "permission-denied") avslutaT = setTimeout(() => forsok(kvar - 1), 15_000); });
       };
       avslutaT = setTimeout(() => forsok(2), a + Math.random() * (b - a));
     }

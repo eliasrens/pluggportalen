@@ -153,7 +153,7 @@ async function mountSession(initial, { uid, myClassIds, cleanups }) {
     </div></div>`);
   app.replaceChildren(view);
   const $ = (s) => view.querySelector(s);
-  const stage = fv.createStage?.({ view, host: $(".live-elev-play"), uid, classId, session: initial, mode, answerKind }) || null;
+  const stage = fv.createStage?.({ view, host: $(".live-elev-play"), uid, classId, session: initial, mode, answerKind, nekad: () => stangVyn() }) || null;
   if (stage) cleanups.push(() => stage.destroy());
 
   let player = null;
@@ -208,6 +208,16 @@ async function mountSession(initial, { uid, myClassIds, cleanups }) {
     if (!gone) stage?.update(st, player);
   }
 
+  // Eleven läser inte längre matchen: den tog slut medan eleven var frånkopplad,
+  // eller så går eleven inte i matchens klasser. Ett resultat som visas ligger kvar.
+  function stangVyn() {
+    if (gone || st?.result) return;
+    gone = true;
+    cleanups.splice(0).forEach((fn) => fn());
+    if (data.currentStudentId() !== uid) return;
+    renderMessage("⏰", "Matchen visas inte längre", "Nya matcher i din klass visas under Live.");
+  }
+
   function renderPart() {
     const s = st.session;
     if (!s) {
@@ -218,12 +228,7 @@ async function mountSession(initial, { uid, myClassIds, cleanups }) {
       clearInterval(hb);
       return renderCancelled();
     }
-    if (st.stangd && !st.result) {
-      // Matchen tog slut medan eleven var frånkopplad och visas inte längre.
-      gone = true;
-      cleanups.splice(0).forEach((fn) => fn());
-      return renderMessage("⏰", "Matchen är slut", "Resultatet visas inte längre. Nya matcher i din klass visas under Live.");
-    }
+    if (st.stangd && !st.result) return stangVyn();
     if (!stage) $(".live-elev-me").textContent = player && st.phase !== "lobby" ? `${player.correct || 0} rätt` : "";
     // Sen anslutning: matchen har startat → gå med automatiskt.
     if (!player && (st.phase === "countdown" || st.phase === "live")) join();

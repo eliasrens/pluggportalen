@@ -51,7 +51,7 @@ const AVSLUTA_IGEN_MS = 15_000;
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const paus = (ms) => new Promise((r) => setTimeout(r, ms));
 
-export function createMsStage({ view, host, uid, classId, session, mode, answerKind }, { api, now, onCoins = () => {}, css = MSE_CSS }) {
+export function createMsStage({ view, host, uid, classId, session, mode, answerKind, nekad }, { api, now, onCoins = () => {}, css = MSE_CSS }) {
   ensureLiveCss(css);
   view.classList.add("mse-elev-vy");
   const sid = session.id;
@@ -288,7 +288,7 @@ export function createMsStage({ view, host, uid, classId, session, mode, answerK
     if (starting || ready || !player || over()) return;
     starting = true;
     show("laddar");
-    vakt ||= api.skapaStatusvakt(sid, onStatus);
+    vakt ||= api.skapaStatusvakt(sid, onStatus, { nekad });
     if (quiz && !quizQs.length) quizQs = await api.getQuestions(sid).catch(() => []);
     try {
       const r = await klient.lage();
@@ -317,7 +317,7 @@ export function createMsStage({ view, host, uid, classId, session, mode, answerK
       // slutskärmen stå kvar på "räknas ihop" om ingen annan når servern (#825).
       const forsok = (kvar) => {
         if (destroyed || st?.result || !player) return;
-        api.avsluta(sid).catch(() => { if (kvar > 0) avslutaT = setTimeout(() => forsok(kvar - 1), AVSLUTA_IGEN_MS); });
+        api.avsluta(sid).catch((e) => { if (kvar > 0 && e?.code !== "permission-denied") avslutaT = setTimeout(() => forsok(kvar - 1), AVSLUTA_IGEN_MS); });
       };
       avslutaT = setTimeout(() => forsok(2), a + Math.random() * (b - a));
     }

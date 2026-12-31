@@ -409,8 +409,10 @@ export function createWinner(host, opts) { return createMinVy(host, opts); }
 
 Elevens skärm (`studentView()`): `lobbyHtml(s)`, `endHtml(st, player, classId)`,
 valfritt `joinedText` och `createStage({ view, host, uid, classId, session,
-mode, answerKind })` → `{ update(st, player), destroy() }`. Kärnan sköter
-lobby → 3-2-1 → spel → slut, närvaro och återanslutning.
+mode, answerKind, nekad })` → `{ update(st, player), destroy() }`. Kärnan sköter
+lobby → 3-2-1 → spel → slut, närvaro och återanslutning. Nekas en läsning som
+har gått igenom förut (eleven går inte längre i matchens klasser) anropar formatet
+`nekad()` och försöker inte igen; kärnan visar beskedet.
 
 Historiken (`historyRenderer()`): `winnerText(s, result)`,
 `detailHtml(s, result)` (får vara async), `classStats` (`head`, `cols`,

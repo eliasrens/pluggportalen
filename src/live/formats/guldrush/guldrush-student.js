@@ -51,7 +51,7 @@ const CSS = "src/live/formats/guldrush/guldrush-elev.css";
 // Läge i mitten → delen som syns.
 const PART_OF = { laddar: "vanta", fraga: "svar", kistor: "kistor", offer: "offer", slut: null };
 
-export function createStage({ view, host, uid, classId, session, mode, answerKind }) {
+export function createStage({ view, host, uid, classId, session, mode, answerKind, nekad }) {
   ensureLiveCss([CSS]);
   view.classList.add("gr-elev-vy");
   const sid = session.id;
@@ -277,9 +277,10 @@ export function createStage({ view, host, uid, classId, session, mode, answerKin
 
   function startPlayers() {
     if (unsubPlayers || !player || destroyed) return;
-    unsubPlayers = gr.watchGrPlayers(sid, onPlayers, () => {
+    unsubPlayers = gr.watchGrPlayers(sid, onPlayers, (err) => {
       clearTimeout(retryT);
       if (stageAction(st?.phase) === "slut") return; // slutskärmen använder bara result
+      if (gotPlayers && err?.code === "permission-denied") return nekad?.();
       // Läsregeln kräver spelardokumentet – försök igen om en stund.
       unsubPlayers = null;
       retryT = setTimeout(startPlayers, 3000);
