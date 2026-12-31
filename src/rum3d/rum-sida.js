@@ -17,7 +17,7 @@
 
 import { currentStudentId } from "../data.js";
 import { matSteg } from "../data-room.js";
-import { flash, reservRuta } from "../ui.js";
+import { reservRuta } from "../ui.js";
 import { createFullscreenButton } from "../helskarm.js";
 import { skapaDjur } from "./djur-sida.js";
 import { skapaEgnaBilder } from "./rum-djurbild.js";
@@ -31,12 +31,14 @@ import { laddaRumScen, provaIgen, varLangsam } from "./rum-ladda.js";
 import { vagFri } from "./rum-ledigt.js";
 import { lasLjusval } from "./rum-ljusval.js";
 import { skapaMarkor } from "./rum-markor.js";
-import { TUGGA_NEKAD, skapaMat } from "./rum-mat.js";
+import { skapaMat } from "./rum-mat.js";
 import { skapaMoblering } from "./rum-mobler.js";
 import { hamtaPokaler, pokalBesked } from "./rum-pokaler.js";
 import { oppnaSparning } from "./rum-spara.js";
+import { skapaSparlage } from "./rum-sparlage.js";
 import { skapaStyr } from "./rum-styr.js";
 import { tomtRum } from "./rum-tips.js";
+import { foljRumstid } from "./rumstid-lage.js";
 
 const TOPP = 62; // px: knapparna högst upp
 const OMSTART_MS = 1000; // efter att webbläsaren tappat grafiken
@@ -44,10 +46,6 @@ const IGEN_MS = 60000; // tappas den igen så här snart är det inget att förs
 const TEXT = {
   hall: "Flytta med pilarna och vrid med R. Enter ställer ner. Escape avbryter.",
   dorr: "Det går inte att gå in genom dörren nu. Flytta en möbel om du vill kunna göra det.",
-  fel: "Rummet gick inte att spara just nu. Inget försvinner. Vi försöker igen.",
-  drojer: "Rummet är inte sparat än. Är du ansluten till nätet?",
-  sparat: "Nu är rummet sparat.",
-  kvar: "Det sista du ändrade i rummet är inte sparat än. Det sparas nästa gång du öppnar rummet här.",
   laddfel: "Rummet gick inte att öppna. Dina saker är kvar.",
   ingen3d: "Rummet i 3D går inte att visa på den här datorn. Dina saker är kvar.",
   langsam: "Datorn orkar inte visa rummet i 3D just nu. Dina saker är kvar.",
@@ -64,11 +62,13 @@ export function oppnaRumSida({ lager, titel, vidFarg = () => {}, avatar = () => 
 
   let nyScen = null, tappades = -Infinity;
   let spar = null, m = null, scen = null, styr = null, markor = null, lada = null, hud = null, bilder = null;
-  let stangd = false, funnits = false, bild = 0, forra = 0, varFri = true, osparat = false, visatRum = null;
+  let stangd = false, funnits = false, bild = 0, forra = 0, varFri = true, visatRum = null;
+  let pausad = false, gick = false; // rumstiden är slut, och gick eleven i rummet då?
   const ljus = lasLjusval(meId);
+  const sparlage = skapaSparlage({ meId, visa, rummet: () => ({ hud, stangd }) });
   const gang = skapaGang({
     rot, yta, titel, lugnt, ljus, avatar, stangOverst: () => djur.stangOverst() || stangOverst(),
-    rummet: () => ({ scen, m, spar, hud }),
+    rummet: () => ({ scen, m, spar, hud, pausad }),
     vid: {
       in() {
         styr.stada();
@@ -89,6 +89,7 @@ export function oppnaRumSida({ lager, titel, vidFarg = () => {}, avatar = () => 
   const slutaAta = skapaMat({ yta, rummet: () => ({ scen }) });
   let tangenter = null; // saken som tangentbordet tog ur lådan, så att fokus hittar tillbaka
   const matare = new ResizeObserver(matt);
+  const tid = foljRumstid({ meId, lager, rot, titel, pausa, rummet: () => ({ scen, spar, hud, visa }) });
 
   /** Ritar om allt som kan ha ändrats. */
   function visa() {
@@ -194,20 +195,23 @@ export function oppnaRumSida({ lager, titel, vidFarg = () => {}, avatar = () => 
     fonster: (pa) => gor(() => m.fonster(pa)),
   };
 
-  function vidLage(lage) {
-    if (lage === "fel" || lage === "drojer") {
-      // Har eleven redan lämnat rummet och servern inte svarar får hen veta det där hen är.
-      if (stangd && lage === "drojer" && !osparat && currentStudentId() === meId) flash(TEXT.kvar, true);
-      osparat = true;
-      hud?.osparat(TEXT[lage]);
-    } else if (lage === "sparat" && osparat) {
-      osparat = false;
-      hud?.osparat("");
-      hud?.sag(TEXT.sparat);
-    } else if (lage === "tugga") {
+  /** Rumstiden är slut (#1022), eller så får eleven fortsätta. Det hen håller i ställs ner där det är, eller där det stod om det inte får plats. */
+  function pausa(pa) {
+    pausad = pa;
+    if (!pa) {
+      if (!scen) return;
+      styr = skapaStyr({ yta, scen, m, vid });
       visa();
-      if (!stangd) hud?.sag(TUGGA_NEKAD);
+      yta.focus();
+      return void (gick && gang.gaIn());
     }
+    gick = !!gang.inne;
+    gang.gaUt();
+    djur.stangOverst();
+    styr.stada();
+    styr = null;
+    if (m.hall) avsluta(m.hall.ok ? m.slapp : m.avbryt);
+    spar.nu();
   }
 
   function vidTangent(e) {
@@ -234,9 +238,10 @@ export function oppnaRumSida({ lager, titel, vidFarg = () => {}, avatar = () => 
     if (rot.isConnected) funnits = true;
     else if (funnits) return void stang();
     bild = requestAnimationFrame(slinga);
+    tid.ruta((nu - forra) / 1000);
     if (scen && rot.isConnected) {
       const dt = Math.min(0.1, (nu - forra) / 1000);
-      djur.ruta(dt, nu);
+      if (!pausad) djur.ruta(dt, nu);
       scen.ruta(dt, nu);
     }
     forra = nu;
@@ -250,6 +255,7 @@ export function oppnaRumSida({ lager, titel, vidFarg = () => {}, avatar = () => 
     scen?.stada();
     scen?.el.remove();
     scen = styr = markor = visatRum = null;
+    pausad = false;
   }
 
   /**
@@ -305,7 +311,7 @@ export function oppnaRumSida({ lager, titel, vidFarg = () => {}, avatar = () => 
 
   async function starta({ fastNiva = null } = {}) {
     rot.classList.add("rum3d-laddar");
-    const langsam = varLangsam(), oppnar = oppnaSparning({ meId, vidLage });
+    const langsam = varLangsam(), oppnar = oppnaSparning({ meId, vidLage: sparlage.vid });
     let skapa;
     try {
       [skapa, spar] = await Promise.all([laddaScen(), oppnar]);
@@ -332,7 +338,7 @@ export function oppnaRumSida({ lager, titel, vidFarg = () => {}, avatar = () => 
     });
     rot.append(...hud.delar, djur.el, lada.el);
     hud.kvall(ljus.kvall);
-    if (osparat) hud.osparat(TEXT.fel);
+    sparlage.nyHud(hud);
     nyScen = (o) => skapa({ bildFor: bilder.iScenen, stegFor: (id) => matSteg(spar?.sd, id), slackta: ljus.slackta, ...o });
     startaScen(fastNiva);
     if (!scen) return;
@@ -354,6 +360,7 @@ export function oppnaRumSida({ lager, titel, vidFarg = () => {}, avatar = () => 
   function stang() {
     if (stangd) return Promise.resolve();
     stangd = true;
+    const tiden = tid.stang();
     cancelAnimationFrame(bild);
     matare.disconnect();
     window.removeEventListener("hashchange", vidByte);
@@ -365,8 +372,8 @@ export function oppnaRumSida({ lager, titel, vidFarg = () => {}, avatar = () => 
     slutaAta();
     hud?.stada();
     rot.remove();
-    if (!spar) return Promise.resolve();
-    return spar.stang().then((allt) => { if (!allt && currentStudentId() === meId) flash(TEXT.kvar, true); });
+    if (!spar) return tiden;
+    return Promise.all([spar.stang(), tiden]).then(([allt]) => { if (!allt) sparlage.kvar(); });
   }
 
   /** Eleven går någon annanstans: spara direkt, också innan vyn hunnit bytas. */

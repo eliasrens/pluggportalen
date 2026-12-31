@@ -11,11 +11,12 @@
         "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js": "./rum-3d-app/fb-app.js",
         "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js": "./rum-3d-app/fb-auth.js",
         "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js": "./rum-3d-app/fb-firestore.js",
-        "https://www.gstatic.com/firebasejs/10.12.2/firebase-functions.js": "./rum-3d-app/fb-functions.js"
+        "https://www.gstatic.com/firebasejs/10.12.2/firebase-functions.js": "./rum-3d-app/fb-functions.js",
+        "../src/rum3d/rum-tal.js": "./rum-3d-app/rum-tal.js"
       } }
     </script>
     <script>
-      const NAMN = { elev1: "Alva", elev2: "Bilal", elev3: "Cleo" };
+      const NAMN = { elev1: "Alva", elev2: "Bilal", elev3: "Cleo", elev6: "Frida" };
       const som = new URLSearchParams(location.search).get("som");
       try {
         if (NAMN[som] || !localStorage.getItem("pluggportalen.session")) {
@@ -135,8 +136,9 @@
       })();
     </script>
     <script type="module" src="../src/app.js"></script>
-    <style>#pv-server{left:20px;bottom:76px}@media(max-width:1000px){#pv-server{left:76px;top:22px;bottom:auto}}</style>
-    <label id="pv-server" style="position:fixed;z-index:20;background:#fff;border:1px solid #999;border-radius:8px;padding:2px 6px;font:12px sans-serif">Servern
-      <select onchange="window.__fakeFs.server = this.value"><option value="svarar">svarar</option><option value="nekar">nekar</option><option value="tyst">svarar inte</option></select></label>
+    <style>#pv-server{left:20px;bottom:76px;max-width:215px}@media(max-width:1000px){#pv-server{left:76px;top:22px;bottom:auto}}</style>
+    <label id="pv-server" style="position:fixed;z-index:2000;background:#fff;border:1px solid #999;border-radius:8px;padding:2px 6px;font:12px sans-serif">Servern
+      <select onchange="window.__fakeFs.server = this.value"><option value="svarar">svarar</option><option value="nekar">nekar</option><option value="tyst">svarar inte</option><option value="utan-kvitto">visar inte dagens mynt</option></select>
+      <button type="button" onclick="this.textContent = `Rumstid ${window.__fakeFs.bytRumstid() ? 'på' : 'av'}`">Byt Rumstid i 4B</button></label>
   </body>
 </html>

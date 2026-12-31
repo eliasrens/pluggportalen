@@ -20,15 +20,23 @@ PORT=8000 node server.mjs
 | `?som=elev3` | Cleo: sju rum och tre av nästan varje sak, för en full låda |
 | `?som=elev4` | Dana: en klasskamrat att besöka, med tre rum som redan är möblerade i 3D (det tredje är tomt) |
 | `?som=elev5` | Emil: en klasskamrat med låst hus |
+| `?som=elev6` | Frida: går i 4B, där Rumstid är på. Hon har tjänat 6 mynt i dag (en minut) och har en hungrig häst |
+| `&tid=30` | Rumstiden börjar på 30 sekunder i stället för 5 minuter |
+| `&snabb=30` | Högst 30 sekunder går att räkna ihop, i stället för 5 minuter |
+| `&tak=60` | Högst 60 sekunder per dag, i stället för 20 minuter |
 
-Rutan **Servern** stänger av databasen: "nekar" (varje skrivning misslyckas) eller "svarar inte" (som utan nät). Utloggning och
-inloggning fungerar med användarnamnen `elev1` till `elev5` och vilket lösenord som helst.
+Rutan **Servern** stänger av databasen: "nekar" (varje skrivning misslyckas) "svarar inte" (som utan nät)
+eller "visar inte dagens mynt" (kvittot går inte att läsa). Utloggning och inloggning fungerar med användarnamnen `elev1` till `elev6` och vilket lösenord som helst.
 
 En runda att prova: dra ut fem saker, vrid en, ångra, byt rum, ladda om. Allt ska stå kvar. Tryck sedan på **Gå in i rummet**:
 sätt dig i soffan, släck en lampa, gå genom dörren till höger och tillbaka.
 
 En runda för besöket (#1020), som `elev1`: gå ut till klassbyn, klicka på Danas hus, gå genom dörren, tillbaka till byn och hem.
 Bilal och Cleo har inte möblerat i 3D, och Emils hus är låst.
+
+En runda för Rumstid (#1022): öppna `?reset&som=elev6&tid=1&snabb=30`. Klockan börjar på ungefär en minut, blir röd vid 30 sekunder och
+sedan kommer rutan. Räkna två tal, gå tillbaka in och vänta tills tiden är slut igen. Knappen **Byt Rumstid i 4B** är lärarens reglage:
+klockan och rutan ska försvinna och komma tillbaka utan omladdning. De korta tiderna finns bara i provappen (`preview/rum-3d-app/rum-tal.js`).
 
 Bara scenen, utan app: `preview/preview-rum-3d.html`. Varje möbel för sig: `preview/rum-3d-mobler.html`.
 
@@ -64,6 +72,10 @@ Allt ligger i `src/rum3d/` och laddas med `import()` från `pages-varld.js`, ald
 | `rum-pokaler.js` | Hämtar elevens pokaler, och beskedet om en ny (#1019) |
 | `rum-fonster.js`, `rum-moln.js` | Utsikten i fönstret, julens lampor (#1016) och molnen som driver (#1019) |
 | `rum-tips.js` | Raderna när rummet eller lådan är tom (#1019) |
+| `rum-sparlage.js` | Raderna om att något inte är sparat |
+| `rumstid-lage.js` | Rumstid (#1022): gäller läget? Går klockan eller står den still? Den enda Rumstid-filen som `rum-sida.js` anropar |
+| `rumstid.js`, `rumstid-ruta.js`, `rumstid-djur.js` | Klockan, rutan med räkningen, och djuren när tiden är slut. Laddas bara när läget är på |
+| `rumstid-rakna.js`, `rumstid-spara.js` | Vad som ger tid och hur mycket. Kvittot och sparningen |
 | `rum-ljusval.js` | Dag eller kväll och släckta lampor, i den här fliken |
 | `besok-sida.js`, `besok-djur.js` | Besöket hos en klasskamrat (#1020), se nedan |
 | `rum-scen.js` med `rum-kamera.js`, `rum-saker.js`, `recept/` med flera | Scenen (#1010) |
@@ -80,6 +92,12 @@ gåendet, men laddar ingen fil som sparar: i stället för `rum-spara.js` får r
 Därför kan en ny rad i `rum-anvand.js` inte skriva något under ett besök, så länge den går genom `v.spar`. En rad som skriver på
 annat sätt ska registreras i en fil som bara det egna rummet laddar, och tas bort när rummet stängs.
 Valen: [rum-3d/val/besok.md](rum-3d/val/besok.md).
+
+## Rumstid
+
+Läraren slår på läget med `classes/{id}.rumstid: true` (reglaget byggs i #1023). Minuter och sekunder står i `RUMSTID` i `rum-tal.js`.
+Tid per mynt kommer ur dagskvittot `myntDag`, källorna står i `TID_KALLOR` i `rumstid-rakna.js`. En ny källa i kvittot måste få ett val
+där, annars blir ett test rött. Valen: [rum-3d/val/rumstid.md](rum-3d/val/rumstid.md).
 
 ## Lägg till något som går att använda
 

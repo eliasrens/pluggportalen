@@ -78,15 +78,15 @@ export async function skapaSidRigg() {
       objekt: (nyckel) => hamtaScen().tre.saker.objekt(nyckel),
       ritanrop: () => ritanrop(scenen.T, hamtaScen().tre.scen, hamtaScen().tre.kamera),
       sd: () => data.las(uid),
-      /** Kör `sek` sekunder i 60 bilder i sekunden. → antal ritade bilder */
-      async steg(sek = 1 / 60) {
+      /** Kör `sek` sekunder i 60 bilder i sekunden (färre går fortare när det är lång tid). → antal ritade bilder */
+      async steg(sek = 1 / 60, takt = 60) {
         const fore = ritat.bilder;
-        for (let i = 0; i < Math.round(sek * 60); i++) {
-          nu += 1000 / 60;
+        for (let i = 0; i < Math.round(sek * takt); i++) {
+          nu += 1000 / takt;
           const nuvarande = [...ko.values()];
           ko = new Map();
           for (const fn of nuvarande) fn(nu);
-          if (i % 30 === 0) await vanta(2);
+          if (i % Math.ceil(takt / 2) === 0) await vanta(2);
         }
         await vanta();
         return ritat.bilder - fore;

@@ -5,7 +5,7 @@
 //     titel      elementet med rumsknapparna. Det ligger utanför rot
 //     stangOverst() → bool   stänger menyn eller panelen som ligger ovanpå rummet, om någon är öppen
 //     avatar() → { avatarId, avatarItems }
-//     rummet() → { scen, m, spar, hud }     det som är öppet just nu, scen = null när 3D inte går att visa
+//     rummet() → { scen, m, spar, hud, pausad }     det som är öppet just nu, scen = null när 3D inte går att visa
 //     vid { in(), ut(), bytRum(i), visa(), losa() }   sidan stänger av möbleringen, och slår på den igen
 //   gang.inne                 rum-inne.js, eller null när eleven möblerar
 //   gang.gaIn(), gang.gaUt()
@@ -64,8 +64,8 @@ export function skapaGang({ rot, yta, titel, lugnt, ljus, avatar, stangOverst, r
   }
 
   async function gaIn() {
-    const { scen, m, spar, hud } = rummet();
-    if (inne || paVag || !scen || m.hall) return;
+    const { scen, m, spar, hud, pausad } = rummet();
+    if (inne || paVag || !scen || m.hall || pausad) return;
     if (!harPlats(m.rum)) return hud.sag(TEXT.fullt);
     spar.nu();
     paVag = true;
@@ -77,7 +77,7 @@ export function skapaGang({ rot, yta, titel, lugnt, ljus, avatar, stangOverst, r
     } finally {
       paVag = false;
     }
-    if (rummet().scen !== scen || m.hall) return; // rummet stängdes, eller eleven tog upp en möbel under tiden
+    if (rummet().scen !== scen || m.hall || rummet().pausad) return; // rummet stängdes eller pausades, eller eleven tog upp en möbel under tiden
     if (!ny) return hud.sag(TEXT.figur);
     if (!harPlats(m.rum)) return hud.sag(TEXT.fullt);
 

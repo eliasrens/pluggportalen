@@ -42,6 +42,7 @@ let timer = null;
 // Ämnesnamn/-områden till schemaForStudent (#902): { nyckel, opts } när laddat, `laddar` = pågående nyckel.
 let schemaInfo = { nyckel: null, opts: null, laddar: null, klar: null, amnen: null, omraden: false, matchdagen: false };
 const lyssnare = new Set();
+const klassLyssnare = new Set();
 
 /**
  * Lyssna på grind-byten: fn(nyttLås|null, förraLås|null, nyttSchema|null, förraSchema|null).
@@ -51,6 +52,21 @@ const lyssnare = new Set();
 export function onLockChange(fn) {
   lyssnare.add(fn);
   return () => lyssnare.delete(fn);
+}
+
+const minaKlasser = () => watch.order.map((id) => watch.docs.get(id)).filter(Boolean);
+function meddelaKlasser() {
+  if (watch?.uppe) for (const fn of [...klassLyssnare]) fn(watch.meId, minaKlasser());
+}
+/**
+ * Elevens klasser ur samma lyssnare (Rumstid, #1022): fn(klasser) direkt och vid varje ändring.
+ * Startar inget och läser inget själv: routern har redan startat bevakningen. Returnerar avregistrering.
+ */
+export function foljKlasser(meId, fn) {
+  const vid = (uid, klasser) => { if (uid === meId) fn(klasser); };
+  klassLyssnare.add(vid);
+  if (watch?.uppe) vid(watch.meId, minaKlasser());
+  return () => klassLyssnare.delete(vid);
 }
 
 /** Router-/meny-vänlig vy av ett lås / den kombinerade grinden (ren logik – testbar). */
@@ -168,7 +184,7 @@ function inlamnadFor(lock) {
 /** Räkna om låset ur de bevakade klass-dokumenten; meddela vid ändring. */
 function omrakna({ tyst = false } = {}) {
   if (!watch) return;
-  const klasser = watch.order.map((id) => watch.docs.get(id)).filter(Boolean);
+  const klasser = minaKlasser();
   const now = serverNow();
   const las = lockForStudent(klasser, watch.meId, now);
   const next = lockEfterInlamning(las, inlamnadFor(las));
@@ -246,6 +262,7 @@ export async function lockForMe(meId) {
     omrakna({ tyst: true });
     w.startar = false;
     w.uppe = true;
+    meddelaKlasser();
     for (const id of w.order) {
       let forsta = true;
       w.unsubs.push(
@@ -260,6 +277,7 @@ export async function lockForMe(meId) {
             if (!forsta) clearClassCache();
             forsta = false;
             omrakna();
+            meddelaKlasser();
           },
           (err) => {
             // Eleven går inte längre i klassen: klassens lås gäller inte henom.
@@ -267,6 +285,7 @@ export async function lockForMe(meId) {
               w.docs.delete(id);
               clearClassCache();
               omrakna();
+              meddelaKlasser();
               return;
             }
             console.warn("Fokusläget: kunde inte bevaka klassen", id, err);
