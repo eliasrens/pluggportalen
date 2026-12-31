@@ -4,12 +4,15 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { BLACK } from "../src/figur3d/delar.js";
 import { HATT } from "../src/figur3d/fasten.js";
+import { medUppstick, skarningar } from "../src/figur3d/genom.js";
 import { insida } from "../src/figur3d/hattar.js";
 import { normaler } from "../src/figur3d/nat.js";
 import { urBild } from "../src/figur3d/plaggbild.js";
 import { REGISTER } from "../src/figur3d/register.js";
 import { stallning } from "../src/figur3d/rorelser.js";
 import { avstand, franArmen, minus } from "./helpers/figur3d-avstand.js";
+import { BILDYTOR } from "./helpers/figur3d-bildytor.js";
+import { synligYta } from "./helpers/figur3d-synligt.js";
 
 const G = Math.PI / 180;
 const plagg = await Promise.all(Object.entries(REGISTER.plagg).map(async ([id, ladda]) => ({ id, ...(await ladda()).recept })));
@@ -88,11 +91,17 @@ test("det som sitter runt halsen ligger utanpå igelkottens taggar, robotens axe
     const band = bar("hedgehog", id).find((d) => d.farg !== BLACK && (!farg || d.farg === farg)).nat.pos.filter(([, , z]) => z > 6);
     assert.ok(taggar.length && band.length > 20 && inne(band, taggar) < 1, `${id}: ${inne(band, taggar).toFixed(1)} in i taggarna`);
   }
+  // Den breda boan ligger utanpå plattorna. Halsdukarna är smalare och ligger mellan dem, som i dagens bild.
+  for (const [namn, ut] of [["robot kraft", 30], ["robot 2", 26.5]]) {
+    const boa = bar(namn, "fjaderboa").filter((d) => d.farg !== BLACK).flatMap((d) => d.nat.pos).filter(([x, y, z]) => Math.hypot(x - 50, z) > ut && y < 63);
+    assert.ok(boa.length > 20, `${namn}: boan syns utanför plattorna`);
+  }
   const kraft = figur("robot kraft"), plattor = kraft.delar(kraft.matt).filter((d) => d.farg === "#6E87A8" && d.led === "bal" && d.kant && Math.max(...d.nat.pos.map((p) => p[1])) < 63.5);
   assert.equal(plattor.length, 2);
-  for (const id of ["fjaderboa", "jul-stickad-halsduk"]) {
-    const mitt = bar("robot kraft", id).filter((d) => d.farg !== BLACK && d.kant !== 0).flatMap((d) => d.nat.pos).filter(([x, y, z]) => Math.hypot(x - 50, z) > 30 && y < 63);
-    assert.ok(mitt.length > 20, `${id} syns utanför plattorna`);
+  for (const id of ["halsduk", "jul-stickad-halsduk", "myst-prickscarf", "slips", "hw-vampyrkrage", "fluga"]) {
+    const ut = bar("robot kraft", id).filter((d) => d.kant).flatMap((d) => d.nat.pos).filter(([x, y]) => Math.abs(x - 50) > 19 && y < 62);
+    assert.ok(ut.length === 0 || inne(ut.map(([x, y, z]) => [x, y, z]), plattor) > 0, `${id} ligger på plattorna`);
+    assert.ok(Math.max(0, ...ut.map(([, , z]) => Math.abs(z))) < 17, `${id} sticker ut framför plattorna`);
   }
   const nisse = figur("jul-av-tomtenisse"), { skagg } = nisse.matt.hals;
   const lila = bar("jul-av-tomtenisse", "hw-vampyrkrage").filter((d) => d.farg === "#7E62B8").flatMap((d) => d.nat.pos).filter(([x, y, z]) => z > 8 && y < 60 && Math.abs(x - 50) < 16);
@@ -108,9 +117,34 @@ test("vampyrkragen når ner till plattan med broschen, också på elefanten", ()
   }
 });
 
-test("en tät hatt döljer horn och antenner, och spetsarna som ritas i stället har egen kontur", () => {
-  const med = figurer.filter((f) => f.delar(f.matt).some((d) => d.doljs)).map((f) => f.namn);
-  assert.deepEqual(med.sort(), ["bee", "deer", "dragon", "rabbit", "robot 2"]);
-  assert.deepEqual(plagg.filter((p) => p.tacker).map((p) => p.id).sort(), ["keps", "kockmossa", "strahatt", "tomtemossa", "vikinghjalm", "vintermossa"]);
-  for (const { namn, spetsar } of figurer) for (const d of spetsar?.() ?? []) assert.ok(d.led === "huvud" && (d.kant > 0 || d.farg === BLACK), namn);
+/** Huvudet tar över där det är bredare än hatten: där räknas inget, varken i bilden eller i 3D. */
+const utanforHuvudet = (namn) => (x, y) => y < 22 && ({
+  "robot 2": !(x >= 22.9 && x <= 77.1 && y >= 11.9), "robot vass": !(x >= 19.9 && x <= 80.1 && y >= 8.9),
+}[namn] ?? Math.hypot(x - 50, y - 36) >= 23);
+
+test("öron, horn, antenner och tofsar som syns tydligt bredvid hatten i dagens bild syns i 3D också", () => {
+  const fel = [];
+  for (const [namn, ytor] of Object.entries(BILDYTOR)) {
+    const f = figur(namn), kropp = f.delar(f.matt).filter((d) => d.led === "huvud" && !d.uppstick);
+    for (const [id, bild] of Object.entries(ytor)) {
+      const hatt = hattar.find((h) => h.id === id), antal = hatt.delar(f.matt).length, alla = medUppstick(f, hatt, f.matt);
+      const syns = synligYta(kropp, alla.slice(0, antal), alla.slice(antal).filter((d) => d.uppstick), utanforHuvudet(namn));
+      if (syns < 0.6 * bild) fel.push(`${namn} ${id}: ${syns} av ${bild}`);
+    }
+  }
+  assert.deepEqual(fel, []);
+});
+
+test("där en del går genom hatten går strecket hela vägen runt, och ringarna kostar högst 3 100 trianglar", () => {
+  for (const namn of ["deer", "dragon", "robot 2"]) for (const id of ["tomtemossa", "vintermossa", "strahatt"]) {
+    const f = figur(namn), hatten = hattar.find((h) => h.id === id).delar(f.matt), alla = medUppstick(f, hattar.find((h) => h.id === id), f.matt);
+    const uppe = alla.filter((d) => d.uppstick && d.farg !== BLACK && d.glod !== 0.5), linjer = uppe.flatMap((d) => hatten.filter((h) => h.kant > 0).flatMap((h) => skarningar(d.nat, h.nat)));
+    assert.ok(linjer.length >= 2, `${namn} ${id}`);
+    for (const l of linjer) assert.ok(Math.hypot(...minus(l[0], l.at(-1))) < 0.01, `${namn} ${id}: strecket är öppet`);
+  }
+  for (const f of figurer) for (const h of hattar) {
+    const alla = medUppstick(f, h, f.matt), ringar = alla.slice(h.delar(f.matt).length).filter((d) => !d.uppstick);
+    const n = ringar.reduce((s, d) => s + d.nat.tri.length, 0);
+    assert.ok(n <= 3100, `${f.namn} ${h.id}: ${n}`);
+  }
 });

@@ -19,7 +19,7 @@
 import { antalNat, antalTrianglar, byggGeo, byggMaterial, byggSkugga, dela } from "./bygg.js";
 import { PER_METER } from "./delar.js";
 import { medUppstick } from "./genom.js";
-import { medDetalj } from "./nat.js";
+import { medDetalj, normaler } from "./nat.js";
 import { REGISTER, STANDARD, figurLaddare, saknasI3d } from "./register.js";
 import { GANGFART, HOPP_TID, LUGN_DEL, RORELSER, VILA, blanda, gangKlocka, stallning } from "./rorelser.js";
 import { byggSkelett } from "./skelett.js";
@@ -233,6 +233,22 @@ export function skapaFigur(T, { avatarId, evo, avatarItems = [], rorelse = "sta"
       const p = kropp.bas.punkt("huvud", matt.huvud.mitt);
       kropp.bas.stall(stall);
       return p;
+    },
+
+    hatthojd() {
+      const hatt = kropp && burna.find((plagg) => plagg.plats === "hatt");
+      if (!hatt) return 0;
+      const { recept: { matt }, bas } = kropp, bak = (p) => -bas.punkt("huvud", p).z;
+      bas.stall(stallning("sova", 0, matt));
+      // Hatten följer huvudet stelt, så några punkter räcker för att veta hur långt åt huvudgaveln varje hörn hamnar.
+      const mitt = [50, matt.huvud.topp, matt.huvud.mitt[2]], noll = bak(mitt), per = [0, 1, 2].map((k) => bak(mitt.map((v, i) => v + (i === k))) - noll);
+      let hojd = 0;
+      for (const { nat, kant } of hatt.delar(matt)) {
+        const n = normaler(nat);
+        nat.pos.forEach((p, i) => { hojd = Math.max(hojd, per.reduce((s, v, k) => s + v * (p[k] + n[i][k] * kant - mitt[k]), 0)); });
+      }
+      bas.stall(stall);
+      return hojd;
     },
 
     satEnkel(pa) {
