@@ -75,16 +75,17 @@ describe("läsningarna av elever", () => {
 
 describe("fältet", () => {
   /** Fältet på en sida, med räknade läsningar och en logg över vart det gick. */
-  function bygg({ admin = true, klasser = [A, B, C], vald = "4a", far = true, elever, ...o } = {}) {
+  function bygg({ admin = true, klasser = [A, B, C], vald = "4a", far = true, elever, ladda = async () => motor, ...o } = {}) {
     const r = rakna({ projektion: { "4a": ["alva", "bilal"], "4b": ["cleo"], "5a": ["dante", "ebba"] }, ...o });
     const gatt = [], fonster = [];
-    const sok = sokfalt({ kalla: r.kalla, ladda: async () => motor, lage: () => ({ admin, klasser, vald, elever }), ga: (t) => { gatt.push(t.hash); return far; } });
+    const mitt = { admin, klasser, vald, elever };
+    const sok = sokfalt({ kalla: r.kalla, ladda, lage: () => mitt, ga: (t) => { gatt.push(t.hash); return far; } });
     doc.body.replaceChildren(sok.el);
     window.open = (...a) => fonster.push(a);
     const falt = sok.el.querySelector(".lm-sokfalt"), panel = sok.el.querySelector(".lm-sokpanel");
     const handelse = (typ, x = {}, mal = falt) => { const e = new Handelse(typ, x); mal.dispatchEvent(e); return e; };
     return {
-      ...r, sok, falt, panel, gatt, fonster,
+      ...r, mitt, sok, falt, panel, gatt, fonster,
       skriv: async (text) => { falt.value = text; handelse("input"); await lugn(); await lugn(); },
       tangent: (key, x) => handelse("keydown", { key, ...x }),
       handelse,
@@ -141,6 +142,33 @@ describe("fältet", () => {
     const ensam = bygg({ klasser: [A], admin: false });
     await ensam.skriv("cleo");
     assert.ok(!ensam.text().some((t) => /klass…|eleverna i/.test(t)));
+  });
+  it("de sökta klasserna är alltid lärarens egna, även när klasslistan byts under en sökning", async () => {
+    const f = bygg({ klasser: [A, B], admin: false });
+    await f.skriv("cleo");
+    klick(f.val().find((e) => /eleverna i 4B/.test(e.textContent)));
+    await lugn(); await lugn();
+    assert.match(f.text()[0], /^Cleo/);
+    Object.assign(f.mitt, { klasser: [C], vald: "5a" });
+    for (const t of ["cleo", "cle"]) {
+      await f.skriv(t);
+      assert.ok(!f.text().some((x) => /Cleo|4A|4B/.test(x)), f.text().join(" | "));
+    }
+  });
+  it("sökningen går inte att ladda: beskedet ligger kvar när eleverna har lästs", async (t) => {
+    t.mock.method(console, "error", () => {});
+    let trasig = true;
+    const f = bygg({ ladda: async () => { if (trasig) throw new Error("nätet är borta"); return motor; } });
+    const las = f.kalla.las;
+    f.kalla.las = async (k) => { await new Promise((r) => setTimeout(r, 20)); return las(k); };
+    await f.skriv("schack");
+    await new Promise((r) => setTimeout(r, 40));
+    assert.deepEqual(f.logg, ["klass 4a"], "eleverna är lästa");
+    assert.match(f.panel.querySelector(".lm-sokbesked").textContent, /kunde inte laddas/);
+    assert.match(f.status(), /kunde inte laddas/);
+    trasig = false;
+    await f.skriv("schack ");
+    assert.match(f.text()[0], /^Schack för klassen/, "nästa försök lyckas");
   });
   it("en läsning som går fel säger det och går att göra om, och funktionerna hittas ändå", async () => {
     const f = bygg({ trasig: true });

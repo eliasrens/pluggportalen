@@ -138,7 +138,10 @@ export async function pageProvTillfallen(ctx) {
       del("Förberedda", "eleverna ser dem inte än", per.forberedda),
       per.avslutade.length > 0 && h("div", { class: "uv-del" }, fallbar({
         rubrik: "Avslutade", info: avslutadeText(per.avslutade.length), niva: 2, oppen: st.avslutadeOppen ?? !nu, // finns inget nytt är det gamla framme (val 11)
-        innehall: rader(...per.avslutade.map(rad)), onVaxla: (ny) => { st.avslutadeOppen = ny; },
+        innehall: rader(...per.avslutade.map(rad)), onVaxla: (ny) => {
+          st.avslutadeOppen = ny;
+          history.replaceState(history.state, "", ny ? `${LISTA}?oppen=avslutade` : LISTA); // så att sökningen kan öppna dem igen (#998)
+        },
       })),
       !tillfallen.length && tomtLage({ ikon: "inbox", rubrik: "Inga provtillfällen än",
         text: mina.length ? "Välj ett prov och kör det i en klass, så hamnar det här." : "Du har inga klasser än." }),

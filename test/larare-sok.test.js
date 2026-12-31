@@ -69,6 +69,12 @@ describe("det läraren skriver", () => {
   it("en klass: dess Hur går det?, och en klass i frågan byter klass i länken", () => {
     assert.deepEqual([forst("4b").typ, forst("4b").hash], ["klass", "#/larare/klassen/hur?klass=4b"]);
     assert.equal(forst("4").typ, "klass");
+    for (const admin of [true, false]) {
+      for (const q of ["klass 4b", "Klass 4B", "klassen 4b", "visa klass 4b"]) assert.equal(forst(q, { admin }).hash, "#/larare/klassen/hur?klass=4b", q);
+      assert.equal(forst("fokusläge klass 4b", { admin }).hash, "#/larare/klassen/schema?klass=4b");
+      assert.notEqual(forst("klass", { admin }).typ, "klass", "bara ordet klass är ingen klass");
+    }
+    assert.equal(forst("klass 4b", { klasser: [A, { ...B, name: "Klass 4B" }] }).typ, "klass", "klassen heter Klass 4B");
     assert.equal(forst("fokusläge 4b").hash, "#/larare/klassen/schema?klass=4b");
     assert.match(forst("fokusläge 4b").plats, /4B/);
     assert.equal(forst("5a"), undefined, "en klass läraren inte har");

@@ -22,7 +22,7 @@ import {
 import { STATUS, VISNING, harSvarat } from "../fraga-modell.js";
 import { fragetyp } from "../fragetyper.js";
 import {
-  MALLAR, NY_HASH, antalFragorText, grupperaPerKlass, knappar, projektorHash, redigeraHash, resultatHash, statusText, tillMs,
+  HASH, MALLAR, NY_HASH, antalFragorText, grupperaPerKlass, knappar, projektorHash, redigeraHash, resultatHash, statusText, tillMs,
 } from "./fkl-logik.js";
 import { minaKlasser } from "./page-larare-fraga.js";
 
@@ -189,7 +189,10 @@ export async function renderLista(ctx, rot, { meddelande = "", tidigare = false 
       stangda.length > 0 && h("div", { class: "uv-del" }, fallbar({
         rubrik: "Tidigare frågor", info: `${stangda.length} stängda`, niva: 2, innehall: rader(...stangda.map(rad)),
         oppen: st.tidigareOppen ?? !(oppna.length + forberedda.length), // finns inget nytt är det gamla framme (val 11)
-        onVaxla: (ny) => { st.tidigareOppen = ny; },
+        onVaxla: (ny) => {
+          st.tidigareOppen = ny;
+          history.replaceState(history.state, "", ny ? `${HASH}?oppen=tidigare` : HASH); // så att sökningen kan öppna dem igen (#998)
+        },
       })),
       !alla.length && tomtLage({ ikon: "chat", rubrik: "Inga frågor än",
         text: klasser.length ? "Låt klassen rösta, önska eller tycka till. Tryck Ny fråga eller börja från en mall." : "Du har inga klasser än." }),

@@ -25,8 +25,8 @@ import { TEACHER_TABS, isAdmin, navGroups } from "../teacher-shared.js";
 import { gallandeKlass, hittaKlass, onKlass, readSavedClass, saveClass, sortClasses } from "../teacher-classes-store.js";
 import { filterClasses, myRole } from "../teacher-role.js";
 import { getClasses } from "../data-classes.js";
-import { signOutCurrent } from "../auth.js";
-import { db } from "../firebase-config.js";
+import { onAuthChange, signOutCurrent } from "../auth.js";
+import { auth, db } from "../firebase-config.js";
 import * as firestore from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import { skapaGrupper } from "./grupper.js";
 import { klassRullgardin, klassval } from "./klassval.js";
@@ -61,13 +61,20 @@ export async function visaRam(ctx, sida, { klasser = null, elever = null } = {})
   const jag = ++nr;
   await laddaStil();
   if (jag !== nr) return;
-  const admin = isAdmin();
-  if (ram && ram.admin !== admin) ram = (ram.stada(), null); // ett annat konto har loggat in
-  ram ||= byggRam(admin);
+  const admin = isAdmin(), uid = auth.currentUser?.uid || "";
+  if (ram && (ram.admin !== admin || ram.uid !== uid)) taBort();
+  ram ||= byggRam(admin, uid);
   ram.visa(ctx, sida, klasser, elever);
 }
 
-function byggRam(admin) {
+/** Ett annat konto, eller ingen inloggad: inget från det förra ligger kvar, varken klasserna eller sökningen och dess elever. */
+function taBort() {
+  ram?.stada();
+  ram = null;
+  nr++; // ett svar som är på väg till den gamla menyn används inte
+}
+
+function byggRam(admin, uid) {
   let ctx = null, sida = null, klasser = [], egna = null, elever = null, roll = null;
   const grupper = skapaGrupper();
 
@@ -236,13 +243,15 @@ function byggRam(admin) {
     ritaKlass();
   });
   const tick = setInterval(ritaKlass, TICK_MS);
+  const slutaKonto = onAuthChange((nu) => { if (!nu.teacher || nu.uid !== uid) taBort(); });
   document.body.prepend(rot);
 
   return {
-    admin,
+    admin, uid,
     stada() {
       stang();
       sluta();
+      slutaKonto();
       clearInterval(tick);
       liten.removeEventListener("change", bredd);
       document.removeEventListener("keydown", kortkommando);

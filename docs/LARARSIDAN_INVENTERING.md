@@ -172,6 +172,10 @@ Elias har inte fått frågorna. Det som gör det lättast att hitta har valts, e
     som öppnas med ☰, och raden överst på sidan är oförändrad. Ctrl+K fungerar på alla bredder.
 69. **Esc stänger listan först, och menyn på en liten skärm först nästa gång.** Det skrivna ligger kvar tills man går till en träff.
 70. **`prov/tillfallen?oppen=avslutade` öppnar nu de avslutade proven.** Adressen stod i listan men sidan läste den inte.
+71. **Fälls Avslutade eller Tidigare frågor ut eller ihop följer adressen med,** utan ett nytt steg i historiken. Då öppnar samma
+    sökning delen igen, och den är kvar när läraren kommer tillbaka från ett resultat.
+72. **Menyn tas bort när kontot loggar ut eller byts,** och byggs på nytt för nästa: klasserna, det sökta och de lästa eleverna följer
+    aldrig med till en annan lärare i samma flik.
 
 ## 2. Sidorna
 

@@ -30,8 +30,9 @@ export function sokfalt({ lage, ga, kalla = elevkalla(), ladda = () => import(".
   let motor = null; // sok-traffar.js
   let val = []; // det som går att välja i listan: { el, valj }
   let aktiv = 0, oppen = false, valjerKlass = false; // aktiv -1 = ingen: Enter gör inget förrän läraren har valt med pilarna
-  let extra = []; // andra klasser som läraren har valt att söka i
+  let extra = []; // id för andra klasser som läraren har valt att söka i
   let laser = null, fel = null; // klassen som läses, och den som inte gick att läsa
+  let laddfel = false; // sok-traffar.js gick inte att ladda
   let vantar = false; // Enter trycktes innan något fanns att välja
 
   const listId = nyttId("sok");
@@ -47,8 +48,11 @@ export function sokfalt({ lage, ga, kalla = elevkalla(), ladda = () => import(".
 
   const skrivet = () => falt.value.trim();
   const vald = () => { const l = lage(); return l.klasser.find((c) => c.id === l.vald) || null; };
-  /** Klasserna vars elever söks: den valda, de läraren har valt här och de som redan är lästa. */
-  const sokta = () => { const v = vald(); return [v, ...extra, ...lage().klasser.filter((c) => c !== v && !extra.includes(c) && kalla.klar(c))].filter(Boolean); };
+  /** Klasserna vars elever söks: den valda, de läraren har valt här och de som redan är lästa. Alltid klasser läraren har nu. */
+  function sokta() {
+    const v = vald(), { klasser } = lage(), valda = klasser.filter((c) => c !== v && extra.includes(c.id));
+    return [v, ...valda, ...klasser.filter((c) => c !== v && !valda.includes(c) && kalla.klar(c))].filter(Boolean);
+  }
   const olasta = () => { const s = sokta(); return lage().klasser.filter((c) => !s.includes(c) && studentCount(c)); };
 
   // --- Listan ---------------------------------------------------------------------
@@ -95,10 +99,11 @@ export function sokfalt({ lage, ga, kalla = elevkalla(), ladda = () => import(".
       hittade = motor ? motor.traffar(text, { admin, klasser, vald: id, elever: kalla.ur(sokta()) }) : [];
       const andra = olasta();
       rader = hittade.map(lank);
-      if (fel) rader.push(handling("users", `Eleverna i ${namnPa(fel)} kunde inte läsas. Försök igen`, () => las(fel)));
+      if (klasser.some((c) => c.id === fel?.id)) rader.push(handling("users", `Eleverna i ${namnPa(fel)} kunde inte läsas. Försök igen`, () => las(fel)));
       if (andra.length === 1) rader.push(handling("users", `Sök också bland eleverna i ${namnPa(andra[0])}`, () => sokIKlass(andra[0])));
       else if (andra.length) rader.push(handling("users", "Sök elever i en annan klass…", () => { valjerKlass = true; rita(); }));
-      if (laser) tom = `Läser eleverna i ${namnPa(laser)}…`;
+      if (!motor && laddfel) tom = "Sökningen kunde inte laddas. Ladda om sidan om en stund."; // står kvar vad som än läses
+      else if (laser) tom = `Läser eleverna i ${namnPa(laser)}…`;
       else if (!motor) tom = "Söker…";
       else if (!hittade.length) tom = `Inget hittades för "${text}". Prova ett annat ord.`;
     }
@@ -132,7 +137,7 @@ export function sokfalt({ lage, ga, kalla = elevkalla(), ladda = () => import(".
   }
   function sokIKlass(klass) {
     valjerKlass = false;
-    extra = [...extra, klass];
+    extra = [...extra, klass.id];
     // Den första träffen ur klassen man valde.
     las(klass, (t) => t.typ === "elev" && klass.studentIds.some((id) => `elev:${id}` === t.id));
   }
@@ -143,8 +148,8 @@ export function sokfalt({ lage, ga, kalla = elevkalla(), ladda = () => import(".
       if (oppen) rita();
     }, (err) => {
       console.error("Sökningen kunde inte laddas:", err);
-      besked.textContent = sager.textContent = "Sökningen kunde inte laddas. Ladda om sidan om en stund.";
-      besked.hidden = false;
+      laddfel = true;
+      if (oppen) rita();
     });
   }
   /** Det skrivna ändrades, eller fältet fick fokus med något skrivet. */

@@ -99,11 +99,14 @@ export function radHash(rad, klassId) {
 }
 
 const namnPa = (c) => c.name || c.id;
+/** Det skrivna som ett klassnamn: "visa klass 4b" → "4b". */
+const klassnamn = (text) => rensa(text).split(" ").filter((o) => o !== "klass" && !SMAORD.has(o)).join(" ");
 /** Nämner läraren en klass ("fokusläge 4B") gäller funktionerna den klassen, och ordet räknas inte. */
 function utanKlass(fr, klasser) {
   const klass = klasser.find((c) => fr.ord.includes(rensa(namnPa(c))));
   if (!klass || fr.ord.length < 2) return { fr, klass: null };
-  const bort = rensa(namnPa(klass)), ord = fr.ord.filter((o) => o !== bort), utan = (t) => t.split(" ").filter((o) => o !== bort).join(" ");
+  const bort = rensa(namnPa(klass)), utan = (t) => t.split(" ").filter((o) => o !== bort).join(" ");
+  const ord = fr.ord.filter((o) => o !== bort);
   return { fr: { hel: utan(fr.hel), karna: utan(fr.karna), ord }, klass };
 }
 
@@ -118,9 +121,11 @@ export function traffar(text, { admin = false, klasser = [], vald = null, elever
   const { fr, klass } = utanKlass(alla, klasser), gallerId = klass?.id || vald;
   const ut = [];
 
+  const skrivet = klassnamn(text), sagerKlass = alla.ord.includes("klass");
   let antal = 0;
   for (const c of klasser) {
-    const n = rensa(namnPa(c)), p = n === alla.karna || n === alla.hel ? 2 : alla.ord.length === 1 && n.startsWith(alla.ord[0]) ? 1.05 : 0;
+    const n = klassnamn(namnPa(c)) || rensa(namnPa(c));
+    const p = n === skrivet || n === alla.hel ? 2 : skrivet && !skrivet.includes(" ") && n.startsWith(skrivet) ? (sagerKlass ? 1.9 : 1.05) : 0;
     if (!p || (p < 2 && ++antal > MAX_KLASSER)) continue;
     ut.push({ p, typ: "klass", id: `klass:${c.id}`, namn: namnPa(c), plats: `Klassen → Hur går det? · ${countLabel(studentCount(c))}`, hash: klassHash(c.id, "hur"), ikon: "users", grupp: "klassen" });
   }
