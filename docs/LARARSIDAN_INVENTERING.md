@@ -477,7 +477,7 @@ står i det här dokumentet.
 | Tillfälle: Öppna (förberett) | alla | Prov → Provtillfällen | Undervisning → Prov → fliken Provtillfällen | `prov/tillfallen` | `prov/tillfallen` | 3 → 3 | E |
 | Tillfälle: Stäng → Stäng provet | alla | Prov → Provtillfällen | Undervisning → Prov → fliken Provtillfällen | `prov/tillfallen` | `prov/tillfallen` | 4 → 4 | E |
 | Tillfälle: Översikt, Rätta (pågår eller väntar på rättning) | alla | Prov → Provtillfällen | Undervisning → Prov → fliken Provtillfällen | `prov/tillfallen` | `prov/tillfallen` | 3 → 3 | E |
-| Tillfälle: Omprov → välj elever → Öppna nu / Spara och öppna senare | alla | Prov → Provtillfällen | Undervisning → Prov → fliken Provtillfällen | `prov/tillfallen` | `prov/tillfallen` | 5 → 5 | E |
+| Tillfälle: Omprov → välj elever (Markera alla, Ingen) → Öppna nu / Spara och öppna senare | alla | Prov → Provtillfällen | Undervisning → Prov → fliken Provtillfällen | `prov/tillfallen` | `prov/tillfallen` | 5 → 5 | E |
 | Tillfälle: Radera → bekräfta | alla | Prov → Provtillfällen | Undervisning → Prov → fliken Provtillfällen | `prov/tillfallen` | `prov/tillfallen` | 4 → 4 | E |
 | Avslutat tillfälle: Öppna igen → bekräfta | alla | Prov → Provtillfällen, avslutade tillfällen | Undervisning → Prov → fliken Provtillfällen → Avslutade (hopfällt) | `prov/tillfallen` | `prov/tillfallen?oppen=avslutade` | **4 → 5** | E |
 | Avslutat tillfälle: Översikt | alla | Prov → Provtillfällen, avslutade tillfällen | Undervisning → Prov → fliken Provtillfällen → Avslutade (hopfällt) | `prov/tillfallen` | `prov/tillfallen?oppen=avslutade` | **3 → 4** | E |
@@ -989,21 +989,22 @@ Alla ligger i [`lararsida-fore/`](lararsida-fore/), 1 280 px breda, med påhitta
 | Del | Filer |
 | --- | --- |
 | Hem och inloggning | `admin-hem`, `arskurs-hem`, `logga-in-larare` |
-| Hur går det? | `admin-hur-amnen`, `-elevdetalj`, `-omraden`, `-lasresan`, `-ekvationsresan`, `-brakresan`, `-prov`, `-schack`, `-schack-partier`, `arskurs-hur` |
+| Hur går det? | `admin-hur-amnen`, `-elevdetalj`, `-omraden`, `-lasresan`, `-ekvationsresan`, `-brakresan`, `-prov`, `-schack`, `-schack-partier`, `-mattematchen`, `-live`, `-matchdagen`, `arskurs-hur` |
 | Vad eleverna ser, Fokusläge | `admin-ser`, `arskurs-ser`, `admin-fokus`, `arskurs-fokus-profilmeny` |
 | Elever | `admin-elever`, `-meny`, `-byt-losenord`, `-matchdagen`, `-kort`, `arskurs-elever`, `elevkonton-1` till `-4` |
-| Material | `admin-material-plugga`, `-nytt-omrade`, `-lasresan`, `-ekvationsresan`, `-brakresan`, `-hitta-ratt`, `-schack`, `arskurs-material` |
+| Material | `admin-material-plugga`, `-nytt-omrade`, `-lasresan`, `-ekvationsresan`, `-brakresan`, `-hitta-ratt`, `-schack`, `admin-hitta-ratt-redigera`, `arskurs-material` |
 | Prov | `admin-prov`, `-redigera`, `-tillfallen`, `-tillfalle`, `-ratta`, `prov-forhandsvisa-som-elev` |
 | Läxor, Live, Fråga klassen, Mattematchen | `admin-laxor`, `-laxor-ny`, `-live`, `-fraga`, `-fraga-ny`, `-fraga-resultat`, `-mattematchen`, `-mattematchen-tavling`, `arskurs-live` |
-| Admin och hjälp | `admin-admin-skapa`, `-admin-tabort`, `-konton`, `-sasong`, `-hjalp` |
+| Admin och hjälp | `admin-admin-skapa`, `-admin-dopom`, `-admin-tabort`, `-konton`, `-sasong`, `-hjalp` |
 | Projektorvyerna | `projektor-live`, `projektor-laxa`, `projektor-fraga` |
-| Elevsidan | `elev-meny`, `elev-plugga`, `elev-prov` |
+| Elevsidan, öva | `elev-plugga`, `-omrade`, `-spela-quiz`, `-lasresan`, `-ekvationsresan`, `-brakresan`, `-hitta-ratt`, `-schack`, `-matchdagen`, `-prov` |
+| Elevsidan, övrigt | `elev-logga-in`, `-hem`, `-by`, `-rum`, `-gard`, `-laggard`, `-skolan`, `-shoppen`, `-profil`, `-laxor`, `-live`, `-fraga` |
 
 ## 11. Inte mätt eller fotograferat
 
 - Den nya vägen är räknad, inte mätt, eftersom sidorna inte är byggda. H mäter om allt.
 - Svaren från den riktiga `adminCreateStudent` är lästa i koden, inte framkallade. Den skarpa databasen är inte använd.
-- Bilder saknas av Hur går det? → Mattematchen, Live och Matchdagen, Lives historik, Döp om klass, redigeraren i Hitta rätt!
-  och **de flesta av elevens sidor**. Bara elevens meny, Plugga och Prov är med, tagna i testriggarna. Innehållet i `elev-meny`
-  är tomt, och elevens Hem (3D-huset) saknas. Den som ska visa att elevsidan är oförändrad behöver ta fler före-bilder på
-  8fa91e5f innan C landar.
+- Bilder saknas av Lives historik med en spelad match och av elevens Mattematchen, eftersom båda kräver data som
+  förhandsvisningen inte har. Elevens Läxor, Live och Fråga klassen är fotograferade när inget pågår.
+- Elevens Hem, by och gård rör sig. Bilderna räcker för att jämföra med ögat, men inte bildpunkt för bildpunkt.
+  Den som ska visa det behöver frysa rörelserna och ta nya före-bilder på 8fa91e5f.

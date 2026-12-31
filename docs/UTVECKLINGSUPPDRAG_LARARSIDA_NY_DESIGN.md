@@ -26,6 +26,24 @@ Tyckte jag en sak Jag funderar på det om man ska kunna flera drop Downs upp en 
 - **Undantag:** klicken i hitta-provet (§8) räknas med menyn som den ser ut första gången. Visar mätningen i 2A att en
   uppgift tar fler klick än i dag är den gruppen öppen från början.
 
+**Val vi gjorde åt dig, ur inventeringen 2A** (#992, 2026-12-31; skälen och klicken står i
+[`LARARSIDAN_INVENTERING.md`](LARARSIDAN_INVENTERING.md) §1, §4 och §5):
+- **Inga fler menygrupper är öppna från början.** Alla tio uppgifterna i hitta-provet klarar sig med Klassen och Undervisning
+  öppna: 32 klick i dag och 26 efter för admin, 29 och 24 för årskurslärare. Det kräver de tre första punkterna nedan.
+- **Vad eleverna ser öppnas på Områden,** inte på Spel och delar som i skissen. Annars tar det 4 klick att dölja ett område, mot 3.
+- **Snabbvalen på Hem leder rakt till det öppna formuläret,** med den valda klassen ifylld. Det gäller även Starta Live.
+- **Hem visar namnen på dem som inte övat i själva raden,** som i dag.
+- **Klasscentrets flikar:** Pokaler först, sedan Insamling och kassa och Rummet.
+- **Ett avstängt spel går att slå på även från Hur går det?**, med knappen som redan finns för schack.
+- **Klassväljaren i menyn byter klass med ett val,** inte med Byt och sedan klassen som i skissen.
+- **Övningslägen döljs per område, som i dag.** Skissens reglage för hela klassen byggs inte, för det vore en ny funktion.
+- **Bråkresans rekommendationer** flyttar till spelets rad i Vad eleverna ser. Matrisen blir en hopfälld del i resultatet.
+- **Rumstid** får sin plats i Vad eleverna ser → Spel och delar, efter spelen och före Byar. Ingen rad visas innan det finns.
+- **Avslutade provtillfällen, stängda frågor och Lives historik** fälls ihop, men är öppna när inget pågår.
+- **Visa** för lösenord och mynt blir kvar i elevtabellen.
+- **Matchdagens inställningar för hela klassen** nås både från Elever och från Vad eleverna ser, som i dag.
+- **Adresserna under Undervisning ändras inte.** Klassen, Material och Admin → Klasser får nya, och de gamla leder rätt.
+
 **Steg 2 är igång** sedan 2026-12-31. `main` (f3676527) är inmergad, med Havshoppet (#965) och de nya elevkontona (#1010).
 
 **Tillägg från Barista-assistenten vid starten:**
