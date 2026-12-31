@@ -11,6 +11,7 @@ z:na) och `rum-inne.js` (kameran). Figurerna själva står i [FIGURER-3D.md](../
 | [o-figur-sangar.webp](../o-figur-sangar.webp) | Våningssängen, hängmattan, golvmadrassen och enkelsängen, också svansar i närbild |
 | [o-figur-bakifran-och-platser.webp](../o-figur-bakifran-och-platser.webp) | Bakifrån, barnstol, fåtölj, barstol, kväll, den platta figuren i sängen, och sovande figurer bakifrån |
 | [o-figur-sasong.webp](../o-figur-sasong.webp) | Spöket, snögubben, fladdermusen, vampyren och renen, sittande och sovande |
+| [o-figur-hattar.webp](../o-figur-hattar.webp) | Höga hattar i sängarna, sedda bakifrån: tomtenissen med riddarhjälm och grodan med partyhatt |
 | [o-app-sover.webp](../o-app-sover.webp), [o-app-sitter.webp](../o-app-sitter.webp) | Ur appen, med djurens namnskyltar |
 
 **Ta om dem:** starta `PORT=4129 node server.mjs` och öppna `http://localhost:4129/preview/rum-3d-figur.html`. Skriv en av raderna i
@@ -64,6 +65,9 @@ Utan `vrid` är det elevens egen kamera. Bilderna ur appen är tagna i `preview/
   Tvättbjörnens, lejonets och rävens svanstippar syns inte som lösa prickar i någon av våra sängar.
 - **Huvudet** är aldrig under täcket. Elefantens snabel ligger ovanpå.
 - **Kepsen** och andra plagg är kvar på när figuren sover.
+- **Höga hattar:** figuren ligger längre ner i sängen när hatten är hög. Alla 42 figurer är räknade med de åtta högsta hattarna.
+  Ingen hatt går igenom gaveln i dubbelsängen, våningssängen eller golvmadrassen. I enkelsängen når tomtenissens hatt en
+  centimeter in i gaveln, och det syns inte. I hängmattan sticker hatten ut i luften mellan stolparna, högst 22 cm.
 - **Kameran** glider upp snett från sidan, så att ansiktet, täcket och z:na syns samtidigt. Den väljer den sida där rummet är störst.
 - **z:na** är vända mot kameran och stiger uppåt i bilden, så att de syns en och en.
 - **Andetagen mot ritandet:** den som sover ritas 12 gånger i sekunden, inte 60. Andetagen är så långsamma att det räcker, och datorn
