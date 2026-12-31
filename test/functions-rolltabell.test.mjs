@@ -106,6 +106,9 @@ const saMatch = (sid, format) => adb.doc(`liveSessions/${sid}`).set({
   startedAt: start(), durationSeconds: 600,
 });
 
+// Väljer bland det eleven själv har öppnat: den som inte är med har inget att välja.
+const INGET_VAL = ["guldrushChooseVictim", "datakuppChooseTarget", "datakuppGuessCode"];
+
 test("matchens elevfunktioner: ingen lärare får ett svar", async () => {
   const FN = {
     guldrush: ["guldrushAnswer", "guldrushOpenChest", "guldrushChooseVictim"],
@@ -118,13 +121,13 @@ test("matchens elevfunktioner: ingen lärare får ett svar", async () => {
     await saMatch(sid, format);
     const data = {
       sid, sessionId: sid, attemptId: "rtforsok01", q: { a: 2, b: 3, op: "mul" }, a: 2, b: 3, answer: 6, seq: 0, nr: 1,
-      qid: "2x3", index: 0, victimUid: "rt-elev", targetUid: "rt-elev", x: 1, z: 1, code: "x", fel: [],
+      qid: "2x3", index: 0, victimUid: "rt-elev", targetUid: "rt-elev", x: 1, z: 1, code: "123456", fel: [],
     };
     for (const n of namn) {
       for (const uid of Object.keys(LARARE)) {
         const r = await som(uid, n, data);
-        // Formfel får komma före kontrollen – men aldrig ett svar med uppgifter.
-        assert.ok(["permission-denied", "invalid-argument", "failed-precondition"].includes(r.kod), `${n} som ${uid}: ${JSON.stringify(r)}`);
+        // Hela formen är rätt, så svaret kommer från behörigheten (eller från att kontot inget har att välja).
+        assert.equal(r.kod, INGET_VAL.includes(n) ? "failed-precondition" : "permission-denied", `${n} som ${uid}: ${JSON.stringify(r)}`);
       }
     }
   }
@@ -145,11 +148,11 @@ test("Kurragömma: läraren med klassen och admin styr matchen", async () => {
 
 test("klassens schack och vänskapsmatcher: en elev i en annan klass, och en klasskamrat som inte spelar, får inget svar", async () => {
   const lobby = { classId: KLASS, motstandare: "rt-elev", till: "rt-elev", utmaningId: "utmaning1", ja: true };
-  const parti = { partiId: "rt-pagar", fran: "e2", till: "e4", val: "erbjud" };
+  const parti = { partiId: "rt-pagar", fran: "e2", till: "e4", handling: "erbjud" };
   const match = { matchId: "rt-match", val: "passa", svar: "1" };
   const nekas = async (uid, namn, data) => {
     const r = await som(uid, namn, data);
-    assert.ok(["permission-denied", "invalid-argument", "failed-precondition", "not-found"].includes(r.kod), `${namn} som ${uid}: ${JSON.stringify(r)}`);
+    assert.equal(r.kod, "permission-denied", `${namn} som ${uid}: ${JSON.stringify(r)}`);
   };
   for (const n of ["schackVanta", "schackSlutaVanta", "schackGaMed", "schackUtmana", "schackSvara", "mdUtmana", "mdSvara"]) await nekas("rt-annan", n, lobby);
   for (const uid of ["rt-annan", "rt-tredje"]) {
