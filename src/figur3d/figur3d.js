@@ -11,6 +11,7 @@
 //   figur.satRorelse("sitta", { hojd: 0.5 });
 //   if (figur.stega(dt)) … rita …
 //   await figur.kla(avatarItems);        { visas, saknas }
+//   figur.hatthojd();                    meter från hjässan till hattens topp i sängen, 0 utan hatt
 //   figur.slapp();
 //
 // Hela gränssnittet står i docs/FIGURER-3D.md.

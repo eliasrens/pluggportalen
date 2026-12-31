@@ -15,9 +15,10 @@
 //            platt = huvudet är platt ovanpå
 //            luva = så mycket högre de smala hattarna står på den som har en egen luva
 //   sticker  [{ namn, fot, spets, r }]   det som sticker upp genom hatten: öron, horn, antenn
-//   hals     { nacke, fram, axel, lyft, skagg }      bandets höjd (y) bak och fram. Bandet ligger nära kroppen, innanför armarna.
+//   hals     { nacke, fram, axel, lyft, skagg, utanpa, mellan }      bandets höjd (y) bak och fram. Bandet ligger nära kroppen, innanför armarna.
 //            axel = [från, till] grader från rakt fram där armen sitter, null när en lyft arm går fri från hela bandet
 //            lyft = så mycket högre de tjocka plaggen sitter vid sidorna (se halsar.js), skagg = skäggets yta(x, y)
+//            utanpa och mellan = { runt(a, y), lyft } vägen förbi axelplattor, för breda och smala plagg (krage i halsar.js)
 //   hand     { V, H, r }            händernas mitt [x, y, z]. H är till höger i bilden, där saker bärs (led handH)
 //   rygg     { yta(x, y), axlar, djup, sjunk, vingar }   yta = z baktill (negativt), axlar = y där en mantel börjar,
 //            djup = hur långt bak ryggen når, sjunk = så mycket djupare än andra den trycks ner i madrassen (skal, taggar),

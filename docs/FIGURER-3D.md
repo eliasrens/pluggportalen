@@ -58,6 +58,7 @@ figur.slapp();
 | `satAndas(pa)` | andningen av och på medan figuren lever |
 | `stega(dt)` | sekunder sedan förra bilden. Svarar `true` när bilden behöver ritas om |
 | `huvud()` | `{ x, y, z }` för huvudets mitt i gruppens meter, i den ställning rörelsen leder till. `null` tills figuren är laddad |
+| `hatthojd()` | hur långt hatten når ovanför hjässan i sängen, i meter längs sängen. 0 utan hatt och tills figuren är laddad. Mätt från huvudets översta punkt till hattens yttersta, med kontur. Lägg avståndet från `huvud()` till hjässan, 0,26 på de flesta, till för att räkna från huvudets mitt. Tal för alla hattar står under [Valen](#hattarna-och-halssakerna-1036-1) |
 | `visaSkugga(pa)` | gömmer och visar den mjuka fläcken under fötterna |
 | `satEgenljus(farg)` | färgen på det figuren lyser själv, se Ljuset |
 | `satEnkel(pa)` | byter mellan den hela och den enklare formen |
@@ -114,7 +115,7 @@ Samma recept med färre steg i varje form, mellan en fjärdedel och en tredjedel
 | Katten | 12 084 | 3 284 (27 %) | 23 738 | 7 098 |
 | Pingvinen | 8 516 | 2 547 (30 %) | 20 570 | 6 505 |
 
-Gränser i testet: 13 000 och 4 000 trianglar för en figur, 7 000 och 3 200 för ett plagg. Tyngst är fjäderboan (6 472) och luciakronan (6 268, i den enklare formen 3 056).
+Gränser i testet: 13 000 och 4 000 trianglar för en figur, 7 000 och 3 200 för ett plagg. Tyngst är fjäderboan (6 472) och luciakronan (6 268, i den enklare formen 3 056). Strecken där öron och horn går genom hatten kommer till, högst 3 030 och 760. Öronen själva räknas till figuren: de ritas en gång, med kroppen eller med hatten.
 
 ### Ritanrop
 
@@ -140,7 +141,7 @@ Det som går runt kroppen, huvudet eller en arm finns i `runtom.js`: remsor, ban
 
 Bygger receptet ett eget `rutnat` frågar det `antal(steg)`.
 
-`matt` måste stämma med det som ritas, för det är allt kläderna vet om figuren. Alla fält står överst i `fasten.js`. Det som skiljer sig från räven anges, resten fylls i. Det som sticker upp genom en hatt (öron, horn, antenn) står i `sticker`.
+`matt` måste stämma med det som ritas, för det är allt kläderna vet om figuren. Alla fält står överst i `fasten.js`. Det som skiljer sig från räven anges, resten fylls i. Det som sticker upp genom en hatt (öron, horn, antenn) står i `sticker`, och delarna märks i `delar()`: `uppstick(…)` för det som ska flyttas ut med hatten, `orubbat(…)` för stora öron som syns bredvid den ändå. De ritas med hatten när figuren har en, så att strecket runt dem blir helt.
 
 - **Armarna** sitter vid kroppens sida, mitt i djupet (z = 0 i `LEDER`). `armar(farg)` i `delar.js` ger standardkroppens två. Har figuren egna armar ska axeln stå på samma ställe i `arm()` och `matt.leder`, och handen på samma ställe i `matt.hand`.
 - **`vila`** har också det som skiljer i rörelserna: `ga` (hur långt ut armen är när figuren går), `sving` (hur långt den svänger), `upp` (när den vinkar), `lut` (hur långt framåt den lutar då), `sova` och `sitt` (hur långt ut armen är i sängen och när den sitter, mer för den som har bred kropp).
@@ -153,7 +154,7 @@ Bygger receptet ett eget `rutnat` frågar det `antal(steg)`.
 
 **Hatten är lika stor på figuren som i dagens bild**, alltså `HATT.bredd` och `HATT.djup`. Öron, horn och antenner som syns utanför eller genom hatten i dagens bild ska göra det i 3D också. Gör inte hatten större för att gömma dem.
 
-- Det som döljs av hatten i bilden ska rymmas i den i 3D. Biets antennknoppar och Megarobotens antenner sitter därför en aning längre in än i bilden.
+- Det som döljs av hatten i bilden ska rymmas i den i 3D, och det som syns tydligt ska synas. Biets antennknoppar och Megarobotens antenner sitter därför en aning längre in än i bilden.
 - **Roboten är undantaget, i alla fem utseenden.** Hatten har rätt storlek men sitter högre än i bilden: 4 mått på roboten, 6 på Megaroboten och 9 på stegen efter. Den lutar 12 grader bakåt. Huvudet är en låda med platt ovansida, och på bildens höjd hade lådans hörn gått rakt igenom hatten.
 - **Grodans hatt** har också rätt storlek, men sitter högre och lutar bakåt, se [Valen](#figurerna-mot-kläderna-1033).
 - **Undersidan** (`insida()` i `hattar.js`) är en skiva i hattens mörka färg, vänd neråt. Den syns när figuren ligger i sängen, och mellan ögonen på en hatt som lutar. Utan den, eller med en skiva som är vänd åt båda hållen, blir det svarta fläckar.
@@ -171,7 +172,7 @@ export const recept = hattrecept(partyhatt, 18.6); // 18.6 = höjden där hatten
 
 | Plats | Led | Mått att läsa |
 |---|---|---|
-| hatt | `huvud` | `hatt`, `sticker`. En tät hatt anger `tacker`, se `hattar.js`. Rita hatten för standardhuvudet, med formerna i `hattar.js`, och låt `hattrecept` flytta den |
+| hatt | `huvud` | `hatt`, `sticker`. Når hatten längre ut än i bilden anges `stick`, se `hattar.js`. Rita hatten för standardhuvudet, med formerna i `hattar.js`, och låt `hattrecept` flytta den |
 | ansikte | `huvud` | `ansikte.yta`, `ansikte.ogon`, `ansikte.mun`, `huvud.bredd(y)` för skalmar |
 | hals | `bal` | `kropp.runt`, `hals`. Vägen runt halsen finns i `halsar.js`: `krets` för tunna band, `krage` för tjocka plagg |
 | hand | `handH` | `hand.H`. Leden hålls upprätt när armen svänger |
@@ -295,7 +296,7 @@ Bilder: [alla 23 hattar bredvid dagens bild](figurer-3d/hattar.webp), [alla 10 h
 
 ## Tester
 
-`test/figur3d-rum.test.js` (det rummet räknar med), `test/figur3d-klader.test.js` (ritanrop, klädval, frigöring) och `test/figur3d-register.test.js` (katalogerna, recepten, laddningen). `test/figur3d-figurer.test.js` jämför de 21 med dagens konst: färgerna, att ingen del är lös och att fästena stämmer. `test/figur3d-halsband.test.js` prövar lyfta armar på alla utseenden: varje pärla är hel utanför armen eller helt dold, handen går inte in i huvudet, och armarna går fria från svansen genom hela steget. `test/figur3d-egna.test.js` gör samma sak som testet för de 21 för de sex och robotens steg, och prövar valet av steg, hattens storlek, halsbandet och armarnas plats på alla. `test/figur3d-plagg-hatt-hals.test.js` prövar att armarna går fria från alla halssaker på alla figurer i alla rörelser, och att varje hatt når ner i huvudet. `test/figur3d-sasong.test.js` prövar de tolv på samma sätt, att det egna plagget ryms under ett köpt, och att en säsongsfigur inte laddar säsongens konst. Listan över det som saknar 3D ska stämma exakt: testet blir rött både när ett id saknas i listan och när ett står kvar för länge.
+`test/figur3d-rum.test.js` (det rummet räknar med), `test/figur3d-klader.test.js` (ritanrop, klädval, frigöring) och `test/figur3d-register.test.js` (katalogerna, recepten, laddningen). `test/figur3d-figurer.test.js` jämför de 21 med dagens konst: färgerna, att ingen del är lös och att fästena stämmer. `test/figur3d-halsband.test.js` prövar lyfta armar på alla utseenden: varje pärla är hel utanför armen eller helt dold, handen går inte in i huvudet, och armarna går fria från svansen genom hela steget. `test/figur3d-egna.test.js` gör samma sak som testet för de 21 för de sex och robotens steg, och prövar valet av steg, hattens storlek, halsbandet och armarnas plats på alla. `test/figur3d-plagg-hatt-hals.test.js` prövar att armarna går fria från alla halssaker på alla figurer i alla rörelser, att varje hatt når ner i huvudet, och att öron, horn och antenner som syns bredvid hatten i dagens bild syns i 3D med ett helt streck. `test/figur3d-sasong.test.js` prövar de tolv på samma sätt, att det egna plagget ryms under ett köpt, och att en säsongsfigur inte laddar säsongens konst. Listan över det som saknar 3D ska stämma exakt: testet blir rött både när ett id saknas i listan och när ett står kvar för länge.
 
 ## Valen
 
@@ -391,13 +392,22 @@ Elias tyckte att armarna satt för långt fram. [Före och efter](figurer-3d/arm
 
 - **Smala hattar står på hjässan.** I den platta bilden ligger hatten ovanpå pannan. Huvudet i 3D är runt, så en hatt som är smalare än huvudet når inte lika långt ner. Toppen och bredden är bildens.
 - **Baksidan** har samma märken som framsidan (stjärna, prickar, juveler), som i dagens bild bakifrån. Pumpans ansikte finns bara fram.
-- **Kronorna** har sex uddar runt om. Framifrån syns tre, som i bilden.
+- **Kronorna** har sex uddar runt om. Framifrån syns tre, som i bilden. Väggens kontur smalnar av upp mot spetsen, för annars blir udden platt från sidan (`kanter` i `krona()`).
 - **Pumpan och riddarhjälmen** är små och sitter på hjässan. Ansiktet syns helt.
 - **Öronmuffarna** sitter vid sidan av huvudet, lite lägre än i bilden. Bygeln går i en båge över hjässan. Mellanrummet under den finns i bilden också.
 - **Luciakronans lågor** är stilla, med ett mjukt sken. Tre av de åtta ljusen står bak, så att kronan är hel från alla håll.
 - **Blommorna i kransen** har inget eget streck. Med streck blev de svarta klumpar i 3D.
-- **Öron, horn och antenner** går genom de smala hattarna eller syns bredvid dem, som i bilden. I tomtemössan, vintermössan, stråhatten, kockmössan, vikingahjälmen och kepsen går bara spetsen ut, och en avskuren spets blir en lös prick från sidan. Därför ritas inte det som är märkt `doljs` i figurens recept under dem (`tacker`). Under de tre första ritas figurens `spetsar` i stället: hela bitar med kontur. Rådjuret, draken och Megaroboten har sådana.
-- **Syns inte fast de skymtar i bilden:** biets antennknoppar i tomtemössan, vintermössan och stråhatten (knoppen är svart och blir en lös prick från sidan), kaninens öron i tomtemössan och stråhatten (hatten är rund och når utanför öronen), och rådjurets, drakens och Megarobotens spetsar i kockmössan (den är bredare än spetsarna).
+- **Öron, horn, antenner och tofsar som syns tydligt i bilden syns i 3D också**, och går rakt ut genom hatten med ett streck runt där de möter den (`genom.js`). Hatten är rund i 3D och når längre ut än i den platta bilden. Därför flyttas delen lika mycket: utåt på en tät hatt, uppåt på en krona, så att den syns mellan uddarna. Så långt står i hattens recept (`stick`) och foten sitter kvar i huvudet. Utan hatt ser figuren ut som förut. Testet jämför med ytan som syns i dagens bild (`test/helpers/figur3d-bildytor.js`), minst 60 procent av den.
+- **Från sidan** ser man delen komma ut genom hattens sida. I dagens platta bild finns ingen sådan vy.
+- **Några delar syns mer än i bilden:** kaninens öron i tomtemössan och stråhatten, grisens i stråhatten, getens horn i tomtemössan och Taggrobotens taggar i de täta hattarna. En hel del med kontur kan inte bli mindre än så utan att bli en lös flisa.
+- **Fyra små spetsar får döljas**, och räknas inte i testet. Alla är under 7 kvadratenheter i dagens bild, en flisa utanför hattens kant:
+
+| Figur | Hatt | Skäl |
+|---|---|---|
+| Biet | vintermössan | bara kanten av den svarta knoppen syns i bilden. I 3D hade det blivit en lös prick |
+| Kaninen | vintermössan | bara örats kontur syns i bilden, utan öra innanför |
+| Kaninen | vikinghjälmen | samma sak, och hjälmens egna horn sitter framför |
+| Rådjuret | kockmössan | bara hornens yttersta spets. Den syns i 3D ändå, men räknas inte |
 - **Häxkattens måne** syns under de smala hattarna. Bara kepsen skymmer den.
 - **Robotens bygel** (djuröron, kattöron, monsterhorn, renhorn) syns bara mitt på det platta huvudet. Ändarna går in i det.
 
@@ -409,6 +419,41 @@ Elias tyckte att armarna satt för långt fram. [Före och efter](figurer-3d/arm
 - **Slipsens knut** sitter under hakan. I bilden ligger den ovanpå hakan.
 - **Halsduken och den stickade** har en ände på ryggen också, som i dagens baksida.
 - **Vampyrkragen** är öppen fram och vikt utåt närmast öppningen, så att det lila syns framifrån. Bakifrån är den en låg mörk krage.
-- **Kraftrobotens axelplattor** ligger under det tjocka, medaljen och amuletten, som går runt plattorna (`platar` i receptet). Pärlhalsbandet går under dem. En lyft arm vrids lite längre ut än på de andra robotarna, så att den inte går igenom plagget. I bilden ligger halsdukarna under plattorna.
+- **Axelplattorna på Kraftroboten och Megaroboten** (`platar` i receptet): fjäderboan ligger utanpå dem, som i bilden (`hals.utanpa`). På Kraftroboten ligger halsdukarna, prickscarfen, slipsens band, flugans band och vampyrkragen mellan plattorna, och plattorna syns hela (`hals.mellan`). Medaljens och amulettens band går också ner mellan dem, och pärlhalsbandet går under dem. Megaroboten har smalare plattor, och där räcker kroppens egen kant. Axlarna sitter 2,5–3 mått längre ut och 5–6 mått lägre än i bilden, så att en lyft arm går fri från boan. [Kraftroboten före och efter](figurer-3d/kraftrobot-halssaker-fore-efter.webp).
 - **Vampyrkragen** följer med plattan ner på elefanten. På tomtenissen ligger spetsarna utanpå skägget (`hals.skagg`), så de sitter högre än i bilden.
 - **Igelkottens taggkrage** under hakan ligger innanför halsduken, medaljen och amuletten. De andra taggarna sticker upp bredvid den.
+
+**Hattarna i sängen**
+
+Så långt når hatten ovanför hjässan när figuren sover, i meter. Hattarna har bildens storlek och ändras inte för sängens skull.
+
+| Hatt | Största | De flesta | Tomtenissen | Grodan | Robotarna | Lejonet, pumpgubben |
+|---|---|---|---|---|---|---|
+| `keps` | **0,34** | 0,26 | 0,26 | 0,34 | 0,33 | 0,29 |
+| `partyhatt` | **0,41** | 0,29 | 0,41 | 0,37 | 0,33 | 0,31 |
+| `krona` | **0,40** | 0,28 | 0,40 | 0,35 | 0,34 | 0,31 |
+| `tomtemossa` | **0,37** | 0,26 | 0,37 | 0,33 | 0,29 | 0,28 |
+| `trollkarlshatt` | **0,39** | 0,27 | 0,39 | 0,35 | 0,31 | 0,30 |
+| `vintermossa` | **0,41** | 0,29 | 0,41 | 0,37 | 0,36 | 0,32 |
+| `strahatt` | **0,35** | 0,24 | 0,35 | 0,31 | 0,27 | 0,26 |
+| `cowboyhatt` | **0,35** | 0,24 | 0,35 | 0,31 | 0,27 | 0,26 |
+| `kockmossa` | **0,41** | 0,29 | 0,41 | 0,36 | 0,34 | 0,32 |
+| `vikinghjalm` | **0,38** | 0,27 | 0,38 | 0,34 | 0,33 | 0,29 |
+| `riddarhjalm` | **0,42** | 0,30 | 0,42 | 0,38 | 0,34 | 0,33 |
+| `djuroron` | **0,39** | 0,28 | 0,39 | 0,35 | 0,27 | 0,30 |
+| `myst-blomkrans` | **0,22** | 0,10 | 0,22 | 0,17 | 0,11 | 0,13 |
+| `myst-manhatt` | **0,35** | 0,24 | 0,35 | 0,31 | 0,27 | 0,26 |
+| `myst-stjarnkrona` | **0,40** | 0,29 | 0,40 | 0,36 | 0,34 | 0,31 |
+| `hw-kattoron` | **0,40** | 0,29 | 0,40 | 0,36 | 0,28 | 0,31 |
+| `hw-monsterhorn` | **0,39** | 0,27 | 0,39 | 0,35 | 0,27 | 0,30 |
+| `hw-haxhatt` | **0,39** | 0,27 | 0,39 | 0,35 | 0,31 | 0,30 |
+| `hw-pumpahuvud` | **0,39** | 0,28 | 0,39 | 0,35 | 0,34 | 0,30 |
+| `jul-tomteluva` | **0,37** | 0,25 | 0,37 | 0,33 | 0,32 | 0,28 |
+| `jul-renhorn` | **0,40** | 0,29 | 0,40 | 0,36 | 0,28 | 0,31 |
+| `jul-oronmuffar` | **0,32** | 0,21 | 0,32 | 0,28 | 0,20 | 0,23 |
+| `jul-luciakrona` | **0,35** | 0,23 | 0,35 | 0,30 | 0,27 | 0,26 |
+
+- **Mätt så här:** figuren ligger i `sova`, och måttet är avståndet längs sängen (−z) från hjässan till hattens yttersta punkt, med kontur. Hjässan är huvudets översta punkt, utan öron och utan kontur. Skalan är figurens vanliga, 80 mått i bilden på en meter. Alla 42 figurer och robotens fyra senare utseenden är mätta. "Största" är över alla figurer.
+- **`figur.hatthojd()`** ger samma tal i koden för figuren och hatten den bär.
+- **Undantagen:** tomtenissen har hatten uppe på sin luva. Grodans och robotarnas hattar sitter högre. Lejonet och pumpgubben har lägre hjässa än de andra, men hatten sitter på samma plats. Spöket ligger 1 cm under de flesta.
+- **Höga hattar går genom sänggaveln i provsidans säng:** partyhatten, trollkarlshatten, häxhatten (`hw-haxhatt`) och renhornen (`jul-renhorn`), och på grodan också vikinghjälmen, kockmössan och kattöronen (`hw-kattoron`). Provsidans säng är en attrapp med fast avstånd till gaveln. Hattarna är inte ändrade för det.
