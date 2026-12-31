@@ -10,7 +10,7 @@ import { skapaInneRigg } from "./helpers/rum3d-inne.js";
 import { bilder } from "./helpers/tre-rig.js";
 
 installeraFirebaseStubbe();
-let rigg, T, laddaUtseende, receptAv, skapaGolv, REGISTER, namnet, ALLA, SANGAR, SITTPLATSER;
+let rigg, T, laddaUtseende, receptAv, skapaGolv, REGISTER, sovplats, tackeYta, namnet, ALLA, SANGAR, SITTPLATSER;
 before(async () => {
   rigg = await skapaInneRigg();
   ({ T } = rigg);
@@ -18,6 +18,8 @@ before(async () => {
   ({ receptAv } = await import("../src/rum3d/rum-ledigt.js"));
   ({ skapaGolv } = await import("../src/rum3d/rum-golv.js"));
   ({ REGISTER } = await import("../src/figur3d/register.js"));
+  ({ sovplats } = await import("../src/rum3d/rum-vila.js"));
+  ({ tackeYta } = await import("../src/rum3d/rum-tacke.js"));
   const { GRUPPER } = await import("../src/rum3d/recept.js"), { getItem } = await import("../src/shop-items.js");
   namnet = (id) => getItem(id)?.name ?? "";
   ALLA = Object.values(GRUPPER).flatMap(Object.keys);
@@ -75,6 +77,17 @@ test("alla sängar, åt alla håll: tipset, huvudet på kudden, och hela kroppen
     const [t0, t1] = spann(form.map((p) => p.langs)), [s0, s1] = spann(form.map((p) => p.sida));
     const ute = kropp.filter((p) => p.langs > t0 + 0.12 && p.y > sov.hojd - 0.1 && (p.langs > t1 || p.sida < s0 || p.sida > s1 || p.y > lada.max.y));
     if (ute.length) fel.push(`${vad}: ${ute.length} hörn utanför täcket, till ${Math.max(...ute.map((p) => p.sida)).toFixed(2)} (${s1.toFixed(2)}), langs ${Math.max(...ute.map((p) => p.langs)).toFixed(2)} (${t1.toFixed(2)}), y ${Math.max(...ute.map((p) => p.y)).toFixed(2)} (${lada.max.y.toFixed(2)})`);
+    // Tyget ligger ovanpå varje del av kroppen, också mellan sängens kanter.
+    const matt = g.inne.figur.matt(), yta = tackeYta(sovplats({ nyckel: id, recept: receptAv(id), plats: { ...MITT, r } }, matt), matt), at = sov.langs === "x" ? -1 : 1;
+    const over = ({ sida, langs }) => sov.hojd + yta(sida * at, langs), genom = kropp.filter((p) => p.langs > t0 + 0.1 && p.y > over(p) + 0.005);
+    if (genom.length) fel.push(`${vad}: ${genom.length} hörn genom täcket, som mest ${Math.max(...genom.map((p) => p.y - over(p))).toFixed(3)}`);
+    // Från elevens kamera skymmer täcket inte ansiktet.
+    g.steg(40);
+    const oga = till(g.scen.tre.kamera.position), nasa = { langs: mitt, sida: (spann(huvud.map((h) => h.sida))[0] + spann(huvud.map((h) => h.sida))[1]) / 2, y: spann(huvud.map((h) => h.y))[1] - 0.1 };
+    for (let k = 0.02; k < 1; k += 0.02) {
+      const p = { langs: nasa.langs + (oga.langs - nasa.langs) * k, sida: nasa.sida + (oga.sida - nasa.sida) * k, y: nasa.y + (oga.y - nasa.y) * k };
+      if (p.langs > t0 && p.langs < t1 && p.sida > s0 && p.sida < s1 && p.y < over(p)) { fel.push(`${vad}: täcket skymmer ansiktet`); break; }
+    }
     g.stang();
   }
   assert.equal(fel.join("\n"), "");
@@ -235,6 +248,24 @@ test("den som sover eller sitter kostar högst ett ritanrop mer än den som stå
     g.steg(25);
     const vilar = kostar(g.scen.varld);
     assert.ok(vilar <= star + 1 && vilar <= 5, `${id}: ${star} → ${vilar}`);
+    g.stang();
+  }
+});
+
+test("kameran glider upp över sängen när figuren sover och ner igen. Med minskad rörelse är den där direkt", async () => {
+  for (const lugnt of [false, true]) {
+    const g = vid("sang", 0, { utseende: await i3d("fox", [], lugnt), lugnt }), oga = () => g.scen.tre.kamera.position.clone(), fore = oga();
+    g.ner("e");
+    g.steg(1, 0.05);
+    const forsta = oga();
+    g.steg(60);
+    const framme = oga();
+    assert.ok(framme.y > fore.y + 0.4, `${framme.y}`);
+    assert.equal(forsta.distanceTo(framme) < 0.01, lugnt);
+    g.upp("e");
+    g.tryck("e");
+    g.steg(60);
+    assert.ok(Math.abs(oga().y - fore.y) < 0.01);
     g.stang();
   }
 });
