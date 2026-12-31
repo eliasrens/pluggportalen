@@ -6,7 +6,7 @@
 //   await v.starta("#/elev/rum");          ny sida på adressen, allt laddat och kameran stilla
 //   const slapp = v.haller("getFarm");     laddningen väntar tills slapp() körs
 //     getFarm, gardmodul (bara första gården i filen), by, elev, grannby (eller "grannby:<klass>"),
-//     rumkod (3D-rummets kod, varje gång)
+//     rumkod och sasong (3D-rummets och säsongens kod, varje gång)
 //   v.till("#/elev/gard");  v.bakat();     byter adress, som eleven
 //   await v.vanta(100);                    så många ms går
 //   await v.lugn();                        allt har laddat och kameran står still
@@ -180,7 +180,7 @@ export async function skapaVarld() {
     },
     fel: [], rum: new Set(), oppningar: 0, gardKnapp: "hus", lugnt: false,
     vid: (namn) => grindar.get(namn)?.lofte,
-    async rumkod(ladda) { await v.vid("rumkod"); return ladda(); },
+    async ladda(grind, hamta) { await v.vid(grind); return hamta(); },
   };
 
   const doc = Object.assign(new El(null, "document"), { createElement: (t) => new VarldEl(doc, t), activeElement: null });
@@ -205,10 +205,14 @@ export async function load(url, ctx, next) {
   if (kod) return { shortCircuit: true, format: "module", source: kod };
   const svar = await next(url, ctx);
   if (url !== ${JSON.stringify(`${SRC}pages-varld.js`)}) return svar;
-  // En modul laddas bara en gång. Här får varje import() av rummet vänta, som på ett långsamt nät.
-  const fore = 'import("./rum3d/rum-sida.js")', delar = String(new TextDecoder().decode(svar.source)).split(fore);
-  if (delar.length !== 2) throw new Error("riggen hittar inte importen av rum-sida.js");
-  return { ...svar, source: delar.join("${V}.rumkod(() => " + fore + ")") };
+  // En modul laddas bara en gång. Här får varje import() av dem vänta, som på ett långsamt nät.
+  let source = new TextDecoder().decode(svar.source);
+  for (const [grind, fil] of [["rumkod", "./rum3d/rum-sida.js"], ["sasong", "./season-world.js"]]) {
+    const fore = 'import("' + fil + '")', delar = source.split(fore);
+    if (delar.length !== 2) throw new Error("riggen hittar inte importen av " + fil);
+    source = delar.join('${V}.ladda("' + grind + '", () => ' + fore + ")");
+  }
+  return { ...svar, source };
 }`;
   register(`data:text/javascript,${encodeURIComponent(krok)}`);
 

@@ -73,6 +73,24 @@ test("samma sak när eleven redan har varit på platsen: kamerorna finns", async
   }
 });
 
+test("vidare till rummet medan huvudkameran åker till platsen intill, andra besöket", async () => {
+  for (const [hem, plats] of [
+    ["#/elev/hus", "#/elev/kompis?id=bilal"], ["#/elev/by", "#/elev/grannby?id=4b"], ["#/elev/by", "#/elev/grannhus?id=dani&klass=4b"],
+  ]) {
+    await v.starta(hem);
+    for (const hash of [plats, hem]) {
+      v.till(hash);
+      await v.lugn();
+      arPa(hash);
+    }
+    v.till(plats);
+    await v.vanta(100);
+    v.till("#/elev/rum");
+    await v.lugn();
+    arPa("#/elev/rum", `${hem} → ${plats} → rum`);
+  }
+});
+
 test("hus → by → rum medan byn hämtas: rummet är öppet", async () => {
   await v.starta("#/elev/hus");
   const slapp = v.haller("by");

@@ -73,3 +73,15 @@ test("direkt till rummet med adressen, och till en annan sida medan koden laddas
   await v.lugn();
   arPa("#/elev/shop");
 });
+
+test("omladdning i rummet: rummet öppnas också när dess kod är klar före resten av sidan", async () => {
+  const slapp = v.haller("sasong");
+  v.oppna("#/elev/rum");
+  await v.lugn();
+  assert.equal(v.lage().niva, null, "sidan har inte visats än");
+  const fore = v.oppningar;
+  slapp();
+  await v.lugn();
+  arPa("#/elev/rum");
+  assert.equal(v.oppningar - fore, 1);
+});
