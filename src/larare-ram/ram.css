@@ -76,6 +76,7 @@ body.larare-meny #larare-ram { display: block; }
 .lm-vem { display: block; padding: var(--lu-avst-8) var(--lu-avst-12); color: var(--lu-text-svag); font-size: var(--lu-text-1); overflow-wrap: anywhere; }
 
 .lm-topp, .lm-sloja { display: none; }
+body.larare-meny #app:focus { outline: none; } /* får fokus när en träff i sökningen har öppnat sidan */
 
 /* --- Smal meny: ikon med namnet under -------------------------------------------- */
 @media (min-width: 800px) and (max-width: 1099px) {

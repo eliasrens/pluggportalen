@@ -325,9 +325,9 @@ export function visaMeny(adress = window.location.hash.slice(1)) {
 /**
  * Sidans plats i menyn. Vänstermenyn ligger bredvid sidorna och ritas inte om när man byter sida:
  * här får den veta vilken sida som visas. Det som returneras läggs överst på sidan: flikarna, om sidan
- * har några (Prov), annars ingenting synligt. klasser = klasserna sidan redan har läst.
+ * har några (Prov), annars ingenting synligt. klasser och elever() = det sidan redan har läst.
  */
-export function teacherNav(ctx, active, { klasser } = {}) {
+export function teacherNav(ctx, active, { klasser, elever } = {}) {
   visaMeny();
   const nu = TEACHER_TABS.find((t) => t.key === active);
   const rad = nu?.under || nu?.key;
@@ -335,7 +335,7 @@ export function teacherNav(ctx, active, { klasser } = {}) {
   const topp = el(flikar.length ? `<nav class="teacher-subnav" aria-label="${esc(flikar[0].label)}">${flikar.map((t) =>
     `<a class="tsub${t.key === active ? " active" : ""}" href="${t.hash}"${t.key === active ? ' aria-current="page"' : ""}>${icon(t.icon)}<span>${esc(t.title)}</span></a>`).join("")}</nav>`
     : `<div class="teacher-topp"></div>`);
-  import("./larare-ram/ram.js").then((m) => m.visaRam(ctx, rad || "", { klasser }), (err) => {
+  import("./larare-ram/ram.js").then((m) => m.visaRam(ctx, rad || "", { klasser, elever }), (err) => {
     console.error("Menyn kunde inte laddas:", err);
     topp.before(el(`<div class="msg error">Menyn kunde inte laddas – ladda om sidan om en stund.</div>`));
   });

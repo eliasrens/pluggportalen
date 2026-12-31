@@ -2,6 +2,7 @@
 // Prov (#740, spec §5.1–§5.2, ny design #996): fliken Provtillfällen
 //   #/larare/prov/tillfallen        det som pågår och väntar överst, avslutade hopfällda.
 //                                   Klick på raden öppnar detaljerna (ur det som är läst)
+//   … ?oppen=avslutade              samma lista med de avslutade framme (från sökningen, #998)
 //   #/larare/prov/tillfalle?t=<id>  översikten under provet: prov-tillfalle-sida.js
 //   korIKlass(ctx, prov)            rutan "Kör i klass" (§5.2, prov-tillfalle-rutor.js)
 //                                   – B:s knapp i "Mina prov" (#739) anropar den
@@ -10,6 +11,7 @@
 
 import { errText, esc, isTeacher, renderGate, teacherNav } from "../teacher-shared.js";
 import { getClasses } from "../data-classes.js";
+import { getParams } from "../ui.js";
 import { formatKlockslag } from "../class-lock.js";
 import { syncServerClock } from "../data-class-lock.js";
 import { filterClasses, myRole } from "../teacher-role.js";
@@ -64,7 +66,7 @@ export async function pageProvTillfallen(ctx) {
   if (!kvar()) return;
 
   const fel = h("div", {}), lista = h("div", {});
-  const st = { avslutadeOppen: null };
+  const st = { avslutadeOppen: getParams().oppen === "avslutade" || null };
   const yta = detaljyta({ lista: h("div", {}, huvud, fel, lista), sidnamn: "Provtillfällen", visa: (id) => {
     const tf = tillfallen.find((x) => x.id === id);
     return tf ? detalj(tf) : null;

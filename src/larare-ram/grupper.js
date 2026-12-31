@@ -44,6 +44,12 @@ export function skapaGrupper({ arOmladdad = omladdad } = {}) {
       spara();
       return oppna.has(grupp);
     },
+    /** Sökningen ledde till en sida i gruppen: den öppnas även när man redan står där. */
+    oppna(grupp) {
+      if (!FALLBARA.includes(grupp) || oppna.has(grupp)) return;
+      oppna.add(grupp);
+      spara();
+    },
     /** Man kom till en sida. Är den ny öppnas dess grupp; de andra ligger kvar. Svarar om sidan är ny. */
     kom(nySida, grupp) {
       if (nySida === sida) return false;
