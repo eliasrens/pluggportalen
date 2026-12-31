@@ -9362,6 +9362,7 @@ body.larare-meny { --lm-bredd: 256px; --lm-topp: 0px; padding-left: var(--lm-bre
   flex-wrap: wrap;
   align-items: baseline;
   gap: 6px 12px;
+  margin-bottom: 12px;
 }
 .teacher-dark .mk-namn {
   margin: 0;

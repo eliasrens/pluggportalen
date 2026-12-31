@@ -29,7 +29,7 @@ function marken(c, nu) {
 
 /** Rullgardinen. Svarar { el, rita({ klasser, vald, sok }) }. */
 export function klassRullgardin({ valj }) {
-  const el = h("select", { class: "lu-inmatning lm-klassrulle", "aria-label": "Välj klass", on: { change: () => { if (el.value) valj(el.value); } } });
+  const el = h("select", { class: "lu-inmatning lm-klassrulle", name: "klass", "aria-label": "Välj klass", on: { change: () => { if (el.value) valj(el.value); } } });
   let ritad = "";
   return {
     el,
@@ -51,7 +51,7 @@ export function klassRullgardin({ valj }) {
 export function klassval({ valj }) {
   let lage = { klasser: [], vald: null }, ritad = "";
   const rulle = klassRullgardin({ valj });
-  const falt = h("input", { type: "search", class: "lu-inmatning lm-klassfilter", placeholder: "Sök klass…", "aria-label": "Sök klass", autocomplete: "off", on: {
+  const falt = h("input", { type: "search", name: "sok-klass", class: "lu-inmatning lm-klassfilter", placeholder: "Sök klass…", "aria-label": "Sök klass", autocomplete: "off", on: {
     input: () => ritaRulle(),
     keydown: (e) => {
       if (e.key !== "Enter") return;
@@ -61,9 +61,8 @@ export function klassval({ valj }) {
     },
   } });
   const knappar = h("div", { class: "lm-klassknappar", role: "group", "aria-label": "Välj klass" });
-  const marke = h("span", { class: "lm-klassmarken" });
   const tom = h("span", { class: "lu-svag" }, "Inga klasser än");
-  const el = h("div", { class: "lm-klass" }, h("span", { class: "lm-klassord" }, ikon("users"), h("span", {}, "Klass")), falt, knappar, h("span", { class: "lm-klassrad" }, rulle.el, marke), tom);
+  const el = h("div", { class: "lm-klass" }, h("span", { class: "lm-klassord" }, ikon("users"), h("span", {}, "Klass")), falt, knappar, rulle.el, tom);
   const ritaRulle = () => rulle.rita({ ...lage, sok: falt.hidden ? "" : falt.value });
 
   function rita(nytt) {
@@ -75,11 +74,9 @@ export function klassval({ valj }) {
     tom.hidden = !!klasser.length;
     rulle.el.hidden = !klasser.length;
     ritaRulle();
-    const c = klasser.find((k) => k.id === vald);
     const bild = JSON.stringify([vald, klasser.map((k) => [k.id, namn(k), !!activeLock(k, nu), schemaPa(k), studentCount(k)])]);
     if (bild === ritad) return;
     ritad = bild;
-    marke.replaceChildren(...(c ? marken(c, nu) : []));
     // Fokus stannar på samma klass när knapparna ritas om.
     const fokus = knappar.contains(document.activeElement) ? document.activeElement.dataset.klass : null;
     knappar.replaceChildren(...(manga ? [] : klasser.map((k) => h("button", { type: "button", class: "lm-klassknapp", "data-klass": k.id, "aria-pressed": String(k.id === vald),

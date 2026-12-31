@@ -143,10 +143,7 @@ export async function mountKlassen(ctx) {
     const sammaKlass = val.id === visad.id;
     Object.assign(nu, { sida, del: val.del, oppen: val.oppen });
     store.selectedId = val.id;
-    if (nySida) {
-      topp.replaceChildren(teacherNav(ctx, sida, { klasser: store.classes }), teacherHead(ctx, sida));
-      window.scrollTo(0, 0);
-    }
+    if (nySida) topp.replaceChildren(teacherNav(ctx, sida, { klasser: store.classes }), teacherHead(ctx, sida));
     update();
     if (nySida || !sammaKlass) return;
     // Samma sida och klass, en annan del: bakåtknappen eller en länk.
@@ -193,7 +190,7 @@ async function ritaInnehall(ctx, cls, host, store, nu) {
 function ritaSektioner(ctx, cls, host, store, nu) {
   if (nu.sida === "ser") {
     return withLoading(host, "Vad eleverna ser", async () =>
-      (await import("./teacher-mina-ser.js")).renderVadElevernaSer(ctx, cls, host, store));
+      (await import("./teacher-mina-ser.js")).renderVadElevernaSer(ctx, cls, host, store, nu));
   }
   const keys = sidSektioner(klassSida(nu.sida), nu.admin);
   if (keys.length === 1) {

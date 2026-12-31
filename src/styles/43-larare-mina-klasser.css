@@ -23,6 +23,7 @@
   flex-wrap: wrap;
   align-items: baseline;
   gap: 6px 12px;
+  margin-bottom: 12px;
 }
 .teacher-dark .mk-namn {
   margin: 0;

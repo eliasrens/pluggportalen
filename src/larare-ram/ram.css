@@ -53,11 +53,9 @@ body.larare-meny #larare-ram { display: block; }
 .lm-klassnamn { min-width: 0; padding: 4px 0 3px; border-bottom: 2px solid transparent; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .lm-klassknapp[aria-pressed="true"] .lm-klassnamn { border-bottom-color: var(--lu-markering); }
 .lm-marke { display: inline-grid; flex: none; color: var(--lu-text-svag); font-size: var(--lu-text-1); }
-.lm-klassrad { display: none; align-items: center; gap: var(--lu-avst-4); }
-.lm-manga .lm-klassrad { display: flex; }
+.lm-klass:not(.lm-manga) .lm-klassrulle { display: none; }
 .lm-klassfilter { width: 100%; }
-#larare-ram .lm-klassrulle { flex: 1; width: 100%; min-width: 0; font-weight: 650; text-overflow: ellipsis; }
-.lm-klassmarken { display: flex; gap: var(--lu-avst-4); }
+#larare-ram .lm-klassrulle { width: 100%; min-width: 0; font-weight: 650; text-overflow: ellipsis; }
 
 /* --- Profilen ---------------------------------------------------------------- */
 .lm-profil { position: relative; padding-top: var(--lu-avst-4); border-top: 1px solid var(--lu-linje); }
@@ -77,15 +75,15 @@ body.larare-meny #larare-ram { display: block; }
 @media (min-width: 800px) and (max-width: 1099px) {
   .lm-meny { container-type: normal; padding-inline: var(--lu-avst-8); }
   .lm-lista { margin-inline: calc(-1 * var(--lu-avst-8)); padding-left: var(--lu-avst-8); }
-  .lm-grupp { width: calc(var(--lm-bredd) - 2 * var(--lu-avst-8)); }
+  .lm-grupp { width: calc(var(--lm-bredd) - var(--lu-avst-24)); } /* rullisten får plats bredvid */
   .lm-rad { flex-direction: column; justify-content: center; gap: 2px; min-height: 52px; padding: 0; font-size: var(--lu-text-1); text-align: center; }
   .lm-rad .lm-antal { margin: 0; }
   .lm-gruppknapp { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-content: center; gap: 0; padding: 0; font-size: var(--lu-text-1); }
   .lm-gruppknapp .lm-antal { grid-row: 2; }
   .lm-rad[aria-current]::before, .lm-har:not(.lm-oppen) .lm-gruppknapp::before { left: calc(-1 * var(--lu-avst-8)); }
   .lm-klassord { padding-inline: 0; }
-  .lm-klassord .lu-ikon, .lm-klassknappar, .lm-klassfilter, .lm-klassmarken { display: none; }
-  .lm-klassrad { display: flex; }
+  .lm-klassord .lu-ikon, .lm-klassknappar, .lm-klassfilter { display: none; }
+  .lm-klass:not(.lm-manga) .lm-klassrulle { display: block; }
   .lm-profilknapp { justify-content: center; padding: 0; }
   .lm-profilknapp .lu-ikon { display: none; }
   .lm-profilnamn { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); }

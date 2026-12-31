@@ -25,8 +25,8 @@ const STEG = [
     hjalp: "Till exempel ett område utan Memory. De flesta behöver aldrig ändra det här." },
 ];
 
-/** Rita Vad eleverna ser för klassen `cls` i `host`. */
-export function renderVadElevernaSer(ctx, cls, host, store) {
+/** Rita Vad eleverna ser för klassen `cls` i `host`. oppen = steget som ska vara utfällt från början. */
+export function renderVadElevernaSer(ctx, cls, host, store, { oppen = null } = {}) {
   const steg = STEG.map((s, i) => {
     const head = `<span class="mk-steg-nr" aria-hidden="true">${i + 1}</span>
       <h3 class="mk-steg-titel"><span class="sr-only">Steg ${i + 1}: </span>${esc(s.titel)}</h3>
@@ -51,8 +51,9 @@ export function renderVadElevernaSer(ctx, cls, host, store) {
       const sec = CLASS_SECTIONS.find((x) => x.key === s.key);
       return withLoading(body, sec.what, () => sec.render(ctx, cls, body, store));
     };
-    if (!s.ihop) klara.push(rita());
-    else stegEl.addEventListener("toggle", () => stegEl.open && !body.hasChildNodes() && rita());
+    if (s.key === oppen) stegEl.open = true;
+    if (!s.ihop || s.key === oppen) klara.push(rita());
+    if (s.ihop) stegEl.addEventListener("toggle", () => stegEl.open && !body.hasChildNodes() && rita());
   }
   return Promise.all(klara); // när stegen har sin höjd, för länkar till en del av sidan
 }

@@ -126,7 +126,7 @@ function byggRam(admin) {
       g.sidor.hidden = !oppen;
       g.el.classList.toggle("lm-oppen", oppen);
       g.el.classList.toggle("lm-har", harSidan);
-      g.har.textContent = harSidan && !oppen ? `, du är på ${g.tabs.find((t) => t.key === sida).label}` : "";
+      g.har.textContent = harSidan && !oppen ? `, du är på ${g.tabs.find((t) => t.key === sida).label}. ` : "";
     }
   }
   function klickaRad(e, t) {
@@ -202,6 +202,7 @@ function byggRam(admin) {
       rot.remove();
     },
     async visa(nyCtx, nySida, sidansKlasser) {
+      const forra = sida;
       ctx = nyCtx;
       sida = nySida;
       egna = sidansKlasser;
@@ -212,6 +213,7 @@ function byggRam(admin) {
         else rad.removeAttribute("aria-current");
       }
       ritaGrupper();
+      if (ny && forra !== null) window.scrollTo(0, 0); // en ny sida börjar överst, hur långt ned man än var
       if (ny) rader.get(sida)?.scrollIntoView?.({ block: "nearest" });
       if (!(await lasKlasser())) return;
       prof.namn(roll.name);
