@@ -41,7 +41,7 @@ const KULOR = [["#fff4d6", 0, 0.2, -0.065], [ROSA, -0.072, 0.195, 0.04], ["#8a5a
 const glass = (kvar) => [
   cyl([0.05, 0.075, 0.03], KANT, [0, 0.015, 0], { kant: TUNN }),
   cyl([0.022, 0.022, 0.05], KANT, [0, 0.05, 0], { sidor: 10, kant: TUNN }),
-  ...skal({ r: 0.17, bas: 0.07, y: 0.075, h: 0.1, djup: 0.035, farg: "#bfe3f5", inre: "#e3f3fb" }),
+  ...skal({ r: 0.17, bas: 0.115, y: 0.075, h: 0.1, djup: 0.035, farg: "#bfe3f5", inre: "#e3f3fb" }),
   ...bitar(KULOR, kvar, (farg, x, y, z) => [kula(0.067, farg, [x, y, z], { kant: TUNN })]),
   ...(kvar >= 3 ? [ror([0.1, 0.17, -0.05], [0.18, 0.33, -0.07], 0.016, "#f3c97a", { andar: true, kant: TUNN })] : []),
   ...(kvar === 4 ? [
@@ -68,8 +68,8 @@ const FRUKT = [
   ],
 ];
 const frukt = (kvar) => [
-  cyl([0.08, 0.09, 0.03], "#5fa8d3", [0, 0.015, 0], { kant: TUNN }),
-  ...skal({ r: 0.21, bas: 0.09, y: 0.03, h: 0.125, djup: 0.055, farg: BLA, inre: "#5fa8d3" }),
+  cyl([0.1, 0.105, 0.04], "#5fa8d3", [0, 0.02, 0], { kant: TUNN }),
+  ...skal({ r: 0.21, bas: 0.135, y: 0.042, h: 0.113, djup: 0.055, farg: BLA, inre: "#5fa8d3" }),
   ...FRUKT.slice(0, kvar).flatMap((rita) => rita()),
 ];
 
