@@ -1,9 +1,9 @@
 // Häxkatten i 3D. Måtten kommer ur haxkattArt (src/halloween/hw-avatarer.js).
 
 import { agg, bana, buckla, fyll, oval, pa, streck } from "../nat.js";
-import { TUNN, black, del, kinder, ritat, svans } from "../delar.js";
-import { SPETSORON, SVANS, flack, form, huvud, morrhar, nos, par, spetsoron, stdHuvud, stdKropp, stdMatt } from "../standard.js";
-import { KROPPEN, band, bjallra, farglinje } from "../runtom.js";
+import { TUNN, black, kinder, ritat, svans } from "../delar.js";
+import { SPETSORON, SVANS, flack, form, huvud, kropp, morrhar, nos, par, spetsoron, stdHuvud, stdKropp, stdMatt } from "../standard.js";
+import { farglinje, halsring, knapp } from "../runtom.js";
 
 const PALS = "#4C4661", MAGE = "#6B6488", LILA = "#B79BE0", GUL = "#F7C948", STRECK = "#C9C2DE";
 const OGON = { y: 34, dx: 9, r: 6.2 };
@@ -33,8 +33,8 @@ export const recept = {
     ...svans([[50, 95, -13], [60, 98, -18], [72, 98.5, -18], [81, 94, -17], [83.5, 85, -16], [80.5, 79, -15], [74, 78, -14]], 3.5, PALS, { kant: 2.25, nu: 10, nv: 18 }),
     stjarna(),
     // halsband med en bjällra som ser ut som en måne
-    band("bal", KROPPEN, 63, 4, LILA, { sida: 2.4, lyft: 0.9 }),
-    bjallra(67, 4, GUL), del("bal", agg([52, 66, KROPPEN.djup(66) + 1.3], [2.6, 2.6, 1.8], 10, 6), MAGE, { kant: 0 }),
+    halsring(63, 1.3, 4, LILA),
+    ...knapp(67, 4, GUL, kropp), ritat("bal", agg([51.6, 66, kropp(50, 66) + 1.4], [2.3, 2.3, 1.7], 10, 6), MAGE),
     ...spetsoron(PALS, LILA),
     stdHuvud(PALS),
     flack("huvud", "M50 18 Q46.4 19 46.6 22.4 Q47.6 26.6 51.6 26.4 Q54 26.2 55 25 Q51.6 25.4 50 23 Q48.8 20.6 50 18", [48.7, 23], huvud, GUL, { ringar: 2 }), // månskära

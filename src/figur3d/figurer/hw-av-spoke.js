@@ -36,6 +36,7 @@ export const recept = {
     leder: { armV: { vid: [31, 66, 0] }, armH: { vid: [69, 66, 0] } },
     hand: { V: [22, 80, HANDFRAM], H: [79, 77, HANDFRAM], r: 3.9 },
     hals: { nacke: 58 },
+    rygg: { sjunk: 5 },
     golv: 116, buk: 108,
   }),
   delar: () => [

@@ -4,9 +4,9 @@
 // En yta runtom är { bredd(y), djup(y) }: halva bredden och djupet på höjden y. a = grader från rakt fram, som i halsbandet.
 // ============================================================================
 
-import { LINJE, STDKROPP, TUNN, black, del, ritat } from "./delar.js";
+import { LINJE, STDKROPP, TUNN, black, ritat } from "./delar.js";
 import { kulHuvud } from "./fasten.js";
-import { agg, antal, kryss, langd, pa, radieVid, rutnat, slinga, streck } from "./nat.js";
+import { agg, antal, fyll, kryss, kudde, langd, oval, pa, radieVid, rutnat, slinga, streck } from "./nat.js";
 import { DJUP, HUVUD } from "./standard.js";
 
 const G = Math.PI / 180;
@@ -46,14 +46,25 @@ export const farglinje = (led, punkter, yta, bredd, farg, val = {}) => ritat(led
  * Hår eller en luva: huvudets kula en bit utanpå, från hjässan ner till en kant, med ett streck längs kanten.
  * kant(a) = grader från hjässan till kanten i hållet a.
  */
-export function harfall(kant, farg, { lyft = 0.7, streckad = true, nu = 36, nv = 8 } = {}) {
+export function harfall(kant, farg, { lyft = 1, streckad = true, nu = 36, nv = 8 } = {}) {
   const [c, r] = HUVUD, punkt = (a, b, ut) => [c[0] + (r[0] + ut) * Math.sin(b * G) * Math.sin(a * G), c[1] - (r[1] + ut) * Math.cos(b * G), (r[2] + ut) * Math.sin(b * G) * Math.cos(a * G)];
   const N = antal(nu, 18), runt = Array.from({ length: N + 1 }, (_, i) => { const a = -180 + (360 * i) / N; return punkt(a, kant(a), lyft); });
   const nat = rutnat(N, antal(nv, 5), (u, v) => { const a = -180 + 360 * u; return punkt(a, kant(a) * v, over(lyft)); });
   return [ritat("huvud", nat, farg), ...(streckad ? [black("huvud", slinga(runt, (LINJE - 0.4) / 2))] : [])];
 }
 
-/** Bjällra i ett halsband, framför kroppen på höjden y. */
-export function bjallra(y, r, farg) {
-  return del("bal", agg([50, y, KROPPEN.djup(y) + 0.4], [r - TUNN / 2, r - TUNN / 2, 1.8], 12, 6), farg, { kant: TUNN });
+/** Figurens eget halsband: ett rör tätt mot kroppen, lägre fram än vid sidorna. */
+export function halsring(mitt, sida, bredd, farg) {
+  const N = antal(28, 16), p = Array.from({ length: N + 1 }, (_, i) => { const a = (i / N) * 360, s = Math.sin(a * G); return vid(KROPPEN, a, mitt - sida * s * s, 0.2); });
+  return ritat("bal", slinga(p, bredd / 2, 6), farg, { glod: 0.5 });
 }
+
+/** En kupig knapp eller bjällra på magen, med ett streck runt om som ligger på ytan. r = radien i bilden. */
+export function knapp(y, r, farg, yta) {
+  const kant = pa(fyll(oval(50, y, r + TUNN / 2, r + TUNN / 2, 18), [50, y], 2), yta, 0.5);
+  return [black("bal", kant), ritat("bal", agg([50, y, yta(50, y) + 0.4], [r - TUNN / 2, r - TUNN / 2, 1.9], 12, 6), farg, { glod: 0.5 })];
+}
+
+/** Något platt av tyg: en kudde med ett eget streck runt om, som syns också när tyget ligger tätt mot kroppen. */
+export const tyg = (led, d, mitt, farg, z, steg = 4) =>
+  [black(led, kudde(d, mitt, { z: (x, y) => z(x, y) - 0.4, fram: 0.8, inn: -TUNN / 2, steg, varv: 2 })), ritat(led, kudde(d, mitt, { z, fram: 1.5, bak: 0.8, inn: TUNN / 2, steg, varv: 2 }), farg)];

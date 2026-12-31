@@ -1,9 +1,9 @@
 // Vampyren i 3D. Måtten kommer ur vampyrArt (src/halloween/hw-avatarer.js), och håret i nacken ur baksidan.
 
 import { bana, fyll, kudde, mjuk, pa } from "../nat.js";
-import { BLACK, TUNN, del, kinder, ogon, ritat } from "../delar.js";
+import { BLACK, del, kinder, ogon, ritat } from "../delar.js";
 import { HUVUD, flack, form, huvud, kropp, leende, par, stdHuvud, stdKropp, stdMatt } from "../standard.js";
-import { harfall } from "../runtom.js";
+import { harfall, tyg } from "../runtom.js";
 
 const HUD = "#E6DDF5", DRAKT = "#4C4661", MANTEL = "#5B3F8C", FODER = "#B79BE0", ROSETT = "#7E62B8", VIT = "#ffffff";
 const OGON = { y: 35, dx: 9, r: 6 };
@@ -11,8 +11,8 @@ const OGON = { y: 35, dx: 9, r: 6 };
 /** Mantelns djup: tätt vid axlarna och längre ut från benen nertill, så att fötterna går fria när han går. */
 const manteldjup = (x, y) => -(10.5 + 8 * mjuk(58, 74, y) + 6 * mjuk(80, 106, y)) + 0.005 * (x - 50) ** 2;
 const mantel = () => {
-  const bak = kudde("M33 60 Q20 86 22.5 106.5 L77.5 106.5 Q80 86 67 60 L33 60", [50, 86], { z: manteldjup, fram: 1, varv: 7 });
-  return [del("bal", bak, MANTEL), ritat("bal", pa(fyll(bana("M36 64 Q27 86 27 103.5 L73 103.5 Q73 86 64 64 L36 64", 6), [50, 86], 7), manteldjup, 1.7), FODER)];
+  const bak = kudde("M32 59.5 Q18.5 86 20.5 106.5 L79.5 106.5 Q81.5 86 68 59.5 L32 59.5", [50, 86], { z: manteldjup, fram: 1, varv: 7 });
+  return [del("bal", bak, MANTEL), ritat("bal", pa(fyll(bana("M35.5 64 Q25.5 86 26 103.5 L74 103.5 Q74.5 86 64.5 64 L35.5 64", 6), [50, 86], 7), manteldjup, 1.7), FODER)];
 };
 
 /** Hårfästet i bilden, som grader från hjässan i varje håll. Bakom örat går håret ner i nacken. */
@@ -35,12 +35,12 @@ export const recept = {
   }),
   delar: (matt) => [
     ...mantel(),
-    ...par((d) => form("bal", `M${50 + d * 17} 60 L${50 + d * 30} 40 L${50 + d * 8} 54 L${50 + d * 17} 60`, [50 + d * 18.5, 52], MANTEL, { z: -9, fram: 1.5 })), // krage
+    ...par((d) => form("bal", `M${50 + d * 17} 60 L${50 + d * 31} 39 L${50 + d * 8} 54 L${50 + d * 17} 60`, [50 + d * 18.5, 52], MANTEL, { z: -9, fram: 1.5 })), // krage
     ...stdKropp(matt, DRAKT, null),
     // skjorta och rosett
-    flack("bal", "M39.6 60.2 Q50 56.8 60.4 60.2 L50 87 L39.6 60.2", [50, 68], kropp, BLACK, { glod: 2, lyft: 0.4, ringar: 6 }),
-    flack("bal", "M41.6 62 Q50 59.4 58.4 62 L50 81.6 L41.6 62", [50, 68], kropp, VIT, { lyft: 0.8, glod: 0.7, ringar: 6 }),
-    ...par((d) => form("bal", `M${50 + d * 6} 62.6 L${50 - d * 0.6} 66 L${50 + d * 6} 69.4 L${50 + d * 6} 62.6`, [50 + d * 3.8, 66], ROSETT, { z: kropp(50, 66) + 0.8, fram: 1.2, kant: TUNN })),
+    flack("bal", "M39.8 62 Q50 59.6 60.2 62 L50 87 L39.8 62", [50, 68], kropp, BLACK, { glod: 2, lyft: 0.4, ringar: 6 }),
+    flack("bal", "M41.8 63.6 Q50 61.4 58.2 63.6 L50 81.6 L41.8 63.6", [50, 68], kropp, VIT, { lyft: 0.8, glod: 0.7, ringar: 6 }),
+    ...par((d) => tyg("bal", `M${50 + d * 6.6} 62.8 L${50 - d * 0.4} 66.4 L${50 + d * 6.6} 70 L${50 + d * 6.6} 62.8`, [50 + d * 4.4, 66.4], ROSETT, () => kropp(50, 66) + 1.4)),
     stdHuvud(HUD),
     ...harfall(harkant, DRAKT, { nu: 48 }),
     leende(huvud, 46, 5.5),
