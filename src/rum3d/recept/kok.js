@@ -107,7 +107,7 @@ export const KOK = {
   "kok-hornbank": {
     yta: [1.5, 1], hojd: H, bord: H,
     delar: [
-      ...stomme(1.5), skiva(1.5),
+      ...stomme(1.49, MINT, { x: -0.005 }), skiva(1.5), // slutar innanför den mörka gaveln, annars flimrar den
       lada([0.86, BANK.sockel, 0.94], MINTM, [0.29, BANK.sockel / 2, 0.02], { runda: 0.01, kant: 0 }),
       lada([0.89, H - BANK.skiva - BANK.sockel, 0.96], MINTM, [0.305, (H - BANK.skiva + BANK.sockel) / 2, 0.018], { runda: 0.02 }),
       lada([0.95, BANK.skiva - 0.002, 0.97], TRA, [0.275, H - BANK.skiva / 2, 0.015], { runda: 0.02 }),

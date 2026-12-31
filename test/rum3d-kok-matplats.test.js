@@ -10,6 +10,7 @@ import { skapaRumRigg } from "./helpers/rum3d-scen.js";
 import { byggSak, visaKontur } from "../src/rum3d/rum-bygg.js";
 import { harRecept, receptFor } from "../src/rum3d/recept.js";
 import { KOK } from "../src/rum3d/recept/kok.js";
+import { lada } from "../src/rum3d/recept/delar.js";
 import { BANK } from "../src/rum3d/recept/kok-delar.js";
 import { MATPLATS } from "../src/rum3d/recept/matplats.js";
 import { RUM_MATT } from "../src/rum3d/rum-tal.js";
@@ -122,4 +123,43 @@ test("mikron och bordslöparen går fria från väggskåpet, blommorna och ljuse
     assert.ok(m.x[1] <= b / 2 - 0.015 && d / 2 - Math.max(m.z[1], -m.z[0]) >= 0.05, `${id}: ${m.x} ${m.z}`);
   }
   assert.ok(matt("kok-spis").y[1] < 1.25, "grytan når inte fläkten");
+});
+
+/** Ytor i olika färg som ligger i samma plan ytterst på saken, sedda rakt från sidorna och uppifrån. De flimrar när kameran rör sig. */
+function flimmer(delar) {
+  const RUTNAT = 0.01, SAMMA = 0.0005, geo = byggSak(T, delar), p = geo.attributes.position, c = geo.attributes.color, ut = [];
+  const a = new T.Vector3(), b = new T.Vector3(), d = new T.Vector3(), n = new T.Vector3();
+  // [namn, axeln man ser längs, från vilket håll, de två andra axlarna]
+  for (const [namn, djup, hall, u, v] of [["höger", "x", 1, "y", "z"], ["vänster", "x", -1, "y", "z"], ["ovan", "y", 1, "x", "z"], ["fram", "z", 1, "x", "y"], ["bak", "z", -1, "x", "y"]]) {
+    const rutor = new Map(); // ruta → { ytterst, plana: [[djup, färg]] }
+    for (let i = 0; i < geo.userData.kropp; i += 3) {
+      [a, b, d].forEach((h, j) => h.fromBufferAttribute(p, i + j));
+      n.copy(b).sub(a).cross(d.clone().sub(a)).normalize();
+      if (!(n[djup] * hall > 0.01)) continue; // baksidor ritas inte
+      const farg = [c.getX(i), c.getY(i), c.getZ(i)].map((t) => t.toFixed(3)).join(), plan = n[djup] * hall > 0.9999;
+      const yta = (b[u] - a[u]) * (d[v] - a[v]) - (d[u] - a[u]) * (b[v] - a[v]);
+      const [u0, u1, v0, v1] = [u, v].flatMap((k) => [Math.min(a[k], b[k], d[k]), Math.max(a[k], b[k], d[k])]);
+      for (let gu = Math.ceil(u0 / RUTNAT - 0.37); (gu + 0.37) * RUTNAT <= u1; gu++) for (let gv = Math.ceil(v0 / RUTNAT - 0.41); (gv + 0.41) * RUTNAT <= v1; gv++) {
+        const pu = (gu + 0.37) * RUTNAT, pv = (gv + 0.41) * RUTNAT;
+        const wb = ((pu - a[u]) * (d[v] - a[v]) - (d[u] - a[u]) * (pv - a[v])) / yta, wd = ((b[u] - a[u]) * (pv - a[v]) - (pu - a[u]) * (b[v] - a[v])) / yta;
+        if (wb < 0 || wd < 0 || wb + wd > 1) continue;
+        const langst = hall * (a[djup] + wb * (b[djup] - a[djup]) + wd * (d[djup] - a[djup])), nyckel = `${gu},${gv}`;
+        const ruta = rutor.get(nyckel) ?? rutor.set(nyckel, { ytterst: -Infinity, plana: [] }).get(nyckel);
+        ruta.ytterst = Math.max(ruta.ytterst, langst);
+        if (plan) ruta.plana.push([langst, farg]);
+      }
+    }
+    let antal = 0;
+    for (const { ytterst, plana } of rutor.values()) if (new Set(plana.filter(([l]) => l > ytterst - SAMMA).map(([, f]) => f)).size > 1) antal++;
+    if (antal) ut.push(`${namn}: ${antal} cm²`);
+  }
+  return ut.join(", ");
+}
+
+test("två färger ligger aldrig i samma plan på en yta som syns", () => {
+  const tva = (x) => [lada([1, 1, 1], "#9ed9c0", [0, 0.5, 0], { runda: 0 }), lada([0.5, 0.8, 0.5], "#7fc4a8", [x, 0.5, 0], { runda: 0 })];
+  assert.match(flimmer(tva(0.25)), /^höger: \d+ cm²$/, "mätningen hittar felet");
+  assert.equal(flimmer(tva(0.24)), "", "gömd inuti");
+  assert.equal(flimmer(tva(0.26)), "", "utanpå");
+  assert.equal(Object.entries(ALLA).map(([id, r]) => [id, flimmer(r.delar)]).filter(([, f]) => f).map((r) => r.join(" ")).join("; "), "");
 });

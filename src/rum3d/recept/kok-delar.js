@@ -40,11 +40,11 @@ const VARMT = "#a67d61"; // det orange skenet bakom ugnens mörka ruta
 const djup = (fran, till) => [till - fran, (fran + till) / 2];
 
 /** Skåpet från sockeln upp till `topp`. */
-export function stomme(b, farg = MINT, { topp = BANK.hojd - BANK.skiva, sockel = SOCKEL } = {}) {
+export function stomme(b, farg = MINT, { topp = BANK.hojd - BANK.skiva, sockel = SOCKEL, x = 0 } = {}) {
   const [d, z] = djup(BANK.bak, BANK.front), [ds, zs] = djup(BANK.bak, BANK.front - 0.07);
   return [
-    lada([b, BANK.sockel, ds], sockel, [0, BANK.sockel / 2, zs], { runda: 0.01 }),
-    lada([b, topp - BANK.sockel, d], farg, [0, (topp + BANK.sockel) / 2, z], { runda: 0.02 }),
+    lada([b, BANK.sockel, ds], sockel, [x, BANK.sockel / 2, zs], { runda: 0.01 }),
+    lada([b, topp - BANK.sockel, d], farg, [x, (topp + BANK.sockel) / 2, z], { runda: 0.02 }),
   ];
 }
 
