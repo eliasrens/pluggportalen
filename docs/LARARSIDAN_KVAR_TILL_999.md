@@ -17,6 +17,8 @@ Bocka av med commit eller prov. Filerna och raderna gäller den gren där felet 
   `src/teacher-class-lock.js:170` (`gor()`), `src/larare-klassen/nivaer.js:68` och `direktval.js`. Anropa `sagMissat()` när
   knappen inte längre visas. Kolla också "Ta bort konto" i `teacher-elever-atgarder.js`; där är det inte bekräftat.
 
+- [ ] **Fokus hamnar på body** när nya elevkonton är skapade i Admin och Klassen → Elever öppnas (#997). Flytta det till
+  sidans rubrik eller till listan över de nya eleverna.
 - [ ] **Ostadigt test `laxor-lank-982`:** `test/helpers/laxlank-rig.mjs:190` väntar 150 ms på adress och vy, men inte på
   sidomenyn. Med 25 % processor föll det 8 av 8 gånger, med full processor 0 av 8 (#997). Vänta på menyn, med ett tak.
 
