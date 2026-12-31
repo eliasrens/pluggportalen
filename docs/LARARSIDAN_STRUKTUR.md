@@ -1,7 +1,11 @@
 # Lärarsidan – struktur och synlighet efter roll
 
 > **Ändrat i #994 (epic #985):** toppmenyn är ersatt av en vänstermeny (`src/larare-ram/`), klassen väljs i den, och sidorna har nya
-> adresser. Menyn och adresserna som gäller står i [`LARARSIDAN_INVENTERING.md`](LARARSIDAN_INVENTERING.md) §2 och §8. Resten
+> adresser. Menyn och adresserna som gäller står i [`LARARSIDAN_INVENTERING.md`](LARARSIDAN_INVENTERING.md) §2 och §8.
+>
+> **Ändrat i #996:** Hem och sidorna under Undervisning har det nya utseendet (`src/larare-undervisning/`, byggstenarna i
+> `src/larare-ui/`). Hem har fem snabbval i stället för fyra, och klasserna är rader i stället för kort. Avsnittet om Hem nedan
+> är uppdaterat. Resten
 > av dokumentet beskriver delarna på sidorna och gäller fortfarande.
 
 Så är lärarsidan byggd efter omgörningen i epic #802 (Lärarsidan – enklare struktur; spec
@@ -40,9 +44,9 @@ Svarar på "vad behöver jag göra, och hur går det?":
 - **Kom igång** (bara årskurslärare): fyra steg som bockas av automatiskt, "Gör det nu" per steg, Dölj sparas i `localStorage`.
 - **Att göra**: prov att rätta (→ Rätta), öppna prov (→ Öppna), fokusläge på (→ Stäng av), Live som pågår (→ Öppna),
   elever som inte övat på två veckor (→ Visa). Annars "Inget att göra just nu".
-- **Snabbval**: Välj områden åt en klass · Skapa nytt område · Skapa ett prov · Starta Live.
-- **Mina klasser**: kompakta kort (elever, fokusläge, "Jobbar med …", "Övat den här veckan"); klick öppnar klassen. Admin kan
-  dölja testklasser (sparas per lärare i `localStorage`).
+- **Snabbval**: Ny läxa · Nytt prov · Starta Live · Ny fråga · Fokusläge (#996).
+- **Klasserna**: en rad per klass (elever, fokusläge, "Jobbar med …", "Övat den här veckan") med knappen *Hur går det?*. Raden
+  själv öppnar mer om klassen till höger. Admin kan dölja testklasser i ⋯ (sparas per lärare i `localStorage`).
 
 ## Mina klasser (`src/teacher-mina-klasser.js`, #804)
 

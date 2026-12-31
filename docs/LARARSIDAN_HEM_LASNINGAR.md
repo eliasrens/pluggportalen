@@ -91,7 +91,7 @@ varje medlem i projektionen fått **`members.<uid>.ovat`** = dagen eleven senast
 
 - **Kostnad: 0 extra skrivningar.** Fältet följer med den skrivning som `awardExercise` (`game-shared.js`) redan gör efter varje
   övning (`{ ...awardProjectionPatch(sd), ovat }`). Specens gräns "högst en skrivning per elev och dag" hålls med marginal.
-- **Läsning:** samma `classProjections/{classId}` som Hem läser för klasskortet – en per klass.
+- **Läsning:** samma `classProjections/{classId}` som Hem läser för klassens rad – en per klass.
 - **"Övat den här veckan: 18 av 23"** = klassens elever (`studentIds`) med `ovat` ≥ måndagen. Raden visas bara när klassens
   projektion har datum alls (första övningen efter deployen).
 - **"3 elever i 4B har inte övat på 2 veckor"** = `ovat` äldre än 14 dagar. En elev **utan** datum räknas bara när datumen bevisligen
@@ -109,10 +109,12 @@ varje medlem i projektionen fått **`members.<uid>.ovat`** = dagen eleven senast
   kvar under Provtillfällen, och "Visa alla" på Hem visar dem igen).
 - **Kom igång:** utskriften av inloggningskort sätter `pp:larare:<uid>:kortUtskrivna` (per lärare, #807 F4); "Dölj" och avbockade steg sparas per lärare
   (`pp:larare:<uid>:komIgangDold`, `…:komIgangKlart`). Admin ser aldrig rutan.
-- **"Jobbar med: …"** på klasskorten: områdenas namn sparas i webbläsaren (`pp:larare:omradesnamn`) när biblioteket ändå laddas
-  (Mina klasser → Vad eleverna ser). Saknas namnet visas id:t snyggat ("vasatiden" → "Vasatiden") – Hem läser aldrig biblioteket.
+- **"Jobbar med: …"** på klassernas rader: områdenas namn sparas i webbläsaren (`pp:larare:omradesnamn`) när biblioteket ändå laddas
+  (Klassen → Vad eleverna ser). Saknas namnet visas id:t snyggat ("vasatiden" → "Vasatiden") – Hem läser aldrig biblioteket.
 - **Bootgrafen:** oförändrad (107 moduler, `admin/qa-bootgraf-bfs.mjs`). Hem, märket och "Att rätta" laddas med `import()`.
 - **Årskurslärare** ser inga admin-kontroller på Hem (Dölj den här/Visa alla, adminlänkar); behörigheterna är oförändrade.
+
+- **Detaljerna till höger (#996)** byggs av det som redan är läst. Att öppna en rad läser inget.
 
 ## 5. Deploy
 

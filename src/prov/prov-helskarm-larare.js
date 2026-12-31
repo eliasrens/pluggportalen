@@ -6,7 +6,7 @@
 //       EN lyssnare: where("pausad","==",true) på tillfällets svar.
 //   helskarmRuta(tf, elever, klar)       ändra av/på + undantag medan provet pågår
 // Laddas av prov-tillfallen-sida.js (som själv laddas dynamiskt, #271).
-// CSS: prov-tillfalle.css (.provl-hs-).
+// CSS: larare-undervisning/prov.css (.provl-hs-).
 // ============================================================================
 
 import { errText, esc } from "../teacher-shared.js";

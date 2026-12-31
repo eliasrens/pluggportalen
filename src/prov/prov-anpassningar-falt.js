@@ -6,7 +6,7 @@
 //       enskilda elever" – namnen läses först när läraren fäller ut den
 //   elevLista({ elever, valda, extraTid, valbar })  en rad per elev:
 //       (kryssruta) namn, extra tid
-// Ingen Firebase här; CSS i prov-tillfalle.css (.provl-ap-).
+// Ingen Firebase här; CSS i larare-undervisning/prov.css (.provl-ap-).
 // ============================================================================
 
 import { EXTRA_TID_VAL, rensaExtraTid } from "./prov-anpassningar.js";

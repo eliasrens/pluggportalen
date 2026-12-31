@@ -4,7 +4,7 @@
 // "Helskärm" i översikten, prov-helskarm-larare.js).
 //   helskarmFalt({ hamta, helskarm })  kryssrutan "Helskärmsläge" + hjälptexten
 //       + utfällbar lista "Undantag" (namnen läses först när den fälls ut)
-// Ingen Firebase här; CSS i prov-tillfalle.css (.provl-hs-, .provl-ap-).
+// Ingen Firebase här; CSS i larare-undervisning/prov.css (.provl-hs-, .provl-ap-).
 // ============================================================================
 
 import { HJALPTEXT, rensaUndantag } from "./prov-helskarm.js";
