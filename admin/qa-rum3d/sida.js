@@ -225,6 +225,7 @@
   /** Går rutten runt, och fortsätter där den slutade förra gången. @returns {{meter, framme, fast}} */
   let rutten = null;
   m.ga = async (ms) => {
+    if (!m.rutt?.length) throw new Error("figuren har ingen rutt att gå: golvet är fullt");
     rutten ??= window.__guide(m.rutt);
     rutten.borja();
     await folj(rutten, ms);

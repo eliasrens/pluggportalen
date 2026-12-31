@@ -66,7 +66,9 @@ export async function oppna({ rot, kort }) {
     fel: () => c.logg,
     /** niva: 0, 1 eller 2 från start. Utan den startar rummet som hos en ny elev. */
     async rum({ niva = null, rum = 1, antal = 40, litet = false } = {}) {
-      if (skript) await cdp("Page.removeScriptToEvaluateOnNewDocument", { identifier: skript });
+      const gammalt = skript;
+      skript = null; // går något fel här nedanför ska nästa rum inte ta bort samma skript en gång till
+      if (gammalt) await cdp("Page.removeScriptToEvaluateOnNewDocument", { identifier: gammalt });
       const vag = JSON.stringify(rutt(husetsRum({ antal, litet, rum }).rummen[litet ? 1 : 0]));
       const nyckel = `fall${++nr}`, fs = JSON.stringify(JSON.stringify(lager({ antal, litet, rum })));
       const minne = `if (sessionStorage.getItem("matning") !== "${nyckel}") { sessionStorage.clear(); localStorage.clear(); sessionStorage.setItem("matning", "${nyckel}"); localStorage.setItem("pv1011.fs", ${fs}); ${niva === null ? "" : `sessionStorage.setItem("pp:rum3d:niva", "${niva}");`} }`;

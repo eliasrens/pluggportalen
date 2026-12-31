@@ -1,6 +1,6 @@
 // Rutten figuren går i mätningen (#1013): från dörren ut till golvets alla hörn och tillbaka, runt möblerna. Den räknas ut
 // ur rummet, så varje mätning går samma väg och ser hela rummet. Ren geometri, ingen DOM.
-//   rutt(rum) → [{ x, z }]   går att gå runt, runt. Aldrig nära en dörr till ett annat rum: då hade ett annat rum mätts
+//   rutt(rum) → [{ x, z }]   [] när golvet är fullt. Går att gå runt, runt. Aldrig nära en dörr till ett annat rum: då hade ett annat rum mätts
 import { dorrGolv, rumDorrar } from "../../src/rum3d/rum-dorrar.js";
 import { skapaGolv } from "../../src/rum3d/rum-golv.js";
 
@@ -14,6 +14,7 @@ export function rutt(rum) {
   for (let x = -b / 2 + RUTA; x < b / 2; x += RUTA) for (let z = -d / 2 + RUTA; z < d / 2; z += RUTA) {
     if (golv.fri(x, z) && !dorrar.some((o) => o.till !== null && langd(o, { x, z }) < VID_DORR)) rutor.push({ x, z });
   }
+  if (!rutor.length) return [];
   const start = golv.narmast({ x: dorrar[0].x + dorrar[0].in.x * 0.7, z: dorrar[0].z + dorrar[0].in.z * 0.7 });
   /** Närmaste vägen från en ruta till alla andra. */
   const fran = (forsta) => {

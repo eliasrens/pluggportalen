@@ -117,6 +117,17 @@ test("gången i mätningen klarar sina egna gränser: sträckan, och hur mycket 
   }
 });
 
+test("varje rum som mäts går att möblera och ge en rutt. Bara det fulla lilla rummet saknar golv att gå på", () => {
+  for (const litet of [false, true]) for (const antal of [40, 60]) for (const rum of litet ? [1] : [1, 2]) {
+    const o = { antal, litet, rum }, vad = JSON.stringify(o), rummet = husetsRum(o).rummen[litet ? 1 : 0];
+    assert.equal(Object.keys(rummet.saker).length, antal, vad);
+    assert.ok(lager(o)["studentData/elev1"].room.tre, vad);
+    const vag = rutt(rummet);
+    if (litet && antal === 60) assert.deepEqual(vag, [], vad); // det fallet mäts utan att gå in
+    else assert.ok(vag.length >= 2 && vag.every(({ x, z }) => Number.isFinite(x) && Number.isFinite(z)), vad);
+  }
+});
+
 test("20 rumsbyten i rad utan att figuren står stilla", () => {
   const g = rigg.gaIn({ sd: lager({ rum: 2 })["studentData/elev1"], start: 1 });
   for (let i = 0; i < 20; i++) {

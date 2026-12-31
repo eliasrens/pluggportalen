@@ -103,6 +103,12 @@ for (const [namn, o, start, meter] of [["40 saker", { rum: 2 }, 0, 14], ["litet 
   });
 }
 
+test("utan rutt är gången ett fel, inte ett tyst godkänt moment", async () => {
+  const s = oppna({ rum: 2 }, 0);
+  s.m.rutt = [];
+  await assert.rejects(s.mat(() => s.m.gaIn(3000)), /ingen rutt/);
+});
+
 test("en tom inspelning ger noll, så att momentet blir en brist", () => {
   for (const film of [[], [{ t: 1, bilder: [[70, 0]], arbete: 1 }]]) {
     const { medel, samst } = globalThis.__rakna(film);
