@@ -1,5 +1,5 @@
 // ============================================================================
-// Pluggporten – lärarsidan: Mina klasser → Vad eleverna ser (teacher-mina-ser.js)
+// Pluggporten – lärarsidan: Klassen → Vad eleverna ser (teacher-mina-ser.js)
 // ----------------------------------------------------------------------------
 // #804 (epic #802 §3.3). De tre befintliga sektionerna blir EN sida med
 // numrerade steg – sektionerna själva är oförändrade (samma data-anrop, samma
@@ -42,6 +42,7 @@ export function renderVadElevernaSer(ctx, cls, host, store) {
   </div>`);
   host.replaceChildren(box);
 
+  const klara = [];
   for (const s of STEG) {
     const stegEl = box.querySelector(`[data-steg="${s.key}"]`);
     const body = stegEl.querySelector(".mk-steg-body");
@@ -50,9 +51,10 @@ export function renderVadElevernaSer(ctx, cls, host, store) {
       const sec = CLASS_SECTIONS.find((x) => x.key === s.key);
       return withLoading(body, sec.what, () => sec.render(ctx, cls, body, store));
     };
-    if (!s.ihop) rita();
+    if (!s.ihop) klara.push(rita());
     else stegEl.addEventListener("toggle", () => stegEl.open && !body.hasChildNodes() && rita());
   }
+  return Promise.all(klara); // när stegen har sin höjd, för länkar till en del av sidan
 }
 
 /**

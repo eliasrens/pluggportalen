@@ -2,7 +2,7 @@
 // Pluggporten – lärarsidan: "lägg till nytt innehåll" i ett befintligt område
 // (teacher-content-merge.js, issue #40)
 // ----------------------------------------------------------------------------
-// Inline-formuläret som öppnas under en områdesrad i #/larare/innehall. Läraren
+// Inline-formuläret som öppnas under en områdesrad i #/larare/material/plugga. Läraren
 // klistrar in BARA det nya innehållet (fler texts/quiz/pairs); det mergas in via
 // parseAndMergeArea (src/merge-area.js) så befintligt behålls och dubbletter
 // hoppas över. UI-delen är utbruten hit för att hålla teacher-content.js liten.

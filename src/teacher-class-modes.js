@@ -148,7 +148,7 @@ export function renderClassAreaModes(ctx, cls, host, library) {
             ? "Klassens tilldelade områden saknar spelbart innehåll än."
             : "Lägg in innehåll (eller tilldela klassen områden) först, så kan du välja lägen per område här.",
         actionLabel: "Lägg in innehåll",
-        actionHash: "#/larare/innehall",
+        actionHash: "#/larare/material/plugga",
       })
     );
     return;
@@ -265,7 +265,7 @@ export function renderClassAssignments(ctx, cls, assignEl, library) {
         title: "Inga arbetsområden än",
         text: "Lägg in innehåll först, så kan du välja vad klassen ska jobba med.",
         actionLabel: "Lägg in innehåll",
-        actionHash: "#/larare/innehall",
+        actionHash: "#/larare/material/plugga",
       })
     );
     return;

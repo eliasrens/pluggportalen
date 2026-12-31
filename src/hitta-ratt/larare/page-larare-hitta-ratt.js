@@ -1,10 +1,10 @@
 // ============================================================================
 // Hitta rätt! – lärarfliken (src/hitta-ratt/larare/page-larare-hitta-ratt.js) · #634
 // ----------------------------------------------------------------------------
-//   #/larare/material?flik=hitta-ratt&vy=fardiga   de officiella områdena (lhr-fardiga.js)
-//   #/larare/material?flik=hitta-ratt[&vy=mina]    mina + kollegors områden (lhr-mina.js)
-//   #/larare/material?flik=hitta-ratt&vy=ny[&id=|&kopia=]  skapa / redigera / duplicera (lhr-redigera.js)
-//   #/larare/material?flik=hitta-ratt&prov=<packId>&fran=<vy>  provspel (lhr-provspel.js)
+//   #/larare/material/spel?flik=hitta-ratt&vy=fardiga   de officiella områdena (lhr-fardiga.js)
+//   #/larare/material/spel?flik=hitta-ratt[&vy=mina]    mina + kollegors områden (lhr-mina.js)
+//   #/larare/material/spel?flik=hitta-ratt&vy=ny[&id=|&kopia=]  skapa / redigera / duplicera (lhr-redigera.js)
+//   #/larare/material/spel?flik=hitta-ratt&prov=<packId>&fran=<vy>  provspel (lhr-provspel.js)
 // Förr #/larare/hitta-ratt (omdirigeras, ?prov= följer med, #806). Ritas som underfliken
 // Hitta rätt! i Material (teacher-material.js); allt i src/hitta-ratt/larare/ laddas
 // DYNAMISKT, bootgrafen ändras inte (#271).
@@ -14,7 +14,7 @@
 import { el, icon, isTeacher, renderGate, teacherHead, teacherNav } from "../../teacher-shared.js";
 import { getParams } from "../../ui.js";
 
-const HASH = "#/larare/material?flik=hitta-ratt"; // Material → Hitta rätt! (#806)
+const HASH = "#/larare/material/spel?flik=hitta-ratt"; // Material → Hitta rätt! (#806)
 const FLIKAR = [
   { vy: "fardiga", namn: "Färdiga områden", ikon: "book" },
   { vy: "mina", namn: "Mina områden", ikon: "pin" },
@@ -56,8 +56,8 @@ export async function pageLarareHittaRatt(ctx) {
   const vy = FLIKAR.some((f) => f.vy === p.vy) ? p.vy : p.id || p.kopia ? "ny" : "mina";
   const sida = el(`<div class="teacher-page teacher-dark lhr-sida"></div>`);
   if (!ctx.embedded) {
-    sida.appendChild(teacherNav(ctx, "material"));
-    sida.appendChild(teacherHead(ctx, "material"));
+    sida.appendChild(teacherNav(ctx, "spel"));
+    sida.appendChild(teacherHead(ctx, "spel"));
   }
   const flikar = el(`<nav class="lhr-flikar" aria-label="Hitta rätt!">
     ${FLIKAR.map((f) => {

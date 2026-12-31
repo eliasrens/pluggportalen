@@ -4,13 +4,13 @@
 // ämne, slutdatum, bilageikoner, "18 av 24 klara" (.lxl-klara – fylls av
 // laxl-klara.js, F #941) och knapparna Redigera, Visa på tavlan, Kopiera till annan
 // klass, Arkivera/Återställ och Radera (bekräftas i en ruta på sidan).
-// Klassvalet delas med Mina klasser (pp:larare:klass).
+// Klassen väljs i menyn (larare-ram/klassval.js) och står i adressen (?klass=).
 // ============================================================================
 
 import { el, emptyState, esc, icon } from "../../teacher-shared.js";
 import { filterClasses, myRole } from "../../teacher-role.js";
 import { getClasses } from "../../data-classes.js";
-import { readSavedClass, saveClass } from "../../teacher-classes-store.js";
+import { gallandeKlass, saveClass } from "../../teacher-classes-store.js";
 import { bilageIkon, bilagetyp } from "../bilagetyper.js";
 import { perVecka, tillText } from "../veckans-laxor.js";
 import { delaVeckor, larareStatus, synligText, veckoIntervall, veckoRelativ } from "./laxl-ops.js";
@@ -41,7 +41,7 @@ export async function renderLista(ctx, host, { klass = "", meddelande = "" } = {
       text: "Läxor läggs upp till en klass. När du har en klass kan du lägga upp läxor här.",
     }));
   }
-  const vald = mina.find((c) => c.id === klass) || mina.find((c) => c.id === readSavedClass()) || mina[0];
+  const vald = gallandeKlass(mina, klass);
   saveClass(vald.id);
   const go = (q) => ctx.go(`${HASH}?${q}`);
   const k = `klass=${encodeURIComponent(vald.id)}`;
@@ -49,9 +49,7 @@ export async function renderLista(ctx, host, { klass = "", meddelande = "" } = {
   const vy = el(`<div class="lxl-lista">
     <div class="lxl-msg" aria-live="polite">${meddelande}</div>
     <div class="lxl-topp">
-      <div class="lxl-klassval" role="group" aria-label="Klass">
-        ${mina.map((c) => `<button type="button" class="lxl-chip${c.id === vald.id ? " lxl-chip-pa" : ""}" data-klass="${esc(c.id)}" aria-pressed="${c.id === vald.id}">${esc(c.name || c.id)}</button>`).join("")}
-      </div>
+      <p class="hint">Läxor för <b>${esc(vald.name || vald.id)}</b></p>
       <div class="lxl-knappar">
         <button type="button" class="btn gron small" data-act="ny">${icon("plus", 16)}<span>Ny läxa</span></button>
         <button type="button" class="btn small" data-act="mall">${icon("book", 16)}<span>Läsläxa</span></button>
@@ -61,7 +59,6 @@ export async function renderLista(ctx, host, { klass = "", meddelande = "" } = {
     <div class="lxl-veckor"><div class="spinner">Laddar läxorna…</div></div>
   </div>`);
   const msg = vy.querySelector(".lxl-msg");
-  vy.querySelectorAll("[data-klass]").forEach((b) => b.addEventListener("click", () => go(`klass=${encodeURIComponent(b.dataset.klass)}`)));
   vy.querySelector('[data-act="ny"]').addEventListener("click", () => go(`vy=ny&${k}`));
   vy.querySelector('[data-act="mall"]').addEventListener("click", () => go(`vy=ny&mall=laslaxa&${k}`));
   host.replaceChildren(vy);

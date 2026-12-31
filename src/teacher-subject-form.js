@@ -1,7 +1,7 @@
 // ============================================================================
 // Pluggporten – lärarsidan: "Nytt ämne"-formuläret (teacher-subject-form.js)
 // ----------------------------------------------------------------------------
-// Det utfällbara formuläret bakom "➕ Nytt ämne" på #/larare/innehall: fyll i
+// Det utfällbara formuläret bakom "➕ Nytt ämne" på #/larare/material/plugga: fyll i
 // id/namn/ikon/beskrivning och skapa ett nytt ämne (subjects/{id}). Utbrutet ur
 // teacher-content.js för att hålla den filen under radtaket (samma mönster som
 // merge-/granska-/läsförståelse-modulerna).

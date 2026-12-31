@@ -1,6 +1,6 @@
 /* ==========================================================================
    Lärarsidan: ny struktur + synlighet efter roll (#679)
-   Huvuddelar i toppnaven + underrad för aktiv del (profilmenyn: 42-larare-meny.css),
+   Flikarna överst på en sida som har flera (Prov; menyn: larare-ram/ram.css),
    Översikt/Hem (#/larare/hem) och "Skapat av …" i materiallistan.
    Allt scopat under .teacher-dark (mörk stil, linje-ikoner).
    ========================================================================== */
@@ -9,9 +9,7 @@
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
-  margin-top: 12px;
-  padding-top: 10px;
-  border-top: 1px solid var(--t-border);
+  margin: 0 0 16px;
 }
 .teacher-dark .tsub {
   display: inline-flex;
@@ -32,14 +30,7 @@
   border-color: rgba(46, 193, 110, 0.4);
   background: rgba(46, 193, 110, 0.08);
 }
-.teacher-dark .tsub.active .tnav-ic { color: var(--t-accent); }
-
-/* Lite tätare flikar så att raden (med profilmenyn) får plats på en vanlig
-   laptopskärm. Under 900 px fälls toppmenyn ihop till ☰ (42-larare-meny.css). */
-@media (min-width: 901px) and (max-width: 1320px) {
-  .teacher-dark .teacher-nav-tabs { gap: 3px; }
-  .teacher-dark .tnav { padding: 9px 10px; gap: 7px; }
-}
+.teacher-dark .tsub.active .t-icon { color: var(--t-accent); }
 
 /* --- Översikt -------------------------------------------------------------- */
 .teacher-dark .ov-block { margin-bottom: 18px; }

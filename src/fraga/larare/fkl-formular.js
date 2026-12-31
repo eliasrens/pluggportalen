@@ -1,7 +1,7 @@
 // ============================================================================
 // Fråga klassen (#931, spec §5.3): skapa-formuläret – en sida, inte en wizard
 // ----------------------------------------------------------------------------
-// 1. Klass (förvald: senast använda)   2. Titel (valfri – tom = första frågans text)
+// 1. Klass (förvald: den i menyn)   2. Titel (valfri – tom = första frågans text)
 // 3. Frågorna: typ med tre stora knappar (ur typregistret), frågan, typens fält;
 //    börjar med EN fråga, "+ Lägg till fråga" under (högst 10)
 // 4. Visning: Live på projektorn / Tyst   5. Anonymt (på) + Visa resultatet för eleverna
@@ -18,12 +18,10 @@ import { hamtaFragestund, oppnaFragestund, skapaFragestund, sparaFragestund } fr
 import { VISNING, kanAndraFragor, validateFragestund } from "../fraga-modell.js";
 import {
   ANONYM_TEXT, HASH, MALLAR, bytTyp, felUtanFalt, formularTillInput, fsTillFormular, laggTillAlternativ, medMall,
-  nyFraga, nyttFormular, senastKlassNyckel, taBortAlternativ,
+  nyFraga, nyttFormular, taBortAlternativ,
 } from "./fkl-logik.js";
+import { gallandeKlass, onKlass } from "../../teacher-classes-store.js";
 import { meddelaLista, minaKlasser } from "./page-larare-fraga.js";
-
-const lasLokalt = (k) => { try { return localStorage.getItem(k); } catch { return null; } };
-const sparaLokalt = (k, v) => { try { localStorage.setItem(k, v); } catch { /* privat läge */ } };
 
 const EXEMPELFRAGA = {
   rosta: "T.ex. Vad ska vi göra på fredag?", onska: "T.ex. Vad vill du lära dig mer om?", skala: "T.ex. Hur kändes lektionen?",
@@ -138,10 +136,8 @@ export async function renderFormular(ctx, host, { id = "", mall = "" } = {}) {
     return visaBesked(`<div class="msg warn">Frågorna kan bara ändras innan frågan har öppnats. Tryck <b>Kopiera</b> i listan för att göra en ny version.</div>`);
   }
 
-  // Klass: den sparade (redigera), annars senast använda, annars den första.
-  const senast = lasLokalt(senastKlassNyckel(role.uid));
-  const startKlass = klasser.some((c) => c.id === senast) ? senast : klasser[0].id;
-  let form = fs ? fsTillFormular(fs) : nyttFormular(startKlass);
+  // Klass: den sparade (redigera), annars den som är vald i menyn.
+  let form = fs ? fsTillFormular(fs) : nyttFormular(gallandeKlass(klasser).id);
   if (!fs && mall) form = medMall(form, mall);
   let fel = {};
 
@@ -292,6 +288,13 @@ export async function renderFormular(ctx, host, { id = "", mall = "" } = {}) {
 
   // --- Klass, titel, visning, anonym ----------------------------------------------
   q('[data-f="classId"]').addEventListener("change", (e) => { form.classId = e.target.value; rensaFel("classId"); });
+  // Byter man klass i menyn följer en ny fråga med.
+  const sluta = onKlass((id) => {
+    if (!vy.isConnected) return sluta();
+    if (fs || !klasser.some((c) => c.id === id)) return;
+    form.classId = q('[data-f="classId"]').value = id;
+    rensaFel("classId");
+  });
   q('[data-f="titel"]').addEventListener("input", (e) => { form.titel = e.target.value; rensaFel("titel"); });
   for (const r of vy.querySelectorAll('[data-f="visning"]')) r.addEventListener("change", () => { if (r.checked) form.visning = r.value; });
   q('[data-f="anonym"]').addEventListener("change", (e) => {
@@ -335,7 +338,6 @@ export async function renderFormular(ctx, host, { id = "", mall = "" } = {}) {
         if (oppna) await oppnaFragestund(fs);
       } else {
         await skapaFragestund(input, role.uid, { oppna });
-        sparaLokalt(senastKlassNyckel(role.uid), input.classId);
       }
       const klass = klasser.find((c) => c.id === form.classId);
       const namn = esc(klass?.name || form.classId);

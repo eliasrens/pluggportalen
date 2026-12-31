@@ -1,28 +1,11 @@
 /* ==========================================================================
    === Hem #807 (epic #802 DEL 2 + §1.3 + DEL 5) ===
    --------------------------------------------------------------------------
-   Lärarsidans Hem (Kom igång, Att göra, Snabbval, Mina klasser), det gula
-   märket på Prov i toppmenyn och rutan "Att rätta" på Mina prov. Samma mörka
+   Lärarsidans Hem (Kom igång, Att göra, Snabbval, Mina klasser) och rutan
+   "Att rätta" på Mina prov. Samma mörka
    tema och gröna accent som resten av lärarsidan; gult = väntar på läraren.
    Allt scopat under .teacher-dark – ingen sidscroll ner till 320 px.
    ========================================================================== */
-
-/* --- Märket "Prov 18" ------------------------------------------------------ */
-.teacher-dark .tnav-marke {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 20px;
-  height: 20px;
-  padding: 0 6px;
-  margin-left: 2px;
-  border-radius: 999px;
-  background: #f2c94c;
-  color: #1d1a10;
-  font-size: 0.74rem;
-  font-weight: 800;
-  line-height: 1;
-}
 
 /* --- Sidan ------------------------------------------------------------------ */
 .teacher-dark.hem-page { min-width: 0; }

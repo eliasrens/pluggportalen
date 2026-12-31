@@ -18,9 +18,6 @@ export const projektorHash = (id) => `${HASH}/projektor?id=${encodeURIComponent(
 /** Spec §3 – ordagrant. */
 export const ANONYM_TEXT = "Anonymt för klassen och på projektorn. Du som lärare kan inte se vem som svarat vad.";
 
-/** localStorage: senast använda klass i formuläret (per lärarkonto). */
-export const senastKlassNyckel = (uid) => `pp:larare:${uid}:fragaKlass`;
-
 /** Röstningen börjar med så här många tomma alternativrader. */
 export const START_ALTERNATIV = 2;
 

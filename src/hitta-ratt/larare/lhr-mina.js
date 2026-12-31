@@ -16,7 +16,7 @@ import { TYPER, delaKatalog, geoNamn, klassText, raderaText } from "./lhr-modell
 import { hamtaKatalog, hamtaPack, raderaPack } from "./lhr-data.js";
 import { kopplaInnehall } from "./lhr-fardiga.js";
 
-const HASH = "#/larare/material?flik=hitta-ratt"; // Material → Hitta rätt! (#806)
+const HASH = "#/larare/material/spel?flik=hitta-ratt"; // Material → Hitta rätt! (#806)
 
 const typText = (p) => `${(TYPER[p.type] || TYPER.point).ikon} ${(TYPER[p.type] || TYPER.point).namn}`;
 

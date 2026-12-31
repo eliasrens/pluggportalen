@@ -1,0 +1,223 @@
+// ============================================================================
+// Pluggporten – lärarsidans ram: vänstermenyn (src/larare-ram/ram.js, #994)
+// ----------------------------------------------------------------------------
+// Epic #985, enligt M2 i färgen Hav. Menyn ligger bredvid sidorna (#larare-ram i
+// body) och finns kvar när man byter sida. Uppifrån och ned: klassen, menygrupperna
+// (TEACHER_GROUPS och TEACHER_TABS i teacher-shared.js) och profilen. Ryms den inte
+// på höjden rullar bara grupperna.
+//   * grupper.js     – vilka grupper som är öppna
+//   * klassval.js    – klassväljaren; valet sparas i teacher-classes-store.js
+//   * klassadress.js – vad ett klassbyte gör med adressen
+//   * profil.js      – Hjälp och guide och Logga ut
+//   * ram.css        – utseendet; platsen bredvid sidan ligger i styles/42-larare-meny.css
+// Vilka adresser som har menyn bestämmer visaMeny() i teacher-shared.js.
+//
+// Varje sida anropar teacherNav(ctx, sida), som laddar den här filen med import()
+// (#271) och anropar visaRam. Läser inget nytt: klasserna och kontot är redan
+// cachade, och "att rätta" läses högst var femte minut (prov-att-ratta.js).
+// ============================================================================
+
+import { h, ikon, laddaLarareUi } from "../larare-ui/grund.js";
+import { TEACHER_TABS, isAdmin, navGroups } from "../teacher-shared.js";
+import { gallandeKlass, hittaKlass, onKlass, readSavedClass, saveClass, sortClasses } from "../teacher-classes-store.js";
+import { filterClasses, myRole } from "../teacher-role.js";
+import { getClasses } from "../data-classes.js";
+import { signOutCurrent } from "../auth.js";
+import { skapaGrupper } from "./grupper.js";
+import { klassRullgardin, klassval } from "./klassval.js";
+import { adressForKlass, adressPaPlats } from "./klassadress.js";
+import { profil } from "./profil.js";
+
+/** 🔒 och 📅 följer klockan. */
+const TICK_MS = 15_000;
+const LITEN = "(max-width: 799px)";
+
+let ram = null;
+let stil = null;
+let nr = 0; // senaste visaRam: ett långsamt svar för förra sidan skriver inte över
+
+/** Stilarna, innan menyn läggs in. Väntar högst en kort stund. */
+function laddaStil() {
+  stil ||= Promise.all([laddaLarareUi(), new Promise((klar) => {
+    document.head.append(h("link", { rel: "stylesheet", href: new URL("./ram.css", import.meta.url).href, on: { load: klar, error: klar } }));
+    setTimeout(klar, 1500);
+  })]);
+  return stil;
+}
+
+/**
+ * Visa var man är. sida = menyradens nyckel ("" = ingen, t.ex. en okänd sida). klasser = klasserna
+ * sidan redan har läst; ändrar sidan i dem (fokusläge, elever) följer menyn med vid klasserAndrade().
+ */
+export async function visaRam(ctx, sida, { klasser = null } = {}) {
+  const jag = ++nr;
+  await laddaStil();
+  if (jag !== nr) return;
+  const admin = isAdmin();
+  if (ram && ram.admin !== admin) ram = (ram.stada(), null); // ett annat konto har loggat in
+  ram ||= byggRam(admin);
+  ram.visa(ctx, sida, klasser);
+}
+
+function byggRam(admin) {
+  let ctx = null, sida = null, klasser = [], egna = null, roll = null;
+  const grupper = skapaGrupper();
+
+  // --- Klassen ------------------------------------------------------------------
+  const vald = () => gallandeKlass(klasser)?.id || null;
+  function valj(id) {
+    if (id === readSavedClass()) return stang();
+    const till = adressForKlass(location.hash, id);
+    // Osparade ändringar: sidans egen varning. "Avbryt" = klassen byts inte.
+    if (till && window.__ppLamnaVakt?.({ oldURL: location.href, newURL: location.href.split("#")[0] + till })) return ritaKlass();
+    saveClass(id);
+    const paPlats = till ? null : adressPaPlats(location.hash, id);
+    if (paPlats) history.replaceState(history.state, "", paPlats);
+    if (till) ctx.go(till);
+  }
+  const val = klassval({ valj });
+  const toppval = klassRullgardin({ valj });
+  function ritaKlass() {
+    const lage = { klasser: sortClasses(klasser), vald: vald() };
+    val.rita(lage);
+    toppval.rita(lage);
+    toppval.el.hidden = !klasser.length;
+  }
+  async function lasKlasser() {
+    const min = nr;
+    try {
+      roll = await myRole();
+      const lista = egna || filterClasses(await getClasses(), roll);
+      if (min !== nr) return false;
+      klasser = lista;
+    } catch (err) {
+      console.warn("Menyn: klasserna kunde inte läsas", err);
+      return false;
+    }
+    return true;
+  }
+  /** ?klass= i adressen (id eller namn) väljer klassen, på alla sidor. */
+  function foljAdressen() {
+    const c = hittaKlass(klasser, new URLSearchParams(location.hash.split("?")[1] || "").get("klass"));
+    if (c && c.id !== readSavedClass()) saveClass(c.id);
+  }
+
+  // --- Grupperna ------------------------------------------------------------------
+  const markeN = [];
+  const marke = () => { const m = h("span", { class: "lm-antal", hidden: true }); markeN.push(m); return m; };
+  const rader = new Map(); // sidans nyckel → raden
+  const ritade = navGroups(admin).map((g) => {
+    const sidor = h("div", { class: "lm-sidor", id: `lm-sidor-${g.key}` }, g.tabs.map((t) => {
+      const rad = h("a", { class: "lm-rad", href: t.hash, on: { click: (e) => klickaRad(e, t) } }, ikon(t.icon), h("span", { class: "lm-namn" }, t.label), t.key === "prov" && marke());
+      rader.set(t.key, rad);
+      return rad;
+    }));
+    if (g.rubrik === false) return { ...g, el: h("div", { class: "lm-grupp" }, sidor) };
+    const har = h("span", { class: "lm-dold" });
+    const knapp = h("button", { type: "button", class: "lm-gruppknapp", "aria-controls": sidor.id, on: { click: () => { grupper.vaxla(g.key); ritaGrupper(); } } },
+      h("span", { class: "lm-namn" }, g.label), har, g.tabs.some((t) => t.key === "prov") && marke(), ikon("chev", 16));
+    return { ...g, el: h("div", { class: "lm-grupp" }, knapp, sidor), knapp, sidor, har };
+  });
+  function ritaGrupper() {
+    for (const g of ritade) {
+      if (!g.knapp) continue;
+      const oppen = grupper.arOppen(g.key), harSidan = g.tabs.some((t) => t.key === sida);
+      g.knapp.setAttribute("aria-expanded", String(oppen));
+      g.sidor.hidden = !oppen;
+      g.el.classList.toggle("lm-oppen", oppen);
+      g.el.classList.toggle("lm-har", harSidan);
+      g.har.textContent = harSidan && !oppen ? `, du är på ${g.tabs.find((t) => t.key === sida).label}` : "";
+    }
+  }
+  function klickaRad(e, t) {
+    if (e.ctrlKey || e.metaKey || e.shiftKey || e.button) return; // ny flik, som vanligt
+    // Sidan man redan står på: stanna, i stället för att lägga en likadan sida i historiken.
+    if (location.hash.split("?")[0] === t.hash && (t.group === "klassen" || location.hash === t.hash)) {
+      e.preventDefault();
+      window.scrollTo(0, 0);
+    }
+    stang();
+  }
+
+  // --- Profilen, och menyn som låda på en liten skärm ----------------------------------
+  const prof = profil({ hjalp: TEACHER_TABS.find((t) => t.key === "hjalp"), loggaUt() {
+    // Osparade ändringar frågar före utloggningen, inte efter.
+    if (window.__ppLamnaVakt?.({ oldURL: location.href, newURL: `${location.href.split("#")[0]}#/` })) return;
+    signOutCurrent(); // lås lärarläget
+    ctx.go("#/");
+  } });
+  const burger = h("button", { type: "button", class: "lu-ikonknapp lm-burger", "aria-label": "Meny", "aria-expanded": "false", "aria-controls": "lm-meny", on: { click: () => (rot.classList.contains("lm-ute") ? stang(true) : oppna()) } }, ikon("menu", 22));
+  const lista = h("div", { class: "lm-lista" }, ritade.map((g) => g.el));
+  const meny = h("nav", { class: "lm-meny", id: "lm-meny", "aria-label": "Lärarsidans meny" }, val.el, lista, prof.el);
+  const rot = h("div", { id: "larare-ram", class: "larare-ui" },
+    h("div", { class: "lm-topp" }, burger, toppval.el),
+    h("div", { class: "lm-sloja", on: { click: () => stang(true) } }), meny);
+  const sidan = () => document.querySelector(".layout");
+
+  function oppna() {
+    rot.classList.add("lm-ute");
+    burger.setAttribute("aria-expanded", "true");
+    if (sidan()) sidan().inert = true;
+    (rader.get(sida)?.offsetParent ? rader.get(sida) : meny.querySelector("a, button"))?.focus();
+  }
+  function stang(fokus = false) {
+    prof.stang();
+    if (!rot.classList.contains("lm-ute")) return;
+    rot.classList.remove("lm-ute");
+    burger.setAttribute("aria-expanded", "false");
+    if (sidan()) sidan().inert = false;
+    if (fokus) burger.focus();
+  }
+  rot.addEventListener("keydown", (e) => { if (e.key === "Escape") stang(true); });
+  const liten = window.matchMedia(LITEN);
+  const bredd = () => stang();
+  liten.addEventListener("change", bredd);
+
+  async function ritaMarke() {
+    const min = nr;
+    const { provMarke } = await import("../prov/prov-att-ratta.js");
+    const antal = await provMarke({ classes: klasser, role: roll });
+    if (min !== nr) return;
+    for (const m of markeN) {
+      m.hidden = !antal;
+      m.textContent = antal ? `${antal} att rätta` : "";
+    }
+  }
+
+  // Klassen valdes (id) eller listan ändrades (null): på sidan, eller i ett annat formulär.
+  const sluta = onKlass(async (id) => {
+    if (!id && !egna) await lasKlasser();
+    ritaKlass();
+  });
+  const tick = setInterval(ritaKlass, TICK_MS);
+  document.body.prepend(rot);
+
+  return {
+    admin,
+    stada() {
+      stang();
+      sluta();
+      clearInterval(tick);
+      liten.removeEventListener("change", bredd);
+      rot.remove();
+    },
+    async visa(nyCtx, nySida, sidansKlasser) {
+      ctx = nyCtx;
+      sida = nySida;
+      egna = sidansKlasser;
+      stang();
+      const ny = grupper.kom(sida, TEACHER_TABS.find((t) => t.key === sida)?.group);
+      for (const [key, rad] of rader) {
+        if (key === sida) rad.setAttribute("aria-current", "page");
+        else rad.removeAttribute("aria-current");
+      }
+      ritaGrupper();
+      if (ny) rader.get(sida)?.scrollIntoView?.({ block: "nearest" });
+      if (!(await lasKlasser())) return;
+      prof.namn(roll.name);
+      foljAdressen();
+      ritaKlass();
+      ritaMarke().catch((err) => console.warn("Menyn: märket på Prov kunde inte läsas", err));
+    },
+  };
+}

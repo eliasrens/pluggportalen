@@ -6,15 +6,15 @@
 // lärarens egen webbläsare (localStorage, egen nyckel) – inga mynt (ingen `mynt`), ingen
 // räknare (ingen `onDatorSlut`), inga anrop till servern, inget i elevernas data.
 //
-//   #/larare/material?flik=schack                 nivåval (eller fortsätt pågående parti)
-//   #/larare/material?flik=schack&vy=dator[&ny=1] partiet / nytt parti
+//   #/larare/material/spel?flik=schack                 nivåval (eller fortsätt pågående parti)
+//   #/larare/material/spel?flik=schack&vy=dator[&ny=1] partiet / nytt parti
 // Kompisläge, guide och pussel finns inte här (de hör till klassen och eleven).
 // Ritas av Material (teacher-material.js) i sub.app och returnerar { destroy }.
 // ============================================================================
 
 import { el, icon } from "../teacher-shared.js";
 
-const HASH = "#/larare/material?flik=schack";
+const HASH = "#/larare/material/spel?flik=schack";
 const NYCKEL = "pp:schack:dator:larare-prova";
 
 const BANNER = `<p class="mat-testbanner" role="note">${icon("eye", 16)}

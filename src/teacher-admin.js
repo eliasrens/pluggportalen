@@ -1,15 +1,15 @@
 // ============================================================================
-// Pluggporten – lärarsidan: Admin-sidan (teacher-admin.js)
+// Pluggporten – lärarsidan: Admin → Klasser (teacher-admin.js)
 // ----------------------------------------------------------------------------
-// #805 (epic #802 §3.5). #/larare/admin = en sida med stora kort, ett per
+// #805 (epic #802 §3.5). #/larare/admin/klasser = en sida med stora kort, ett per
 // verktyg (ADMIN_KORT): Skapa klass, Döp om klass, Ta bort klass, Lärarkonton,
 // Säsong, Hitta rätt! (paket och bilder) och Mattematchen. Klassverktygen öppnas
-// i en panel under korten (?verktyg=skapa|dopom|tabort i adressen); de andra
+// i en panel under korten (?vy=ny och ?verktyg=dopom|tabort i adressen); de andra
 // korten leder till sina befintliga sidor, oförändrade.
 //
 // Det som gäller en befintlig klass – elever, mynt och Klasscentret – har
-// flyttat till Mina klasser → Elever. Förra Admin → Klasser & elevkonton
-// (#/larare/admin/klasser) omdirigeras hit, eller med ?klass= dit.
+// egna sidor under Klassen. Gamla #/larare/admin omdirigeras hit, och
+// #/larare/admin/klasser?klass= till klassens Elever.
 //
 // Skapa klass = samma formulär och kontoeditor som förut (teacher-classes-
 // create.js); efteråt landar läraren på klassens Elever med lösenorden kvar
@@ -25,8 +25,8 @@
 
 import * as data from "./data.js";
 import { el, errText, esc, icon, isTeacher, renderGate, teacherHead, teacherNav, wireHashLinks } from "./teacher-shared.js";
-import { OVERLAMNING, countLabel, readSavedClass, saveClass, sortClasses, studentCount } from "./teacher-classes-store.js";
-import { minaHash } from "./teacher-mina-val.js";
+import { OVERLAMNING, countLabel, klasserAndrade, readSavedClass, saveClass, sortClasses, studentCount } from "./teacher-classes-store.js";
+import { klassHash } from "./teacher-mina-val.js";
 
 /** Korten i ordning. verktyg = öppnas i panelen här; hash = egen sida. */
 export const ADMIN_KORT = [
@@ -35,20 +35,23 @@ export const ADMIN_KORT = [
   { key: "tabort", titel: "Ta bort klass", text: "Elevkontona finns kvar", icon: "trash", verktyg: true },
   { key: "konton", titel: "Lärarkonton", text: "Skapa årskurskonton och välj deras klasser", icon: "key", hash: "#/larare/konton" },
   { key: "sasong", titel: "Säsong", text: "Sommar, höst och Halloween", icon: "sparkle", hash: "#/larare/admin/sasong" },
-  { key: "hittaratt", titel: "Hitta rätt!", text: "Kartpaket och bilder", icon: "pin", hash: "#/larare/material?flik=hitta-ratt" },
+  { key: "hittaratt", titel: "Hitta rätt!", text: "Kartpaket och bilder", icon: "pin", hash: "#/larare/material/spel?flik=hitta-ratt" },
   { key: "mattematchen", titel: "Mattematchen", text: "Skapa och styr tävlingsperioder", icon: "trophy", hash: "#/larare/mattematchen" },
 ];
 
-export const ADMIN_BASE = "#/larare/admin";
+export const ADMIN_BASE = "#/larare/admin/klasser";
+/** Adressen med ett öppet klassverktyg (null = inget). */
+const verktygHash = (key) => (key === "skapa" ? `${ADMIN_BASE}?vy=ny` : key ? `${ADMIN_BASE}?verktyg=${key}` : ADMIN_BASE);
 
 export async function pageLarareAdmin(ctx) {
   ctx.renderTopbar();
   if (!isTeacher()) return renderGate(ctx);
   const startHash = window.location.hash;
   const page = el(`<div class="teacher-page teacher-dark adm-page"></div>`);
-  page.append(teacherNav(ctx, "admin"), teacherHead(ctx, "admin"));
+  page.append(teacherNav(ctx, "klasser"), teacherHead(ctx, "klasser"));
   const lead = el(`<p class="mk-lead">Verktyg för hela skolan. Det som gäller en klass – elever, mynt och Klasscentret –
-    finns under <a data-hash="#/larare/mina-klasser?flik=elever" href="#/larare/mina-klasser?flik=elever" class="stats-av-lank">Mina klasser → Elever</a>.</p>`);
+    finns under Klassen: <a data-hash="#/larare/klassen/elever" href="#/larare/klassen/elever" class="stats-av-lank">Elever</a> och
+    <a data-hash="#/larare/klassen/klasscentret" href="#/larare/klassen/klasscentret" class="stats-av-lank">Klasscentret</a>.</p>`);
   const kort = el(`<div class="adm-kort">${ADMIN_KORT.map((k) => k.verktyg
     ? `<button type="button" class="adm-kortet" data-verktyg="${k.key}" aria-expanded="false" aria-controls="adm-panel">${kortInnehall(k)}</button>`
     : `<a class="adm-kortet" data-hash="${k.hash}" href="${k.hash}">${kortInnehall(k)}</a>`).join("")}</div>`);
@@ -77,7 +80,7 @@ export async function pageLarareAdmin(ctx) {
       b.setAttribute("aria-expanded", String(b.dataset.verktyg === oppet));
       b.classList.toggle("active", b.dataset.verktyg === oppet);
     });
-    const hash = oppet ? `${ADMIN_BASE}?verktyg=${oppet}` : ADMIN_BASE;
+    const hash = verktygHash(oppet);
     if (window.location.hash.split("?")[0] === ADMIN_BASE && window.location.hash !== hash) history.replaceState(history.state, "", hash);
     if (!oppet) return void ((panel.hidden = true), panel.replaceChildren());
     const k = ADMIN_KORT.find((x) => x.key === oppet);
@@ -95,7 +98,7 @@ export async function pageLarareAdmin(ctx) {
 
   async function ritaSkapa(host) {
     const [cls, students, m] = await Promise.all([klasser(), elever(), import("./teacher-classes-create.js")]);
-    // Samma formulär som förut; "välj klassen" = gå till Mina klasser → Elever, där lösenorden ligger kvar.
+    // Samma formulär som förut; "välj klassen" = gå till klassens Elever, där lösenorden ligger kvar.
     m.renderCreateClass(ctx, {
       classes: cls,
       state: { students },
@@ -103,7 +106,7 @@ export async function pageLarareAdmin(ctx) {
       flashes: OVERLAMNING.flashes,
       addClass: (c) => cls.push(c),
       notify: () => {},
-      select: (id) => (saveClass(id), ctx.go(minaHash(id, "elever"))),
+      select: (id) => (saveClass(id), ctx.go(klassHash(id, "elever"))),
     }, host);
   }
 
@@ -129,6 +132,7 @@ export async function pageLarareAdmin(ctx) {
         try {
           await data.upsertClass(c.id, { name });
           c.name = name;
+          klasserAndrade();
           flash.innerHTML = `<span class="gc-ok">✓ Sparat</span>`;
         } catch (err) {
           flash.innerHTML = `<span class="gc-err">Kunde inte döpa om: ${esc(errText(err))}</span>`;
@@ -176,6 +180,7 @@ export async function pageLarareAdmin(ctx) {
               const i = alla.indexOf(c);
               if (i >= 0) alla.splice(i, 1);
               if (readSavedClass() === c.id) saveClass(null);
+              else klasserAndrade();
               stangOppen = null;
               // Fokus till nästa klass Ta bort…-knapp (annars föregående), sist till beskedet.
               const nasta = (rad.nextElementSibling || rad.previousElementSibling)?.querySelector?.(".adm-klassrad button");
@@ -191,7 +196,8 @@ export async function pageLarareAdmin(ctx) {
   }
 
   ctx.app.replaceChildren(page);
-  const start = new URLSearchParams(startHash.split("?")[1] || "").get("verktyg");
+  const q = new URLSearchParams(startHash.split("?")[1] || "");
+  const start = q.get("vy") === "ny" ? "skapa" : q.get("verktyg");
   if (start) visa(start);
 }
 

@@ -1,5 +1,5 @@
 // ============================================================================
-// Lärarsidan – Mina klasser → Elever → "Anpassningar per elev" (md-anpassningar.js) · #867
+// Lärarsidan – Klassen → Elever → "Anpassningar per elev" (md-anpassningar.js) · #867
 // ----------------------------------------------------------------------------
 // Spec docs/UTVECKLINGSUPPDRAG_MATCHDAGEN.md §1.2. En rad per elev i klassen med
 // Matchdagen på/av (ur classes/{id}.elevModuler – ingen läsning). Klick på en elev

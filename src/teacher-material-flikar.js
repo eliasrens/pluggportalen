@@ -1,7 +1,8 @@
 // ============================================================================
 // Pluggporten – lärarsidan: Materialets underflikar (teacher-material-flikar.js, #806)
 // ----------------------------------------------------------------------------
-// Epic #802 DEL 4. EN rad per underflik under Material (#/larare/material?flik=…):
+// Epic #802 DEL 4. EN rad per del av Material: plugga är sidan Plugga-områden, resten är
+// flikarna på Spel och resor (#/larare/material/spel?flik=…):
 //   key    – ?flik=-värdet
 //   label  – fliktexten, icon – linje-ikon ur teacher-shared.js
 //   admin  – bara admin (en flik utan innehåll för rollen visas inte)
@@ -13,13 +14,13 @@
 // test/lararsida-material.test.js kräver att varje rad finns i placeringskartan.
 // ============================================================================
 
-// Var klassinställningarna finns (Mina klasser, #804): ?flik= = fliken, &del= = Hur går det?-underfliken. Byter adresserna ändras bara raderna här.
+// Var klassinställningarna finns (sidorna under Klassen): del= = steget eller Hur går det?-underfliken. Byter adresserna ändras bara raderna här.
 export const LANK = {
-  vadEleverna: { hash: "#/larare/mina-klasser?flik=ser", text: "Mina klasser → Vad eleverna ser" },
-  lasresan: { hash: "#/larare/mina-klasser?flik=hur&del=lasresan", text: "Mina klasser → Hur går det? → Läsresan" },
-  ekvationsresan: { hash: "#/larare/mina-klasser?flik=hur&del=ekvationsresan", text: "Mina klasser → Hur går det? → Ekvationsresan" },
-  brakresan: { hash: "#/larare/mina-klasser?flik=hur&del=brakresan", text: "Mina klasser → Hur går det? → Bråkresan" },
-  schack: { hash: "#/larare/mina-klasser?flik=hur&del=schack", text: "Mina klasser → Hur går det? → Schack" },
+  vadEleverna: { hash: "#/larare/klassen/ser?del=spel", text: "Klassen → Vad eleverna ser" },
+  lasresan: { hash: "#/larare/klassen/hur?del=lasresan", text: "Klassen → Hur går det? → Läsresan" },
+  ekvationsresan: { hash: "#/larare/klassen/hur?del=ekvationsresan", text: "Klassen → Hur går det? → Ekvationsresan" },
+  brakresan: { hash: "#/larare/klassen/hur?del=brakresan", text: "Klassen → Hur går det? → Bråkresan" },
+  schack: { hash: "#/larare/klassen/hur?del=schack", text: "Klassen → Hur går det? → Schack" },
 };
 const lank = (k) => `<a href="${LANK[k].hash}" data-hash="${LANK[k].hash}">${LANK[k].text}</a>`;
 

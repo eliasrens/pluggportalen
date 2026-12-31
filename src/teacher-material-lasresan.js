@@ -2,7 +2,7 @@
 // Pluggporten – lärarsidan: Material → Läsresan (teacher-material-lasresan.js, #806)
 // ----------------------------------------------------------------------------
 // Epic #802 DEL 4: "Bläddra bland texterna och frågorna per nivå, om det finns en
-// lärarvy för det. Annars en förklaring och en länk till nivåerna under Mina klasser."
+// lärarvy för det. Annars en förklaring och en länk till nivåerna under Klassen."
 // Det finns ingen lärarvy för Läsresans texter (de ligger i src/lasresan/content/ och
 // serveras till eleven efter nivå), så fliken förklarar hur nivåerna och världarna
 // fungerar och länkar till där läraren ändrar elevernas nivåer. Inga läsningar.

@@ -1,7 +1,7 @@
 // ============================================================================
 // Live – lärarmodulen #/larare/live (#460)
 // ----------------------------------------------------------------------------
-//   #/larare/live              skapa match + Aktiva Live-sessioner (ALLA lärares,
+//   #/larare/live[?vy=ny]      skapa match + Aktiva Live-sessioner (ALLA lärares,
 //                              realtid; Ändra nämnare / Radera ej startad, #543)
 //                              + historik
 //   #/larare/live?id=<sid>     projektorvyn (projector.js, #461)
@@ -21,7 +21,8 @@ import { getGameMode } from "./modes/index.js";
 import { formatOf } from "./formats/index.js";
 import { watchActiveSessions, autoFinish, setClassDivisor, deleteLiveSession } from "./live-data.js";
 import { openDivisorDialog } from "./live-divisor-dialog.js";
-import { myRole, canSeeLiveSession } from "../teacher-role.js";
+import { myRole, canSeeLiveSession, filterClasses } from "../teacher-role.js";
+import { gallandeKlass, onKlass } from "../teacher-classes-store.js";
 import { serverNow, syncLiveClock } from "./live-clock.js";
 import { phaseAt, formatClock } from "./live-core.js";
 import { renderCreateForm } from "./teacher-live-form.js";
@@ -70,13 +71,15 @@ export async function pageLarareLive(ctx) {
 
   const [classes, role] = await Promise.all([data.getClasses().catch(() => []), myRole()]);
   const email = auth.currentUser?.email || "";
-  renderCreateForm(grid.querySelector(".live-col-create"), {
+  const skapa = grid.querySelector(".live-col-create");
+  renderCreateForm(skapa, {
     classes,
     role,
     uid,
     createdByName: email.split("@")[0] || "",
     onCreated: (sid) => ctx.go(`#/larare/live?id=${sid}`),
   });
+  cleanups.push(foljKlassen(skapa, gallandeKlass(filterClasses(classes, role))?.id));
 
   // Aktiva sessioner i realtid + klocka per sekund. Årskurskontot (#678) ser
   // bara matcher med någon av sina klasser – andra får det inte styra.
@@ -90,6 +93,24 @@ export async function pageLarareLive(ctx) {
   cleanups.push(unsub, () => clearInterval(iv));
 
   renderHistoryList(ctx, grid.querySelector(".live-history-list"), role);
+}
+
+/**
+ * Klassen i menyn är förvald i formuläret. Byts den i menyn byts den här också, så länge
+ * läraren inte har kryssat i andra klasser själv. Svarar med en funktion som slutar följa.
+ */
+function foljKlassen(host, startKlass) {
+  let forvald = null;
+  const valj = (id) => {
+    const rutor = [...host.querySelectorAll('input[name="klass"]')];
+    const ny = rutor.find((r) => r.value === id);
+    if (!ny || rutor.some((r) => r.checked && r.value !== forvald)) return;
+    for (const r of rutor) r.checked = r === ny;
+    forvald = id;
+    ny.dispatchEvent(new Event("change", { bubbles: true }));
+  };
+  valj(startKlass);
+  return onKlass(valj);
 }
 
 function statusText(s) {
