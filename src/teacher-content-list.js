@@ -49,9 +49,9 @@ function mangd(a) {
     return `${g.topics} · genererat · oändligt (${g.variants} varianter)`;
   }
   const parts = [];
-  if (a.quiz?.length) parts.push(`${a.quiz.length} frågor`);
+  if (a.quiz?.length) parts.push(`${a.quiz.length} ${a.quiz.length === 1 ? "fråga" : "frågor"}`);
   if (a.pairs?.length) parts.push(`${a.pairs.length} par`);
-  if (a.timeline?.length) parts.push(`${a.timeline.length} händelser`);
+  if (a.timeline?.length) parts.push(`${a.timeline.length} ${a.timeline.length === 1 ? "händelse" : "händelser"}`);
   const amnes = (a.readingTexts || []).filter((t) => Array.isArray(t?.questions)).length;
   if (amnes) parts.push(`${amnes} ämnestexter`);
   if (a.texts?.length) parts.push(`${a.texts.length} texter`);
