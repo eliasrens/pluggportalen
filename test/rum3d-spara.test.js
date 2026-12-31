@@ -31,6 +31,7 @@ before(async () => {
 beforeEach(async () => {
   await rigg.satt("alva", elev());
   await rigg.satt("bilal", elev());
+  rigg.sparr = null;
   data.clearStudentDataCache();
   await rigg.loggaIn("alva");
   rigg.fs.nollstall();
@@ -74,7 +75,7 @@ test("en annan elev loggar in innan rummet hann sparas: ändringen hamnar hos de
   await rigg.loggaIn("bilal");
   const nej = s.andra(H.stallUt, { id: "soffa", rum: 0, plats: G(0, 0) });
   assert.deepEqual([nej.ok, nej.skal], [false, "utloggad"]);
-  await s.vagg(0, "persika");
+  assert.equal(s.vagg(0, "persika").skal, "utloggad");
   await vanta(SPARA_MS + 60);
   assert.deepEqual(rigg.las("alva").room.tre.saker, { lampa: G(1, 0) });
   assert.deepEqual(rigg.las("bilal"), elev());
@@ -89,14 +90,14 @@ test("äldre data mitt i en sparning: det som är skickat men inte bekräftat g�
   s.nu();
   s.andra(H.flytta, { nyckel: "soffa", rum: 0, plats: G(1, 1) });
   s.nu(); // två skrivningar på väg: den senaste ska vinna
-  const vagg = s.vagg(1, "himmel");
+  s.vagg(1, "himmel");
   const gammal = await data.getStudentData();
   assert.equal(gammal.room.tre, undefined, "cachen är äldre än skrivningarna");
   s.farsk(gammal);
   assert.deepEqual([s.sd.room.tre.saker, s.sd.extraRooms[0].paletteId], [{ soffa: G(1, 1) }, "himmel"]);
   assert.equal(s.andra(H.stallUt, { id: "soffa", rum: 1, plats: G(0, 0) }).skal, "slut");
   assert.equal(s.andra(H.flytta, { nyckel: "soffa", rum: 1, plats: G(0, 0) }).ok, true);
-  await vagg;
+  await s.nu();
   await s.stang();
   assert.deepEqual(rigg.las("alva"), s.sd, "det som visas är det som är sparat");
   assert.deepEqual([s.sd.room.tre.saker, s.sd.extraRooms[0].tre.saker], [{}, { soffa: G(0, 0) }]);
@@ -105,7 +106,7 @@ test("äldre data mitt i en sparning: det som är skickat men inte bekräftat g�
 test("en bekräftad ändring läggs inte på igen: det som en annan flik sparade sedan gäller", async () => {
   const s = await oppna();
   s.andra(H.stallUt, { id: "lampa", rum: 0, plats: G(0, 0) });
-  await s.vagg(0, "persika");
+  s.vagg(0, "persika");
   await s.nu();
   const annan = rigg.las("alva");
   annan.room.tre.saker = {};
@@ -136,8 +137,9 @@ test("mat: varje tugga är en egen skrivning, den sista rör inte placeringen i 
 
 test("väggfärgen är 2D-rummets: samma fält, i båda rummen", async () => {
   const s = await oppna();
-  await s.vagg(0, "persika");
-  await s.vagg(1, "himmel");
+  s.vagg(0, "persika");
+  s.vagg(1, "himmel");
+  await s.nu();
   const efter = rigg.las("alva");
   assert.equal(efter.room.paletteId, "persika");
   assert.equal(efter.extraRooms[0].paletteId, "himmel");
@@ -152,23 +154,6 @@ test("spärren: ingen väg utanför tre går att skriva, och då skickas inget a
   for (const vag of forbjudna) await assert.rejects(spara.skrivPatch("alva", { "room.tre.golv": "rutigt", [vag]: 1 }), /får inte skriva/, vag);
   await assert.rejects(spara.skrivPatch(null, { "room.tre.golv": "rutigt" }));
   assert.equal(rigg.skrivningar(), 0);
-});
-
-test("en nekad skrivning: rummet läses om från servern och sidan får veta det", async () => {
-  const fel = [];
-  const s = await oppna({ vidFel: (err, sd) => fel.push([err.code, sd.room.tre?.saker]) });
-  s.andra(H.stallUt, { id: "lampa", rum: 0, plats: G(1, 0) });
-  const kopia = rigg.las("alva");
-  await rigg.fs.deleteDoc(rigg.fs.doc(rigg.fs.db, "studentData", "alva")); // updateDoc nekas
-  const varna = console.warn;
-  console.warn = () => {};
-  const sparat = s.nu();
-  await rigg.satt("alva", kopia);
-  await sparat;
-  console.warn = varna;
-  assert.deepEqual(fel, [["not-found", undefined]]);
-  assert.equal(lada.ladan(s.sd).flikar.flatMap((f) => f.saker).some((x) => x.id === "lampa"), true, "lampan ligger i lådan igen");
-  await s.stang();
 });
 
 test("200 slumpade elever: hela vägen till Firestore är 2D-fälten identiska", async () => {

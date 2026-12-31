@@ -67,10 +67,13 @@ function skillnad(sd, fore, nya) {
   return patch;
 }
 
+/** Värdet på en fältväg, undefined när det saknas. */
+export const varde = (sd, vag) => vag.split(".").reduce((o, s) => (o && typeof o === "object" && Object.hasOwn(o, s) ? o[s] : undefined), sd);
+
 /** studentData med patchen gjord. Ändrar inte `sd`, och delar allt som inte berörs. */
 export function medPatch(sd, patch) {
   const ut = { ...sd };
-  for (const [vag, varde] of Object.entries(patch)) {
+  for (const [vag, nytt] of Object.entries(patch)) {
     const steg = vag.split(".");
     const sist = steg.pop();
     let o = ut;
@@ -78,8 +81,8 @@ export function medPatch(sd, patch) {
       const v = o[s];
       o = o[s] = v && typeof v === "object" && !Array.isArray(v) ? { ...v } : {};
     }
-    if (varde === BORT) delete o[sist];
-    else o[sist] = varde;
+    if (nytt === BORT) delete o[sist];
+    else o[sist] = nytt;
   }
   return ut;
 }
