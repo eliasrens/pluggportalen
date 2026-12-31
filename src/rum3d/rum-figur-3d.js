@@ -11,7 +11,8 @@ import { BILD_KVALL, HOPP } from "./rum-tal.js";
 const RESA = 0.4; // sekunder till eller från möbeln
 const BAGE = { sitta: 0.1, sova: 0.25 }; // så högt lyfter den på vägen
 const KLIV = 0.4; // meter i sekunden upp på och ner från en matta
-const VAR = 7; // vart sjunde hörn räcker för att mäta figuren
+const VAR = 5; // vart femte hörn räcker för att mäta figuren
+const SJUNK = 0.1; // så djupt ligger kroppen i madrassen, så att täcket blir lågt
 
 const mjuk = (k) => k * k * (3 - 2 * k);
 
@@ -32,19 +33,21 @@ export function skapaFigur3d(T, { figur3d: figur, gangfart }, { lugnt }) {
   function mat() {
     figur.satRorelse("sova", { hojd: 0 });
     for (let i = 0; i < 2; i++) figur.stega(1); // ett hopp görs klart först
-    const h = figur.huvud(), m = { topp: 0, fot: 0, vanster: 0, hoger: 0, hojd: 0 }, p = new T.Vector3();
+    const h = figur.huvud(), m = { topp: 0, fot: 0, vanster: 0, hoger: 0, sjunk: SJUNK, kropp: [] }, p = new T.Vector3();
     grupp.updateMatrixWorld(true);
     grupp.traverseVisible((o) => {
       if (!o.isSkinnedMesh) return;
+      const { skinIndex, skinWeight } = o.geometry.attributes, huvud = o.skeleton.bones.findIndex((ben) => ben.name === "huvud");
       for (let i = 0; i < o.geometry.attributes.position.count; i += VAR) {
         o.getVertexPosition(i, p);
         const langs = p.z - h.z;
         m.topp = Math.max(m.topp, -langs);
         m.fot = Math.max(m.fot, langs);
-        if (langs < 0.3) continue; // huvudet ligger ovanför täcket
+        // Huvudet är inte under täcket. Elefantens snabel ligger ovanpå.
+        if (langs < 0.25 || [0, 1, 2, 3].some((k) => skinIndex.getComponent(i, k) === huvud && skinWeight.getComponent(i, k) > 0.5)) continue;
         m.vanster = Math.max(m.vanster, h.x - p.x);
         m.hoger = Math.max(m.hoger, p.x - h.x);
-        m.hojd = Math.max(m.hojd, p.y);
+        m.kropp.push([p.x - h.x, langs, p.y]);
       }
     });
     figur.satRorelse("sta");
@@ -59,7 +62,7 @@ export function skapaFigur3d(T, { figur3d: figur, gangfart }, { lugnt }) {
     hoppa: () => figur.satRorelse("hoppa", HOPP),
     satKvall: (pa) => figur.satEgenljus(pa ? BILD_KVALL : 0xffffff),
     stega({ p, golv = 0, riktning, dt, gar, fart, vila }) {
-      if (vila) figur.satRorelse(vila.sort, { hojd: vila.hojd });
+      if (vila) figur.satRorelse(vila.sort, { hojd: vila.hojd - (vila.sort === "sova" ? SJUNK : 0) });
       else if (gar) figur.satRorelse("ga", { tempo: fart / gangfart });
       else figur.satRorelse("sta");
       figur.satAndas(vila?.sort === "sova");

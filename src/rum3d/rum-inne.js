@@ -35,7 +35,9 @@ import { mattHojd, sittplats, sovplats } from "./rum-vila.js";
 const KAMERA = { bakom: 2.9, upp: 1.95, blick: 0.85, fram: 1.2, svang: 7 }; // skissens tal
 const SYNFALT = 55, SMALAST = 38, STORST = 74; // grader: på höjden, minst på bredden, och mest på höjden
 const SYNS_FRAN = 0.3; // vilar figuren börjar den så här långt under sitsen, för det som skymmer
-const HOGT = { fran: 0.8, takt: 6 }; // ligger figuren högre än så följer kameran med upp (våningssängen)
+// Den som sover ses snett uppifrån och lite från sidan, så att ansiktet, täcket och z:na syns: så långt runt, bort och upp
+// från figuren är kameran, och så fort glider den dit.
+const SANG = { runt: 0.6, bort: 1.75, upp: 1.95, blick: 0.2, mot: 0.15, takt: 5 }; // blicken: så högt, och så långt mot huvudet
 const SOVER = { lagger: 0.7, takt: 1 / 12 }; // när figuren har lagt sig räcker tolv bilder i sekunden till andetagen
 const INNANFOR = 0.7; // så långt in från dörren börjar eleven
 const STILLA = { nagot: false, gar: false, fart: 0 };
@@ -51,12 +53,13 @@ export const harPlats = (rum) => !!skapaGolv(rum).narmast({ x: 0, z: 0 });
 export function skapaInne({ scen, utseende, lugnt, yta, rum: forstaRum, plats = null, vid }) {
   const { T, kamera } = scen.tre;
   let figur, tacke = null;
-  const skymt = skapaSkymt();
+  const skymt = skapaSkymt(), blick = new T.Vector3();
 
   let rum = null, golv, saker, lador, dorrar;
   let p, styrning, foljare; // p = där figuren står på golvet, också när den sitter eller sover
   let vilar = null, slappt = false; // platsen den sitter eller sover på (rum-vila.js), och har eleven släppt pilen sedan dess?
-  let vilat = 0, vantar = 0, lyft = 0; // sekunder i sängen, sekunder sedan andetaget ritades, och hur högt kameran är lyft
+  let vilat = 0, vantar = 0; // sekunder i sängen, och sekunder sedan andetaget ritades
+  let ovan = 0, over = null; // hur långt kameran har kommit till sin plats över sängen (0–1), och den platsen
   let nara = null, tips, armerad = null, forra = "", kvall = null;
 
   function klaPa(nytt) {
@@ -194,22 +197,38 @@ export function skapaInne({ scen, utseende, lugnt, yta, rum: forstaRum, plats = 
     return ror || sover;
   }
 
+  /** Kamerans plats när figuren sover: vid fötterna (dit pekar riktningen), på den sida av sängen där rummet är störst. */
+  function overSangen({ x, z, hojd, riktning }) {
+    const plats = (sida) => {
+      const v = riktning + sida * SANG.runt;
+      return new T.Vector3(x + Math.cos(v) * SANG.bort, hojd + SANG.upp, z + Math.sin(v) * SANG.bort);
+    };
+    const [a, b] = [plats(1), plats(-1)];
+    return { oga: Math.hypot(a.x, a.z) <= Math.hypot(b.x, b.z) ? a : b, blick: new T.Vector3(x - Math.cos(riktning) * SANG.mot, hojd + SANG.blick, z - Math.sin(riktning) * SANG.mot) };
+  }
+
   function stega(kam, dt) {
     const gang = ga(dt), har = vilar ?? p;
     satKvall();
     const k = foljare.folj(har, styrning.riktning, dt, styr.pekar());
-    const hogt = vilar?.sort === "sova" ? Math.max(0, vilar.hojd - HOGT.fran) : 0;
-    lyft += (hogt - lyft) * (lugnt ? 1 : 1 - Math.exp(-HOGT.takt * dt));
+    const sover = vilar?.sort === "sova";
+    ovan += ((sover ? 1 : 0) - ovan) * (lugnt ? 1 : 1 - Math.exp(-SANG.takt * dt));
+    if (sover) over = overSangen(vilar);
     // En smal skärm behöver ett högre synfält, annars syns bara figuren.
     kam.fov = Math.min(STORST, Math.max(SYNFALT, (2 * 180 / Math.PI) * Math.atan(Math.tan((SMALAST * Math.PI) / 360) / kam.aspect)));
     kam.updateProjectionMatrix();
-    kam.position.set(k.x, k.y + lyft, k.z);
-    kam.lookAt(k.mal.x, k.mal.y + lyft, k.mal.z);
+    kam.position.set(k.x, k.y, k.z);
+    blick.set(k.mal.x, k.mal.y, k.mal.z);
+    if (over) {
+      kam.position.lerp(over.oga, ovan);
+      blick.lerp(over.blick, ovan);
+    }
+    kam.lookAt(blick);
     const ror = stegaFigur(kam, dt, gang);
     foljDjuren(saker, lador, scen.tre.saker.objekt);
     skymt.uppdatera(lador, kam.position, { x: har.x, y: vilar ? vilar.hojd - SYNS_FRAN : 0, z: har.z });
     visaTips();
-    const nu = [k.x, k.z, k.mal.x, k.mal.z, lyft, p.x, p.z].map((t) => t.toFixed(4)).join();
+    const nu = [k.x, k.z, k.mal.x, k.mal.z, ovan, p.x, p.z].map((t) => t.toFixed(4)).join();
     const flyttat = gang.nagot || ror || nu !== forra;
     forra = nu;
     return flyttat;

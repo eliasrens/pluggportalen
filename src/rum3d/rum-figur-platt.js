@@ -13,7 +13,10 @@ const SKUGGA = 0.65;
 const SJUNK = 0.3; // sittande: benen är nere i sitsen
 // Liggande: bilden ligger på rygg i sängen, lite uppåt mot kudden. HUVUD = från bildens fötter till huvudets mitt.
 const HUVUD = 0.95, LIGGER = -Math.PI / 2 + 0.22;
-const MATT = { topp: 0.52, fot: 1, vanster: 0.4, hoger: 0.48, hojd: 0.26 };
+const MATT = {
+  topp: 0.52, fot: 1, vanster: 0.4, hoger: 0.48, sjunk: 0,
+  kropp: [0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9].flatMap((langs) => [-0.3, -0.2, -0.1, 0, 0.1, 0.2, 0.3].map((sida) => [sida, langs, 0.03 + 0.22 * (HUVUD - langs)])),
+};
 
 export function skapaPlattFigur(T, bilder, { lugnt }) {
   const figur = byggFigur(T, { bilder, lugnt, lutning: LUTNING });

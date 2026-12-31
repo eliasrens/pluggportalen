@@ -17,6 +17,7 @@
 //       fran: -1.08, till: 1.08   gaveln och fotändan: där emellan ska figuren och täcket få plats
 //       bredd: 1.38, tacke: [färg, vikens färg],   täcket som läggs över figuren
 //       langs: "x",         huvudet åt −x i stället (hängmattan)
+//       stang: [0.585, 0.82],   något vid fötterna som täcket läggs över: var längs sängen, och hur högt
 //     },
 //     delar: [ lada(…), cyl(…), kula(…), ...ben(…) ],
 //   }

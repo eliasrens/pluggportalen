@@ -3,7 +3,8 @@
 //
 //   sittplats(sak, p)       → { sort: "sitta", nyckel, x, z, riktning, hojd }
 //   sovplats(sak, matt)     → { sort: "sova", nyckel, x, z, riktning, hojd, huvud: { x, z }, rot, sov, langs, at, bredd }
-//       matt    figurens mått på rygg, från huvudets mitt (figur.matt()): { topp, fot, vanster, hoger, hojd }
+//       matt    figurens mått på rygg, från huvudets mitt (figur.matt()): { topp, fot, vanster, hoger, sjunk, kropp }
+//               sjunk = så djupt ligger kroppen i madrassen, kropp = [sida, längs, höjd] för hörn som ska vara under täcket
 //       x, z    mitt på figuren: dit tittar kameran        huvud   huvudets mitt i rummet
 //       rot     hur gruppen är vriden: huvudet åt −z när den är 0
 //       langs   huvudets plats längs sängen, at = åt sidan. Båda från sängens mitt, till täcket (rum-tacke.js), som är `bredd` brett
