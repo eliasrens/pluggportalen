@@ -309,3 +309,10 @@ nya rum gratis och ändrar inte priset. Den som har ett rum ser ingen dörr till
 - Göm frön, lador och annat som bara används på gården i shoppen. Det eleven redan äger ligger kvar.
 - Trädgården på framsidan (ute-vyn, `garden`) påverkas inte. Kolla särskilt att "tradgard"-saker som inte är frön fortfarande säljs.
 - Test: `farm` är identisk före och efter, och allt fungerar igen när konstanten slås på.
+
+**Sitta och sova** (Elias 2026-12-31: "karaktärerna har ingen sitt animation och en säng borde man kunna sova i"; assistenten fick avgöra storleken). Egen liten del efter djuren (#1018), med i första släppet om den inte försenar det.
+- **Sova:** vid en säng visar tipset "Tryck E för att sova" i stället för att sitta. Figuren ligger på rygg med huvudet på kudden, täcket över kroppen, blundar om det går enkelt, andas lugnt och har små "z z z". E, hopp eller en piltangent väcker. Gäller säng, enkelsäng, våningssäng, golvmadrass och hängmatta. Bara utseende: ingen belöning, inget sparas, klockan i Rumstid går som vanligt.
+- **Sitta:** figuren ska se ut att sitta: låren framåt och fötterna ner framför sitsen, en mjuk rörelse ner och upp, ingen figur som står i möbeln. Soffa, fåtölj, stolar, pallar och sittpuff.
+- Ska fungera **automatiskt för alla figurer**, med kläder och hattar. Inga handritade bilder per figur. Prova enklaste sättet först på tre olika figurer och ta en bild innan det görs för alla.
+- `prefers-reduced-motion`: ingen andning och inga rörelser, figuren hamnar direkt på plats.
+- Ritanropen håller sig under 120. Blir det inte bra med enkla medel: gör sova, låt sitta vara som nu och skriv varför.
