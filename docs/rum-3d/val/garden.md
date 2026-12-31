@@ -2,6 +2,8 @@
 
 **En konstant styr allt:** `GARDEN_SYNS` i `src/gard-syns.js`. Den är `false`: gården är gömd. Sätt den till `true` så fungerar gården som förut.
 
+**Det blir ingen gård i 3D** (Elias 2027-01-01). Gården förblir gömd, och elevernas uppgifter ligger kvar.
+
 Inget på gården raderas. Inga nya priser, inga nya sätt att tjäna mynt, och inget har ändrats på servern eller i Firestore-reglerna.
 
 ## Sådant eleven märker
