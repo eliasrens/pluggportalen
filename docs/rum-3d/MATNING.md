@@ -12,7 +12,8 @@ Chrome 159 utan fönster. Den är troligen snabbare än en skoldator.
 node admin/qa-rum3d-matning.mjs
 ```
 
-Det tar ungefär 20 minuter. Kör inget annat tungt under tiden. Enskilda fall: `--fall=litet,minne`. En annan utcheckning: `--rot=/mapp`.
+Det tar ungefär 20 minuter. Kör inget annat tungt under tiden. Enskilda fall: `--fall=litet,minne`. En annan utcheckning: `--rot=/mapp`, och
+`--kod=a0da873f` om mappen inte har något eget git.
 
 | Kod | Betyder |
 | --- | --- |
@@ -26,7 +27,7 @@ Rummet är den riktiga appen i helskärm, 1366 × 768, med 40 saker (minst tio u
 
 ## Målen
 
-Sämsta värdet med 40 saker, av alla moment.
+Sämsta värdet med 40 saker, av alla moment. Före är den fullständigaste före-körningen, FORE.
 
 | Mål | Före | Efter (körning 1) |
 | --- | --- | --- |
@@ -36,6 +37,13 @@ Sämsta värdet med 40 saker, av alla moment.
 | Längsta bildruta | 33 ms | 33 ms |
 
 Före = koden i `a0da873f`, alltså efter #1012. Efter = `54f0920a`.
+
+Fallet "40 saker" mättes två gånger före åtgärderna, och de skiljer sig:
+
+| Före, bara fallet "40 saker" | Medel | Sämsta sekund | Längsta bildruta | Ritanrop med skuggan | Last före |
+| --- | --- | --- | --- | --- | --- |
+| Första körningen | 59,9 | 56 | 83 ms | 141 | 7,8 % |
+| FORE | 59,9 | 59 | 33 ms | 141 | 39,8 % |
 
 Så ska siffrorna läsas:
 
@@ -74,9 +82,13 @@ Så ska siffrorna läsas:
 Målet gäller 40 saker. Med 60 saker är det 134 i den bild där skuggan räknas om, alltså när en sak flyttas. Skuggan räknas
 en gång per flytt, inte i varje bild. `test/rum3d-matning.test.js` bevakar båda.
 
+En möbel är ett ritanrop. En platt bild är två, för three ritar baksidan och framsidan var för sig. Testet räknade först bara en, så det var
+för snällt med 17 ritanrop i rummet med 40 saker. Nu ger testets räknare samma tal som webbläsaren: 72, 101 och 71 i möbleringen.
+
 ## Nivå och upplösning
 
-- Rummet hamnar av sig självt på **Mellan, 1366 × 768**. Det börjar på 946 × 532 och är framme efter ungefär 14 sekunder.
+- Rummet hamnar av sig självt på **Mellan, 1366 × 768**. Det börjar på 946 × 532. I varje mätt rum på Mellan och Hög var
+  det framme när de första 16 sekunderna var slut. Vi har också sett ungefär 14 sekunder, men den mätningen är inte sparad.
 - Låg ligger på 568 × 319 och Hög på 1366 × 768. Båda höll 59 eller mer i sämsta sekund.
 - Ingen sänkning av nivån i något moment.
 
@@ -120,7 +132,8 @@ då kunde rummet försvinna av felet ovan, och då mättes ett stängt rum. Är 
 
 I körning 1, som gick via gården, lästes ett värde av när rummet var stängt, troligen av det felet. Datorn var dessutom upptagen till 69 %.
 I två tidigare, korta körningar, också via gården, var det 32 former, 20 bilder och en WebGL-yta både vid första och elfte öppningen, och minnet gick från 9,5 till
-11,4 MB i den ena och från 9,9 till 14,4 MB i den andra. 40 öppningar i rad höll sig mellan 10,5 och 11,4 MB.
+11,4 MB i den ena och från 9,9 till 14,4 MB i den andra. Vi har också sett 40 öppningar i rad hålla sig mellan 10,5 och 11,4 MB, men den
+mätningen är inte sparad.
 
 ## Datorns last
 
@@ -154,6 +167,10 @@ den 74 %, så raden visar troligen vad rummet klarar när datorn är upptagen me
 | "60 saker, går, kväll" visade 42 ritanrop, mot 104 på dagen | Gången måste komma upp i 70 % av ritanropen i möbleringen |
 | Hacket när eleven går in och när det blir kväll spelades inte in | Inspelningen börjar före klicket |
 | Minnet lästes av i ett stängt rum | Den går via huset i stället för gården, väntar på 40 saker och en WebGL-yta, och skriver ut alla elva värden |
+| Ett fel i ett fall stoppade alla fall efter det | Felet är en brist, och nästa fall körs |
+| Fel i konsolen hamnade på det sista fallet | De hamnar på fallet där de hände |
+| Skärpan kontrollerades medan den var på väg upp | Den kontrolleras från "snurrar" och framåt |
+| "Kod:" visade fel commit för en mapp utan eget git (FORE.txt säger `06c1aacd`, men det var `a0da873f`) | Den säger "okänd", eller det som står i `--kod` |
 | En del av fallen kunde ge "KLARAT" | "KLARAT" och kod 0 kräver alla tio fall vid låg last |
 
 - **De 42 ritanropen:** rummet ritade 60 bilder/s och figuren gick 14 m, så inget hade stannat. Troligen gick den vid en vägg där nästan inget
