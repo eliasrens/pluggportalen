@@ -40,7 +40,7 @@ function robot({ metall = METALL, mork = MORK, huvud, kropp, fot, ora, ogon: oga
       hals: { nacke: K.c[1] - K.halv[1] + 3, fram: K.c[1] - K.halv[1] + 8, ...hals },
       // Hatten är lika stor som i bilden, men sitter uppe på det platta huvudet i stället för runt det. Den lutar bakåt så
       // att skärmen går fri från lådans kant fram.
-      hatt: { kant: H.c[1] - H.halv[1] + 0.5, lut: 12 },
+      hatt: { kant: H.c[1] - H.halv[1] + 0.5, lut: 12, platt: true },
       sticker, rygg,
     }),
     delar: (matt) => [

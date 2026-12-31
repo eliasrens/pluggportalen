@@ -11,7 +11,8 @@
 //            hållet a (0 = rakt fram), till det som går runt kroppen också när den inte är rund: skal, låda
 //   huvud    { mitt, r, topp, bredd(y), djup(y), yta(x, y) }   utan öron och nos. topp = hjässans y, halva bredden och djupet
 //   ansikte  { yta(x, y), ogon: { y, dx, r }, mun: { y } }     yta = z längst fram, med nos eller näbb
-//   hatt     { kant, bredd, djup, lut }  hattens nederkant (y) och dess halva bredd och djup där. lut = grader bakåt
+//   hatt     { kant, bredd, djup, lut, platt }  hattens nederkant (y) och dess halva bredd och djup där. lut = grader bakåt,
+//            platt = huvudet är platt ovanpå
 //   sticker  [{ namn, fot, spets, r }]   det som sticker upp genom hatten: öron, horn, antenn
 //   hals     { nacke, fram, axel }      bandets höjd (y) bak och fram. Bandet ligger nära kroppen, innanför armarna.
 //            axel = [från, till] grader från rakt fram där armen sitter, null när en lyft arm går fri från hela bandet
@@ -75,11 +76,14 @@ export function skapaMatt({ kropp, huvud, ansikte = huvud.yta, vila, leder = {},
   };
 }
 
-/** Flyttar en hatt som är ritad för HATT till figurens huvud. Konturen är lika tjock på alla. */
-export function passaHatt(delar, { kant, bredd, djup, lut }) {
+/**
+ * Flyttar en hatt som är ritad för HATT till figurens huvud. Konturen är lika tjock på alla. vila = höjden där hatten möter
+ * hjässan på ett runt huvud: på ett platt huvud ska den punkten ner till kanten, annars svävar hatten.
+ */
+export function passaHatt(delar, { kant, bredd, djup, lut, platt }, vila = HATT.kant) {
   const b = bredd / HATT.bredd, d = djup / HATT.djup, h = (b + d) / 2;
   if (b === 1 && d === 1 && kant === HATT.kant && !lut) return delar;
   const c = Math.cos((lut * Math.PI) / 180), s = Math.sin((lut * Math.PI) / 180);
-  const flytta = ([x, y0, z0]) => { const y = (y0 - HATT.kant) * h, z = z0 * d; return [50 + (x - 50) * b, kant + y * c - z * s, z * c + y * s]; };
+  const flytta = ([x, y0, z0]) => { const y = (y0 - (platt ? vila : HATT.kant)) * h, z = z0 * d; return [50 + (x - 50) * b, kant + y * c - z * s, z * c + y * s]; };
   return delar.map((del) => ({ ...del, nat: { tri: del.nat.tri, pos: del.nat.pos.map(flytta) } }));
 }

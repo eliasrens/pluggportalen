@@ -68,6 +68,28 @@ export const REGISTER = {
   plagg: {
     // Hatt
     keps: () => import("./plagg/keps.js"),
+    partyhatt: () => import("./plagg/partyhatt.js"),
+    krona: () => import("./plagg/krona.js"),
+    tomtemossa: () => import("./plagg/tomtemossa.js"),
+    trollkarlshatt: () => import("./plagg/trollkarlshatt.js"),
+    vintermossa: () => import("./plagg/vintermossa.js"),
+    strahatt: () => import("./plagg/strahatt.js"),
+    cowboyhatt: () => import("./plagg/cowboyhatt.js"),
+    kockmossa: () => import("./plagg/kockmossa.js"),
+    vikinghjalm: () => import("./plagg/vikinghjalm.js"),
+    riddarhjalm: () => import("./plagg/riddarhjalm.js"),
+    djuroron: () => import("./plagg/djuroron.js"),
+    "myst-blomkrans": () => import("./plagg/myst-blomkrans.js"),
+    "myst-manhatt": () => import("./plagg/myst-manhatt.js"),
+    "myst-stjarnkrona": () => import("./plagg/myst-stjarnkrona.js"),
+    "hw-kattoron": () => import("./plagg/hw-kattoron.js"),
+    "hw-monsterhorn": () => import("./plagg/hw-monsterhorn.js"),
+    "hw-haxhatt": () => import("./plagg/hw-haxhatt.js"),
+    "hw-pumpahuvud": () => import("./plagg/hw-pumpahuvud.js"),
+    "jul-tomteluva": () => import("./plagg/jul-tomteluva.js"),
+    "jul-renhorn": () => import("./plagg/jul-renhorn.js"),
+    "jul-oronmuffar": () => import("./plagg/jul-oronmuffar.js"),
+    "jul-luciakrona": () => import("./plagg/jul-luciakrona.js"),
     // Ansikte
     // Hals
     parlhalsband: () => import("./plagg/parlhalsband.js"),
