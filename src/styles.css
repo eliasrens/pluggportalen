@@ -11867,6 +11867,9 @@ html.sz-paus .julv-vinkarm { animation-play-state: paused; }
    Formuläret får färger och knappar av larare-undervisning/former.css. Prefix .lxl-
    (elevens läxsida har .lxe-). Inga horisontella scrollbars ner till 320 px.
    ========================================================================== */
+/* Används av projektorvyn ("Öppna i ny flik") och av glosornas förhandsgranskning */
+.teacher-dark .lxl-knappar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.teacher-dark .lxl-knappar .btn,
 .teacher-dark .lxl-lagg-till .btn,
 .teacher-dark .lxl-bilaga-topp .btn { display: inline-flex; align-items: center; gap: 6px; }
 .teacher-dark .lxl-spacer { flex: 1; }

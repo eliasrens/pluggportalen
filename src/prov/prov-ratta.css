@@ -72,7 +72,8 @@
 .provl-r .provl-r-kortfraga p { margin: 0 0 var(--lu-avst-4); }
 
 /* Elevens svar på ett ljust papper, och poängkriterierna bredvid (en kolumn på smal skärm) */
-.provl-r .provl-r-papper { max-width: 860px; margin: var(--lu-avst-12) 0; padding: var(--lu-avst-12) var(--lu-avst-16); border: 1px solid var(--lu-linje); border-radius: var(--lu-horn-2); background: var(--provv-yta); font-size: 1rem; }
+/* Det gröna är lite mörkare än hos eleven, så att "Rätt svar" går att läsa på den ljusgröna plattan (AA) */
+.provl-r .provl-r-papper { --provv-ok: color-mix(in srgb, var(--provv-klar) 80%, var(--provv-text)); max-width: 860px; margin: var(--lu-avst-12) 0; padding: var(--lu-avst-12) var(--lu-avst-16); border: 1px solid var(--lu-linje); border-radius: var(--lu-horn-2); background: var(--provv-yta); font-size: 1rem; }
 .provl-r .provl-r-svarrad { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0 var(--lu-avst-24); }
 .provl-r .provl-r-kriterier { margin: var(--lu-avst-12) 0; font-size: var(--lu-text-2); }
 .provl-r .provl-r-kriterier ul { display: grid; gap: var(--lu-avst-4); margin: var(--lu-avst-4) 0 0; padding-left: var(--lu-avst-16); }

@@ -26,11 +26,13 @@ export function seed(satt) {
     });
     ELEVER[classId].slice(0, klara).forEach((n) => satt(`laxor/${id}/elev/stub-${n}`, { klar: true, klarAt: dagen(0), classId }));
   };
+  const fil = (filnamn, mime) => ({ id: "b1", typ: "pdf", filnamn, mime, sokvag: `laxor/4a/stub/${filnamn}`, storlek: 48000 });
+  const GLOSOR = { id: "b1", typ: "glosor", fran: "Svenska", till: "Engelska", par: [["häst", "horse"], ["ko", "cow"], ["får", "sheep"], ["en lång väg hem", "a long way home"]].map(([a, b]) => ({ a, b })) };
   const lank = (url, rubrik) => ({ typ: "lank", url, rubrik });
   laxa("lx-vik", "4a", { titel: "Läs om vikingarnas gudar", amne: "SO", beskrivning: "Läs sidorna 24–27 och svara på frågorna.\n\nSkriv svaren i din skrivbok.", klarTill: dagen(1), bilagor: [lank("https://www.example.com/vikingar", "Vikingarnas gudar")] }, 4);
-  laxa("lx-brak", "4a", { titel: "Öva på bråk", amne: "Matte", beskrivning: "Räkna uppgift 1–12.", klarTill: dagen(3) }, 1);
-  laxa("lx-bok", "4a", { titel: "Läs 20 minuter i din bänkbok", amne: "Svenska", klarTill: dagen(8) });
-  laxa("lx-glosor", "4a", { titel: "Glosor vecka 2", amne: "Engelska", synligFran: dagen(4), klarTill: dagen(11) });
+  laxa("lx-brak", "4a", { titel: "Öva på bråk", amne: "Matte", beskrivning: "Räkna uppgift 1–12.", klarTill: dagen(3), bilagor: [fil("brak.pdf", "application/pdf")] }, 1);
+  laxa("lx-bok", "4a", { titel: "Läs 20 minuter i din bänkbok", amne: "Svenska", klarTill: dagen(8), bilagor: [fil("bokhylla.png", "image/png")] });
+  laxa("lx-glosor", "4a", { titel: "Glosor vecka 2", amne: "Engelska", synligFran: dagen(4), klarTill: dagen(11), bilagor: [GLOSOR, { id: "b2", typ: "tabell", tabeller: [6, 7], division: true, mal: 20 }, { id: "b3", typ: "text", text: "Öva högt med en kompis.\n\n- fem ord om dagen\n- **förhör** varandra" }] });
   laxa("lx-gammal", "4a", { titel: "Skriv en berättelse om höstlovet", amne: "Svenska", klarTill: dagen(-15) }, 7);
   laxa("lx-gammal2", "4a", { titel: "Multiplikation: tabell 6 och 7", amne: "Matte", klarTill: dagen(-22) }, 5);
   laxa("lx-arkiv", "4a", { titel: "Ta med ett foto", amne: null, klarTill: dagen(-40), arkiverad: true }, 6);

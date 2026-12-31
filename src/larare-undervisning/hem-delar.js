@@ -20,7 +20,7 @@ export function komIgang(steg, { ga, dolj }) {
   const klara = steg.filter((s) => s.klar).length;
   return h("section", { class: "uv-del", "aria-labelledby": "hem-kom" },
     h("div", { class: "hem-delhuvud" },
-      h("h2", { class: "lu-avsnitt", id: "hem-kom" }, "Kom igång", h("span", { class: "lu-svag" }, `${klara} av ${steg.length} klart`)),
+      h("h2", { class: "lu-avsnitt", id: "hem-kom" }, "Kom igång ", h("span", { class: "lu-svag" }, `${klara} av ${steg.length} klart`)),
       knapp({ text: "Dölj", typ: "tyst", namn: "Dölj Kom igång", onClick: dolj })),
     h("ol", { class: "lu-rader" }, steg.map((s) => h("li", { class: `lu-rad hem-steg ${s.klar ? "hem-stegklar" : ""}`.trim() },
       h("span", { class: "hem-bock", "aria-hidden": "true" }, s.klar && ikon("check", 14)),

@@ -68,6 +68,7 @@ body:has(.uv-sida) .container.container { max-width: none; margin: 0; padding: 0
   .uv-sida .uv-radknapp { grid-template-columns: minmax(0, 1fr) 264px 18px; padding: var(--lu-avst-4) 0; }
   .uv-sida .uv-radknapp.uv-medforst { grid-template-columns: 76px minmax(0, 1fr) 264px 18px; }
   .uv-sida .uv-forst { align-self: center; padding: 0; }
+  .uv-sida .uv-vad { padding-right: var(--lu-avst-24); } /* en lång undertext ska inte nå fram till läget */
   .uv-sida .uv-lage, .uv-sida .uv-lage:empty { display: block; grid-column: -3; }
   .uv-sida .uv-radknapp > .lu-pil { grid-row: 1; }
   /* Rader med olika många knappar: sidan sätter måttet, så att kolumnerna ligger i linje */

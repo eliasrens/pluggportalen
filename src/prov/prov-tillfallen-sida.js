@@ -25,7 +25,7 @@ import { helskarmPa } from "./prov-helskarm.js";
 import { attRattaAntal } from "./prov-raknare.js";
 import { rattStatusText } from "./prov-rattning-logik.js";
 import { listaProv, listaTillfallen, uppgraderaRaknare } from "./prov-tillfalle-data.js";
-import { tillMs } from "./prov-tillfalle-logik.js";
+import { avslutadeText, tillMs } from "./prov-tillfalle-logik.js";
 import { korIKlass } from "./prov-tillfalle-rutor.js";
 import { LISTA, oversiktHash, tillfalleVal } from "./prov-tillfalle-val.js";
 
@@ -135,7 +135,7 @@ export async function pageProvTillfallen(ctx) {
       del("Att rätta", "stängda prov som väntar på dig", per.ratta),
       del("Förberedda", "eleverna ser dem inte än", per.forberedda),
       per.avslutade.length > 0 && h("div", { class: "uv-del" }, fallbar({
-        rubrik: "Avslutade", info: `${per.avslutade.length} ${per.avslutade.length === 1 ? "rättat" : "rättade"} prov`, niva: 2, oppen: st.avslutadeOppen ?? !nu, // finns inget nytt är det gamla framme (val 11)
+        rubrik: "Avslutade", info: avslutadeText(per.avslutade.length), niva: 2, oppen: st.avslutadeOppen ?? !nu, // finns inget nytt är det gamla framme (val 11)
         innehall: rader(...per.avslutade.map(rad)), onVaxla: (ny) => { st.avslutadeOppen = ny; },
       })),
       !tillfallen.length && tomtLage({ ikon: "inbox", rubrik: "Inga provtillfällen än",

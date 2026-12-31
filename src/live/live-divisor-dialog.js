@@ -9,6 +9,7 @@
 //        → close()
 //   host: där dialogen hängs in (projektorn: sin rot, så den syns i fullskärm)
 //   larare: true = lärarsidans utseende (former.css); projektorn har sitt eget
+//   vidStangd: på lärarsidan, sätter fokus på knappen som öppnade dialogen
 // Laddas bara från dynamiskt laddade Live-moduler (aldrig i bootgrafen).
 // ============================================================================
 
@@ -16,7 +17,7 @@ import { esc } from "../teacher-shared.js";
 import { lasTema } from "../larare-ui/tema.js";
 import { DIVISOR_LOCKED_MSG } from "./formats/klassmatch/klassmatch-core.js";
 
-export function openDivisorDialog(host, { session, save, lockedText = DIVISOR_LOCKED_MSG, larare = false }) {
+export function openDivisorDialog(host, { session, save, lockedText = DIVISOR_LOCKED_MSG, larare = false, vidStangd }) {
   const s = session;
   const locked = s.status === "finished";
   const names = s.classNames || {};
@@ -45,6 +46,7 @@ export function openDivisorDialog(host, { session, save, lockedText = DIVISOR_LO
   const close = () => {
     document.removeEventListener("keydown", onKey, true);
     wrap.remove();
+    vidStangd?.();
   };
   const onKey = (e) => {
     if (e.key === "Escape") { e.stopPropagation(); close(); }

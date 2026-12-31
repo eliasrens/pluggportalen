@@ -11,7 +11,7 @@
 .hem-sida .hem-vad { flex: 1 1 auto; display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--lu-avst-12); min-width: 0; }
 .hem-sida .hem-extra { min-width: 0; overflow-wrap: anywhere; }
 .hem-sida .hem-atgard { display: flex; align-items: center; justify-content: flex-end; gap: var(--lu-avst-12); flex: none; min-width: 72px; }
-.hem-sida .hem-fokus { white-space: nowrap; color: var(--lu-uppmarksamhet); font-size: var(--lu-text-2); font-weight: 600; }
+.hem-sida .hem-fokus { color: var(--lu-uppmarksamhet); font-size: var(--lu-text-2); font-weight: 600; }
 .hem-sida .hem-fokus .lu-ikon { margin-right: var(--lu-avst-4); vertical-align: -2px; }
 .hem-sida .hem-dold .hem-radknapp { color: var(--lu-text-svag); }
 .hem-sida .hem-dolda { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--lu-avst-12); margin: var(--lu-avst-8) 0 0; }

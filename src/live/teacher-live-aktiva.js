@@ -51,6 +51,9 @@ export function aktivaRader(ctx, host) {
   const kvar = new Map(); // id → { nyckel, rad, lage }
   const nyckel = (s) => JSON.stringify([s.name, s.status, s.gameMode, s.durationSeconds, s.questionCount, s.createdByName, s.classDivisors]);
 
+  /** Knappen med samma namn. Raden kan ha ritats om medan den hade fokus eller en ruta låg över sidan. */
+  const fokusera = (namn) => namn && [...host.querySelectorAll("button")].find((b) => b.getAttribute("aria-label") === namn)?.focus();
+
   function nyRad(s) {
     const mode = getGameMode(s.gameMode), format = formatOf(s), svar = plats(), lage = h("span", {});
     const radera = () => bekrafta(svar, {
@@ -64,7 +67,10 @@ export function aktivaRader(ctx, host) {
         s.createdByName && `skapad av ${s.createdByName}`].filter(Boolean).join(" · "),
       direkt: [
         direktknapp("Öppna projektorvy", s.name, () => ctx.go(`#/larare/live?id=${s.id}`)),
-        format?.classDivisors && direktknapp("Ändra nämnare", s.name, () => openDivisorDialog(document.body, { session: s, larare: true, save: (cid, n) => setClassDivisor(s.id, cid, n) })),
+        format?.classDivisors && direktknapp("Ändra nämnare", s.name, (e) => {
+          const namn = e.currentTarget.getAttribute("aria-label");
+          openDivisorDialog(document.body, { session: s, larare: true, save: (cid, n) => setClassDivisor(s.id, cid, n), vidStangd: () => fokusera(namn) });
+        }),
         s.status === "lobby" && knapp({ text: "Radera", namn: `Radera: ${s.name}`, typ: "tabort", onClick: radera }),
       ].filter(Boolean),
     });
@@ -82,6 +88,8 @@ export function aktivaRader(ctx, host) {
       lage.className = phaseAt(s, serverNow()).phase === "lobby" ? "" : "lu-pagar";
     }
     if (!andrat) return;
+    const fokus = host.contains(document.activeElement) && document.activeElement.getAttribute("aria-label");
     host.replaceChildren(lista.length ? rader(...lista.map((s) => kvar.get(s.id).rad)) : h("p", { class: "lu-svag" }, "Ingen match pågår."));
+    if (fokus && !host.contains(document.activeElement)) fokusera(fokus);
   };
 }

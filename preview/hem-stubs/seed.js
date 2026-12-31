@@ -58,7 +58,7 @@ export function seed(satt) {
   satt("prov/p-brak", { namn: "Bråk – diagnos", createdBy: "stub-admin", createdByName: "Elias", fragor });
   // 4B:s prov har svar att rätta (#994): poäng och kommentar sparas när man går vidare i menyn.
   const attRatta = [...fragor, { id: "q2", typ: "fritext", fraga: "Beskriv livet på en vikingagård.", poang: 4 }];
-  satt("provTillfallen/t-vik-4b/privat/facit", { facit: { q1: 0 } });
+  satt("provTillfallen/t-vik-4b/privat/facit", { facit: { q1: { ratt: 0 } } });
   for (const [i, n] of ["hugo", "ines", "jonas", "klara", "liam", "maja"].entries()) {
     satt(`provTillfallen/t-vik-4b/svar/stub-${n}`, {
       elevId: `stub-${n}`, classId: "4b", inlamnad: true, inlamnadNar: "elev", startad: ts(3 * 864e5 - 6e4),
