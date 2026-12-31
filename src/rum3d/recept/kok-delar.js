@@ -78,6 +78,6 @@ export const ugnslucka = (y, h, farg, brod) => [
   lada([0.66, 0.045, 0.04], KROMM, [0, y + h / 2 - 0.06, BANK.front + 0.045], { runda: 0.018, kant: 0.01 }),
   lada([0.64, h - 0.2, 0.02], MORK, [0, y - 0.05, BANK.front + 0.02], { runda: 0.009, kant: 0.012 }),
   lada([0.56, h - 0.27, 0.02], VARMT, [0, y - 0.05, BANK.front + 0.026], { runda: 0.009, kant: 0, glod: true }),
-  ...brod.map(([x, r, platt]) => kula(r, BULLE, [x, y - h / 2 + 0.1 + r * platt * 0.7, BANK.front + 0.036], { skala: [1, platt, 0.3], kant: 0.008 })),
+  ...brod.map(([x, r, platt, bred = 1]) => kula(r, BULLE, [x, y - h / 2 + 0.1 + r * platt * 0.7, BANK.front + 0.036], { skala: [bred, platt, 0.3], kant: 0.008 })),
   lada([0.54, 0.018, 0.02], KROMM, [0, y - h / 2 + 0.09, BANK.front + 0.034], { runda: 0.008, kant: 0 }),
 ];

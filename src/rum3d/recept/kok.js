@@ -6,7 +6,7 @@
 import { lada, cyl, kula, TRA, TRAM, TRAL, GUL, ROSA, BLA, ROD, INK } from "./delar.js";
 import {
   BANK, skiva, stomme, lucka, ladfront, ugnslucka, prick, stjarna,
-  MINTM, LUCKA, VIT, VITM, KROM, KROMM, GLAS, MORK, ORANGE, BLAD, LJUS, MINT,
+  MINTM, LUCKA, SOCKEL, VIT, VITM, KROM, KROMM, GLAS, MORK, ORANGE, BLAD, LJUS, MINT,
 } from "./kok-delar.js";
 
 const H = BANK.hojd, F = BANK.front;
@@ -43,7 +43,7 @@ export const KOK = {
       lada([0.86, 0.03, 0.03], INK, [0, 1.28, 0.42], { runda: 0.01, kant: 0 }),
       lada([0.05, 0.3, 0.06], TRAM, [0.33, 1.5, 0.44], { runda: 0.02, kant: 0.014 }),
       lada([0.05, 0.45, 0.06], TRAM, [0.33, 0.98, 0.44], { runda: 0.02, kant: 0.014 }),
-      ...stjarna(0.08, GUL, [-0.13, 1.58, 0.424]),
+      ...stjarna(0.11, GUL, [-0.13, 1.58, 0.424]),
       lada([0.27, 0.32, 0.02], "#fff3dc", [-0.1, 0.78, 0.42], { runda: 0.008, kant: 0.012 }), // lappen
       ...[[-0.1, 0.86, 0.17], [-0.1, 0.78, 0.17], [-0.13, 0.7, 0.11]].map(([x, y, b]) => lada([b, 0.022, 0.012], BLA, [x, y, 0.427], { runda: 0, kant: 0 })),
     ],
@@ -108,7 +108,7 @@ export const KOK = {
     yta: [1.5, 1], hojd: H, bord: H,
     delar: [
       ...stomme(1.49, MINT, { x: -0.005 }), skiva(1.5), // slutar innanför den mörka gaveln, annars flimrar den
-      lada([0.86, BANK.sockel, 0.94], MINTM, [0.29, BANK.sockel / 2, 0.02], { runda: 0.01, kant: 0 }),
+      lada([0.82, BANK.sockel, 0.88], SOCKEL, [0.33, BANK.sockel / 2, -0.015], { runda: 0.01 }),
       lada([0.89, H - BANK.skiva - BANK.sockel, 0.96], MINTM, [0.305, (H - BANK.skiva + BANK.sockel) / 2, 0.018], { runda: 0.02 }),
       lada([0.95, BANK.skiva - 0.002, 0.97], TRA, [0.275, H - BANK.skiva / 2, 0.015], { runda: 0.02 }),
       ...ladfront(-0.445, 0.715, 0.52, 0.15),
@@ -122,7 +122,7 @@ export const KOK = {
     yta: [1, 0], hojd: 0.75, sort: "vagg",
     delar: [
       lada([0.3, 0.4, 0.28], KROM, [0, 0.175, 0.15], { runda: 0.02 }),
-      cyl([0.18, 0.43, 0.28], KROM, [0, -0.09, 0.24], { sidor: 28, skala: [1, 1, 0.52] }),
+      cyl([0.18, 0.43, 0.28], KROM, [0, -0.09, 0.24], { sidor: 28, skala: [1, 1, 0.48] }),
       lada([0.98, 0.13, 0.47], KROMM, [0, -0.285, 0.24], { runda: 0.03 }),
       ...[0.14, 0.22, 0.3].map((x) => prick(0.024, MORK, x, -0.285, 0.478)),
       prick(0.024, BLAD, -0.3, -0.285, 0.478),
@@ -160,7 +160,7 @@ export const KOK = {
       lada([0.48, 0.05, 0.04], KROMM, [0, 0.6, F + 0.03], { runda: 0.018, kant: 0.012 }),
       lada([0.8, 0.38, 0.02], VITM, [0, 0.33, F + 0.004], { runda: 0.009, kant: 0 }),
       ...[[-0.13, 0.33, 0.085], [0.06, 0.4, 0.052], [0.18, 0.27, 0.065]].map(([x, y, r]) => prick(r, VIT, x, y, F + 0.02, { skala: [1, 1, 0.15], kant: 0.01 })),
-      prick(0.035, GUL, 0.29, 0.44, F + 0.018), prick(0.028, BLA, -0.29, 0.22, F + 0.018),
+      ...stjarna(0.065, GUL, [0.29, 0.44, F + 0.02]), ...stjarna(0.05, BLA, [-0.29, 0.22, F + 0.02]),
     ],
   },
   "kok-spis": {
@@ -182,7 +182,8 @@ export const KOK = {
     delar: [
       ...stomme(1, MINT, { topp: 2 }),
       ...lucka(0, 1.665, 0.86, 0.5, 0.36),
-      ...ugnslucka(1.03, 0.6, KROM, [[0, 0.17, 0.7]]),
+      ...ugnslucka(1.03, 0.6, KROM, [[0, 0.17, 0.75, 1.25]]),
+      ...[-0.1, 0, 0.1].map((x) => lada([0.022, 0.09, 0.012], TRAM, [x, 0.95, F + 0.092], { runda: 0, kant: 0, vrid: [0, 0, -0.6] })), // snitten i limpan
       ...ladfront(0, 0.545, 0.86, 0.22),
       ...ladfront(0, 0.275, 0.86, 0.22),
     ],
@@ -215,7 +216,7 @@ export const KOK = {
       lada([0.36, 0.42, 0.02], "#fff3dc", [-0.13, 1.28, F + 0.01], { runda: 0.009, kant: 0.01 }), // teckningen
       prick(0.06, GUL, -0.2, 1.36, F + 0.02, { skala: [1, 1, 0.12] }),
       lada([0.28, 0.035, 0.02], BLAD, [-0.13, 1.14, F + 0.016], { runda: 0.009, kant: 0 }),
-      prick(0.04, ROD, -0.13, 1.5, F + 0.026), prick(0.04, GUL, 0.15, 1.56, F + 0.014), prick(0.04, BLA, 0.15, 1.02, F + 0.014, { kant: 0.01 }),
+      prick(0.04, ROD, -0.13, 1.5, F + 0.026), ...stjarna(0.08, GUL, [0.15, 1.58, F + 0.02]), prick(0.04, BLA, 0.15, 1.02, F + 0.014, { kant: 0.01 }),
     ],
   },
 };

@@ -38,8 +38,8 @@ export const MATPLATS = {
   matbord: {
     yta: [2, 1.5], hojd: 0.8, bord: 0.79, rundSkiva: true,
     delar: [
-      cyl([0.1, 0.14, 0.68], TRAM, [0, 0.38, 0]),
-      cyl([0.42, 0.48, 0.08], TRAM, [0, 0.05, 0]),
+      ...spretben(0.5, 0.32, 0.7, 0.08, TRAM, 0.05),
+      ...[-0.36, 0.36].map((z) => lada([1.06, 0.05, 0.05], TRAM, [0, 0.33, z], { runda: 0.02, kant: 0.018 })),
       cyl([0.9, 0.86, 0.1], TRA, [0, 0.74, 0], { sidor: 32, skala: [1, 1, 0.78] }),
       cyl([0.042, 0.034, 0.12], BLA, [0, 0.85, -0.25], { sidor: 12, kant: 0.012 }), // vasen
       cyl([0.009, 0.009, 0.1], BLAD, [0, 0.95, -0.25], { sidor: 6, kant: 0.006 }),
