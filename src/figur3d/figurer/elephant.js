@@ -10,7 +10,7 @@ const SNABEL = [[50, 39, 17], [48.3, 45, 22], [47.4, 52, 25], [47.7, 58.5, 26], 
 const ansikte = hogst(huvud, kulYta([50, 52, 16], [4.5, 11, 12])); // snabelns övre del
 
 export const recept = {
-  matt: stdMatt({ ansikte, ogon: OGON, hals: { fram: 73 } }),
+  matt: stdMatt({ ansikte, ogon: OGON, hals: { fram: 73 }, vila: { upp: 126 } }),
   delar: (matt) => [
     ...stdKropp(matt, PALS, LJUS),
     ...par((d) => ovaltOra([50 + d * 23, 36], [11, 13], PALS, [INNE, 6, 8], { djup: 3.5, inX: 50 + d * 22, sidan: true })),

@@ -33,11 +33,11 @@ export const PALL = [
   cylinder(20, 21, 6, GRON, [0, SITS - 2.5, 0], 24),
 ];
 
-/** Täcket: högt över magen och benen, lågt mot kanterna. */
+/** Täcket: högt över magen och benen, lågt mot kanterna. Så brett att robotens senare steg ryms under det. */
 function tacke() {
   const B = 78, FRAM = 5, BAK = 78, bas = MADRASS - 6;
   const hojd = (x, z) => {
-    const kring = Math.exp(-((Math.abs(x) / 25) ** 4)), langs = z < 40 ? 1 : 1 - 0.35 * Math.min(1, (z - 40) / 25);
+    const kring = Math.exp(-((Math.abs(x) / 36) ** 4)), langs = z < 48 ? 1 : 1 - 0.35 * Math.min(1, (z - 48) / 20);
     return bas + 11 + 33 * kring * langs;
   };
   return utat(rutnat(28, 16, (u, v) => {

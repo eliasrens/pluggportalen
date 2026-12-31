@@ -61,8 +61,10 @@ const RAK = () => ({
 
 /** Så mycket längre ner foten når när benet är svängt vinkeln v än när det hänger rakt ner. */
 function fotNer({ fot }, v) {
-  const [, hoft, z0] = LEDER.benV.vid, y = fot.y - hoft, z = fot.z - z0, ry = fot.r[1] + LINJE, rz = fot.r[2] + LINJE;
-  return y * cos(v) + z * sin(v) + hypot(ry * cos(v), rz * sin(v)) - y - ry;
+  const [, hoft, z0] = LEDER.benV.vid, y = fot.y - hoft, z = fot.z - z0, ry = fot.r[1] + fot.kant, rz = fot.r[2] + fot.kant;
+  const h = fot.horn === null ? null : fot.horn + fot.kant;
+  const ner = h === null ? hypot(ry * cos(v), rz * sin(v)) : (ry - h) * cos(v) + (rz - h) * abs(sin(v)) + h;
+  return y * cos(v) + z * sin(v) + ner - y - ry;
 }
 
 const POSER = {
@@ -88,11 +90,11 @@ const POSER = {
     p.fotH = fotNer(matt, p.benH) - gupp + 3.5 * max(0, c) - lutar;
     p.bal = [0.05, 0.1 * s, 0];
     p.huvud = [-0.03, -0.1 * s, -0.05 * s];
-    p.armV = { ut: min(p.armV.ut, 25 * G), fram: -sving * s };
-    p.armH = { ut: min(p.armH.ut, 25 * G), fram: sving * s };
-    p.svans = [0, 0.3 * sin(f), 0];
+    p.armV = { ut: matt.vila.ga * G, fram: -sving * matt.vila.sving * s };
+    p.armH = { ut: matt.vila.ga * G, fram: sving * matt.vila.sving * s };
+    p.svans = [0, -0.3 * sin(f), 0];
   },
-  hoppa(p, t, _matt, { hojd, tid }) {
+  hoppa(p, t, { vila }, { hojd, tid }) {
     const s = min(1, t / tid); // sats 0–0,25, luft 0,25–0,75, landning
     const ner = mjuk(0, 0.2, s) * (1 - mjuk(0.2, 0.3, s)) + mjuk(0.72, 0.8, s) * (1 - mjuk(0.8, 1, s));
     const l = min(1, max(0, (s - 0.25) / 0.5)), luft = 4 * l * (1 - l);
@@ -100,8 +102,9 @@ const POSER = {
     p.hog = 1 - 0.13 * ner + 0.05 * luft;
     p.bred = 1 + 0.08 * ner - 0.03 * luft;
     p.benV = p.benH = 0.35 * luft;
-    p.armV.ut += (125 * G - p.armV.ut) * luft;
-    p.armH.ut += (125 * G - p.armH.ut) * luft;
+    const upp = min(125, vila.upp) * G;
+    p.armV.ut += (upp - p.armV.ut) * luft;
+    p.armH.ut += (upp - p.armH.ut) * luft;
     p.huvud = [0.08 * ner - 0.1 * luft, 0, 0];
     p.svans = [-0.35 * luft, 0, 0];
   },
@@ -117,21 +120,21 @@ const POSER = {
     p.huvud = [0, 0.18 * sin(t * 0.7), 0.05 * sin(t * 0.9)];
     p.svans = [0, 0.18 * sin(t * 1.7), 0];
   },
-  sova(p, t, { rygg }, { hojd }) {
+  sova(p, t, { rygg, vila }, { hojd }) {
     const a = sin(t * 1.3);
     p.lut = -PI / 2;
-    p.lyft = hojd + rygg.djup + LINJE - SJUNK;
+    p.lyft = hojd + rygg.djup + LINJE - SJUNK - rygg.sjunk;
     p.bak = 44; // figurens mitt hamnar över gruppens mitt, med huvudet bakåt
     p.bred = 1 + 0.02 * a;
     p.huvud = [0.16, 0, 0.12];
-    p.armV = { ut: 22 * G, fram: 0.1 };
-    p.armH = { ut: 22 * G, fram: 0.1 };
+    p.armV = { ut: vila.sova * G, fram: 0.1 };
+    p.armH = { ut: vila.sova * G, fram: 0.1 };
     p.svans = [0, 0.1, 0];
     p.blund = 1;
   },
-  vinka(p, t) {
+  vinka(p, t, { vila }) {
     POSER.sta(p, t);
-    p.armH = { ut: (138 + 17 * sin(t * 9)) * G, fram: 0.25 };
+    p.armH = { ut: (vila.upp + 17 * sin(t * 9)) * G, fram: vila.lut };
     p.huvud = [0, 0, -0.08 + 0.03 * sin(t * 4.5)];
     p.rull = 0.025;
     p.lyft = 0.25;

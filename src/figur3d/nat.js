@@ -39,9 +39,9 @@ export function rutnat(nu, nv, f) {
 }
 
 const vand = ({ pos, tri }) => ({ pos, tri: tri.map(([a, b, c]) => [c, b, a]) });
-const kryss = ([ax, ay, az], [bx, by, bz]) => [ay * bz - az * by, az * bx - ax * bz, ax * by - ay * bx];
-const minus = (a, b) => a.map((v, i) => v - b[i]);
-const langd = (a) => Math.hypot(...a) || 1;
+export const kryss = ([ax, ay, az], [bx, by, bz]) => [ay * bz - az * by, az * bx - ax * bz, ax * by - ay * bx];
+export const minus = (a, b) => a.map((v, i) => v - b[i]);
+export const langd = (a) => Math.hypot(...a) || 1;
 
 /** Vänder en sluten form så att utsidan är utåt. */
 export function utat(n) {
@@ -134,6 +134,19 @@ export function ror(punkter, radie, { nu: sidor = 10, nv: steg = 12, fran = 0, t
     const [t, krymp, ut] = varv[j], zick = i % 2 ? tagg : -tagg;
     const snitt = (fran > 0 && t === fran) || (till < 1 && t === till);
     return runt(t + (snitt ? zick : 0), u * 2 * Math.PI, krymp, ut);
+  }));
+}
+
+/** Ett rör som går runt och möter sig självt. Den sista punkten är den första. */
+export function slinga(p, r, sidor = 5) {
+  const N = p.length - 1, mitt = [0, 1, 2].map((k) => p.slice(1).reduce((s, q) => s + q[k], 0) / N);
+  const ramar = p.map((q, i) => {
+    const t = minus(p[(i + 1) % N], p[(i + N - 1) % N]), ut = kryss(t, kryss(minus(q, mitt), t)), k = kryss(t, ut);
+    return [ut, k].map((v) => { const l = langd(v); return v.map((x) => x / l); });
+  });
+  return utat(rutnat(antal(sidor, 4), N, (u, _v, _i, j) => {
+    const a = u * 2 * Math.PI, [ut, k] = ramar[j];
+    return p[j].map((v, i) => v + r * (Math.cos(a) * ut[i] + Math.sin(a) * k[i]));
   }));
 }
 

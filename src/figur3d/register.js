@@ -2,6 +2,7 @@
 // Figurerna i 3D (#1032): registret. Vad som finns, och var receptet ligger. Laddar varken three eller något recept.
 //
 //   saknasI3d(avatarId, avatarItems) → [id, …]   det som inte finns i 3D. Tom lista = allt finns.
+//   figurLaddare(avatarId, evo)      → () => löfte { recept }   utseendet för evo = { stage, branch }
 //
 // Saknas något visar anroparen HELA figuren som platt bild (avatarMarkup). Ett plagg får aldrig tyst försvinna.
 //
@@ -35,6 +36,21 @@ export const REGISTER = {
     raccoon: () => import("./figurer/raccoon.js"),
     elephant: () => import("./figurer/elephant.js"),
     goat: () => import("./figurer/goat.js"),
+    owl: () => import("./figurer/owl.js"),
+    sheep: () => import("./figurer/sheep.js"),
+    hedgehog: () => import("./figurer/hedgehog.js"),
+    turtle: () => import("./figurer/turtle.js"),
+    bee: () => import("./figurer/bee.js"),
+    robot: () => import("./figurer/robot.js"),
+  },
+  // Senare utseenden: steg 2, och grenarna i steg 3. Samma nycklar som i ROBOT_EVOLUTION (art-characters-robot.js).
+  utveckling: {
+    robot: {
+      2: () => import("./figurer/robot.js").then((m) => ({ recept: m.steg[2] })),
+      kraft: () => import("./figurer/robot.js").then((m) => ({ recept: m.steg.kraft })),
+      vass: () => import("./figurer/robot.js").then((m) => ({ recept: m.steg.vass })),
+      blixt: () => import("./figurer/robot.js").then((m) => ({ recept: m.steg.blixt })),
+    },
   },
   plagg: {
     // Hatt
@@ -57,4 +73,14 @@ export function saknasI3d(avatarId, avatarItems = [], register = REGISTER) {
     ...(Object.hasOwn(register.figurer, id) ? [] : [id]),
     ...new Set((avatarItems ?? []).filter((plagg) => !Object.hasOwn(register.plagg, plagg))),
   ];
+}
+
+/**
+ * Receptets laddare i det steg som gäller. Samma val som characterSvg(id, evo) i art-characters.js: utan evo är det
+ * steg 1, och steg 3 utan vald gren ser ut som steg 2.
+ */
+export function figurLaddare(id, evo, register = REGISTER) {
+  const senare = register.utveckling?.[id], steg = Math.round(Number(evo?.stage) || 1);
+  if (!senare || steg < 2) return register.figurer[id];
+  return senare[steg > 2 && Object.hasOwn(senare, evo.branch ?? "") ? evo.branch : 2];
 }
