@@ -117,12 +117,30 @@ describe("klasskort, Att göra och Snabbval", () => {
     assert.equal(rader[4].text, "David, Ines och Kevin");
     assert.equal(rader[4].hash, "#/larare/klassen/elever?klass=4b");
   });
-  it("Snabbval: specens fyra knappar + Lägg upp läxa (#938) + Fråga klassen (#931)", () => {
-    assert.deepEqual(SNABBVAL.map((s) => s.titel), ["Välj områden åt en klass", "Skapa nytt område", "Skapa ett prov", "Lägg upp läxa", "Starta Live", "Fråga klassen"]);
-    assert.equal(SNABBVAL.find((s) => s.key === "laxa").hash, "#/larare/laxor?vy=ny");
-    assert.equal(SNABBVAL.find((s) => s.key === "fraga").hash, "#/larare/fraga?vy=ny", "Fråga klassen → formuläret (#931)");
-    assert.equal(SNABBVAL[0].hash, "#/larare/klassen/ser?del=omraden");
-    assert.equal(SNABBVAL[1].hash, "#/larare/material/plugga", "Material → Plugga-områden (#806)");
+  it("Snabbval (#996): fem knappar rakt till det öppna formuläret; områdena nås i menyn", () => {
+    assert.deepEqual(SNABBVAL.map((s) => [s.titel, s.hash]), [
+      ["Ny läxa", "#/larare/laxor?vy=ny"],
+      ["Starta Live", "#/larare/live?vy=ny"],
+      ["Ny fråga", "#/larare/fraga?vy=ny"],
+      ["Nytt prov", "#/larare/prov?vy=ny"],
+      ["Fokusläge", "#/larare/klassen/schema"],
+    ]);
+  });
+  it("Att göra (#996): varje rad har klassen för sig och en kort titel utan klassen", () => {
+    const rader = attGoraRader({
+      attRatta: [{ id: "t1", namn: "Vikingatiden", klass: "4B", classId: "4b", antal: 2, omprov: true }],
+      oppnaProv: [{ id: "t2", namn: "Bråk", klass: "4A", classId: "4a" }],
+      fokus: [{ classId: "4a", klass: "4A", mal: "Vikingatiden", sluttid: "10:40" }],
+      live: [{ id: "l1", namn: "Klassmatch", lobby: true, klass: "4B", classId: "4b" }],
+      inaktiva: [{ classId: "4b", klass: "4B", elever: [{ namn: "David" }] }],
+    });
+    assert.deepEqual(rader.map((r) => [r.id, r.klass, r.classId, r.kort]), [
+      ["ratta:t1", "4B", "4b", "2 prov att rätta"], ["oppet:t2", "4A", "4a", "Provet är öppet"], ["fokus:4a", "4A", "4a", "Fokusläge är på"],
+      ["live:l1", "4B", "4b", "Live-match väntar i lobbyn"], ["inaktiva:4b", "4B", "4b", "1 har inte övat på 2 veckor"],
+    ]);
+    assert.equal(rader[0].detalj, "Vikingatiden (omprov)");
+    assert.equal(rader[4].text, "David", "namnen står direkt i raden (val 5)");
+    assert.equal(rader[2].hash, undefined, "Stäng av gör saken direkt");
   });
   it("admin: dolda klasser bort, Visa alla visar alla", () => {
     const k = [{ id: "4a" }, { id: "test" }];

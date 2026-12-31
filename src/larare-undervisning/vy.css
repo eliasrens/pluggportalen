@@ -1,0 +1,32 @@
+/* ==========================================================================
+   Ytan runt Hem och sidorna under Undervisning (#996), enligt skissen M2. Färger,
+   storlekar och avstånd kommer från larare-ui/tokens.css. Laddas av vy.js.
+   ========================================================================== */
+
+/* Sidan fyller allt bredvid vänstermenyn. */
+body:has(.uv-sida) .container { max-width: none; margin: 0; padding: 0; }
+.uv-sida { position: relative; isolation: isolate; min-height: calc(100vh - var(--lm-topp, 0px)); }
+.uv-sida::before { content: ""; position: fixed; inset: 0; z-index: -1; background: var(--lu-bakgrund); }
+.uv-sida .lu-lista { container: uv-lista / inline-size; }
+
+/* På en dator rullar listan och detaljerna var för sig, så att menyn och Stäng står kvar. */
+@media (min-width: 1100px) {
+  .uv-sida { height: 100vh; }
+  .uv-sida .lu-yta:not(.lu-delad) > .lu-lista { scrollbar-gutter: stable; }
+}
+
+/* Alla delar på sidan har samma luft emellan */
+.uv-sida .uv-del { margin-top: var(--lu-avst-24); }
+.uv-sida .uv-del > .lu-avsnitt:first-child { margin-top: 0; }
+
+/* Text som bara skärmläsaren läser */
+.uv-sida .uv-dold { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* Staplar: hur många som är klara */
+.uv-sida .uv-stapel { display: block; flex: none; width: 128px; height: 2px; background: var(--lu-linje); }
+.uv-sida .uv-stapel > span { display: block; height: 4px; margin-top: -1px; background: var(--lu-markering); }
+.uv-sida .lu-detalj .uv-stapel { width: 100%; }
+
+@media print {
+  .uv-sida { height: auto; }
+}

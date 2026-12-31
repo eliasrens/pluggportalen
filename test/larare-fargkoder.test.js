@@ -63,7 +63,7 @@ const UNDANTAG = {
   "styles/30-larare-roller.css": 6,
   "styles/43-larare-mina-klasser.css": 4,
   "styles/45-larare-elever-admin.css": 7,
-  "styles/46-larare-hem.css": 12,
+  "styles/46-larare-hem.css": 3,
   "styles/48-matchdagen.css": 3,
   "styles/56-larare-fraga.css": 46,
   "styles/59-laxor-larare.css": 4,
