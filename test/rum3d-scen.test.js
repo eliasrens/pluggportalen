@@ -6,6 +6,7 @@
 // ============================================================================
 import { after, afterEach, before, test } from "node:test";
 import assert from "node:assert/strict";
+import { raknare } from "./helpers/rum3d-form.js";
 import { YTOR, ritanrop, skapaRumRigg } from "./helpers/rum3d-scen.js";
 import { receptFor } from "../src/rum3d/recept.js";
 import { ALLA_SAKER, exempelRum } from "../preview/rum-3d-exempel.js";
@@ -253,18 +254,6 @@ test("lugnt: kameran hoppar direkt. Annars glider den", () => {
     rigg.stang(scen);
   }
 });
-
-/** Räknar allt på grafikkortet som skapas och som släpps: former, material och bilder. */
-function raknare(scen, kvar) {
-  scen.tre.scen.traverse((o) => {
-    if (!o.isMesh) return;
-    for (const r of [o.geometry, o.material, o.material.map]) {
-      if (!r || kvar.has(r)) continue;
-      kvar.add(r);
-      r.addEventListener("dispose", () => kvar.delete(r));
-    }
-  });
-}
 
 test("tio öppningar och tio rumsbyten lämnar inget kvar", () => {
   const kvar = new Set();

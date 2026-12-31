@@ -21,7 +21,7 @@
   <body>
     <!-- Alla saker som kan stå i ett rum: 2D-bilden till vänster, 3D till höger (#1010). Streckad ram = saknar
          recept och visas som platt bild. ?grupp=kok,mat visar bara de grupperna, ?saknas=1 bara de som saknar recept,
-         ?vy=fram ritar 3D rakt framifrån. Maten har en ruta för varje tuggsteg (#1015).
+         ?vy=fram, sida eller bak ritar 3D från det hållet. Maten har en ruta för varje tuggsteg (#1015).
          window.klar blir true när allt är ritat. -->
     <h1>Möblerna i 3D</h1>
     <p id="antal">Laddar …</p>
@@ -52,11 +52,12 @@
       const saker = skapaSaker(T, { material: byggMaterial(T), paAndrad: (id) => vantar.get(id)?.() });
       scen.add(...ljus.delar, saker.grupp);
 
+      const VY = { fram: [0, 0.2, 1], sida: [1, 0.15, 0.05], bak: [-0.5, 0.45, -1] };
       function rita(id, img, delar) {
         const vagg = receptFor(id).sort === "vagg";
         saker.visa({ [id]: vagg ? { vagg: 0, u: 0, y: 1 } : { x: 0, z: 0, r: 0 } }, RUM_MATT.normal);
         const o = saker.objekt(id), hel = o.kropp.geometry, klot = new T.Box3().setFromObject(o.grupp).getBoundingSphere(new T.Sphere());
-        const hall = vagg ? new T.Vector3(0.25, 0.1, 1) : fraga.get("vy") === "fram" ? new T.Vector3(0, 0.2, 1) : new T.Vector3(0.6, 0.55, 1);
+        const hall = new T.Vector3(...(VY[fraga.get("vy")] ?? (vagg ? [0.25, 0.1, 1] : [0.6, 0.55, 1])));
         kamera.position.copy(klot.center).add(hall.normalize().multiplyScalar((klot.radius / Math.sin(0.262)) * 0.95));
         kamera.lookAt(klot.center);
         saker.vand(kamera.position, [{ visible: true }]);
@@ -66,8 +67,9 @@
         img.src = renderer.domElement.toDataURL();
       }
 
-      /** Pokalerna har ett nummer i nyckeln när de står i ett rum: visa en av varje sort. */
-      const exempel = (id) => (id.startsWith("hrpokal") ? `${id}-exempel` : id);
+      /** Kartornas pokaler ser olika ut: visa alla. */
+      const packs = await (await fetch("../src/hitta-ratt/content/packs/index.json")).json();
+      const visas = (id) => (id === "hrpokal" ? packs.map((p) => `hrpokal-${p.id}`) : id === "hrpokal-schack" ? ["hrpokal-schack-damen"] : [id]);
 
       let alla = 0, med = 0;
       const saknas = [];
@@ -75,7 +77,7 @@
         const ids = Object.keys(recept);
         if (grupp !== "rummet") for (const id of ids) { alla++; harRecept(id) ? med++ : saknas.push(id); }
         if (fraga.get("grupp") && !fraga.get("grupp").split(",").includes(grupp)) continue;
-        const visa = ids.filter((id) => fraga.get("saknas") !== "1" || !harRecept(id));
+        const visa = ids.flatMap(visas).filter((id) => fraga.get("saknas") !== "1" || !harRecept(id));
         if (!visa.length) continue;
         const rubrik = document.createElement("h2"), rutnat = document.createElement("div");
         rubrik.textContent = `${NAMN[grupp]} (${ids.filter(harRecept).length} av ${ids.length} har recept)`;
@@ -83,22 +85,21 @@
         for (const id of visa) {
           const r = receptFor(id), fig = document.createElement("figure"), img = new Image();
           fig.className = harRecept(id) ? "" : "saknar";
-          fig.innerHTML = `<div class="par"><div>${grupp === "rummet" ? "" : sakSvg(exempel(id))}</div></div><figcaption><b></b><small></small></figcaption>`;
+          fig.innerHTML = `<div class="par"><div>${grupp === "rummet" ? "" : sakSvg(id)}</div></div><figcaption><b></b><small></small></figcaption>`;
           fig.querySelector("b").textContent = getItem(id)?.name ?? id;
           fig.querySelector("small").textContent = [id, `${r.yta.join(" × ")}, hög ${r.hojd}`, r.sort, r.bord && "bord", r.lyser && "lyser", r.sitt && "sitta",
             !r.delar && "saknar recept"].filter(Boolean).join(" · ");
           fig.querySelector(".par").append(img);
           rutnat.append(fig);
-          const sak = exempel(id);
-          if (!r.delar) vantar.set(sak, () => rita(sak, img));
-          rita(sak, img);
+          if (!r.delar) vantar.set(id, () => rita(id, img));
+          rita(id, img);
           r.steg?.forEach((delar, i) => {
             const ruta = document.createElement("figure"), bild = new Image();
             ruta.innerHTML = `<div class="par"><div>${itemSvg(id, { steg: i + 1 })}</div></div><figcaption><b></b><small>${id} · steg ${i + 1}</small></figcaption>`;
             ruta.querySelector("b").textContent = `Efter ${["en tugga", "två tuggor", "tre tuggor"][i]}`;
             ruta.querySelector(".par").append(bild);
             rutnat.append(ruta);
-            rita(sak, bild, delar);
+            rita(id, bild, delar);
           });
         }
         document.getElementById("grupper").append(rubrik, rutnat);

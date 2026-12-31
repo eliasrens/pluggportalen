@@ -38,6 +38,7 @@ import { byggMaterial, byggSak } from "./rum-bygg.js";
 import { skapaRumKamera } from "./rum-kamera.js";
 import { LANGSAM_NYCKEL, NIVA_NYCKEL, SKARP_NYCKEL, provaIgen } from "./rum-ladda.js";
 import { rumDorrar } from "./rum-dorrar.js";
+import { skapaFonster } from "./rum-fonster.js";
 import { byggLjus } from "./rum-ljus.js";
 import { fonsterPlats, vaggLage } from "./rum-plats.js";
 import { receptFor } from "./recept.js";
@@ -72,16 +73,17 @@ export function skapaRumScen({ T, lugnt = false, bildFor, slackta, tillReserv = 
   const varld = new T.Group();
   scen.add(...ljus.delar, skal.grupp, saker.grupp, varld);
 
-  // Fönstret och dörren hör till rummet, inte till sakerna. Fönstrets utsikt är en annan på kvällen.
-  const fastaFormer = Object.fromEntries(["fonster", "fonster-kvall", "dorr"].map((id) => [id, byggSak(T, receptFor(id).delar)]));
+  // Fönstret och dörren hör till rummet, inte till sakerna. Fönstrets form är utsikten (rum-fonster.js).
+  const dorrForm = byggSak(T, receptFor("dorr").delar);
   const fast = Object.fromEntries(["fonster", "dorr", "dorr-nasta"].map((id) => {
-    const grupp = new T.Group(), kropp = new T.Mesh(fastaFormer[id] ?? fastaFormer.dorr, material.kropp);
+    const grupp = new T.Group(), kropp = new T.Mesh(dorrForm, material.kropp);
     kropp.receiveShadow = true;
     grupp.add(kropp);
     grupp.userData.nyckel = id;
     scen.add(grupp);
     return [id, { grupp, kropp, plats: null }];
   }));
+  const utsikt = skapaFonster(T, { fast: fast.fonster, lugnt, paAndrad: () => { smutsig = true; } });
 
   const rumKamera = skapaRumKamera({ lugnt });
   let egenKamera = null, dold; // eleven går i rummet
@@ -146,7 +148,7 @@ export function skapaRumScen({ T, lugnt = false, bildFor, slackta, tillReserv = 
     const { bakgrund, bild } = ljus.satKvall(pa);
     scen.background.setHex(bakgrund);
     saker.satTon(bild);
-    fast.fonster.kropp.geometry = fastaFormer[pa ? "fonster-kvall" : "fonster"];
+    utsikt.satKvall(pa);
     andrat({ skugga: false });
   }
   satNiva(niva);
@@ -248,6 +250,7 @@ export function skapaRumScen({ T, lugnt = false, bildFor, slackta, tillReserv = 
     ruta(dt, nu) {
       if (!yta || !rum) return false;
       if (!startad) vakenTill = Math.max(vakenTill, nu + START_MS);
+      utsikt.ruta(nu);
       const ror = egenKamera ? egenKamera(kamera, dt) : rumKamera.stega(dt);
       const vaken = ror || smutsig || nu < vakenTill;
       if (!vaken && nu - senast < VILA_MS) {
@@ -268,7 +271,8 @@ export function skapaRumScen({ T, lugnt = false, bildFor, slackta, tillReserv = 
       vakt.stada(); // före forceContextLoss: en vanlig stängning är inget byte
       saker.slapp();
       skal.slapp();
-      for (const geo of Object.values(fastaFormer)) geo.dispose();
+      utsikt.stada();
+      dorrForm.dispose();
       for (const mat of Object.values(material)) mat.dispose();
       ljus.slapp();
       renderer.dispose();

@@ -142,7 +142,7 @@ Bara slaget *vägg* för `kok-hylla`, `kok-overskap` och `kok-flakt` finns i kat
 | `myst-svamplykta` | Svamplykta | 0,5 × 0,5 | 0,8 | golv | ja |  |  |
 | `myst-kristallklunga` | Kristallklunga | 1 × 0,5 | 0,7 | golv | ja |  |  |
 | `myst-lyktstolpe` | Sagolykta | 0,5 × 0,5 | 2 | golv | ja |  |  |
-| `myst-regnbagsfontan` | Regnbågsfontän | 1 × 1 | 1,2 | golv |  |  |  |
+| `myst-regnbagsfontan` | Regnbågsfontän | 1 × 1 | 0,9 | golv |  |  |  |
 | `myst-trollportal` | Trollportal | 1,5 × 0,5 | 2 | golv | ja |  |  |
 
 ## 🍰 Mat

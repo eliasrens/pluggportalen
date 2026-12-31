@@ -100,6 +100,19 @@ export function skapaSaker(T, { material, bildFor, slackta = new Set(), paAndrad
     else o.kropp.material = slackt ? material.slackt : material.kropp;
   }
 
+  /** En pokal får ett nytt recept när listan över kartorna har kommit. Saken är kvar, bara formen byts. */
+  function bytForm() {
+    const nya = [...finns.values()].filter((o) => o.recept !== receptFor(o.id)), ids = new Set(nya.map((o) => o.id));
+    if (!nya.length) return false;
+    former.stada(new Set([...finns.values()].map((o) => o.id).filter((id) => !ids.has(id))));
+    for (const o of nya) {
+      o.recept = receptFor(o.id);
+      o.kropp.geometry = former.for(o.id);
+      satKontur(o);
+    }
+    return true;
+  }
+
   /** @returns {boolean} flyttades eller vreds den? */
   function stall(o, plats, karta, matt) {
     const { position: p, rotation } = o.grupp, fore = [p.x, p.y, p.z, rotation.y];
@@ -143,7 +156,7 @@ export function skapaSaker(T, { material, bildFor, slackta = new Set(), paAndrad
     alla: () => [...finns.values()],
     antal: () => ({ former: former.antal(), bilder: bilder.antal() }),
     visa(karta, matt) {
-      let andrad = false;
+      let andrad = bytForm();
       for (const o of [...finns.values()]) if (!Object.hasOwn(karta, o.nyckel)) {
         taBort(o);
         andrad = true;

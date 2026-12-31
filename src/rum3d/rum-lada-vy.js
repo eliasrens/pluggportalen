@@ -19,6 +19,7 @@ import { sakSvg } from "./rum-bild.js";
 import { ladan } from "./rum-lada.js";
 import { djurNyckel } from "./rum-ledigt.js";
 import { fonsterPlats } from "./rum-plats.js";
+import { kortNamn } from "./rum-pokalnamn.js";
 import { GOLV, MAX_DJUR, MAX_SAKER } from "./rum-tal.js";
 
 const DRAG_PX = 8;
@@ -34,8 +35,11 @@ const FONSTERBILD = `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/sv
   + `<rect x="14" y="12" width="72" height="70" rx="5"/><path d="M50 12 V82 M14 47 H86"/><rect x="7" y="80" width="86" height="10" rx="4" fill="#fff8ea"/></g></svg>`;
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
-const sakHtml = ({ id, namn, antal, bild }) => `<button type="button" class="rum3d-sak" data-sak="${esc(id)}" title="${esc(namn)}">
-  <span class="rum3d-bild" aria-hidden="true">${bild}</span><span class="rum3d-namn">${esc(namn)}</span>
+/** Ett kort namn är bara för ögat. Skärmläsaren får hela. */
+const namnHtml = (namn, kort) => (!kort || kort === namn ? `<span class="rum3d-namn">${esc(namn)}</span>`
+  : `<span class="rum3d-namn" aria-hidden="true">${esc(kort)}</span><span class="rum3d-lasbar">${esc(namn)}</span>`);
+const sakHtml = ({ id, namn, kort, antal, bild }) => `<button type="button" class="rum3d-sak" data-sak="${esc(id)}" title="${esc(namn)}">
+  <span class="rum3d-bild" aria-hidden="true">${bild}</span>${namnHtml(namn, kort)}
   ${antal === undefined ? "" : `<span class="rum3d-antal"><span class="rum3d-lasbar">, kvar i lådan: </span>${antal}</span>`}</button>`;
 const valHtml = (slag, id, namn, ruta, vald) => `<button type="button" class="rum3d-sak rum3d-val" data-${slag}="${esc(id)}" aria-pressed="${vald}">
   <span class="rum3d-bild" aria-hidden="true">${ruta}</span><span class="rum3d-namn">${esc(namn)}</span></button>`;
@@ -53,7 +57,7 @@ export function skapaLadaVy({ m, spar, bilder, vid }) {
   function innehall() {
     const { flikar: saker, djur, okanda } = ladan(spar.sd, { pokaler: spar.pokaler });
     const bild = (id) => (arPokalNyckel(id) && bilder.iScenen(id)) || sakSvg(id);
-    const ut = saker.map((f) => ({ ...f, saker: f.saker.map((s) => ({ ...s, bild })) }));
+    const ut = saker.map((f) => ({ ...f, saker: f.saker.map((s) => ({ ...s, kort: kortNamn(s.id, spar.pokaler), bild })) }));
     if (okanda.length) ut.push({ ...ANNAT, saker: okanda.map((s) => ({ ...s, namn: "Hemlig sak", bild })) });
     const { rum } = m, harDjur = djur.length || Object.keys(rum.djur).length;
     if (harDjur) {
