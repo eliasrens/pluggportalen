@@ -254,6 +254,9 @@
 /* Elevdetalj (modal) */
 .teacher-dark .lrt-stat-grid .cx-stat-num { font-size: 1.35rem; }
 .teacher-dark .lrt-stat-world .cx-stat-num { font-size: 1.1rem; }
+.teacher-dark .lrt-stat-grid .lrt-pct.hog .cx-stat-num { color: #7ee0a6; }
+.teacher-dark .lrt-stat-grid .lrt-pct.mellan .cx-stat-num { color: #f2b06a; }
+.teacher-dark .lrt-stat-grid .lrt-pct.lag .cx-stat-num { color: #ff9d9d; }
 .teacher-dark .lrt-pips { display: flex; justify-content: center; gap: 3px; margin-top: 6px; }
 .teacher-dark .lrt-pip { width: 9px; height: 9px; border-radius: 3px; background: rgba(255, 255, 255, 0.12); }
 .teacher-dark .lrt-hidden-note {
