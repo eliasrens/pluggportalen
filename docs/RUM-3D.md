@@ -228,7 +228,7 @@ Git har redan lagt tillbaka allt som inte krockar. Lös resten i den här ordnin
 
 ```
 git rm -rq --ignore-unmatch -- src/rum3d 'test/rum3d-*' 'test/helpers/rum3d-*' 'preview/rum-3d*' 'preview/preview-rum-3d*'
-git diff --name-only --diff-filter=U | while read -r f; do git cat-file -e "rum-2d-sista:$f" 2>/dev/null || git rm -q -- "$f"; done
+for f in $(git diff --name-only --diff-filter=U); do git cat-file -e "rum-2d-sista:$f" 2>/dev/null || git rm -q -- "$f"; done
 ```
 
 **b) Rummets egna filer: hämta från taggen.** Vad någon har ändrat i dem sedan bytet behövs inte.
@@ -252,9 +252,10 @@ det är: `git diff $BYTET HEAD -- <fil>`.
 
 **Hämta aldrig de här från taggen:** `firestore.rules`, `storage.rules`, `functions/` och hela `src`. Då försvinner ändringar som inte har med rummet att göra.
 
-Säger testerna att startgrafen har fel antal filer: rätt tal är det som `node admin/qa-bootgraf-bfs.mjs` skriver.
-
 När `git diff --name-only --diff-filter=U` inte skriver något: `git commit -m "Tillbaka till 2D-rummet"`.
+
+Säger testerna i steg 2 att startgrafen har fel antal filer: rätt tal är `node admin/qa-bootgraf-bfs.mjs | wc -l`, efter committen. Vid bytet var
+det 109 med 2D-rummet och 100 med 3D-rummet.
 
 ### 2. Kontrollera
 
@@ -262,7 +263,7 @@ När `git diff --name-only --diff-filter=U` inte skriver något: `git commit -m 
 git diff --stat rum-2d-sista -- src/varld-rum.js src/pages-varld.js src/pages-klasskamrat.js src/data-room.js src/styles
 npm run build:css
 git status --short
-node admin/qa-bootgraf-bfs.mjs
+node admin/qa-bootgraf-bfs.mjs | wc -l
 systemd-run --user --scope -q -p MemoryMax=3G -p MemorySwapMax=0 timeout 600 node --test --test-concurrency=2 test/hopp-bootgraf.test.js test/sma-rum.test.js test/dekormat.test.js test/kok-mobler.test.js test/rum-promenad-golv.test.js test/rum-inredning.test.js
 ```
 

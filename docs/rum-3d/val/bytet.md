@@ -44,7 +44,7 @@ Bråkdraken matas aldrig, dess nivå följer stjärnorna i Bråkresan.
 | Vägen tillbaka är `git revert` av mergen, inte att hämta filer från taggen | Main har fått annat sedan dess. Att hämta hela `src` från taggen hade tagit bort det också |
 | Rutan ligger i `src/ui-grund.js` | Den behövs också när rummets egen kod inte går att ladda. Ingen ny fil i bootgrafen |
 | "Försök igen" laddar om sidan när koden inte gick att ladda | Webbläsaren minns ett misslyckat `import()` och provar inte igen |
-| Bootgrafen är 100 filer, från 102 | `pages-rum-pets.js` och `pages-rum-pet-panel.js` är borta. 19 test har fått det nya talet |
+| Bootgrafen är 100 filer. Den var 102 före bytet i epicgrenen, och är 109 i main | `pages-rum-pets.js` och `pages-rum-pet-panel.js` är borta. 19 test har fått det nya talet |
 | Gårdens djurplatser har en egen fil, `src/varld-gard-djurplats.js` | Gården lånade 2D-rummets funktioner. Den är oförändrad för eleven (`test/gard-djurplats.test.js`) |
 | Hjärtat när djuren på gården får mat har en egen animation, `foder-hjarta` | Den lånade en från 2D-rummets stilar |
 | `laddaHusPokaler` ger bara tillbaka pokalerna | Städningen (`rensaPokaler`) rörde bara 2D-rummets platser |
