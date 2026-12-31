@@ -30,4 +30,4 @@ function godispase() {
   ];
 }
 
-export const recept = handrecept(godispase, { lut: 0, fram: 8.5 });
+export const recept = handrecept(godispase, { lut: 0, fram: 8.5, ut: 1.5 });

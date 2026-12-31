@@ -11,9 +11,9 @@ const UPPE = "M5.4 8 Q10 13 18 13 Q24 19 30 18 Q36 19 42 13 Q50 13 54.6 8", NERE
 const MUSTASCH = "M30 8 Q22 3 14 7 Q9 10 11 14 Q20 15 30 11 Q40 15 49 14 Q51 10 46 7 Q38 3 30 8";
 
 function tomteskagg(matt) {
-  const { huvud } = matt, fram = framsida(matt, { max: 2 }), brett = huvud.bredd(46) + 7, djup = huvud.djup(46), [n, ut] = matt.hatt.platt ? [4, 0.92] : [2, 0.72]; // en låda är platt fram
+  const { huvud } = matt, fram = framsida(matt, { max: 2 }), brett = huvud.bredd(46) + 7, djup = huvud.djup(46), [n, ut] = matt.hatt.platt ? [2.4, 0.85] : [2, 0.72]; // en låda är platt fram
   // Välvt runt ansiktet, och rakt ner från hakan. En halsduk får plats bakom.
-  const z = (x, y) => Math.max(djup * (ut + 0.12 * mjuk(48, 60, y)) * Math.max(0, 1 - Math.abs((x - 50) / brett) ** n) ** (1 / n), fram(x, y) + 1.5);
+  const z = (x, y) => Math.max(djup * (ut + 0.12 * mjuk(48, 60, y)) * Math.max(0, 1 - Math.abs((x - 50) / brett) ** n) ** (1 / n), fram(x, y) + 1.5, matt.kropp.yta(x, y) + 5.5 * mjuk(46, 56, y));
   const skagg = strimma(bana(B.d(UPPE), 7), bana(B.d(NERE), 7), { z, fram: 3.6, bak: 6, inn: KANT / 2, nu: 40, nv: 14 });
   const lapp = omkrets(matt, [B.y(6), B.y(13)], { nos: true }), mustasch = lins(B.d(MUSTASCH), [B.x(30), B.y(9.8)], (x) => lapp.z(x) + 1.6, "#ffffff", TUNN * B.s, { tjock: 1.6, varv: 5 });
   return [

@@ -116,9 +116,9 @@ export const trad = (p, yta, bredd, farg, nv = 10) => {
  * Ett band från öra till öra. mitt(s) = höjden, s = −1 till 1 från vänster till höger i bilden. halv = [halva höjden, tjockleken].
  * Ändarna går in i huvudet bakom öronen.
  */
-export function bandet(kring, mitt, [hog, tjock], farg, kant, { till = 108, nu = 40, val = {} } = {}) {
+export function bandet(kring, mitt, [hog, tjock], farg, kant, { till = 100, nu = 40, val = {} } = {}) {
   const n = antal(nu, 18), punkt = (a, w) => {
-    const inat = Math.max(0, Math.abs(a) - till + 16) / 16, [x, z] = kring.vid(a, tjock * (1 + Math.cos(w)) - (tjock * 2 + 3) * inat);
+    const inat = Math.max(0, Math.abs(a) - till + 22) / 22, [x, z] = kring.vid(a, tjock * (1 + Math.cos(w)) - (tjock * 2 + 3) * inat);
     return [50 + x, mitt(Math.sin(a * G)) + hog * Math.sin(w), z];
   };
   return del("huvud", utat(rutnat(n, antal(8, 6), (u, v) => punkt(-till + 2 * till * u, v * 2 * Math.PI))), farg, { kant, fram: KANTFRAM, ...val });

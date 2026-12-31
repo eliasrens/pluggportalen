@@ -17,4 +17,4 @@ const paket = () => [
   ...["M20 32 Q13 24 15 31 L20 32", "M20 32 Q27 24 25 31 L20 32"].map((d) => black("handH", ror(bana(B.d(d), 6).map(([x, y]) => [x, y, 0]), KANT / 2, { nu: 6, nv: 14 }))),
 ];
 
-export const recept = handrecept(paket, { lut: 0, fram: 11, ut: 1 });
+export const recept = handrecept(paket, { lut: 0, fram: 11, ut: 2.5 });
