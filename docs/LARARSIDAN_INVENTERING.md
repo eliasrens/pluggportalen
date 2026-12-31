@@ -841,7 +841,7 @@ Så många rader flyttar varje del:
 | Steg 4: ← Till AI-verkstaden (steg 3) | alla | Material → Plugga-områden → Skapa nytt område (guiden) | Material → Plugga-områden → Skapa nytt område (guiden) | `material?flik=plugga` | `material/plugga` | **4 → 5** | F |
 | ← Föregående, Nästa → | alla | Material → Plugga-områden → Skapa nytt område (guiden) | Material → Plugga-områden → Skapa nytt område (guiden) | `material?flik=plugga` | `material/plugga` | **3 → 4** | F |
 | Spara (steg 3 → klistra in → steg 4 → Spara) | alla | Material → Plugga-områden → Skapa nytt område (guiden) | Material → Plugga-områden → Skapa nytt område (guiden) | `material?flik=plugga` | `material/plugga` | **5 → 6** | F |
-| Avbryt → Fortsätt redigera / Stäng utan att spara | alla | Material → Plugga-områden → Skapa nytt område (guiden) | Material → Plugga-områden → Skapa nytt område (guiden) | `material?flik=plugga` | `material/plugga` | **4 → 5** | F |
+| Avbryt → Avbryt / Stäng utan att spara | alla | Material → Plugga-områden → Skapa nytt område (guiden) | Material → Plugga-områden → Skapa nytt område (guiden) | `material?flik=plugga` | `material/plugga` | **4 → 5** | F |
 
 ### 3.14 Material → Spel och resor
 

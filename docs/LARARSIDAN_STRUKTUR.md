@@ -28,7 +28,7 @@ Fem val för alla lärare och ett för admin (`TEACHER_GROUPS` och `TEACHER_TABS
 | **Material** | `#/larare/material?flik=…` | Plugga-områden · Läsresan · Ekvationsresan · Bråkresan · Hitta rätt! · Schack | ✓ | ✓ utom Hitta rätt! |
 | **Prov** | `#/larare/prov` | Mina prov (med Att rätta överst) · Provtillfällen | ✓ ändrar alla prov | ✓ ändrar bara egna, kopierar andras |
 | **Live** | `#/larare/live` | Skapa Live-match, pågående matcher, historik · Mattematchen (admin) | ✓ | ✓ (Mattematchen dold) |
-| **Admin** | `#/larare/admin` | Kort: Skapa klass · Döp om klass · Ta bort klass · Lärarkonton · Säsong · Hitta rätt! · Mattematchen | ✓ | dold helt |
+| **Admin** | `#/larare/admin/klasser` | Tre sidor i menyn: Klasser (skapa, döp om, ta bort) · Lärarkonton · Säsong. Korten är borta: Hitta rätt! ligger under Material och Mattematchen under Undervisning | ✓ | dold helt |
 
 - **Profilmenyn** (kontots namn ▾ längst till höger): "Inloggad som …", **Hjälp och guide** (`#/larare/hjalp`), för admin
   också Admin och sist **Logga ut**. På smala skärmar fäller ☰ ut samma val som toppmenyn.
@@ -152,13 +152,13 @@ resten i ⋯. Ett eget område öppnas till höger (`&omrade=`) med innehållet 
   *Provtillfällen* (`#/larare/prov/tillfallen`). Översikt, rättning och utskrift för ett tillfälle har egna adresser
   (`#/larare/prov/tillfalle?t=`, `#/larare/prov/ratta?t=`).
 - **Live** (`#/larare/live`): skapa lobby, belöningar, pågående matcher, projektorvy (`?id=`). **Mattematchen**
-  (`#/larare/mattematchen`) är bara admin och nås från Live och från ett kort på Admin.
+  (`#/larare/mattematchen`) är bara admin och är en egen rad i menyn under Undervisning.
 
 ## Hjälp (`#808`)
 
 - **Hjälptexter**: varje flik i Mina klasser (`hjalp` / `hjalpAdmin` i `MINA_FLIKAR`) och varje underflik i Material utom Plugga-områden (`hint` i
-  `MATERIAL_FLIKAR`; utan `hint` ritas ingen ruta, #814) har en kort hjälptext (1–2 meningar) överst. Rutan ritas av `hjalpRuta` i `src/teacher-hjalptext.js`, kan
-  fällas ihop och valet sparas per ruta i `localStorage` (`pp:larare:hjalp:<ruta>`, i `try/catch` – utan lagring är rutan öppen).
+  `MATERIAL_FLIKAR`; utan `hint` visas ingen text, #814) har en kort hjälptext (1–2 meningar) överst. I Material står den alltid framme (`src/teacher-material.js`, val 52 i inventeringen).
+  Under Klassen ritas rutan av `hjalpRuta` i `src/teacher-hjalptext.js`; den kan fällas ihop och valet sparas per ruta i `localStorage` (`pp:larare:hjalp:<ruta>`, i `try/catch` – utan lagring är rutan öppen).
 - **Hjälp och guide** (`#/larare/hjalp`, profilmenyn; `src/teacher-hjalp.js`): åtta korta guider med 3–5 steg (Kom igång med en
   ny klass · Välj vad eleverna ser · Fokusläge · Veckoschema · Skapa ett område med AI · Gör ett prov och rätta det · Starta Live · Ändra
   elevernas nivåer i Läsresan och Ekvationsresan). Guiderna är data i `src/teacher-hjalp-guider.js`; varje steg länkar direkt
@@ -176,7 +176,8 @@ bakåtknappen inte studsar). Parametrar följer med (`?prov=`, `?klass=` …); g
 | `#/larare/klasser` | `#/larare/mina-klasser?flik=ser` |
 | `#/larare/statistik`, `#/larare/klass` | `#/larare/mina-klasser?flik=hur` |
 | `#/larare/elever` | `#/larare/mina-klasser?flik=elever` |
-| `#/larare/admin/klasser` | `#/larare/admin`; med `?klass=` → `#/larare/mina-klasser?flik=elever` |
+| `#/larare/admin` | `#/larare/admin/klasser`; med `?verktyg=skapa` → `#/larare/admin/klasser?vy=ny` |
+| `#/larare/admin/klasser?klass=` | `#/larare/klassen/elever?klass=` (utan `?klass=` är det sidan Klasser) |
 | `#/larare/innehall`, `#/larare/prompter` | `#/larare/material?flik=plugga` |
 | `#/larare/brakresan` | `#/larare/material?flik=brakresan` |
 | `#/larare/hitta-ratt` | `#/larare/material?flik=hitta-ratt` |
