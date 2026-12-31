@@ -21,7 +21,8 @@ export function ritanrop(T, scen, kamera) {
   scen.traverseVisible((o) => {
     if (!o.isMesh || !o.geometry.attributes.position?.count) return;
     if (o.frustumCulled && !synfalt.intersectsObject(o)) return;
-    antal += Array.isArray(o.material) ? o.material.length : 1;
+    // Three ritar baksidan och framsidan var för sig när ett genomskinligt material syns från båda håll (de platta bilderna).
+    for (const m of [o.material].flat()) antal += m.transparent && m.side === T.DoubleSide && !m.forceSinglePass ? 2 : 1;
   });
   return antal;
 }

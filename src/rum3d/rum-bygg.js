@@ -2,11 +2,15 @@
 // Rummet i 3D (#1010): från recept till geometri. T = three-modulen.
 //
 //   byggForm(T, delar) → { kropp, kant }   två geometrier, alltså två ritanrop
+//   byggSak(T, delar)  → geometri          kroppen och konturen tillsammans, alltså ett ritanrop (#1013)
+//   visaKontur(geo, pa)                    med eller utan konturen
+//   skuggaUtanKontur(mesh)                 bara kroppen kastar skugga
 //   byggMaterial(T)    → materialen som alla saker delar
 //   skapaFormer(T)     → { for(id), stada(behall?), antal() }   lika saker delar geometri
 //
-// Det som lyser (skärmar, lampskärmar) ligger i samma geometri som resten. Varje hörn bär `glod`, 0 eller 1,
-// och materialet låter de hörnen lysa själva. Annars hade varje lampa blivit ett ritanrop till.
+// Det som lyser (skärmar, lampskärmar) ligger i samma geometri som resten. Varje hörn bär `glod`: 0, 1 för det som
+// lyser när saken är tänd, eller KONTUR för konturen, som har samma färg i allt ljus. Annars hade varje lampa och
+// varje kontur blivit ett ritanrop till.
 // ============================================================================
 
 import { slaIhop } from "../tre/geometri.js";
@@ -16,6 +20,7 @@ import { receptFor } from "./recept.js";
 const RUNDA = 0.06;
 const KANT = 0.028;
 const SIDOR = 18;
+const KONTUR = 2; // glod
 const tal = (farg) => Number.parseInt(farg.slice(1), 16);
 
 /** Låda med avfasade hörn: en utdragen åttahörning, avfasad också fram och bak. */
@@ -63,9 +68,46 @@ export function byggForm(T, delar) {
   return form;
 }
 
+/** Konturen är kroppen lite större och sedd inifrån. Här vänds dess trianglar, så att samma material duger till båda. */
+export function byggSak(T, delar) {
+  const { kropp, kant } = byggForm(T, delar), antal = hornAntal(kropp), extra = hornAntal(kant);
+  const vand = new Float32Array(extra * 3), fran = kant.attributes.position.array;
+  for (let i = 0; i < extra; i++) {
+    const j = (i + [0, 1, -1][i % 3]) * 3;
+    vand.set(fran.subarray(j, j + 3), i * 3);
+  }
+  const ink = new T.Color(tal(INK)).toArray(), till = {
+    position: vand,
+    normal: new Float32Array(extra * 3).fill(1), // används inte, men får inte vara noll
+    color: Float32Array.from({ length: extra * 3 }, (_, i) => ink[i % 3]),
+    glod: new Float32Array(extra).fill(KONTUR),
+  };
+  const geo = new T.BufferGeometry();
+  for (const [namn, delen] of Object.entries(till)) {
+    const { array, itemSize } = kropp.attributes[namn], hel = new Float32Array(array.length + delen.length);
+    hel.set(array);
+    hel.set(delen, array.length);
+    geo.setAttribute(namn, new T.BufferAttribute(hel, itemSize));
+  }
+  kropp.dispose();
+  kant.dispose();
+  Object.assign(geo.userData, { kropp: antal, syns: Infinity });
+  return geo;
+}
+
+export function visaKontur(geo, pa) {
+  geo.userData.syns = pa ? Infinity : geo.userData.kropp;
+  geo.setDrawRange(0, geo.userData.syns);
+}
+
+export function skuggaUtanKontur(mesh) {
+  mesh.onBeforeShadow = (_r, _o, _k, _s, geo) => geo.setDrawRange(0, geo.userData.kropp);
+  mesh.onAfterShadow = (_r, _o, _k, _s, geo) => geo.setDrawRange(0, geo.userData.syns);
+}
+
 const SLACKT = 0.7; // så ljus är en släckt lampskärm mot en tänd
 
-/** Vanligt matt material där hörn med glod = 1 lyser själva. styrka 0 = släckt. */
+/** Vanligt matt material där hörn med glod = 1 lyser själva, och konturen alltid. styrka 0 = släckt. */
 export function glodMaterial(T, { styrka = 1, ...val } = {}) {
   const mat = new T.MeshLambertMaterial({ vertexColors: true, ...val });
   mat.onBeforeCompile = (program) => {
@@ -75,8 +117,9 @@ export function glodMaterial(T, { styrka = 1, ...val } = {}) {
       .replace("#include <begin_vertex>", "#include <begin_vertex>\nvGlod = glod;");
     program.fragmentShader = program.fragmentShader
       .replace("#include <common>", "#include <common>\nuniform float glodStyrka;\nvarying float vGlod;")
-      .replace("#include <emissivemap_fragment>", `totalEmissiveRadiance += diffuseColor.rgb * vGlod * glodStyrka;
-        diffuseColor.rgb *= 1.0 - vGlod * mix( ${(1 - SLACKT).toFixed(2)}, 1.0, glodStyrka );`);
+      .replace("#include <emissivemap_fragment>", `float glod = min( vGlod, 1.0 ), tand = vGlod > 1.5 ? 1.0 : glodStyrka;
+        totalEmissiveRadiance += diffuseColor.rgb * glod * tand;
+        diffuseColor.rgb *= 1.0 - glod * mix( ${(1 - SLACKT).toFixed(2)}, 1.0, tand );`);
   };
   return mat;
 }
@@ -94,15 +137,14 @@ export function skapaFormer(T) {
   const former = new Map();
   return {
     for(id) {
-      if (!former.has(id)) former.set(id, byggForm(T, receptFor(id).delar));
+      if (!former.has(id)) former.set(id, byggSak(T, receptFor(id).delar));
       return former.get(id);
     },
     /** Släpper alla former utom dem i `behall`. */
     stada(behall = new Set()) {
-      for (const [id, { kropp, kant }] of former) {
+      for (const [id, geo] of former) {
         if (behall.has(id)) continue;
-        kropp.dispose();
-        kant.dispose();
+        geo.dispose();
         former.delete(id);
       }
     },

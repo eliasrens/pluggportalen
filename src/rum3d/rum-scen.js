@@ -21,8 +21,8 @@
 //   stada()
 //
 // När inget rör sig ritas bara två bilder i sekunden. De första sekunderna ritas alla, så att vakten i
-// tre/vakt.js hinner se om datorn orkar och skärpan kan höjas. tillReserv() anropas när datorn är för
-// långsam eller WebGL tappas: städa scenen och visa något annat.
+// tre/vakt.js hinner se om datorn orkar och skärpan kan höjas. tillReserv({ tappad }) anropas när datorn har varit
+// för långsam länge (tappad = false), eller när webbläsaren tappar WebGL (true): städa scenen och visa något annat.
 //
 // För möbleringen (B2) och figuren (C): tre.saker har objekten, tre.kamera strålen, varld är platsen för annat.
 // ============================================================================
@@ -33,9 +33,9 @@ import { satDuk } from "../tre/duk.js";
 import { skapaKostnad } from "../tre/kostnad.js";
 import { skapaSkarpa } from "../tre/skarpa.js";
 import { skapaVakt } from "../tre/vakt.js";
-import { byggForm, byggMaterial } from "./rum-bygg.js";
+import { byggMaterial, byggSak } from "./rum-bygg.js";
 import { skapaRumKamera } from "./rum-kamera.js";
-import { LANGSAM_NYCKEL, NIVA_NYCKEL, SKARP_NYCKEL } from "./rum-ladda.js";
+import { LANGSAM_NYCKEL, NIVA_NYCKEL, SKARP_NYCKEL, provaIgen } from "./rum-ladda.js";
 import { rumDorrar } from "./rum-dorrar.js";
 import { byggLjus } from "./rum-ljus.js";
 import { fonsterPlats, vaggLage } from "./rum-plats.js";
@@ -45,6 +45,9 @@ import { byggSkal } from "./rum-skal.js";
 
 const VILA_MS = 500; // mellan bilderna när inget rör sig
 const START_MS = 16000; // så lång tid tar det att höja skärpan stegvis (skarpa.js)
+// Vakten dömer Låg efter tre långsamma sekunder, och sedan var femte. Så många i rad ska det vara innan rummet tas bort.
+const DOMAR = 4;
+const I_RAD_MS = 15000;
 
 /** @param {(canvas:HTMLCanvasElement)=>object} [o.skapaRenderare]  byts ut i testerna */
 export function skapaRumScen({ T, lugnt = false, bildFor, slackta, tillReserv = () => {}, fastNiva = null, skapaRenderare }) {
@@ -69,12 +72,11 @@ export function skapaRumScen({ T, lugnt = false, bildFor, slackta, tillReserv = 
   scen.add(...ljus.delar, skal.grupp, saker.grupp, varld);
 
   // Fönstret och dörren hör till rummet, inte till sakerna. Fönstrets utsikt är en annan på kvällen.
-  const fastaFormer = Object.fromEntries(["fonster", "fonster-kvall", "dorr"].map((id) => [id, byggForm(T, receptFor(id).delar)]));
+  const fastaFormer = Object.fromEntries(["fonster", "fonster-kvall", "dorr"].map((id) => [id, byggSak(T, receptFor(id).delar)]));
   const fast = Object.fromEntries(["fonster", "dorr", "dorr-nasta"].map((id) => {
-    const grupp = new T.Group(), { kropp: form, kant } = fastaFormer[id] ?? fastaFormer.dorr;
-    const kropp = new T.Mesh(form, material.kropp);
+    const grupp = new T.Group(), kropp = new T.Mesh(fastaFormer[id] ?? fastaFormer.dorr, material.kropp);
     kropp.receiveShadow = true;
-    grupp.add(kropp, new T.Mesh(kant, material.kant));
+    grupp.add(kropp);
     grupp.userData.nyckel = id;
     scen.add(grupp);
     return [id, { grupp, kropp, plats: null }];
@@ -84,7 +86,7 @@ export function skapaRumScen({ T, lugnt = false, bildFor, slackta, tillReserv = 
   let egenKamera = null, dold; // eleven går i rummet
   let lysMitt = null;
   let yta = null, rum = null, kvall = false;
-  let vakenTill = -Infinity, senast = -Infinity, startad = false;
+  let vakenTill = -Infinity, senast = -Infinity, startad = false, vilat = false;
 
   function andrat({ skugga = true } = {}) {
     smutsig = true;
@@ -143,12 +145,24 @@ export function skapaRumScen({ T, lugnt = false, bildFor, slackta, tillReserv = 
     const { bakgrund, bild } = ljus.satKvall(pa);
     scen.background.setHex(bakgrund);
     saker.satTon(bild);
-    fast.fonster.kropp.geometry = fastaFormer[pa ? "fonster-kvall" : "fonster"].kropp; // konturen är densamma
+    fast.fonster.kropp.geometry = fastaFormer[pa ? "fonster-kvall" : "fonster"];
     andrat({ skugga: false });
   }
   satNiva(niva);
   satKvall(false);
-  const vakt = skapaVakt({ canvas, niva, satNiva, skarpa, satSkarpa: satYta, tillReserv, nivaNyckel: NIVA_NYCKEL, langsamNyckel: LANGSAM_NYCKEL });
+
+  // Före vakten, som lyssnar på samma sak och sedan ber om reserven.
+  let tappad = false;
+  canvas.addEventListener("webglcontextlost", () => { tappad = true; });
+  let domar = 0, senasteDom = -Infinity;
+  /** En kort stund med mycket annat att göra får inte ta bort rummet (#1013). */
+  function begarReserv() {
+    domar = senast - senasteDom < I_RAD_MS ? domar + 1 : 1;
+    senasteDom = senast;
+    if (tappad || domar >= DOMAR) tillReserv({ tappad });
+    else provaIgen(); // vakten har redan skrivit upp datorn som för långsam
+  }
+  const vakt = skapaVakt({ canvas, niva, satNiva, skarpa, satSkarpa: satYta, tillReserv: begarReserv, nivaNyckel: NIVA_NYCKEL, langsamNyckel: LANGSAM_NYCKEL });
 
   function satLampor() {
     const tanda = saker.lampor();
@@ -160,9 +174,9 @@ export function skapaRumScen({ T, lugnt = false, bildFor, slackta, tillReserv = 
   }
 
   function visaSaker(karta) {
-    saker.visa(karta, rum.matt);
+    const flyttat = saker.visa(karta, rum.matt);
     satLampor();
-    andrat();
+    andrat({ skugga: flyttat });
   }
 
   function visaDorrar(dorrar) {
@@ -196,7 +210,7 @@ export function skapaRumScen({ T, lugnt = false, bildFor, slackta, tillReserv = 
     visaDorrar,
     visaFonster(plats) {
       satFast("fonster", plats);
-      andrat();
+      andrat({ skugga: false }); // fönstret kastar ingen skugga
     },
     satKvall,
     tand(nyckel, pa) {
@@ -228,19 +242,25 @@ export function skapaRumScen({ T, lugnt = false, bildFor, slackta, tillReserv = 
       if (!startad) vakenTill = Math.max(vakenTill, nu + START_MS);
       const ror = egenKamera ? egenKamera(kamera, dt) : rumKamera.stega(dt);
       const vaken = ror || smutsig || nu < vakenTill;
-      if (!vaken && nu - senast < VILA_MS) return false;
+      if (!vaken && nu - senast < VILA_MS) {
+        vilat = true;
+        return false;
+      }
       smutsig = false;
       senast = nu;
       startad = true;
       rita();
-      if (fastNiva === null) vakt.bildruta(nu, !vaken); // sist: kan stänga scenen
+      // Bilder som ingen bad om saknas inte: utan `vilat` ser en elev som drar lite i taget ut som en långsam dator.
+      const paus = !vaken || vilat;
+      vilat = false;
+      if (fastNiva === null) vakt.bildruta(nu, paus); // sist: kan stänga scenen
       return true;
     },
     stada() {
       vakt.stada(); // före forceContextLoss: en vanlig stängning är inget byte
       saker.slapp();
       skal.slapp();
-      for (const form of Object.values(fastaFormer)) for (const geo of Object.values(form)) geo.dispose();
+      for (const geo of Object.values(fastaFormer)) geo.dispose();
       for (const mat of Object.values(material)) mat.dispose();
       ljus.slapp();
       renderer.dispose();

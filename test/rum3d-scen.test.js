@@ -18,13 +18,14 @@ after(() => rigg.stada());
 const varv = Array.from({ length: 16 }, (_, i) => (i * Math.PI) / 8);
 
 test("40 saker blir högst 120 ritanrop, från alla håll, med och utan recept", () => {
+  // Det som hänger på en vägg som inte syns ritas inte. Minst 30 av 40 saker syns alltid.
   for (const o of [{}, { blandat: true }, { litet: true }, { litet: true, blandat: true }, { kvall: true }]) {
     const { scen } = rigg.starta({ antal: 40, lugnt: true, ...o });
     assert.equal(scen.tre.saker.alla().length, 40, JSON.stringify(o));
     for (const v of varv) {
       scen.ruta(0, 0);
       const antal = ritanrop(T, scen.tre.scen, scen.tre.kamera);
-      assert.ok(antal > 40 && antal <= 120, `${antal} ritanrop vid ${v} ${JSON.stringify(o)}`);
+      assert.ok(antal > 30 && antal <= 120, `${antal} ritanrop vid ${v} ${JSON.stringify(o)}`);
       scen.snurra(Math.PI / 8);
     }
     rigg.stang(scen);
@@ -46,10 +47,10 @@ test("varje sak ritas, också okända och de utan recept, med högst tre ritanro
 
 test("likadana saker delar form och bild", () => {
   const { scen } = rigg.starta({ antal: 0 });
-  scen.visaSaker({ stol: { x: 0, z: 0, r: 0 }, "stol#2": { x: 1, z: 0, r: 1 }, barstol: { x: 2, z: 0, r: 0 }, "barstol#2": { x: 3, z: 0, r: 0 } });
+  scen.visaSaker({ stol: { x: 0, z: 0, r: 0 }, "stol#2": { x: 1, z: 0, r: 1 }, pahittad: { x: 2, z: 0, r: 0 }, "pahittad#2": { x: 3, z: 0, r: 0 } }); // utan recept
   const o = (nyckel) => scen.tre.saker.objekt(nyckel);
   assert.ok(o("stol").kropp.geometry === o("stol#2").kropp.geometry);
-  assert.ok(o("barstol").kropp.material === o("barstol#2").kropp.material);
+  assert.ok(o("pahittad").kropp.material === o("pahittad#2").kropp.material);
   assert.equal(JSON.stringify(scen.tre.saker.antal()), '{"former":1,"bilder":1}');
 });
 
@@ -111,8 +112,8 @@ test("väggarna närmast kameran är borta, och sakerna på dem", () => {
 test("Låg: inga skuggor och inga konturer på småsaker. Mellan och Hög har båda", () => {
   const { scen } = rigg.starta({ antal: 23, niva: 0 });
   const konturer = () => {
-    const alla = scen.tre.saker.alla().filter((o) => o.kant);
-    return ["golv", "smasak"].map((sort) => alla.filter((o) => o.recept.sort === sort).every((o) => o.kant.visible)).join();
+    const alla = scen.tre.saker.alla().filter((o) => o.recept.delar);
+    return ["golv", "smasak"].map((sort) => alla.filter((o) => o.recept.sort === sort).every((o) => o.kropp.geometry.drawRange.count === Infinity)).join();
   };
   assert.equal(`${scen.tre.ljus.sol.castShadow} ${konturer()}`, "false true,false");
   scen.satNiva(1);
