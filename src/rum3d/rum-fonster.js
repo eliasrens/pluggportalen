@@ -3,7 +3,8 @@
 //
 //   const fonster = skapaFonster(T, { fast, lugnt, paAndrad });   fast = { grupp, kropp } i scenen
 //   fonster.satKvall(pa)
-//   fonster.ruta(nu)      före varje bildruta: lamporna blinkar och molnen driver. Med lugnt är allt stilla
+//   fonster.ruta(nu)      före varje bildruta: lamporna blinkar. Med lugnt lyser alla stilla
+//   fonster.glid(dt)      bara i bilder som ritas i ett svep: molnen driver
 //   fonster.stada()
 //
 // Läget står på <html> (data-sasong, data-jul), dit season-world.js skriver det: direkt ur minnet och igen när
@@ -60,13 +61,13 @@ export function skapaFonster(T, { fast: { grupp, kropp }, lugnt = false, paAndra
       visa();
     },
     ruta(nu) {
-      if (grupp.visible) moln.ruta(nu);
       const ny = lugnt || !blink?.visible || !grupp.visible ? fas : Math.floor(nu / FAS_MS) % STYRKA.length;
       if (ny === fas) return;
       fas = ny;
       blink.material.color.setScalar(STYRKA[fas]);
       paAndrad();
     },
+    glid(dt) { if (grupp.visible) moln.glid(dt); },
     stada() {
       vakt?.disconnect();
       moln.stada();

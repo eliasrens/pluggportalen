@@ -4,7 +4,7 @@ Varje rad i [INVENTERING.md](INVENTERING.md) som inte hör till djuren (#1018), 
 2D-koden: ingen funktion i rummets filer saknas i inventeringen.
 
 **Provat** säger vad som är gjort: **test** = ett automatiskt test, filen står i raden. **emulator** = mot `firestore.rules`.
-**kod** = bara läst i koden. **EJ I WEBBLÄSARE** = kodaren har inte sett raden på skärmen. Testaren behöver börja där.
+**kod** = bara läst i koden. **webbläsare** = kodaren har sett det i provappen. **EJ I WEBBLÄSARE** = kodaren har inte sett raden på skärmen. Testaren behöver börja där.
 
 Provappen: `PORT=8000 node server.mjs` och <http://localhost:8000/preview/preview-rum-3d-app.html?reset>, se [RUM-3D.md](../RUM-3D.md).
 Ta bort `?reset` före omladdning. Inget annat sägs: använd `elev1`.
@@ -13,30 +13,31 @@ Ta bort `?reset` före omladdning. Inget annat sägs: använd `elev1`.
 
 | Vad | Läge |
 | --- | --- |
-| Inget i 3D-rummet är provat i webbläsaren av kodaren i den här delen än | Väntar på webbläsaren |
+| Titten i webbläsaren gjordes med programvarugrafik, i låg upplösning | Inte sett på en riktig dator med grafikkort |
 | Har eleven varit i byn och sedan byter kläder visar byn de gamla kläderna tills sidan laddas om | Så är det i dagens app också. Inte ändrat |
-| Molnen, kullen och krukan i fönstret | Byggda efter 2D-fönstret. EJ I WEBBLÄSARE. När allt står stilla flyttar sig molnen i små steg, två gånger i sekunden. Titta om det ser hackigt ut |
+| Molnen, kullen och krukan i fönstret | Sedda dag och kväll utan årstid. Höst, vinter och jul är bara testade. Molnen glider när rummet ändå ritas och står stilla när det vilar |
 | Raden "Klicka på en sak för att ställa ut den" i lådan | Finns inte i 3D. I ett tomt rum står "Dra ut saker ur lådan …" i stället, och ett klick fungerar ändå |
 
 ## Mat, kläder och pokaler (1.1, 1.5, 1.7, 1.12)
 
 | Rad | Var i 3D | Så provas det | Provat |
 | --- | --- | --- | --- |
-| En tugga i taget: hel, 3/4, 1/2, 1/4, borta | `rum-mat.js`, `tugga` i `rum-andra.js` | Ställ fram pizzan, Gå in, gå till den, E. För `elev1` är pizzan redan halv, så den tar slut efter två tuggor. Tårtan är hel | test `rum3d-mat`, emulator. EJ I WEBBLÄSARE |
-| "Nom!" och "Mums!" ovanför rätten, ljudet, beskedet när den är slut | `rum-mat.js` | Samma. Ljudet hörs om det inte är avstängt | test (texterna). EJ I WEBBLÄSARE, ljudet är inte lyssnat på |
-| Nekas tuggan går rätten tillbaka, och eleven får veta det | `rum-ko.js`, `vidLage` i `rum-sida.js` | Rutan Servern: "nekar". Tryck E | test `rum3d-spara-fel`, `rum3d-mat` (formen). Beskedet: EJ I WEBBLÄSARE |
-| Steget är kvar efter omladdning, `placements` är orörd | `matSteg`, `stegFor` i `rum-scen.js` | En tugga, ladda om | test, emulator. EJ I WEBBLÄSARE |
+| Äta när en stol står intill maten | `narmastAnvandbar` i `rum-anvand.js` | Ställ en stol tätt framför bordet: E gäller det man är vänd mot, "ta en tugga" eller "sätt dig" | webbläsare |
+| En tugga i taget: hel, 3/4, 1/2, 1/4, borta | `rum-mat.js`, `tugga` i `rum-andra.js` | Ställ fram pizzan, Gå in, gå till den, E. För `elev1` är pizzan redan halv, så den tar slut efter två tuggor. Tårtan är hel | test `rum3d-mat`, emulator. webbläsare (pizzan halv, 1/4, borta, och tårtans första tugga) |
+| "Nom!" och "Mums!" ovanför rätten, ljudet, beskedet när den är slut | `rum-mat.js` | Samma. Ljudet hörs om det inte är avstängt | test (texterna). webbläsare. Ljudet är inte lyssnat på |
+| Nekas tuggan går rätten tillbaka, och eleven får veta det | `rum-ko.js`, `vidLage` i `rum-sida.js` | Rutan Servern: "nekar". Tryck E | test `rum3d-spara-fel`, `rum3d-mat` (formen). webbläsare: beskedet kommer, inget sparas och nästa tugga går bra |
+| Steget är kvar efter omladdning, `placements` är orörd | `matSteg`, `stegFor` i `rum-scen.js` | En tugga, ladda om | test, emulator. webbläsare |
 | Lådan visar en halväten rätt som den ser ut | `rum-lada-vy.js`, `sakSvg` i `rum-bild.js` | Fliken Mat för `elev1`: pizzan är halv | test (bilden). EJ I WEBBLÄSARE |
-| Klädlådan: på, av, en sak per plats på kroppen. Finns i rummet och framför huset | Panelen Kläder: 🧰 Verktyg → 👗 Kläder. `mountWearTray` i `varld-rum-wear.js`, samma som förut | Gå in, öppna Kläder, ta på kepsen och halsduken | test `rum3d-klader`. EJ I WEBBLÄSARE |
-| Figuren i 3D byter direkt, också medan den går | `onEquippedChange` i `pages-varld.js` → `nyaKlader` i `rum-ga.js` → `byt` i `rum-inne.js` | Samma. Figuren byter medan panelen är öppen | test `rum3d-ga` (tre test om klädbyten). EJ I WEBBLÄSARE |
-| Figuren framför huset och i menyn byter | `pages-varld.js`, `renderTopbar` | Gå ut efter bytet | kod. EJ I WEBBLÄSARE |
-| Kläderna syns i byn och för klassen | `saveAvatarItems` i `data-room.js`, orörd | Byt, ladda om, gå till byn | test `rum3d-klader` (klassens lista). EJ I WEBBLÄSARE |
+| Klädlådan: på, av, en sak per plats på kroppen. Finns i rummet och framför huset | Panelen Kläder: 🧰 Verktyg → 👗 Kläder. `mountWearTray` i `varld-rum-wear.js`, samma som förut | Gå in, öppna Kläder, ta på kepsen och halsduken | test `rum3d-klader`. webbläsare (i rummet: på, och partyhatten ersätter kepsen). Framför huset: EJ I WEBBLÄSARE |
+| Figuren i 3D byter direkt, också medan den går | `onEquippedChange` i `pages-varld.js` → `nyaKlader` i `rum-ga.js` → `byt` i `rum-inne.js` | Samma. Figuren byter medan panelen är öppen | test `rum3d-ga` (tre test om klädbyten). webbläsare (stillastående). Medan den går: EJ I WEBBLÄSARE |
+| Figuren framför huset och i menyn byter | `pages-varld.js`, `renderTopbar` | Gå ut efter bytet | kod. webbläsare |
+| Kläderna syns i byn och för klassen | `saveAvatarItems` i `data-room.js`, orörd | Byt, ladda om, gå till byn | test `rum3d-klader` (klassens lista). webbläsare |
 | Julens och Halloweens kläder | Samma panel, `wearableSvg` | Finns inte i provappens data. Lägg till ett id i `seed.js` | kod |
 | Julens och Halloweens figurer | `hamtaFigur` i `rum-ga.js` hämtar bilden för elevens `avatarId` | Finns inte i provappens data | kod |
-| Pokalerna laddas efter rummet | `hamtaPokaler` i `rum-pokaler.js` | Fliken Pokaler för `elev1`: Sveriges län och Damens besegrare | kod. EJ I WEBBLÄSARE |
-| Pokalen går att ställa ut, flytta, vrida och lägga i lådan. 2D:s plats är orörd | `rum-mobler.js`, som en möbel. `laddaHusPokaler` anropas utan `rum` | Ställ ut båda, flytta, Lägg i lådan, ladda om. `placements` i databasen har kvar `hrpokal-sverige-lan` | test `rum3d-mat`. EJ I WEBBLÄSARE |
+| Pokalerna laddas efter rummet | `hamtaPokaler` i `rum-pokaler.js` | Fliken Pokaler för `elev1`: Sveriges län och Damens besegrare | kod. webbläsare |
+| Pokalen går att ställa ut, flytta, vrida och lägga i lådan. 2D:s plats är orörd | `rum-mobler.js`, som en möbel. `laddaHusPokaler` anropas utan `rum` | Ställ ut båda, flytta, Lägg i lådan, ladda om. `placements` i databasen har kvar `hrpokal-sverige-lan` | test `rum3d-mat`. webbläsare: ställa ut, och kvar efter omladdning. Flytta, vrida och lägga i lådan: EJ I WEBBLÄSARE |
 | Tappad ledning: pokalen försvinner | `agerPokal` i `rum-agda.js` | Ta bort `elev1` ur `hittaRattMeta/ledare` i `seed.js`, ladda om med `?reset` | test `rum3d-lada` |
-| "Du leder topplistan! …" en gång | `pokalBesked` i `rum-pokaler.js` | Syns när rummet öppnas för `elev1`, inte nästa gång man går in från huset | test `rum3d-mat`. EJ I WEBBLÄSARE |
+| "Du leder topplistan! …" en gång | `pokalBesked` i `rum-pokaler.js` | Syns när rummet öppnas för `elev1`, inte nästa gång man går in från huset | test `rum3d-mat`. webbläsare |
 | Pokalens namn (skylten) | Raden för vald sak och `title` i lådan | Välj pokalen | test `rum3d-pokalnamn` |
 
 ## Rummet, sakerna och lådan (1.1)
@@ -45,10 +46,10 @@ Ta bort `?reset` före omladdning. Inget annat sägs: använd `elev1`.
 | --- | --- | --- | --- |
 | Rummet ritas med vägg, golv, fönster, mattor och möbler | `rum-scen.js`, `rum-saker.js`, `rum-skal.js` | Öppna rummet | test `rum3d-scen` |
 | Bara det eleven äger ritas | `lasRum3d` i `rum-data.js` | – | test `rum3d-lada` |
-| Texten i ett tomt rum | `tomtRum` i `rum-tips.js` | `?reset`: välkomsttexten. Ställ ut en sak, gå till rum 2: "Rum 2 är tomt …" | test `rum3d-mat`. EJ I WEBBLÄSARE |
+| Texten i ett tomt rum | `tomtRum` i `rum-tips.js` | `?reset`: välkomsttexten. Ställ ut en sak, gå till rum 2: "Rum 2 är tomt …" | test `rum3d-mat`. webbläsare (välkomsttexten). Rum 2: EJ I WEBBLÄSARE |
 | Ett klick ställer ut saken | `m.laggUt` i `rum-mobler.js` | Klicka i lådan | test `rum3d-mobler` |
 | Lådan visar det som är kvar, med antal, över alla rum | `rum-lada.js`, `rum-lada-vy.js` | Ställ ut en av fyra stolar: 3 kvar | test `rum3d-lada` |
-| Tips i lådan: inga saker, allt framme | `tomLada` i `rum-tips.js`, på fliken som öppnas först: Djur eller Väggfärg | `?som=elev2`: ställ ut soffan och lampan, ladda om | test `rum3d-mat`. EJ I WEBBLÄSARE |
+| Tips i lådan: inga saker, allt framme | `tomLada` i `rum-tips.js`, på fliken som öppnas först: Djur eller Väggfärg | `?som=elev2`: ställ ut soffan och lampan, ladda om | test `rum3d-mat`. webbläsare (Väggfärg, i mobilens storlek). På Djur: EJ I WEBBLÄSARE |
 | Dra en sak på golvet och på väggen | `rum-styr.js`, `rum-ledigt.js` | Dra soffan och tavlan | test `rum3d-styr`, `rum3d-mobler` |
 | Köksmöblerna kant i kant | Rutnätet, `rum-ledigt.js` | Två köksbänkar bredvid varandra | test `rum3d-mobler` |
 | Klick markerar, tom yta avmarkerar | `rum-styr.js`, `rum-markor.js` | Klicka | test `rum3d-styr`, `rum3d-markor` |
@@ -65,7 +66,7 @@ Ta bort `?reset` före omladdning. Inget annat sägs: använd `elev1`.
 | Rad | Var i 3D | Så provas det | Provat |
 | --- | --- | --- | --- |
 | Fönstret: dra, ta ner, sätt upp | `stallFonster` i `rum-andra.js`, fliken Fönster | Fliken Fönster | test `rum3d-mobler`, `rum3d-fonster` |
-| Utsikten med moln, kulle och blomkruka | `recept/rummet.js`, `rum-moln.js` | Titta i fönstret, dag och kväll. Molnen driver åt höger, och står stilla med minskad rörelse | test `rum3d-fonster`. EJ I WEBBLÄSARE |
+| Utsikten med moln, kulle och blomkruka | `recept/rummet.js`, `rum-moln.js` | Titta i fönstret, dag och kväll. Molnen driver åt höger medan man går, och står stilla med minskad rörelse | test `rum3d-fonster`. webbläsare, uppifrån och på nära håll. Minskad rörelse: bara test |
 | Årstiden, årets färger och julens ljus. Väder faller inte i fönstret, som i 2D-rummet | `rum-fonster.js`, `recept/fonster-sasong.js` | `/preview/preview-rum-3d.html` | test `rum3d-fonster`, `rum3d-sasong` |
 | Bilden av väggen och golvet | `rum-skal.js`. Golvet går att byta i 3D | Fliken Golv | test `rum3d-scen` |
 | Rumslistan | `visaRum` i `rum-hud.js` | `elev1` har tre rum, `elev2` ett | kod |
@@ -91,10 +92,10 @@ Filerna `rum-promenad-golv.js`, `rum-promenad.js` och `rum-inredning.js` är or�
 | --- | --- | --- | --- |
 | Klick på huset går in. Gå ut och bakåtknappen går ett steg ut | `pages-varld.js`, orörd | Ut, in, bakåt | test `varld-resor-rum` |
 | `#/elev/rum` direkt, och `#/elev/husdjur` skickar hit | `pages-varld.js`, `app.js` | Adressen | kod |
-| Titeln "Mitt rum 🛏️" och vilka knappar som syns | `updateUi` i `pages-varld.js`. Med ett rum står titeln kvar, med fler visar raden rummen i stället (`visaRum` i `rum-hud.js`) | `elev2` har ett rum, `elev1` tre | kod. EJ I WEBBLÄSARE |
-| Verktyg: öppna, Escape stänger, en panel i taget, ✕ | `pages-varld.js`, `stangOverst` | Öppna Kläder i rummet, Escape: panelen stängs, eleven står kvar | test `rum3d-ga` |
+| Titeln "Mitt rum 🛏️" och vilka knappar som syns | `updateUi` i `pages-varld.js`. Med ett rum står titeln kvar, med fler visar raden rummen i stället (`visaRum` i `rum-hud.js`) | `elev2` har ett rum, `elev1` tre | kod. webbläsare. Titeln syntes knappt på kvällen: den har fått ljus bakgrund |
+| Verktyg: öppna, Escape stänger, en panel i taget, ✕ | `pages-varld.js`, `stangOverst` | Öppna Kläder i rummet, Escape: panelen stängs, eleven står kvar | test `rum3d-ga`, webbläsare |
 | Måla om huset | Framför huset. I rummet: fliken Väggfärg | – | kod |
-| Lås och lås upp huset, från rummet | `las-btn` i `pages-varld.js`, orörd | Verktyg → Lås huset | kod. EJ I WEBBLÄSARE |
+| Lås och lås upp huset, från rummet | `las-btn` i `pages-varld.js`, orörd | Verktyg → Lås huset | kod. webbläsare (låsa). Låsa upp: EJ I WEBBLÄSARE |
 | Nytt hus, Trädgård | Utsidan, orörd | – | – |
 | Resten av världen: byn, skolan, grannbyarna, gården, klasspoängen, bubblan vid ett låst hus | `pages-varld.js` med `varld-*.js` | Gå ut, vidare till byn och tillbaka in | orörd, läst i koden. Vägen ut och in: test `varld-resor`, `varld-resor-rum` |
 
@@ -102,7 +103,7 @@ Filerna `rum-promenad-golv.js`, `rum-promenad.js` och `rum-inredning.js` är or�
 
 | Rad | Var | Så provas det | Provat |
 | --- | --- | --- | --- |
-| Texten efter ett köp stämmer med 3D | `pages-shop-kopt.js` | Köp en möbel, ett klädesplagg och ett rum | kod. EJ I WEBBLÄSARE. Djurens texter: #1018 |
+| Texten efter ett köp stämmer med 3D | `pages-shop-kopt.js` | Köp en möbel, ett klädesplagg och ett rum | kod. webbläsare (möbel och plagg). Ett rum: EJ I WEBBLÄSARE. Djurens texter: #1018 |
 | Texten för en vinst i mysteryboxen | `pages-shop-mystery.js` | Öppna en box | kod. EJ I WEBBLÄSARE |
 
 ## Datafilerna och sakerna (1.10, 1.11, 2)
@@ -123,7 +124,7 @@ Filerna `rum-promenad-golv.js`, `rum-promenad.js` och `rum-inredning.js` är or�
 | Gården: laggårdens panel, `setAnimalPlacement`, `gard-djur.js` | Orörda här. Djuren mellan huset och gården: #1018 | Gården → laggården | läst i koden |
 | Klasscentret | Egen data, delar bara filer med 2D-rummet | Klasscentret → möblera | orörd, läst i koden |
 | Trädgården | Lånar verktygen ur `rum-promenad-golv.js` | Verktyg → Trädgård, utanför huset | orörd, läst i koden |
-| Byn: färg, figur och lås i klassens lista | 3D skriver `paletteId` genom `saveRoomAt` och kläderna genom `saveAvatarItems`, som i 2D | Byt färg i rum 1 och kläder, ladda om, gå till byn | test `rum3d-klader` (klassens lista). Byn: EJ I WEBBLÄSARE |
+| Byn: färg, figur och lås i klassens lista | 3D skriver `paletteId` genom `saveRoomAt` och kläderna genom `saveAvatarItems`, som i 2D | Byt färg i rum 1 och kläder, ladda om, gå till byn | test `rum3d-klader` (klassens lista). webbläsare: kläderna i byn. Färgen i byn: EJ I WEBBLÄSARE |
 | Husen: färgen, och dörren till `#/elev/klasskamrat?id=` | Adressen är densamma. Besöket i 3D är en egen del | Klicka på en kamrats hus i byn | orörd, läst i koden |
 | Säsong: `season-world.js`, `julFyll` | Hittar inget fönster i 3D. 3D-fönstret läser årstiden själv | Se Fönster, dörrar och säsong | test `rum3d-fonster` |
 | Butiken | Texterna, se Shoppen nedan | – | – |

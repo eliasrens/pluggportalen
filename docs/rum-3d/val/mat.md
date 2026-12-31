@@ -15,7 +15,8 @@
 | Shoppen säger "Den ligger i lådan i Mitt rum" i stället för "Placera den i Mitt rum", och visar vägen till Kläder och till det nya rummet | Rumslistan och klädlådan heter inte så längre. Texterna om djur är inte ändrade här |
 | Klädlådan är panelen "Kläder" under Verktyg, samma som framför huset | Den fungerade redan i 3D-rummet (#1012). Samma data och samma regel: en sak per plats på kroppen |
 | Fönstret har 2D-fönstrets två moln, kulle och blomkruka, i alla årstider | De fanns i 2D och saknades i 3D. Kullen är lägre än den gröna remsan som var där förut, som i 2D |
-| Molnen driver lika fort som i 2D (38 och 52 sekunder). Medan eleven går rör de sig mjukt. Står allt stilla flyttas de två gånger i sekunden, i små steg | Rummet ritar bara två bilder i sekunden när inget händer. Mjuka moln hade hållit datorn i arbete hela tiden |
+| Molnen glider bara medan rummet ändå ritas, till exempel när eleven går, lika fort som i 2D (38 och 52 sekunder). Vilar rummet står de stilla, och fortsätter sedan därifrån utan hopp | Rummet ritar två bilder i sekunden när inget händer. På nära håll hoppade molnen då cirka 5 pixlar i taget. Mjuka moln hade hållit datorn i arbete hela tiden |
+| Titeln "Mitt rum" och länken till fler rum har ljus bakgrund | Den mörka texten gick knappt att läsa på kvällen |
 | Med `prefers-reduced-motion` står molnen stilla, mitt i var sin ruta | Som i 2D, men där står de halvt bakom karmen |
 | På kvällen är molnen mörkare och går nedanför månen. En stjärna kan döljas en stund | Månen ska aldrig täckas |
 

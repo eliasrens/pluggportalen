@@ -258,6 +258,7 @@ export function skapaRumScen({ T, lugnt = false, bildFor, stegFor, slackta, till
         vilat = true;
         return false;
       }
+      if (vaken) utsikt.glid(dt);
       smutsig = false;
       senast = nu;
       startad = true;
