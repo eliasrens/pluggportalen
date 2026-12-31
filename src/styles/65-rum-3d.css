@@ -1,0 +1,100 @@
+/* ============================================================================
+   Mitt rum i 3D (#1011, src/rum3d/): rummet, lådan längst ner och knapparna
+   ============================================================================
+   .rum3d täcker rummets lager i husvärlden (18-varld.css). Knapparna är husvärldens
+   .varld-knapp. Lådan rullar i sidled: ett finger i sidled bläddrar om det finns mer, annars tar det ut saken. */
+
+.rum3d { position: absolute; inset: 0; background: #cfe9f6; color: #3b3350; container-type: size; }
+.rum3d-yta { position: absolute; inset: 0; outline: none; touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; }
+.rum3d-yta:active { cursor: grabbing; }
+.rum3d-yta:focus-visible { box-shadow: inset 0 0 0 4px var(--lila, #7c5cd6); }
+.rum3d-laddar::after { content: "Öppnar rummet …"; position: absolute; inset: 0; display: grid; place-items: center; font-weight: 800; }
+
+/* Toppraden: rumsknapparna tar titelns plats inne i rummet. */
+.varld-stage[data-niva="rum"] #titel,
+.varld-stage:not([data-niva="rum"]) .rum3d-titel { display: none; }
+.rum3d-titel { display: flex; justify-content: safe center; align-items: center; gap: 6px 10px; overflow-x: auto; pointer-events: auto; scrollbar-width: none; padding: 3px; }
+.rum3d-titel .rum3d-rum { flex: none; min-width: 44px; justify-content: center; }
+.rum3d-rum i { font-style: normal; }
+.rum3d-rum.rum3d-litet { font-size: 12px; }
+.rum3d-rum[aria-pressed="true"] { background: #3b3350; color: #fff; }
+.rum3d-fler { font-size: 0.85rem; font-weight: 700; color: #46557a; }
+
+.rum3d-vy { position: absolute; right: 12px; top: 66px; display: flex; flex-direction: column; gap: 8px; }
+.rum3d-vy-knapp { width: 42px; height: 42px; padding: 0; justify-content: center; }
+.rum3d-vy-knapp svg { width: 20px; height: 20px; }
+
+/* Lådan. Höjden mäts av scenen, så att rummet ramas in ovanför den. */
+.rum3d-lada { position: absolute; left: 0; right: 0; bottom: 0; background: #fffaf2; border-top: 2.5px solid #3b3350; padding: 8px 10px; }
+.rum3d-lada.rum3d-hit { background: #efe7ff; box-shadow: inset 0 0 0 4px var(--lila, #7c5cd6); }
+.rum3d-flikar { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding: 2px; }
+.rum3d-flik { flex: none; min-height: 38px; padding: 4px 13px; border: 2px solid transparent; border-radius: 999px; background: #f0e8da; color: inherit; font: inherit; font-weight: 700; font-size: 14px; cursor: pointer; }
+.rum3d-flik[aria-pressed="true"] { background: #3b3350; color: #fff; }
+.rum3d-tips { margin: 5px 4px 0; font-size: 14px; font-weight: 600; }
+.rum3d-hylla { display: grid; grid-auto-flow: column; grid-template-rows: auto; grid-auto-columns: 88px; justify-content: start; gap: 8px; overflow-x: auto; padding: 8px 2px 6px; scrollbar-width: thin; }
+.rum3d-sak {
+  position: relative; display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 3px; box-sizing: border-box;
+  height: 92px; padding: 6px 4px 5px; border: 2px solid #d9cdb8; border-radius: 14px; background: #fff;
+  color: inherit; font: inherit; font-size: 12px; font-weight: 700; line-height: 1.15; text-align: center; text-decoration: none; cursor: grab;
+  touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+}
+/* Webbläsaren rullar bara åt det håll där det finns mer (rum-lada-vy.js). Safari kan inte ett håll i taget. */
+.rum3d-framat .rum3d-sak { touch-action: pan-x; touch-action: pan-right; }
+.rum3d-bakat .rum3d-sak { touch-action: pan-x; touch-action: pan-left; }
+.rum3d-framat.rum3d-bakat .rum3d-sak { touch-action: pan-x; }
+/* Ett svep där lådan tar slut är inte webbläsarens "bakåt". Gäller bara medan rummet är öppet. */
+html:has(.rum3d), html:has(.rum3d) body { overscroll-behavior-x: none; }
+.rum3d-val, .rum3d-shop { cursor: pointer; }
+.rum3d-sak:hover { border-color: #3b3350; }
+.rum3d-flik:focus-visible, .rum3d-sak:focus-visible { outline: 3px solid var(--lila, #7c5cd6); outline-offset: 1px; }
+.rum3d-val[aria-pressed="true"] { border-color: #3b3350; box-shadow: inset 0 0 0 2px #3b3350; }
+.rum3d-bild { flex: 1; min-height: 0; width: 100%; display: grid; place-items: center; font-size: 28px; pointer-events: none; }
+.rum3d-bild > svg { width: 100%; height: 46px; display: block; }
+.rum3d-sprite { display: block; height: 46px; }
+.rum3d-namn { max-width: 100%; max-height: 2.3em; overflow: hidden; overflow-wrap: anywhere; }
+.rum3d-antal { position: absolute; right: -4px; top: -5px; min-width: 22px; padding: 2px 5px; box-sizing: border-box; border-radius: 999px; background: #3b3350; color: #fff; font-size: 12px; }
+.rum3d-lasbar { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.rum3d-farg { display: block; width: 58px; height: 44px; border: 2px solid #3b3350; border-radius: 10px; box-sizing: border-box; }
+.rum3d-golv-tragolv { background: repeating-linear-gradient(#c9986a 0 9px, #b98658 9px 11px); }
+.rum3d-golv-ljust-tra { background: repeating-linear-gradient(#ecd2a8 0 9px, #d9bb8c 9px 11px); }
+.rum3d-golv-rutigt { background: conic-gradient(#8fc9df 25%, #fff 0 50%, #8fc9df 0 75%, #fff 0) 0 0 / 18px 18px; }
+.rum3d-golv-mjuk-matta { background: #cbb8ea; }
+
+/* Ångra, vrid och lägg i lådan: strax ovanför lådan. */
+.rum3d-verktyg { position: absolute; left: 12px; bottom: calc(var(--rum3d-lada, 160px) + 10px); display: flex; flex-wrap: wrap; align-items: center; gap: 8px; max-width: calc(100% - 78px); }
+.rum3d-verktyg .varld-knapp { min-height: 42px; }
+.rum3d-verktyg .varld-knapp:disabled { opacity: 0.5; cursor: default; }
+.rum3d-vald { padding: 4px 10px; border-radius: 999px; background: rgba(255, 255, 255, 0.85); font-weight: 800; font-size: 14px; }
+
+.rum3d-besked, .rum3d-osparat {
+  position: absolute; left: 50%; top: 66px; transform: translateX(-50%); box-sizing: border-box; width: max-content; max-width: calc(100% - 150px);
+  padding: 8px 16px; border: 2px solid #3b3350; border-radius: 14px; background: rgba(255, 255, 255, 0.95); font-weight: 700; font-size: 15px; text-align: center; pointer-events: none;
+}
+.rum3d-osparat { top: auto; bottom: calc(var(--rum3d-lada, 160px) + 64px); background: #fff1c9; }
+
+.rum3d-reserv { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 80px 24px 24px; text-align: center; font-weight: 700; }
+
+@container (min-width: 1000px) {
+  .rum3d-osparat { left: auto; right: 14px; bottom: calc(var(--rum3d-lada, 160px) + 10px); transform: none; max-width: calc(100% - 500px); }
+}
+@container (min-height: 1000px) {
+  .rum3d-hylla { grid-template-rows: auto auto; }
+}
+@container (max-width: 700px) {
+  .rum3d-verktyg .varld-knapp span { display: inline; }
+  /* I en rad, så att de inte täcker rummet. */
+  .rum3d-vy { left: 8px; right: 8px; top: 58px; flex-direction: row; justify-content: center; }
+  .rum3d-verktyg { max-width: calc(100% - 24px); }
+  .rum3d-besked { top: 110px; }
+  .rum3d-besked, .rum3d-osparat { max-width: calc(100% - 16px); font-size: 14px; padding: 6px 12px; }
+}
+@media (max-width: 700px) {
+  /* 2D-rummets höjd följde bredden (20-varld-ui.css). 3D-rummet och lådan behöver hela. */
+  .varld-stage[data-niva="rum"] {
+    height: clamp(380px, calc(100vh - 120px), 760px);
+    height: clamp(380px, calc(100dvh - 120px), 760px);
+  }
+  .rum3d-rum i { display: none; }
+  .rum3d-fler { font-size: 0.78rem; }
+  .rum3d-titel { flex: 1 1 0; flex-wrap: nowrap; }
+}

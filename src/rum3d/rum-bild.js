@@ -60,7 +60,8 @@ export function skapaBilder(T, { bildFor = () => null, paKlar = () => {} } = {})
   const ton = new T.Color(0xffffff);
 
   function ny(id) {
-    const svg = bildFor(id) ?? sakSvg(id), form = svgForm(svg);
+    // bildFor ger en SVG, eller { form, ladda } för en bild som inte är en SVG (rum-djurbild.js).
+    const bilden = bildFor(id) ?? sakSvg(id), form = bilden.form ?? svgForm(bilden);
     const duk = document.createElement("canvas");
     duk.width = Math.round(PX * Math.min(1, form));
     duk.height = Math.round(PX * Math.min(1, 1 / form));
@@ -71,7 +72,7 @@ export function skapaBilder(T, { bildFor = () => null, paKlar = () => {} } = {})
     map.anisotropy = 4;
     const material = new T.MeshBasicMaterial({ map, color: ton, transparent: true, alphaTest: 0.1, side: T.DoubleSide });
     const bild = { material, form, slappt: false };
-    laddaBild(medMatt(svg, width, height)).then((img) => {
+    (bilden.ladda ? bilden.ladda() : laddaBild(medMatt(bilden, width, height))).then((img) => {
       if (bild.slappt) return;
       g.clearRect(0, 0, width, height);
       g.drawImage(img, 0, 0, width, height);

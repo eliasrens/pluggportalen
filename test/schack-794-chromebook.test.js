@@ -6,7 +6,7 @@
 //     inte klickats vidare från
 //   * källkoden: lektions- och pusselvyn monterar helskärmen (rot = .schack-rot, knappen i
 //     knappraden) och anropar destroy(); lektion 12 har sin knapp i partivyn; guiden byter
-//     lektion på stället i helskärm; bootgrafen 109
+//     lektion på stället i helskärm; bootgrafen 101
 //   * CSS: höjdregeln för brädet och helskärmsreglerna finns och är byggda i styles.css
 // Den visuella kontrollen (1366×657 m.fl.) görs i förhandsvisningarna (?app=1).
 // ============================================================================
@@ -94,9 +94,9 @@ describe("F5: helskärm i lektion och pussel (källkod)", () => {
     assert.match(k, /onNasta: \(n\) => nastaLektionIPlats\(n\)/);
   });
 
-  it("vyerna importerar bara schack-helskarm.js (lat modul) – bootgrafen är kvar på 109", () => {
+  it("vyerna importerar bara schack-helskarm.js (lat modul) – bootgrafen är kvar på 101", () => {
     const g = staticBootGraph();
-    assert.equal(g.size, 109);
+    assert.equal(g.size, 101);
     assert.ok(![...g].some((f) => f.startsWith(join(SRCDIR, "schack") + "/")), "inget i src/schack/ i bootgrafen");
     assert.ok(!g.has(join(SRCDIR, "helskarm.js")));
   });

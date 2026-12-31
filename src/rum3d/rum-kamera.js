@@ -2,7 +2,7 @@
 // Rummet i 3D (#1010): kameran snett uppifrån. Bara matematik, ingen DOM och inget three.
 //
 //   ramaIn({ matt, lutning, yta }) → { avstand, lyft } så att hela rummet syns, hur man än snurrar
-//   skapaRumKamera({ lugnt })
+//   skapaRumKamera({ lugnt })   .nu = där kameran är, .mal = dit den är på väg
 //     .satRum(matt), .satYta({ bredd, hojd, topp, lada })   px. topp och lada = det som täcks upptill och nertill
 //     .snurra(rad), .luta(rad), .zooma(gånger), .hem()
 //     .stega(dt) → true medan kameran rör sig
@@ -86,6 +86,7 @@ export function skapaRumKamera({ lugnt = false } = {}) {
 
   return {
     nu,
+    mal,
     satRum(m) {
       matt = m;
       rama();

@@ -2,6 +2,8 @@
 // Rummet i 3D (#1009): de riktiga modulerna mot minnes-Firestore, med en inloggning som
 // går att byta (delad dator). Anropa skapaRumRigg() före första import() av src-moduler.
 //   const rigg = await skapaRumRigg();
+//   rigg.sparr = async () => { throw … }   körs före varje updateDoc: servern nekar, dröjer eller svarar inte
+//   rigg.lista = [falt, …]             allt som updateDoc har tagit emot, i ordning (töm själv)
 //   await rigg.loggaIn("alva");  rigg.satt("alva", { … });  rigg.las("alva")
 // ============================================================================
 
@@ -14,11 +16,36 @@ export const onAuthStateChanged = (_, f) => { a.lyssnare.push(f); };
 export const setPersistence = async () => {}, signOut = async () => {}, signInWithEmailAndPassword = async () => {}, createUserWithEmailAndPassword = async () => {};
 export const indexedDBLocalPersistence = 1, browserSessionPersistence = 2, inMemoryPersistence = 3;`;
 
+const STUBBE = new URL("../../preview/mina-klasser-stubs/fb-firestore.js", import.meta.url).href;
+// Som SDK:n: getDoc visar också egna skrivningar som servern inte har svarat på (hasPendingWrites).
+const FIRESTORE = `export * from ${JSON.stringify(STUBBE)};
+import { updateDoc as skriv, getDoc as las, setDoc, doc } from ${JSON.stringify(STUBBE)};
+const paVag = new Set();
+export const updateDoc = async (ref, falt) => {
+  const rad = { ref, falt };
+  globalThis.__rumRigg.lista.push(falt);
+  paVag.add(rad);
+  try {
+    await globalThis.__rumRigg.sparr?.(ref, falt);
+    return await skriv(ref, falt);
+  } finally { paVag.delete(rad); }
+};
+export const getDoc = async (ref) => {
+  const snap = await las(ref), mina = [...paVag].filter((rad) => rad.ref.path === ref.path);
+  if (!mina.length || !snap.exists()) return snap;
+  const kopia = doc(null, "paVag", ref.id);
+  await setDoc(kopia, snap.data());
+  for (const { falt } of mina) await skriv(kopia, falt);
+  const data = (await las(kopia)).data();
+  return { id: ref.id, ref, exists: () => true, data: () => data, metadata: { hasPendingWrites: true } };
+};`;
+
 export async function skapaRumRigg() {
-  const rigg = globalThis.__rumRigg = { auth: { currentUser: null }, lyssnare: [] };
+  const rigg = globalThis.__rumRigg = { auth: { currentUser: null }, lyssnare: [], lista: [] };
   const fs = await installeraMinnesFirestore();
   const krok = `export async function resolve(spec, ctx, next) {
   if (spec.endsWith("/firebase-auth.js")) return { shortCircuit: true, url: ${JSON.stringify(`data:text/javascript,${encodeURIComponent(AUTH)}`)} };
+  if (spec.endsWith("/firebase-firestore.js")) return { shortCircuit: true, url: ${JSON.stringify(`data:text/javascript,${encodeURIComponent(FIRESTORE)}`)} };
   return next(spec, ctx);
 }`;
   register(`data:text/javascript,${encodeURIComponent(krok)}`);

@@ -6,7 +6,7 @@
 //     räknat ur koden ≤ PER_GANG
 //   • planTjana + tjanaMyntMed (injicerat SDK): klippning, dokument utan xp,
 //     gåvan per djur, omförsök bara över midnatt
-//   • ingen elevväg anropar addCoins( längre; bootgrafen 109; ≤ 400 rader
+//   • ingen elevväg anropar addCoins( längre; bootgrafen 101; ≤ 400 rader
 // Reglerna körs skarpt i test/firestore-rules-mynt-dag.test.js.
 // ============================================================================
 
@@ -327,7 +327,7 @@ describe("struktur", () => {
     assert.deepEqual(ovriga, []);
     assert.ok(rader.some((r) => r.startsWith("src/teacher-")));
   });
-  it("bootgrafen är oförändrad (109 filer) och myntfilerna ligger utanför", () => {
+  it("bootgrafen är oförändrad (101 filer) och myntfilerna ligger utanför", () => {
     const start = join(ROOT, "src", "app.js");
     const seen = new Set([start]);
     const queue = [start];
@@ -341,7 +341,7 @@ describe("struktur", () => {
         if (!seen.has(next)) { seen.add(next); queue.push(next); }
       }
     }
-    assert.equal(seen.size, 109);
+    assert.equal(seen.size, 101);
     for (const f of ["data-mynt.js", "mynt-dag.js"]) assert.ok(!seen.has(join(ROOT, "src", f)), f);
   });
   it("filerna håller 400-radersgränsen", () => {

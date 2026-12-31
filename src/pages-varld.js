@@ -21,7 +21,7 @@
 // Byggstenar:
 //   varld-kamera.js   kameran (zoomnivåer, korszoom)
 //   art-hus-ute.js    ute-scenens SVG (husskal + gård + skylt + avatar)
-//   varld-rum.js      rummets innehåll (saker, husdjur, drag & drop, AI)
+//   rum3d/rum-sida.js Mitt rum i 3D (#1011; laddas DYNAMISKT när eleven går in)
 //   varld-by.js       by-layoutens matte (tomter, vägar, radmått)
 //   varld-by-scen.js  byns rendering (minihus + avatar per klasskamrat)
 //   varld-kompis.js   kompis-hus-nivån (läs-vy av en kamrats hus-exteriör)
@@ -29,18 +29,19 @@
 //                     (#328; laddas DYNAMISKT först vid gårds-besök – ligger
 //                     medvetet utanför den statiska bootgrafen, incident #271)
 //
-// Scenens kontroller (Måla om, Möbler, Kläder, husdjurspanelen, ut-knappen)
-// ligger som overlays I spelvyn; sidomenyn till vänster är orörd.
+// Scenens kontroller (Måla om, Trädgård, Kläder, ut-knappen) ligger som overlays
+// I spelvyn; sidomenyn till vänster är orörd. Rummets egna knappar och låda bor
+// i rum3d/. 2D-rummet (varld-rum.js) finns kvar i koden men används inte här.
 // ============================================================================
 
 import * as data from "./data.js";
 import * as petData from "./data-pet.js";
 import { app, el, go, loading, renderTopbar, pageError, flash, getParams } from "./ui.js";
-import { getPalette, paletteIdFromStudentData, renderPalettePicker } from "./room-palettes.js";
+import { DEFAULT_PALETTE_ID, getPalette, paletteIdFromStudentData, renderPalettePicker } from "./room-palettes.js";
 import { avatarMarkup, DEFAULT_AVATAR } from "./avatars.js";
 import { husScen, husSkalMedSno, renderHusSkalPicker, navSkyltSvg } from "./art-hus-ute.js";
 import { loadCollectionArt } from "./art-items.js";
-import { mountRumScen } from "./varld-rum.js";
+import { mountWearTray } from "./varld-rum-wear.js";
 import { mountTradgard } from "./varld-tradgard.js";
 import { createKamera } from "./varld-kamera.js";
 import { BY_ZOOM } from "./varld-by.js";
@@ -128,7 +129,7 @@ export async function pageElevVarld(startNiva) {
   const session = data.getSession();
   const meId = data.currentStudentId();
 
-  let sd, pets, justHatchedIds, klass, allClasses;
+  let sd, klass, allClasses;
   try {
     sd = await data.getStudentData();
     // Husdjuren: migrera ev. gammalt singular-pet och kläck färdiga ägg.
@@ -137,13 +138,11 @@ export async function pageElevVarld(startNiva) {
     // läsa den) – vi härleder den egna klassen ur den, ingen extra runda.
     // Säsongssamlingarnas konst (#692, lazy) före första ritningen, så köpta
     // Halloween-saker/hus syns direkt i rum, trädgård och by.
-    const [res, klassRes] = await Promise.all([
+    const [, klassRes] = await Promise.all([
       petData.hatchReadyPets(),
       data.getClasses().catch(() => []),
       loadCollectionArt(),
     ]);
-    pets = res.pets;
-    justHatchedIds = res.justHatchedIds;
     allClasses = Array.isArray(klassRes) ? klassRes : [];
     klass =
       allClasses.find(
@@ -206,10 +205,12 @@ export async function pageElevVarld(startNiva) {
                knappar utan trä-SKYLTAR nere i vänstra hörnet – samma skylt-
                komponent som gårdskylten (mountNavSkyltar, varld-navskylt.js). -->
           <div class="varld-titel" id="titel"></div>
+          <!-- Inne i rummet: knapparna mellan rummen (rum3d/rum-hud.js). -->
+          <div class="varld-titel rum3d-titel" id="rum-titel"></div>
           <!-- Verktygen samlas i EN rullgardin (samma på alla bredder) så scenen
                hålls ren – på mobil trängdes 7 pillerknappar annars ihop. Trigger-
                knappen ärver .varld-knapp; menyn ärver .varld-panel-känslan.
-               Knapparna behåller sina bara-rum/rum-och-hus/data-panel-klasser +
+               Knapparna behåller sina bara-hus/rum-och-hus/data-panel-klasser +
                id:n, så både den kontextstyrda synlighets-CSS:en och panel-toggle-
                logiken fortsätter gälla oförändrat inuti menyn. -->
           <div class="varld-verktyg">
@@ -218,14 +219,11 @@ export async function pageElevVarld(startNiva) {
               title="Verktyg för rummet och huset">🧰 <span>Verktyg</span></button>
             <div class="varld-verktyg-meny" id="verktyg-meny" role="menu"
               aria-label="Verktyg" hidden>
-              <button class="varld-knapp" role="menuitem" data-panel="palett" title="Måla om huset och väggarna">🎨 <span>Måla om</span></button>
+              <button class="varld-knapp bara-hus" role="menuitem" data-panel="palett" title="Måla om huset och väggarna i rum 1">🎨 <span>Måla om</span></button>
               <button class="varld-knapp" role="menuitem" data-panel="hus" title="Byt husets utseende">🏠 <span>Nytt hus</span></button>
               <button class="varld-knapp bara-hus" role="menuitem" data-panel="tradgard" title="Ställ ut träd, buskar och fordon i trädgården">🌳 <span>Trädgård</span></button>
               <button class="varld-knapp rum-och-hus" role="menuitem" id="las-btn"></button>
-              <button class="varld-knapp bara-rum" role="menuitem" data-panel="lada" title="Dina möbler och saker">📦 <span>Möbler</span></button>
-              <button class="varld-knapp bara-rum" role="menuitem" data-panel="djur" title="Dina undanstuvade djur">🐾 <span>Mina djur</span></button>
               <button class="varld-knapp rum-och-hus" role="menuitem" data-panel="klader" title="Klä på din figur">👗 <span>Kläder</span></button>
-              <button class="varld-knapp bara-rum" role="menuitem" id="mat-btn" title="Klicka ut Mysterymat på golvet">🍎 <span>Mysterymat</span></button>
             </div>
           </div>
 
@@ -244,7 +242,7 @@ export async function pageElevVarld(startNiva) {
         <div class="varld-panel" id="panel-palett" hidden>
           <button type="button" class="varld-panel-stang" aria-label="Stäng panelen">✕</button>
           <h3>Måla om 🎨</h3>
-          <p class="hint">Välj en färgpalett – samma färger används på huset och väggarna i ditt rum! Golvet behåller sin färg.</p>
+          <p class="hint">Välj en färgpalett – samma färger används på huset och väggarna i rum 1. Väggarna i alla rum målar du inne i rummet.</p>
           <div class="palett-rad" id="palettrad"></div>
         </div>
         <div class="varld-panel" id="panel-hus" hidden>
@@ -259,18 +257,6 @@ export async function pageElevVarld(startNiva) {
           <p class="hint" id="tradgard-hint"></p>
           <div class="room-tray" id="tradgardtray"></div>
         </div>
-        <div class="varld-panel" id="panel-lada" hidden>
-          <button type="button" class="varld-panel-stang" aria-label="Stäng panelen">✕</button>
-          <h3>Möbler 📦</h3>
-          <p class="hint" id="tray-hint"></p>
-          <div class="room-tray" id="tray"></div>
-        </div>
-        <div class="varld-panel" id="panel-djur" hidden>
-          <button type="button" class="varld-panel-stang" aria-label="Stäng panelen">✕</button>
-          <h3>Mina djur 🐾</h3>
-          <p class="hint" id="djur-hint"></p>
-          <div class="room-tray" id="djurtray"></div>
-        </div>
         <div class="varld-panel" id="panel-klader" hidden>
           <button type="button" class="varld-panel-stang" aria-label="Stäng panelen">✕</button>
           <h3>Klä på din figur 👗</h3>
@@ -278,7 +264,6 @@ export async function pageElevVarld(startNiva) {
           <div class="wear-tray" id="weartray"></div>
         </div>
 
-        <div class="varld-petpanel" id="pet-panel"></div>
       </div>
     </div>
   </div>`);
@@ -294,6 +279,7 @@ export async function pageElevVarld(startNiva) {
   const laggardLager = view.querySelector("#laggard-lager");
   const rumLager = view.querySelector("#rum-lager");
   const titel = view.querySelector("#titel");
+  const rumTitel = view.querySelector("#rum-titel");
   const utBtn = view.querySelector("#ut-btn");
 
   // Nav-skyltarna i hörnen (samma skylt-komponent + klick-som-zoom som
@@ -571,9 +557,10 @@ export async function pageElevVarld(startNiva) {
   // Trädgårds-kontrollern (mountTradgard) – sätts längre ner i bygget; gårds-
   // grenen läser den via tradgard-gettern nedan (därav let-deklaration här).
   let tradgardCtl = null;
+  let djurplats = null;
   function laddaGardVy() {
-    gardLaddning ??= import("./varld-gard.js")
-      .then((mod) => (gardVy = mod.createGardVy({
+    gardLaddning ??= Promise.all([import("./varld-gard.js"), import("./varld-gard-djurplats.js")])
+      .then(([mod, platser]) => (djurplats = platser.mountDjurplats({ sd }), gardVy = mod.createGardVy({
         stage, uteLager, gardLager, laggardLager,
         // Kommer man från rummet reser huvudkameran först rum → hus, sedan
         // tar gårds-kameran vid (en sammanhängande resa ut och runt huset).
@@ -583,10 +570,8 @@ export async function pageElevVarld(startNiva) {
         // scen-ombyggnad + togglar "🧰 Verktyg"-knappen per nivå. Getter –
         // kontrollern monteras längre ner i bygget (mountTradgard).
         tradgard: () => tradgardCtl,
-        // Rums-kontrollern (#359): laggårdens Verktyg placerar bondgårds-
-        // djuren via rummets mekanik (samma minne som Mina djur). Getter –
-        // rumCtl monteras längre ner i bygget (mountRumScen).
-        rum: () => rumCtl,
+        // Laggårdens Verktyg (#359) väljer om bondgårdsdjuren bor i ladan, hagen eller huset.
+        rum: () => djurplats,
       })))
       .catch((err) => {
         gardLaddning = null; // låt nästa försök ladda igen
@@ -596,9 +581,25 @@ export async function pageElevVarld(startNiva) {
   }
 
   // --- Overlay-UI per nivå --------------------------------------------------
-  // Rumskontrollern (varld-rum.js) sätts nedan; exitMat() avslutar mat-läget så
-  // panel-/menystängning kan nollställa det (mat & paneler ömsesidigt uteslutande).
-  let rumCtl = null;
+  // --- Mitt rum i 3D (#1011): laddas med import() när eleven går in, och stängs
+  // (= sparas och städas) när hen går ut. Bara ett rum i taget är öppet.
+  let rumSida = null, rumOnskad = false;
+  function oppnaRum() {
+    rumOnskad = true;
+    if (rumSida) return;
+    rumSida = import("./rum3d/rum-sida.js").then((mod) => (rumOnskad
+      ? mod.oppnaRumSida({ lager: rumLager, titel: rumTitel, vidFarg: (rum, id) => { if (rum === 0) satHusfarg(id); } })
+      : null))
+      .catch((err) => {
+        flash("Kunde inte öppna rummet: " + err.message, true);
+        return null;
+      });
+  }
+  function stangRum() {
+    rumOnskad = false;
+    rumSida?.then((sida) => sida?.stang());
+    rumSida = null;
+  }
 
   function stangPaneler() {
     for (const p of view.querySelectorAll(".varld-panel")) p.hidden = true;
@@ -608,7 +609,8 @@ export async function pageElevVarld(startNiva) {
   function updateUi(nivaId) {
     stage.dataset.niva = nivaId;
     stangPaneler();
-    rumCtl?.exitMat(); // byte av nivå (t.ex. ut ur rummet) lämnar inget mat-läge kvar
+    if (nivaId === "rum") oppnaRum();
+    else stangRum();
     visaKlassStats(); // klass-skylten syns bara på by-nivån
     utBtn.style.display = "";
     navSkyltar.visa(nivaId, flerByar); // "Andra byar"/"Min by"-skyltarna per nivå
@@ -680,6 +682,29 @@ export async function pageElevVarld(startNiva) {
       titel.textContent = "Mitt rum 🛏️";
     }
   }
+  // --- Paletten: färgar huset (ute) och väggarna i rum 1 --------------------
+  // Husets EXTERIÖR (--hus-*) följer GRUNDRUMMETS palett (rum 0 = husets palett).
+  // De andra rummens väggar målas inne i rummet (rum3d/rum-lada-vy.js).
+  let husPaletteId = paletteIdFromStudentData(sd);
+  let palettRad = view.querySelector("#palettrad");
+  function satHusfarg(id) {
+    husPaletteId = id || DEFAULT_PALETTE_ID;
+    const p = getPalette(husPaletteId);
+    stage.style.setProperty("--hus-house", p.house);
+    stage.style.setProperty("--hus-roof", p.roof);
+    stage.style.setProperty("--hus-wall", p.wall);
+    stage.style.setProperty("--hus-wall2", p.wall2);
+    // renderPalettePicker lägger en click-lyssnare PER anrop: en frisk nod varje gång.
+    const fresh = palettRad.cloneNode(false);
+    palettRad.replaceWith(fresh);
+    palettRad = fresh;
+    renderPalettePicker(palettRad, husPaletteId, (ny) => {
+      satHusfarg(ny);
+      import("./rum3d/rum-spara.js").then((mod) => mod.sparaHusfarg(ny, meId)).catch((err) => flash("Kunde inte spara färgen: " + err.message, true));
+    });
+  }
+  satHusfarg(husPaletteId);
+
   updateUi(kamera.aktivId);
 
   // Sömlösa route-byten: registrera den levande scenen för routern. By-nivån
@@ -762,6 +787,7 @@ export async function pageElevVarld(startNiva) {
           return;
         }
       }
+      if (nivaId === "rum") oppnaRum(); // laddar medan kameran åker in
       kamera.gaTill(nivaId);
     },
   };
@@ -825,7 +851,6 @@ export async function pageElevVarld(startNiva) {
       const panel = view.querySelector(`#panel-${btn.dataset.panel}`);
       const oppna = panel.hidden;
       stangPaneler();
-      rumCtl?.exitMat(); // att öppna en panel (t.ex. Kläder) stänger mat-läget
       if (oppna) {
         panel.hidden = false;
         btn.classList.add("aktiv");
@@ -839,17 +864,16 @@ export async function pageElevVarld(startNiva) {
   for (const stang of view.querySelectorAll(".varld-panel-stang")) {
     stang.addEventListener("click", () => {
       stangPaneler();
-      rumCtl?.exitMat();
     });
   }
 
   // --- Verktygsmenyn (rullgardin) -------------------------------------------
   // Wrappar bara ÖPPNING/STÄNGNING runt den befintliga logiken ovan – varje
   // verktygsknapp gör exakt som förr när den väljs. Att välja ett verktyg
-  // stänger menyn (panelen/mat-läget syns då ostört bakom den stängda menyn).
+  // stänger menyn (panelen syns då ostört bakom den stängda menyn).
   const verktygTrigger = view.querySelector("#verktyg-trigger");
   const verktygMeny = view.querySelector("#verktyg-meny");
-  // `rensa` = nollställ aktiv markering också (panelernas .aktiv + mat-läget).
+  // `rensa` = nollställ aktiv markering också (panelernas .aktiv).
   // Att VÄLJA ett verktyg stänger menyn utan att rensa (verktygets eget läge ska
   // bestå); att ÖVERGE menyn (Esc / triggern igen / klick utanför) rensar, så
   // inget läge hänger kvar osynligt bakom den stängda menyn.
@@ -858,7 +882,6 @@ export async function pageElevVarld(startNiva) {
     verktygTrigger.setAttribute("aria-expanded", "false");
     if (rensa) {
       stangPaneler();
-      rumCtl?.exitMat();
     }
   }
   function oppnaMeny() {
@@ -917,50 +940,6 @@ export async function pageElevVarld(startNiva) {
     }
   });
 
-  // --- Paletten: färgar huset (ute) OCH väggarna (inne) --------------------
-  // Husets EXTERIÖR (--hus-*) följer GRUNDRUMMETS palett (rum 0 = husets palett).
-  // VÄGGARNA inne (--rum-wall*) sätts per rum av rumsscenen (varld-rum.js), så
-  // varje rum kan ha egen väggfärg utan att husets utsida ändras. "Måla om"
-  // målar det AKTIVA rummet; är det rum 0 färgas även exteriören.
-  let husPaletteId = paletteIdFromStudentData(sd); // rum 0 / exteriör
-  function applyExterior() {
-    const p = getPalette(husPaletteId);
-    stage.style.setProperty("--hus-house", p.house);
-    stage.style.setProperty("--hus-roof", p.roof);
-    stage.style.setProperty("--hus-wall", p.wall);
-    stage.style.setProperty("--hus-wall2", p.wall2);
-  }
-  applyExterior();
-  let palettRad = view.querySelector("#palettrad");
-  const palettHint = view.querySelector("#panel-palett .hint");
-  // Rita palettväljaren för det AKTIVA rummet (markerar rummets nuvarande färg).
-  // renderPalettePicker lägger en click-lyssnare PER anrop, så vi byter ut
-  // behållaren mot en frisk (tom) nod varje gång → inga staplade lyssnare när
-  // väljaren ritas om vid rums-byte.
-  function renderPalett() {
-    const aktivtRum = rumCtl ? rumCtl.current() : 0;
-    const nuvarande = rumCtl ? (rumCtl.wallPaletteId() || husPaletteId) : husPaletteId;
-    const fresh = palettRad.cloneNode(false);
-    palettRad.replaceWith(fresh);
-    palettRad = fresh;
-    renderPalettePicker(palettRad, nuvarande, (id) => {
-      // Spara + färga AKTIVA rummets väggar (rumsscenen äger --rum-wall).
-      if (rumCtl) rumCtl.setWallPalette(id);
-      // Rum 0:s palett är även husets exteriör → uppdatera utsidan.
-      if (!rumCtl || rumCtl.current() === 0) {
-        husPaletteId = id;
-        applyExterior();
-      }
-      renderPalett(); // markera det nyss valda
-    });
-    // Liten kontext-hint per rum (huset vs bara rummets väggar).
-    if (palettHint) {
-      palettHint.textContent = aktivtRum === 0
-        ? "Välj en färgpalett – samma färger används på huset och väggarna i ditt rum! Golvet behåller sin färg."
-        : `Välj väggfärg för Rum ${aktivtRum + 1}. Det ändrar bara det här rummets väggar – husets utsida är oförändrad. Golvet behåller sin färg.`;
-    }
-  }
-
   // --- Husskal ("Nytt hus"): byter BARA husets exteriör, inte rummet --------
   // Väljaren visar default-stugan + ägda skal (ownedItems). Byte ritar om
   // husets skal live inuti #husgrupp (skylten/avataren, som ligger utanför
@@ -996,33 +975,15 @@ export async function pageElevVarld(startNiva) {
     gard: { stage, lager: gardLager },
   });
 
-  // --- Rummet: hela inne-vyn monteras i sitt lager (varld-rum.js) -----------
-  // Mysterymat + Mina djur finns i alla rum – djuren kan bo i vilket rum som
-  // helst (#698).
-  const matBtnEl = view.querySelector("#mat-btn");
-  rumCtl = mountRumScen({
-    stage: rumLager,
-    petPanel: view.querySelector("#pet-panel"),
-    tray: view.querySelector("#tray"),
-    trayHint: view.querySelector("#tray-hint"),
-    djurTray: view.querySelector("#djurtray"),
-    djurHint: view.querySelector("#djur-hint"),
+  // --- Klädlådan (hus och rum): avataren framför huset speglar klädseln -----
+  mountWearTray({
     wearTray: view.querySelector("#weartray"),
-    matBtn: matBtnEl,
-    sd, pets, justHatchedIds,
-    // Att slå på mysterymat stänger öppna paneler (ömsesidigt uteslutande lägen).
-    onMatActivate: stangPaneler,
+    sd,
     onEquippedChange(equipped) {
-      // Avataren framför huset speglar alltid aktuell klädsel.
       const holder = uteLager.querySelector("#ute-avatar");
       if (holder) holder.innerHTML = avatarMarkup(avatarId, equipped);
     },
-    onRoomChange() {
-      renderPalett(); // palettväljaren markerar det nya rummets väggfärg
-    },
   });
-  // rumCtl finns nu → rita palettväljaren för aktivt rum (rum 0 vid start).
-  renderPalett();
 
   // Djuplänk rakt in i byn (#/elev/by) eller till en kompis (#/elev/kompis):
   // bygg byn INNAN scenen visas, så kameran inte står och tittar på ett tomt

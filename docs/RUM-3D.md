@@ -1,0 +1,72 @@
+# Mitt rum i 3D
+
+Rumsnivån i husvärlden (`#/elev/rum`) är ett rum i 3D som eleven möblerar själv. Uppdraget står i
+[UTVECKLINGSUPPDRAG_RUM_3D.md](UTVECKLINGSUPPDRAG_RUM_3D.md), valen vi gjort i [rum-3d/VAL.md](rum-3d/VAL.md), datan i
+[DATAMODELL.md](DATAMODELL.md) (sök på "Rummet i 3D") och vad 2D-rummet kunde i [rum-3d/INVENTERING.md](rum-3d/INVENTERING.md).
+
+## Prova utan server
+
+```
+PORT=8000 node server.mjs
+```
+
+Öppna <http://localhost:8000/preview/preview-rum-3d-app.html>. Det är den riktiga appen, med en databas i webbläsarens minne.
+
+| I adressen | Vad som händer |
+| --- | --- |
+| `?reset` | Börjar om med tomma 3D-rum. Ta bort det ur adressen innan du laddar om, annars börjar allt om igen |
+| `?som=elev1` | Alva: tre rum, möbler av alla slag och åtta djur |
+| `?som=elev2` | Bilal: ett rum och få saker |
+| `?som=elev3` | Cleo: sju rum och tre av nästan varje sak, för en full låda |
+
+Rutan **Servern** stänger av databasen: "nekar" (varje skrivning misslyckas) eller "svarar inte" (som utan nät). Utloggning och
+inloggning fungerar med användarnamnet `elev1`, `elev2` eller `elev3` och vilket lösenord som helst.
+
+En runda att prova: dra ut fem saker, vrid en, ångra, byt rum, ladda om. Allt ska stå kvar.
+
+Bara scenen, utan app: `preview/preview-rum-3d.html`. Varje möbel för sig: `preview/rum-3d-mobler.html`.
+
+## Så hänger det ihop
+
+Allt ligger i `src/rum3d/` och laddas med `import()` från `pages-varld.js`, aldrig i bootgrafen.
+
+| Fil | Gör |
+| --- | --- |
+| `rum-sida.js` | Öppnar och stänger rummet, kopplar ihop resten |
+| `rum-mobler.js` | Möbleringen: vad som är valt, vad eleven håller i, ångra (40 steg). Ingen DOM |
+| `rum-ledigt.js` | Får saken plats, var finns en ledig plats, går det att gå från dörren |
+| `rum-styr.js` | Mus, finger och tangenter |
+| `rum-lada-vy.js`, `rum-hud.js`, `rum-markor.js` | Lådan, knapparna och raderna, den gröna och röda plattan |
+| `rum-djurbild.js` | Bilder och namn på elevens egna djur |
+| `rum-spara.js`, `rum-ko.js`, `rum-kvar.js` | Sparningen, se nedan |
+| `rum-andra.js`, `rum-data.js`, `rum-lada.js`, `rum-agda.js` | Reglerna för datan (#1009) |
+| `rum-scen.js` med `rum-kamera.js`, `rum-saker.js`, `recept/` med flera | Scenen (#1010) |
+
+Rutnätet är 0,5 meter. Saker utan recept visas som platta bilder.
+
+## Sparningen
+
+`rum-spara.js` är den enda filen i `src/rum3d/` som skriver. 2D-fälten (`placements`, `window`, `pos`, `stowed` …) skrivs aldrig.
+
+- **När:** 0,8 sekunder efter den sista ändringen. Direkt vid rumsbyte, när eleven går till en annan sida, när fliken döljs och
+  före utloggning (samma krok som läxorna, `src/laxor/elev/lxe-lamna.js`).
+- **Rätt elev:** allt sparas på eleven som var inloggad när rummet öppnades. Loggar någon annan in på samma dator kan den inte
+  ändra i rummet, och det som väntar skrivs inte medan den andra är inloggad.
+- **I ordning:** varje elev har en kö (`rum-ko.js`) som skickar en skrivning i taget. Den hör till fliken, inte till rummet, så
+  stängs rummet och öppnas igen medan servern dröjer fortsätter samma kö. Målas huset om under tiden går färgen sist i kön.
+- **När det inte går:** ändringen ligger kvar i en kö och provas igen efter 2, 5, 15, 30 och sedan 60 sekunder, när nätet kommer
+  tillbaka och vid nästa ändring. Eleven ser "Rummet gick inte att spara just nu. Inget försvinner. Vi försöker igen."
+- **Om sidan stängs under tiden:** det osparade ligger i webbläsaren under `pp:rum3d:kvar:<uid>` och görs om nästa gång samma elev
+  öppnar rummet där. Det tas bort först när servern har svarat: läser man rummet innan dess visar Firestore redan den egna
+  ändringen, så det räcker inte att värdet ser rätt ut. En ändring görs bara om när servern har kvar värdet från före ändringen,
+  så nyare möblering från en annan dator skrivs aldrig över.
+
+## Tester
+
+```
+systemd-run --user --scope -q -p MemoryMax=3G -p MemorySwapMax=0 timeout 600 node --test --test-concurrency=2 test/rum3d-*.test.js
+```
+
+`rum3d-mobler.test.js` gör 500 slumpade drag, vridningar och ångra och kontrollerar efter varje steg att inget krockar och att
+varje sak finns precis en gång. `rum3d-spara-fel.test.js` prövar nekade svar och delad dator,
+`rum3d-spara-ko.test.js` att rummet stängs och öppnas igen medan servern inte svarar.

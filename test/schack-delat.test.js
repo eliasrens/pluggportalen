@@ -1,7 +1,7 @@
 // ============================================================================
 // Schack 2A (#779): den DELADE logiken (src/schack/schack-server-delat.js +
 // schack-server-parti.js), synken till functions/schack/ (admin/sync-schack-
-// functions.mjs), klientlagret schack-moln.js och bootgrafen (#271, 109).
+// functions.mjs), klientlagret schack-moln.js och bootgrafen (#271, 101).
 //   poängformeln §8: 1000 start, vinst +10…+30, förlust −5…−20, remi ±5, golv 800
 //   klockan §7.2: serverns tid, den på tur räknar ned, tid slut
 //   §7.3: 5 min utan drag (utan klocka), 24 h = gammalt
@@ -257,9 +257,9 @@ describe("klientlagret schack-moln.js och bootgrafen (#271)", () => {
       assert.match(proxy, new RegExp(`"/${n}"`), n);
     }
   });
-  it("bootgrafen är kvar på 109 och ingen schackfil ligger i den", () => {
+  it("bootgrafen är kvar på 101 och ingen schackfil ligger i den", () => {
     const g = staticBootGraph();
-    assert.equal(g.size, 109);
+    assert.equal(g.size, 101);
     assert.ok(![...g].some((f) => f.startsWith(join(SRCDIR, "schack") + "/")), "ingen schackfil i bootgrafen");
     for (const fil of filerUnder(SRCDIR).filter((f) => f.endsWith(".js") && !f.startsWith(join(SRCDIR, "schack") + "/"))) {
       assert.doesNotMatch(readFileSync(fil, "utf8"), /^\s*(?:import|export)\s[^;]*?from\s+["'][^"']*schack-moln/m, relative(ROOT, fil));

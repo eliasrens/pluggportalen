@@ -256,3 +256,20 @@ export function spriteRigHtml(speciesId, stage, mood) {
     `</span>`
   );
 }
+
+/**
+ * Delarna till en stillbild av figuren (3D-rummet, #1011): i ritordning, i enheter på ytan 340×360.
+ * → Promise<{ bredd, hojd, delar: [{ src, x, y, w }] } | null>
+ */
+export async function spriteDelar(speciesId, stage) {
+  const s = BY_ID[speciesId];
+  if (!s) return null;
+  const stageIdx = clampStage(stage);
+  const dims = await measureDims(s.dir, stageIdx);
+  if (!dims) return null;
+  const g = layoutFor(dims);
+  return {
+    bredd: REF_W, hojd: REF_H,
+    delar: ["lf", "rf", "torso", "lh", "rh", "head"].map((k) => ({ ...g[k], src: `${evoDir(s.dir, stageIdx)}/${PART_FILES[PART_KEYS.indexOf(k)]}` })),
+  };
+}

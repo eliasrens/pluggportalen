@@ -7,7 +7,7 @@
 //   • kan också slås på för hela klassen (enabledModules, #876 – se matchdagen-klass.test.js)
 //   • fokusläget spärrar den
 //   • lärarens inställningar sparas och läses (formen; regler: emulatortestet)
-//   • bootgrafen oförändrad (109) – allt nytt i src/matchdagen/ via import()
+//   • bootgrafen oförändrad (101) – allt nytt i src/matchdagen/ via import()
 // Ren node, ingen emulator: node --test test/matchdagen-modul.test.js
 // ============================================================================
 
@@ -175,7 +175,7 @@ describe("lärarens inställningar (md-inst.js)", () => {
 });
 
 describe("källkod: bootgrafen, lazy-laddning och lärarpanelen", () => {
-  it("bootgrafen är oförändrad (109 filer) och inget i src/matchdagen/ ligger i den", () => {
+  it("bootgrafen är oförändrad (101 filer) och inget i src/matchdagen/ ligger i den", () => {
     const start = join(ROOT, "src", "app.js");
     const seen = new Set([start]);
     const queue = [start];
@@ -189,7 +189,7 @@ describe("källkod: bootgrafen, lazy-laddning och lärarpanelen", () => {
         if (!seen.has(next)) { seen.add(next); queue.push(next); }
       }
     }
-    assert.equal(seen.size, 109);
+    assert.equal(seen.size, 101);
     assert.deepEqual([...seen].filter((f) => f.includes(`${join("src", "matchdagen")}`)), []);
   });
   it("routen och lärarsektionen laddar src/matchdagen/ med import()", () => {

@@ -6,9 +6,8 @@
 // ÅTERBRUK av befintlig mekanik:
 //
 //   * Placeringen går via RUMMETS kontroller (rum-gettern → listFarmDjur/
-//     placeraFarmDjur i varld-rum.js, samma väg som Mina djur-raderna) – så
-//     rummets in-memory-djurlista, scenen och Mina djur-lådan hålls i synk
-//     direkt, och lad-taket (#333 barnPlaceCountForLevel) ger samma snälla
+//     placeraFarmDjur i varld-gard-djurplats.js) – så djurlistan i minnet hålls
+//     i synk direkt, och lad-taket (#333 barnPlaceCountForLevel) ger en snäll
 //     "Ladan är full"-flash. Raderna återanvänder .djurtray-farm-*-CSS:en.
 //   * Matningen öppnar foder-panelen (#332, varld-foder.js oppna) – exakt
 //     samma panel som ett klick på djuret i ladan.
@@ -38,7 +37,7 @@ const PLATSER = [
  * @param {object} o
  * @param {HTMLElement} o.stage  scenen (.varld-stage) med .varld-ui/.varld-ui-topp
  * @param {() => object|null} o.rum  getter till rums-kontrollern (pages-varld.js
- *        rumCtl): listFarmDjur/placeraFarmDjur/farmBarnCap (varld-rum.js, #359)
+ *        rumCtl): listFarmDjur/placeraFarmDjur/farmBarnCap (varld-gard-djurplats.js, #359)
  * @param {(uid: string, namn: string) => void} o.oppnaFoder  öppna foder-panelen
  *        (#332) för ett djur i ladan (varld-foder.js oppna)
  * @param {() => void} [o.onPlaced]  körs när en flytt SPARATS (rita om djuren
@@ -114,7 +113,7 @@ export function mountLadaVerktyg({ stage, rum, oppnaFoder, onPlaced }) {
     }
     const val = e.target.closest("[data-plats-id]");
     if (!val) return;
-    // Rummets placerings-mekanik (varld-rum.js): uppdaterar rummet + Mina djur
+    // Rummets placerings-mekanik (varld-gard-djurplats.js): uppdaterar djurlistan
     // och flashar själv ("Ladan är full" vid #333-taket). Raderna ritas om
     // direkt (in-memory); scenens djur ritas om först när skrivningen landat
     // (spar-löftet) – gard-djur.js läser placeringen ur Firestore.
