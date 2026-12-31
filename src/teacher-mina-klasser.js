@@ -163,7 +163,7 @@ export async function mountKlassen(ctx) {
     const sammaKlass = val.id === visad.id;
     Object.assign(nu, { sida, del: val.del, oppen: val.oppen, elev: val.elev || null });
     store.selectedId = val.id;
-    if (nySida) topp.replaceChildren(teacherNav(ctx, sida, { klasser: store.classes }));
+    if (nySida) topp.replaceChildren(teacherNav(ctx, sida, { klasser: store.classes, elever: () => store.state.students }));
     update();
     if (nySida || !sammaKlass) return;
     // Samma sida och klass, en annan del eller detalj: bakåtknappen eller en länk.

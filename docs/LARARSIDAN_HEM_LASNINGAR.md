@@ -115,6 +115,10 @@ varje medlem i projektionen fått **`members.<uid>.ovat`** = dagen eleven senast
 - **Årskurslärare** ser inga admin-kontroller på Hem (Dölj den här/Visa alla, adminlänkar); behörigheterna är oförändrade.
 
 - **Detaljerna till höger (#996)** byggs av det som redan är läst. Att öppna en rad läser inget.
+- **Sökningen i menyn (#998)** läser inget när Hem laddas eller när fältet får fokus: Hem gör fortfarande 15 läsningar som admin och
+  9 som årskurslärare i förhandsvisningen. När läraren börjar skriva läses den valda klassens projektion (en läsning, eller ingen inom
+  30 s efter Hem) och sedan en läsning per elev som saknas i den. En annan klass läses först när läraren väljer den
+  (`src/larare-ram/sok-elever.js`, räknat i `test/larare-sok-falt.test.js`).
 
 ## 5. Deploy
 

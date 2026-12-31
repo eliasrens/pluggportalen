@@ -3,9 +3,11 @@
 // ----------------------------------------------------------------------------
 // Epic #985, enligt M2 i färgen Hav. Menyn ligger bredvid sidorna (#larare-ram i
 // body) och finns kvar när man byter sida. Uppifrån och ned: märket (till Hem),
-// klassen, menygrupperna (TEACHER_GROUPS och TEACHER_TABS i teacher-shared.js) och
+// sökningen, klassen, menygrupperna (TEACHER_GROUPS och TEACHER_TABS i teacher-shared.js) och
 // profilen. Ryms den inte på höjden rullar bara grupperna.
 //   * grupper.js     – vilka grupper som är öppna
+//   * sok.js         – sökningen "Vad vill du göra?" (#998), med sok-funktioner.js, sok-traffar.js,
+//                      sok-elever.js och sok.css. Nya rader i sökningen skrivs i sok-funktioner.js.
 //   * klassval.js    – klassväljaren; valet sparas i teacher-classes-store.js
 //   * klassadress.js – vad ett klassbyte gör med adressen
 //   * profil.js      – Hjälp och guide och Logga ut
@@ -23,13 +25,14 @@ import { TEACHER_TABS, isAdmin, navGroups } from "../teacher-shared.js";
 import { gallandeKlass, hittaKlass, onKlass, readSavedClass, saveClass, sortClasses } from "../teacher-classes-store.js";
 import { filterClasses, myRole } from "../teacher-role.js";
 import { getClasses } from "../data-classes.js";
-import { signOutCurrent } from "../auth.js";
-import { db } from "../firebase-config.js";
+import { onAuthChange, signOutCurrent } from "../auth.js";
+import { auth, db } from "../firebase-config.js";
 import * as firestore from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import { skapaGrupper } from "./grupper.js";
 import { klassRullgardin, klassval } from "./klassval.js";
 import { adressForKlass, adressPaPlats } from "./klassadress.js";
 import { profil } from "./profil.js";
+import { sokfalt } from "./sok.js";
 import { sparaKlart } from "./utloggning.js";
 
 /** Låset och kalendern vid klasserna följer klockan. */
@@ -42,29 +45,37 @@ let nr = 0; // senaste visaRam: ett långsamt svar för förra sidan skriver int
 
 /** Stilarna, innan menyn läggs in. Väntar högst en kort stund. */
 function laddaStil() {
-  stil ||= Promise.all([laddaLarareUi(), new Promise((klar) => {
-    document.head.append(h("link", { rel: "stylesheet", href: new URL("./ram.css", import.meta.url).href, on: { load: klar, error: klar } }));
+  stil ||= Promise.all([laddaLarareUi(), ...["ram.css", "sok.css"].map((fil) => new Promise((klar) => {
+    document.head.append(h("link", { rel: "stylesheet", href: new URL(`./${fil}`, import.meta.url).href, on: { load: klar, error: klar } }));
     setTimeout(klar, 1500);
-  })]);
+  }))]);
   return stil;
 }
 
 /**
  * Visa var man är. sida = menyradens nyckel ("" = ingen, t.ex. en okänd sida). klasser = klasserna
  * sidan redan har läst; ändrar sidan i dem (fokusläge, elever) följer menyn med vid klasserAndrade().
+ * elever() = eleverna sidan redan har läst, så att sökningen inte läser dem igen.
  */
-export async function visaRam(ctx, sida, { klasser = null } = {}) {
+export async function visaRam(ctx, sida, { klasser = null, elever = null } = {}) {
   const jag = ++nr;
   await laddaStil();
   if (jag !== nr) return;
-  const admin = isAdmin();
-  if (ram && ram.admin !== admin) ram = (ram.stada(), null); // ett annat konto har loggat in
-  ram ||= byggRam(admin);
-  ram.visa(ctx, sida, klasser);
+  const admin = isAdmin(), uid = auth.currentUser?.uid || "";
+  if (ram && (ram.admin !== admin || ram.uid !== uid)) taBort();
+  ram ||= byggRam(admin, uid);
+  ram.visa(ctx, sida, klasser, elever);
 }
 
-function byggRam(admin) {
-  let ctx = null, sida = null, klasser = [], egna = null, roll = null;
+/** Ett annat konto, eller ingen inloggad: inget från det förra ligger kvar, varken klasserna eller sökningen och dess elever. */
+function taBort() {
+  ram?.stada();
+  ram = null;
+  nr++; // ett svar som är på väg till den gamla menyn används inte
+}
+
+function byggRam(admin, uid) {
+  let ctx = null, sida = null, klasser = [], egna = null, elever = null, roll = null;
   const grupper = skapaGrupper();
 
   // --- Klassen ------------------------------------------------------------------
@@ -147,6 +158,32 @@ function byggRam(admin) {
     stang();
   }
 
+  // --- Sökningen -------------------------------------------------------------------
+  const sok = sokfalt({ lage: () => ({ admin, klasser: sortClasses(klasser), vald: vald(), elever: elever?.() }), ga });
+  /** Gå till en träff. Svarar false när sidan har osparade ändringar: då är allt som det var, och sidan säger varför. */
+  function ga({ hash, grupp }) {
+    stang(); // varningen ska gå att nå bakom mobilens låda
+    if (window.__ppLamnaVakt?.({ oldURL: location.href, newURL: location.href.split("#")[0] + hash })) return false;
+    grupper.oppna(grupp);
+    ritaGrupper();
+    if (location.hash === hash) window.scrollTo(0, 0);
+    else ctx.go(hash);
+    rader.get(sida)?.scrollIntoView?.({ block: "nearest" });
+    const app = document.getElementById("app"); // Tab fortsätter på sidan, inte i menyn
+    app?.setAttribute("tabindex", "-1");
+    app?.focus({ preventScroll: true });
+    return true;
+  }
+  function kortkommando(e) {
+    if (e.key?.toLowerCase() !== "k" || !(e.ctrlKey || e.metaKey) || e.altKey || e.shiftKey) return;
+    // Projektorvyerna har ingen meny, och en öppen ruta ska stängas först.
+    if (!document.body.classList.contains("larare-meny") || document.querySelector('[aria-modal="true"], dialog[open]')) return;
+    e.preventDefault();
+    if (liten.matches && !rot.classList.contains("lm-ute")) oppna();
+    sok.fokus();
+  }
+  document.addEventListener("keydown", kortkommando);
+
   let loggarUt = false;
   // --- Profilen, och menyn som låda på en liten skärm ----------------------------------
   const prof = profil({ hjalp: TEACHER_TABS.find((t) => t.key === "hjalp"), async loggaUt() {
@@ -164,7 +201,7 @@ function byggRam(admin) {
   const burger = h("button", { type: "button", class: "lu-ikonknapp lm-burger", "aria-label": "Meny", "aria-expanded": "false", "aria-controls": "lm-meny", on: { click: () => (rot.classList.contains("lm-ute") ? stang(true) : oppna()) } }, ikon("menu", 22));
   const hem = h("a", { class: "lm-hem", href: TEACHER_TABS[0].hash, title: "Till Hem", on: { click: () => stang() } }, ikon("school"), h("span", {}, "Pluggporten"));
   const lista = h("div", { class: "lm-lista" }, ritade.map((g) => g.el));
-  const meny = h("nav", { class: "lm-meny", id: "lm-meny", "aria-label": "Lärarsidans meny" }, hem, val.el, lista, prof.el);
+  const meny = h("nav", { class: "lm-meny", id: "lm-meny", "aria-label": "Lärarsidans meny" }, hem, sok.el, val.el, lista, prof.el);
   const rot = h("div", { id: "larare-ram", class: "larare-ui" },
     h("div", { class: "lm-topp" }, burger, toppval.el),
     h("div", { class: "lm-sloja", on: { click: () => stang(true) } }), meny);
@@ -206,22 +243,27 @@ function byggRam(admin) {
     ritaKlass();
   });
   const tick = setInterval(ritaKlass, TICK_MS);
+  const slutaKonto = onAuthChange((nu) => { if (!nu.teacher || nu.uid !== uid) taBort(); });
   document.body.prepend(rot);
 
   return {
-    admin,
+    admin, uid,
     stada() {
       stang();
       sluta();
+      slutaKonto();
       clearInterval(tick);
       liten.removeEventListener("change", bredd);
+      document.removeEventListener("keydown", kortkommando);
       rot.remove();
     },
-    async visa(nyCtx, nySida, sidansKlasser) {
+    async visa(nyCtx, nySida, sidansKlasser, sidansElever) {
       const forra = sida;
       ctx = nyCtx;
       sida = nySida;
       egna = sidansKlasser;
+      sok.lar(elever?.()); // sidan man lämnar kan ha bytt namn på någon
+      elever = sidansElever;
       stang();
       const ny = grupper.kom(sida, TEACHER_TABS.find((t) => t.key === sida)?.group);
       for (const [key, rad] of rader) {
