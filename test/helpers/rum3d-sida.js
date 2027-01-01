@@ -5,6 +5,7 @@
 //   const b = await rigg.besok("bilal", "?id=alva");      den riktiga pages-klasskamrat.js med besöket i 3D (#1020), samma metoder som s.
 //     Datan sätts med rigg.data.fs.setDoc innan. b.app är sidan, och b.rot är null när den visar något annat än rummet.
 //   await rigg.efterVarje();   rigg.stada();
+//   await rigg.tillsInne(rot);      väntar tills figuren är inne, när testet inte använder gaIn eller besok
 // Klockan går bara när testet stegar, och slumpen har ett fast frö i varje rum. Skrivningar och läsningar hinner klart mellan stegen.
 import { register } from "node:module";
 import { Handelse } from "./prov-mini-dom.js";
@@ -57,6 +58,21 @@ export async function skapaSidRigg() {
   const menyer = globalThis.__besokMeny = [];
   const vanta = async (n = 6) => { for (let i = 0; i < n; i++) await new Promise((r) => setImmediate(r)); };
 
+  /** En bildruta: kör allt som väntar på den. */
+  function bildruta() {
+    const nuvarande = [...ko.values()];
+    ko = new Map();
+    for (const fn of nuvarande) fn(nu);
+  }
+  /** Väntar tills figuren är laddad och inne. Den byggs i steg med en bildruta emellan (#1048), så rutorna kommer här också, men klockan står still. */
+  async function tillsInne(rot) {
+    for (let i = 0; i < 400 && !rot.classList.contains("rum3d-inne"); i++) {
+      bildruta();
+      await new Promise((r) => setTimeout(r, 2));
+    }
+    if (!rot.classList.contains("rum3d-inne")) throw new Error(`kom inte in: ${rot.querySelector(".rum3d-besked").textContent}`);
+  }
+
   const renderareFor = (ritat) => () => {
     const r = renderare(ritat), rita = r.render;
     return Object.assign(r, {
@@ -85,9 +101,7 @@ export async function skapaSidRigg() {
         const fore = ritat.bilder;
         for (let i = 0; i < Math.round(sek * takt); i++) {
           nu += 1000 / takt;
-          const nuvarande = [...ko.values()];
-          ko = new Map();
-          for (const fn of nuvarande) fn(nu);
+          bildruta();
           if (i % Math.ceil(takt / 2) === 0) await vanta(2);
         }
         await vanta();
@@ -116,8 +130,7 @@ export async function skapaSidRigg() {
       async gaIn() {
         const fore = new Set(hamtaScen().varld.children);
         await s.knapp("Gå in i rummet");
-        for (let i = 0; i < 400 && !rot.classList.contains("rum3d-inne"); i++) await new Promise((r) => setTimeout(r, 2));
-        if (!rot.classList.contains("rum3d-inne")) throw new Error(`kom inte in: ${rot.querySelector(".rum3d-besked").textContent}`);
+        await tillsInne(rot);
         s.figur = figurI(hamtaScen().varld.children.find((g) => !fore.has(g) && !g.isMesh));
         await s.steg(1.5);
       },
@@ -144,7 +157,7 @@ export async function skapaSidRigg() {
   }
 
   return {
-    ...scenen, data, vanta, Handelse,
+    ...scenen, data, vanta, tillsInne, Handelse,
     async oppna(sd, { niva = 2, stilla = false, uid = "elev1", yta = YTOR.dator, fro = 1, laddaScen } = {}) {
       lugnt = stilla;
       Math.random = slump(fro).tal;
@@ -202,8 +215,7 @@ export async function skapaSidRigg() {
       for (let i = 0; i < 400 && !scen; i++) await new Promise((r) => setTimeout(r, 2));
       if (!scen) throw new Error(`besöket öppnades aldrig: ${rot.textContent}`);
       scen.storlek(yta);
-      for (let i = 0; inne && i < 400 && !rot.classList.contains("rum3d-inne"); i++) await new Promise((r) => setTimeout(r, 2));
-      if (inne && !rot.classList.contains("rum3d-inne")) throw new Error(`kom inte in: ${rot.querySelector(".rum3d-besked").textContent}`);
+      if (inne) await tillsInne(rot);
       if (inne) b.figur = figurI(scen.varld.children.findLast((g) => !g.isMesh));
       await b.steg(1.5);
       return b;

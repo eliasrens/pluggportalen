@@ -55,7 +55,7 @@ test("Alva, byn och Alva igen medan den första läsningen dröjer: ett besök �
   slapp();
   await forsta;
   const b = await andra;
-  await tills(() => b.rot.classList.contains("rum3d-inne"));
+  await rigg.tillsInne(b.rot);
   await b.steg(0.5);
   assert.equal(scener, 1);
   assert.equal(lyssnare(), fore + 1);
