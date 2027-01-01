@@ -9,7 +9,7 @@
 // ============================================================================
 
 import { laddaLarareUi } from "../../larare-ui/grund.js";
-import { el, esc, icon, isTeacher, renderGate } from "../../teacher-shared.js";
+import { el, esc, icon, isTeacher, lamnad, renderGate } from "../../teacher-shared.js";
 import { getParams } from "../../ui.js";
 import { createFullscreenButton } from "../../helskarm.js";
 import { bilagetyp } from "../bilagetyper.js";
@@ -24,6 +24,7 @@ export async function pageLaxaVisa(ctx) {
   if (!isTeacher()) return renderGate(ctx);
   const { id } = getParams();
   await laddaLarareUi(); // projektorns färger (.larare-projektor i tokens.css)
+  if (lamnad(ctx)) return;
   const sida = el(`<div class="teacher-page teacher-dark larare-projektor lxl-visa"><div class="spinner">Laddar läxan…</div></div>`);
   ctx.app.replaceChildren(sida);
   let laxa = null;
@@ -32,6 +33,7 @@ export async function pageLaxaVisa(ctx) {
   } catch (err) {
     console.warn("Projektorvyn", err);
   }
+  if (lamnad(ctx)) return;
   if (!laxa) {
     sida.replaceChildren(el(`<div class="panel lxl-fel" role="alert"><p>Läxan finns inte – eller så hör den till en klass som du inte har.</p>
       <button class="btn" data-hash="${HASH}">← Läxor</button></div>`));

@@ -11,7 +11,7 @@
 // en förberedd frågestund (?id=) – klassen byts då inte.
 // ============================================================================
 
-import { el, errText, esc, icon } from "../../teacher-shared.js";
+import { el, errText, esc, icon, lamnad } from "../../teacher-shared.js";
 import { GRANS } from "../delat.js";
 import { felRad, fragaHtml } from "./fkl-fragekort.js";
 import { hamtaFragestund, oppnaFragestund, skapaFragestund, sparaFragestund } from "../fraga-data.js";
@@ -43,7 +43,7 @@ export async function renderFormular(ctx, host, { id = "", mall = "" } = {}) {
     host.replaceChildren(enkelYta(tillbaka("Fråga klassen", HASH), felText(`Kunde inte ladda: ${errText(err)}`)));
     return;
   }
-  if (window.location.hash !== route) return;
+  if (lamnad(ctx) || window.location.hash !== route) return;
   const rubrik = fs ? "Ändra frågan" : "Ny fråga";
   const visaBesked = (text) => host.replaceChildren(enkelYta(tillbaka("Fråga klassen", HASH), sidhuvud({ rubrik }), h("p", { class: "lu-brod" }, text)));
   if (!klasser.length) return visaBesked("Du har inga klasser än – be admin lägga till dig i en klass.");

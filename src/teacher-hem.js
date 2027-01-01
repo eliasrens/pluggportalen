@@ -16,7 +16,7 @@
 // ============================================================================
 
 import * as data from "./data.js";
-import { errText, isTeacher, renderGate, teacherNav } from "./teacher-shared.js";
+import { errText, isTeacher, lamnad, renderGate, teacherNav } from "./teacher-shared.js";
 import { filterClasses, myRole } from "./teacher-role.js";
 import { activeLock, formatKlockslag, lockLabel } from "./class-lock.js";
 import { clearClassLock, serverNow } from "./data-class-lock.js";
@@ -51,7 +51,7 @@ export async function pageLarareHem(ctx) {
     if (window.location.hash === startHash) rot.querySelector(".lu-lista").replaceChildren(felText(`Kunde inte ladda klasser: ${err.message}`));
     return;
   }
-  if (window.location.hash !== startHash) return;
+  if (lamnad(ctx) || window.location.hash !== startHash) return;
   classes = filterClasses(classes, role);
   const uid = role.uid;
   const ga = (hash) => ctx.go(hash);
@@ -69,7 +69,7 @@ export async function pageLarareHem(ctx) {
 
   const las = await lasHem({ classes, synliga: synliga(), role, fraga });
   const rot = await oppnar;
-  if (window.location.hash !== startHash) return;
+  if (lamnad(ctx) || window.location.hash !== startHash) return;
   const members = las.members;
   const markeraKlart = (key) => {
     if (klart[key]) return;

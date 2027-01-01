@@ -8,7 +8,7 @@
 // Re-exporteras av prov-tillfallen-sida.js, som routen i app.js laddar (#271).
 // ============================================================================
 
-import { errText, esc, isTeacher, renderGate, teacherNav } from "../teacher-shared.js";
+import { errText, esc, isTeacher, lamnad, renderGate, teacherNav } from "../teacher-shared.js";
 import { getClasses } from "../data-classes.js";
 import { getStudentsByIds } from "../data-content.js";
 import { formatKlockslag } from "../class-lock.js";
@@ -52,7 +52,7 @@ export async function pageProvTillfalle(ctx) {
     rot.replaceChildren(enkelYta(bakat(), sidhuvud({ rubrik: "Prov" }), felText(errText(err))));
     return;
   }
-  if (window.location.hash !== route) return;
+  if (lamnad(ctx) || window.location.hash !== route) return;
 
   const huvud = h("div", {}), faktarad = h("p", { class: "lu-svag provl-fakta" }), knappar = h("div", {});
   const summa = h("p", { class: "lu-brod provl-summa", role: "status" }), uppdaterad = h("span", { class: "lu-svag provl-uppdaterad" });

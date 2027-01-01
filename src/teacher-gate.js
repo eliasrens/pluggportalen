@@ -11,11 +11,12 @@ import { laddaOm, masteLaddaOm, varTappad } from "./larare-ram/omstart.js";
 import { glomMal } from "./ui-grund.js";
 import { laddaLarareUi } from "./larare-ui/grund.js";
 import { lasTema } from "./larare-ui/tema.js";
-import { el, esc, icon, teacherNav } from "./teacher-shared.js";
+import { el, esc, icon, lamnad, teacherNav } from "./teacher-shared.js";
 
 /** En sida som bara admin får öppna. */
 export async function renderAdminOnly(ctx, text) {
   await laddaLarareUi();
+  if (lamnad(ctx)) return;
   const page = el(`<div class="teacher-page teacher-dark larare-ui bara-admin" data-tema="${lasTema()}"><div class="panel"><div class="msg warn">${text}</div></div></div>`);
   page.prepend(teacherNav(ctx, ""));
   ctx.app.replaceChildren(page);
@@ -25,7 +26,7 @@ export async function renderGate(ctx) {
   const har = location.hash;
   await laddaLarareUi();
   if (masteLaddaOm() && await laddaOm()) return; // en annan lärare har varit inloggad i fliken (#999)
-  if (location.hash !== har) return; // läraren hann vidare
+  if (lamnad(ctx) || location.hash !== har) return; // läraren hann vidare
   // Alltid mörk, även när läraren har valt ljust: säsongens bakgrund runt rutan är ritad för det.
   const view = el(`<div class="teacher-page teacher-dark larare-ui gate-sida">
     <a class="back-link" id="back">← Tillbaka</a>

@@ -13,7 +13,7 @@
 // ägarfälten (tillDokument) → setDoc. Osparade ändringar → lämna-vakten frågar.
 // ============================================================================
 
-import { el, esc, icon } from "../../teacher-shared.js";
+import { el, esc, icon, lamnad } from "../../teacher-shared.js";
 import { myRole } from "../../teacher-role.js";
 import { GRADES } from "../../grades.js";
 import { armeraLamnaVakt } from "../../hitta-ratt/hr-lamna-vakt.js";
@@ -44,6 +44,7 @@ export async function renderRedigera(ctx, host, { id, kopia } = {}) {
   } catch (err) {
     return fel(ctx, host, `Provet gick inte att läsa: ${err?.message || err}`);
   }
+  if (lamnad(ctx)) return;
   if ((id || kopia) && !dok) return fel(ctx, host, "Provet finns inte längre.");
   if (id && !kanAndra(dok, role)) return fel(ctx, host, "Bara läraren som skapade provet kan ändra det. Kopiera det i stället.", id);
   const st = {

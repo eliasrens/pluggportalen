@@ -19,6 +19,7 @@ import { bilagetyp } from "../bilagetyper.js";
 import { VECKODAGAR, datumKort, perVecka, tillMs, tillText } from "../veckans-laxor.js";
 import { delaVeckor, larareStatus, synligText, veckoIntervall, veckoRelativ } from "./laxl-ops.js";
 import { felText, listaLaxor, raderaLaxa, sattArkiverad } from "./laxl-data.js";
+import { lamnad } from "../../teacher-shared.js";
 import { HASH } from "./page-larare-laxor.js";
 
 const ARKIV_KEY = "pp:larare:laxor:arkiv";
@@ -60,6 +61,7 @@ export async function renderLista(ctx, host, { klass = "", meddelande = null } =
   } catch (err) {
     return visaFel(`Klasserna gick inte att läsa: ${err?.message || err}`);
   }
+  if (lamnad(ctx)) return;
   if (!mina.length) {
     return host.replaceChildren(enkelYta(sidhuvud({ rubrik: "Läxor" }), tomtLage({
       ikon: "users", rubrik: "Inga klasser än",

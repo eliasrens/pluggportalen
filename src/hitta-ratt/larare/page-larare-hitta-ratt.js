@@ -11,7 +11,7 @@
 // Arkitektur §11.9.
 // ============================================================================
 
-import { isTeacher, renderGate } from "../../teacher-shared.js";
+import { isTeacher, lamnad, renderGate } from "../../teacher-shared.js";
 import { flikar, h, knapp, knapprad } from "../../larare-ui/index.js";
 import { getParams } from "../../ui.js";
 
@@ -46,6 +46,7 @@ export async function pageLarareHittaRatt(ctx) {
     laddaCss("./hitta-ratt-larare.css", "data-hitta-ratt-larare-css"),
     p.prov ? laddaCss("../hitta-ratt.css", "data-hitta-ratt-css") : null,
   ]);
+  if (lamnad(ctx)) return;
 
   if (p.prov) {
     const fran = FLIKAR.some((f) => f.id === p.fran) ? p.fran : "mina";

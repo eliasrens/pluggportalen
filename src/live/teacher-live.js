@@ -45,13 +45,14 @@ export async function pageLarareLive(ctx) {
   activeCleanup = cleanup;
   cleanups.push(onLeaveRoute("/larare/live", () => { cleanup(); activeCleanup = null; }));
 
+  const aktuell = () => activeCleanup === cleanup; // sidan visas fortfarande
   const params = getParams();
   if (params.id) {
     const { mountProjector } = await import("./projector.js");
+    if (!aktuell()) return;
     return mountProjector(ctx, params.id, { cleanups, uid, screen: params.skarm === "elev" });
   }
 
-  const aktuell = () => activeCleanup === cleanup; // sidan visas fortfarande
   teacherNav(ctx, "live");
   const rot = await oppnaYta(ctx, { cls: "live-sida", laddar: params.historik ? "Laddar matchen…" : "Laddar Live…", stilar: ["former.css", "live.css"] });
   if (!aktuell()) return;

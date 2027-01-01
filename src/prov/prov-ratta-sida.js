@@ -17,7 +17,7 @@
 // prov-ratta.css (.provl-r-) + prov-resultat.css (svaren).
 // ============================================================================
 
-import { errText, isTeacher, renderGate, teacherNav } from "../teacher-shared.js";
+import { errText, isTeacher, lamnad, renderGate, teacherNav } from "../teacher-shared.js";
 import { getClasses } from "../data-classes.js";
 import { onKlass } from "../teacher-classes-store.js";
 import { getStudentsByIds } from "../data-content.js";
@@ -78,7 +78,7 @@ export async function pageProvRatta(ctx) {
     rot.replaceChildren(enkelYta(tillbaka("Provtillfällen", LISTA), sidhuvud({ rubrik: "Rätta prov" }), felText(errText(err))));
     return;
   }
-  if (window.location.hash !== route) return;
+  if (lamnad(ctx) || window.location.hash !== route) return;
   rattningsVy(ctx, rot, data, elever, q);
 }
 

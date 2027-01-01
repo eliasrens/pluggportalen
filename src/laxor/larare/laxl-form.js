@@ -14,7 +14,7 @@
 // och nästa fredag.
 // ============================================================================
 
-import { el, esc, icon } from "../../teacher-shared.js";
+import { el, esc, icon, lamnad } from "../../teacher-shared.js";
 import { h, sidhuvud } from "../../larare-ui/index.js";
 import { enkelYta, felText as felRad } from "../../larare-undervisning/vy.js";
 import { filterClasses, myRole } from "../../teacher-role.js";
@@ -45,6 +45,7 @@ export async function renderForm(ctx, host, { id, kopia, mall, klass } = {}) {
   } catch (err) {
     return fel(ctx, host, `Läxan gick inte att läsa: ${err?.message || err}`);
   }
+  if (lamnad(ctx)) return;
   if ((id || kopia) && !kalla) return fel(ctx, host, "Läxan finns inte längre.");
   if (id && !mina.some((c) => c.id === kalla.classId)) return fel(ctx, host, "Läxan hör till en klass som du inte har.");
   if (!mina.length) return fel(ctx, host, "Du har inga klasser än – läxor läggs upp till en klass.");

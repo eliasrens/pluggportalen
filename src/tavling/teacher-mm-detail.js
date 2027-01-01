@@ -12,7 +12,7 @@
 // gången den öppnas här (archiveIfEnded).
 // ============================================================================
 
-import { el, esc } from "../teacher-shared.js";
+import { el, esc, lamnad } from "../teacher-shared.js";
 import { getClasses } from "../data-classes.js";
 import { avsnitt, bekrafta, h, knapp, knapprad, sidhuvud, tomtLage } from "../larare-ui/index.js";
 import { besked, enkelYta, felText, tillbaka } from "../larare-undervisning/vy.js";
@@ -79,7 +79,7 @@ export async function renderCompetitionDetail(ctx, rot, api, cid) {
 
   async function draw(flash = "") {
     const [comp, classes] = await Promise.all([api.getCompetition(cid), getClasses().catch(() => [])]);
-    if (window.location.hash !== startHash) return;
+    if (lamnad(ctx) || window.location.hash !== startHash) return;
     const bakat = tillbaka("Mattematchen", HASH);
     if (!comp) {
       rot.replaceChildren(enkelYta(bakat, sidhuvud({ rubrik: "Mattematchen" }), tomtLage({ ikon: "trophy", rubrik: "Tävlingen finns inte", text: "Den kan ha tagits bort." })));
@@ -94,7 +94,7 @@ export async function renderCompetitionDetail(ctx, rot, api, cid) {
       } catch (err) {
         archiveErr = err.message;
       }
-      if (window.location.hash !== startHash) return;
+      if (lamnad(ctx) || window.location.hash !== startHash) return;
     }
 
     const kvitto = besked(), fraga = plats(), andra = h("div", {});

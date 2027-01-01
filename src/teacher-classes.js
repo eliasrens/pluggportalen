@@ -14,28 +14,25 @@
 // med skapa-formuläret i teacher-classes-create.js).
 // ============================================================================
 
-import { TEACHER_TABS, el, esc, isAdmin, isTeacher, renderGate } from "./teacher-shared.js";
+import { el, esc, isTeacher, lamnad, renderGate } from "./teacher-shared.js";
 
 let vy = null; // vyns modul, när den har laddats
-
-/** Gick läraren vidare till en adminsida medan modulerna laddades? Då står adminbeskedet kvar. */
-const bytteTillAdmin = () => !isAdmin() && TEACHER_TABS.some((t) => t.admin && t.hash === window.location.hash.split("?")[0]);
 
 export async function pageLarareKlassen(ctx) {
   ctx.renderTopbar();
   if (!isTeacher()) return renderGate(ctx);
-  if (bytteTillAdmin()) return;
   if (vy?.visaKlassen()) return; // från en sida under Klassen till en annan
 
   ctx.app.replaceChildren(el(`<div class="spinner">Laddar klasser…</div>`));
   try {
     vy = await import("./teacher-mina-klasser.js");
   } catch (err) {
+    if (lamnad(ctx)) return;
     ctx.app.replaceChildren(
       el(`<div class="teacher-page"><div class="panel"><div class="msg error">
         Kunde inte ladda klassvyn – ladda om sidan om en stund. (${esc(err.message)})</div></div></div>`)
     );
     return;
   }
-  if (!bytteTillAdmin()) return vy.mountKlassen(ctx);
+  if (!lamnad(ctx)) return vy.mountKlassen(ctx);
 }

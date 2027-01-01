@@ -9,7 +9,7 @@
 //   * Vänliga tomtillstånd (emptyState).
 //   * renderGate: lärarspärren, laddas lat ur teacher-gate.js.
 //
-// Sidorna anropas från app.js router med ctx = { app, go, renderTopbar }.
+// Sidorna anropas från app.js router med ctx = { app, go, renderTopbar, galler }.
 // ============================================================================
 
 import { isAdmin, isTeacher } from "./auth.js";
@@ -151,12 +151,18 @@ export async function copyText(text, btn) {
 // --- Gemensam navigation & sidhuvud ----------------------------------------
 
 /**
+ * Har läraren gått vidare sedan sidan öppnades? Fråga efter varje väntan, innan något ritas i ctx.app:
+ * annars lägger sig en sen sida över den nya. ctx.galler() kommer från routern (larareCtx i app.js).
+ */
+export const lamnad = (ctx) => ctx.galler?.() === false;
+
+/**
  * Lazy route-handler för en lärarflik: laddar sidmodulen med import() och visar
  * ett snällt fel om modulen inte kan hämtas (t.ex. mitt i en Pages-utrullning,
  * #271) i stället för en evig spinner. admin-flikar spärras för årskurskonton
  * med ett vänligt besked (#679) – reglerna (#678) spärrar på riktigt.
  */
-function lazyPage(load, fn, admin = false) {
+export function lazyPage(load, fn, admin = false) {
   return async (ctx) => {
     if (admin && isTeacher() && !isAdmin()) return renderAdminOnly(ctx);
     let mod;
@@ -165,11 +171,13 @@ function lazyPage(load, fn, admin = false) {
     } catch (err) {
       return loadFailed(ctx, err);
     }
+    if (lamnad(ctx)) return;
     return mod[fn](ctx);
   };
 }
 
 function loadFailed(ctx, err) {
+  if (lamnad(ctx)) return;
   ctx.renderTopbar();
   // Utan .teacher-dark: lärarsidans färger laddas med sidan, och de kan också saknas.
   ctx.app.replaceChildren(el(`<div class="teacher-page"><div class="panel"><div class="msg error">

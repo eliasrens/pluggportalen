@@ -8,7 +8,7 @@
 // utan klasskontroll, läraren får provspela alla.
 // ============================================================================
 
-import { teacherNav } from "../../teacher-shared.js";
+import { lamnad, teacherNav } from "../../teacher-shared.js";
 import { enkelYta, felText, tillbaka } from "../../larare-undervisning/vy.js";
 import { huvud, oppnaSida } from "../../larare-material/sida.js";
 import { arEget } from "../hr-egna.js";
@@ -17,6 +17,7 @@ import { hamtaOfficielltPack, hamtaPack, laddaOmraden } from "./lhr-data.js";
 
 export async function provspela(ctx, packId, hem) {
   const visaFel = async (text) => {
+    if (lamnad(ctx)) return;
     teacherNav(ctx, "spel");
     const rot = await oppnaSida(ctx, { laddar: "" });
     rot?.replaceChildren(enkelYta(tillbaka("Hitta rätt!", hem), huvud(ctx, { rubrik: "Provspelet gick inte att starta" }), felText(text)));
@@ -29,6 +30,8 @@ export async function provspela(ctx, packId, hem) {
   } catch (err) {
     return visaFel(err?.message || "Kontrollera uppkopplingen och försök igen.");
   }
+  const { spelaPack } = await import("../hr-spel.js");
+  if (lamnad(ctx)) return;
   // Elevens spelvy saknar lärarsidans ram – centrera den så länge provspelet pågår.
   ctx.app.classList.add("lhr-prov");
   const lamna = () => {
@@ -37,6 +40,5 @@ export async function provspela(ctx, packId, hem) {
     window.removeEventListener("hashchange", lamna);
   };
   window.addEventListener("hashchange", lamna);
-  const { spelaPack } = await import("../hr-spel.js");
-  await spelaPack({ id: pack.id }, { pack, data: provData(pack, omradesIds), prov: true, hem });
+  await spelaPack({ id: pack.id }, { pack, data: provData(pack, omradesIds), prov: true, hem, galler: ctx.galler });
 }
