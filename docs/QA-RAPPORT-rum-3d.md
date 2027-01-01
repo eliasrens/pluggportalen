@@ -20,7 +20,7 @@ Görs av den som sköter utläggningen, i den här ordningen, **efter ditt ja**.
 ### Klart
 
 - **Rummet** är tomt första gången. Allt eleven äger ligger i lådan. Högst fem djur får plats i varje rum.
-- **Det gamla rummet är orört:** 572 uppgifter var lika före och efter en hel runda ([så mättes det](#uppgifterna-i-databasen)).
+- **Det gamla rummet är orört:** av 572 uppgifter var 568 lika efter en hel runda. De fyra andra ändrade eleven själv, med en tugga pizza och ett ägg som kläcktes ([så mättes det](#uppgifterna-i-databasen)).
 - **Eleven kan** gå, sitta, sova, tända lampor, äta, sköta djuren, byta kläder, gå till nästa rum och besöka en kamrat.
 - **Rumstid** är av från början. Läraren slår på den, och klockan börjar direkt.
 - **Farten** klarar målen på en bärbar dator med Intel-grafik.
@@ -144,7 +144,7 @@ De 37 plaggen:
 
 ## 1. Så testades det
 
-- **Version:** `9d32e4ab`, provad 31 december 2026 och 1 januari 2027. Jämfört med `main` i `9e32f1d3`. Efter provrundan togs `66a7bf02` in, där bara en knapps utseende är ändrad (`src/styles/65-rum-3d.css`, `src/styles.css` och ett nytt test). På den koden kördes alla 50 testfiler som börjar på `rum3d-` om, och knappen provades i fem skärmbredder.
+- **Version:** `9d32e4ab`, provad 31 december 2026 och 1 januari 2027. Jämfört med `main` i `9e32f1d3`. Efter provrundan togs `66a7bf02` in, där bara en knapps utseende är ändrad (`src/styles/65-rum-3d.css`, `src/styles.css` och ett nytt test). På den koden kördes alla 50 testfiler som börjar på `rum3d-` om, och knappen provades i fem skärmbredder. Där kördes också en hel runda i provappen igen, alla plagg i panelen Kläder och Rumstiden mot emulatorn.
 - **Dator:** en bärbar med Intel Core i5-12450H, 16 GB minne, Linux och Chrome 159 utan fönster. Den inbyggda Intel-grafiken ritade, om inget annat står.
 - **Mus, tangentbord och finger** skickades av skript till webbläsaren. Pekskärmen är efterliknad, 390 × 844.
 
@@ -167,16 +167,11 @@ De 37 plaggen:
 - En riktig lektion med många elever samtidigt.
 - Att skicka draken på guldjakt från 3D-rummet i appen. Serverns del är provad i testerna.
 - Två riktiga flikar som möblerar samtidigt. Den andra flikens ändring lades in i databasen av skriptet.
-- Att eleven pluggar, får mynt och därefter mer Rumstid. Skriptet lade in mynten.
+- Vägen tillbaka från en övning till rummet med klick. Skriptet hittade inte knappen och bytte adress.
 - Tappat nät på riktigt. Låtsasdatabasen nekade eller var tyst, men nätet var aldrig avstängt.
-- Att klicka på en kamrats hus i byn och komma till 3D-rummet.
-- Webbläsarens egen bakåtknapp, och alla resor med klick. Skriptet bytte adress.
-- Att figuren lyfter när eleven hoppar. Testerna provar hoppet.
-- Att ta på säsongsplagg och höga hattar i panelen Kläder.
+- Webbläsarens egen bakåtknapp. Skriptet gick bakåt i webbläsarens historik, och det är samma sak för appen.
 - En riktig dator utan WebGL. Skriptet stängde av det.
-- Att äta i samma runda som de 572 uppgifterna jämfördes. Maten provades för sig.
-- Att Rumstiden tar slut mot emulatorn. Det är sett i provappen.
-- Att byta till rum 2 mot emulatorn. Köpet och knappen Rum 2 är sedda där, men skriptet hittade inte knappen. Bytet är sett i provappen.
+- Att det eleven ställer i rum 2 sparas mot emulatorn. Köpet, bytet och möbleringen är sedda där. Att det sparas är sett i provappen.
 - Klassvyn hos läraren, där elevernas figurer och färger syns. Listan den läser har test.
 - Varför minnet ökade med 1,4 MB när rummet öppnades elva gånger i rad.
 
@@ -191,14 +186,14 @@ Där själva handlingen var **efterliknad** står det i raden, och då står den
 | --- | --- |
 | Elev med 2D-rum öppnar 3D första gången | Tomt rum. Alla möbler låg i lådan i rätt antal, också de som står framme i 2D |
 | Möblera | Dra, vrid, ångra, lägg i lådan, väggfärg, golv och fönster. Allt stod kvar efter omladdning |
-| Gå in | Sitta, resa sig, sova, tända och släcka, och genom dörren till nästa rum och tillbaka. Hoppknappen trycktes utan fel, men ingen läste av att figuren lyfte |
+| Gå in | Sitta, resa sig, sova, tända och släcka, och genom dörren till nästa rum och tillbaka. Figuren lyfter 0,89 m i ett hopp och landar på golvet igen |
 | Maten | Åtta rätter åts upp helt, fyra tuggor var: borta från rummet, hel i lådan. Pizzan och tårtan provades tidigare, i #1019 |
 | Djuren | Ett sjätte djur får nej. Klappa, döpa, hö, gåva (+8 mynt), Mysterymat och magiskt bär. Ett ägg kläcktes. Tecken som `<b>` i ett namn blir vanlig text |
-| Kläder | Keps och halsduk byttes i panelen Kläder och sparades. 14 säsongsplagg på 12 säsongsfigurer visades i 3D i soffan. De låg på figuren från start |
+| Kläder | Keps och halsduk byttes i panelen Kläder och sparades. 14 säsongsplagg på 12 säsongsfigurer visades i 3D i soffan. De låg på figuren från start. Alla 33 plagg som finns i 3D gick att ta på i panelen, på räven |
 | Höga hattar i soffa och fåtölj mot väggen | Sju hattar på räven och fyra på elefanten, pingvinen och grodan. Minst 43 cm till väggen. Hattarna låg på figuren från start |
-| Besök, vägen dit efterliknad | Skriptet öppnade kamratens adress i stället för att klicka på huset i byn. Dana: gå, sitta, sova och lampor, noll skrivningar, och omladdning fungerar. Bilal: "har inte möblerat i 3D än". Emil: låst. En elev i en annan klass: tillbaka till byn |
-| Resor, delvis efterliknat | **Gå ut** och skylten till byn klickades. De andra resorna mellan rum, hus och by, och snabbt ut och in, gjordes genom att skriptet bytte adress och gick bakåt i historiken |
-| Rumstid, delvis efterliknat | Provappens knapp **Byt Rumstid i 4B** slog på. Klockan gick till noll av sig själv, med förkortad tid. Fel svar gav inget, två rätt gav 20 sekunder. Skriptet lade in tre mynt i dagens kvitto, och det gav 30 sekunder. Omladdning gav ingen tid tillbaka. Av igen: klockan försvann och inget mer skrevs. Lärarens egen sida provades mot emulatorn |
+| Besök | Klick på Danas hus i byn och in genom dörren till 3D-rummet. Dana: gå, sitta, sova och lampor, noll skrivningar, och omladdning fungerar. Bilal: "har inte möblerat i 3D än". Emil: låst. En elev i en annan klass: tillbaka till byn |
+| Resor | Med klick: eget hus, rummet, **Gå ut**, skylten till byn, Danas hus och Danas rum. Sedan bakåt i historiken hela vägen hem, in i rummet och ut igen. Snabbt ut och in provades genom att skriptet bytte adress |
+| Rumstid, mynten efterliknade | Provappens knapp **Byt Rumstid i 4B** slog på. Klockan gick till noll av sig själv, med förkortad tid. Fel svar gav inget, två rätt gav 20 sekunder. Skriptet lade in tre mynt i dagens kvitto, och det gav 30 sekunder. Riktiga mynt provades mot emulatorn. Omladdning gav ingen tid tillbaka. Av igen: klockan försvann och inget mer skrevs. Lärarens egen sida provades mot emulatorn |
 | Litet rum, fullt | Går att gå in, med tipset "Det är trångt här" |
 | 40 och 60 saker | Går att öppna och gå in. Sak 61 får nej |
 | Sju rum | Alla går att byta mellan. Tre fåtöljer gick att ställa ut, inte fler än eleven äger |
@@ -213,7 +208,7 @@ Där själva handlingen var **efterliknad** står det i raden, och då står den
 | Efterliknad pekskärm | Dra ut en soffa, nypa, gå med plattan, och knappen "Sätt dig" |
 | Namnskyltar på mobil | Går att läsa på nivåerna Mellan och Hög. Skriptet valde Hög |
 
-**Appen mot emulatorn**, med de riktiga reglerna, serverns kod och påhittade konton som loggar in på riktigt. Kördes på `9d32e4ab`, och skillnaden mot `66a7bf02` är bara knappens stil och ett nytt test:
+**Appen mot emulatorn**, med de riktiga reglerna, serverns kod och påhittade konton som loggar in på riktigt. Kördes på `9d32e4ab`. Raderna om att Rumstiden tar slut, Plugga och Rum 2 kördes på `66a7bf02`. Skillnaden är bara knappens stil och ett nytt test:
 
 | Prov | Vad som hände |
 | --- | --- |
@@ -221,14 +216,21 @@ Där själva handlingen var **efterliknad** står det i raden, och då står den
 | Bråkdraken | Panelen visar rätt nivå och stjärnor. Nytt namn sparades av servern, och skylten i rummet och Bråkresan visade det direkt |
 | Shoppen | En fåtölj kostade 150 mynt och låg i lådan. Extra rum kostade 250, och knappen Rum 2 fanns direkt |
 | Lärare och elev i var sitt fönster | Läraren slog på Rumstid, och elevens klocka började utan omladdning. Av igen: klockan försvann |
+| Rumstiden tar slut | Nästan all tid var använd från start. Klockan gick från 0:23 till noll av sig själv, och rutan "Rumstiden är slut" kom |
+| Plugga och få mer tid | Eleven klickade **Plugga** i rutan och gjorde övningen Para ihop utan fel. Den gav 32 mynt. Tillbaka i rummet stod klockan på 5:18. 32 mynt ger 320 sekunder. Skriptet bytte adress på vägen tillbaka, för det hittade inte knappen |
+| Rum 2 | Köpt, bytt till och en bokhylla utställd. Att den sparades kontrollerades inte |
 | Elevens gamla uppgifter efteråt | Bara mynten och drakens namn var ändrade, för att eleven köpte och döpte om |
 
 ### Uppgifterna i databasen
 
-En hel runda i provappen med möblering, gång, besök, resor och omladdning. Alla 572 uppgifter som fanns före var lika efteråt. Av dem hör 85 till
-2D-rummet och 28 till gården. Det enda nya var 3D-rummet och listan som klassbyn alltid sparar.
+En hel runda i provappen med möblering, gång, en tugga pizza, besök, resor och omladdning. Av de 572 uppgifter som fanns före var 568 lika efteråt. Fyra ändrades:
 
-Mat, hö, gåvor, bär, namn och kläder var inte med i rundan. De provades för sig och ändrade bara det eleven själv gjorde.
+- Antalet tuggor på pizzan gick från 2 till 3, för att eleven åt.
+- Tre uppgifter om ett ägg ändrades, för att det kläcktes: djurets art, tiden och hur stort djuret är.
+
+Ingen av de 85 uppgifterna om 2D-rummet och ingen av de 28 om gården ändrades. Det nya var 3D-rummet och listan som klassbyn alltid sparar.
+
+Hö, gåvor, bär, namn och kläder var inte med i rundan. De provades för sig och ändrade bara det eleven själv gjorde.
 
 | Dator | Mobil |
 | --- | --- |
@@ -265,7 +267,7 @@ Alla tre målen klarades. Talen står i [tabellen](#ändras-när-kläderna-komme
 | Flera rum som i dag, bara köpta | Ja | Sett med tre och sju rum. `rum3d-lada.test.js`: alla 64 kombinationer har samma antal, ordning och storlek som i 2D |
 | Rumstid av från början, läraren slår på | Ja | Sett. `rumstid-reglage.test.js`, `rum3d-rumstid-lage.test.js` |
 | Allt från 2D-rummet finns i 3D, även besök | Ja, utom det som är valt bort | Sett. Listan med varje sak: [AVPRICKNING.md](rum-3d/AVPRICKNING.md). Bortvalt: spegelvända, flytta dörrar och gå till gården |
-| 2D-uppgifterna ändras aldrig | Ja | 572 av 572 uppgifter lika efter en hel runda. `rum3d-andra.test.js`: 250 elever med 40 ändringar var. `firestore-rules-rum3d.test.js` mot de riktiga reglerna |
+| 2D-uppgifterna ändras aldrig | Ja | Alla 85 uppgifter om 2D-rummet var lika efter en hel runda. `rum3d-andra.test.js`: 250 elever med 40 ändringar var. `firestore-rules-rum3d.test.js` mot de riktiga reglerna |
 | Minst 40 bilder/s, aldrig under 25, högst 120 ritanrop | Ja, på den här datorn | [Talen](#ändras-när-kläderna-kommer-in) och [hur de mättes](#3-farten). Inte mätt på elevernas datorer |
 | En sak utan 3D-recept visas platt och försvinner aldrig | Ja | Alla 114 saker som kan stå i rummet har recept i dag, så den platta bilden syns inte i appen. Den provas i `rum3d-recept.test.js`. En sak som koden inte alls känner igen blir ett paket med frågetecken: tolv sådana sedda, ingen försvann |
 | `RUM-3D.md` visar vägen tillbaka till 2D | Ja | [Vägen tillbaka](RUM-3D.md#vägen-tillbaka). Provad i en kopia i #1021 och #1042, inte om här |
