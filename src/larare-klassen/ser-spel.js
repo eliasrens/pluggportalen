@@ -6,7 +6,7 @@
 // höger: nivåerna i Läsresan och Ekvationsresan, Bråkresans rekommendationer, schackets
 // partier och topplista och Matchdagens frågor. Därunder Prov och Mattematchen, som syns
 // av sig själva, och Byar (bara admin, hopfällt).
-// Rumstid får sin plats efter spelen, före Byar (val 10). Här finns ingen rad för den än.
+// Rumstid ligger efter spelen, före Byar (val 10), i rumstid.js.
 // ============================================================================
 
 import { TOGGLABLE_MODULES, normalizeElevModuler } from "../gamemode-visibility.js";
@@ -15,6 +15,7 @@ import { klassHash } from "../teacher-mina-val.js";
 import { klassPanel } from "./elev-panel.js";
 import { klassniva, startniva } from "./klass-niva.js";
 import { modulPa, sattModuler } from "./moduler.js";
+import { rumstidsdel } from "./rumstid.js";
 import { del, fallMedAdress, hamtaTill } from "./sida.js";
 
 /** Vad delen är, dess flik i Hur går det? och stället där läraren provar den själv. */
@@ -159,6 +160,7 @@ export function spelOchDelar(vy) {
     h("span", { class: "lu-vaxer lu-radtext" }, h("span", { class: "lu-radnamn" }, s.namn), h("span", { class: "lu-svag" }, `${s.text} Går inte att stänga av här.`)),
     (admin || !s.admin) && lank(s.till, s.hash)))));
 
+  const rumstid = rumstidsdel(cls, { andrat: () => { if (oppen?.id === "rumstid") oppen.andrad(); } });
   let byform = null;
   const byar = admin ? fallMedAdress(vy, "byar", { rubrik: "Byar som klassen ser", rita: () => {
     const vard = h("div");
@@ -166,19 +168,20 @@ export function spelOchDelar(vy) {
     return vard;
   } }) : null;
   return {
-    el: h("div", { class: "lu-spalter kl-spel" }, meny, h("div", {}, sjalva, byar && h("div", { class: "kl-byardel" }, byar.el))),
+    el: h("div", { class: "lu-spalter kl-spel" }, meny, h("div", {}, sjalva, rumstid.el, byar && h("div", { class: "kl-byardel" }, byar.el))),
     byar,
     /** Klassen har sparats från en sida som läraren har lämnat. */
     synka() {
       synka();
+      rumstid.synka();
       oppen?.andrad();
       byform?.synka?.();
     },
     panel(id) {
       const m = TOGGLABLE_MODULES.find((x) => x.id === id);
-      if (!m) return null;
+      if (!m && id !== "rumstid") return null;
       byar?.slapp(); // adressen visar delen nu
-      const p = panel(vy, m, { synkaRad: synka });
+      const p = m ? panel(vy, m, { synkaRad: synka }) : rumstid.panel();
       oppen = { id, andrad: p.andrad };
       return { ...p, stada: () => { p.stada(); oppen = null; } };
     },

@@ -18,7 +18,7 @@
 //   4. Kör test/larare-sok.test.js och test/larare-sok-inventering.test.js. De kontrollerar
 //      att adressen finns, att sidan läser det som står efter ? och att rollen stämmer.
 //
-// Exempel: när reglaget för Rumstid finns under Vad eleverna ser blir det en rad i sida("ser"):
+// Exempel: reglaget för Rumstid under Vad eleverna ser är en rad i sida("ser"):
 //      f("Rumstid", "del=spel&oppen=rumstid", "tid i rummet, möblera, hur länge får de vara i rummet"),
 //
 // En sak som gäller en viss elev, ett visst prov eller en viss match leder till sidan där man
@@ -72,6 +72,7 @@ export const FUNKTIONER = [
     f("Schack för klassen", "del=spel&oppen=schack", "schack på eller av, slå på schack, stäng av schack, tillåt schack"),
     f("Schackpartier och topplista", "del=spel&oppen=schack", "pågående partier, titta på parti, avsluta parti, alla partier, topplistan, dölj topplistan, nollställ topplistan"),
     f("Matchdagen för klassen", "del=spel&oppen=matchdagen", "fotboll, matchdagen på eller av, frågor i matchdagen, klassens inställningar"),
+    f("Rumstid", "del=spel&oppen=rumstid", "tid i rummet, möblera, hur länge får de vara i rummet"),
     f("Byar som klassen ser", "del=spel&oppen=byar", "byar, grannbyar, andra klassers byar, besöka, dölj för alla andra klasser, spara byar, visa för alla", ADMIN),
   ]),
   sida("hur", "statistik, resultat, framsteg, översikt, följa upp, behöver hjälp, sticker ut, hur ligger klassen till, vilka har övat", [
