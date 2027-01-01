@@ -1,7 +1,7 @@
 # QA-rapport: lärarsidans nya design (#999, epic #985)
 
 **Läget: nästan klart. Två fel ska rättas före `main`.** Allt läraren gör varje dag fungerar: konton, läxor, prov, rättning, mynt,
-Live och utloggning. Alla tester är gröna, och elevens sidor ser ut som förut.
+Live och utloggning. Testerna är gröna, utom fyra filer som ska köras om. Elevens sidor ser ut som förut.
 
 Det som är öppet:
 1. **Det man skriver kan försvinna** om man byter sida snabbt på ett långsamt nät. Felet finns redan på dagens sida. Se fel 3.
@@ -131,11 +131,12 @@ elevens rad. Avbryt är förvalt, så inget tas bort av misstag. På de andra si
 
 ### Alla tester i node (`06d5dc55`)
 
-456 filer, 6 368 tester: 6 367 godkända och 1 överhoppat. Firebase-paketen var på plats. I första körningen föll fyra, eftersom kopian inte är
-ett git-repo och testerna frågar git. Med git tillgängligt är deras fyra filer gröna, 106 av 106.
+456 filer, 6 368 tester: 6 363 godkända, 1 överhoppat och 4 röda. Firebase-paketen var på plats. De fyra frågar git, och kopian är inget git-repo:
+`fraga-karna-sync`, `klass-schema-larare`, `klass-schema` och `mynt-dag`. De kördes sedan med git och blev gröna, men på ett olämpligt sätt.
+**De fyra filerna ska därför göras om** i en fristående klon. Den första körningen lämnade två tomma commits på grenen, `23c61d31` och
+`959ea33b`, som inte ändrar några filer.
 
-**Misstag i QA-körningen:** kopian fick låna arbetskopians git-repo genom `GIT_DIR`. Ett av testerna gör egna commits, och därför hamnade två
-tomma commits med namnet "t" på grenen. Inga filer ändrades av dem. Gör inte så: låt kopian få ett eget git-repo i stället.
+Test som behöver git körs i en egen kopia med eget `git init` eller i en fristående klon, aldrig med `GIT_DIR` eller `GIT_WORK_TREE`.
 
 ### Tester mot emulatorn
 
@@ -161,7 +162,8 @@ firebase emulators:exec --config firebase.demo2.json --project demo-997 --only f
 `firebase.demo2.json` är samma fil med Realtime Database tillagd. Regel- och functionsfilerna kördes en i taget.
 
 Det här blev rött på vägen, och berodde på körningen, inte på appen:
-- **`importera-elever`, test 14** frågar git om en mapp är ignorerad, och kopian är inget git-repo. Grönt när git finns.
+- **`importera-elever`, test 14** frågar git om en mapp är ignorerad, och kopian är inget git-repo. Grönt när git finns. Se ovan hur
+  sådana test ska köras.
 - **`elevkonto-klient`, `deleteStudent`** blir rött om `importera-elever` körs före i samma emulator, eftersom dess klasser ligger kvar.
   Körs alla fem i ett kommando tar node dem i bokstavsordning, och då är det grönt. `main` ger samma resultat i båda fallen.
 - **18 regelfiler** blev röda när emulatorns Java-minne på 512 MB tog slut efter ungefär 50 filer. Gröna i en ny emulator med samma gräns.
@@ -315,6 +317,7 @@ Projektorn visade eleverna, rätt andel rätta svar, felsvaret och pallen. Resul
 ## Del 3. Inte provat
 
 **Görs efter granskningen**
+- De fyra testfilerna som behöver git körs om i en fristående klon.
 - Fel 3 och 4 provas igen när de är rättade.
 
 **Inte provat i webbläsaren**
