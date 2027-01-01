@@ -72,7 +72,7 @@ body:has(.mk-page) .container { max-width: none; margin: 0; padding: 0; }
 .teacher-dark.larare-ui .btn:hover { border-color: var(--lu-markering); background: none; filter: none; }
 .teacher-dark.larare-ui .btn:active { transform: none; box-shadow: none; }
 .teacher-dark.larare-ui .btn:focus-visible { outline: 2px solid var(--lu-markering); outline-offset: 3px; }
-.teacher-dark.larare-ui .btn:disabled { border-color: var(--lu-linje); background: none; color: var(--lu-text-svag); opacity: 1; cursor: default; }
+.teacher-dark.larare-ui .btn:is(:disabled, [aria-disabled="true"]) { border-color: var(--lu-linje); background: none; color: var(--lu-text-svag); opacity: 1; cursor: default; }
 .teacher-dark.larare-ui .btn.ghost { padding: 0 var(--lu-avst-4); border-color: transparent; text-decoration: underline 1px var(--lu-kant); text-underline-offset: 6px; font-weight: 550; }
 .teacher-dark.larare-ui .btn.ghost:hover { border-color: transparent; text-decoration-color: currentColor; }
 .teacher-dark.larare-ui .btn.ghost:disabled { text-decoration: none; }

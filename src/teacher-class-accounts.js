@@ -21,6 +21,7 @@ import { renderAccountEditor, credentialsPanel } from "./teacher-login-cards.js"
 import { fordelaMynt } from "./teacher-elever-val.js";
 import { folj, iTur } from "./larare-klassen/tur.js";
 import { egetFormular } from "./larare-klassen/vakt.js";
+import { medanSparar } from "./teacher-bekrafta.js";
 // credentialsPanel bor i teacher-login-cards.js (fil-cap, #440) – exportnamnet
 // behålls här för befintliga importörer (preview/preview-larare.html).
 export { credentialsPanel };
@@ -139,7 +140,7 @@ export function wireGiveCoins(row, student, onGiven) {
   const giveBtn = row.querySelector(".gc-give");
   const flashEl = row.querySelector(".gc-flash");
   const given = vaktaMynt(row, amountEl, giveBtn);
-  giveBtn.addEventListener("click", async () => {
+  giveBtn.addEventListener("click", () => medanSparar(giveBtn, async () => {
     // Samma gräns som Ge hela klassen mynt (#805 F3): heltal 1–1000.
     const { antal: amount, fel } = fordelaMynt(amountEl.value);
     if (fel) {
@@ -147,7 +148,6 @@ export function wireGiveCoins(row, student, onGiven) {
       amountEl.focus();
       return;
     }
-    giveBtn.disabled = true;
     flashEl.innerHTML = `<span class="hint">Ger mynt…</span>`;
     try {
       await folj(data.addCoins(amount, student.id));
@@ -159,10 +159,8 @@ export function wireGiveCoins(row, student, onGiven) {
     } catch (err) {
       given(null);
       flashEl.innerHTML = `<span class="gc-err">Kunde inte ge mynt: ${esc(errText(err))}</span>`;
-    } finally {
-      giveBtn.disabled = false;
     }
-  });
+  }));
 }
 
 export function avatarSelectHtml(sel) {
@@ -189,12 +187,11 @@ export function renderNameEditor(host, s, onSaved) {
   let sparat = ifyllt();
   const koll = egetFormular(host.querySelector(".et-namnruta"), { knapp: host.querySelector(".mm-save"), text: "Spara eller stäng rutan innan du går vidare.", osparat: () => ifyllt() !== sparat });
   host.querySelector(".mm-namn").focus();
-  host.querySelector(".mm-save").addEventListener("click", async (e) => {
-    const btn = e.currentTarget;
+  const btn = host.querySelector(".mm-save");
+  btn.addEventListener("click", () => medanSparar(btn, async () => {
     const namn = host.querySelector(".mm-namn").value.trim();
     const avatarId = host.querySelector(".avatar-sel").value;
     if (!namn) return void (saveFlash.innerHTML = `<span class="gc-err">Namn saknas.</span>`);
-    btn.disabled = true;
     try {
       await data.upsertStudent(s.id, { namn, avatarId });
       s.namn = namn;
@@ -205,10 +202,8 @@ export function renderNameEditor(host, s, onSaved) {
       if (onSaved) onSaved();
     } catch (err) {
       saveFlash.innerHTML = `<span class="gc-err">${esc(errText(err))}</span>`;
-    } finally {
-      btn.disabled = false;
     }
-  });
+  }));
 }
 
 /**

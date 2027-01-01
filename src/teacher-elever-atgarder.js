@@ -18,7 +18,7 @@ import { el, errText, esc, icon } from "./teacher-shared.js";
 import { coinIcon } from "./icons.js";
 import { andraKlassensElever, giveCoinsHtml, renderAddExisting, renderCreateAccounts, renderNameEditor, vaktaMynt, wireGiveCoins } from "./teacher-class-accounts.js";
 import { fordelaMynt } from "./teacher-elever-val.js";
-import { bekrafta } from "./teacher-bekrafta.js";
+import { bekrafta, stangMedEscape } from "./teacher-bekrafta.js";
 import { inloggning, sagMissat } from "./larare-klassen/missat.js";
 import { folj, syns } from "./larare-klassen/tur.js";
 import { farLamna } from "./larare-klassen/vakt.js";
@@ -30,6 +30,7 @@ const ram = (host, titel, stang) => {
     <div class="et-panelkropp"></div>
   </div>`);
   box.querySelector(".et-stang").addEventListener("click", stang);
+  stangMedEscape(box, stang);
   host.replaceChildren(box);
   host.hidden = false;
   return box.querySelector(".et-panelkropp");
@@ -117,8 +118,15 @@ export function oppnaKlasspanel(host, typ, { cls, students, medlemmar, stang, sa
   const amountEl = kropp.querySelector(".gc-amount");
   const flash = kropp.querySelector(".gc-flash");
   const bekraftaHost = kropp.querySelector(".et-mynt-bekrafta");
-  const given = vaktaMynt(kropp, amountEl, kropp.querySelector(".gc-give"));
-  kropp.querySelector(".gc-give").addEventListener("click", () => {
+  const ge = kropp.querySelector(".gc-give");
+  const given = vaktaMynt(kropp, amountEl, ge);
+  /** Frågan försvinner. Stod fokus i den går det till knappen som öppnade den. */
+  const stangFragan = () => {
+    const inne = bekraftaHost.contains(document.activeElement);
+    bekraftaHost.replaceChildren();
+    if (inne) ge.focus();
+  };
+  ge.addEventListener("click", () => {
     const { antal, fel } = fordelaMynt(amountEl.value);
     if (fel) return void (flash.innerHTML = `<span class="gc-err">${esc(fel)}</span>`, amountEl.focus());
     flash.innerHTML = "";
@@ -127,7 +135,7 @@ export function oppnaKlasspanel(host, typ, { cls, students, medlemmar, stang, sa
       text: `Ge <b>${antal}</b> ${coinIcon("1em")} till var och en av ${elever.length} elever i ${esc(cls.name || cls.id)}?`,
       knapp: "Ja, ge mynt",
       farlig: false,
-      onAvbryt: () => bekraftaHost.replaceChildren(),
+      onAvbryt: stangFragan,
       onJa: (ruta) => folj((async () => {
         const vem = inloggning(), msg = ruta.querySelector(".et-bekrafta-msg");
         const misslyckade = [];
@@ -143,7 +151,7 @@ export function oppnaKlasspanel(host, typ, { cls, students, medlemmar, stang, sa
         }
         const klara = elever.length - misslyckade.length;
         if (misslyckade.length && !syns(kropp)) sagMissat(`${antal} mynt till ${misslyckade.join(", ")}`, cls, new Error("Försök igen om en stund."), vem);
-        bekraftaHost.replaceChildren();
+        stangFragan();
         const ingen = !klara && misslyckade.length > 0;
         given(ingen ? null : antal);
         flash.innerHTML = ingen ? `<span class="gc-err">Ingen elev fick några mynt. Försök igen om en stund.</span>`

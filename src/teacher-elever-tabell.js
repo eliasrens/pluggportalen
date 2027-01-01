@@ -107,7 +107,10 @@ export function renderElevTabell(ctx, { cls, state, host, admin = false, onChang
     klasspanel.hidden = false;
     oppnaKlasspanel(klasspanel, typ, {
       cls, students, medlemmar,
-      stang: stangKlasspanel,
+      stang: () => {
+        stangKlasspanel();
+        (typ === "lagg-till" && laggTill || knappar.querySelector(`[data-klass="${typ}"]`))?.focus(); // knapparna kan ha ritats om
+      },
       // Ge hela klassen mynt: nya saldon syns i Mynt-kolumnen.
       saldo: (id, nytt) => nyttSaldo(id, nytt),
       skapade: (created, fel) => {
@@ -244,7 +247,7 @@ export function renderElevTabell(ctx, { cls, state, host, admin = false, onChang
       const b = e.target.closest("[data-val]");
       if (!b) return;
       stangMeny(true);
-      gorVal(s, b.dataset.val, rad.querySelector(".et-panel"), () => stangPanel(rad));
+      gorVal(s, b.dataset.val, rad.querySelector(".et-panel"), () => { stangPanel(rad); rad.querySelector(".et-meny-knapp").focus(); });
     });
     return rad;
   }
