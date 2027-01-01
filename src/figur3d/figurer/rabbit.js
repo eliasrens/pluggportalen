@@ -1,6 +1,7 @@
 // Kaninen i 3D. Måtten kommer ur rabbitArt (src/art-characters-art.js).
 
-import { agg, hogst, kudde, kulYta } from "../nat.js";
+import { hogst, kudde, kulYta } from "../bildform.js";
+import { agg } from "../nat.js";
 import { TUNN, del, kinder, ogon } from "../delar.js";
 import { drag, flack, form, gommer, huvud, nos, nosmatt, nosparti, par, stdHuvud, stdKropp, stdMatt, stickerPar, uppstick } from "../standard.js";
 
@@ -16,10 +17,11 @@ const ora = (d) => {
   ];
 };
 export const recept = {
-  matt: stdMatt({ ansikte, mun: 47, svans: { fast: [63, 96, -10], r: 6 }, sticker: stickerPar("öra", [55.5, 21], [57, 0], 5) }),
+  // svansen vajar runt sitt eget fäste: från mitten av ryggen hade den gått in i kroppen i varje steg
+  matt: stdMatt({ ansikte, mun: 47, leder: { svans: { vid: [63, 95.5, -11.5] } }, svans: { fast: [63, 95.5, -11.5], r: 6 }, sticker: stickerPar("öra", [55.5, 21], [57, 0], 5) }),
   delar: (matt) => [
     ...stdKropp(matt, PALS, LJUS),
-    del("svans", agg([65.5, 96, -9], [4.7, 4.7, 4.7], 14, 10), VIT), // ludden svans
+    del("svans", agg([65.5, 95.5, -11.5], [4.7, 4.7, 4.7], 14, 10), VIT), // ludden svans
     ...uppstick(par(ora), { ut: -0.8, hattar: { ...gommer("keps", "tomtemossa", "strahatt", "vintermossa", "vikinghjalm", "kockmossa"), krona: { upp: 5 }, "hw-kattoron": { ut: -1, bak: 4 }, djuroron: { bak: 4 }, "myst-stjarnkrona": { upp: 5 } } }),
     stdHuvud(PALS),
     nosparti(NOS, PALS, { glod: 0 }), nos(ansikte, 43, "#E88A9C"),

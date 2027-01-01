@@ -2,7 +2,7 @@
 
 import { black } from "../delar.js";
 import { halsduk, rand } from "../halsar.js";
-import { pa, streck } from "../nat.js";
+import { pa, streck } from "../bildform.js";
 import { urBild } from "../plaggbild.js";
 
 const B = urBild("hals", 48, 42), ROD = "#EF6F6C";

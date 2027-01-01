@@ -1,6 +1,7 @@
 // Musen i 3D. Måtten kommer ur mouseArt (src/art-characters-art.js).
 
-import { hogst, kulYta, ror } from "../nat.js";
+import { hogst, kulYta } from "../bildform.js";
+import { ror } from "../nat.js";
 import { black, kinder, ogon } from "../delar.js";
 import { huvud, morrhar, nos, nosmatt, nosparti, orubbat, ovaltOra, par, stdHuvud, stdKropp, stdMatt, stickerPar, svansBana } from "../standard.js";
 

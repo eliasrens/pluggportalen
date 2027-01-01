@@ -2,7 +2,8 @@
 
 import { black, del, ritat } from "../delar.js";
 import { brost, krage, lapp, ner, smyckesstreck } from "../halsar.js";
-import { agg, antal, mjuk, oval, rutnat, slinga } from "../nat.js";
+import { oval } from "../bildform.js";
+import { agg, antal, mjuk, rutnat, slinga } from "../nat.js";
 import { urBild } from "../plaggbild.js";
 
 const B = urBild("hals", 48, 42), NATT = "#4C4661", LILA_MORK = "#7E62B8", G = Math.PI / 180;

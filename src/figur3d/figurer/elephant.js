@@ -1,13 +1,14 @@
 // Elefanten i 3D. Måtten kommer ur elephantArt (src/art-characters-art.js).
 // Snabeln hänger framför halsbandet. Bandet hänger lägre än på andra figurer, så att smycket syns under snabeln.
 
-import { hogst, kulYta, ror } from "../nat.js";
+import { hogst, kulYta } from "../bildform.js";
+import { ror } from "../nat.js";
 import { del, kinder, ogon } from "../delar.js";
 import { huvud, ovaltOra, par, stdHuvud, stdKropp, stdMatt } from "../standard.js";
 
 const PALS = "#A9AEC0", LJUS = "#D7DAE6", INNE = "#C9B3C0", OGON = { y: 32, dx: 9, r: 5 };
 const SNABEL = [[50, 39, 17], [48.3, 45, 22], [47.4, 52, 25], [47.7, 58.5, 26], [50.5, 63.8, 27], [56, 65, 28.5]];
-const ansikte = hogst(huvud, kulYta([50, 52, 16], [4.5, 11, 12])); // snabelns övre del
+const ansikte = hogst(huvud, kulYta([49, 52, 16], [6.5, 12, 14.5])); // snabelns övre del
 
 export const recept = {
   matt: stdMatt({ ansikte, ogon: OGON, hals: { fram: 73 }, vila: { upp: 126 } }),

@@ -1,6 +1,6 @@
 // Draken i 3D. Måtten kommer ur dragonArt (src/art-characters-art.js).
 
-import { bana, hogst, kulYta, pa, streck } from "../nat.js";
+import { bana, hogst, kulYta, pa, streck } from "../bildform.js";
 import { BLACK, TUNN, black, kinder, ogon } from "../delar.js";
 import { SVANS, form, gommer, huvud, kropp, nosmatt, nosparti, par, prick, skratt, stdHuvud, stdKropp, stdMatt, stickerPar, svansUr, uppstick } from "../standard.js";
 

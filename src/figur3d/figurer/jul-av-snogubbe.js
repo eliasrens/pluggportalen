@@ -5,7 +5,8 @@
 
 import { kulHuvud, skapaMatt } from "../fasten.js";
 import { tagg } from "../kantigt.js";
-import { agg, antal, bana, hogst, kulYta, ror, rutnat, slinga, utat } from "../nat.js";
+import { bana, hogst, kulYta } from "../bildform.js";
+import { agg, antal, ror, rutnat, slinga, utat } from "../nat.js";
 import { BLACK, HANDFRAM, TUNN, arm, black, del, kinder, ogon } from "../delar.js";
 import { HUVUD, fastring, huvud, par, prick, stdHuvud } from "../standard.js";
 import { farglinje, remsa, tyg } from "../runtom.js";

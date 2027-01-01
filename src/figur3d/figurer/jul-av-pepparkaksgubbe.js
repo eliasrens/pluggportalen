@@ -1,6 +1,7 @@
 // Pepparkaksgubben i 3D. Måtten kommer ur pepparkaksArt (src/jul/jul-avatarer.js).
 
-import { bana, ror } from "../nat.js";
+import { bana } from "../bildform.js";
+import { ror } from "../nat.js";
 import { kinder, ogon, ritat } from "../delar.js";
 import { huvud, kropp, leende, par, stdHuvud, stdKropp, stdMatt } from "../standard.js";
 import { knapp, ring } from "../runtom.js";

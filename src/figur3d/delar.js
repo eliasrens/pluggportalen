@@ -12,7 +12,8 @@
 // ============================================================================
 
 import { O } from "../art-style.js";
-import { agg, bana, buckla, fyll, langsYtan, oval, pa, radieVid, ror, rutnat, slinga, streck, utat } from "./nat.js";
+import { bana, buckla, fyll, langsYtan, oval, pa, streck } from "./bildform.js";
+import { agg, radieVid, ror, rutnat, slinga, utat } from "./nat.js";
 
 /** 1 meter = 80 av bildens mått: bilden är 120 hög och figuren i rummen 1,5 meter (HOJD i tre/figur.js). */
 export const PER_METER = 80;
@@ -23,6 +24,8 @@ const KIND = "#FFB1B8";
 
 /**
  * Lederna: förälder och vridpunkt i bildens mått. Ett recept får flytta dem (matt.leder i fasten.js).
+ * rygg är det som sitter på ryggen, ryggV och ryggH vingarna, ryggN det som hänger fritt nertill.
+ * ryggF är det som håller fast en mantel i halsen. Det syns inte i sängen, där manteln ligger under figuren. ryggL syns bara där.
  * handV och handH sitter i handen och hålls upprätta när armen svänger, så att en ballong pekar uppåt.
  */
 export const LEDER = {
@@ -40,6 +43,12 @@ export const LEDER = {
   lagV: { i: "benV", vid: [43, 98, -1] },
   lagH: { i: "benH", vid: [57, 98, -1] },
   svans: { i: "bal", vid: [50, 92, -13] },
+  rygg: { i: "bal", vid: [50, 62, -13] },
+  ryggV: { i: "rygg", vid: [49, 62, -13] },
+  ryggH: { i: "rygg", vid: [51, 62, -13] },
+  ryggN: { i: "rygg", vid: [50, 62, -13] },
+  ryggF: { i: "rygg", vid: [50, 60, -6] },
+  ryggL: { i: "rygg", vid: [50, 55, -13] },
 };
 
 export const del = (led, nat, farg, val = {}) => ({ led, nat, farg, kant: LINJE, glod: 0, ...val });
@@ -145,12 +154,16 @@ export function ogon(yta, { y, dx: ut, r } = OGON) {
 export const kinder = (yta, y = 43, dx = 16) =>
   [-dx, dx].map((d) => ritat("huvud", pa(langsYtan(fyll(oval(50 + d, y, 5, 2.8, 18), [50 + d, y], 3), yta, 50 + d), yta, 0.9), KIND, { glod: 0.7 }));
 
-/** Svans: ett rör som kan byta färg vid tipp (0–1), med taggig gräns som päls. */
+/**
+ * Svans: ett rör som kan byta färg vid tipp (0–1), med taggig gräns som päls. De två färgerna ligger utanpå ett helt rör, så att
+ * konturen är ett enda skal utan skarv.
+ */
 export function svans(punkter, radie, farg, { tipp = 1, tippfarg = farg, tagg = 0, kant = LINJE, nu = 12, nv = 14 } = {}) {
   if (tipp === 1) return [del("svans", ror(punkter, radie, { nu, nv }), farg, { kant })];
-  const n = Math.round(nv * tipp);
+  const n = Math.round(nv * tipp), r = typeof radie === "function" ? radie : () => radie;
   return [
-    del("svans", ror(punkter, radie, { nu, nv: n, till: tipp, tagg }), farg, { kant }),
-    del("svans", ror(punkter, radie, { nu, nv: nv - n, fran: tipp, tagg }), tippfarg, { kant }),
+    del("svans", ror(punkter, (t) => r(t) - 1, { nu, nv }), farg, { kant: kant + 1 }),
+    ritat("svans", ror(punkter, radie, { nu, nv: n, till: tipp, tagg }), farg),
+    ritat("svans", ror(punkter, radie, { nu, nv: nv - n, fran: tipp, tagg }), tippfarg),
   ];
 }

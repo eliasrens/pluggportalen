@@ -4,7 +4,7 @@ Issue #1030, 2026-12-31. Räven, katten och pingvinen i samma stil som möblerna
 
 - Titta själv: `preview/preview-figurer-3d.html`
 - Bilder: [räven](figurer-3d/raven.webp), [katten](figurer-3d/katten.webp), [pingvinen](figurer-3d/pingvinen.webp), [alla rörelser med kläder](figurer-3d/rorelser.webp)
-- Kod: provet blev `src/figur3d/` i #1032. Hur den fungerar i dag står i [FIGURER-3D.md](FIGURER-3D.md).
+- **Det här är provet, inte läget i dag.** Provet blev `src/figur3d/` (#1032–#1039), med alla figurer och plagg. Hur den fungerar, hur man kopplar in den, mätningarna och kända skillnader står i [FIGURER-3D.md](FIGURER-3D.md).
 
 ## Kort svar
 

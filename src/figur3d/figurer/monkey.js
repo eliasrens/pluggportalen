@@ -1,6 +1,6 @@
 // Apan i 3D. Måtten kommer ur monkeyArt (src/art-characters-art.js).
 
-import { hogst, kulYta } from "../nat.js";
+import { hogst, kulYta } from "../bildform.js";
 import { BLACK, TUNN, kinder, ogon } from "../delar.js";
 import { SVANS, drag, flack, huvud, nos, nosmatt, nosparti, over, ovaltOra, par, stdHuvud, stdKropp, stdMatt, svansUr } from "../standard.js";
 

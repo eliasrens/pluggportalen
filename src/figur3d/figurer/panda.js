@@ -1,6 +1,6 @@
 // Pandan i 3D. Måtten kommer ur pandaArt (src/art-characters-art.js).
 
-import { fyll, hogst, kulYta, oval, pa } from "../nat.js";
+import { fyll, hogst, kulYta, oval, pa } from "../bildform.js";
 import { kinder, ogon, ritat } from "../delar.js";
 import { huvud, leende, nos, nosmatt, nosparti, over, par, rundaOron, rundaSticker, stdHuvud, stdKropp, stdMatt } from "../standard.js";
 

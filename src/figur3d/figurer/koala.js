@@ -1,6 +1,6 @@
 // Koalan i 3D. Måtten kommer ur koalaArt (src/art-characters-art.js).
 
-import { hogst, kulYta } from "../nat.js";
+import { hogst, kulYta } from "../bildform.js";
 import { kinder, ogon } from "../delar.js";
 import { huvud, leende, nos, nosmatt, nosparti, rundaOron, rundaSticker, stdHuvud, stdKropp, stdMatt } from "../standard.js";
 

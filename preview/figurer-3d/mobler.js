@@ -1,4 +1,4 @@
-// En pall och en säng att prova rörelserna på, i möblernas stil. Bara till förhandsvisningen: de riktiga möblerna finns i
+// En pall, en stol och en säng att prova rörelserna på, i möblernas stil. Bara till förhandsvisningen: de riktiga möblerna finns i
 // 3D-rummet. Måtten är enkelsängens (1 meter = 80 av bildens mått). byggSak(T, delar) → en mesh.
 
 import { rutnat, utat } from "../../src/figur3d/nat.js";
@@ -31,6 +31,19 @@ export const PALL = [
   ...[[-12, -12], [12, -12], [-12, 12], [12, 12]].map(([x, z]) => cylinder(3, 2.4, 30, TRAM, [x, 15, z], 8)),
   cylinder(21, 21, 6, TRA, [0, SITS - 7, 0], 24),
   cylinder(20, 21, 6, GRON, [0, SITS - 2.5, 0], 24),
+];
+
+/** Så långt bakom gruppens mitt ryggstödet börjar, med sin kontur, i bildens mått: 0,55 meter, strax utanför det som når längst bakåt
+ * när figuren sitter (tabellen i docs/FIGURER-3D.md). */
+export const RYGGSTOD = 44;
+const BAKOM = -(RYGGSTOD + KANT + 2.5);
+export const STOL = [
+  ...PALL,
+  ...[-19, 19].flatMap((x) => [
+    lada([5, 5, -BAKOM - 8], TRAM, [x * 0.7, SITS - 9, (BAKOM - 8) / 2], 2), // stången under sitsen
+    cylinder(2.4, 3, 88, TRAM, [x, 44, BAKOM], 8),
+  ]),
+  lada([48, 12, 5], TRA, [0, SITS + 45, BAKOM], 2.4), lada([48, 12, 5], TRA, [0, SITS + 25, BAKOM], 2.4),
 ];
 
 /** Täcket: högt över magen och benen, lågt mot kanterna. Så brett att robotens senare steg ryms under det. */

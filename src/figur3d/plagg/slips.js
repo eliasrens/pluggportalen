@@ -2,7 +2,7 @@
 
 import { ritat } from "../delar.js";
 import { band, brost, krage, lapp, lappyta } from "../halsar.js";
-import { pa, streck } from "../nat.js";
+import { pa, streck } from "../bildform.js";
 import { urBild } from "../plaggbild.js";
 
 const B = urBild("hals", 34, 48), MORK = "#46557A", BLA = "#7FC7E8", UPP = 4.4; // knuten sitter under hakan, inte bakom den

@@ -2,7 +2,8 @@
 
 import { TUNN, black, del, ritat } from "../delar.js";
 import { STRECK, fotstreck, hattrecept } from "../hattar.js";
-import { antal, bana, kudde, kulYta, oval, pa, ror, rutnat, streck, utat } from "../nat.js";
+import { bana, kudde, kulYta, oval, pa, streck } from "../bildform.js";
+import { antal, ror, rutnat, utat } from "../nat.js";
 import { malad, urBild } from "../plaggbild.js";
 
 const B = urBild("hatt", 60, 46), PUMPA = "#F49E4C", ANSIKTE = "#2F2B3A", MITT = [50, B.y(30), 0], R = [16.4, 9.6, 14.6], KLYFTOR = 8;

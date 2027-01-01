@@ -1,6 +1,7 @@
 // Isbjörnen i 3D. Måtten kommer ur isbjornArt (src/jul/jul-avatarer.js).
 
-import { hogst, kulYta, oval, slinga } from "../nat.js";
+import { hogst, kulYta, oval } from "../bildform.js";
+import { slinga } from "../nat.js";
 import { BLACK, kinder, ogon, ritat } from "../delar.js";
 import { huvud, kropp, leende, nos, nosmatt, nosparti, prick, rundaOron, rundaSticker, stdHuvud, stdKropp, stdMatt } from "../standard.js";
 import { farglinje } from "../runtom.js";

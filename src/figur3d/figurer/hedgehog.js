@@ -3,7 +3,8 @@
 
 import { kulHuvud } from "../fasten.js";
 import { tagg } from "../kantigt.js";
-import { antal, bana, fyll, kroppYta, mellan, mjuk, oval, pa, radieVid, svarvad } from "../nat.js";
+import { bana, fyll, kroppYta, mellan, oval, pa } from "../bildform.js";
+import { antal, mjuk, radieVid, svarvad } from "../nat.js";
 import { BLACK, HANDFRAM, LINJE, armar, benen, del, kinder, ogon, profilUr, ritat } from "../delar.js";
 import { DJUP, HUVUD, huvud, kalott, leende, linje, nos, over, par, stdHuvud, stdMatt, tat } from "../standard.js";
 
@@ -63,7 +64,7 @@ const krona = () => {
 
 export const recept = {
   matt: stdMatt({
-    kropp: { profil: KROPP, djup: DJUP, runt, yta: framsida }, huvud: kulHuvud(...HUVUD), mun: 50,
+    kropp: { profil: KROPP, djup: DJUP, runt, yta: framsida }, huvud: kulHuvud(...HUVUD), mun: 50, bandslut: 112,
     vila: { armV: 32, armH: 55, ga: 35 },
     leder: { armV: { vid: [35, 68, 0] }, armH: { vid: [65, 68, 0] } },
     hand: { V: [27, 83, HANDFRAM], H: [80, 79, HANDFRAM] },

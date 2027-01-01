@@ -83,6 +83,29 @@ for (const avatarId of ALLA) {
   });
 }
 
+test("i sängen når svansen inte längre än fötterna, och den ligger helt under täcket", async () => {
+  // Provsidans täcke börjar 0,06 meter från gruppens mitt och är 0,98 brett. Rummets börjar närmare huvudet och följer figuren.
+  const TACKE = { fran: 0.06, halv: 0.49 }, fel = [];
+  let antal = 0;
+  for (const avatarId of ALLA) {
+    if (!(await REGISTER.figurer[avatarId]()).recept.matt.svans) continue;
+    antal++;
+    for (const enkel of [false, true]) {
+      const f = await figur({ avatarId, enkel, rorelse: "sova" });
+      f.satRorelse("sova", { hojd: 0.6 });
+      for (let i = 0; i < 3; i++) { // ett helt andetag är 4,8 sekunder
+        f.stega(1.2);
+        const svans = lada(T, f, { led: "svans" }), fot = Math.max(...["fotV", "fotH", "benV", "benH"].map((led) => lada(T, f, { led }).max.z).filter(Number.isFinite));
+        const sida = Math.max(svans.max.x, -svans.min.x);
+        if (svans.max.z > fot || svans.min.z < TACKE.fran || sida > TACKE.halv) fel.push(`${avatarId}${enkel ? ", enklare" : ""}: svansen ${svans.min.z.toFixed(2)} till ${svans.max.z.toFixed(2)}, ${sida.toFixed(2)} åt sidan, fötterna ${fot.toFixed(2)}`);
+      }
+      f.slapp();
+    }
+  }
+  assert.ok(antal >= 15, `bara ${antal} figurer med svans`);
+  assert.deepEqual(fel, []);
+});
+
 test("gruppen är anroparens att flytta, och 80 av bildens mått är en meter", async () => {
   const f = await figur({ avatarId: "fox", lugnt: true });
   const fore = lada(T, f);

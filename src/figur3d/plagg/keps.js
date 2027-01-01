@@ -3,7 +3,8 @@
 import { TUNN, black, del, ritat } from "../delar.js";
 import { HATT, passaHatt } from "../fasten.js";
 import { insida } from "../hattar.js";
-import { agg, antal, bana, fyll, klam, pa, ror, rutnat, streck, utat } from "../nat.js";
+import { bana, fyll, pa, streck } from "../bildform.js";
+import { agg, antal, klam, ror, rutnat, utat } from "../nat.js";
 
 const ROD = "#EF6F6C", ROD_MORK = "#D95550", GUL = "#F7C948";
 

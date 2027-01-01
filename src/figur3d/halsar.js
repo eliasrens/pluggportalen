@@ -8,7 +8,8 @@
 // ============================================================================
 
 import { black, del } from "./delar.js";
-import { antal, bana, innanfor, klam, mjuk, ror, rutnat, slinga, utat } from "./nat.js";
+import { bana, innanfor } from "./bildform.js";
+import { antal, klam, mjuk, ror, rutnat, slinga, utat } from "./nat.js";
 
 /** Punkten på kroppen i hållet a (0 = rakt fram), `luft` utanför den. */
 export const krets = ({ kropp, hals }) => (a, luft) => {

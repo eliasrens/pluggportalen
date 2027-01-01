@@ -2,7 +2,8 @@
 
 import { BLACK, TUNN, del, ritat } from "../delar.js";
 import { STRECK, fotstreck, hattrecept, insida, vulst, framOchBak } from "../hattar.js";
-import { agg, antal, bana, kulYta, pa, ror, rutnat, streck, utat } from "../nat.js";
+import { bana, kulYta, pa, streck } from "../bildform.js";
+import { agg, antal, ror, rutnat, utat } from "../nat.js";
 import { urBild } from "../plaggbild.js";
 
 const B = urBild("hatt", 60, 50), ROD = "#D94F4F", MORK = "#B23A3F", GULD = "#F7C948", VIT = "#EEF3F8";

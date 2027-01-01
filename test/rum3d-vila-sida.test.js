@@ -5,8 +5,6 @@
 import { after, afterEach, before, test } from "node:test";
 import assert from "node:assert/strict";
 import { matRum } from "../admin/qa-rum3d/matrum.mjs";
-import { TESTREGISTER } from "../preview/figurer-3d/testplagg.js";
-import { REGISTER } from "../src/figur3d/register.js";
 import { skapaSidRigg } from "./helpers/rum3d-sida.js";
 
 let rigg;
@@ -62,39 +60,34 @@ test("knappen på en pekskärm: samma knapp väcker och lägger figuren", async 
 test("värsta fallet: 40 saker, fem djur, julens ljus och figuren går, med kläder på alla platser: högst 112 ritanrop", async (t) => {
   document.documentElement.dataset.jul = "1";
   const rum = matRum({ antal: 40, djur: 0 }), ids = Object.keys(rum.saker).map((n) => n.split("#")[0]);
-  // Alla plagg som finns, och provsidans genomskinliga glasögon och ballong: fyra ritanrop, så många som en figur kan ge.
-  const egna = Object.keys(REGISTER.plagg), prov = Object.fromEntries(Object.entries(TESTREGISTER.plagg).filter(([id]) => !egna.includes(id)));
-  Object.assign(REGISTER.plagg, prov);
-  try {
-    const s = await rigg.oppna(elev({}, {
-      avatarItems: Object.keys(TESTREGISTER.plagg),
-      ownedItems: [...Object.keys(TESTREGISTER.plagg), ...new Set(ids)],
-      ownedCounts: Object.fromEntries([...new Set(ids)].map((id) => [id, ids.filter((x) => x === id).length])),
-      room: { placements: {}, tre: { v: 1, saker: rum.saker, djur: Object.fromEntries([1, 2, 3, 4, 5].map((n) => [`hund#${n}`, { x: n - 3, z: 0 }])) } },
-      roomAnimals: [1, 2, 3, 4, 5].map((n) => ({ uid: `hund#${n}`, id: "hund", name: `Hund ${n}`, pos: { x: 20, y: 80 } })),
-    }));
-    assert.equal(s.scen.tre.saker.alla().length, 45);
-    /** Allt som syns, också utanför bilden, och allt som kastar skugga: mer än så kan en bild aldrig kosta. */
-    const kostar = (rot = s.scen.tre.scen) => {
-      let antal = 0;
-      rot.traverseVisible((o) => {
-        if (!(o.isMesh || o.isSprite || o.isPoints) || !o.geometry.attributes.position?.count) return;
-        for (const m of [o.material].flat()) antal += m.transparent && m.side === rigg.T.DoubleSide && !m.forceSinglePass ? 2 : 1;
-        if (o.isMesh && o.castShadow) antal++;
-      });
-      return antal;
-    };
-    await s.gaIn();
-    assert.ok(s.figur.name.startsWith("figur:"), "figuren är i 3D");
-    assert.equal(kostar(s.figur), 4);
-    let gar = 0;
-    for (let i = 0; i < 24; i++) {
-      await s.hall(i % 3 ? "a" : "w", 0.3);
-      gar = Math.max(gar, kostar());
-    }
-    t.diagnostic(`ritanrop med skuggan: ${gar} när figuren går`);
-    assert.ok(gar <= 112 && gar > 60, `${gar}`);
-  } finally {
-    for (const id of Object.keys(prov)) delete REGISTER.plagg[id];
+  // Ett plagg på varje plats, med genomskinliga glasögon: fyra ritanrop, så många som en figur kan ge.
+  const plagg = ["jul-luciakrona", "myst-stjarnglas", "medalj", "ballong", "jul-tomtesack"];
+  const s = await rigg.oppna(elev({}, {
+    avatarItems: plagg,
+    ownedItems: [...plagg, ...new Set(ids)],
+    ownedCounts: Object.fromEntries([...new Set(ids)].map((id) => [id, ids.filter((x) => x === id).length])),
+    room: { placements: {}, tre: { v: 1, saker: rum.saker, djur: Object.fromEntries([1, 2, 3, 4, 5].map((n) => [`hund#${n}`, { x: n - 3, z: 0 }])) } },
+    roomAnimals: [1, 2, 3, 4, 5].map((n) => ({ uid: `hund#${n}`, id: "hund", name: `Hund ${n}`, pos: { x: 20, y: 80 } })),
+  }));
+  assert.equal(s.scen.tre.saker.alla().length, 45);
+  /** Allt som syns, också utanför bilden, och allt som kastar skugga: mer än så kan en bild aldrig kosta. */
+  const kostar = (rot = s.scen.tre.scen) => {
+    let antal = 0;
+    rot.traverseVisible((o) => {
+      if (!(o.isMesh || o.isSprite || o.isPoints) || !o.geometry.attributes.position?.count) return;
+      for (const m of [o.material].flat()) antal += m.transparent && m.side === rigg.T.DoubleSide && !m.forceSinglePass ? 2 : 1;
+      if (o.isMesh && o.castShadow) antal++;
+    });
+    return antal;
+  };
+  await s.gaIn();
+  assert.ok(s.figur.name.startsWith("figur:"), "figuren är i 3D");
+  assert.equal(kostar(s.figur), 4);
+  let gar = 0;
+  for (let i = 0; i < 24; i++) {
+    await s.hall(i % 3 ? "a" : "w", 0.3);
+    gar = Math.max(gar, kostar());
   }
+  t.diagnostic(`ritanrop med skuggan: ${gar} när figuren går`);
+  assert.ok(gar <= 112 && gar > 60, `${gar}`);
 });

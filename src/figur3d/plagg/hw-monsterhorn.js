@@ -2,7 +2,7 @@
 
 import { del, ritat } from "../delar.js";
 import { STRECK, bygel, framOchBak, hattrecept } from "../hattar.js";
-import { bana, kudde, pa, streck } from "../nat.js";
+import { bana, kudde, pa, streck } from "../bildform.js";
 import { rund, urBild } from "../plaggbild.js";
 
 const B = urBild("hatt", 60, 30);

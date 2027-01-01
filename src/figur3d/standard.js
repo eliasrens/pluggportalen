@@ -6,7 +6,8 @@
 // ============================================================================
 
 import { kulHuvud, skapaMatt } from "./fasten.js";
-import { agg, antal, bana, fyll, kroppYta, kryss, kudde, kulYta, langd, mellan, oronYta, oval, pa, ror, rutnat, slinga, spetsora, svarvad, utat } from "./nat.js";
+import { bana, fyll, kroppYta, kudde, kulYta, mellan, oval, pa } from "./bildform.js";
+import { agg, antal, kryss, langd, oronYta, ror, rutnat, slinga, spetsora, svarvad, utat } from "./nat.js";
 import { LINJE, STDKROPP, TUNN, armar, benen, black, del, ritat, svans } from "./delar.js";
 
 export const HUVUD = [[50, 36, 0], [20.5, 20.5, 19.5]];

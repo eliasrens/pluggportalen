@@ -1,7 +1,8 @@
 // Pumpgubben i 3D. Måtten kommer ur pumpgubbeArt (src/halloween/hw-avatarer.js). Räfflorna går runt hela pumpan.
 
 import { kulHuvud } from "../fasten.js";
-import { bana, kulYta, ror } from "../nat.js";
+import { bana, kulYta } from "../bildform.js";
+import { ror } from "../nat.js";
 import { BLACK, TUNN, kinder, ogon, ritat } from "../delar.js";
 import { flack, form, kropp, leende, stdHuvud, stdKropp, stdMatt } from "../standard.js";
 

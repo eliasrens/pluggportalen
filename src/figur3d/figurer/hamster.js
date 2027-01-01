@@ -1,6 +1,7 @@
 // Hamstern i 3D. Måtten kommer ur hamsterArt (src/art-characters-art.js).
 
-import { agg, hogst, kulYta } from "../nat.js";
+import { hogst, kulYta } from "../bildform.js";
+import { agg } from "../nat.js";
 import { TUNN, del, kinder, ogon } from "../delar.js";
 import { drag, gommer, huvud, nos, nosmatt, nosparti, par, rundaOron, rundaSticker, stdHuvud, stdKropp, stdMatt } from "../standard.js";
 

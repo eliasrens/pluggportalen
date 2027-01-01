@@ -6,7 +6,8 @@
 
 import { LINJE, STDKROPP, TUNN, black, ritat } from "./delar.js";
 import { kulHuvud } from "./fasten.js";
-import { agg, antal, fyll, kryss, kudde, langd, oval, pa, radieVid, rutnat, slinga, streck } from "./nat.js";
+import { fyll, kudde, oval, pa, streck } from "./bildform.js";
+import { agg, antal, kryss, langd, radieVid, rutnat, slinga } from "./nat.js";
 import { DJUP, HUVUD } from "./standard.js";
 
 const G = Math.PI / 180;

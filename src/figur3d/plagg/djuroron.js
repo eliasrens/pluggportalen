@@ -2,7 +2,8 @@
 
 import { del } from "../delar.js";
 import { STRECK, bygel, hattrecept } from "../hattar.js";
-import { agg, kulYta } from "../nat.js";
+import { kulYta } from "../bildform.js";
+import { agg } from "../nat.js";
 import { rund, urBild } from "../plaggbild.js";
 
 const B = urBild("hatt", 60, 30), MORK = "#4C4661";

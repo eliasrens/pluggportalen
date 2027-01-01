@@ -1,6 +1,6 @@
 // Vargen i 3D. Måtten kommer ur wolfArt (src/art-characters-art.js).
 
-import { bana, hogst, kulYta, mellan, pa } from "../nat.js";
+import { bana, hogst, kulYta, mellan, pa } from "../bildform.js";
 import { BLACK, kinder, ogon, ritat } from "../delar.js";
 import { SPETSORON, SVANS, huvud, leende, nos, nosmatt, nosparti, spetsoron, stdHuvud, stdKropp, stdMatt, svansUr } from "../standard.js";
 

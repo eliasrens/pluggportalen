@@ -1,6 +1,7 @@
 // Rådjuret i 3D. Måtten kommer ur deerArt (src/art-characters-art.js).
 
-import { bana, hogst, kulYta, ror } from "../nat.js";
+import { bana, hogst, kulYta } from "../bildform.js";
+import { ror } from "../nat.js";
 import { BLACK, kinder, ogon, ritat } from "../delar.js";
 import { gommer, huvud, leende, nos, nosmatt, nosparti, ovaltOra, par, prick, stdHuvud, stdKropp, stdMatt, stickerPar, uppstick } from "../standard.js";
 

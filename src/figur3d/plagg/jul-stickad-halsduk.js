@@ -2,7 +2,8 @@
 
 import { ritat } from "../delar.js";
 import { halsduk, rand } from "../halsar.js";
-import { bana, pa, ror, streck } from "../nat.js";
+import { bana, pa, streck } from "../bildform.js";
+import { ror } from "../nat.js";
 import { urBild } from "../plaggbild.js";
 
 const B = urBild("hals", 48, 42), GRAN = "#3F8C6B", ROD = "#D94F4F";
