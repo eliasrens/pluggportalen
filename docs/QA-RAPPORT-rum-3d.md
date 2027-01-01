@@ -2,7 +2,7 @@
 
 **3D-rummet fungerar, och inget som eleverna har i dag ändras.** Ingen elevdator är provad. Inget är infört i `main` eller utlagt.
 
-Alla testfiler är körda. En är röd, och den är röd av samma skäl på `main`. En till föll en gång och var sedan grön ([testerna](#5-testerna)).
+Alla testfiler är körda. En är röd, och den är röd av samma skäl på `main`. En till föll på grund av en inställning hos testaren och är grön utan den ([testerna](#5-testerna)).
 
 **Gäller commit `66a7bf02`.** Det mesta provades på commiten före, och skillnaden är en knapps utseende ([§1](#1-så-testades-det)). Alla kläder i 3D (#1031) kommer in före släppet.
 Då görs en kort omkontroll, och [de här talen](#ändras-när-kläderna-kommer-in) byts.
@@ -20,7 +20,7 @@ Görs av den som sköter utläggningen, i den här ordningen, **efter ditt ja**.
 ### Klart
 
 - **Rummet** är tomt första gången. Allt eleven äger ligger i lådan. Högst fem djur får plats i varje rum.
-- **Det gamla rummet är orört:** av 572 uppgifter var 568 lika efter en hel runda. De fyra andra ändrade eleven själv, med en tugga pizza och ett ägg som kläcktes ([så mättes det](#uppgifterna-i-databasen)).
+- **Det gamla rummet är orört:** av 627 uppgifter var 623 lika efter en hel runda. De fyra andra ändrade eleven själv, med en tugga pizza och ett ägg som kläcktes ([så mättes det](#uppgifterna-i-databasen)).
 - **Eleven kan** gå, sitta, sova, tända lampor, äta, sköta djuren, byta kläder, gå till nästa rum och besöka en kamrat.
 - **Rumstid** är av från början. Läraren slår på den, och klockan börjar direkt.
 - **Farten** klarar målen på en bärbar dator med Intel-grafik.
@@ -42,8 +42,8 @@ PORT=4175 node server.mjs
 Felet `EADDRINUSE` betyder att den redan är igång. Allt är låtsaselever.
 
 1. **[Alva](http://localhost:4175/preview/preview-rum-3d-app.html?reset&som=elev1)**, tre rum: dra ut en soffa och ett djur. Tryck på **Gå in i rummet**, gå med pilarna och tryck E vid soffan.
-2. Tryck på **Gå ut**, gå till klassbyn och klicka på Danas hus.
-3. **[Frida](http://localhost:4175/preview/preview-rum-3d-app.html?reset&som=elev6&tid=1&snabb=30)**, kort Rumstid: gå in, vänta en minut och räkna två tal. **Byt Rumstid i 4B** är lärarens reglage.
+2. Tryck på **Gå ut**, gå till klassbyn, klicka på Danas hus och gå in genom dörren.
+3. **[Frida](http://localhost:4175/preview/preview-rum-3d-app.html?reset&som=elev6&tid=1&snabb=30)**, kort Rumstid: gå in, vänta en minut och räkna två tal. **Byt Rumstid i 4B** är lärarens reglage. Efter första klicket står det "Rumstid av" eller "Rumstid på" på knappen i stället.
 
 `?reset` börjar om. Ta bort det ur adressen för att se att allt står kvar. En full låda har [Cleo](http://localhost:4175/preview/preview-rum-3d-app.html?reset&som=elev3).
 
@@ -166,12 +166,11 @@ De 37 plaggen:
 - Ljudet när eleven äter: ingen har lyssnat på det.
 - En riktig lektion med många elever samtidigt.
 - Att skicka draken på guldjakt från 3D-rummet i appen. Serverns del är provad i testerna.
-- Två riktiga flikar som möblerar samtidigt. Den andra flikens ändring lades in i databasen av skriptet.
+- Samma elev på två olika datorer samtidigt. Två flikar i samma webbläsare är provade.
 - Vägen tillbaka från en övning till rummet med klick. Skriptet hittade inte knappen och bytte adress.
-- Tappat nät på riktigt. Låtsasdatabasen nekade eller var tyst, men nätet var aldrig avstängt.
+- En nätkabel eller ett wifi som försvinner. Nätet stängdes av med webbläsarens egen avstängning. Raden om att rummet inte är sparat är sedd i provappen, inte där.
 - Webbläsarens egen bakåtknapp. Skriptet gick bakåt i webbläsarens historik, och det är samma sak för appen.
 - En riktig dator utan WebGL. Skriptet stängde av det.
-- Att det eleven ställer i rum 2 sparas mot emulatorn. Köpet, bytet och möbleringen är sedda där. Att det sparas är sett i provappen.
 - Klassvyn hos läraren, där elevernas figurer och färger syns. Listan den läser har test.
 - Varför minnet ökade med 1,4 MB när rummet öppnades elva gånger i rad.
 
@@ -200,15 +199,15 @@ Där själva handlingen var **efterliknad** står det i raden, och då står den
 | 30 djur | Alla ligger i lådan. Fem får plats |
 | Sak utan recept | Visas som ett paket med frågetecken. Tolv sådana i ett rum, ingen försvann |
 | Delad dator | Alva loggade ut med något osparat, för att låtsasdatabasen nekade. Båda loggade in med namn och lösenord. Bilal såg inget av det. När Alva loggade in igen sparades det |
-| Två flikar, efterliknat | Skriptet lade in en annan fliks ändring i databasen medan rummet stod öppet. Bådas ändringar fanns kvar efter omladdning |
-| Tappat nät, efterliknat | Låtsasdatabasen nekade, och svarade sedan inte alls. "Inget försvinner. Vi försöker igen." Det sparades när den svarade igen, också efter omladdning |
+| Två flikar, efterliknat i provappen | Skriptet lade in en annan fliks ändring i databasen medan rummet stod öppet. Bådas ändringar fanns kvar efter omladdning |
+| Tappat nät, efterliknat i provappen | Låtsasdatabasen nekade, och svarade sedan inte alls. "Inget försvinner. Vi försöker igen." Det sparades när den svarade igen, också efter omladdning |
 | Utan WebGL, efterliknat | WebGL stängdes av med ett skript i sidan. Rutan "går inte att visa på den här datorn" med vägar vidare, dator och mobil, och på besök |
 | För långsam dator | Chrome ritade på riktigt utan grafikkort, och skriptet snurrade på rummet hela tiden. I 1920 × 1080 med 60 saker kom rutan "Datorn orkar inte" efter ungefär 20 sekunder. "Försök igen" öppnade rummet |
 | Smala fönster, 390 och 683 px | Djurens panel, drakens panel, menyn Verktyg, Måla om, Nytt hus, Trädgård, Kläder och rumstidens klocka. Inget hamnar utanför skärmen och ingen knapp är tom |
 | Efterliknad pekskärm | Dra ut en soffa, nypa, gå med plattan, och knappen "Sätt dig" |
 | Namnskyltar på mobil | Går att läsa på nivåerna Mellan och Hög. Skriptet valde Hög |
 
-**Appen mot emulatorn**, med de riktiga reglerna, serverns kod och påhittade konton som loggar in på riktigt. Kördes på `9d32e4ab`. Raderna om att Rumstiden tar slut, Plugga och Rum 2 kördes på `66a7bf02`. Skillnaden är bara knappens stil och ett nytt test:
+**Appen mot emulatorn**, med de riktiga reglerna, serverns kod och påhittade konton som loggar in på riktigt. Kördes på `9d32e4ab`. Raderna om att Rumstiden tar slut, Plugga, Rum 2, två flikar och avstängt nät kördes på `66a7bf02`. Skillnaden är bara knappens stil och ett nytt test:
 
 | Prov | Vad som hände |
 | --- | --- |
@@ -218,17 +217,19 @@ Där själva handlingen var **efterliknad** står det i raden, och då står den
 | Lärare och elev i var sitt fönster | Läraren slog på Rumstid, och elevens klocka började utan omladdning. Av igen: klockan försvann |
 | Rumstiden tar slut | Nästan all tid var använd från start. Klockan gick från 0:23 till noll av sig själv, och rutan "Rumstiden är slut" kom |
 | Plugga och få mer tid | Eleven klickade **Plugga** i rutan och gjorde övningen Para ihop utan fel. Den gav 32 mynt. Tillbaka i rummet stod klockan på 5:18. 32 mynt ger 320 sekunder. Skriptet bytte adress på vägen tillbaka, för det hittade inte knappen |
-| Rum 2 | Köpt, bytt till och en bokhylla utställd. Att den sparades kontrollerades inte |
+| Rum 2 | Köpt för 250 mynt, bytt till och en bokhylla utställd. Den låg i databasen och stod kvar efter omladdning. Rum 1 var fortfarande tomt |
+| Två flikar, samma elev | Flik 1 ställde ut en soffa och en fåtölj, flik 2 en säng och en lampa. Alla fyra fanns i databasen, och i båda flikarna efter omladdning. Sedan vred flik 1 soffan medan flik 2 lade sängen i lådan, och båda ändringarna blev kvar. Flik 2 visade inte soffan från flik 1 förrän den laddades om |
+| Avstängt nät | Nätet stängdes av med webbläsarens egen avstängning i flik 1. Ett matbord som ställdes ut syntes i rummet men inte i databasen. När nätet kom tillbaka var det sparat inom en sekund. En säng som ställdes ut utan nät, med omladdning direkt när nätet var på, sparades också. Raden om att rummet inte är sparat hann inte synas: den kommer efter åtta sekunder, och provet väntade fem |
 | Elevens gamla uppgifter efteråt | Bara mynten och drakens namn var ändrade, för att eleven köpte och döpte om |
 
 ### Uppgifterna i databasen
 
-En hel runda i provappen med möblering, gång, en tugga pizza, besök, resor och omladdning. Av de 572 uppgifter som fanns före var 568 lika efteråt. Fyra ändrades:
+En hel runda i provappen med möblering, gång, en tugga pizza, besök, resor och omladdning. Av de 627 uppgifter som fanns före var 623 lika efteråt. Fyra ändrades:
 
 - Antalet tuggor på pizzan gick från 2 till 3, för att eleven åt.
 - Tre uppgifter om ett ägg ändrades, för att det kläcktes: djurets art, tiden och hur stort djuret är.
 
-Ingen av de 85 uppgifterna om 2D-rummet och ingen av de 28 om gården ändrades. Det nya var 3D-rummet och listan som klassbyn alltid sparar.
+Ingen av de 85 uppgifterna om 2D-rummet och ingen av de 28 om gården ändrades. 24 uppgifter var nya, och alla hör till 3D-rummet.
 
 Hö, gåvor, bär, namn och kläder var inte med i rundan. De provades för sig och ändrade bara det eleven själv gjorde.
 
@@ -319,10 +320,10 @@ Ingen testfil från `main` är borttagen, och 79 är nya i epicen. Reglerna för
 - `admin/qa-matchdagen-marginal.test.js` mäter marginalen i Matchdagens regler och ställer inga krav. Den kördes i två delar, för den blev inte klar i ett svep på någon sida: på grenen tog emulatorns minne slut, på `main` tiden.
   Alla 18 mätningar är klara, och talen är lika på grenen och `main`. En av dem, `lagerMatch`, får nej direkt på båda sidor och ger därför inget mått.
 - `test/elevkonto-klient.test.mjs` har ett rött test när den körs direkt efter `importera-elever.test.mjs`, som lämnar kvar klasser i emulatorn. Det är likadant på `main`. Ensam är den grön på båda sidor.
-- `test/firestore-rules-matchdagen-namne-919.test.js` föll 8 av 8 på grenen när hela gruppen kördes, och var sedan grön ensam, 8 av 8. Den räknas som grön.
-  - **Felen i loggen:** `4 !== 5`, och sedan `Expected request to fail, but it succeeded.` Filen startar ett admin-skript som lägger till spelare. Felen passar med att skriptet aldrig gjorde det. Skriptets eget fel är inte sparat.
-  - **Trolig orsak:** i den omgången pekade `GOOGLE_APPLICATION_CREDENTIALS` på en tom fil. Importtesterna i samma omgång föll på just det: `Failed to parse contents of the credentials file`. Vid omkörningen var variabeln borttagen. Projektets id var utbytt före båda.
-  - På `main` var filen grön både i gruppen och ensam, utan variabeln.
+- `test/firestore-rules-matchdagen-namne-919.test.js` föll 8 av 8 på grenen när hela gruppen kördes. Det berodde på en inställning i testarens egen uppställning, inte på koden. Filen räknas som grön.
+  - **Så vet vi:** filen kördes om med och utan inställningen: ensam, i en grupp med sju filer och i en med 50. Utan den var alla 8 test gröna varje gång, och med den var alla 8 röda. Alla andra filer i grupperna var gröna båda gångerna.
+  - **Felen i loggen:** `4 !== 5`, och sedan `Expected request to fail, but it succeeded.` Filen startar ett admin-skript som lägger till spelare. Felen passar med att skriptet aldrig gjorde det. Skriptets eget felmeddelande sparades inte.
+  - På `main` var filen grön både i gruppen och ensam, utan inställningen.
 - `laxor-lank-982.test.js` har varit röd ibland på en upptagen dator, också utan våra ändringar. Den här gången var den grön på båda sidor.
 - När läraren loggar in skrivs ett fel i webbläsarens logg (`Failed to construct 'URL'`, `pages-varld.js`). Inloggningen fungerar ändå, och läraren ser inget. Det är likadant på `main`.
 - I provappen visar drakens panel ett ägg med 0 stjärnor fast draken är stor. Det beror på låtsasdatan: mot emulatorn visar panelen rätt.
