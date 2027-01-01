@@ -30,7 +30,6 @@ import { foljDjuren, lasSaker } from "./rum-nara.js";
 import { skapaSkymt } from "./rum-skymt.js";
 import { skapaTacke } from "./rum-tacke.js";
 import { GANG } from "./rum-tal.js";
-import { skapaUndan } from "./rum-undan.js";
 import { mattHojd, sittplats, sovplats } from "./rum-vila.js";
 
 const KAMERA = { bakom: 2.9, upp: 1.95, blick: 0.85, fram: 1.2, svang: 7 }; // skissens tal
@@ -54,7 +53,7 @@ export const harPlats = (rum) => !!skapaGolv(rum).narmast({ x: 0, z: 0 });
 export function skapaInne({ scen, utseende, lugnt, yta, rum: forstaRum, plats = null, vid }) {
   const { T, kamera } = scen.tre;
   let figur, tacke = null;
-  const skymt = skapaSkymt(), undan = skapaUndan({ lugnt }), blick = new T.Vector3();
+  const skymt = skapaSkymt(), blick = new T.Vector3();
 
   let rum = null, golv, saker, lador, dorrar;
   let p, styrning, foljare; // p = där figuren står på golvet, också när den sitter eller sover
@@ -109,7 +108,6 @@ export function skapaInne({ scen, utseende, lugnt, yta, rum: forstaRum, plats = 
     res();
     [ovan, over] = [0, null];
     figur.flytta();
-    undan.flytta();
     armerad = { ...p };
     scen.lysVid(p);
     if (golv.trangt(p, dorrar.filter((d) => d.till !== null).map((d) => d.golv))) vid.sag(TEXT.trangt);
@@ -197,10 +195,9 @@ export function skapaInne({ scen, utseende, lugnt, yta, rum: forstaRum, plats = 
       if (lugnt || vantar < SOVER.takt - 0.001) return false;
       [dt, vantar] = [vantar, 0];
     }
-    const plats = undan.stega({ p, rot: Math.PI / 2 - styrning.riktning, sak: vilar ? null : figur.sak, lador, golv, dt });
-    const ror = figur.stega({ p: plats, golv: mattHojd(saker, p), riktning: styrning.riktning, kam: kam.position, dt, gar, fart, vila: vilar });
+    const ror = figur.stega({ p, golv: mattHojd(saker, p), riktning: styrning.riktning, kam: kam.position, dt, gar, fart, vila: vilar });
     tacke?.stega(dt, kam);
-    return ror || plats.ror || sover;
+    return ror || sover;
   }
 
   /** Kamerans plats när figuren sover: vid fötterna (dit pekar riktningen), på den sida av sängen där rummet är störst. */

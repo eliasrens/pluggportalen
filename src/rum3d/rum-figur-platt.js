@@ -34,7 +34,6 @@ export function skapaPlattFigur(T, bilder, { lugnt }) {
     get vy() { return figur.vy; },
     matt: () => MATT,
     utanpa: () => 0,
-    sak: null,
     hoppa() {
       if (luft <= 0) luft = HOPP_TID;
       figur.hoppa({ hojd: HOPP.hojd });

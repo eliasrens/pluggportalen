@@ -14,7 +14,6 @@ const KLIV = 0.4; // meter i sekunden upp på och ner från en matta
 const VAR = 5; // vart femte hörn räcker för att mäta figuren
 const SJUNK = 0.1; // så djupt ligger kroppen i madrassen, så att täcket blir lågt
 const SANG = { sjunk: SJUNK, tacke: 0.04 }; // det figuren bär sjunker inte ner: det ligger på madrassen, eller på täcket som är så här tjockt bredvid
-const LUFT = 0.03, SVANG = 0.06; // runt det den bär: åt sidan, och fram och bak när armen svänger
 
 const mjuk = (k) => k * k * (3 - 2 * k);
 
@@ -65,25 +64,8 @@ export function skapaFigur3d(T, { figur3d: figur, gangfart }, { lugnt }) {
     return m;
   }
 
-  /** Lådan runt det den bär när den står och går, från figurens mitt. null = inget. Mäts innan figuren har visats. */
-  function matSak() {
-    const m = { x0: Infinity, x1: -Infinity, z0: Infinity, z1: -Infinity, y0: Infinity }, p = new T.Vector3();
-    grupp.updateMatrixWorld(true);
-    grupp.traverseVisible((o) => {
-      if (!o.isSkinnedMesh || o.name === "kropp") return;
-      const { skinIndex, position } = o.geometry.attributes, hand = o.skeleton.bones.findIndex((ben) => ben.name === "handH");
-      for (let i = 0; i < position.count; i++) {
-        if (skinIndex.getX(i) !== hand) continue;
-        o.getVertexPosition(i, p);
-        Object.assign(m, { x0: Math.min(m.x0, p.x - LUFT), x1: Math.max(m.x1, p.x + LUFT), z0: Math.min(m.z0, p.z - SVANG), z1: Math.max(m.z1, p.z + SVANG), y0: Math.min(m.y0, p.y) });
-      }
-    });
-    return m.y0 < Infinity ? m : null;
-  }
-  const sak = matSak();
-
   return {
-    grupp, sak,
+    grupp,
     get rorelse() { return figur.rorelse; },
     matt: () => (matten ??= mat()),
     utanpa: figur.utanpa,
