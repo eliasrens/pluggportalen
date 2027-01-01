@@ -16,6 +16,7 @@
 //   figur.hoppa(), figur.satKvall(pa), figur.slapp()
 //   figur.flytta()              eleven är i ett nytt rum: nästa steg ställer figuren där direkt, utan att den glider
 //   figur.matt()                måtten när den ligger på rygg, till sovplats() i rum-vila.js
+//   figur.sak                   lådan runt det den bär, till rum-undan.js. null = inget, och alltid på den platta
 //   figur.utanpa()              0–1: så mycket av det på ryggen ska hänga utanpå en stols ryggstöd, till sittplats()
 // ============================================================================
 
