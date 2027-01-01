@@ -235,8 +235,7 @@ test("ett rum där det inte går att stå: besökaren tittar in uppifrån och ka
   await b.knapp("Gå in i rummet");
   assert.match(besked(b), /fullt av saker/);
   await b.knapp("Rum 1", b.app);
-  for (let i = 0; i < 200 && !b.rot.classList.contains("rum3d-inne"); i++) await new Promise((r) => setTimeout(r, 2));
-  assert.ok(b.rot.classList.contains("rum3d-inne"));
+  await rigg.tillsInne(b.rot);
   await b.steg(1);
 });
 
