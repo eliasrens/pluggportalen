@@ -24,13 +24,13 @@ Görs av den som sköter utläggningen, i den här ordningen, **efter ditt ja**.
 - **Alla 42 figurer och alla 70 plagg finns i 3D.** Sju figurer med fem plagg var har sovit och suttit i appen, och allt syntes ([bilder](#kläderna)).
 - **Rumstid** är av från början. Läraren slår på den, och klockan börjar direkt.
 - **Farten klarar målen** på en bärbar dator med Intel-grafik, också med fem plagg på figuren, på besök och längs möblerna ([talen](#talen)).
-- **Bilden står still en kort stund när en figur med kläder går in i rummet.** Det rättas i ett eget ärende (#1048), se [Kvar](#kvar).
+- **Stoppet när en figur med kläder går in i rummet är rättat** (#1048). I provet med långsammare processor stod bilden still ungefär tre gånger så länge förut. Lite är kvar, se [Kvar](#kvar).
 
 ### Kvar
 
 - **Prova på en av elevernas HP-datorer.** Vi vet inte hur rummet går där.
-- **Stoppet när figuren går in (#1048).** Kläderna byggs i ett svep, och bilden står still så länge: 0,25 sekunder som längst på den här datorn, och 0,7 sekunder när processorn
-  går fyra gånger långsammare. Utan kläder är det 0,2 sekunder även då. Talen kommer från mätningen och från en profil på en dator som inte var tyst. Mer i [MATNING.md](rum-3d/MATNING.md#stoppet-när-figuren-går-in).
+- **Ett kort stopp när figuren går in.** Med processorn fyra gånger långsammare står bilden still 0,2–0,3 sekunder med fem plagg. Före rättningen var det 0,8–1,0.
+  Utan kläder är det knappt 0,2. Talen kommer från en profil på en dator som kanske inte var tyst. Mer i [MATNING.md](rum-3d/MATNING.md#stoppet-när-figuren-går-in).
 - Prova med fingret på en riktig telefon eller surfplatta.
 - Resten står under [Inte provat](#inte-provat).
 
@@ -171,7 +171,7 @@ Antalet testfiler står i [§5](#5-testerna).
 
 ## 1. Så testades det
 
-- **Kläderna** provades i #1045, 1 januari 2027, på `5f3a3c5a`. Besöket hos Dana, på dator och mobil, och den stora sängen provades på `4ccc7826`, där sängens gavel är rättad. Farten är mätt på `4ccc7826`. Provappens Alva fick då kläder till alla fem platser.
+- **Kläderna** provades i #1045, 1 januari 2027, på `5f3a3c5a`. Besöket hos Dana, på dator och mobil, och den stora sängen provades på `4ccc7826`, där sängens gavel är rättad. Farten är mätt på `4ccc7826`. Att gå in, byta kläder snabbt och gå ut direkt provades på `6b06e855`, där stoppet är rättat. Provappens Alva fick då kläder till alla fem platser.
 - **Resten** provades i #1024, före kläderna. Version: `9d32e4ab`, provad 31 december 2026 och 1 januari 2027. Jämfört med `main` i `9e32f1d3`. Efter provrundan togs `66a7bf02` in, där bara en knapps utseende är ändrad (`src/styles/65-rum-3d.css`, `src/styles.css` och ett nytt test). På den koden kördes alla 50 testfiler som börjar på `rum3d-` om, och knappen provades i fem skärmbredder. Där kördes också en hel runda i provappen igen, alla plagg i panelen Kläder och Rumstiden mot emulatorn.
 - **Dator:** en bärbar med Intel Core i5-12450H, 16 GB minne, Linux och Chrome 159 utan fönster. Den inbyggda Intel-grafiken ritade, om inget annat står.
 - **Mus, tangentbord och finger** skickades av skript till webbläsaren. Pekskärmen är efterliknad, 390 × 844.
@@ -215,6 +215,9 @@ Provade i #1045, i provappen på 1366 × 768. Skriptet valde figur, kläder och 
 | --- | --- |
 | Fem plagg samtidigt på räven, pingvinen, elefanten, sköldpaddan, roboten, snögubben och enhörningen | Hatt, ansikte, hals, hand och rygg. Alla sju sov i enkelsängen och hängmattan och satt i barnstolen och fåtöljen, i 3D. I sängen ligger halssaken oftast under täcket |
 | Panelen Kläder | Ett plagg på var och en av de fem platserna togs på med klick på dator. I 390 × 844 togs glasögon, gitarr och säck på med finger. Figuren var i 3D hela tiden |
+| Gå in med fem plagg, efter #1048 | Ett skript läste av figuren i varje bildruta på dator, med processorn fyra gånger långsammare. Först syntes ingen figur, sedan hela figuren med alla kläder. Den var aldrig halvklädd |
+| Snabba klädbyten, efter #1048 | Skriptet klickade nio gånger i panelen Kläder, med ungefär 40 ms emellan. Figuren bytte en gång, till det sista valet, och det var också det som sparades |
+| Gå ut direkt, efter #1048 | Skriptet gick ut 50, 200 och 450 ms efter Gå in. Inga fel i konsolen, och figuren var hel när den gick in igen. Om bygget pågick just då lästes inte av |
 | Höga hattar i hängmattan | Kockmössan, trollkarlshatten, riddarhjälmen och luciakronan ryms innanför stolparna, också sett bakifrån på en provsida |
 | Mantel i barnstolen | Skålen syns inte genom magen. Sett från sidan och bakifrån på provsidan, med mantel och säck |
 | Längs en möbelrad med gitarr | Båda hållen på dator, och ett håll med finger på plattan i 390 × 844. Armen dras in vid möblerna |
@@ -315,7 +318,7 @@ Hö, gåvor, bär, namn och kläder var inte med i rundan. De provades för sig 
 Mätt i #1045 på `4ccc7826`, 1 januari 2027, på datorn i §1 med den inbyggda Intel-grafiken. Rummet hade 40 saker, fem djur och räven i 3D med luciakrona, stjärnglasögon, medalj, ballong och tomtesäck.
 Alla tre målen klarades. Talen står i [tabellen](#talen), och alla moment i [MATNING.md](rum-3d/MATNING.md). Verktygets utskrift är [sparad](rum-3d/matning-1045.txt).
 
-- **Sämsta sekunden** är när figuren går in i rummet. Det är stoppet som rättas i #1048. Talen ovan gäller före rättningen.
+- **Sämsta sekunden** är när figuren går in i rummet. Stoppet är rättat i #1048, och talen ovan gäller före rättningen.
 - **Kvällen är tyngst.** En bild tar då upp till 20 av de 25 millisekunder som målet tillåter. Ett svagare grafikkort får problem där först, och då sänker rummet sig till en enklare nivå.
 - **Kvällen med 40 saker tar 15 ms per bild, mot 11,6 förra gången.** Det är inte utrett. En gissning är att talet beror på var figuren står när det mäts.
 - **När inget rör sig ritar rummet 2 bilder i sekunden, och 60 medan djuren går.** De går 10–16 sekunder i taget. Så var det i #1024 också.
@@ -418,5 +421,6 @@ De 25 testfilerna som guiden räknar upp är gröna också med gården på.
 - **Vägen tillbaka** är provad i #1045, i en kopia av repot med en låtsasmerge av `5f3a3c5a`, på två sätt: med och utan 3D-figurernas kod kvar.
   - `git revert` gick utan krockar båda gångerna. Resultatet var lika med `main` före bytet, utom det guiden själv säger ska vara kvar: reglerna, kopian av `klass-membership.js`, guiden och i ena fallet figurerna med sina test.
   - Startgrafen blev 109 filer, som guiden säger. Den är 100 på grenen. De sju testfilerna i guiden är gröna, 73 av 73, båda gångerna. Med figurerna kvar är deras 500 test gröna.
+  - Revert gjordes om med `6b06e855`, där stoppet är rättat: startgrafen blev 109 igen, och inget saknas. Testerna i den här punkten kördes bara på `5f3a3c5a`.
   - "Till 3D igen" gav exakt samma kod som epicen. Avsnittet "Om revert krockar" är bara läst, för inget krockade.
 - Tre inaktuella rader är rättade i [DATAMODELL.md](DATAMODELL.md) och [VAL.md](rum-3d/VAL.md): gårdsdjuren i lådan, maten och figuren. I VAL.md står också att felet med snabba resor är rättat.

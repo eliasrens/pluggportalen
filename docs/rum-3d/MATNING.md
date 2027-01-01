@@ -4,7 +4,7 @@
 Sämst med 40 saker: 53,7 bilder i sekunden i medel, 43 i sämsta sekund och 95 ritanrop.
 
 **En sak märks:** bilden står still en kort stund när figuren med kläder går in i rummet, 0,25 sekunder som längst här och 0,7 sekunder med
-långsammare processor. Det rättas i ett eget ärende (#1048). Se [Stoppet när figuren går in](#stoppet-när-figuren-går-in).
+långsammare processor. Det är rättat i #1048, och talen här gäller före rättningen. Se [Stoppet när figuren går in](#stoppet-när-figuren-går-in).
 
 **Elevernas HP-datorer är inte provade.** Allt är mätt på en enda dator: en bärbar med i5-12450H (12 trådar), 16 GB minne, Linux och
 Chrome 159 utan fönster. Den är troligen snabbare än en skoldator. Riktig telefon och surfplatta är inte heller mätta.
@@ -159,13 +159,21 @@ andra rummen ligger nära förra gången.
 
 ## Stoppet när figuren går in
 
-När eleven trycker på **Gå in i rummet** byggs figuren och kläderna i ett svep, och bilden står still så länge. Det rättas i #1048. Talen här gäller före rättningen.
+**Rättat i #1048.** Förut byggdes figuren och kläderna i ett svep när eleven tryckte på **Gå in i rummet**, och bilden stod still så länge. Nu byggs de i steg,
+och bilden ritas mellan stegen. Figuren syns först när allt är klart.
 
-- **I mätningen** var det längsta uppehållet 250 ms, och 683 ms med långsammare processor. I förra mätningen, utan kläder, var det 83 och 200 ms.
-- **I en profil**, med processorn fyra gånger långsammare, stod bilden still 717–750 ms med fem plagg och 217 ms utan. Den gjordes växelvis, på en dator som inte var tyst.
-  Talen är en jämförelse och hör inte till tabellerna.
-- **Kläderna är skillnaden, inte ny kod.** Samma prov på `909ab43f` gav 183 ms utan plagg och 483 ms med luciakrona.
-- **Mest tid tar** hatten, där öronen skärs ut genom den, och tomtesäcken, som formas efter ryggen: `byggForm` i `src/figur3d/figur3d.js`.
+Längsta stoppet i en profil med processorn fyra gånger långsammare, tre varv växelvis:
+
+| Figuren | Före, `4ccc7826` | Efter, `6b06e855` |
+| --- | --- | --- |
+| Fem plagg | 967, 867 och 783 ms | 233, 300 och 250 ms |
+| Inga plagg | 267, 217 och 217 ms | 183, 150 och 150 ms |
+
+Ingen kontrollerade att datorn var tyst. Talen är en jämförelse och hör inte till de andra tabellerna.
+
+- **Det som är kvar** är ungefär en tredjedel av stoppet med fem plagg. Ett steg bygger kroppen eller högst ett plagg, och ett enda steg kan fortfarande ta mer än en bildruta.
+- **I mätningen**, före rättningen, var det längsta uppehållet 250 ms, och 683 ms med långsammare processor. I förra mätningen, utan kläder, var det 83 och 200 ms.
+- **Kläderna var skillnaden, inte ny kod.** En tidigare profil på `909ab43f` gav 183 ms utan plagg och 483 ms med luciakrona.
 
 Gör om profilen: `node admin/qa-rum3d/profil.mjs`.
 
