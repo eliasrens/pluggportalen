@@ -1,6 +1,7 @@
 # QA-rapport: lärarsidans nya design (#999, epic #985)
 
-**Läget: arbete pågår.** De fyra emulatorproven är godkända, och alla tester mot emulatorn är gröna. Ett fel som kunde förlora data
+**Läget: arbete pågår.** De fyra emulatorproven är godkända, alla tester mot emulatorn är gröna, och elevens
+sidor och projektorvyerna ser ut som förut. Ett fel som kunde förlora data
 hittades, är rättat och är provat igen. En ovanlig variant av felet finns kvar, se Kända begränsningar. Allt är inte provat än, se del 3.
 
 | Commit | Vad den är |
@@ -131,6 +132,33 @@ Det här blev rött på vägen, och berodde på körningen, inte på appen:
 Importtesterna, de 18 regelfilerna och alla functions-tester kördes utan datorns inloggning (`XDG_CONFIG_HOME` till en tom mapp) och med
 alla fem emulatoradresserna satta. Övriga prov är från före den inställningen.
 
+### Bildjämförelsen (`cf8dadb5` mot `main`)
+
+Elevens sidor och projektorvyerna ska se ut precis som förut. Den gamla och den nya versionen visades sida vid sida i samma flik, 1280 × 1000
+bildpunkter, med samma data, samma konto och läraren i ljust läge. För varje synligt element jämfördes storlek, plats och hela stilen.
+
+| Vad | Resultat |
+| --- | --- |
+| Elevsidan, 29 adresser: hus, rum, gård, by, shop, profil, figur, Plugga, område, quiz, para ihop, läxor, fråga, prov, provskrivning, Läsresan, Bråkresan, Ekvationsresan, Schack, Hitta rätt! och Matchdagen | Lika |
+| Sju av elevsidorna på 375 px | Lika |
+| Läxor på tavlan, två läxor | Lika |
+| Fråga klassen på projektorn | Lika |
+| Live på projektorn, lobbyn i alla sex formaten | Lika |
+| Live på projektorn, pågående match i alla sex formaten, Statistik, rutan Ändra nämnare och Klassmatchens avslutning | Lika |
+| Elevens vy i pågående Kurragömma och Meteorstorm | Lika |
+| Förhandsvisa som elev | Rutan är lika: 94 av 94 element, 0 bildpunkter. Bakom rutan syns den nya sidan, se nedan |
+
+- **Det enda som skilde** var sådant som inte hör till utseendet: vilken halva som hade markören, slumpade tal i uppgifterna, och klockor och
+  raketer som rör sig med tiden.
+- **Förhandsvisa som elev:** de bildpunkter som skiljer ligger alla utanför rutans rundade hörn. Där syns lärarsidan bakom, och den är ny.
+  Förskjutningen på 7,5 px i sidled kommer från den gamla sidans rullningslist.
+- **Brus:** på fyra elevsidor räknades även bildpunkterna. 1–302 skilde, högst 5 steg av 255. När den gamla sidan jämfördes med sig själv
+  blev det 283 och 367, lika svagt.
+- **Från node** kördes läraren, som skapade, startade och avslutade matcherna, och eleverna som gick med på projektorn. Elevens vy och
+  projektorvyerna låg i webbläsaren.
+- **Mattematchen** har ingen egen projektorvy, varken förut eller nu. Dess sida på lärarsidan har det nya utseendet.
+- **Inte jämfört:** Kurragömma i 3D under match. Datorn hann inte med, så båda versionerna visade kartan i 2D. Läxor med PDF eller bild.
+
 ### Emulatorproven
 
 | Prov | Resultat | Vad som syntes | Kod |
@@ -158,7 +186,6 @@ Projektorn visade eleverna, rätt andel rätta svar, felsvaret och pallen. Resul
 ## Del 3. Inte provat
 
 **Ska provas innan rapporten är klar**
-- Bildjämförelsen: elevsidan, projektorvyerna, pågående Meteorstorm och Kurragömma, och Förhandsvisa som elev på 1280 px.
 - Hitta-provet före och efter, som admin och som årskurslärare. Klicken i inventeringen är räknade, inte klickade här.
 - Läsningar på Hem före och efter.
 - Tangentbord hela vägen, och färger och kontrast på varje sida i mörkt och ljust.
