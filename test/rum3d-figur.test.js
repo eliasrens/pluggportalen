@@ -193,7 +193,7 @@ test("tio byten av kläder och rum, ut och in, läcker inget, och en figur som a
 test("gången följer farten, baklänges går benen baklänges, och figuren vänder sig dit den går", async () => {
   const anrop = [], rorelser = { rorelse: "sta" };
   const figur3d = {
-    grupp: new T.Group(), get rorelse() { return rorelser.rorelse; }, satAndas() {}, stega: () => false, slapp() {}, satEgenljus() {},
+    grupp: new T.Group(), get rorelse() { return rorelser.rorelse; }, satAndas() {}, stega: () => false, slapp() {}, satEgenljus() {}, satIntill() {},
     satRorelse(namn, o) { rorelser.rorelse = namn; anrop.push([namn, o?.tempo]); },
   };
   const g = rigg.gaIn({ rum: [{}], utseende: { figur3d, gangfart: 0.5 }, plats: { rum: 0, x: 0, z: 0, riktning: 0 } });
