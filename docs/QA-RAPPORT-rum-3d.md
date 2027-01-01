@@ -1,14 +1,16 @@
-# QA-rapport: Mitt rum i 3D (epic #1008, slutkontroll #1024, omkontroll #1045)
+# QA-rapport: Mitt rum i 3D (epic #1008, slutkontroll #1024, omkontroller #1045 och #1049)
 
-**3D-rummet fungerar, och inget som eleverna har i dag ändras.** Ingen elevdator är provad. Inget är infört i `main` eller utlagt.
+**3D-rummet fungerar, och inget som eleverna har i dag ändras.** Du har provat rummet och godkänt det. Ingen elevdator är provad. Inget är infört i `main` eller utlagt.
 
 Alla testfiler är körda, de flesta om igen när kläderna var inne. En är röd, och den är röd av samma skäl på `main` ([testerna](#5-testerna)).
 
-**Gäller commit `6b06e855`**, med alla 70 plagg i 3D. Vad som provades på vilken version står i [§1](#1-så-testades-det), och alla tal i [Talen](#talen).
+**Den nya lärarsidan är med sedan #1049**, och reglaget för Rumstid har flyttat dit: [sammanslagningen med `main`](#8-sammanslagningen-med-main).
+
+**Resten gäller commit `6b06e855`**, med alla 70 plagg i 3D, före sammanslagningen. Vad som provades på vilken version står i [§1](#1-så-testades-det), och alla tal i [Talen](#talen).
 
 ## Innan det läggs ut
 
-Görs av den som sköter utläggningen, i den här ordningen, **efter ditt ja**. Kommandona står överst i [RUM-3D.md](RUM-3D.md#före-merge-till-main) och i [detaljerna](#utläggningen-steg-för-steg).
+Görs av den som sköter utläggningen, i den här ordningen. Ditt prov är klart och godkänt. Utläggningen börjar när du säger till. Kommandona står överst i [RUM-3D.md](RUM-3D.md#före-merge-till-main) och i [detaljerna](#utläggningen-steg-för-steg).
 
 1. **Reglerna läggs ut före mergen.** Annars kan läraren inte slå på Rumstid.
 2. **Taggen `rum-2d-sista`** sätts på sista committen på `main` och pushas före mergen. Den är vägen tillbaka till 2D.
@@ -22,7 +24,7 @@ Görs av den som sköter utläggningen, i den här ordningen, **efter ditt ja**.
 - **Det gamla rummet är orört:** av 627 uppgifter var 623 lika efter en hel runda. De fyra andra ändrade eleven själv, med en tugga pizza och ett ägg som kläcktes ([så mättes det](#uppgifterna-i-databasen)).
 - **Eleven kan** gå, sitta, sova, tända lampor, äta, sköta djuren, byta kläder, gå till nästa rum och besöka en kamrat.
 - **Alla 42 figurer och alla 70 plagg finns i 3D.** Sju figurer med fem plagg var har sovit och suttit i appen. På stolen syns alla fem plaggen. I sängen ligger det som bärs runt halsen oftast under täcket ([bilder](#kläderna)).
-- **Rumstid** är av från början. Läraren slår på den, och klockan börjar direkt.
+- **Rumstid** är av från början. Läraren slår på den under Klassen → Vad eleverna ser → Spel och delar, och klockan börjar direkt.
 - **Farten klarar målen** på en bärbar dator med Intel-grafik, också med fem plagg på figuren, på besök och längs möblerna ([talen](#talen)).
 - **Stoppet när en figur med kläder går in i rummet är rättat** (#1048). Med långsammare processor stod bilden still 0,68 sekunder förut, och 0,18 nu. Lite är kvar, se [Kvar](#kvar).
 
@@ -35,6 +37,8 @@ Görs av den som sköter utläggningen, i den här ordningen, **efter ditt ja**.
 - Resten står under [Inte provat](#inte-provat).
 
 ### Så provspelar du
+
+Du har redan provat och godkänt rummet. Stegen står kvar för den som vill prova igen.
 
 Öppna en terminal i projektets mapp, på epicens gren:
 
@@ -336,14 +340,16 @@ Alla tre målen klarades. Talen står i [tabellen](#talen), och alla moment i [M
 | Tomt rum första gången, allt i lådan | Ja | Sett. `rum3d-lada.test.js`: 400 slumpade elever, inget borta och inget dubbelt |
 | Högst fem djur framme per rum | Ja | Sett med tio och med 30 djur. `rum3d-andra.test.js` |
 | Flera rum som i dag, bara köpta | Ja | Sett med tre och sju rum. `rum3d-lada.test.js`: alla 64 kombinationer har samma antal, ordning och storlek som i 2D |
-| Rumstid av från början, läraren slår på | Ja | Sett. `rumstid-reglage.test.js`, `rum3d-rumstid-lage.test.js` |
+| Rumstid av från början, läraren slår på | Ja | Sett, på den gamla lärarsidan. `rumstid-larare.test.js`, `rum3d-rumstid-lage.test.js` |
 | Allt från 2D-rummet finns i 3D, även besök | Ja, utom det som är valt bort | Sett. Listan med varje sak: [AVPRICKNING.md](rum-3d/AVPRICKNING.md). Bortvalt: spegelvända, flytta dörrar och gå till gården |
 | 2D-uppgifterna ändras aldrig | Ja | Alla 85 uppgifter om 2D-rummet var lika efter en hel runda. `rum3d-andra.test.js`: 250 elever med 40 ändringar var. `firestore-rules-rum3d.test.js` mot de riktiga reglerna |
 | Minst 40 bilder/s, aldrig under 25, högst 120 ritanrop | Ja, på den här datorn | [Talen](#talen) och [hur de mättes](#3-farten). Inte mätt på elevernas datorer |
 | En sak utan 3D-recept visas platt och försvinner aldrig | Ja | Alla 114 saker som kan stå i rummet har recept i dag, så den platta bilden syns inte i appen. Den provas i `rum3d-recept.test.js`. En sak som koden inte alls känner igen blir ett paket med frågetecken: tolv sådana sedda, ingen försvann |
-| `RUM-3D.md` visar vägen tillbaka till 2D | Ja | [Vägen tillbaka](RUM-3D.md#vägen-tillbaka). Provad igen i en kopia i #1045, på `5f3a3c5a` och `bb49bf24` |
+| `RUM-3D.md` visar vägen tillbaka till 2D | Ja | [Vägen tillbaka](RUM-3D.md#vägen-tillbaka). Provad igen i en kopia i #1049, efter sammanslagningen: [§8](#8-sammanslagningen-med-main) |
 
 ## 5. Testerna
+
+Talen här är från före sammanslagningen med `main`. De nya står i [§8](#8-sammanslagningen-med-main).
 
 Varje testfil i git har körts, på grenen och på `main`. **Inget som fortfarande är rött på grenen är grönt på `main`.**
 
@@ -431,3 +437,88 @@ De 25 testfilerna som guiden räknar upp är gröna också med gården på.
   - Revert gjordes om med `bb49bf24`, där stoppet är rättat, utan figurerna kvar: startgrafen blev 109 igen, och guidens sju testfiler är gröna, 73 av 73. De 500 testen med figurerna kvar kördes bara på `5f3a3c5a`.
   - "Till 3D igen" gav exakt samma kod som epicen. Avsnittet "Om revert krockar" är bara läst, för inget krockade.
 - Tre inaktuella rader är rättade i [DATAMODELL.md](DATAMODELL.md) och [VAL.md](rum-3d/VAL.md): gårdsdjuren i lådan, maten och figuren. I VAL.md står också att felet med snabba resor är rättat.
+
+## 8. Sammanslagningen med main
+
+Den nya lärarsidan (#985) kom till `main` och togs in i epicen i `34d3d5b3`. Sidan där reglaget för Rumstid låg finns inte längre, så reglaget byggdes om i #1049.
+
+- **Platsen:** Klassen → Vad eleverna ser → Spel och delar, på raden **Rumstid** direkt efter spelen. Klick på raden förklarar hur tiden fungerar. Valen: [rumstid.md](rum-3d/val/rumstid.md#lärarens-reglage-1023).
+- **Resten av lärarsidan är som på `main`** (`8aa89a69`). Det som skiljer är raden Rumstid, en träff på den i sökningen "Vad vill du göra?", och att fokuslägets hjälptext inte nämner gården när den är gömd.
+- **Startvägen har inte vuxit:** 100 filer, mot 109 på `main`.
+
+![Raden Rumstid på den nya lärarsidan](rum-3d/rumstid-larare.webp)
+
+### Testerna efter sammanslagningen
+
+**Alla vanliga testfiler**, körda på `a4ee8852`, före det nya reglaget: 538 filer och 7465 test. 7451 gröna, 7 överhoppade och 7 röda, i fem filer:
+
+| Fil | Varför den var röd | Nu |
+| --- | --- | --- |
+| `rum3d-besok-tester1020.test.js`, `rum3d-rumstid-lage.test.js` | Testens låtsasdatabas hade fått en ny lyssnare, som räknade sina egna läsningar som appens. Appen läser inte mer än förut | Gröna, testens uppställning är rättad |
+| `rumstid-reglage.test.js` | Läste en fil som inte finns längre | Ersatt av `rumstid-larare.test.js` och `rumstid-data.test.js` |
+| `qa-vakt.test.mjs` | Ett paket, `firebase-admin`, saknades där testen kördes | Grön, 10 av 10, med paketet på plats |
+| `adventure-flee.test.js` | Ett slumptest som missar ungefär en gång av 50, också på `main` | Inte ändrad |
+
+**Med det nya reglaget**, på `960176eb`. Hela sviten är inte körd om på den koden.
+
+| Testfiler | Filer | Test | Röda |
+| --- | --- | --- | --- |
+| Rummet, `rum3d-*` | 52 | 461 | 0 |
+| Rumstid hos läraren, `rumstid-*` | 2 | 16 | 0 |
+| Lärarsidan, `larare-*` och `lararsida-*` | 32 | 454 | 0 |
+| De som nämner startvägen | 77 | 1254 | 0 |
+| Gården, fokusläget och veckoschemat, som rör samma kod | 9 | 116, ett överhoppat | 0 |
+
+**Testarens körning**, på `3c3035ef`:
+
+| Testfiler | Filer | Test | Röda |
+| --- | --- | --- | --- |
+| Lärarsidan, Rumstid och klockan i rummet: `larare-*`, `lararsida-*`, `rumstid-*`, `rum3d-rumstid*` | 37 | 512 | 0 |
+| Reglerna för databasen, mot emulatorn | 129 | 1414 | 0 |
+| Reglerna för filer (läxorna), mot emulatorn | 1 | 14 | 0 |
+| Reglerna för Realtime Database (kurragömma), mot emulatorn | 2 | 24 | 0 |
+
+Rumstesternas uppställning räknar fortfarande appens läsningar: `getDoc`, `getDocs`, `getDocFromServer` och läsning i en transaktion gav en var, en lyssnare ingen.
+
+### Lärare och elev samtidigt, mot emulatorn
+
+Den riktiga appen i två fönster, med de riktiga reglerna och påhittade konton:
+
+- **Admin och årskurslärare** slog på Rumstid för 4A. Eleven fick klockan i 3D-rummet inom ungefär en sekund, och den försvann direkt när läraren slog av. Elevens sida laddades inte om.
+- **En elev i både 4A och 4B** fick klockan först när båda klasserna hade Rumstid på, och den försvann när den ena slogs av.
+- **En klass läraren inte har:** servern nekar, och värdet i databasen är oförändrat. Adressen till en sådan klass visar lärarens egen klass. Förlorar läraren klassen medan sidan är öppen står det "Kontot får inte ändra den här klassen", och reglaget går tillbaka.
+- **Sparningen kom inte fram:** efter ungefär sju sekunder går reglaget tillbaka, och det står "Rumstid är fortfarande på. Försök igen."
+- **Svaret kom bort, men servern hade sparat:** reglaget visar det som servern har, med "Sparat ✓".
+- **Inget nät alls:** reglaget går tillbaka, och det står att vi inte vet om ändringen kom fram.
+- **Läraren bytte sida medan det sparades:** raden visade rätt läge efteråt. Gick det inte att spara kom en ruta längst ned som sa vilket val det gällde.
+- **Visa alla** ändrade inte Rumstid, och "x av y på" räknade inte med den. Schack och Rumstid ändrade i samma ögonblick sparades båda.
+- Bara exakt `true` är på: texten "true" och talet 1 visas som av.
+- **Tangentbord:** Tab till raden, Enter öppnar förklaringen, Escape stänger den och fokus är tillbaka på raden, mellanslag slår om reglaget. Namnet för skärmläsare är "Rumstid för 4A", som på de andra raderna.
+- I 390 × 844 får raden och felet plats i mörkt och ljust läge, och förklaringen i mörkt. I 1366 × 768 får raden plats i båda lägena, och förklaringen i ljust. De två andra står under "Sett i webbläsaren".
+
+**Lärarsidan jämförd med `main`** (`8aa89a69`), mot samma databas: 20 adresser som admin, i mörkt och ljust, i 1366 × 768. Texter, lägen, storlekar och färger mättes. 16 adresser är exakt lika. De tre för Spel och delar skiljer sig genom raden Rumstid och det som flyttas ned av den. Schema och fokus skiljer sig genom att hjälptexten inte nämner gården.
+
+### Sett i webbläsaren
+
+Förhandsvisningen av lärarsidan, med påhittade klasser och en låtsasdatabas, som admin:
+
+- 1366 × 768 i mörkt läge: raden, förklaringen, "Sparat ✓", och att "4 av 8 på" står still när Rumstid slås på. Reglaget nås med Tab och slås om med mellanslag.
+- 390 × 844 i ljust läge: raden och förklaringen får plats, och vägen tillbaka till listan fungerar.
+- Läraren gick till Elever och tillbaka medan det sparades. Raden visade rätt läge när det var klart.
+
+### Vägen tillbaka, provad igen
+
+I en kopia av repot, med en låtsasmerge av `960176eb` ovanpå `main`:
+
+- `git revert -m 1` gick utan krockar. Resultatet är lika med `main`, utom det guiden själv säger ska vara kvar: reglerna, kopian av `klass-membership.js` och guiden. Startvägen är 109 filer igen.
+- Guidens sju testfiler är gröna, 73 av 73, och lärarsidans 32 testfiler också, 454 av 454.
+- I webbläsaren är 2D-rummet tillbaka. 15 av lärarsidans sidor öppnades utan fel, raden Rumstid är borta, och reglaget för Schack går att slå på.
+- "Till 3D igen" gav exakt samma kod som epicen, provat på `dfd2eb48`. En påhittad ändring i raden Rumstid fick revert att krocka. Den gick att lösa med guiden, men `ser-spel.js` hämtades hel från taggen i stället för att lösas för hand.
+- Guidens sökning efter trasiga importer gav två falska träffar från `main`. Guiden är rättad.
+
+### Inte provat efter sammanslagningen
+
+- Testerna för functions. Functions ändrades inte i #1049.
+- Farten i rummet och provrundan i 3D-rummet. De gjordes före sammanslagningen.
+- En riktig skärmläsare. Namnen och rollerna är kontrollerade i webbläsaren.
+- Jämförelsen med `main` som årskurslärare och i mobilstorlek.

@@ -41,7 +41,7 @@ export const KLASS_SIDOR = [
   },
   {
     key: "ser", sections: ["omraden", "synlighet", "lagen"], del: ["omraden", "spel"],
-    oppen: ["lagen", "byar", ...TOGGLABLE_MODULES.map((m) => m.id)], // en del i elevernas meny öppnar sina inställningar
+    oppen: ["lagen", "byar", "rumstid", ...TOGGLABLE_MODULES.map((m) => m.id)], // en del i elevernas meny öppnar sina inställningar
     hjalp: `Det du slår på här dyker upp i elevernas meny och får sin statistik under ${lank(`${KLASSEN_BASE}/hur`, "Hur går det?")}. Nya områden skapar du under ${lank("#/larare/material/plugga", "Material → Plugga-områden")}.`,
   },
   {

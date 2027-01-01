@@ -121,7 +121,7 @@ Fem sidor i menyn. Klassen väljs bara i menyn (🔒 på klasser med fokusläge 
 | --- | --- | --- | --- |
 | **Hur går det?** `klassen/hur` | Bara resultat. Det som sticker ut överst, sedan Ämnen, Per område, Prov eller ett spel i rullgardinen. Avstängda spel ligger sist och kan slås på här. | `statistik` (`STATS_TABS`) | `hur.js` |
 | **Elever** `klassen/elever` | Listan över hela bredden. Klick på en elev öppnar panelen till höger: nivåer, Matchdagen, Bråkresan. *Hela klassen* och *Välj alla* ovanför listan. | `inloggning` (årskurs) eller `elever` (admin), `anpassningar` | `elever.js` |
-| **Vad eleverna ser** `klassen/ser` | *Områden* (visas först, med *Dölj övningslägen* ihopfällt) och *Spel och delar*: en rad med reglage per spel, inställningarna i panelen till höger, byarna ihopfällda (admin). | `omraden`, `synlighet`, `lagen` | `ser.js` |
+| **Vad eleverna ser** `klassen/ser` | *Områden* (visas först, med *Dölj övningslägen* ihopfällt) och *Spel och delar*: en rad med reglage per spel, inställningarna i panelen till höger, sedan *Rumstid* (klockan i elevernas 3D-rum, `rumstid.js`) och byarna ihopfällda (admin). | `omraden`, `synlighet`, `lagen` | `ser.js` |
 | **Schema och fokus** `klassen/schema` | Fokusläget överst med vad som gäller just nu, veckoschemat under. En lektion öppnas i panelen till höger. | `fokus` | `schema.js` |
 | **Klasscentret** `klassen/klasscentret` | Bara admin: *Pokaler*, *Insamling och kassa*, *Rummet*. | `klasscenter` | `klasscentret.js` |
 

@@ -23,15 +23,19 @@ export const indexedDBLocalPersistence = 1, browserSessionPersistence = 2, inMem
 const APP = "export const initializeApp = () => ({}), deleteApp = async () => {};";
 
 const STUBBE = new URL("../../preview/mina-klasser-stubs/fb-firestore.js", import.meta.url).href;
+// Dokumentens lyssnare svarar en gång, utan att räknas som en läsning, och sedan bara genom sattKlass(). Stubbens
+// egen läser om dokumentet med getDoc efter varje skrivning, och testen räknar appens läsningar.
+const BAS = new URL("../../preview/larare-klasser/fb-firestore.js", import.meta.url).href;
 // Som SDK:n: getDoc visar också egna skrivningar som servern inte har svarat på (hasPendingWrites).
 const FIRESTORE = `export * from ${JSON.stringify(STUBBE)};
+import { onSnapshot as lyssnaEnGang } from ${JSON.stringify(BAS)};
 import { onSnapshot as lyssna, updateDoc as skriv, getDoc as las, getDocs as fraga, runTransaction as kor, setDoc, doc } from ${JSON.stringify(STUBBE)};
 const paVag = new Set();
 export const onSnapshot = (ref, cb, fel) => {
   if (ref.type === "collection") return lyssna(ref, cb, fel);
   const rad = { path: ref.path, cb, fel };
   globalThis.__rumRigg.foljer.add(rad);
-  lyssna(ref, (snap) => { if (globalThis.__rumRigg.foljer.has(rad)) cb(snap); });
+  lyssnaEnGang(ref, (snap) => { if (globalThis.__rumRigg.foljer.has(rad)) cb(snap); });
   return () => globalThis.__rumRigg.foljer.delete(rad);
 };
 export const updateDoc = async (ref, falt) => {

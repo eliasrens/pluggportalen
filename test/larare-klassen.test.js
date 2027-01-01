@@ -186,7 +186,7 @@ describe("Vad eleverna ser: områden, lägen och delar", () => {
     const vy = (admin) => ({ ctx: {}, cls: { id: "4a", name: "4A", studentIds: [] }, admin, nu: {}, store: { classes: [], state: { students: [] } }, oppnad() {} });
     const s = spelOchDelar(vy(false));
     assert.equal(s.byar, null);
-    assert.equal(s.el.querySelectorAll("[role=switch]").length, 8);
+    assert.equal(s.el.querySelectorAll("[role=switch]").length, 9); // spelen och Rumstid
     assert.equal(s.panel("finns-inte"), null);
     assert.ok(spelOchDelar(vy(true)).byar);
   });
