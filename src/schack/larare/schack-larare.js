@@ -17,10 +17,12 @@
 
 import { modulAndring, okandaId, partiRader, schackPa, skapaNamnFor, skapaVakt, statistikRader, topplista } from "./schack-larare-delar.js";
 import { esc, modulHtml, partiListaHtml, statistikHtml, topplistaHtml } from "./schack-larare-markup.js";
+import { onAuthChange } from "../../auth.js";
 
 const CSS_URL = new URL("./schack-larare.css", import.meta.url).href;
 // Datorpartierna per klass, hämtade under sessionen (läses bara på knapptryck).
 const datorCache = new Map();
+onAuthChange(() => datorCache.clear()); // nästa lärare i samma flik (#999)
 
 function laddaCss() {
   if (document.querySelector('link[data-schack-larare-css]')) return;
@@ -72,7 +74,7 @@ function satt(el, html, reserv = null) {
  * @param {HTMLElement} host
  * @param {{ students?: object[] }} [o]  lärarsidans redan laddade elevlista (namnen, 0 läsningar)
  */
-export async function renderSchackSektion(ctx, cls, host, { students = [] } = {}) {
+export async function renderSchackSektion(ctx, cls, host, { students = [], delar = null } = {}) {
   laddaCss();
   const [moln, data] = await Promise.all([import("../schack-moln.js"), import("../../data.js")]);
   const klassNamn = cls.name || cls.id;
@@ -102,6 +104,8 @@ export async function renderSchackSektion(ctx, cls, host, { students = [] } = {}
   const rubrikPartier = $("#sl-h-partier");
   const rubrikTopp = $("#sl-h-topp");
   const rubrikStat = $("#sl-h-stat");
+  // Hur går det? visar statistiken och Vad eleverna ser resten (#995). Delarna som inte visas ritas utanför sidan.
+  if (delar) for (const d of ["modul", "partier-block", "topp", "stat"]) if (!delar.includes(d)) $(`.sl-${d}`).remove();
 
   // Kvar = värden sitter i DOM:en OCH routen är samma sida (en ny route kan rita
   // sin vy först efter att den läst klart – då stängs lyssnarna redan vid hashchange).
@@ -167,7 +171,7 @@ export async function renderSchackSektion(ctx, cls, host, { students = [] } = {}
     antalEl.textContent = rader.length ? `(${rader.length})` : "";
     if (ui.askadare) return; // åskådarläget står i blocket
     if (ui.bekrafta) return;
-    satt(partierEl, partiListaHtml(rader, { fel: ui.fel, vantar: Object.keys(klass.vantar).length }), rubrikPartier);
+    satt(partierEl, partiListaHtml(rader, { fel: ui.fel, vantar: Object.keys(klass.vantar).length, av: !schackPa(cls) }), rubrikPartier);
   }
   /** Öppna bekräftelserutan för ett parti (ritas direkt, sedan står den still). */
   function visaBekrafta(id) {
@@ -347,5 +351,7 @@ export async function renderSchackSektion(ctx, cls, host, { students = [] } = {}
   vakt.lagg(stopp); // åskådarläget lägger själv sin avstängning i samma vakt
   // För tester/preview: vakten (antal öppna avstängningar, stäng).
   host.schackVakt = vakt;
+  // Schack har slagits av eller på någon annanstans på sidan (Vad eleverna ser, #995).
+  vakt.ritaOm = () => { ritaModul(); ritaPartier(); };
   return vakt;
 }

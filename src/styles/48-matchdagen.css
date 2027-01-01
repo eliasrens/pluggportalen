@@ -28,143 +28,6 @@
 .md-logo b { color: var(--md-gul); font-weight: inherit; }
 .md-logo-boll svg { width: 32px; height: 32px; display: block; }
 
-/* --- Lärarens sektion ------------------------------------------------------ */
-.teacher-dark .mda { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
-.teacher-dark .mda-intro { margin: 0; }
-.teacher-dark .mda-lista {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  border: 1px solid var(--t-border);
-  border-radius: 12px;
-  background: var(--t-surface-2);
-}
-.teacher-dark .mda-elev + .mda-elev { border-top: 1px solid var(--t-border); }
-.teacher-dark .mda-klassrad { background: var(--t-raised); border-radius: 12px 12px 0 0; }
-.teacher-dark .mda-klassrad .mda-namn small { display: block; color: var(--t-muted); font-weight: 600; font-size: 0.8rem; }
-.teacher-dark .mda-radrad { display: flex; align-items: center; min-width: 0; }
-.teacher-dark .mda-radrad .mda-rad { flex: 1; min-width: 0; }
-.teacher-dark .mda-valj { display: flex; align-items: center; padding: 8px 0 8px 12px; cursor: pointer; }
-.teacher-dark .mda-valj input { width: 18px; height: 18px; accent-color: var(--t-accent); }
-.teacher-dark .mda-verktyg { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-.teacher-dark .mda-verktyg .btn:disabled { opacity: 0.55; cursor: not-allowed; filter: none; }
-.teacher-dark .mda-massa-resultat:empty { display: none; }
-.teacher-dark .mda-kalla { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 0; }
-.teacher-dark .mda-rad {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto 20px;
-  align-items: center;
-  gap: 10px;
-  width: 100%;
-  min-height: 46px;
-  padding: 8px 12px;
-  border: 0;
-  background: none;
-  color: var(--t-text);
-  font: inherit;
-  font-weight: 700;
-  text-align: left;
-  cursor: pointer;
-}
-.teacher-dark .mda-rad:hover { background: var(--t-raised); }
-.teacher-dark .mda-rad:focus-visible { outline: 2px solid var(--t-accent); outline-offset: -2px; border-radius: 10px; }
-.teacher-dark .mda-namn { min-width: 0; overflow-wrap: anywhere; }
-.teacher-dark .mda-pil { color: var(--t-muted); font-size: 1.3rem; line-height: 1; transition: transform 0.15s; }
-.teacher-dark .mda-elev.oppen .mda-pil { transform: rotate(90deg); color: var(--t-accent); }
-.teacher-dark .mda-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 2px 10px;
-  border-radius: 999px;
-  border: 1px solid var(--t-border-strong);
-  color: var(--t-muted);
-  font-size: 0.8rem;
-  white-space: nowrap;
-}
-.teacher-dark .mda-chip.pa { border-color: var(--t-accent); background: var(--t-accent-soft); color: var(--t-text); }
-.teacher-dark .mda-boll svg { width: 15px; height: 15px; display: block; }
-
-/* Panelen under raden */
-.teacher-dark .mda-panel { padding: 4px 12px 14px; }
-.teacher-dark .mda-form { display: flex; flex-direction: column; gap: 12px; }
-.teacher-dark .mda-pa {
-  display: flex;
-  gap: 10px;
-  align-items: flex-start;
-  padding: 10px 12px;
-  border-radius: 10px;
-  background: var(--t-accent-soft);
-  cursor: pointer;
-}
-.teacher-dark .mda-pa input { width: 20px; height: 20px; margin-top: 2px; accent-color: var(--t-accent); }
-.teacher-dark .mda-pa small { display: block; color: var(--t-muted); font-weight: 600; }
-.teacher-dark .mda-del {
-  margin: 0;
-  padding: 10px 12px 12px;
-  border: 1px solid var(--t-border);
-  border-radius: 10px;
-  min-width: 0;
-}
-.teacher-dark .mda-del legend { padding: 0 6px; font-weight: 800; color: var(--t-text); }
-.teacher-dark .mda-del h4 { margin: 12px 0 6px; font-size: 0.9rem; color: var(--t-text); }
-.teacher-dark .mda-del .hint { margin: 6px 0 0; }
-.teacher-dark .mda-del .btn:disabled { opacity: 0.55; cursor: not-allowed; filter: none; }
-.teacher-dark .mda-amne { margin: 4px 0; }
-.teacher-dark .mda-amne summary { cursor: pointer; font-weight: 700; padding: 4px 0; }
-.teacher-dark .mda-antal { color: var(--t-accent); font-size: 0.8rem; margin-left: 6px; }
-.teacher-dark .mda-kryss,
-.teacher-dark .mda-rad-val { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
-.teacher-dark .mda-val {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 34px;
-  padding: 4px 10px;
-  border-radius: 9px;
-  background: var(--t-raised);
-  font-weight: 600;
-  cursor: pointer;
-}
-.teacher-dark .mda-val input { accent-color: var(--t-accent); }
-.teacher-dark .mda-val small { color: var(--t-muted); }
-.teacher-dark .mda-val:has(input:checked) { box-shadow: inset 0 0 0 1.5px var(--t-accent); }
-.teacher-dark .mda-val:has(input:focus-visible) { outline: 2px solid var(--t-accent); outline-offset: 1px; }
-.teacher-dark .mda-tal { min-width: 46px; justify-content: center; }
-.teacher-dark .mda-tagg {
-  padding: 0 6px;
-  border-radius: 6px;
-  background: var(--t-accent-soft);
-  color: var(--t-accent);
-  font-size: 0.72rem;
-}
-/* #899: Samma som Plugga, dolda områden och "Inga frågor just nu" */
-.teacher-dark .mda-folj { flex-direction: column; align-items: flex-start; }
-.teacher-dark .mda-dolt .mda-dolt-text { display: none; }
-.teacher-dark .mda-dolt.mda-dolt-vald { opacity: 0.6; box-shadow: inset 0 0 0 1.5px var(--t-border-strong); }
-.teacher-dark .mda-dolt.mda-dolt-vald .mda-dolt-text { display: inline; font-style: italic; }
-.teacher-dark .mda-tom {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 12px;
-  padding: 10px 12px;
-  border-radius: 10px;
-  border: 1px solid var(--t-border-strong);
-  background: var(--t-raised);
-}
-.teacher-dark .mda-tom[hidden] { display: none; }
-/* #905: Visa lästext till frågorna – gråad när inget område som används har lästexter */
-.teacher-dark .mda-lastext { margin-top: 10px; }
-.teacher-dark .mda-lastext.mda-gra { opacity: 0.6; cursor: default; }
-.teacher-dark .mda-spara { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
-.teacher-dark .mda-resultat:empty { display: none; }
-@media (max-width: 520px) {
-  .teacher-dark .mda-rad { grid-template-columns: minmax(0, 1fr) 20px; }
-  .teacher-dark .mda-status { grid-column: 1; grid-row: 2; }
-  .teacher-dark .mda-pil { grid-column: 2; grid-row: 1 / span 2; }
-}
-
 /* --- Frågekortet (#868, md-svar.js) ---------------------------------------- */
 .md-fraga {
   --md-ink: #eef4ff;
@@ -279,7 +142,7 @@
 .teacher-dark .mdl { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
 .teacher-dark .mdl-rad { cursor: pointer; }
 .teacher-dark .mdl-rad:hover td, .teacher-dark .mdl-rad[aria-expanded="true"] td { background: var(--t-surface-2); }
-.teacher-dark .mdl-rad:focus-visible { outline: 2px solid var(--t-accent, #ffd23f); outline-offset: -2px; }
+.teacher-dark .mdl-rad:focus-visible { outline: 2px solid var(--t-accent); outline-offset: -2px; }
 .teacher-dark .mdl-kallor { display: flex; flex-wrap: wrap; gap: 4px; }
 .teacher-dark .mdl-kalla { padding: 1px 8px; border-radius: 999px; background: var(--t-surface-2); font-size: 0.85rem; white-space: nowrap; }
 .teacher-dark .mdl-elev { padding: 12px 14px; border: 1px solid var(--t-border); border-radius: 12px; background: var(--t-surface-2); }
@@ -288,10 +151,9 @@
 .teacher-dark .mdl-lagnamn { font-size: 1.1rem; }
 .teacher-dark .mdl-rad-knapp { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 6px; }
 .teacher-dark .mdl-linje { display: block; margin-top: 4px; overflow: visible; }
-.teacher-dark .mdl-linje polyline { fill: none; stroke: #3ccf6e; stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
-.teacher-dark .mdl-linje .mdl-prick { fill: #3ccf6e; }
+.teacher-dark .mdl-linje polyline { fill: none; stroke: var(--t-accent); stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
+.teacher-dark .mdl-linje .mdl-prick { fill: var(--t-accent); }
 .teacher-dark .mdl-linje .mdl-mitt { stroke: var(--t-border); stroke-dasharray: 3 3; }
-.teacher-dark .mda-lagnamn-status { margin-left: 8px; }
 /* #872: Silverpokalen och rekorden i elevens detalj */
 .teacher-dark .mdl-rekord { margin: 4px 0 0; padding-left: 18px; font-size: 0.9rem; }
 /* #878: Matchdagens frågor för hela klassen direkt under Vad eleverna ser → modullistan */

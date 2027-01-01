@@ -18,7 +18,7 @@ import { renderaFragor } from "../prov-elev-vy.js";
 export function visaForhandsvisning(prov) {
   const { fragor } = delaUppProv(prov);
   const ins = prov.installningar || {};
-  const dlg = el(`<dialog class="provl-dialog provl-fh-dialog teacher-dark" aria-label="Förhandsvisning som elev">
+  const dlg = el(`<dialog class="provl-dialog provl-fh-dialog teacher-dark larare-projektor" aria-label="Förhandsvisning som elev">
     <div class="provl-dialog-inre">
       <div class="provl-dialog-topp">
         <div><h2 class="subhead">${icon("eye", 20)} Förhandsvisning som elev</h2>

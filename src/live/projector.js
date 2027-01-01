@@ -53,6 +53,7 @@ import { classColor } from "./proj-scale.js";
 import { createSound } from "./proj-sound.js";
 import { createMusic } from "./proj-music.js";
 import { ensureLiveCss } from "./live-css.js";
+import { realDeps } from "./projector-deps.js";
 import { createScreenLink } from "./elevskarm-kanal.js";
 import { createScreenControl } from "./elevskarm-panel.js";
 import { createScreenChrome } from "./elevskarm-skarm.js";
@@ -61,19 +62,6 @@ const VIEW_KEY = "pp:live:vy";
 // En vinnarskärm som visas inom så här lång tid efter slutet får konfetti.
 const CELEBRATE_MS = 3 * 60_000;
 
-async function realDeps() {
-  const [feed, data, clock] = await Promise.all([import("./live-feed.js"), import("./live-data.js"), import("./live-clock.js")]);
-  return {
-    subscribe: feed.subscribeLiveSession,
-    now: clock.serverNow,
-    start: data.startLiveSession,
-    finish: data.finishLiveSession,
-    setDivisor: data.setClassDivisor,
-    setWizards: data.setLiveWizards,
-    remove: data.deleteLiveSession,
-  };
-}
-
 function readView() {
   try { return localStorage.getItem(VIEW_KEY) || "raket"; } catch { return "raket"; }
 }
@@ -81,6 +69,7 @@ function readView() {
 export async function mountProjector(ctx, sid, { cleanups, uid, deps, screen = false }) {
   ensureLiveCss(["src/live/projector.css", "src/live/projector-views.css", "src/live/elevskarm.css"]);
   const d = deps || await realDeps();
+  if (ctx.galler?.() === false) return; // läraren hann vidare
   const root = document.createElement("div");
   root.className = screen ? "lp lp-elevskarm" : "lp";
   root.innerHTML = `

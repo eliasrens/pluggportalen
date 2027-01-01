@@ -1,7 +1,7 @@
 // ============================================================================
 // Bråkresan – lärarens individvy (src/brakresan/larare/elev.js) · K #716
 // ----------------------------------------------------------------------------
-// Modal från klassvyn/matrisen. Spec §12 "Individvy" + "Exakta definitioner":
+// Öppnas från klassvyn och matrisen. Spec §12 "Individvy" + "Exakta definitioner":
 //   • nyckeltal: stjärnor, bemästrade, avslutade/avbrutna/aktiva omgångar var
 //     för sig, rätt/fel på första inlämning, träffsäkerhet (även ej avslutade
 //     omgångar – står i etiketten), stöd före svar, stöd efter fel, senaste aktivitet
@@ -9,13 +9,15 @@
 //   • progression över tid: stjärnkurvan ur stjärnhändelserna + omgångarna i perioden
 //   • alla 50 utmaningar: stjärnor, kategori, omgångar, senaste/bästa, träffsäkerhet;
 //     en utmaning öppnas → dess omgångar → en omgång öppnas (omgang-vy.js)
-//   • rekommendera till eleven (rek-vy.js)
+//   • länken Rekommendera till elevens detaljer under Klassen → Elever (#995)
 // Här (och bara här) läses omgångar och stjärnhändelser – för EN elev (#231).
-// Samma modal-skal (.cx-modal, teacher-dark) som övriga lärarvyer.
+// Visas av teacher-detalj.js.
 // ============================================================================
 
 import { avatarEmoji } from "../../avatars.js";
 import { el, icon } from "../../teacher-shared.js";
+import { visaDetalj } from "../../teacher-detalj.js";
+import { klassHash } from "../../teacher-mina-val.js";
 import { SECTIONS } from "../schema/katalog.js";
 import { CHALLENGE_COUNT, MAX_TOTAL_STARS } from "../schema/regler.js";
 import { KATEGORI_TEXT, elevRad, elevUtmaningar, forslagElev, omgangRad, stjarnkurva } from "./statistik.js";
@@ -125,7 +127,8 @@ export async function openBrakresanElev(student, { state, api, fokus = null, cls
         <div><h2 class="cx-modal-name">${esc(namn)}</h2><p class="cx-modal-sub">${icon("brak", 14)} Bråkresan</p></div></div>
       <div class="cx-modal-body">
         ${nyckeltalHtml(rad)}
-        <div class="cx-detail-sec"><h3>Förslag</h3>${forslagHtml(forslagElev(state))}</div>
+        <div class="cx-detail-sec"><h3>Förslag</h3>${forslagHtml(forslagElev(state))}
+          ${cls ? `<p><a href="${esc(klassHash(cls.id, "elever", { elev: student.id }))}">Rekommendera utmaningar</a></p>` : ""}</div>
         <div class="cx-detail-sec"><h3>Progression över tid</h3><div class="brl-kurva-host"><div class="spinner">Laddar…</div></div></div>
         <div class="cx-detail-sec"><h3>Omgångar</h3>
           <div class="brl-rad"><label for="brl-omg-period">Period</label>
@@ -138,27 +141,10 @@ export async function openBrakresanElev(student, { state, api, fokus = null, cls
           <div class="table-scroll"><table class="tbl lrt-tbl brl-utm"><thead><tr><th scope="col">Utmaning</th><th scope="col">Stjärnor</th>
             <th scope="col">Status</th><th scope="col" class="lrt-num">Omgångar</th><th scope="col" class="lrt-num">Senaste</th>
             <th scope="col" class="lrt-num">Bästa</th><th scope="col" class="lrt-num">Första svar rätt</th></tr></thead></table></div></div>
-        <div class="cx-detail-sec"><h3>Rekommendera</h3><div class="brl-rek-host"><div class="spinner">Laddar…</div></div></div>
       </div>
     </div>
   </div>`);
-  const stang = () => {
-    overlay.remove();
-    document.removeEventListener("keydown", onKey);
-    window.removeEventListener("hashchange", stang);
-  };
-  const onKey = (e) => {
-    if (e.key !== "Escape") return;
-    const omg = document.querySelector(".brl-omgang-overlay");
-    if (omg) return; // omgångsvyn ovanpå stänger sig själv först
-    stang();
-  };
-  overlay.querySelector(".cx-modal-close").addEventListener("click", stang);
-  overlay.addEventListener("click", (e) => e.target === overlay && stang());
-  document.addEventListener("keydown", onKey);
-  window.addEventListener("hashchange", stang);
-  document.body.appendChild(overlay);
-  overlay.querySelector(".cx-modal-close").focus();
+  visaDetalj(overlay, student);
 
   const oppnaOmgang = async (round, tillbaka) => {
     const { visaOmgang } = await import("./omgang-vy.js");
@@ -247,8 +233,4 @@ export async function openBrakresanElev(student, { state, api, fokus = null, cls
       fallUt(tr);
     }
   }
-
-  const { ritaRekommendationer } = await import("./rek-vy.js");
-  ritaRekommendationer(overlay.querySelector(".brl-rek-host"), { cls, students: [student], api, student })
-    .catch((err) => (overlay.querySelector(".brl-rek-host").innerHTML = `<p class="msg error">${esc(err.message)}</p>`));
 }

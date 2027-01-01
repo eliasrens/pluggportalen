@@ -136,12 +136,13 @@ export function buildSaveValue(validated, state, hiddenModes) {
  *   generator.topics = räknesättens visningsnamn ("Addition + Subtraktion", #470).
  */
 export function summaryParts(value) {
+  const antal = (n, ett, flera) => `${n} ${n === 1 ? ett : flera}`;
   const bits = [];
-  if (value.quiz?.length) bits.push(`${value.quiz.length} frågor`);
+  if (value.quiz?.length) bits.push(antal(value.quiz.length, "fråga", "frågor"));
   if (value.pairs?.length) bits.push(`${value.pairs.length} par`);
-  if (value.texts?.length) bits.push(`${value.texts.length} texter`);
-  if (value.timeline?.length) bits.push(`${value.timeline.length} tidslinjehändelser`);
-  if (value.readingTexts?.length) bits.push(`${value.readingTexts.length} ämnestexter`);
+  if (value.texts?.length) bits.push(antal(value.texts.length, "text", "texter"));
+  if (value.timeline?.length) bits.push(antal(value.timeline.length, "tidslinjehändelse", "tidslinjehändelser"));
+  if (value.readingTexts?.length) bits.push(antal(value.readingTexts.length, "ämnestext", "ämnestexter"));
   const generator = generatorSummary(value.generator);
   return { generator, bits };
 }

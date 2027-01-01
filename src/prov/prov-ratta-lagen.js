@@ -86,7 +86,7 @@ export function perFraga(v) {
     avsnitt ? h("p", { class: "provl-r-fraga-avsnitt", text: avsnitt.titel || "Avsnitt" }) : null,
     h("div", { class: "provl-r-fraga-topp" },
       h("span", { class: "provl-r-fraga-nr", text: `Fråga ${nr[f.id]} av ${rf.length}` }),
-      h("span", { class: "hint", text: `${typ.ikon} ${typ.namn}${poangsatt ? ` · ${poangText(f.poang)} p` : ""}` }),
+      h("span", { class: "hint", text: `${typ.namn}${poangsatt ? ` · ${poangText(f.poang)} p` : ""}` }),
       h("span", { class: "provl-r-pilar" },
         h("button", { type: "button", class: "btn ghost small", text: "‹ Föregående", disabled: v.index.fraga === 0, on: { click: () => v.ga({ fraga: v.index.fraga - 1, fokus: true }) } }),
         h("button", { type: "button", class: "btn ghost small", text: "Nästa fråga ›", disabled: v.index.fraga >= rf.length - 1, on: { click: () => v.ga({ fraga: v.index.fraga + 1, fokus: true }) } }))),
@@ -211,7 +211,7 @@ export function perElev(v) {
     } else {
       const kvar = rf.filter((f) => !arBedomd(r().fragor?.[f.id])).length;
       knapp.replaceChildren(
-        h("button", { type: "button", class: "btn gron", text: "Lämna tillbaka", disabled: s !== ELEV_STATUS.RATTAD, on: { click: () => v.lamnaTillbaka([uid]) } }),
+        h("button", { type: "button", class: "btn", text: "Lämna tillbaka", disabled: s !== ELEV_STATUS.RATTAD, on: { click: () => v.lamnaTillbaka([uid]) } }),
         ...(kvar ? [h("span", { class: "hint", text: ` Rätta ${kvar === 1 ? "1 fråga till" : `${kvar} frågor till`} först – ett förslag räknas när du har godkänt det.` })] : []));
     }
   }

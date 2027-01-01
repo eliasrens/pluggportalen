@@ -1,218 +1,217 @@
 // ============================================================================
-// Fråga klassen (#931, spec §5.2): listan över frågestunderna
+// Fråga klassen (#931, spec §5.2, ny design #996): listan över frågestunderna
 // ----------------------------------------------------------------------------
-// Per klass, nyast först: titel, antal frågor, status (Förberedd / Öppen · 14
-// av 22 har svarat / Stängd) och knapparna Öppna, Redigera (förberedd), Stäng,
-// Öppna igen, Visa resultat, Projektor, Kopiera (ny förberedd kopia, valfri
-// klass) och Radera (bekräftelse i en rad på sidan, inte confirm()).
-// Visa resultat/Projektor är bara länkar – vyerna byggs i D (#5.4) och E (§5.5).
+// Det som pågår överst, sedan de förberedda. Stängda ligger hopfällda under Tidigare
+// frågor (#/larare/fraga?oppen=tidigare öppnar dem), nyast först. Raden: titel, klass,
+// inställningar och läget ("Öppen · 14 av 22 har svarat"). Klick på raden öppnar frågorna
+// i detaljytan, ur det som redan är läst. Knapparna följer läget (knappar() i fkl-logik.js):
+// Öppna, Redigera, Stäng, Öppna igen, Visa resultat och Projektor på raden, Kopiera (ny
+// förberedd kopia, valfri klass) och Radera (bekräftas i sidan) i ⋯.
 // Läsningar: en fråga per 30 klasser + svaren för varje ÖPPEN frågestund
-// (räknaren "14 av 22"), en gång när listan ritas.
+// (räknaren "14 av 22"), en gång när listan läses in.
 // ============================================================================
 
-import { el, emptyState, errText, esc, icon, wireHashLinks } from "../../teacher-shared.js";
+import { errText } from "../../teacher-shared.js";
+import { avsnitt, bekrafta, detaljyta, fakta, fallbar, h, knapp, knapprad, rader, sidhuvud, tomtLage } from "../../larare-ui/index.js";
+import { fokusNara, harFokus } from "../../larare-ui/grund.js";
+import { besked, enkelYta, felText } from "../../larare-undervisning/vy.js";
+import { detaljknappar, direktknapp, listrad, plats } from "../../larare-undervisning/rad.js";
 import {
   hamtaSvar, kopieraFragestund, listaFragestunder, oppnaFragestund, raderaFragestund, stangFragestund,
 } from "../fraga-data.js";
 import { STATUS, VISNING, harSvarat } from "../fraga-modell.js";
+import { fragetyp } from "../fragetyper.js";
 import {
-  MALLAR, NY_HASH, antalFragorText, grupperaPerKlass, knappar, projektorHash, redigeraHash, resultatHash, statusText, tillMs,
+  HASH, MALLAR, NY_HASH, antalFragorText, grupperaPerKlass, knappar, projektorHash, redigeraHash, resultatHash, statusText, tillMs,
 } from "./fkl-logik.js";
 import { minaKlasser } from "./page-larare-fraga.js";
 
 const datum = (ms) => (ms ? new Date(ms).toLocaleDateString("sv-SE", { day: "numeric", month: "short" }) : "");
-
-/** En knapp i raden (act = knappar() i fkl-logik.js). */
-function knappHtml(act, fs) {
-  const namn = esc(fs.titel);
-  switch (act) {
-    case "oppna": return `<button type="button" class="btn gron small" data-act="oppna">Öppna</button>`;
-    case "redigera": return `<button type="button" class="btn ghost small" data-hash="${esc(redigeraHash(fs.id))}">${icon("pencil", 15)}<span>Redigera</span></button>`;
-    case "stang": return `<button type="button" class="btn small" data-act="stang">Stäng</button>`;
-    case "oppnaIgen": return `<button type="button" class="btn ghost small" data-act="oppna">Öppna igen</button>`;
-    case "resultat": return `<button type="button" class="btn ghost small" data-hash="${esc(resultatHash(fs.id))}">${icon("chart", 15)}<span>Visa resultat</span></button>`;
-    case "projektor": return `<button type="button" class="btn ghost small" data-hash="${esc(projektorHash(fs.id))}">${icon("eye", 15)}<span>Projektor</span></button>`;
-    case "kopiera": return `<button type="button" class="btn ghost small" data-act="kopiera" aria-label="Kopiera ${namn}">${icon("copy", 15)}<span>Kopiera</span></button>`;
-    case "radera": return `<button type="button" class="btn ghost small danger" data-act="radera" title="Radera" aria-label="Radera ${namn}">${icon("trash", 15)}</button>`;
-    default: return "";
-  }
-}
-
-function radHtml(fs) {
-  const val = [
-    antalFragorText((fs.fragor || []).length),
-    fs.visning === VISNING.TYST ? "Tyst" : "Live på projektorn",
-    fs.anonym !== false ? "Anonym" : "Med namn",
-    fs.visaForElever === true ? "Eleverna ser resultatet" : "",
-    datum(tillMs(fs.oppnad) ?? tillMs(fs.skapad)),
-  ].filter(Boolean);
-  return `<li class="fkl-rad" data-fs="${esc(fs.id)}">
-    <div class="fkl-rad-info">
-      <span class="fkl-rad-titel">${esc(fs.titel)}</span>
-      <span class="fkl-status fkl-status-${esc(fs.status)}" data-status>${esc(statusText(fs))}</span>
-      <span class="hint fkl-rad-val">${val.map(esc).join(" · ")}</span>
-    </div>
-    <div class="fkl-rad-knappar">${knappar(fs).map((a) => knappHtml(a, fs)).join("")}</div>
-  </li>`;
-}
+const nyast = (a, b) => (tillMs(b.skapad) ?? Number.MAX_SAFE_INTEGER) - (tillMs(a.skapad) ?? Number.MAX_SAFE_INTEGER);
 
 /**
- * Listan. `meddelande` (HTML) visas överst, t.ex. efter att en frågestund
- * skapats i formuläret.
+ * Listan. `meddelande` (text) visas överst, t.ex. efter att en frågestund skapats i
+ * formuläret. `tidigare` = Tidigare frågor är öppen från början.
  */
-export async function renderLista(ctx, host, { meddelande = "" } = {}) {
-  host.replaceChildren(el(`<div class="spinner">Laddar frågestunderna…</div>`));
+export async function renderLista(ctx, rot, { meddelande = "", tidigare = false } = {}) {
   const route = window.location.hash;
-  let klasser, role, fragestunder;
+  let klasser, role, stunder = [];
+  const svarat = new Map(); // id → antal elever som svarat (bara öppna)
+  const las = async () => { stunder = klasser.length ? await listaFragestunder(klasser.map((c) => c.id)) : []; };
   try {
     ({ role, klasser } = await minaKlasser());
-    fragestunder = klasser.length ? await listaFragestunder(klasser.map((c) => c.id)) : [];
+    await las();
   } catch (err) {
-    host.replaceChildren(el(`<div class="panel"><div class="msg error">Kunde inte läsa frågestunderna: ${esc(errText(err))}</div></div>`));
+    rot.replaceChildren(enkelYta(sidhuvud({ rubrik: "Fråga klassen" }), felText(`Kunde inte läsa frågestunderna: ${errText(err)}`)));
     return;
   }
-  if (window.location.hash !== route) return;
-  const omRita = (html) => renderLista(ctx, host, { meddelande: html });
+  if (window.location.hash !== route || !rot.isConnected) return;
 
-  const vy = el(`<div class="fkl-lista">
-    <div class="fkl-msg" aria-live="polite">${meddelande}</div>
-    <div class="fkl-topp">
-      <p class="hint fkl-ingress">Fråga klassen något – låt dem rösta, önska eller tycka till. Eleverna svarar under
-        <b>Fråga klassen</b> i sin meny när du har öppnat frågan.</p>
-      <button type="button" class="btn gron" data-hash="${esc(NY_HASH)}">${icon("plus", 16)}<span>Ny fråga</span></button>
-    </div>
-    <div class="fkl-mallar">
-      <span class="hint">Snabbstart:</span>
-      ${MALLAR.map((m) => `<button type="button" class="btn ghost small fkl-mall" data-hash="${esc(`${NY_HASH}&mall=${m.key}`)}">${esc(m.namn)}</button>`).join("")}
-    </div>
-    <div class="fkl-klasser"></div>
-  </div>`);
-  const fel = (text, err) => {
-    console.warn(text, err);
-    omRita(`<div class="msg error">${esc(text)}: ${esc(errText(err))}</div>`);
-  };
+  const kvitto = besked(), fel = h("div", {}), lista = h("div", {});
+  if (meddelande) kvitto.visa(meddelande);
+  const st = { tidigareOppen: tidigare || null };
+  const vy = h("div", {}, kvitto.el,
+    sidhuvud({ rubrik: "Fråga klassen", knappar: [knapp({ text: "Ny fråga", ikon: "plus", typ: "huvud", onClick: () => ctx.go(NY_HASH) })] }),
+    h("div", { class: "fkl-snabbstart" }, h("span", { class: "lu-svag" }, "Börja från en mall:"),
+      MALLAR.map((m) => knapp({ text: m.namn, onClick: () => ctx.go(`${NY_HASH}&mall=${m.key}`) }))),
+    fel, lista);
+  const yta = detaljyta({ lista: vy, sidnamn: "Fråga klassen", visa: (id) => {
+    const fs = stunder.find((x) => x.id === id);
+    return fs ? detalj(fs) : null;
+  } });
+  const klassFor = (fs) => klasser.find((c) => c.id === fs.classId);
+  const klassnamn = (fs) => klassFor(fs)?.name || fs.classId;
+  const lage = (fs) => statusText(fs, { svarat: svarat.get(fs.id), elever: (klassFor(fs)?.studentIds || []).length });
 
-  const grupper = grupperaPerKlass(fragestunder, klasser);
-  const lista = vy.querySelector(".fkl-klasser");
-  if (!grupper.length) {
-    lista.append(emptyState(null, {
-      icon: "chat", title: "Inga frågor än",
-      text: klasser.length ? "Tryck <b>Ny fråga</b> eller välj en snabbstart ovanför." : "Du har inga klasser än.",
-    }));
+  // --- Vad knapparna gör ------------------------------------------------------------
+  async function laddaOm(text) {
+    fel.replaceChildren();
+    if (text) kvitto.visa(text);
+    try {
+      await las();
+    } catch (err) {
+      fel.replaceChildren(felText(`Kunde inte läsa frågestunderna: ${errText(err)}`));
+    }
+    if (!rot.isConnected) return;
+    rita();
+    lasSvar();
   }
-  for (const { klass, lista: fsLista } of grupper) {
-    const elever = (klass.studentIds || []).length;
-    const sek = el(`<section class="panel fkl-klass">
-      <h2 class="fkl-klass-namn">${esc(klass.name || klass.id)}</h2>
-      <ul class="fkl-rader">${fsLista.map(radHtml).join("")}</ul>
-    </section>`);
-    for (const fs of fsLista) {
-      const li = sek.querySelector(`li[data-fs="${CSS.escape(fs.id)}"]`);
-      const knapp = (act) => li.querySelector(`[data-act="${act}"]`);
-      const upptagen = (b, text) => {
-        li.querySelectorAll("button").forEach((x) => (x.disabled = true));
-        if (b) b.textContent = text;
-      };
-      knapp("oppna")?.addEventListener("click", async (e) => {
-        upptagen(e.currentTarget, "Öppnar…");
-        try {
-          await oppnaFragestund(fs);
-          omRita(`<div class="msg ok">"${esc(fs.titel)}" är öppen. Eleverna i ${esc(klass.name || klass.id)} kan svara nu.</div>`);
-        } catch (err) {
-          fel("Frågan kunde inte öppnas", err);
-        }
-      });
-      knapp("stang")?.addEventListener("click", async (e) => {
-        upptagen(e.currentTarget, "Stänger…");
-        try {
-          // Med "Visa resultatet för eleverna" skriver stangFragestund också resultatet (utan namn).
-          await stangFragestund(fs);
-          omRita(`<div class="msg ok">"${esc(fs.titel)}" är stängd.${fs.visaForElever === true ? " Eleverna kan se resultatet." : ""}</div>`);
-        } catch (err) {
-          fel("Frågan kunde inte stängas", err);
-        }
-      });
-      knapp("kopiera").addEventListener("click", () => kopieraRuta(li, fs, klasser, role.uid, omRita));
-      knapp("radera").addEventListener("click", () => raderaRuta(li, fs, omRita));
-      // "14 av 22 har svarat": svaren läses en gång för de öppna.
-      if (fs.status === STATUS.OPPEN) {
-        hamtaSvar(fs.id).then((svar) => {
-          const n = svar.filter((s) => harSvarat(s.svar, fs.fragor)).length;
-          li.querySelector("[data-status]").textContent = statusText(fs, { svarat: n, elever });
-        }, (err) => console.warn("Fråga klassen: svaren", err));
+  let upptagen = false;
+  /** Öppna eller stäng direkt. Går det fel står det överst, och listan läses om. */
+  async function andra(gor, text, felrubrik) {
+    if (upptagen) return;
+    upptagen = true;
+    try {
+      await gor();
+      await laddaOm(text);
+    } catch (err) {
+      console.warn(felrubrik, err);
+      await laddaOm("");
+      kvitto.visa("");
+      fel.replaceChildren(felText(`${felrubrik}: ${errText(err)}`));
+    }
+    upptagen = false;
+  }
+  const oppna = (fs) => andra(() => oppnaFragestund(fs), `"${fs.titel}" är öppen. Eleverna i ${klassnamn(fs)} kan svara nu.`, "Frågan kunde inte öppnas");
+  // Med "Visa resultatet för eleverna" skriver stangFragestund också resultatet (utan namn).
+  const stang = (fs) => andra(() => stangFragestund(fs), `"${fs.titel}" är stängd.${fs.visaForElever === true ? " Eleverna kan se resultatet." : ""}`, "Frågan kunde inte stängas");
+  /** Radera (§3): bekräftelse först; alla svar raderas också. */
+  const radera = (fs, svar) => bekrafta(svar, {
+    text: `Radera "${fs.titel}"? Alla svar raderas också. Det går inte att ångra.`, knapp: "Radera",
+    onJa: async () => { await raderaFragestund(fs); await laddaOm(`"${fs.titel}" är raderad.`); },
+  }).scrollIntoView({ block: "nearest" });
+  /** Kopiera (§5.2): en ny förberedd kopia – samma klass eller en annan. */
+  function kopiera(fs, svar) {
+    const fore = document.activeElement;
+    const klass = h("select", { "aria-label": `Kopiera ${fs.titel} till` }, klasser.map((c) => h("option", { value: c.id, selected: c.id === fs.classId }, c.name || c.id)));
+    const felrad = h("p", { class: "lu-fel", role: "alert" });
+    const stangRuta = () => { ruta.remove(); if (fore?.isConnected) fore.focus(); };
+    const ja = knapp({ text: "Kopiera", onClick: async () => {
+      if (ja.disabled) return;
+      ja.disabled = true;
+      felrad.textContent = "";
+      try {
+        await kopieraFragestund(fs, klass.value, role.uid);
+        const till = klasser.find((c) => c.id === klass.value)?.name || klass.value;
+        await laddaOm(`En kopia av "${fs.titel}" ligger nu som förberedd i ${till}.`);
+      } catch (err) {
+        ja.disabled = false;
+        felrad.textContent = `Kopian kunde inte skapas: ${err?.fel ? Object.values(err.fel)[0] : errText(err)}`;
       }
-    }
-    lista.append(sek);
+    } });
+    const ruta = h("div", { class: "fkl-kopiera teacher-dark uv-form", role: "group", "aria-label": "Kopiera frågan", on: { keydown: (e) => {
+      if (e.key !== "Escape") return;
+      e.preventDefault();
+      stangRuta();
+    } } }, h("label", {}, `Kopiera "${fs.titel}" till`, klass),
+    h("p", { class: "lu-svag" }, "Kopian blir förberedd. Du öppnar den när du vill."), knapprad(ja, knapp({ text: "Avbryt", onClick: stangRuta })), felrad);
+    svar.replaceChildren(ruta);
+    klass.focus();
   }
-  wireHashLinks(ctx, vy);
-  host.replaceChildren(vy);
-}
 
-/** En ruta direkt under raden (Kopiera, Radera); en i taget. */
-function rutaUnder(li, html, etikett) {
-  li.closest(".fkl-klasser").querySelector(".fkl-ruta")?.remove();
-  const ruta = el(`<div class="msg fkl-ruta" role="group" aria-label="${esc(etikett)}">${html}</div>`);
-  li.after(ruta);
-  ruta.querySelector('[data-act="nej"]').addEventListener("click", () => ruta.remove());
-  ruta.addEventListener("keydown", (e) => { if (e.key === "Escape") ruta.remove(); });
-  (ruta.querySelector("select") || ruta.querySelector('[data-act="ja"]')).focus();
-  return ruta;
-}
+  /** Knapparna i den ordning som knappar() ger dem: { direkt, mer }. */
+  function valFor(fs, svar) {
+    const till = (hash) => () => ctx.go(hash);
+    const alla = {
+      oppna: { text: "Öppna", onClick: () => oppna(fs) },
+      oppnaIgen: { text: "Öppna igen", onClick: () => oppna(fs) },
+      stang: { text: "Stäng frågan", onClick: () => stang(fs) },
+      redigera: { text: "Redigera", ikon: "pencil", onClick: till(redigeraHash(fs.id)) },
+      resultat: { text: "Visa resultat", ikon: "chart", onClick: till(resultatHash(fs.id)) },
+      projektor: { text: "Projektor", ikon: "eye", onClick: till(projektorHash(fs.id)) },
+      kopiera: { text: "Kopiera", ikon: "copy", onClick: () => kopiera(fs, svar) },
+      radera: { text: "Radera", ikon: "trash", tabort: true, onClick: () => radera(fs, svar) },
+    };
+    const mer = ["kopiera", "radera"], k = knappar(fs);
+    return { direkt: k.filter((a) => !mer.includes(a)).map((a) => alla[a]), mer: k.filter((a) => mer.includes(a)).map((a) => alla[a]) };
+  }
 
-/** Kopiera (§5.2): en ny förberedd kopia – samma klass eller en annan. */
-function kopieraRuta(li, fs, klasser, uid, omRita) {
-  const ruta = rutaUnder(li, `
-    <label class="fkl-ruta-falt">Kopiera <b>${esc(fs.titel)}</b> till
-      <select data-f="klass">${klasser.map((c) =>
-        `<option value="${esc(c.id)}"${c.id === fs.classId ? " selected" : ""}>${esc(c.name || c.id)}</option>`).join("")}</select>
-    </label>
-    <span class="hint">Kopian blir förberedd – du öppnar den när du vill.</span>
-    <span class="fkl-knappar">
-      <button type="button" class="btn small gron" data-act="ja">${icon("copy", 15)}<span>Kopiera</span></button>
-      <button type="button" class="btn small ghost" data-act="nej">Avbryt</button>
-    </span>`, "Kopiera frågan");
-  const ja = ruta.querySelector('[data-act="ja"]');
-  ja.addEventListener("click", async () => {
-    const classId = ruta.querySelector('[data-f="klass"]').value;
-    const klass = klasser.find((c) => c.id === classId);
-    ja.disabled = true;
-    ja.lastElementChild.textContent = "Kopierar…";
-    try {
-      await kopieraFragestund(fs, classId, uid);
-      omRita(`<div class="msg ok">En kopia av "${esc(fs.titel)}" ligger nu som förberedd i ${esc(klass?.name || classId)}.</div>`);
-    } catch (err) {
-      ja.disabled = false;
-      ja.lastElementChild.textContent = "Kopiera";
-      const f = err?.fel ? Object.values(err.fel)[0] : errText(err);
-      ruta.querySelector(".fkl-ruta-fel")?.remove();
-      ruta.append(el(`<p class="err-inline fkl-ruta-fel">Kopian kunde inte skapas: ${esc(f)}</p>`));
+  // --- Raden och detaljerna ------------------------------------------------------------
+  function rad(fs) {
+    const svar = plats(), { direkt, mer } = valFor(fs, svar);
+    return listrad({
+      id: fs.id, namn: fs.titel, plats: svar, val: mer, data: { "data-fs": fs.id },
+      under: [klassnamn(fs), antalFragorText((fs.fragor || []).length), datum(tillMs(fs.oppnad) ?? tillMs(fs.skapad))].filter(Boolean).join(" · "),
+      lage: fs.status === STATUS.OPPEN ? h("span", { class: "lu-pagar", "data-status": true }, lage(fs)) : "",
+      direkt: direkt.map((k) => direktknapp(k.text, `${fs.titel}, ${klassnamn(fs)}`, k.onClick)),
+    });
+  }
+  function detalj(fs) {
+    const svar = plats(), { direkt, mer } = valFor(fs, svar), flera = (fs.fragor || []).length > 1;
+    return {
+      rubrik: fs.titel, under: `${klassnamn(fs)} · ${lage(fs)}`,
+      innehall: [
+        h("div", {}, detaljknappar(direkt.map((k) => knapp(k)), mer, fs.titel), svar),
+        fakta([
+          ["Svaren", fs.visning === VISNING.TYST ? "Tyst, bara du ser dem" : "Live på projektorn"],
+          ["Namn", fs.anonym !== false ? "Anonymt" : "Med namn"],
+          ["Eleverna", fs.visaForElever === true ? "Ser resultatet när du stänger" : "Ser inte resultatet"],
+        ]),
+        ...(fs.fragor || []).map((f, i) => h("section", { class: "fkl-detaljfraga" },
+          h("p", { class: "lu-svag" }, `${flera ? `Fråga ${i + 1} · ` : ""}${fragetyp(f.typ)?.namn || f.typ}`),
+          h("p", { class: "lu-brod" }, f.text),
+          f.alternativ?.length > 0 && h("ul", {}, f.alternativ.map((a) => h("li", {}, [a.emoji, a.text].filter(Boolean).join(" ")))))),
+      ],
+    };
+  }
+
+  // --- Listan ----------------------------------------------------------------------------
+  function rita() {
+    const hade = vy.contains(document.activeElement);
+    // Frågestunder i klasser som läraren inte har hoppas över.
+    const alla = grupperaPerKlass(stunder, klasser).flatMap((g) => g.lista).sort(nyast);
+    const med = (status) => alla.filter((fs) => fs.status === status);
+    const oppna = med(STATUS.OPPEN), forberedda = med(STATUS.FORBEREDD), stangda = med(STATUS.STANGD);
+    const del = (rubrik, info, l) => l.length > 0 && h("section", { class: "uv-del", "aria-label": rubrik }, avsnitt(rubrik, info), rader(...l.map(rad)));
+    lista.replaceChildren(...[
+      del("Pågår", "eleverna kan svara nu", oppna),
+      del("Förberedda", "eleverna ser dem inte än", forberedda),
+      stangda.length > 0 && h("div", { class: "uv-del" }, fallbar({
+        rubrik: "Tidigare frågor", info: `${stangda.length} stängda`, niva: 2, innehall: rader(...stangda.map(rad)),
+        oppen: st.tidigareOppen ?? !(oppna.length + forberedda.length), // finns inget nytt är det gamla framme (val 11)
+        onVaxla: (ny) => {
+          st.tidigareOppen = ny;
+          history.replaceState(history.state, "", ny ? `${HASH}?oppen=tidigare` : HASH); // så att sökningen kan öppna dem igen (#998)
+        },
+      })),
+      !alla.length && tomtLage({ ikon: "chat", rubrik: "Inga frågor än",
+        text: klasser.length ? "Låt klassen rösta, önska eller tycka till. Tryck Ny fråga eller börja från en mall." : "Du har inga klasser än." }),
+    ].filter(Boolean));
+    yta.uppdatera();
+    if (hade && !harFokus()) fokusNara([vy]);
+  }
+  /** "14 av 22 har svarat": svaren läses en gång för de öppna. */
+  function lasSvar() {
+    for (const fs of stunder.filter((x) => x.status === STATUS.OPPEN && klassFor(x))) {
+      hamtaSvar(fs.id).then((svar) => {
+        svarat.set(fs.id, svar.filter((s) => harSvarat(s.svar, fs.fragor)).length);
+        const mal = lista.querySelector(`[data-fs="${CSS.escape(fs.id)}"] [data-status]`);
+        if (mal) mal.textContent = lage(fs);
+        if (yta.vald === fs.id) yta.uppdatera();
+      }, (err) => console.warn("Fråga klassen: svaren", err));
     }
-  });
-}
-
-/** Radera (§3): bekräftelse först; alla svar raderas också. */
-function raderaRuta(li, fs, omRita) {
-  const ruta = rutaUnder(li, `
-    <span>Radera <b>${esc(fs.titel)}</b>? Alla svar raderas också. Det går inte att ångra.</span>
-    <span class="fkl-knappar">
-      <button type="button" class="btn small danger" data-act="ja">${icon("trash", 15)}<span>Radera</span></button>
-      <button type="button" class="btn small ghost" data-act="nej">Avbryt</button>
-    </span>`, "Radera frågan");
-  ruta.classList.add("warn");
-  // Destruktivt: fokus på Avbryt, så att Enter inte raderar.
-  ruta.querySelector('[data-act="nej"]').focus();
-  const ja = ruta.querySelector('[data-act="ja"]');
-  ja.addEventListener("click", async () => {
-    ja.disabled = true;
-    ja.lastElementChild.textContent = "Raderar…";
-    try {
-      await raderaFragestund(fs);
-      omRita(`<div class="msg ok">"${esc(fs.titel)}" är raderad.</div>`);
-    } catch (err) {
-      ja.disabled = false;
-      ja.lastElementChild.textContent = "Radera";
-      ruta.querySelector(".fkl-ruta-fel")?.remove();
-      ruta.append(el(`<p class="err-inline fkl-ruta-fel">Kunde inte radera: ${esc(errText(err))}</p>`));
-    }
-  });
+  }
+  rita();
+  rot.replaceChildren(yta.el);
+  lasSvar();
 }

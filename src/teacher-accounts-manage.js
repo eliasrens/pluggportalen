@@ -1,154 +1,153 @@
 // ============================================================================
-// Pluggporten – Lärarkonton: hantera ett konto (teacher-accounts-manage.js, #677)
+// Pluggporten – Lärarkonton: ett konto i detaljytan (teacher-accounts-manage.js, #677, #997)
 // ----------------------------------------------------------------------------
-// Spec §3.3. En panel under tabellen med fyra delar, var och en ett eget anrop:
+// Spec §3.3. Varje del är ett eget anrop:
 //   Namn och klasser   adminUpdateTeacher { displayName, classIds }
-//   Lösenord           adminSetTeacherPassword
-//   Roll               adminUpdateTeacher { role } (med bekräftelse)
-//   Stäng av/aktivera  adminSetTeacherActive
-//   Radera             adminDeleteTeacher (tydlig bekräftelse – materialet blir admins)
+//   Byt lösenord       adminSetTeacherPassword
+//   Roll               adminUpdateTeacher { role } (med fråga i sidan)
+//   Stäng av/aktivera  adminSetTeacherActive (stäng av med fråga)
+//   Radera             adminDeleteTeacher (skriv användarnamnet – materialet blir admins)
 // På sitt EGET konto visas inte roll, stäng av eller radera (servern nekar också).
-// Bara dynamiskt laddad från teacher-accounts.js (#271).
+// Bara dynamiskt laddad, med teacher-accounts.js (#271).
 // ============================================================================
 
-import { el, esc, icon } from "./teacher-shared.js";
-import { ROLE_LABEL, activeChip, classPicker, passwordField, roleChip } from "./teacher-accounts-parts.js";
+import { errText } from "./teacher-shared.js";
+import { bekrafta, fallbar, h, knapp, osparat } from "./larare-ui/index.js";
+import { detaljknappar, plats } from "./larare-undervisning/rad.js";
+import { egetFormular, farLamna } from "./larare-material/vakt.js";
+import { ROLE_LABEL, classPicker, passwordField } from "./teacher-accounts-parts.js";
 
 /**
  * @param {object} api  data-teacher-accounts.js
  * @param {object} acc  { uid, displayName, username, role, classIds, active }
  * @param {object[]} classes
- * @param {{ me:string, onDone:(flashHtml:string)=>void, onCancel:()=>void }} opts
+ * @param {{ me:string, klasstext:string, klar:(text, uid, nytt, { losen }?)=>Promise<void>, kvitto?:HTMLElement }} opts
+ *   klar(text, uid, nytt) visar beskedet och läser om kontona; den kastar aldrig, för ändringen är gjord. nytt är det
+ *   som ändrades, null när kontot är raderat. losen = beskedet innehåller ett nytt lösenord. kvitto är beskedet, när det gäller det här kontot.
+ * @returns detaljen till detaljyta()
  */
-export function renderManage(api, acc, classes, { me, onDone, onCancel }) {
+export function kontoDetalj(api, acc, classes, { me, klasstext, klar, kvitto }) {
   const self = acc.uid === me;
   const name = acc.displayName || acc.username;
+  const form = h("div", { class: "teacher-dark uv-form ma-falt" }, namnDel(api, acc, classes, { klar, name }));
+  return {
+    rubrik: name,
+    under: [ROLE_LABEL[acc.role] || acc.role, klasstext, acc.active === false && "avstängt", self && "ditt eget konto"].filter(Boolean).join(" · "),
+    innehall: [
+      kvitto,
+      h("p", { class: "lu-brod" }, "Inloggning: ", h("code", {}, acc.username || "")),
+      !self && kontoDel(api, acc, { klar, name }),
+      form,
+      h("div", {}, fallbar({ rubrik: "Byt lösenord", innehall: h("div", { class: "teacher-dark uv-form" }, losenDel(api, acc, klar)) })),
+    ].filter(Boolean),
+  };
+}
+
+function namnDel(api, acc, classes, { klar, name }) {
   const arskurs = acc.role === "arskurs";
-  const panel = el(`<section class="panel ta-hantera" aria-label="Hantera ${esc(name)}">
-    <div class="ta-hantera-topp">
-      <h2 class="subhead">${icon("pencil", 18)}<span>${esc(name)}</span></h2>
-      ${roleChip(acc.role)} ${activeChip(acc.active)}
-      <button type="button" class="btn ghost small ta-stang" data-stang="1">${icon("x", 15)}<span>Stäng</span></button>
-    </div>
-    <p class="hint">Inloggning: <code>${esc(acc.username || "")}</code>${self ? " · det här är ditt eget konto" : ""}</p>
+  const namn = h("input", { id: "tah-namn", type: "text", maxlength: "60", value: acc.displayName || "", autocomplete: "off" });
+  const picker = arskurs ? classPicker(classes, acc.classIds || [], { digitFrom: () => namn.value || acc.username }) : null;
+  const lage = () => JSON.stringify([namn.value.trim(), picker?.selected()]);
+  const fore = lage();
+  const spara = osparat({
+    onSpara: async () => {
+      const displayName = namn.value.trim();
+      if (!displayName) throw new Error("Skriv ett visningsnamn.");
+      const nytt = { displayName, ...(picker ? { classIds: picker.selected() } : {}) };
+      await api.updateTeacher({ uid: acc.uid, ...nytt });
+      spara.andrat(false); // innan listan läses om, så att detaljerna får ritas om
+      await klar(`${displayName} är sparat.${picker ? " Klasserna gäller direkt – läraren behöver inte logga ut." : ""}`, acc.uid, nytt);
+    },
+    onAngra: () => {
+      namn.value = acc.displayName || "";
+      const valda = new Set(acc.classIds || []);
+      picker?.node.querySelectorAll('input[type="checkbox"]').forEach((k) => (k.checked = valda.has(k.value)));
+      picker?.refresh();
+    },
+  });
+  const koll = () => spara.andrat(lage() !== fore);
+  if (picker) namn.addEventListener("input", picker.refresh);
+  return h("form", { class: "ma-falt", novalidate: true, "aria-label": `Namn och klasser för ${name}`, on: {
+    input: koll, change: koll,
+    submit: (e) => {
+      e.preventDefault();
+      spara.el.querySelector(".lu-osparat:not([hidden]) .lu-knapp-huvud")?.click();
+    },
+  } }, h("div", { class: "field" }, h("label", { for: "tah-namn" }, "Visningsnamn"), namn), picker?.node, spara.el);
+}
 
-    <form class="ta-del" data-del="namn" novalidate>
-      <h3 class="ta-del-rubrik">Namn${arskurs ? " och klasser" : ""}</h3>
-      <div class="field"><label for="tah-namn">Visningsnamn</label>
-        <input id="tah-namn" type="text" maxlength="60" value="${esc(acc.displayName || "")}" autocomplete="off" /></div>
-      <div class="ta-klass-host"></div>
-      <div class="ta-fel" role="alert"></div>
-      <button type="submit" class="btn gron small">${icon("save", 16)}<span>Spara</span></button>
-    </form>
-
-    <form class="ta-del" data-del="losen" novalidate>
-      <h3 class="ta-del-rubrik">Byt lösenord</h3>
-      <div class="ta-losen-host"></div>
-      <div class="ta-fel" role="alert"></div>
-      <button type="submit" class="btn small">${icon("key", 16)}<span>Byt lösenord</span></button>
-    </form>
-
-    ${self ? "" : `<div class="ta-del ta-del-knappar">
-      <h3 class="ta-del-rubrik">Konto</h3>
-      <div class="row-inline">
-        <button type="button" class="btn ghost small" data-roll="1">${icon("shuffle", 15)}<span>Gör till ${
-          arskurs ? "admin" : "årskurskonto"}</span></button>
-        <button type="button" class="btn ghost small" data-aktiv="1">${icon(acc.active === false ? "check" : "lock", 15)}<span>${
-          acc.active === false ? "Aktivera kontot" : "Stäng av kontot"}</span></button>
-        <button type="button" class="btn danger small" data-radera="1">${icon("trash", 15)}<span>Radera kontot</span></button>
-      </div>
-      <div class="ta-fel" role="alert"></div>
-    </div>`}
-  </section>`);
-
-  const $ = (s) => panel.querySelector(s);
-  $("[data-stang]").addEventListener("click", onCancel);
-  const namnInput = $("#tah-namn");
-  const picker = arskurs ? classPicker(classes, acc.classIds || [], { digitFrom: () => namnInput.value || acc.username }) : null;
-  if (picker) {
-    $(".ta-klass-host").appendChild(picker.node);
-    namnInput.addEventListener("input", picker.refresh);
-  }
+function losenDel(api, acc, klar) {
   const pw = passwordField("tah-pw", "Nytt lösenord");
-  $(".ta-losen-host").appendChild(pw.node);
-
-  /** Kör ett anrop med låst knapp och felruta i delen. */
-  const run = async (part, fn) => {
-    const fel = part.querySelector(".ta-fel");
-    const btns = [...part.querySelectorAll("button")];
-    btns.forEach((b) => (b.disabled = true));
-    fel.innerHTML = `<div class="msg">Sparar…</div>`;
+  const fel = h("p", { class: "lu-fel", role: "alert" });
+  const byt = h("button", { type: "submit", class: "btn" }, "Byt lösenord");
+  let sparat = false;
+  const form = h("form", { class: "ma-falt", novalidate: true, on: { submit: async (e) => {
+    e.preventDefault();
+    const password = pw.value();
+    if (password.length < 6) return void (fel.textContent = "Lösenordet måste vara minst 6 tecken.");
+    byt.disabled = true;
     try {
-      onDone(await fn());
+      await api.setTeacherPassword(acc.uid, password);
+      sparat = true;
+      koll();
+      await klar(h("span", {}, "Nytt lösenord för ", h("b", {}, acc.username), ": ", h("b", {}, password), " – skriv upp det nu, det sparas inte."), acc.uid, {}, { losen: true });
     } catch (err) {
-      fel.innerHTML = `<div class="msg error">${esc(err.message)}</div>`;
-      btns.forEach((b) => (b.disabled = false));
+      fel.textContent = errText(err);
+      byt.disabled = false;
+    }
+  } } }, pw.node, h("div", {}, byt), fel);
+  const koll = egetFormular(form, { osparat: () => !sparat && pw.value() !== "", text: "Byt lösenord eller töm fältet innan du går vidare.", knapp: byt, fel });
+  return form;
+}
+
+/** Roll, stäng av och radera. Frågorna står i sidan (aldrig confirm() eller prompt()). */
+function kontoDel(api, acc, { klar, name }) {
+  const svar = plats();
+  const del = h("div", {});
+  const till = acc.role === "arskurs" ? "admin" : "arskurs";
+  const fraga = (opt, gor) => {
+    if (!farLamna(del.closest(".lu-detalj"))) return; // namnet, klasserna eller lösenordet är inte sparat
+    bekrafta(svar, { ...opt, onJa: gor }).scrollIntoView({ block: "nearest" });
+  };
+  const roll = () => fraga({
+    text: till === "admin" ? `Göra ${name} till admin? Kontot får då full behörighet: lärarkonton, klasser, elevkonton, ekonomi och allt material.`
+      : `Göra ${name} till årskurskonto? Kontot förlorar adminbehörigheten och får bara arbeta med de klasser du väljer (inga klasser just nu – välj dem efteråt).`,
+    knapp: till === "admin" ? "Gör till admin" : "Gör till årskurskonto", tabort: false,
+  }, async () => {
+    await api.updateTeacher({ uid: acc.uid, role: till });
+    await klar(`${name} är nu ${ROLE_LABEL[till].toLowerCase()}. Ändringen gäller när kontot loggar in nästa gång.`, acc.uid, { role: till, classIds: [] });
+  });
+  const av = () => fraga({ text: `Stänga av ${name}? Kontot kan inte logga in förrän du aktiverar det igen.`, knapp: "Stäng av kontot", tabort: false }, async () => {
+    await api.setTeacherActive(acc.uid, false);
+    await klar(`${name} är avstängt.`, acc.uid, { active: false });
+  });
+  const aktivera = async (e) => {
+    if (!farLamna(del.closest(".lu-detalj"))) return;
+    const k = e.currentTarget;
+    k.disabled = true;
+    try {
+      await api.setTeacherActive(acc.uid, true);
+      await klar(`${name} är aktiverat igen.`, acc.uid, { active: true });
+    } catch (err) {
+      k.disabled = false;
+      svar.replaceChildren(h("p", { class: "lu-fel", role: "alert" }, errText(err)));
     }
   };
-  const ok = (text) => `<div class="msg ok">✓ ${esc(text)}</div>`;
-
-  const namnForm = $('[data-del="namn"]');
-  namnForm.addEventListener("submit", (ev) => {
-    ev.preventDefault();
-    const displayName = namnInput.value.trim();
-    if (!displayName) {
-      namnForm.querySelector(".ta-fel").innerHTML = `<div class="msg error">Skriv ett visningsnamn.</div>`;
-      return;
-    }
-    run(namnForm, async () => {
-      await api.updateTeacher({ uid: acc.uid, displayName, ...(picker ? { classIds: picker.selected() } : {}) });
-      return ok(`${displayName} är sparat.${picker ? " Klasserna gäller direkt – läraren behöver inte logga ut." : ""}`);
-    });
-  });
-
-  const losenForm = $('[data-del="losen"]');
-  losenForm.addEventListener("submit", (ev) => {
-    ev.preventDefault();
-    const password = pw.value();
-    if (password.length < 6) {
-      losenForm.querySelector(".ta-fel").innerHTML = `<div class="msg error">Lösenordet måste vara minst 6 tecken.</div>`;
-      return;
-    }
-    run(losenForm, async () => {
-      await api.setTeacherPassword(acc.uid, password);
-      return `<div class="msg ok">✓ Nytt lösenord för <b>${esc(acc.username)}</b>: <b>${esc(password)}</b> – skriv upp det nu, det sparas inte.</div>`;
-    });
-  });
-
-  const knappar = $(".ta-del-knappar");
-  if (!knappar) return panel;
-  $("[data-roll]").addEventListener("click", () => {
-    const nyRoll = arskurs ? "admin" : "arskurs";
-    const text = nyRoll === "admin"
-      ? `Göra ${name} till ADMIN?\n\nKontot får då full behörighet: lärarkonton, klasser, elevkonton, ekonomi och allt material.`
-      : `Göra ${name} till ÅRSKURSKONTO?\n\nKontot förlorar adminbehörigheten och får bara arbeta med de klasser du väljer (inga klasser just nu – välj dem efteråt).`;
-    if (!confirm(text)) return;
-    run(knappar, async () => {
-      await api.updateTeacher({ uid: acc.uid, role: nyRoll });
-      return ok(`${name} är nu ${ROLE_LABEL[nyRoll].toLowerCase()}. Ändringen gäller när kontot loggar in nästa gång.`);
-    });
-  });
-  $("[data-aktiv]").addEventListener("click", () => {
-    const aktivera = acc.active === false;
-    if (!aktivera && !confirm(`Stänga av ${name}?\n\nKontot kan inte logga in förrän du aktiverar det igen.`)) return;
-    run(knappar, async () => {
-      await api.setTeacherActive(acc.uid, aktivera);
-      return ok(aktivera ? `${name} är aktiverat igen.` : `${name} är avstängt.`);
-    });
-  });
-  $("[data-radera]").addEventListener("click", () => {
-    const svar = prompt(
-      `Radera ${name} för alltid?\n\nInloggningen tas bort. Material som kontot skapat raderas INTE – det blir admins.\n\nSkriv användarnamnet (${acc.username}) för att bekräfta:`
-    );
-    if (svar == null) return;
-    if (svar.trim().toLowerCase() !== String(acc.username).toLowerCase()) {
-      knappar.querySelector(".ta-fel").innerHTML = `<div class="msg error">Användarnamnet stämde inte – inget raderades.</div>`;
-      return;
-    }
-    run(knappar, async () => {
+  const radera = () => {
+    const skrivet = h("input", { class: "lu-inmatning", type: "text", autocomplete: "off", spellcheck: "false" });
+    fraga({
+      text: [`Radera ${name} för alltid? Inloggningen tas bort. Material som kontot skapat raderas inte – det blir admins.`,
+        h("label", { class: "lu-falt" }, `Skriv användarnamnet (${acc.username}) för att bekräfta:`, skrivet)],
+      knapp: "Radera kontot",
+    }, async () => {
+      if (skrivet.value.trim().toLowerCase() !== String(acc.username).toLowerCase()) throw new Error("Användarnamnet stämde inte – inget raderades.");
       await api.deleteTeacher(acc.uid);
-      return ok(`${name} är raderat. Materialet finns kvar och ägs nu av admin.`);
+      await klar(`${name} är raderat. Materialet finns kvar och ägs nu av admin.`, acc.uid, null);
     });
-  });
-  return panel;
+  };
+  del.append(detaljknappar([
+    acc.active === false ? knapp({ text: "Aktivera kontot", ikon: "check", onClick: aktivera }) : knapp({ text: "Stäng av kontot", ikon: "lock", onClick: av }),
+    knapp({ text: till === "admin" ? "Gör till admin" : "Gör till årskurskonto", ikon: "shuffle", onClick: roll }),
+  ], [{ text: "Radera kontot", ikon: "trash", tabort: true, onClick: radera }], name), svar);
+  return del;
 }

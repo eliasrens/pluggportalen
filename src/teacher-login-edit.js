@@ -9,11 +9,13 @@
 // Laddas dynamiskt från medlemshanteraren (teacher-class-accounts.js).
 // ============================================================================
 
+import { lasTema } from "./larare-ui/tema.js";
 import { el, errText, esc, icon } from "./teacher-shared.js";
 import { avatarEmoji } from "./avatars.js";
 import { generatePassword } from "./teacher-class-accounts.js";
 import { USERNAME_RE } from "./teacher-login-cards.js";
 import { MIN_PASSWORD_LEN } from "./auth.js";
+import { egetFormular, farLamna } from "./larare-klassen/vakt.js";
 
 const defaultApi = () => import("./data-student-login.js");
 
@@ -25,7 +27,7 @@ const defaultApi = () => import("./data-student-login.js");
  */
 export function openLoginEditor(student, { onSaved, api, passwordOnly = false } = {}) {
   const name = student.namn || student.username || student.id;
-  const overlay = el(`<div class="cx-modal-overlay teacher-dark le-modal" role="dialog" aria-modal="true"
+  const overlay = el(`<div class="cx-modal-overlay teacher-dark larare-ui le-modal" data-tema="${lasTema()}" role="dialog" aria-modal="true"
       aria-label="Redigera inloggning – ${esc(name)}">
     <div class="cx-modal">
       <button class="cx-modal-close" aria-label="Stäng">✕</button>
@@ -72,6 +74,7 @@ export function openLoginEditor(student, { onSaved, api, passwordOnly = false } 
   function showCurrent(loading = false) {
     $(".le-cur-user").textContent = student.username || "–";
     userIn.value = student.username || "";
+    koll();
     const cur = $(".le-cur-pass");
     if (loading) {
       cur.innerHTML = `<span class="hint">Hämtar…</span>`;
@@ -85,10 +88,14 @@ export function openLoginEditor(student, { onSaved, api, passwordOnly = false } 
       <button type="button" class="btn small le-set-new">${icon("key", 16)}<span>Sätt nytt lösenord</span></button>`;
     cur.querySelector(".le-set-new").addEventListener("click", () => {
       passIn.value = generatePassword();
+      koll();
       passIn.focus();
       passIn.select();
     });
   }
+
+  const koll = egetFormular($(".le-form"), { knapp: saveBtn, text: "Spara eller stäng innan du går vidare.",
+    osparat: () => passIn.value || userIn.value.trim().toLowerCase() !== String(student.username || "").toLowerCase() });
 
   function setMsg(kind, html) {
     msg.innerHTML = kind ? `<div class="msg ${kind}">${html}</div>` : html;
@@ -103,6 +110,7 @@ export function openLoginEditor(student, { onSaved, api, passwordOnly = false } 
 
   $(".le-gen").addEventListener("click", () => {
     passIn.value = generatePassword();
+    koll();
     passIn.focus();
   });
 
@@ -144,19 +152,25 @@ export function openLoginEditor(student, { onSaved, api, passwordOnly = false } 
     }
   });
 
+  const fore = document.activeElement;
   const close = () => {
     overlay.remove();
-    document.removeEventListener("keydown", onKey);
+    if (fore?.isConnected) fore.focus();
+    document.removeEventListener("keydown", onKey, true);
+    window.removeEventListener("hashchange", close);
   };
   const onKey = (e) => {
-    if (e.key === "Escape") close();
+    if (e.key !== "Escape") return;
+    e.stopImmediatePropagation(); // bara dialogen stängs, inte elevens detaljer bakom (#995)
+    if (farLamna(overlay)) close();
   };
   $(".cx-modal-close").addEventListener("click", close);
   $(".le-cancel").addEventListener("click", close);
   overlay.addEventListener("click", (e) => {
-    if (e.target === overlay) close();
+    if (e.target === overlay && farLamna(overlay)) close();
   });
-  document.addEventListener("keydown", onKey);
+  document.addEventListener("keydown", onKey, true);
+  window.addEventListener("hashchange", close); // sidan bakom byts
   // Årskurskonto (#679): bara lösenordet får bytas (§2.1) – användarnamnet låses.
   if (passwordOnly) {
     userIn.disabled = true;

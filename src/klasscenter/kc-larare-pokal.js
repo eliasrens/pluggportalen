@@ -25,7 +25,7 @@ export function lasresanRad(antal) {
   const nadda = lasresanMilstolpar(n);
   const nasta = LASRESAN_MILSTOLPAR.find((m) => m > n) ?? null;
   const text = nasta == null
-    ? `Klassen har läst ${n} godkända Läsresan-texter – alla milstolpar är nådda! 🎉`
+    ? `Klassen har läst ${n} godkända Läsresan-texter – alla milstolpar är nådda!`
     : `Klassen har läst ${n} godkända Läsresan-texter tillsammans. ` +
       `Nästa pokal vid ${nasta} (${nasta - n} kvar).`;
   return { antal: n, nadda, nasta, text };
@@ -42,32 +42,33 @@ export function motivHtml(valt = LARAR_MOTIV[0].id) {
 export function formularHtml() {
   return `<form class="kclp-form" autocomplete="off">
     <div class="kclp-motiv-rad" role="radiogroup" aria-label="Pokalmotiv">${motivHtml()}</div>
-    <label class="kclp-falt">Titel
-      <input type="text" name="titel" maxlength="${POKAL_TITEL_MAX}" required
+    <label class="kl-textfalt">Titel
+      <input type="text" class="lu-inmatning" name="titel" maxlength="${POKAL_TITEL_MAX}" required
         placeholder="Bästa samarbetet i oktober!" />
     </label>
-    <label class="kclp-falt">Text (valfri)
+    <label class="kl-textfalt">Text (valfri)
       <textarea name="text" rows="2" maxlength="${POKAL_DETALJ_MAX}"
         placeholder="För att ni hjälpte varandra med bråken hela veckan."></textarea>
     </label>
-    <div class="row-inline">
-      <button type="submit" class="btn gron small">🏆 <span>Dela ut pokalen</span></button>
-      <span class="kclp-resultat"></span>
+    <p class="lu-fel" role="alert"></p>
+    <div class="lu-knappar">
+      <button type="submit" class="lu-knapp lu-knapp-huvud"><span class="lu-knapp-text">Dela ut pokalen</span></button>
+      <button type="reset" class="lu-knapp lu-knapp-tyst" hidden><span class="lu-knapp-text">Rensa</span></button>
     </div>
   </form>`;
 }
 
 export function pokalListaHtml(pokaler = []) {
   if (!pokaler.length) return `<p class="hint">Klassen har inga pokaler än.</p>`;
-  return `<ul class="kclp-lista">${pokaler.map((p) => {
+  return `<ul class="lu-rader">${pokaler.map((p) => {
     const tt = pokalTooltip(p);
     const fot = [tt.detalj, tt.datum].filter(Boolean).map(esc).join(" · ");
     const egen = p.typ === "larare";
-    return `<li class="kclp-rad">
+    return `<li class="kl-kcrad">
       <span class="kclp-bild">${kcPokalSvg(p.art, { animera: false }) || "🏆"}</span>
       <span class="kclp-info"><b>${esc(tt.rubrik)}</b>${tt.text ? `<span>${esc(tt.text)}</span>` : ""}
         ${fot ? `<small>${fot}${egen ? " · från läraren" : ""}</small>` : ""}</span>
-      ${egen ? `<button type="button" class="btn ghost small danger" data-kc-ta-bort="${esc(p.id)}">Ta bort</button>` : ""}
+      ${egen ? `<button type="button" class="lu-knapp lu-knapp-tabort" data-kc-ta-bort="${esc(p.id)}"><span class="lu-knapp-text">Ta bort</span></button>` : ""}
     </li>`;
   }).join("")}</ul>`;
 }

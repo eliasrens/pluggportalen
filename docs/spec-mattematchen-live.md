@@ -543,7 +543,7 @@ Spara därför varje svar på ett sätt som gör det möjligt att veta vilken ta
 # TOTALT PER KLASS OCH HELA SKOLAN (#863, Elias 2026-11-16)
 
 På en tävlings detaljvy (`#/larare/mattematchen?id=…`, admin) och under
-klassens Mattematchen-statistik (Mina klasser → Hur går det? → Mattematchen,
+klassens Mattematchen-statistik (Klassen → Hur går det? → Mattematchen,
 vald period – årskurskontots väg), för en **pågående** match och för en
 **avslutad** match i historiken, finns sektionen **Totalt per klass**:
 

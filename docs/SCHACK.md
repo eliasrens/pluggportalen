@@ -649,7 +649,6 @@ src/schack/larare/
   schack-larare-markup.js    rent: markupen (bekräftelserutan, listan, topplistan, tabellen)
   schack-larare-data.js      datorpartierna (studentData) och projektionsnamnen – lat
   schack-larare.css          laddas som <link> av sektionen (inte i styles.css)
-src/teacher-schack-ikon.js   bondeikonen (fliken och Synlighet)
 preview/preview-schack-larare.html  hela lärarsidan mot minnes-Firestore med partier som spelas live
 ```
 

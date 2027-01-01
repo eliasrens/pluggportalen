@@ -17,6 +17,8 @@ import { seed } from "./seed.js";
 const store = new Map(); // "coll/id(/coll/id)*" → data
 const rakna = { las: 0, skriv: 0, logg: [] };
 const notera = (typ, path) => {
+  // __ppStub.vagra = /studentData/ → skrivningar dit misslyckas, som när nätet är borta.
+  if (typ === "skriv" && globalThis.__ppStub?.vagra?.test(path)) throw new FirestoreError("unavailable", "Failed to write.");
   rakna[typ === "las" ? "las" : "skriv"]++;
   rakna.logg.push(`${typ} ${path}`);
   if (rakna.logg.length > 400) rakna.logg.shift();
@@ -61,7 +63,9 @@ export function collection(bas, ...segs) {
 }
 
 // ---- Värden ----------------------------------------------------------------------
+// Som i riktiga Firestore: ett Date sparas som en Timestamp.
 const klona = (v) => {
+  if (v instanceof Date) return Timestamp.fromDate(v);
   if (v instanceof Timestamp) return new Timestamp(v.seconds, v.nanoseconds);
   if (Array.isArray(v)) return v.map(klona);
   if (v && typeof v === "object") return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, klona(x)]));
@@ -79,7 +83,7 @@ function los(v, gammal) {
     if (v.typ === "union") { for (const x of v.varden) if (!bas.some((y) => lika(x, y))) bas.push(klona(x)); return bas; }
     return bas.filter((y) => !v.varden.some((x) => lika(x, y)));
   }
-  if (v instanceof Timestamp) return klona(v);
+  if (v instanceof Timestamp || v instanceof Date) return klona(v);
   if (Array.isArray(v)) return v.map((x) => los(x, undefined));
   if (v && typeof v === "object") {
     const ut = {};
@@ -88,7 +92,7 @@ function los(v, gammal) {
   }
   return v;
 }
-const arObjekt = (v) => v && typeof v === "object" && !Array.isArray(v) && !(v instanceof Timestamp) && !(v instanceof FieldValue);
+const arObjekt = (v) => v && typeof v === "object" && !Array.isArray(v) && !(v instanceof Timestamp) && !(v instanceof Date) && !(v instanceof FieldValue);
 
 /** setDoc merge: maps djup-mergas, allt annat ersätts. */
 function merga(mal, patch) {
@@ -119,7 +123,11 @@ function snap(ref) {
   return { id: ref.id, ref, exists: () => data !== undefined, data: () => (data === undefined ? undefined : klona(data)),
     get: (f) => f.split(".").reduce((o, s) => (o == null ? undefined : o[s]), data) };
 }
-const vila = () => new Promise((r) => setTimeout(r, 2));
+// __ppStub.fordrojning = 400 → varje svar tar 400 ms, som på ett långsamt nät.
+const vila = () => new Promise((r) => setTimeout(r, globalThis.__ppStub?.fordrojning ?? 2));
+const skrivs = new Set();
+/** Klar när skrivningarna som är på väg har kommit fram (batcherna, som rättningen använder). */
+export const waitForPendingWrites = async () => void (await Promise.allSettled([...skrivs]));
 
 export async function getDoc(ref) { await vila(); notera("las", ref.path); return snap(ref); }
 export const getDocFromServer = (ref) => getDoc(ref);
@@ -195,7 +203,12 @@ export function writeBatch() {
     set(ref, data, opt) { ops.push(() => skrivSet(ref, data, opt)); return b; },
     update(ref, data) { ops.push(() => skrivUpdate(ref, data)); return b; },
     delete(ref) { ops.push(() => skrivDelete(ref)); return b; },
-    async commit() { await vila(); ops.forEach((o) => o()); },
+    commit() {
+      const p = vila().then(() => ops.forEach((o) => o()));
+      skrivs.add(p);
+      p.finally(() => skrivs.delete(p)).catch(() => {});
+      return p;
+    },
   };
   return b;
 }

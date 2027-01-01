@@ -8,20 +8,25 @@
 // API: openDivisorDialog(host, { session, save(classId, n) → Promise, lockedText? })
 //        → close()
 //   host: där dialogen hängs in (projektorn: sin rot, så den syns i fullskärm)
+//   larare: true = lärarsidans utseende (former.css); projektorn har sitt eget
+//   vidStangd: på lärarsidan, sätter fokus på knappen som öppnade dialogen
 // Laddas bara från dynamiskt laddade Live-moduler (aldrig i bootgrafen).
 // ============================================================================
 
 import { esc } from "../teacher-shared.js";
+import { lasTema } from "../larare-ui/tema.js";
 import { DIVISOR_LOCKED_MSG } from "./formats/klassmatch/klassmatch-core.js";
 
-export function openDivisorDialog(host, { session, save, lockedText = DIVISOR_LOCKED_MSG }) {
+export function openDivisorDialog(host, { session, save, lockedText = DIVISOR_LOCKED_MSG, larare = false, vidStangd }) {
   const s = session;
   const locked = s.status === "finished";
   const names = s.classNames || {};
   const wrap = document.createElement("div");
-  wrap.className = "ldv-back";
+  wrap.className = larare ? "larare-ui uv-ruta" : "ldv-back";
+  if (larare && lasTema() === "ljus") wrap.dataset.tema = "ljus";
+  const knapp = larare ? "btn" : "ldv-btn";
   wrap.innerHTML = `
-    <form class="ldv" role="dialog" aria-modal="true" aria-labelledby="ldv-h">
+    <form class="${larare ? "uv-rutinnehall uv-form teacher-dark ldv-larare" : "ldv"}" role="dialog" aria-modal="true" aria-labelledby="ldv-h">
       <h2 id="ldv-h">Ändra nämnare</h2>
       ${locked ? `<p class="ldv-locked">🔒 ${esc(lockedText)}</p>` : `
       <p class="ldv-hint">Poängen = rätt svar ÷ nämnaren. Ändra t.ex. om en elev inte kan vara med – poängen räknas om direkt.</p>
@@ -31,8 +36,8 @@ export function openDivisorDialog(host, { session, save, lockedText = DIVISOR_LO
             data-cid="${esc(id)}" value="${esc(s.classDivisors?.[id] ?? 1)}" /></label>`).join("")}`}
       <p class="ldv-err" role="alert" hidden></p>
       <div class="ldv-btns">
-        <button type="button" class="ldv-btn" data-close>${locked ? "Stäng" : "Avbryt"}</button>
-        ${locked ? "" : `<button type="submit" class="ldv-btn ldv-save">Spara</button>`}
+        <button type="button" class="${knapp}" data-close>${locked ? "Stäng" : "Avbryt"}</button>
+        ${locked ? "" : `<button type="submit" class="${knapp} ${larare ? "uv-huvud " : ""}ldv-save">Spara</button>`}
       </div>
     </form>`;
   host.appendChild(wrap);
@@ -41,6 +46,7 @@ export function openDivisorDialog(host, { session, save, lockedText = DIVISOR_LO
   const close = () => {
     document.removeEventListener("keydown", onKey, true);
     wrap.remove();
+    vidStangd?.();
   };
   const onKey = (e) => {
     if (e.key === "Escape") { e.stopPropagation(); close(); }

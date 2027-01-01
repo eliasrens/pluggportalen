@@ -48,10 +48,11 @@ export const TYPER = {
 
 export const FACIT_VARNING = "Du har ändrat platser eller frågor. Elevernas rekord och skolans topplista för kartan börjar om från noll.";
 export const LAMNA_TEXT = "Du har ändringar som inte är sparade. Vill du lämna utan att spara?";
+export const VAKT_TEXT = "Spara området, eller tryck Avbryt, innan du går vidare.";
 
 /** Förklaringen under kryssrutan "Skoltopplista / Gör till skolutmaning" (§11.5). */
 export const TOPPLISTA_TEXT = {
-  pa: "PÅ: eleverna tävlar om skolrekordet. Kartan får en Top 15 under 🏆 Topplistor, och den som leder får Kartmästare-pokalen i sitt hus. Rekord som eleverna redan satt räknas med.",
+  pa: "PÅ: eleverna tävlar om skolrekordet. Kartan får en Top 15 under Topplistor, och den som leder får Kartmästare-pokalen i sitt hus. Rekord som eleverna redan satt räknas med.",
   av: "AV: eleverna spelar och ser sina egna rekord, men det finns ingen topplista och ingen pokal. Rekorden sparas ändå, så du kan slå på topplistan senare.",
   vem: "Bara eleverna i klasserna som ser området ser topplistan.",
 };
@@ -64,7 +65,7 @@ export function topplistaAndras(original, f) {
 /** Kvittot efter sparningen (klasserna står redan i "Sparat!"-raden). */
 export function topplistaKvitto(pa, klasstext) {
   if (!pa) return "Skoltopplistan är avstängd – topplistan och pokalen är borttagna.";
-  return klasstext ? "Skoltopplistan är på – eleverna ser den under 🏆 Topplistor." : "Skoltopplistan är på, men ingen klass ser området ännu.";
+  return klasstext ? "Skoltopplistan är på – eleverna ser den under Topplistor." : "Skoltopplistan är på, men ingen klass ser området ännu.";
 }
 
 const KOPIA = " (kopia)";

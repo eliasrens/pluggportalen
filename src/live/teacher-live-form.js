@@ -1,5 +1,5 @@
 // ============================================================================
-// Live – lärarens "Skapa Live-match" (#460, formatväljaren #548)
+// Live – lärarens formulär "Ny match" (#460, formatväljaren #548)
 // ----------------------------------------------------------------------------
 // Flödet (spec §3.4), allt ur registren – inget hårdkodat per format:
 //   1. format       stora kort ur formatregistret (live-formats.js). Bara ETT
@@ -57,13 +57,12 @@ function drawForm(host, opts, keep) {
   keep.classIds = keep.classIds.filter((id) => classes.some((c) => c.id === id));
   const modeId = modes.some((m) => m.id === keep.mode) ? keep.mode
     : modes.some((m) => m.id === DEFAULT_GAME_MODE) ? DEFAULT_GAME_MODE : modes[0]?.id;
-  const form = el(`<form class="panel live-form" novalidate>
-    <h2 class="live-h2">Skapa Live-match</h2>
+  const form = el(`<form class="teacher-dark uv-form uv-smal live-form" novalidate>
     ${formatPickerHtml(liveFormatChoices(listFormats(), role), format.id)}
     <div class="field"><label>Spelläge</label>
       <div class="live-modes">${modes.map((m) => `<label class="live-chip">
         <input type="radio" name="mode" value="${esc(m.id)}" ${m.id === modeId ? "checked" : ""} />
-        <span>${esc(m.icon)} ${esc(m.displayName)}</span></label>`).join("")}</div>
+        <span>${esc(m.displayName)}</span></label>`).join("")}</div>
     </div>
     <div class="live-mode-setup"></div>
     <div class="field live-answerkind" hidden></div>
@@ -71,14 +70,14 @@ function drawForm(host, opts, keep) {
       <div class="live-classes">${classes.map((c) => `<label class="live-chip">
         <input type="checkbox" name="klass" value="${esc(c.id)}" ${keep.classIds.includes(c.id) ? "checked" : ""} />
         <span>${esc(c.name || c.id)} <small>(${(c.studentIds || []).length})</small></span></label>`).join("") ||
-        `<p class="hint">Inga klasser ännu – admin skapar dem under Admin → Skapa klass.</p>`}</div>
+        `<p class="hint">Inga klasser ännu – admin skapar dem under Admin → Klasser.</p>`}</div>
       ${visar("live") ? "" : `<p class="hint">Live spelas just nu med en klass i taget.</p>`}
     </div>
     ${setupFieldsHtml(fields)}
     <div class="field"><label for="live-name">Matchnamn</label>
       <input id="live-name" maxlength="80" placeholder="t.ex. ${visar("live") ? "4B mot 5E" : "4B"}" /></div>
     <div class="live-form-msg"></div>
-    <button class="btn stor gron" type="submit">Skapa lobby</button>
+    <div class="uv-spararad"><button class="btn uv-huvud" type="submit">Skapa lobby</button><a class="btn" href="#/larare/live">Avbryt</a></div>
   </form>`);
   host.replaceChildren(form);
 
@@ -121,7 +120,7 @@ function drawForm(host, opts, keep) {
   function syncAnswerKinds() {
     const box = form.querySelector(".live-answerkind");
     const prev = form.querySelector('input[name="answerKind"]:checked')?.value;
-    const html = answerKindHtml(answerKindsFor(format, selectedMode()), prev);
+    const html = answerKindHtml(answerKindsFor(format, selectedMode()), prev).replace(/✍️ |🔘 /gu, "");
     box.hidden = !html;
     box.innerHTML = html;
     box.querySelectorAll('input[name="answerKind"]').forEach((i) => i.addEventListener("change", applyKindDefaults));

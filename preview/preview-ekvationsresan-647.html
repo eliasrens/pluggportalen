@@ -22,7 +22,7 @@
       //               "I korthet" efter namnet, "💡 %" med tooltip.
       //   ?vy=niva9   spelvyn (riktiga spelvy.js) på nivå 9 med 3x + 17 = 5x + 5;
       //               −5x, −17 och sedan ÷ -2 / ÷ (−2) i talfältet.
-      import { el, icon, teacherNav, teacherHead } from "/src/teacher-shared.js";
+      import { el, icon, teacherNav } from "/src/teacher-shared.js";
       import { renderClassEkvationsresan } from "/src/teacher-ekvationsresan.js";
       import { generateTask, seededRng } from "/src/ekvationsresan/generator.js";
       import { startRun, playMove } from "/src/ekvationsresan/losning.js";
@@ -85,7 +85,7 @@
         };
         const container = el(`<div class="teacher-page teacher-dark"></div>`);
         container.appendChild(teacherNav(ctx, "klasser"));
-        container.appendChild(teacherHead(ctx, { icon: "users", title: "Klasser & elever" }));
+        container.appendChild(el(`<h1>Klasser & elever</h1>`));
         const card = el(`<div class="panel class-card" style="max-width: 962px">
           <div class="class-head"><div class="class-title">
             <span class="class-emoji" aria-hidden="true">${icon("school", 22)}</span>

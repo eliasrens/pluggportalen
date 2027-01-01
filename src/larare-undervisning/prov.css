@@ -1,0 +1,66 @@
+/* ==========================================================================
+   Prov (#996): Mina prov, Provtillfällen, översikten under provet och rutorna (Kör i
+   klass, Öppna, Stäng, Omprov, Extra tid, Helskärm). Raderna och rutans yta: vy.css och
+   former.css. Redigeraren: prov/larare/prov-larare.css. Rättningen: prov/prov-ratta.css.
+   ========================================================================== */
+
+/* --- Listorna -------------------------------------------------------------------- */
+.provl-tillfallen { --uv-atgard: 312px; }
+.provl-sida .provl-ratta-rad { column-gap: var(--lu-avst-24); padding: var(--lu-avst-4) 0; }
+.provl-sida .provl-ratta-rad .lu-radtext { display: grid; overflow-wrap: anywhere; }
+.provl-sida .provl-innehall { margin: 0; padding: 0; list-style: none; }
+.provl-sida .provl-innehall > li { padding: var(--lu-avst-4) 0; overflow-wrap: anywhere; }
+.provl-sida .provl-innehall-fraga { display: grid; grid-template-columns: 24px minmax(0, 1fr) auto; gap: var(--lu-avst-8); }
+.provl-sida .provl-innehall-typ { display: block; font-size: var(--lu-text-1); }
+.provl-sida .provl-innehall-avsnitt { margin-top: var(--lu-avst-8); font-weight: 600; }
+
+/* --- Översikten under provet -------------------------------------------------------- */
+.provl-sida .provl-fakta { margin: var(--lu-avst-4) 0 var(--lu-avst-8); }
+.provl-sida .provl-uppdatera { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 var(--lu-avst-24); }
+.provl-sida .provl-uppdatera-hoger { display: flex; align-items: center; gap: var(--lu-avst-16); }
+.provl-sida .provl-tabell-wrap { overflow-x: auto; }
+.provl-sida .provl-tabell { max-width: 960px; }
+.provl-sida .provl-tabell tbody .lu-cell { font-size: var(--lu-text-3); }
+.provl-sida .provl-elevstatus { display: inline-flex; align-items: center; gap: var(--lu-avst-4); }
+.provl-sida .provl-elevstatus-ej { color: var(--lu-text-svag); }
+.provl-sida .provl-elevstatus-inlamnat { color: var(--lu-markering); }
+.provl-sida .provl-elevstatus-pausad { color: var(--lu-uppmarksamhet); font-weight: 600; }
+
+/* Pausade elever (#810, §5.6): syns bara när någon har lämnat helskärmen, och då överst */
+.uv-form .provl-hs-panel[hidden], .uv-form .provl-hs-alla[hidden] { display: none; }
+.uv-sida .uv-form.teacher-dark .panel.provl-hs-panel { margin: var(--lu-avst-16) 0; padding: var(--lu-avst-8) 0 var(--lu-avst-8) var(--lu-avst-16); border: 0; border-left: 3px solid var(--lu-uppmarksamhet); }
+.uv-form .provl-hs-rubrik { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--lu-avst-4) var(--lu-avst-24); }
+.uv-form .provl-hs-rubrik b { color: var(--lu-uppmarksamhet); font-size: var(--lu-text-4); font-weight: 600; }
+.uv-form .provl-hs-val { display: flex; flex-wrap: wrap; gap: var(--lu-avst-4) var(--lu-avst-16); font-size: var(--lu-text-2); }
+.uv-form .provl-hs-lista { margin: 0; padding: 0; list-style: none; }
+.uv-form .provl-hs-rad { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 var(--lu-avst-24); min-height: var(--lu-rad); border-top: 1px solid var(--lu-linje); }
+.uv-form .provl-hs-rad:first-child { border-top: 0; }
+.uv-form .provl-hs-text { font-weight: 550; }
+.uv-form :is(.provl-hs-knappar, .provl-hs-alla) { display: flex; flex-wrap: wrap; align-items: center; gap: var(--lu-avst-4) var(--lu-avst-24); }
+.uv-form .provl-hs-alla { padding-top: var(--lu-avst-4); border-top: 1px solid var(--lu-linje); }
+
+/* --- Rutorna ----------------------------------------------------------------------- */
+.uv-ruta .provl-ruta-rubrik { padding-right: var(--lu-avst-24); }
+.uv-form .provl-tf-falt { display: grid; gap: var(--lu-avst-4); margin: var(--lu-avst-16) 0; font-weight: 550; }
+.uv-form .provl-tf-grupp { min-width: 0; margin: var(--lu-avst-16) 0 0; padding: var(--lu-avst-12) 0 0; border: 0; border-top: 1px solid var(--lu-linje); }
+.uv-form .provl-tf-grupp > legend { float: left; width: 100%; margin-bottom: var(--lu-avst-4); padding: 0; font-weight: 600; }
+.uv-form .provl-tf-grupp > legend + * { clear: both; }
+.uv-form .provl-tf-grupp .hint { margin: var(--lu-avst-4) 0 0; }
+.uv-form .provl-kryss { display: flex; align-items: center; gap: var(--lu-avst-8); min-height: 36px; margin: 0; font-weight: 400; cursor: pointer; }
+.uv-form .provl-min { width: 5.5em; }
+.uv-form .provl-las-detalj { display: flex; flex-wrap: wrap; align-items: center; gap: var(--lu-avst-4) var(--lu-avst-24); }
+.uv-form :is(.provl-las-detalj, .provl-hs-undantag).provl-av { opacity: 0.55; pointer-events: none; }
+/* Efter inlämning (#788): fyra lägen + modulerna för "Välj själv" */
+.uv-form .provl-efter { flex: 1 1 100%; min-width: 0; margin: 0; padding: var(--lu-avst-8) 0 0; border: 0; }
+.uv-form .provl-efter legend { padding: 0; font-weight: 550; }
+.uv-form .provl-efter-egna { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 0 var(--lu-avst-12); margin-left: 30px; }
+.uv-form .provl-efter-egna.provl-av { display: none; }
+.uv-form .provl-tf-knappar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--lu-avst-8) var(--lu-avst-24); margin-top: var(--lu-avst-24); }
+/* Anpassningar (#748): extra tid per elev och omprovets elever */
+.uv-form .provl-ap-lista { max-height: 260px; margin: 0; padding: 0; list-style: none; overflow-y: auto; }
+.uv-form .provl-ap-rad { display: flex; align-items: center; justify-content: space-between; gap: var(--lu-avst-12); padding: 2px 0; border-top: 1px solid var(--lu-linje); }
+.uv-form .provl-ap-rad:first-child { border-top: 0; }
+.uv-form .provl-ap-namn { flex: 1; min-width: 0; margin: 0; }
+.uv-form select.provl-ap-extra { width: auto; min-width: 6.5em; }
+.uv-form .provl-ap-knappar { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--lu-avst-24); }
+.uv-form .provl-ap-knappar .hint { margin: 0; }

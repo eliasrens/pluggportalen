@@ -132,16 +132,15 @@ tar schemat över direkt.
 
 ## Lärarsidan (#901)
 
-Sektionen **Veckoschema** längst ned i fliken Fokusläge (Mina klasser) – ingen ny flik, sida eller
-meny ([LARARSIDAN_STRUKTUR.md](LARARSIDAN_STRUKTUR.md)). Enkelheten är ett krav:
+**Klassen → Schema och fokus**, under fokusläget ([LARARSIDAN_STRUKTUR.md](LARARSIDAN_STRUKTUR.md)). Enkelheten är ett krav:
 
-- **Kryssrutan "Aktivera veckoschemat"** är alltid synlig och slår på/av med ett klick (`pa`).
-  Planeringen ligger kvar när den bockas ur.
+- **Reglaget "Aktivera veckoschemat"** är alltid synlig och slår på/av med ett klick (`pa`).
+  Planeringen ligger kvar när det slås av.
 - **Raden om läget** (`lageRad`): "Nu: **NO** till 10.00 – eleverna ser NO." · "Ingen lektion just nu –
   eleverna ser allt som vanligt." · "Schemat är inte aktiverat – eleverna ser allt som vanligt." ·
   "Lägg till lektioner så börjar schemat gälla." Är fokusläget på säger raden att det gäller före.
 - **Veckan**: fem kolumner Mån–Fre (en lista per dag när sektionen är smal, container query).
-  Kortet "NO 9.00–10.00"; klick → Ändra / Ta bort. Liten grå text "inga områden valda – allt syns"
+  Kortet "NO 9.00–10.00"; klick → lektionen i panelen till höger, med Spara och Ta bort. Liten grå text "inga områden valda – allt syns"
   när ämnet inget har i klassen (`amnetsInnehall`), "ämnet finns inte längre" när ämnet tagits bort.
 - **+ Lägg till lektion**: Ämne, Från, Till, Dagar (alla fem förbockade). `laggTillLektioner` lägger
   in samma lektion på alla valda dagar eller ingen: krockar någon dag nekas allt med "Lektionen

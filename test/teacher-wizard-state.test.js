@@ -79,8 +79,13 @@ test("buildSaveValue = kompositörens Spara-sammansättning", () => {
 test("summaryParts", () => {
   assert.deepEqual(summaryParts({ quiz: [1, 2], pairs: [], texts: [1], readingTexts: [], generator: gen }), {
     generator: { topics: "Multiplikation", variants: 2, count: 1 },
-    bits: ["2 frågor", "1 texter"],
+    bits: ["2 frågor", "1 text"],
   });
+  const ett = [1], tva = [1, 2];
+  assert.deepEqual(summaryParts({ quiz: ett, pairs: ett, texts: ett, timeline: ett, readingTexts: ett }).bits,
+    ["1 fråga", "1 par", "1 text", "1 tidslinjehändelse", "1 ämnestext"]);
+  assert.deepEqual(summaryParts({ quiz: tva, pairs: tva, texts: tva, timeline: tva, readingTexts: tva }).bits,
+    ["2 frågor", "2 par", "2 texter", "2 tidslinjehändelser", "2 ämnestexter"]);
 });
 
 // --- Bootgrafen (#271): wizarden får bara nås via import() -------------------

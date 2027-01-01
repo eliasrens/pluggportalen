@@ -20,7 +20,7 @@
       // Firestore. Kör den RIKTIGA renderaren (teacher-lasresan.js) med
       // injicerade källor (loadClass/loadAttempts) i ett klasskort som ser ut
       // som teacher-classes.js. ?tom=1 → klass utan elever.
-      import { el, icon, teacherNav, teacherHead } from "/src/teacher-shared.js";
+      import { el, icon, teacherNav } from "/src/teacher-shared.js";
       import { renderClassLasresan } from "/src/teacher-lasresan.js";
 
       const app = document.getElementById("app");
@@ -94,7 +94,7 @@
 
       const container = el(`<div class="teacher-page teacher-dark"></div>`);
       container.appendChild(teacherNav(ctx, "klasser"));
-      container.appendChild(teacherHead(ctx, { icon: "users", title: "Klasser & elever" }));
+      container.appendChild(el(`<h1>Klasser & elever</h1>`));
       const card = el(`<div class="panel class-card">
         <div class="class-head">
           <div class="class-title">

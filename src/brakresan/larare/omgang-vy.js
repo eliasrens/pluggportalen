@@ -10,6 +10,7 @@
 // Läs-endast; inget här skriver.
 // ============================================================================
 
+import { lasTema } from "../../larare-ui/tema.js";
 import { el } from "../../teacher-shared.js";
 import { challengeMeta } from "../schema/katalog.js";
 import { omgangRad } from "./statistik.js";
@@ -38,7 +39,7 @@ export async function visaOmgang(round, { namn, tillbaka = null }) {
   await ensureOmgangCss();
   const o = omgangRad(round);
   const meta = challengeMeta(round.challengeId);
-  const overlay = el(`<div class="cx-modal-overlay teacher-dark brl-omgang-overlay" role="dialog" aria-modal="true"
+  const overlay = el(`<div class="cx-modal-overlay teacher-dark larare-ui brl-omgang-overlay" data-tema="${lasTema()}" role="dialog" aria-modal="true"
       aria-label="${esc(`Omgång i ${meta?.name || round.challengeId} – ${namn}`)}">
     <div class="cx-modal brl-omgang">
       <button class="cx-modal-close" aria-label="Stäng omgången">✕</button>

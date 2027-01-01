@@ -22,7 +22,7 @@
 // Laddas DYNAMISKT (#271).
 // ============================================================================
 
-import { el, esc, icon } from "../teacher-shared.js";
+import { el, esc } from "../teacher-shared.js";
 import { RESULT_STUDENTS_MAX, classTotals } from "./mm-teacher-core.js";
 import { totalsHtml } from "./mm-totalt-html.js";
 
@@ -32,7 +32,7 @@ import { totalsHtml } from "./mm-totalt-html.js";
  */
 export function renderClassTotals(host, comp, { api, classes, role }) {
   const box = el(`<section class="mmt-kort mmt-totalt">
-    <div class="row-inline mmt-follow-topp"><span class="hint mmt-uppdaterad"></span>
+    <div class="mmt-follow-topp"><span class="hint mmt-uppdaterad"></span>
       <button type="button" class="btn ghost small" data-uppdatera="1">Uppdatera</button></div>
     <div class="mmt-totalt-body"><div class="spinner">Räknar…</div></div>
     <p class="hint mmt-not mmt-totalt-not"></p>
@@ -51,7 +51,7 @@ export function renderClassTotals(host, comp, { api, classes, role }) {
     const kapad = !!sparat && (stats.length >= RESULT_STUDENTS_MAX || (Number(sparat.totals?.participants) || 0) > stats.length);
     const t = classTotals({ stats, classes, participatingIds: comp.participatingClassIds, classIds, fullstandig: !!sparat || !classIds, kapad });
     body.innerHTML = totalsHtml(t);
-    const delar = [sparat ? "Ur det sparade resultatet vid avslutet." : "Live-svar i multiplikation räknas in (#847)."];
+    const delar = [sparat ? "Ur det sparade resultatet vid avslutet." : "Live-svar i multiplikation räknas in."];
     if (kapad) delar.push(`Resultatet sparade bara de ${RESULT_STUDENTS_MAX} elever som hade flest rätt – siffrorna kan vara lägre än de verkliga (? = kan saknas).`);
     if (t.filtrerad && !t.skola) delar.push("Hela skolan visas när matchen är avslutad.");
     not.textContent = delar.join(" ");

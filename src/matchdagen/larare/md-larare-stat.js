@@ -7,7 +7,7 @@
 //     senast spelat. Kvoten (§13): EN läsning per elev (matchdagen/{uid}).
 //   • klick på en elev: de senaste matcherna (läses FÖRST då, matcher/ – högst 20),
 //     andelen rätt per vecka som en liten linje (ur karriärens dagar) och lagnamnet
-//     med Återställ lagnamn (md-lagnamn.js), Silverpokalen och rekorden (#872 – bara tal
+//     (det återställs under Klassen → Elever), Silverpokalen och rekorden (#872 – bara tal
 //     och fasta texter, aldrig text ur dokumentet). Etapp 3 (#873): titlarna i Superligan, Mästarcupen,
 //     guldstjärnorna och klubbhistoriken (de gamla klubbarnas namn med esc(), resten tal).
 //     Etapp 4 (#874): vänskapsmatcherna i matchlistan och de inbördes mötena (motståndarlagets namn med esc()).
@@ -15,6 +15,7 @@
 // ============================================================================
 
 import { el, esc } from "../../teacher-shared.js";
+import { iDetaljytan } from "../../teacher-detalj.js";
 import { CUP, DIVISIONER, MASTARCUP } from "../delat/md-config.js";
 import { cupLage } from "../delat/md-cup.js";
 import { mcLage } from "../delat/md-mastarcup.js";
@@ -23,7 +24,6 @@ import { rekordRader } from "../delat/md-rekord.js";
 import { pokalerFranDok, sekunderSenaste, veckoRatt } from "../delat/md-sasong.js";
 import { inbordesText } from "../delat/md-vanskap.js";
 import { harMatchdagen } from "../md-inst.js";
-import { kopplaAterstall } from "./md-lagnamn.js";
 
 /** Ett tal ur elevens dokument – aldrig text i lärarens HTML (eleven skriver dokumentet). */
 const tal = (v) => (Number.isFinite(Number(v)) ? Number(v) : 0);
@@ -109,7 +109,7 @@ export async function renderClassMatchdagen(ctx, host, { cls, students }) {
   const elever = (students || []).filter((s) => harMatchdagen(cls, s.id))
     .sort((a, b) => String(a.namn || "").localeCompare(String(b.namn || ""), "sv"));
   if (!elever.length) {
-    host.replaceChildren(el(`<p class="hint">Ingen elev i klassen har Matchdagen. Slå på den under Elever → Anpassningar per elev.</p>`));
+    host.replaceChildren(el(`<p class="hint">Ingen elev i klassen har Matchdagen. Slå på den under Elever.</p>`));
     return;
   }
   const data = await import("../md-data.js");
@@ -122,11 +122,11 @@ export async function renderClassMatchdagen(ctx, host, { cls, students }) {
     }
   });
   const view = el(`<div class="mdl">
-    <p class="hint">Bara elever som har Matchdagen syns här. Klicka på en elev för matcherna, utvecklingen och lagnamnet.</p>
+    <p class="hint">Bara elever som har Matchdagen syns här. Klicka på en elev för matcherna och utvecklingen.</p>
     <div class="table-scroll"><table class="tbl lrt-tbl mdl-tbl">
       <thead><tr><th>Elev</th><th class="lrt-num">Speltid 7 dagar</th><th class="lrt-num">Totalt</th><th class="lrt-num">Matcher</th>
         <th class="lrt-num">Rätt</th><th>Per källa</th><th>Division</th><th>Senast</th></tr></thead>
-      <tbody>${rader.map((r) => `<tr class="mdl-rad" data-elev="${esc(r.id)}" tabindex="0" role="button" aria-expanded="false">
+      <tbody>${rader.map((r) => `<tr class="mdl-rad" data-elev="${esc(r.id)}" data-lu-valj="${esc(r.id)}" tabindex="0" role="button">
         <td><b>${esc(r.namn)}</b>${r.lag ? `<br><small class="hint">${esc(r.lag)}</small>` : ""}</td>
         ${r.startad ? `<td class="lrt-num">${minText(r.sek7)}</td><td class="lrt-num">${minText(r.minTotalt * 60)}</td>
         <td class="lrt-num">${r.matcher}</td><td class="lrt-num">${pctText(r.ratt, r.fragor)}</td>
@@ -139,14 +139,10 @@ export async function renderClassMatchdagen(ctx, host, { cls, students }) {
   host.replaceChildren(view);
   const detalj = view.querySelector(".mdl-detalj");
   const oppna = (tr) => {
-    view.querySelectorAll(".mdl-rad").forEach((x) => x.setAttribute("aria-expanded", String(x === tr)));
     const elev = elever.find((e) => e.id === tr.dataset.elev);
-    visaElev(detalj, elev, karriarer.get(elev.id), data, (namn) => {
-      const k = karriarer.get(elev.id);
-      if (k) k.klubb.namn = namn;
-      const small = tr.querySelector("small");
-      if (small) small.textContent = namn;
-    });
+    const vard = el(`<div class="mdl"></div>`);
+    if (!iDetaljytan(elev.id, vard)) detalj.replaceChildren(vard);
+    visaElev(vard, elev, karriarer.get(elev.id), data);
   };
   view.querySelectorAll(".mdl-rad").forEach((tr) => {
     tr.addEventListener("click", () => oppna(tr));
@@ -154,20 +150,17 @@ export async function renderClassMatchdagen(ctx, host, { cls, students }) {
   });
 }
 
-async function visaElev(host, elev, K, data, efterNamn) {
+async function visaElev(host, elev, K, data) {
   const namn = elev.namn || elev.username || elev.id;
   if (!K) {
-    host.replaceChildren(el(`<div class="mdl-elev"><h4 class="subhead">${esc(namn)}</h4><p class="hint">${esc(namn)} har inte startat sitt lag än.</p></div>`));
+    host.replaceChildren(el(`<div class="mdl-elev"><p class="hint">${esc(namn)} har inte startat sitt lag än.</p></div>`));
     return;
   }
   let veckor = [];
   try { veckor = veckoRatt(K.dagar, Date.now(), 8); } catch { /* trasigt dokument: ingen linje */ }
   const box = el(`<div class="mdl-elev">
-    <h4 class="subhead">${esc(namn)}</h4>
     <div class="mdl-topp">
-      <div><span class="hint">Lagnamn</span><br><b class="mdl-lagnamn">${esc(K.klubb?.namn || "")}</b>
-        <div class="mdl-rad-knapp"><button type="button" class="btn ghost small" data-lagnamn disabled>Återställ lagnamn</button>
-        <span class="mdl-status" role="status"></span></div></div>
+      <div><span class="hint">Lagnamn</span><br><b class="mdl-lagnamn">${esc(K.klubb?.namn || "")}</b></div>
       <div><span class="hint">Andel rätt per vecka (8 veckor)</span><br>${sparkline(veckor)}</div>
       <div><span class="hint">${esc(cupRad(K))}</span>
         <ul class="mdl-rekord">${rekordRader(K.rekord).filter((r) => r.varde != null && r.sasong).map((r) => `<li>${esc(r.namn)}: <b>${esc(r.varde)}</b></li>`).join("") || `<li class="hint">Inga rekord än</li>`}</ul>
@@ -179,10 +172,6 @@ async function visaElev(host, elev, K, data, efterNamn) {
     <div class="mdl-matcher"><div class="spinner">Laddar matcherna…</div></div>
   </div>`);
   host.replaceChildren(box);
-  kopplaAterstall(box.querySelector("[data-lagnamn]"), {
-    uid: elev.id, elevNamn: namn, status: box.querySelector(".mdl-status"),
-    efter: (n) => { box.querySelector(".mdl-lagnamn").textContent = n; efterNamn(n); },
-  });
   const yta = box.querySelector(".mdl-matcher");
   try {
     const matcher = await data.lasMatcher(elev.id, 20);

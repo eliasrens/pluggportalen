@@ -63,7 +63,7 @@ async function iBatchar(t, lista, skriv, rattStatus) {
     for (const [uid, d] of del) skriv(batch, uid, d);
     if (status) batch.update(doc(db, SAMLING_TILLFALLEN, t), raknareFalt(rattStatus));
     await batch.commit();
-    if (status) glomAttRatta();
+    if (status) glomAttRatta({ id: t, ...raknareFalt(rattStatus) });
   }
 }
 
@@ -92,7 +92,7 @@ export async function angraTillbaka(t, uid, rattStatus = null) {
   batch.update(rattRef(t, uid), { aterlamnad: false, aterlamnadAt: deleteField(), facit: deleteField(), kriterier: deleteField() });
   if (rattStatus) batch.update(doc(db, SAMLING_TILLFALLEN, t), raknareFalt(rattStatus));
   await batch.commit();
-  if (rattStatus) glomAttRatta();
+  if (rattStatus) glomAttRatta({ id: t, ...raknareFalt(rattStatus) });
 }
 
 /**

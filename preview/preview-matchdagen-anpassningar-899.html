@@ -23,13 +23,18 @@
     } }
   </script>
   <link rel="stylesheet" href="../src/styles.css" />
+  <link rel="stylesheet" href="../src/larare-ui/tokens.css" />
+  <link rel="stylesheet" href="../src/larare-ui/grund.css" />
+  <link rel="stylesheet" href="../src/larare-ui/delar.css" />
+  <link rel="stylesheet" href="../src/larare-klassen/klassen.css" />
+  <link rel="stylesheet" href="../src/larare-klassen/elever.css" />
   <style>
     body { margin: 0; background: var(--t-bg, #0f1420); }
     .ram { max-width: 760px; margin: 16px auto; padding: 0 16px; }
   </style>
 </head>
 <body class="teacher-dark">
-  <div class="ram teacher-dark"><h2 style="color:#e8edf6;font:800 18px Nunito,system-ui">Anpassningar per elev – 4A</h2><div id="host" class="mda-panel"></div></div>
+  <div class="ram teacher-dark larare-ui mk-page"><h2>Elever – 4A</h2><div id="host" class="mda-panel"></div></div>
   <script type="module">
     import { renderPanel } from "../src/matchdagen/larare/md-anpassningar-panel.js";
     const q = new URLSearchParams(location.search);

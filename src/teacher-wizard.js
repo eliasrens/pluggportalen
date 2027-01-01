@@ -1,22 +1,22 @@
 // ============================================================================
 // Pluggporten – lärarsidan: "Skapa nytt område"-wizarden (teacher-wizard.js)
 // ----------------------------------------------------------------------------
-// Issue #442 (epic #438). Ersätter kompositörens långa formulär (#303) med en
-// 4-stegs wizard i en modal:
+// Issue #442 (epic #438), en egen vy i sidan sedan #997:
 //   1 Grundinställningar  (teacher-wizard-steg1.js)
 //   2 Innehåll & AI       (teacher-wizard-steg2.js)
 //   3 AI-verkstaden       (teacher-wizard-steg3.js)
 //   4 Synlighet & spara   (teacher-wizard-steg4.js)
-// Den här filen är STEGMOTORN: modal-skal, klickbar stegindikator, Föregående/
-// Nästa/Spara, ✕/Esc/backdrop med varning om osparad data, och sömmen
-// createAreaInput (befintlig) mellan stegens kontroller.
+// Den här filen är STEGMOTORN: klickbar stegindikator, Föregående/Nästa/Spara,
+// Avbryt med en fråga om något är osparat, och sömmen createAreaInput (befintlig)
+// mellan stegens kontroller. Lämnar läraren sidan med osparat stannar vakten
+// (larare-material/vakt.js) kvar på den.
 //
 // STATE BEVARAS: alla fyra stegen monteras EN gång och växlas med hidden, så
 // DOM-kontrollerna (och fabrikerna bakom materialrutan, generatorn och lägena)
 // lever kvar när man backar/hoppar. Övrigt state (namn, årskurs, emoji, typer,
 // önskemål) bor i ett gemensamt objekt, wz.state (teacher-wizard-state.js).
 //
-// Gränssnittet utåt är kompositörens: { element, openNew, openEdit, close }.
+// Gränssnittet utåt: { element, openNew, openEdit, requestClose }.
 // BOOT-SÄKERT: laddas DYNAMISKT av teacher-content.js (#271/#290) – ingen av
 // wizard-filerna får importeras statiskt från bootgrafen.
 // ============================================================================
@@ -35,57 +35,52 @@ import { createStep1 } from "./teacher-wizard-steg1.js";
 import { createStep2 } from "./teacher-wizard-steg2.js";
 import { createStep3 } from "./teacher-wizard-steg3.js";
 import { createStep4 } from "./teacher-wizard-steg4.js";
-import { el, esc, icon } from "./teacher-shared.js";
+import { harFokus } from "./larare-ui/grund.js";
+import { bekrafta } from "./larare-ui/index.js";
+import { egetFormular } from "./larare-material/vakt.js";
+import { el, esc } from "./teacher-shared.js";
 
 /**
- * Skapa wizard-modalen.
+ * Skapa guiden.
  * @param {object} deps
  * @param {() => string|null} deps.getSubjectId   valt ämnes id (för Spara).
  * @param {() => string} deps.getSubjectName      valt ämnes namn (för rubriken).
- * @param {() => (void|Promise<void>)} deps.onSaved anropas efter lyckad Spara (ladda om tabellen).
- * @returns {{element:HTMLElement, openNew:()=>void, openEdit:(area:object)=>void, close:()=>void}}
+ * @param {(value:object) => (void|Promise<void>)} deps.onSaved anropas efter lyckad Spara (läs om listan).
+ * @param {() => void} deps.onClose anropas när guiden är klar eller avbruten (visa listan).
+ * @returns {{element:HTMLElement, openNew:()=>void, openEdit:(area:object)=>void, requestClose:()=>void}}
  */
-export function createAreaWizard({ getSubjectId, getSubjectName, onSaved }) {
-  const overlay = el(`<div class="studio-composer-overlay wz-overlay" hidden>
-    <div class="studio-composer wz-dialog" role="dialog" aria-modal="true" aria-labelledby="wz-title">
-      <button type="button" class="cx-modal-close" id="wz-close" aria-label="Stäng wizarden">✕</button>
-      <header class="wz-head">
-        <div class="wz-titles">
-          <h2 id="wz-title" class="composer-title">Nytt arbetsområde</h2>
-          <p class="composer-sub" id="wz-sub"></p>
-        </div>
-        <ol class="wz-stepper" aria-label="Steg">
-          ${WIZARD_STEPS.map(
-            (s) => `<li><button type="button" class="wz-stepbtn" data-go="${s.nr}">
-              <span class="wz-stepnr">${s.nr}</span><span class="wz-steplabel">${esc(s.title)}</span>
-            </button></li>`
-          ).join("")}
-        </ol>
-      </header>
+export function createAreaWizard({ getSubjectId, getSubjectName, onSaved, onClose }) {
+  const root = el(`<div class="wz" role="group" aria-labelledby="wz-title">
+    <header class="lu-huvud"><h1 class="lu-sidrubrik" id="wz-title" tabindex="-1"></h1></header>
+    <p class="lu-svag wz-amne" id="wz-sub"></p>
+    <div class="teacher-dark uv-form">
+      <ol class="wz-stepper" aria-label="Steg">
+        ${WIZARD_STEPS.map(
+          (s) => `<li><button type="button" class="wz-stepbtn" data-go="${s.nr}" aria-label="${s.nr} ${esc(s.title)}">
+            <span class="wz-stepnr">${s.nr}</span><span class="wz-steplabel">${esc(s.title)}</span>
+          </button></li>`
+        ).join("")}
+      </ol>
       <div class="wz-body"></div>
-      <div class="wz-leave" role="alertdialog" aria-labelledby="wz-leave-text" hidden>
-        <span id="wz-leave-text">⚠️ Du har ändringar som inte är sparade. Stänga ändå?</span>
-        <span class="row-inline">
-          <button type="button" class="btn ghost" id="wz-stay">Fortsätt redigera</button>
-          <button type="button" class="btn danger" id="wz-discard">Stäng utan att spara</button>
-        </span>
+      <div class="wz-leave"></div>
+      <div class="uv-spararad wz-foot">
+        <p class="uv-osparat" role="alert"></p>
+        <button type="button" class="btn uv-huvud" id="wz-next">Nästa</button>
+        <button type="button" class="btn uv-huvud wz-save" id="wz-save">Spara</button>
+        <button type="button" class="btn ghost" id="wz-prev">Föregående</button>
+        <button type="button" class="btn ghost" id="wz-close">Avbryt</button>
+        <span class="hint wz-pos" id="wz-pos" aria-live="polite"></span>
       </div>
-      <footer class="wz-foot">
-        <button type="button" class="btn ghost" id="wz-prev">← Föregående</button>
-        <span class="wz-pos" id="wz-pos" aria-live="polite"></span>
-        <button type="button" class="btn" id="wz-next">Nästa →</button>
-        <button type="button" class="btn gron wz-save" id="wz-save">${icon("save", 20)}<span>Spara</span></button>
-      </footer>
     </div>
   </div>`);
 
-  const body = overlay.querySelector(".wz-body");
-  const stepBtns = [...overlay.querySelectorAll(".wz-stepbtn")];
-  const prevBtn = overlay.querySelector("#wz-prev");
-  const nextBtn = overlay.querySelector("#wz-next");
-  const saveBtn = overlay.querySelector("#wz-save");
-  const posEl = overlay.querySelector("#wz-pos");
-  const leaveBar = overlay.querySelector(".wz-leave");
+  const body = root.querySelector(".wz-body");
+  const stepBtns = [...root.querySelectorAll(".wz-stepbtn")];
+  const prevBtn = root.querySelector("#wz-prev");
+  const nextBtn = root.querySelector("#wz-next");
+  const saveBtn = root.querySelector("#wz-save");
+  const posEl = root.querySelector("#wz-pos");
+  const leaveBar = root.querySelector(".wz-leave"); // frågan när man avbryter
 
   let current = 1;
   let dirty = false;
@@ -96,9 +91,12 @@ export function createAreaWizard({ getSubjectId, getSubjectName, onSaved }) {
     state: blankState(),
     areaInput: null,
     modeVis: null,
-    markDirty: () => (dirty = true),
+    markDirty: () => {
+      dirty = true;
+      koll();
+    },
     sync: () => wz.areaInput?.syncModeVisibility(),
-    go: (n) => go(n),
+    go: (n) => byt(n),
   };
 
   const s1 = createStep1(wz);
@@ -131,13 +129,17 @@ export function createAreaWizard({ getSubjectId, getSubjectName, onSaved }) {
   wz.areaInput.validateCurrent = () => {
     const res = validateBase();
     if (!wantsGenerator(wz.state) || s3.generatorCtl.getGenerator(null)) return res;
-    const msg = "Räknegenerator: kryssa i minst ett räknesätt med minst en variant (eller välj bort kortet Räkna i steg 2).";
+    const msg = "Räknegenerator: kryssa i minst ett räknesätt med minst en variant (eller kryssa ur Räkna i steg 2).";
     return { ...res, ok: false, errors: [...(res.errors || []), msg] };
   };
 
-  // Allt läraren skriver/väljer i wizarden gör den "smutsig" (varning vid stäng).
+  // Allt läraren skriver/väljer i guiden gör den "smutsig" (varning när man lämnar den).
   body.addEventListener("input", wz.markDirty);
   body.addEventListener("change", wz.markDirty);
+  const koll = egetFormular(root, {
+    osparat: () => dirty, text: "Spara området eller tryck Avbryt innan du går vidare.", fel: root.querySelector(".uv-osparat"),
+    knapp: () => (current === 4 ? saveBtn : nextBtn),
+  });
 
   // --- Stegmotorn ------------------------------------------------------------
   function go(n) {
@@ -150,16 +152,22 @@ export function createAreaWizard({ getSubjectId, getSubjectName, onSaved }) {
       if (nr === current) b.setAttribute("aria-current", "step");
       else b.removeAttribute("aria-current");
     });
-    prevBtn.disabled = current === 1;
+    prevBtn.hidden = current === 1;
     nextBtn.hidden = current === 4;
     saveBtn.hidden = current !== 4;
-    posEl.textContent = `Steg ${current} av 4 · ${WIZARD_STEPS[current - 1].title}`;
+    posEl.textContent = `Steg ${current} av 4`;
     steps[current].onShow?.();
-    body.scrollTop = 0;
+    if (root.isConnected && root.getBoundingClientRect().top < 0) root.scrollIntoView({ block: "start" });
+  }
+  /** Byt steg med en knapp: fokus till stegets rubrik, för knappen kan försvinna. */
+  function byt(n) {
+    leaveBar.replaceChildren();
+    go(n);
+    steps[current].element.querySelector(".wz-step-title").focus({ preventScroll: true });
   }
   stepBtns.forEach((b) => b.addEventListener("click", () => go(Number(b.dataset.go))));
-  prevBtn.addEventListener("click", () => go(current - 1));
-  nextBtn.addEventListener("click", () => go(current + 1));
+  prevBtn.addEventListener("click", () => byt(current - 1));
+  nextBtn.addEventListener("click", () => byt(current + 1));
 
   saveBtn.addEventListener("click", async () => {
     saveBtn.disabled = true;
@@ -168,41 +176,20 @@ export function createAreaWizard({ getSubjectId, getSubjectName, onSaved }) {
     try {
       const saved = await s4.save();
       if (!saved) return;
-      dirty = false; // inte varna vid stängningen efter lyckad Spara (X-13).
-      await onSaved();
+      dirty = false; // inte varna efter lyckad Spara (X-13).
+      await onSaved(saved);
       close();
     } finally {
       saveBtn.disabled = false;
       saveBtn.innerHTML = old;
+      if (root.isConnected && !harFokus()) saveBtn.focus(); // gick det inte att spara står läraren kvar
     }
   });
 
   // --- Öppna / stänga ----------------------------------------------------------
-  function onKey(e) {
-    if (e.key !== "Escape" || overlay.hidden) return;
-    if (!leaveBar.hidden) leaveBar.hidden = true; // Esc i varningen = fortsätt redigera.
-    else requestClose();
-  }
-  function onBeforeUnload(e) {
-    if (!dirty) return;
-    e.preventDefault();
-    e.returnValue = "";
-  }
-  // Byter routern sida medan wizarden är öppen försvinner den med vyn – städa då
-  // lyssnarna och scroll-låset (X-12).
-  function onHashChange() {
-    teardown();
-  }
-  function teardown() {
-    document.removeEventListener("keydown", onKey);
-    window.removeEventListener("beforeunload", onBeforeUnload);
-    window.removeEventListener("hashchange", onHashChange);
-    document.body.classList.remove("composer-open");
-  }
-
   function open(title, area) {
-    overlay.querySelector("#wz-title").textContent = title;
-    overlay.querySelector("#wz-sub").innerHTML = `I ämnet <b>${esc(getSubjectName() || "—")}</b>`;
+    root.querySelector("#wz-title").textContent = title;
+    root.querySelector("#wz-sub").innerHTML = `I ämnet <b>${esc(getSubjectName() || "—")}</b>`;
     wz.state = area ? stateFromArea(area) : blankState();
     s1.load();
     s2.load();
@@ -211,42 +198,32 @@ export function createAreaWizard({ getSubjectId, getSubjectName, onSaved }) {
     if (area) s4.modeVis.render(area, true);
     else wz.sync();
     dirty = false;
-    leaveBar.hidden = true;
-    overlay.hidden = false;
-    teardown(); // aldrig dubbla lyssnare
-    document.body.classList.add("composer-open");
-    document.addEventListener("keydown", onKey);
-    window.addEventListener("beforeunload", onBeforeUnload);
-    window.addEventListener("hashchange", onHashChange);
+    koll();
+    leaveBar.replaceChildren();
     go(startStepFor(area));
-    if (!area) setTimeout(() => s1.focus(), 0);
+    if (area) root.querySelector("#wz-title").focus({ preventScroll: true });
+    else s1.focus();
   }
 
   function close() {
-    overlay.hidden = true;
-    leaveBar.hidden = true;
     dirty = false;
-    teardown();
+    koll();
+    leaveBar.replaceChildren();
+    onClose();
   }
 
-  /** ✕ / Esc / backdrop: varna först om något är osparat. */
+  /** Avbryt och vägen tillbaka: fråga först om något är osparat. */
   function requestClose() {
     if (!dirty) return close();
-    leaveBar.hidden = false;
-    overlay.querySelector("#wz-stay").focus();
+    bekrafta(leaveBar, { text: "Du har ändringar som inte är sparade. Stänga ändå?", knapp: "Stäng utan att spara", tabort: false, onJa: close });
+    leaveBar.scrollIntoView({ block: "nearest" });
   }
-
-  overlay.querySelector("#wz-close").addEventListener("click", requestClose);
-  overlay.querySelector("#wz-stay").addEventListener("click", () => (leaveBar.hidden = true));
-  overlay.querySelector("#wz-discard").addEventListener("click", close);
-  overlay.addEventListener("mousedown", (e) => {
-    if (e.target === overlay) requestClose(); // backdrop-klick.
-  });
+  root.querySelector("#wz-close").addEventListener("click", requestClose);
 
   return {
-    element: overlay,
+    element: root,
     openNew: () => open("Nytt arbetsområde", null),
-    openEdit: (a) => open(`Redigera: ${a.name}`, a),
-    close,
+    openEdit: (a) => open(`Redigera ${a.name}`, a),
+    requestClose,
   };
 }

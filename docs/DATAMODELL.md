@@ -871,9 +871,9 @@ Exempel (`classes/6a`):
 }
 ```
 
-> **OBS – två liknande begrepp i lärar-UI:t:** `#/larare/klasser` (HANTERA
-> klasser – den här collectionen) skiljer sig från `#/larare/klass`
-> (klassöversikt/framsteg, som är läs-endast och inte använder `classes`).
+> **OBS – två liknande begrepp i lärar-UI:t:** `#/larare/admin/klasser` (Admin → Klasser,
+> HANTERA klasser – den här collectionen) skiljer sig från `#/larare/klassen/hur`
+> (Klassen → Hur går det?, framstegen, som är läs-endast).
 
 ---
 

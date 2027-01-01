@@ -21,14 +21,14 @@ import { el, esc } from "./teacher-shared.js";
  */
 export function createStep4(wz, { getSubjectId, getSubjectName }) {
   const root = el(`<section class="wz-step" data-step="4" aria-labelledby="wz-h4">
-    <h3 class="wz-step-title" id="wz-h4">Synlighet &amp; spara</h3>
-    <div class="field">
-      <label>👁️ Synliga lägen för eleverna</label>
+    <h2 class="wz-step-title" id="wz-h4" tabindex="-1">Synlighet &amp; spara</h2>
+    <fieldset>
+      <legend>Synliga lägen för eleverna</legend>
       <p class="hint">Bocka i vilka spellägen som ska visas för det här arbetsområdet. Bara lägen
         området har innehåll för kan väljas.</p>
-      <div class="member-grid" id="mode-visibility"></div>
-    </div>
-    <div id="save-result" class="composer-result wz-result" aria-live="polite"></div>
+      <div class="om-lagen" id="mode-visibility"></div>
+    </fieldset>
+    <div id="save-result" class="wz-result" aria-live="polite"></div>
   </section>`);
 
   const resultEl = root.querySelector("#save-result");
@@ -36,7 +36,7 @@ export function createStep4(wz, { getSubjectId, getSubjectName }) {
 
   function showErrors(errors) {
     renderErrors(resultEl, errors);
-    const back = el(`<button type="button" class="btn ghost wz-back3">← Till AI-verkstaden (steg 3)</button>`);
+    const back = el(`<button type="button" class="btn ghost wz-back3">Till AI-verkstaden (steg 3)</button>`);
     back.addEventListener("click", () => wz.go(3));
     resultEl.firstElementChild.appendChild(back);
   }
@@ -69,7 +69,7 @@ export function createStep4(wz, { getSubjectId, getSubjectName }) {
       modeVis.render(res.value, false);
       const value = buildSaveValue(res.value, wz.state, modeVis.getHidden(res.value));
       await data.saveArea(subjectId, value.id, value);
-      resultEl.innerHTML = `<div class="msg ok">✓ Sparat! "${esc(value.name)}" finns nu i
+      resultEl.innerHTML = `<div class="msg ok">Sparat! "${esc(value.name)}" finns nu i
         ${esc(getSubjectName())}.</div>`;
       return value;
     } catch (err) {

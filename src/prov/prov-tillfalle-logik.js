@@ -20,6 +20,9 @@ export const ROD_MS = 60 * 1000;
 // Lärarens översikt läser om svaren så här ofta (§5.3) – aldrig onSnapshot.
 export const OVERSIKT_INTERVALL_MS = 60 * 1000;
 
+/** Texten vid Avslutade i Provtillfällen. Alla är stängda, men äldre prov kan vara stängda utan att ha rättats. */
+export const avslutadeText = (antal) => (antal === 1 ? "1 stängt prov" : `${antal} stängda prov`);
+
 /** Timestamp | Date | ms | null → ms (eller null). */
 export function tillMs(v) {
   if (v == null) return null;

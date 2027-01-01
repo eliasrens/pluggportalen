@@ -5,3 +5,4 @@ export const signInTeacher = async () => {};
 export const signOutCurrent = () => {};
 export const takeSessionLostNotice = () => false;
 export const currentStudentId = () => null;
+export const onAuthChange = () => () => {};

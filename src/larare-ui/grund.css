@@ -1,0 +1,106 @@
+/* ==========================================================================
+   Lärarsidan – grunden: text, knappar, reglage och fält (#993)
+   --------------------------------------------------------------------------
+   Allt utgår från tokens.css. Varje regel börjar med .larare-ui och träffar
+   bara klasser med prefixet .lu- (aldrig nakna element som h2 eller button),
+   så att elevvyer och gamla sidor som ligger inuti aldrig ändras.
+   ========================================================================== */
+
+.larare-ui {
+  background: var(--lu-bakgrund);
+  color: var(--lu-text);
+  font: 400 var(--lu-text-3)/1.45 var(--lu-typsnitt);
+}
+
+/* Det som ärvs stannar här. Provets elevvy (.provv-rot) får det automatiskt;
+   gamla sidor och andra elevvyer läggs i ett element med .lu-orord. Värdena är
+   desamma som på body i src/styles/01-grund.css. */
+.larare-ui .provv-rot { color-scheme: normal; font-weight: 500; }
+.larare-ui .lu-orord { color-scheme: normal; color: var(--text); font: 500 18px/1.5 var(--font); }
+
+/* Fokus syns på allt i lärarsidans egna delar */
+.larare-ui :is([class^="lu-"], [class*=" lu-"]):focus-visible {
+  outline: 2px solid var(--lu-markering);
+  outline-offset: 3px;
+  border-radius: var(--lu-horn-1);
+}
+
+/* --- Text ------------------------------------------------------------------
+   Rubriker, fält och celler anger alltid sin egen färg: den gamla mörka stilen
+   (.teacher-dark h2, th, input:focus …) gäller tills sidan runt om är ombyggd. */
+.larare-ui .lu-svag { color: var(--lu-text-svag); font-size: var(--lu-text-2); font-weight: 400; }
+.larare-ui .lu-brod { margin: 0; }
+.larare-ui .lu-avsnitt { margin: var(--lu-avst-24) 0 var(--lu-avst-4); color: var(--lu-text); font-size: var(--lu-text-4); font-weight: 600; line-height: 1.35; letter-spacing: -0.01em; }
+.larare-ui .lu-avsnitt .lu-svag { margin-left: var(--lu-avst-4); letter-spacing: 0; }
+/* Överst i en spalt eller under flikarna står luften redan utanför */
+.larare-ui :is(.lu-spalter > *, .lu-panel) > .lu-avsnitt:first-child { margin-top: 0; }
+.larare-ui .lu-underrubrik { margin: 0 0 var(--lu-avst-4); color: var(--lu-text); font-size: var(--lu-text-2); font-weight: 600; }
+.larare-ui .lu-pagar { color: var(--lu-uppmarksamhet); font-size: var(--lu-text-2); font-weight: 600; }
+.larare-ui .lu-tal { font-variant-numeric: tabular-nums; }
+.larare-ui .lu-ikon { display: inline-grid; flex: none; }
+.larare-ui .lu-vaxer { flex: 1; min-width: 0; }
+
+/* --- Knappar: en ifylld per vy, resten är text med en tunn linje under ------- */
+.larare-ui .lu-knapp {
+  display: inline-flex; align-items: center; gap: var(--lu-avst-8);
+  min-height: 40px; margin: 0; padding: 0; border: 0; background: none;
+  color: var(--lu-text); font: 550 var(--lu-text-2)/1.45 var(--lu-typsnitt); text-align: left; text-decoration: none; white-space: nowrap; cursor: pointer;
+}
+.larare-ui .lu-knapp .lu-ikon { color: var(--lu-text-svag); }
+.larare-ui .lu-knapp-text { text-decoration: underline 1px var(--lu-kant); text-underline-offset: 6px; }
+.larare-ui .lu-knapp:hover .lu-knapp-text { text-decoration-color: currentColor; }
+.larare-ui .lu-knapp-tyst { color: var(--lu-text-svag); }
+.larare-ui .lu-knapp-tabort, .larare-ui .lu-knapp-tabort .lu-ikon { color: var(--lu-ta-bort); }
+.larare-ui .lu-knapp-lank { min-height: 28px; }
+.larare-ui .lu-knapp-lank, .larare-ui .lu-knapp-lank .lu-ikon { color: var(--lu-markering); }
+.larare-ui .lu-knapp-lank .lu-knapp-text { text-decoration: none; }
+.larare-ui .lu-knapp-lank:hover .lu-knapp-text { text-decoration: underline 1px; }
+.larare-ui .lu-knapp-huvud { min-height: 44px; padding: 0 var(--lu-avst-24); border-radius: var(--lu-horn-2); background: var(--lu-knapp); color: var(--lu-knapp-text); font-weight: 600; }
+.larare-ui .lu-knapp-huvud .lu-ikon { margin-left: calc(-1 * var(--lu-avst-4)); color: inherit; }
+.larare-ui .lu-knapp-huvud .lu-knapp-text { text-decoration: none; }
+.larare-ui .lu-knapp-huvud:hover { background: var(--lu-knapp-hovring); }
+.larare-ui .lu-knapp-huvud:focus-visible { border-radius: var(--lu-horn-2); }
+/* En avstängd knapp ser ut som text: ingen fyllning och ingen linje */
+.larare-ui .lu-knapp:disabled { background: none; color: var(--lu-text-svag); cursor: default; }
+.larare-ui .lu-knapp-huvud:disabled { box-shadow: inset 0 0 0 1px var(--lu-linje); }
+.larare-ui .lu-knapp:disabled .lu-knapp-text { text-decoration: none; }
+.larare-ui .lu-ikonknapp {
+  display: inline-grid; place-items: center; width: 40px; height: 40px; margin: 0; padding: 0; border: 0;
+  border-radius: var(--lu-horn-2); background: none; color: var(--lu-text-svag); cursor: pointer;
+}
+.larare-ui .lu-ikonknapp:hover, .larare-ui .lu-ikonknapp[aria-expanded="true"] { color: var(--lu-text); }
+.larare-ui .lu-ikonknapp:focus-visible { border-radius: var(--lu-horn-2); outline-offset: 0; }
+.larare-ui .lu-knappar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--lu-avst-4) var(--lu-avst-24); }
+
+/* --- Reglage (av och på) och beskedet "Sparat" ------------------------------- */
+.larare-ui .lu-reglage { flex: none; width: 44px; height: 26px; margin: 0; padding: 3px; border: 0; border-radius: var(--lu-horn-3); background: var(--lu-kant); cursor: pointer; }
+.larare-ui .lu-reglage-knopp { display: block; width: 20px; height: 20px; border-radius: var(--lu-horn-3); background: var(--lu-bakgrund); transition: transform 0.12s; }
+.larare-ui .lu-reglage[aria-checked="true"] { background: var(--lu-knapp); }
+.larare-ui .lu-reglage[aria-checked="true"] .lu-reglage-knopp { transform: translateX(18px); }
+.larare-ui .lu-reglage:focus-visible { border-radius: var(--lu-horn-3); }
+.larare-ui .lu-reglage[aria-disabled="true"] { cursor: progress; }
+.larare-ui .lu-reglagerad { display: flex; flex-wrap: wrap; align-items: center; gap: var(--lu-avst-4) var(--lu-avst-12); min-height: 44px; font-size: var(--lu-text-2); }
+.larare-ui .lu-hjalp { display: block; color: var(--lu-text-svag); font-size: var(--lu-text-1); font-weight: 400; }
+.larare-ui .lu-sparat { display: inline-flex; align-items: center; gap: var(--lu-avst-4); color: var(--lu-markering); font-size: var(--lu-text-1); font-weight: 600; }
+.larare-ui .lu-fel { flex-basis: 100%; margin: 0; color: var(--lu-uppmarksamhet); font-size: var(--lu-text-2); font-weight: 400; }
+.larare-ui :is(.lu-sparat, .lu-fel):empty { display: none; }
+
+/* --- Fält --------------------------------------------------------------------- */
+.larare-ui .lu-falt { display: flex; flex-wrap: wrap; align-items: center; gap: var(--lu-avst-8) var(--lu-avst-12); min-height: 44px; margin: 0; color: var(--lu-text); font-size: var(--lu-text-2); font-weight: 400; }
+.larare-ui :is(input, select).lu-inmatning {
+  min-width: 0; min-height: 36px; margin: 0; padding: 0 var(--lu-avst-4); border: 0; border-bottom: 1px solid var(--lu-kant); border-radius: 0;
+  background: var(--lu-bakgrund); color: var(--lu-text); font: 400 var(--lu-text-2)/1.45 var(--lu-typsnitt);
+}
+.larare-ui .lu-inmatning::placeholder { color: var(--lu-text-svag); opacity: 1; }
+.larare-ui input.lu-kryss {
+  appearance: none; display: grid; place-items: center; flex: none; width: 22px; height: 22px; margin: 0;
+  border: 1.5px solid var(--lu-kant); border-radius: var(--lu-horn-1); background: var(--lu-bakgrund); accent-color: auto; cursor: pointer;
+}
+/* Fokus är ringen ovan, inte den gamla sidans gröna sken */
+.larare-ui :is(.lu-inmatning, .lu-kryss):focus { border-color: var(--lu-kant); box-shadow: none; }
+.larare-ui input.lu-kryss:checked { border-color: var(--lu-knapp); background: var(--lu-knapp); }
+.larare-ui input.lu-kryss:checked::after { content: ""; width: 7px; height: 12px; border: solid var(--lu-knapp-text); border-width: 0 2.5px 2.5px 0; transform: translateY(-1.5px) rotate(45deg); }
+
+@media (prefers-reduced-motion: reduce) {
+  .larare-ui .lu-reglage-knopp { transition: none; }
+}

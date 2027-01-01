@@ -625,8 +625,8 @@ opt-in:
     "Hitta rätt!", modul: "hittaratt" }`.
   - Routern stoppar dolda moduler som idag, även för direktlänkar (test 7).
   - Klass-låset (#436) spärrar `/elev/*` automatiskt.
-- **Lärar-UI:** en kryssruta "Hitta rätt! (av som standard)" i den befintliga
-  sektionen "Synliga moduler" (`teacher-class-modules.js`).
+- **Lärar-UI:** raden Hitta rätt! med reglage (av som standard) under Vad eleverna ser → Spel och delar
+  (`larare-klassen/ser-spel.js`).
 - **Bootgrafen:** boot-filerna (`gamemode-visibility.js`, `ui.js`, `app.js`)
   får bara registerrader. Routen gör `import("./hitta-ratt/page-hitta-ratt.js")`.
   Bootgrafen förblir 107 (`admin/qa-bootgraf-bfs.mjs`).
@@ -1476,7 +1476,7 @@ utan indexering blir skrivningen billigare.
     `hitta-ratt-larare.css` laddas lat, som `hitta-ratt.css`.
   - `admin/qa-bootgraf-bfs.mjs` ska fortfarande ge **107**.
 - **Design:** `teacher-page teacher-dark` (mörk lärardesign, så heter klassen i
-  koden), med de befintliga lärarkomponenterna (`teacherNav`, `teacherHead`,
+  koden), med de befintliga lärarkomponenterna (`teacherNav`,
   `emptyState`, `icon`). Kartan själv behåller sina ljusa färger.
 - **Struktur** (tre flikar i sidan, `?vy=fardiga|mina|ny`):
   1. **Färdiga områden:**

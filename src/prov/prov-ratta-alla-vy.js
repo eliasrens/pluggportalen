@@ -29,7 +29,7 @@ export function rattaAllaVy({ lager, fragor, oppnaFraga, onKlar = () => {} }) {
   });
   const panel = h("div", { class: "panel provl-r-sammanfattning", role: "status", "aria-live": "polite", hidden: true });
 
-  const lank = (text, fid) => h("button", { type: "button", class: "provl-lank provl-r-sf-lank", text, on: { click: () => oppnaFraga(fid) } });
+  const lank = (text, fid) => h("button", { type: "button", class: "btn provl-r-sf-lank", text, on: { click: () => oppnaFraga(fid) } });
 
   function visa(res) {
     const rader = sammanfattning(res, fragor);

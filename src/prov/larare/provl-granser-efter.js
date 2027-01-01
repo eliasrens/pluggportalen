@@ -13,7 +13,7 @@ import { filterClasses, myRole } from "../../teacher-role.js";
 import { listaTillfallen } from "../prov-tillfalle-data.js";
 import { sparaGranser } from "../prov-rattning-data.js";
 import { granserFor } from "../prov-statistik.js";
-import { ruta } from "../prov-tillfalle-rutor.js";
+import { ruta } from "../../larare-undervisning/ruta.js";
 
 /** Gränserna är olika (båda talen). */
 export const andradeGranser = (a, b) => a.gul !== b.gul || a.gron !== b.gron;
@@ -48,7 +48,7 @@ export async function fragaOmTillfallen(provId, granser) {
       <p class="hint">Ja: rättning, översikt, statistik, CSV och utskrift får de nya färgerna direkt. Nej: de tillfällena behåller sina gränser – du kan ändra dem i rättningsvyn när som helst.</p>
       <p class="msg error provl-tf-fel" role="alert" hidden></p>
       <div class="provl-tf-knappar">
-        <button class="btn gron" data-act="ja">Ja, uppdatera ${lista.length} st</button>
+        <button class="btn uv-huvud" data-act="ja">Ja, uppdatera ${lista.length} st</button>
         <button class="btn ghost" data-act="nej">Nej, behåll de gamla</button>
       </div>`, { etikett: "Nya färggränser" });
     box.querySelector('[data-act="nej"]').addEventListener("click", () => { stang(); klar("nej"); });

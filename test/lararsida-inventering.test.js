@@ -3,10 +3,8 @@
 //   * varje flik i TEACHER_TABS, sektion i CLASS_SECTIONS och statistikflik i
 //     STATS_TABS har en rad i placeringskartan (src/teacher-struktur.js) – en ny
 //     flik/sektion utan rad gör testet rött
-//   * rollen i kartan stämmer med registryn, och allt går att nå i den nya
-//     toppmenyn för samma roller (årskurslärare: Hem, Mina klasser, Material,
-//     Prov, Läxor (#938), Live; admin: samma + Admin)
-//   * gamla adresser (DEL 7) hamnar rätt; ?prov= följer med till Hitta rätt!
+//   * rollen i kartan stämmer med registryn, och allt går att nå i vänstermenyn
+//     (#994) för samma roller. Gamla adresser: larare-adresser.test.js
 //   * docs/LARARSIDAN_INVENTERING.md nämner varje rad
 // Registry-modulerna importeras på riktigt med Firebase-SDK:t stubbat.
 // Körs med: node --test
@@ -16,7 +14,8 @@ import { before, describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { installeraFirebaseStubbe, installeraWebbStubbe } from "./helpers/firebase-stub-loader.js";
-import { GAMLA_ADRESSER, NYA_PLATSER, PLACERING } from "../src/teacher-struktur.js";
+import { KLASS_SIDOR, sidSektioner } from "../src/teacher-mina-val.js";
+import { NYA_PLATSER, PLACERING } from "../src/teacher-struktur.js";
 
 let shared, sections, stats, material;
 before(async () => {
@@ -29,33 +28,40 @@ before(async () => {
 });
 
 const ROLLER = { arskurs: false, admin: true };
-/** Grupp → synliga flikar i toppmenyn för rollen. */
+/** Grupp → sidorna i menyn för rollen. */
 const meny = (admin) => shared.navGroups(admin);
-/** Når rollen fliken (via toppmenyn eller, för Hjälp, profilmenyn)? */
+/** Når rollen sidan (via menyn, som flik på en sida i menyn eller, för Hjälp, i profilmenyn)? */
 function nar(tabKey, admin) {
   const t = shared.TEACHER_TABS.find((x) => x.key === tabKey);
   if (!t || (t.admin && !admin)) return false;
   if (t.group === "profil") return true; // profilmenyn finns för alla
-  return meny(admin).some((g) => g.key === t.group && g.tabs.includes(t));
+  const rad = t.under ? shared.TEACHER_TABS.find((x) => x.key === t.under) : t;
+  return meny(admin).some((g) => g.key === rad.group && g.tabs.includes(rad));
 }
 const rollAv = (admin) => (admin ? "admin" : "alla");
-/** Minsta roll som når en klass-sektion: via något sidläge vars flik rollen når (admin-lägen bara admin, #805). */
+/** Minsta roll som når en klass-sektion: via någon sida under Klassen som rollen når. */
 function sektionsRoll(key) {
-  const lagen = Object.values(sections.CLASS_PAGE_MODES).filter((m) => m.sections.includes(key));
-  if (lagen.some((m) => !m.admin && nar(m.tab, false))) return "alla";
-  if (lagen.some((m) => nar(m.tab, true))) return "admin";
-  return null;
+  const nas = (admin) => KLASS_SIDOR.some((s) => nar(s.key, admin) && sidSektioner(s, admin).includes(key));
+  return nas(false) ? "alla" : nas(true) ? "admin" : null;
 }
 
-describe("toppmenyn (DEL 1.1)", () => {
-  it("årskurslärare ser exakt Hem, Mina klasser, Material, Prov, Läxor, Live", () => {
-    assert.deepEqual(meny(ROLLER.arskurs).map((g) => g.label), ["Hem", "Mina klasser", "Material", "Prov", "Läxor", "Live"]);
+const MENY = [
+  ["Hem", ["Hem"]],
+  ["Klassen", ["Hur går det?", "Elever", "Vad eleverna ser", "Schema och fokus", "Klasscentret"]],
+  ["Undervisning", ["Läxor", "Prov", "Live", "Fråga klassen", "Mattematchen"]],
+  ["Material", ["Plugga-områden", "Spel och resor"]],
+  ["Admin", ["Klasser", "Lärarkonton", "Säsong"]],
+];
+const BARA_ADMIN = ["Klasscentret", "Mattematchen", "Klasser", "Lärarkonton", "Säsong"];
+
+describe("vänstermenyn (epic #985 §2)", () => {
+  const text = (admin) => meny(admin).map((g) => [g.label, g.tabs.map((t) => t.label)]);
+  it("admin ser exakt grupperna och sidorna i §2, i den ordningen", () => {
+    assert.deepEqual(text(ROLLER.admin), MENY);
   });
-  it("admin ser samma val + Admin", () => {
-    assert.deepEqual(meny(ROLLER.admin).map((g) => g.label), ["Hem", "Mina klasser", "Material", "Prov", "Läxor", "Live", "Admin"]);
-  });
-  it("Statistik är inget eget val längre, och ingen admin-flik syns för årskurslärare", () => {
-    assert.ok(!shared.TEACHER_GROUPS.some((g) => g.label === "Statistik"));
+  it("årskurslärare ser samma meny utan adminvalen, och ingen grupp Admin", () => {
+    const vantat = MENY.map(([g, s]) => [g, s.filter((x) => !BARA_ADMIN.includes(x))]).filter(([, s]) => s.length);
+    assert.deepEqual(text(ROLLER.arskurs), vantat);
     for (const g of meny(false)) for (const t of g.tabs) assert.equal(t.admin, false, `${t.key} i årskursmenyn`);
   });
   it("varje flik har en route (#/larare/…) och en känd grupp eller profilmenyn", () => {
@@ -89,7 +95,7 @@ describe("placeringskartan (§0.1)", () => {
       assert.deepEqual(Object.keys(PLACERING[del]).filter((k) => !keys.includes(k)), [], del);
     }
   });
-  it("varje flik nås i toppmenyn av exakt de roller kartan anger", () => {
+  it("varje flik nås i menyn av exakt de roller kartan anger", () => {
     for (const t of shared.TEACHER_TABS) {
       const p = PLACERING.flikar[t.key];
       assert.equal(nar(t.key, true), true, `admin når ${t.key}`);
@@ -97,7 +103,7 @@ describe("placeringskartan (§0.1)", () => {
       assert.equal(rollAv(t.admin), p.roll, `${t.key}: rollen i kartan`);
     }
   });
-  it("varje klass-sektion ligger i ett sidläge som rätt roll når", () => {
+  it("varje klass-sektion ligger på en sida som rätt roll når", () => {
     for (const s of sections.CLASS_SECTIONS) {
       assert.equal(sektionsRoll(s.key), PLACERING.sektioner[s.key].roll, `sektion ${s.key}`);
     }
@@ -126,56 +132,20 @@ describe("placeringskartan (§0.1)", () => {
   });
 });
 
-describe("gamla adresser (DEL 7)", () => {
-  const routes = () => new Set(shared.TEACHER_TABS.map((t) => t.hash.slice(1)));
-  const mal = (hash) => {
-    const [p, q] = hash.slice(1).split("?");
-    return shared.teacherRedirect(p, q) || hash;
-  };
-  it("varje gammal adress i spec-tabellen har ett mål som är en riktig route", () => {
-    for (const gammal of Object.keys(GAMLA_ADRESSER)) {
-      assert.ok(shared.TEACHER_REDIRECTS[gammal], `${gammal} saknas i TEACHER_REDIRECTS`);
-      const dit = mal(`#${gammal}`).split("?")[0].slice(1);
-      assert.ok(routes().has(dit), `${gammal} → ${dit} är ingen route`);
-    }
-  });
-  it("Översikt → Hem, och äldre adresser följer kedjan", () => {
-    assert.equal(mal("#/larare/oversikt"), "#/larare/hem");
-    assert.equal(mal("#/larare"), "#/larare/hem");
-    assert.equal(mal("#/larare/klass"), "#/larare/mina-klasser?flik=hur");
-    assert.equal(mal("#/larare/elever"), "#/larare/mina-klasser?flik=elever");
-    assert.equal(mal("#/larare/prompter"), "#/larare/material?flik=plugga"); // via innehall (#806)
-  });
-  it("parametrarna följer med: ?prov= till Hitta rätt!, ?klass= till klassvyn", () => {
-    assert.equal(mal("#/larare/hitta-ratt?prov=sverige&fran=fardiga"), "#/larare/material?flik=hitta-ratt&prov=sverige&fran=fardiga");
-    assert.equal(mal("#/larare/klass?klass=4b"), "#/larare/mina-klasser?flik=hur&klass=4b");
-    assert.equal(mal("#/larare/oversikt?x=1"), "#/larare/hem?x=1");
-  });
-  it("en route som redan är platsen omdirigeras inte (ingen loop)", () => {
-    for (const p of routes()) {
-      const dit = shared.teacherRedirect(p, "");
-      assert.ok(dit === null || dit.slice(1).split("?")[0] !== p, p);
-    }
-    assert.equal(shared.teacherRedirect("/larare/live", "id=1"), null);
-  });
-  it("app.js omdirigerar via teacherRedirect och har inga egna lärar-omdirigeringar kvar", () => {
-    const app = readFileSync(new URL("../src/app.js", import.meta.url), "utf8");
-    assert.match(app, /teacherRedirect\(path,/);
-    assert.match(app, /window\.location\.replace\(ny\)/);
-    assert.doesNotMatch(app, /"\/larare[^"]*": \(\) => go\(/);
-  });
-});
-
 describe("profilmenyn och bootgrafen", () => {
   it("Logga ut ligger i profilmenyn, inte som eget toppval; ☰ finns för smala skärmar", () => {
     const src = readFileSync(new URL("../src/teacher-shared.js", import.meta.url), "utf8");
-    assert.match(src, /class="tprof-meny"[\s\S]*Hjälp och guide[\s\S]*data-logout="1"[\s\S]*Logga ut/);
-    assert.doesNotMatch(src, /class="tnav logout"/);
-    assert.match(src, /class="tnav tnav-burger"/);
+    assert.doesNotMatch(src, /Logga ut/);
+    const profil = readFileSync(new URL("../src/larare-ram/profil.js", import.meta.url), "utf8");
+    assert.match(profil, /Logga ut/);
+    const ram = readFileSync(new URL("../src/larare-ram/ram.js", import.meta.url), "utf8");
+    assert.match(ram, /profil\(\{ hjalp: TEACHER_TABS\.find\(\(t\) => t\.key === "hjalp"\)/);
+    assert.match(ram, /lm-burger/);
   });
   it("nya lärarfiler laddas bara dynamiskt", () => {
     const src = readFileSync(new URL("../src/teacher-shared.js", import.meta.url), "utf8");
-    assert.doesNotMatch(src, /^import .*teacher-(struktur|hjalp|gate)/m);
+    assert.doesNotMatch(src, /^import .*teacher-(struktur|hjalp|gate)|^import .*larare-ram/m);
+    assert.match(src, /import\("\.\/larare-ram\/ram\.js"\)/);
     assert.match(src, /import\("\.\/teacher-gate\.js"\)/);
     assert.match(src, /import\("\.\/teacher-hjalp\.js"\)/);
   });

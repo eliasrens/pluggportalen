@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="sv" data-tema="mork">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Lärarsidan: L1, L2 och L3</title>
+  <!-- Skiss för #1002: skalet runt L1, L2 och L3. Påhittad data, ingen databas, inget hämtas från nätet.
+       #variant=l1|l2|l3&sida=hem|elever|ser|laxor&tema=mork|ljus&klass=4A|4B|5A|5B
+       Alla tre ligger laddade i var sin ram och följer samma sida, läge och klass, så att bytet bara
+       är att visa en annan ram. Varianterna skriver sin egen adress, och skalet lyssnar på den. -->
+  <script>if (/[#&]tema=ljus(&|$)/.test(location.hash)) document.documentElement.dataset.tema = "ljus";</script>
+  <link rel="icon" href="data:," />
+  <style>
+    :root { color-scheme: dark; --bakom: #121615; }
+    :root[data-tema="ljus"] { color-scheme: light; --bakom: #ffffff; }
+    * { box-sizing: border-box; }
+    body { margin: 0; height: 100vh; height: 100dvh; display: grid; grid-template: 44px minmax(0, 1fr) / minmax(0, 1fr); overflow: hidden; background: var(--bakom); font: 400 0.8125rem/1.45 system-ui, sans-serif; }
+    #valjare { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 0 16px; background: #2a2440; color: #f3f0ff; }
+    #valjare > div { display: flex; align-items: center; gap: 2px; }
+    #valjare button, #valjare select { min-height: 32px; padding: 0 12px; border: 0; border-radius: 8px; background: none; color: inherit; font: inherit; white-space: nowrap; cursor: pointer; }
+    #valjare button:hover { background: #413962; }
+    #valjare button[aria-pressed="true"] { background: #f3f0ff; color: #2a2440; }
+    #valjare :focus-visible { outline: 2px solid #ffffff; outline-offset: 2px; }
+    #valjare select { display: none; background: #413962; color-scheme: dark; }
+    #ramar { position: relative; }
+    iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: var(--bakom); }
+    /* Inte display: none, för då tappar ramen sin storlek och måste ritas om när den visas. */
+    iframe:not(.visas) { visibility: hidden; }
+    @media (max-width: 859px) {
+      #valjare { gap: 8px; padding: 0 8px; }
+      #valjare .namn, #valjare .sidknapp { display: none; }
+      #valjare > .sidval { flex: 0 1 180px; min-width: 0; }
+      #valjare select { display: block; width: 100%; }
+      #valjare button, #valjare select { min-height: 36px; padding: 0 8px; }
+    }
+  </style>
+</head>
+<body>
+  <div id="valjare" role="region" aria-label="Byt variant, sida och läge"></div>
+  <div id="ramar"></div>
+  <noscript>Skissen behöver JavaScript.</noscript>
+  <script type="module">
+    import { KLASSER } from "./larare-forslag/data.js";
+    import { RITADE, SIDOR } from "./larare-forslag/sidor.js";
+
+    const VARIANTER = { l1: "Luftig", l2: "Detaljer bredvid", l3: "En sak i taget" }, TEMAN = { mork: "Mörkt", ljus: "Ljust" };
+    const IDN = Object.keys(VARIANTER);
+    const S = { variant: "l1", sida: "hem", tema: "mork", klass: "4B" };
+    const valjare = document.getElementById("valjare"), ramar = document.getElementById("ramar");
+
+    // --- Adressen: skalets egen och ramarnas -------------------------------------------
+    const ramadress = () => `#sida=${S.sida}&tema=${S.tema}&klass=${S.klass}`;
+    /** Läser en adress in i S. Det som saknas eller är okänt lämnas som det är. */
+    function las(hash) {
+      const q = new URLSearchParams(hash.slice(1));
+      if (VARIANTER[q.get("variant")]) S.variant = q.get("variant");
+      if (SIDOR.some((s) => s.id === q.get("sida"))) S.sida = q.get("sida");
+      if (TEMAN[q.get("tema")]) S.tema = q.get("tema");
+      if (KLASSER.some((k) => k.id === q.get("klass"))) S.klass = q.get("klass");
+    }
+
+    // --- Raden överst och ramarna --------------------------------------------------------
+    const knapp = (falt, v, text, cls = "") => `<button type="button" class="${cls}" data-falt="${falt}" data-v="${v}">${text}</button>`;
+    valjare.innerHTML = `<div role="group" aria-label="Variant">${IDN.map((id) => knapp("variant", id, `<b>${id.toUpperCase()}</b><span class="namn"> ${VARIANTER[id]}</span>`)).join("")}</div>
+      <div role="group" aria-label="Sida" class="sidval">${RITADE.map((s) => knapp("sida", s.id, s.namn, "sidknapp")).join("")}
+        <select name="sida" aria-label="Sida">${RITADE.map((s) => `<option value="${s.id}">${s.namn}</option>`).join("")}</select></div>
+      <div role="group" aria-label="Läge">${Object.entries(TEMAN).map(([id, namn]) => knapp("tema", id, namn)).join("")}</div>`;
+    const ram = Object.fromEntries(IDN.map((id) => [id, Object.assign(document.createElement("iframe"), { title: `${id.toUpperCase()} ${VARIANTER[id]}`, inert: true })]));
+    const klara = new Set();
+
+    /** Visar S: rätt knappar, rätt ram, och samma sida, läge och klass i alla ramar, även de som inte syns. */
+    function visa() {
+      document.documentElement.dataset.tema = S.tema;
+      document.title = `${S.variant.toUpperCase()} ${VARIANTER[S.variant]}: ${SIDOR.find((s) => s.id === S.sida).namn} ${S.klass} – Lärarsidan`;
+      valjare.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", S[b.dataset.falt] === b.dataset.v));
+      valjare.querySelector("select").value = S.sida;
+      const adress = `#variant=${S.variant}&sida=${S.sida}&tema=${S.tema}&klass=${S.klass}`;
+      if (location.hash !== adress) history.replaceState(null, "", adress);
+      for (const id of IDN) {
+        const syns = id === S.variant;
+        ram[id].inert = !syns;
+        ram[id].classList.toggle("visas", syns && klara.has(id));
+        if (!klara.has(id)) continue;
+        const plats = ram[id].contentWindow.location;
+        if (plats.hash !== ramadress()) plats.replace(new URL(ramadress(), plats.href));
+      }
+    }
+    /** Byter variant. Fokus följer med: från ram till ram, eller från knapp till knapp. */
+    function bytVariant(id) {
+      const fran = document.activeElement;
+      S.variant = id;
+      visa();
+      if (fran?.tagName === "IFRAME") ram[id].contentWindow.focus();
+      else if (fran?.dataset.falt === "variant") valjare.querySelector(`[data-v="${id}"]`).focus();
+    }
+
+    // --- Pilarna vänster och höger, även inifrån en ram ----------------------------------
+    // Fält, listor och radioknappar behåller sina egna pilar.
+    const EGNA_PILAR = `input:not([type="checkbox"]), textarea, select, [contenteditable], .pop, .sok, [role="menu"], [role="listbox"], [role="radiogroup"]`;
+    function pil(e) {
+      const steg = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
+      if (!steg || e.defaultPrevented || e.repeat || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || e.target.closest?.(EGNA_PILAR)) return;
+      e.preventDefault();
+      bytVariant(IDN[(IDN.indexOf(S.variant) + steg + IDN.length) % IDN.length]);
+    }
+    addEventListener("keydown", pil);
+    // Ctrl+K hör till skissen: står man i raden överst skickas den vidare till ramen som syns.
+    addEventListener("keydown", (e) => {
+      if (!(e.ctrlKey || e.metaKey) || e.key.toLowerCase() !== "k" || !klara.has(S.variant)) return;
+      e.preventDefault();
+      const w = ram[S.variant].contentWindow;
+      w.focus();
+      w.document.body.dispatchEvent(new w.KeyboardEvent("keydown", { key: "k", ctrlKey: true, bubbles: true, cancelable: true }));
+    });
+
+    valjare.addEventListener("click", (e) => {
+      const b = e.target.closest("button");
+      if (!b) return;
+      if (b.dataset.falt === "variant") return bytVariant(b.dataset.v);
+      S[b.dataset.falt] = b.dataset.v;
+      visa();
+    });
+    valjare.addEventListener("change", (e) => { S.sida = e.target.value; visa(); });
+    addEventListener("hashchange", () => { las(location.hash); visa(); });
+
+    las(location.hash);
+    for (const id of IDN) {
+      ram[id].addEventListener("load", () => {
+        const w = ram[id].contentWindow;
+        w.addEventListener("keydown", pil);
+        w.addEventListener("hashchange", () => { if (w.location.hash !== ramadress()) { las(w.location.hash); visa(); } });
+        klara.add(id);
+        visa();
+      });
+      ram[id].src = `larare-forslag-l/${id}/index.html${ramadress()}`;
+      ramar.append(ram[id]);
+    }
+    visa();
+  </script>
+</body>
+</html>

@@ -1,27 +1,29 @@
 // ============================================================================
 // Fråga klassen (#931, spec §5.1–§5.3): lärarfliken "Fråga klassen" (gruppen Live)
 // ----------------------------------------------------------------------------
-//   #/larare/fraga                       listan: frågestunderna per klass (fkl-lista.js)
+//   #/larare/fraga[?oppen=tidigare]      listan: det som pågår, förberedda och tidigare (fkl-lista.js)
 //   #/larare/fraga?vy=ny[&mall=<key>]    ny frågestund, ev. med en mall ifylld (fkl-formular.js)
 //   #/larare/fraga?vy=ny&id=<fsId>       redigera en förberedd frågestund
 //   #/larare/fraga/resultat?id=          resultatvyn (#933, §5.4) – live, Exportera CSV (fkl-resultat.js)
 //   #/larare/fraga/projektor?id=         projektorvyn (#934, §5.5) – helskärm, live (fkp-projektor.js)
 // Registreras i TEACHER_TABS (teacher-shared.js) med lazyPage – allt i
 // src/fraga/ laddas DYNAMISKT, bootgrafen ändras inte (#271). CSS: .fkl- i
-// src/styles/56-larare-fraga.css
-// (projektorn .fkp-).
+// src/larare-undervisning/fraga.css (#996), projektorn .fkp- i src/styles/56-fraga-projektor.css.
 // ============================================================================
 
-import { el, isTeacher, renderGate, teacherHead, teacherNav } from "../../teacher-shared.js";
+import { el, isTeacher, renderGate, teacherNav } from "../../teacher-shared.js";
 import { getClasses } from "../../data-classes.js";
 import { filterClasses, myRole } from "../../teacher-role.js";
 import { getParams } from "../../ui.js";
+import { oppnaYta } from "../../larare-undervisning/vy.js";
+import { onAuthChange } from "../../auth.js";
 
 let nastaMeddelande = "";
+onAuthChange(() => (nastaMeddelande = "")); // nästa lärare i samma flik (#999)
 
-/** Ett meddelande (HTML) som listan visar överst nästa gång den ritas ("Frågestunden är öppen."). */
-export function meddelaLista(html) {
-  nastaMeddelande = html;
+/** Ett meddelande (text) som listan visar överst nästa gång den ritas ("Frågestunden är öppen."). */
+export function meddelaLista(text) {
+  nastaMeddelande = text;
 }
 
 /** Lärarens klasser (årskurslärare: sina, admin: alla; getClasses ordning) + rollen. */
@@ -34,21 +36,24 @@ export async function minaKlasser() {
 export async function pageLarareFraga(ctx) {
   ctx.renderTopbar();
   if (!isTeacher()) return renderGate(ctx);
-  const p = getParams();
-  const sida = el(`<div class="teacher-page teacher-dark fkl-sida"></div>`);
-  sida.append(teacherNav(ctx, "fraga"), teacherHead(ctx, "fraga"));
-  const host = el(`<div class="fkl-host"><div class="spinner">Laddar…</div></div>`);
-  sida.append(host);
-  ctx.app.replaceChildren(sida);
+  const p = getParams(), route = window.location.hash;
+  const rot = await oppnaSida(ctx, p.vy === "ny" ? "Laddar formuläret…" : "Laddar frågorna…");
+  if (!rot.isConnected || window.location.hash !== route) return; // läraren gick vidare medan stilarna laddades
 
   if (p.vy === "ny") {
     const { renderFormular } = await import("./fkl-formular.js");
-    return renderFormular(ctx, host, { id: p.id, mall: p.mall });
+    return renderFormular(ctx, rot, { id: p.id, mall: p.mall });
   }
   const meddelande = nastaMeddelande;
   nastaMeddelande = "";
   const { renderLista } = await import("./fkl-lista.js");
-  return renderLista(ctx, host, { meddelande });
+  return renderLista(ctx, rot, { meddelande, tidigare: p.oppen === "tidigare" });
+}
+
+/** Sidans yta (#996). Menyn markeras; sidan har inga flikar. */
+function oppnaSida(ctx, laddar) {
+  teacherNav(ctx, "fraga");
+  return oppnaYta(ctx, { cls: "fkl-sida", laddar, stilar: ["former.css", "fraga.css"] });
 }
 
 /** Route-handler: resultatvyn (§5.4) – i fliken, live (fkl-resultat.js). */
@@ -57,13 +62,9 @@ export async function pageFragaResultat(ctx) {
   if (!isTeacher()) return renderGate(ctx);
   const p = getParams();
   const route = window.location.hash;
-  const sida = el(`<div class="teacher-page teacher-dark fkl-sida"></div>`);
-  sida.append(teacherNav(ctx, "fraga"), teacherHead(ctx, "fraga"));
-  const host = el(`<div class="fkl-host"><div class="spinner">Laddar…</div></div>`);
-  sida.append(host);
-  ctx.app.replaceChildren(sida);
+  const rot = await oppnaSida(ctx, "Laddar resultatet…");
   const { renderResultat } = await import("./fkl-resultat.js");
-  return renderResultat(ctx, host, { id: p.id, route });
+  return renderResultat(ctx, rot, { id: p.id, route });
 }
 
 /**

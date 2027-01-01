@@ -1,0 +1,38 @@
+/* ==========================================================================
+   Lärarsidan – Klassen → Klasscentret (#995). Bara tokens. Raderna i listorna
+   byggs i klasscenter/kc-larare.js och kc-larare-pokal.js.
+   ========================================================================== */
+
+.mk-page .kl-lasresan { margin: 0 0 var(--lu-avst-24); }
+.mk-page section > .lu-avsnitt + .lu-svag { margin-top: 0; }
+.mk-page .kl-kcrad { display: flex; flex-wrap: wrap; align-items: center; gap: var(--lu-avst-4) var(--lu-avst-16); min-height: var(--lu-rad); padding: var(--lu-avst-4) 0; color: var(--lu-text); font-size: var(--lu-text-2); }
+.mk-page .kl-kcrad > .lu-vaxer { min-width: 0; overflow-wrap: anywhere; }
+.mk-page li.kl-kcrad { border-bottom: 1px solid var(--lu-linje); }
+.mk-page .kl-kcrad b { font-weight: 600; }
+.mk-page :is(.kl-pokalfraga, .kl-kcfraga) { flex-basis: 100%; }
+
+/* --- Pokaler: formen, texterna och listan ------------------------------------------------ */
+.mk-page .kclp-form { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--lu-avst-16); max-width: 560px; }
+.mk-page .kclp-motiv-rad { display: flex; flex-wrap: wrap; gap: var(--lu-avst-8); }
+.mk-page .kclp-motiv { position: relative; display: grid; justify-items: center; gap: var(--lu-avst-4); min-width: 96px; padding: var(--lu-avst-8); border: 1px solid var(--lu-linje); border-radius: var(--lu-horn-2); color: var(--lu-text); font-size: var(--lu-text-1); cursor: pointer; }
+.mk-page .kclp-motiv:hover { border-color: var(--lu-kant); }
+.mk-page .kclp-motiv input { position: absolute; opacity: 0; pointer-events: none; }
+.mk-page .kclp-motiv:has(input:checked) { border-color: var(--lu-markering); box-shadow: inset 0 0 0 1px var(--lu-markering); color: var(--lu-markering); font-weight: 600; }
+.mk-page .kclp-motiv:has(input:focus-visible) { outline: 2px solid var(--lu-markering); outline-offset: 2px; }
+.mk-page :is(.kclp-motiv-bild, .kclp-bild) { display: block; flex: none; width: 44px; height: 62px; }
+.mk-page :is(.kclp-motiv-bild, .kclp-bild) svg { width: 100%; height: 100%; }
+.mk-page .kl-textfalt { display: grid; gap: var(--lu-avst-4); color: var(--lu-text); font-size: var(--lu-text-2); font-weight: 550; }
+.mk-page .kclp-info { display: grid; flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.mk-page .kclp-info small { color: var(--lu-text-svag); font-size: var(--lu-text-1); }
+
+/* --- Insamling och kassa -------------------------------------------------------------------- */
+.mk-page .kl-saldo { margin: 0 0 var(--lu-avst-8); color: var(--lu-text); font-size: var(--lu-text-5); font-weight: 600; font-variant-numeric: tabular-nums; }
+.mk-page .kl-belopp { width: 7em; }
+.mk-page .kl-in { color: var(--lu-markering); }
+.mk-page .kl-foremal { padding: var(--lu-avst-4) 0 var(--lu-avst-12); border-bottom: 1px solid var(--lu-linje); color: var(--lu-text); font-size: var(--lu-text-2); }
+.mk-page .kl-foremal .kl-kcrad { min-height: 36px; }
+.mk-page .kl-foremal .hint { font-size: var(--lu-text-1); }
+.mk-page .kl-matare { display: block; height: 6px; margin: 0 0 var(--lu-avst-8); border-radius: 3px; background: var(--lu-linje); }
+.mk-page .kl-matare > span { display: block; height: 100%; border-radius: inherit; background: var(--lu-markering); }
+/* Den sparning som visas: text, inte en länk */
+.teacher-dark.larare-ui .kl-kcrad > .ok-inline { color: var(--lu-text-svag); font-weight: 400; }

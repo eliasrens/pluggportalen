@@ -25,7 +25,7 @@
       // laddar underfliken "Per område" (teacher-plugga.js) med import().
       // ?tom=1 → klass utan elever. ?dolt=1 → Gruvan dold för klassen (#467). ?klass=1 → skickar classId (visar även
       // Mattematchen/Live-flikarna, som då läser riktiga Firestore).
-      import { el, icon, teacherNav, teacherHead } from "/src/teacher-shared.js";
+      import { el, icon, teacherNav } from "/src/teacher-shared.js";
       import { renderClassStats } from "/src/teacher-class.js";
 
       const app = document.getElementById("app");
@@ -95,7 +95,7 @@
 
       const container = el(`<div class="teacher-page teacher-dark"></div>`);
       container.appendChild(teacherNav(ctx, "klasser"));
-      container.appendChild(teacherHead(ctx, { icon: "users", title: "Klasser & elever" }));
+      container.appendChild(el(`<h1>Klasser & elever</h1>`));
       const card = el(`<div class="panel class-card">
         <div class="class-head"><div class="class-title">
           <span class="class-emoji" aria-hidden="true">${icon("school", 22)}</span>

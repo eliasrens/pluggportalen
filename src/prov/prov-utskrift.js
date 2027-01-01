@@ -16,6 +16,7 @@
 // CSS: prov-utskrift.css (.provl-ut-) + prov-elev.css/prov-resultat.css (svaren).
 // ============================================================================
 
+import { lasTema } from "../larare-ui/tema.js";
 import { fragetyp } from "./prov-fragetyper.js";
 import { ELEV_STATUS_NAMN, arBedomd, elevStatus, nivaNamn } from "./prov-rattning-logik.js";
 import { bedomningsEtikett } from "./prov-resultat-vy.js";
@@ -43,9 +44,9 @@ function utskriftsvy({ titel, hint, val = [], rita }) {
   };
   const tangent = (e) => { if (e.key === "Escape") stang(); };
   const tillbaka = document.activeElement;
-  const skrivUt = h("button", { type: "button", class: "btn gron small provl-ut-skriv", text: "🖨 Skriv ut", on: { click: () => window.print() } });
-  const vy = h("div", { class: "provl-utskrift teacher-dark", role: "dialog", "aria-modal": "true", "aria-label": titel },
-    h("div", { class: "provl-ut-verktyg" },
+  const skrivUt = h("button", { type: "button", class: "btn uv-huvud provl-ut-skriv", text: "Skriv ut", on: { click: () => window.print() } });
+  const vy = h("div", { class: "provl-utskrift larare-ui uv-ruta", "data-tema": lasTema() === "ljus" ? "ljus" : null, role: "dialog", "aria-modal": "true", "aria-label": titel },
+    h("div", { class: "teacher-dark uv-form provl-ut-verktyg" },
       h("h2", { class: "provl-ut-rubrik", text: titel }),
       h("div", { class: "provl-ut-val" }, val),
       h("div", { class: "provl-ut-knappar" }, skrivUt,

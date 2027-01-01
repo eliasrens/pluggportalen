@@ -4,7 +4,7 @@
 //   * varje flik har en rad om var klassinställningarna finns, med länkar som landar på riktiga routes
 //   * gamla adresser (#/larare/innehall, /brakresan, /hitta-ratt?prov=) hamnar rätt, parametrar följer med
 //   * interna länkar till Material pekar på en känd flik; vyerna laddas bara med import() (bootgrafen)
-//   * ikonknapparna i materialtabellen har title + aria-label med text
+//   * områdeslistans knappar säger vilket område de gäller, ikonknapparna har text
 //   * Ekvationsresans testläge (minneslager) kör utan Firebase och skriver ingenting
 //   * Schack-provet rör inte mynt/räknare/server
 // Körs med: node --test
@@ -43,11 +43,9 @@ describe("flikarna per roll", () => {
     assert.deepEqual(Object.keys(PLACERING.material).sort(), MATERIAL_FLIKAR.map((f) => f.key).sort());
     for (const f of MATERIAL_FLIKAR) assert.equal(PLACERING.material[f.key].roll, f.admin ? "admin" : "alla", f.key);
   });
-  it("Material är EN flik i toppmenyn, för båda rollerna (ingen admin-flik utanför Hitta rätt!)", () => {
-    const t = shared.TEACHER_TABS.find((x) => x.key === "material");
-    assert.equal(t.hash, "#/larare/material");
-    assert.equal(t.group, "material");
-    assert.equal(t.admin, false);
+  it("Material är två sidor i menyn, för båda rollerna (Hitta rätt! är admin-fliken på Spel och resor)", () => {
+    const sidor = shared.TEACHER_TABS.filter((x) => x.group === "material");
+    assert.deepEqual(sidor.map((t) => [t.hash, t.admin]), [["#/larare/material/plugga", false], ["#/larare/material/spel", false]]);
     for (const gammal of ["innehall", "brakresan", "hittaratt"]) assert.ok(!shared.TEACHER_TABS.some((x) => x.key === gammal), gammal);
   });
   it("materialFlik hittar på nyckel och ger null för okänt", () => {
@@ -60,12 +58,12 @@ describe("raden överst i varje flik", () => {
   const routes = () => new Set(shared.TEACHER_TABS.map((t) => t.hash.slice(1)));
   it("varje flik med hjälptext säger var klassinställningarna finns, med minst en länk", () => {
     for (const f of MATERIAL_FLIKAR.filter((f) => f.key !== "plugga")) {
-      assert.match(f.hint, /Mina klasser/, f.key);
+      assert.match(f.hint, /Klassen → /, f.key);
       assert.match(f.hint, /data-hash="#\/larare\//, `${f.key}: länk`);
     }
   });
-  it("Läsresans rad är den i specen: nivåerna ändras under Mina klasser → Hur går det? → Läsresan", () => {
-    assert.match(materialFlik("lasresan").hint, /Elevernas nivåer ändrar du under .*Mina klasser → Hur går det\? → Läsresan/);
+  it("Läsresans rad är den i specen: nivåerna ändras under Klassen (per elev i Elever, hela klassen i Vad eleverna ser, #995)", () => {
+    assert.match(materialFlik("lasresan").hint, /per elev under .*Klassen → Elever.* för hela klassen under .*Klassen → Vad eleverna ser → Läsresan/);
   });
   it("länkarna landar på en route eller en omdirigering", () => {
     for (const l of Object.values(LANK)) {
@@ -82,10 +80,10 @@ describe("gamla adresser", () => {
     return shared.teacherRedirect(p, q) || hash;
   };
   it("innehall, brakresan och hitta-ratt går till rätt underflik", () => {
-    assert.equal(mal("#/larare/innehall"), "#/larare/material?flik=plugga");
-    assert.equal(mal("#/larare/brakresan"), "#/larare/material?flik=brakresan");
-    assert.equal(mal("#/larare/hitta-ratt"), "#/larare/material?flik=hitta-ratt");
-    assert.equal(mal("#/larare/prompter"), "#/larare/material?flik=plugga");
+    assert.equal(mal("#/larare/innehall"), "#/larare/material/plugga");
+    assert.equal(mal("#/larare/brakresan"), "#/larare/material/spel?flik=brakresan");
+    assert.equal(mal("#/larare/hitta-ratt"), "#/larare/material/spel?flik=hitta-ratt");
+    assert.equal(mal("#/larare/prompter"), "#/larare/material/plugga");
   });
   it("parametrarna följer med: ?prov=&fran=, ?vy=, ?u=&seed=", () => {
     const p = new URLSearchParams(mal("#/larare/hitta-ratt?prov=sverige&fran=fardiga").split("?")[1]);
@@ -95,14 +93,15 @@ describe("gamla adresser", () => {
   });
   it("målet är en riktig route och omdirigeras inte vidare", () => {
     const dit = mal("#/larare/innehall").split("?")[0];
-    assert.equal(dit, "#/larare/material");
-    assert.equal(shared.teacherRedirect("/larare/material", "flik=schack"), null);
+    assert.equal(dit, "#/larare/material/plugga");
+    assert.equal(shared.teacherRedirect("/larare/material/plugga", ""), null);
+    assert.equal(shared.teacherRedirect("/larare/material/spel", "flik=schack"), null);
   });
-  it("varje intern #/larare/material?flik=… i koden har en känd flik", () => {
+  it("varje intern #/larare/material/spel?flik=… i koden har en känd flik", () => {
     const kanda = new Set(MATERIAL_FLIKAR.map((f) => f.key));
     const fel = [];
     for (const f of filer(SRC)) {
-      for (const m of readFileSync(f, "utf8").matchAll(/#\/larare\/material\?flik=([a-z-]+)/g)) if (!kanda.has(m[1])) fel.push(`${f}: ${m[1]}`);
+      for (const m of readFileSync(f, "utf8").matchAll(/#\/larare\/material(?:\/spel)?\?flik=([a-z-]+)/g)) if (!kanda.has(m[1])) fel.push(`${f}: ${m[1]}`);
     }
     assert.deepEqual(fel, []);
   });
@@ -129,11 +128,15 @@ describe("bootgrafen och filstorlek", () => {
   });
 });
 
-describe("materialtabellens ikonknappar", () => {
-  it("har title och aria-label med samma text, med områdets namn", () => {
+describe("områdeslistans knappar", () => {
+  it("knapparna och menyn säger vilket område de gäller", () => {
     const src = las("teacher-content-list.js");
-    assert.match(src, /const actBtn = [\s\S]*title="\$\{esc\(label\)\}" aria-label="\$\{esc\(label\)\}"/);
-    for (const ak of ["edit", "review", "add", "amnes", "del"]) assert.match(src, new RegExp(`actBtn\\("${ak}", "[a-z]+", \`[^\`]*\\$\\{a\\.name\\}`), ak);
+    for (const text of ["Använd", "Duplicera"]) assert.match(src, new RegExp(`direktknapp\\("${text}", \`\\$\\{a\\.name\\}`), text);
+    assert.match(src, /namn: a\.name/, "raden och därmed menyn Fler val för …");
+    for (const text of ["Redigera", "Lägg till innehåll", "Skapa ämnestexter", "Ta bort"]) assert.match(src, new RegExp(`text: "${text}"`), text);
+    // Innehållets rader har bara ikoner: då bär title och aria-label texten.
+    const rader = las("teacher-area-items.js");
+    for (const [ak, text] of [["edit", "Redigera"], ["del", "Ta bort"]]) assert.match(rader, new RegExp(`data-ai="${ak}" title="${text}"\\s+aria-label="${text} \\$\\{s\\.one\\} \\$\\{index \\+ 1\\}"`), ak);
   });
 });
 

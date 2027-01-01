@@ -147,15 +147,15 @@ describe("listan (§5.2)", () => {
 
 describe("fliken (§5.1)", () => {
   const shared = readFileSync(new URL("../src/teacher-shared.js", import.meta.url), "utf8");
-  it("Fråga klassen i gruppen live, #/larare/fraga, ikon chat, lat import", () => {
-    assert.match(shared, /tab\("fraga", "#\/larare\/fraga", "live", "Fråga klassen", "Fråga klassen", "chat", \(\) => import\("\.\/fraga\/larare\/page-larare-fraga\.js"\), "pageLarareFraga"\)/);
+  it("Fråga klassen i gruppen Undervisning, #/larare/fraga, ikon chat, lat import", () => {
+    assert.match(shared, /tab\("fraga", "#\/larare\/fraga", "undervisning", "Fråga klassen", "Fråga klassen", "chat", \(\) => import\("\.\/fraga\/larare\/page-larare-fraga\.js"\), "pageLarareFraga"\)/);
     assert.match(shared, /\n  chat: '/, "linje-ikonen chat finns");
   });
   it("sidmodulen exporterar route-handlern och D/E-routes finns i app.js", async () => {
     const page = readFileSync(new URL("../src/fraga/larare/page-larare-fraga.js", import.meta.url), "utf8");
     assert.match(page, /export async function pageLarareFraga\(ctx\)/);
     const app = readFileSync(new URL("../src/app.js", import.meta.url), "utf8");
-    assert.match(app, /"\/larare\/fraga\/resultat": async \(\) =>\s+\(await import\("\.\/fraga\/larare\/page-larare-fraga\.js"\)\)/);
-    assert.match(app, /"\/larare\/fraga\/projektor": async \(\) =>/);
+    assert.match(app, /"\/larare\/fraga\/resultat": larareSida\(\(\) => import\("\.\/fraga\/larare\/page-larare-fraga\.js"\), "pageFragaResultat"\)/);
+    assert.match(app, /"\/larare\/fraga\/projektor": larareSida\(/);
   });
 });

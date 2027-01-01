@@ -2,3 +2,4 @@
 export const isAdmin = () => true;
 export const isTeacher = () => true;
 export async function signOutCurrent() {}
+export const onAuthChange = () => () => {};

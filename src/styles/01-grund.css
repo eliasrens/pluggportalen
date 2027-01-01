@@ -20,6 +20,7 @@
   --skugga: 0 6px 0 rgba(0, 0, 0, 0.12);
   --skugga-mjuk: 0 8px 24px rgba(31, 45, 74, 0.12);
   --radie: 18px;
+  --larare-botten: #0b0f14; /* bakom lärarsidan tills menyn är laddad, och bakom projektorvyerna */
   --font: "Baloo 2", "Segoe UI Rounded", system-ui, -apple-system, "Segoe UI",
     Roboto, sans-serif;
 
@@ -47,7 +48,7 @@
   --z-meny: 16;         /* popover-menyer i scenen (varld-verktyg-meny, varld-klass-stats) */
 
   /* 2) App-ram (sidnivå) */
-  --z-flik-nav: 20;     /* sticky lärar-flikband (teacher-nav) */
+  --z-flik-nav: 20;     /* lärarsidans rad överst på en liten skärm */
   --z-sido-overlay: 25; /* scrim bakom off-canvas-menyn (sidebar-overlay) */
   --z-sidomeny: 30;     /* sidomenyn/sidebar */
   --z-hamburger: 40;    /* hamburger-knappen (mobil) */

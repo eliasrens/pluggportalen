@@ -15,6 +15,7 @@ import { renderReader } from "./lasresan/ui-reader.js";
 import { countCorrect } from "./lasresan/reader-logic.js";
 import { CATEGORY_LABELS } from "./lasresan/config.js";
 import { wordCount } from "./amneslasning/content.js";
+import { temaAttribut } from "./larare-undervisning/vy.js";
 import { el, esc } from "./teacher-shared.js";
 
 /** Ladda lasresan.css en gång (samma fil som Läsresan, utanför styles.css). */
@@ -62,14 +63,14 @@ export function textMetaHtml(text) {
  */
 export async function openReaderPreview(text, { returnFocus } = {}) {
   await ensureReaderStyles();
-  const overlay = el(`<div class="amn-preview-overlay" role="dialog" aria-modal="true"
+  const overlay = el(`<div class="larare-ui uv-ruta" ${temaAttribut()} role="dialog" aria-modal="true"
       aria-label="Förhandsgranska ${esc(text.title)}">
-    <div class="amn-preview-box">
+    <div class="uv-rutinnehall amn-preview-box">
       <header class="amn-preview-head">
-        <span class="amn-preview-tag">👁 Förhandsgranskning · nivå ${esc(text.level)} · så här ser eleven texten</span>
-        <button type="button" class="amn-preview-close" aria-label="Stäng förhandsgranskningen"><span aria-hidden="true">×</span></button>
+        <span class="lu-svag">Förhandsgranskning · nivå ${esc(text.level)} · så här ser eleven texten</span>
+        <button type="button" class="lu-knapp lu-knapp-lank amn-preview-close" aria-label="Stäng förhandsgranskningen"><span class="lu-knapp-text">Stäng</span></button>
       </header>
-      <div class="lasresan amn-preview-reader"></div>
+      <div class="lu-orord"><div class="lasresan amn-preview-reader"></div></div>
       <div class="amn-preview-done" hidden></div>
     </div>
   </div>`);
@@ -84,8 +85,8 @@ export async function openReaderPreview(text, { returnFocus } = {}) {
       text,
       onDone: ({ answers }) => {
         const n = text.questions.length;
-        doneBox.innerHTML = `<span>✓ Klar: <b>${countCorrect(text, answers)} av ${n}</b> rätt. Inget sparas – det här var bara en förhandsgranskning.</span>
-          <button type="button" class="btn small amn-preview-again">Läs igen</button>`;
+        doneBox.innerHTML = `<span>Klar: <b>${countCorrect(text, answers)} av ${n}</b> rätt. Inget sparas – det här var bara en förhandsgranskning.</span>
+          <button type="button" class="lu-knapp amn-preview-again"><span class="lu-knapp-text">Läs igen</span></button>`;
         doneBox.hidden = false;
         doneBox.querySelector(".amn-preview-again").addEventListener("click", start);
       },

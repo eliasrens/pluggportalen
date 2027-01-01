@@ -14,6 +14,7 @@ import {
   visaTid, lektionText, tidEfter, laggTillLektioner, taBortLektion, veckan, lageRad,
 } from "../src/klass-schema-larare.js";
 import { SCHEMA_MAX_LEKTIONER, normalizeSchema } from "../src/klass-schema.js";
+import { installera } from "./helpers/larare-ui-dom.js";
 
 const utc = (iso) => Date.parse(iso + "Z");
 const MAN_0930 = utc("2026-11-23T08:30:00"); // måndag 23 nov 09:30 svensk tid (CET)
@@ -124,16 +125,15 @@ describe("raden om läget", () => {
 });
 
 describe("sektionen på lärarsidan", () => {
-  it("ligger längst ned i fliken Fokusläge, under låset, och laddas med import()", () => {
-    const sek = src("teacher-classes-sections.js");
-    const fokus = sek.slice(sek.indexOf('key: "fokus"'), sek.indexOf('key: "klasscenter"'));
-    assert.match(fokus, /host\.replaceChildren\(lockEl, schemaEl\)/);
-    assert.match(fokus, /import\("\.\/teacher-class-schema\.js"\)/);
-    assert.doesNotMatch(sek, /^import .*(teacher-class-schema|klass-schema)/m);
+  it("ligger på Schema och fokus, under fokusläget, och laddas med import()", () => {
+    const sida = src("larare-klassen/schema.js");
+    assert.match(sida, /lista: \[huvud\([^\n]*\), fokusvard, schemavard\]/);
+    assert.match(sida, /import\("\.\.\/teacher-class-schema\.js"\)/);
+    assert.doesNotMatch(sida, /^import .*(teacher-class-schema|klass-schema)/m);
   });
-  it("ingen ny flik: Mina klasser har samma fyra flikar", () => {
-    assert.equal((src("teacher-mina-val.js").match(/key: "fokus", label: "Fokusläge"/g) || []).length, 1);
-    assert.doesNotMatch(src("teacher-mina-val.js"), /Veckoschema/);
+  it("fokusläget och schemat delar sida: Schema och fokus visar sektionen fokus", () => {
+    assert.match(src("teacher-mina-val.js"), /key: "schema", sections: \["fokus"\]/);
+    assert.match(src("teacher-shared.js"), /klassen\("schema", "Schema och fokus"/);
   });
   it("texterna har inga tekniska ord (filter, grind, koppling)", () => {
     const ui = src("teacher-class-schema.js");
@@ -141,11 +141,17 @@ describe("sektionen på lärarsidan", () => {
     assert.doesNotMatch(synligt, /\b(filter|grind|koppling)/i, synligt);
     assert.doesNotMatch(src("klass-schema-larare.js").match(/(fel|text): `[^`]*`|"[^"]*"/g).join(" "), /\b(filter|grind|koppling)/i);
   });
-  it("klassväljaren visar 📅 efter 🔒 utan att ladda schemats moduler", () => {
-    const mk = src("teacher-mina-klasser.js");
-    assert.match(mk, /"🔒 " : ""\}\$\{schemaPa\(c\) \? "📅 " : ""\}/);
-    assert.match(mk, /\$\{lasIkon\(c, now\)\}\$\{schemaIkon\(c\)\}/);
-    assert.doesNotMatch(mk, /import[^\n]*klass-schema/);
+  it("klassväljaren visar fokusläget före veckoschemat, i text och ikoner, utan att ladda schemats moduler", async () => {
+    await installera();
+    const { klassval } = await import("../src/larare-ram/klassval.js");
+    const v = klassval({ valj: () => {} });
+    v.rita({ klasser: [{ id: "k1", name: "K1", schema: { pa: true }, lock: { mal: { typ: "lasresan" }, till: Date.now() + 60_000 } }], vald: "k1" });
+    assert.equal(v.el.querySelector("option").textContent, "K1 (0 elever) · Fokusläge på · Veckoschema");
+    for (const plats of [".lm-klassknapp", ".lm-rullmarken"]) {
+      assert.deepEqual([...v.el.querySelector(plats).querySelectorAll(".lm-marke")].map((m) => m.getAttribute("title")),
+        ["Fokusläge på", "Veckoschemat är aktiverat"], plats);
+    }
+    assert.doesNotMatch(src("larare-ram/klassval.js"), /import[^\n]*klass-schema/);
   });
   it("ingen ny fil i den statiska bootgrafen (#271)", () => {
     const graf = execFileSync(process.execPath, ["admin/qa-bootgraf-bfs.mjs"], { encoding: "utf8" }).split("\n").filter(Boolean);

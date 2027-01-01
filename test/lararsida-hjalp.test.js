@@ -1,27 +1,25 @@
 // #808 (epic #802 DEL 8) – hjälptexter och Hjälp och guide.
-//   * varje länk i en hjälptext (Mina klasser-flikarna, Materialets underflikar) och i en
+//   * varje länk i en hjälptext (sidorna under Klassen, Spel och resor) och i en
 //     guide pekar DIREKT på en riktig route – inte på en gammal adress som omdirigeras – och
-//     på en flik/underflik/verktyg som finns (?flik=, ?del=, ?verktyg=, ?vy=)
+//     på en flik/underflik/verktyg som finns (?flik=, ?del=, ?vy=)
 //   * de sju guiderna finns med 3–5 steg för både årskurslärare och admin; admin-länkar
 //     och admin-guider syns bara för admin
-//   * hjälptexterna är 1–2 meningar; valet att fälla ihop sparas utan att sidan kräver lagring
+//   * hjälptexterna är 1–2 meningar
 // Registry-modulerna importeras på riktigt med Firebase-SDK:t stubbat. Körs med: node --test
 import { before, describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { installeraFirebaseStubbe, installeraWebbStubbe } from "./helpers/firebase-stub-loader.js";
 import { GUIDER, guiderFor } from "../src/teacher-hjalp-guider.js";
-import { MINA_FLIKAR, flikHjalp } from "../src/teacher-mina-val.js";
+import { KLASS_SIDOR, sidHjalp, startVal } from "../src/teacher-mina-val.js";
 
-let shared, material, stats, admin, HJALP_PREFIX, arHopfalld, sparaHopfalld;
+let shared, material, stats;
 before(async () => {
   installeraFirebaseStubbe();
   installeraWebbStubbe();
   shared = await import("../src/teacher-shared.js");
   material = await import("../src/teacher-material-flikar.js");
   stats = (await import("../src/teacher-class.js")).STATS_TABS;
-  admin = await import("../src/teacher-admin.js");
-  ({ HJALP_PREFIX, arHopfalld, sparaHopfalld } = await import("../src/teacher-hjalptext.js"));
 });
 
 const app = readFileSync(new URL("../src/app.js", import.meta.url), "utf8");
@@ -41,31 +39,28 @@ function fel(hash, adminLank, var_) {
   if (shared.teacherRedirect(path, query)) ut.push(`${var_}: ${hash} är en gammal adress som omdirigeras`);
   const tab = r.get(path);
   if (tab?.admin && !adminLank) ut.push(`${var_}: ${hash} är en admin-sida men länken syns för årskurslärare`);
-  if (path === "/larare/mina-klasser") {
-    const flik = q.get("flik");
-    if (flik && !MINA_FLIKAR.some((f) => f.key === flik)) ut.push(`${var_}: ${hash} – ingen flik "${flik}"`);
-    if (q.get("del") && (flik !== "hur" || !stats.some((t) => t.key === q.get("del")))) ut.push(`${var_}: ${hash} – ingen underflik "${q.get("del")}" i Hur går det?`);
+  if (path.startsWith("/larare/klassen/") && q.get("del")) {
+    const sida = path.split("/").pop(), del = q.get("del");
+    const finns = sida === "hur" ? stats.some((t) => t.key === del) : startVal([], { sida, query: q }).del === del;
+    if (!finns) ut.push(`${var_}: ${hash} – ingen del "${del}"`);
   }
-  if (path === "/larare/material") {
+  if (path === "/larare/material/spel" && q.get("flik")) {
     const f = material.materialFlik(q.get("flik"));
-    if (!f) ut.push(`${var_}: ${hash} – ingen Material-flik "${q.get("flik")}"`);
+    if (!f || f.key === "plugga") ut.push(`${var_}: ${hash} – ingen flik "${q.get("flik")}" på Spel och resor`);
     else if (f.admin && !adminLank) ut.push(`${var_}: ${hash} – fliken är bara för admin`);
   }
-  if (path === "/larare/admin" && q.get("verktyg") && !admin.ADMIN_KORT.some((k) => k.verktyg && k.key === q.get("verktyg"))) {
-    ut.push(`${var_}: ${hash} – inget Admin-verktyg "${q.get("verktyg")}"`);
-  }
-  if (path === "/larare/prov" && q.get("vy") && q.get("vy") !== "ny") ut.push(`${var_}: ${hash} – okänd vy`);
+  if (["/larare/prov", "/larare/admin/klasser"].includes(path) && q.get("vy") && q.get("vy") !== "ny") ut.push(`${var_}: ${hash} – okänd vy`);
   return ut;
 }
 
-describe("hjälptexter (Mina klasser och Material)", () => {
+describe("hjälptexter (Klassen och Material)", () => {
   it("varje flik har en kort hjälptext, 1–2 meningar (utom Plugga-områden, #814)", () => {
     const meningar = (html) => html.replace(/<[^>]+>/g, "").replace(/Hur går det\?/g, "Hur går det").replace(/Hitta rätt!/g, "Hitta rätt").split(/[.!?]\s+/).filter(Boolean).length;
     const alla = [
-      ...MINA_FLIKAR.flatMap((f) => [[`mina ${f.key}`, f.hjalp], ...(f.hjalpAdmin ? [[`mina ${f.key} (admin)`, f.hjalpAdmin]] : [])]),
+      ...KLASS_SIDOR.flatMap((f) => [[`mina ${f.key}`, f.hjalp], ...(f.hjalpAdmin ? [[`mina ${f.key} (admin)`, f.hjalpAdmin]] : [])]),
       ...material.MATERIAL_FLIKAR.filter((f) => f.key !== "plugga").map((f) => [`material ${f.key}`, f.hint]),
     ];
-    assert.equal(alla.length, 4 + 1 + 5);
+    assert.equal(alla.length, 5 + 1 + 5);
     for (const [namn, html] of alla) {
       assert.ok(html && html.length > 20, namn);
       const n = meningar(html);
@@ -73,47 +68,26 @@ describe("hjälptexter (Mina klasser och Material)", () => {
     }
   });
   it("årskurs och admin får rätt text; Elever skiljer sig", () => {
-    const elever = MINA_FLIKAR.find((f) => f.key === "elever");
-    assert.notEqual(flikHjalp(elever, true), flikHjalp(elever, false));
-    assert.equal(flikHjalp(MINA_FLIKAR[0], true), flikHjalp(MINA_FLIKAR[0], false));
-    assert.doesNotMatch(flikHjalp(elever, false), /Ge mynt|tar bort konton/);
+    const elever = KLASS_SIDOR.find((f) => f.key === "elever");
+    assert.notEqual(sidHjalp(elever, true), sidHjalp(elever, false));
+    assert.equal(sidHjalp(KLASS_SIDOR[0], true), sidHjalp(KLASS_SIDOR[0], false));
+    assert.doesNotMatch(sidHjalp(elever, false), /Ge mynt|tar bort konton/);
   });
   it("varje länk i en hjälptext pekar på en riktig route och flik", () => {
     const problem = [];
-    for (const f of MINA_FLIKAR) for (const h of lankar(f.hjalp + (f.hjalpAdmin || ""))) problem.push(...fel(h, false, `mina ${f.key}`));
+    for (const f of KLASS_SIDOR) for (const h of lankar(f.hjalp + (f.hjalpAdmin || ""))) problem.push(...fel(h, false, `mina ${f.key}`));
     for (const f of material.MATERIAL_FLIKAR) for (const h of lankar(f.hint || "")) problem.push(...fel(h, f.admin, `material ${f.key}`));
     assert.deepEqual(problem, []);
   });
-  it("Mina klasser och Material ritar hjälprutan, och den sparar valet per ruta", () => {
+  it("Sidorna under Klassen visar hjälpen bakom ett ? vid rubriken (#995), och Material ritar hjälprutan", () => {
     const mk = readFileSync(new URL("../src/teacher-mina-klasser.js", import.meta.url), "utf8");
-    assert.match(mk, /hjalpRuta\(`mina-\$\{aktiv\.key\}`, flikHjalp\(aktiv, sida\.admin\), ctx\)/);
+    assert.match(mk, /hjalp: sidHjalp\(sida, nu\.admin\)/);
+    assert.match(readFileSync(new URL("../src/larare-klassen/sida.js", import.meta.url), "utf8"), /hjalp\(vy\.hjalp, vy\.ctx\)/);
     const mat = readFileSync(new URL("../src/teacher-material.js", import.meta.url), "utf8");
-    assert.match(mat, /if \(flik\.hint\) sida\.append\(hjalpRuta\(`material-\$\{flik\.key\}`, flik\.hint, ctx\)\)/);
+    assert.match(mat, /html\("p", \{[^}]*\}, flik\.hint\)/, "spelens hjälptext står alltid framme (#997)");
   });
   it("Plugga-områden har ingen hjälptext, så fliken ritas helt utan ruta (#814)", () => {
     assert.equal(material.materialFlik("plugga").hint, undefined);
-  });
-});
-
-describe("hopfällbart val i localStorage", () => {
-  const lager = () => { const m = new Map(); return { getItem: (k) => m.get(k) ?? null, setItem: (k, v) => m.set(k, String(v)), removeItem: (k) => m.delete(k), m }; };
-  it("standard öppen; hopfälld sparas per ruta och öppen tar bort nyckeln", () => {
-    const l = lager();
-    assert.equal(arHopfalld("mina-hur", l), false);
-    sparaHopfalld("mina-hur", true, l);
-    assert.equal(arHopfalld("mina-hur", l), true);
-    assert.equal(arHopfalld("mina-ser", l), false);
-    assert.ok(l.m.has(HJALP_PREFIX + "mina-hur"));
-    sparaHopfalld("mina-hur", false, l);
-    assert.equal(l.m.size, 0);
-  });
-  it("sidan fungerar utan lagring: saknad eller kastande lagring ger öppen ruta, inget fel", () => {
-    const kastar = { getItem() { throw new Error("blockerad"); }, setItem() { throw new Error("full"); }, removeItem() { throw new Error("x"); } };
-    assert.equal(arHopfalld("x", kastar), false);
-    assert.doesNotThrow(() => sparaHopfalld("x", true, kastar));
-    assert.doesNotThrow(() => sparaHopfalld("x", false, kastar));
-    assert.equal(arHopfalld("x", null), false);
-    assert.doesNotThrow(() => sparaHopfalld("x", true, null));
   });
 });
 
@@ -152,7 +126,7 @@ describe("Hjälp och guide", () => {
       assert.ok(!tab?.admin, `${s.hash} är en admin-sida`);
     }
     const adm = guiderFor(true).flatMap((g) => g.steg);
-    assert.ok(adm.some((s) => s.roll === "admin" && s.hash.includes("verktyg=skapa")));
+    assert.ok(adm.some((s) => s.roll === "admin" && s.hash === "#/larare/admin/klasser?vy=ny"));
     assert.ok(!adm.some((s) => s.roll === "arskurs"));
     assert.ok(guiderFor(false).find((g) => g.key === "ny-klass").steg.some((s) => s.roll === "arskurs"));
   });
