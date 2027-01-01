@@ -139,7 +139,7 @@ bildpunkter, med samma data, samma konto och läraren i ljust läge. För varje 
 
 | Vad | Resultat |
 | --- | --- |
-| Elevsidan, 29 adresser: hus, rum, gård, by, shop, profil, figur, Plugga, område, quiz, para ihop, läxor, fråga, prov, provskrivning, Läsresan, Bråkresan, Ekvationsresan, Schack, Hitta rätt! och Matchdagen | Lika |
+| Elevsidan, 23 sidor: hus, rum, gård, laggård, by, shop, profil, figur, Plugga, område, quiz, para ihop, läxor, fråga, prov, provskrivning, Live utan match, Läsresan, Bråkresan, Ekvationsresan, Schack, Hitta rätt! och Matchdagen | Lika |
 | Sju av elevsidorna på 375 px | Lika |
 | Läxor på tavlan, två läxor | Lika |
 | Fråga klassen på projektorn | Lika |
@@ -157,7 +157,7 @@ bildpunkter, med samma data, samma konto och läraren i ljust läge. För varje 
 - **Från node** kördes läraren, som skapade, startade och avslutade matcherna, och eleverna som gick med på projektorn. Elevens vy och
   projektorvyerna låg i webbläsaren.
 - **Mattematchen** har ingen egen projektorvy, varken förut eller nu. Dess sida på lärarsidan har det nya utseendet.
-- **Inte jämfört:** Kurragömma i 3D under match. Datorn hann inte med, så båda versionerna visade kartan i 2D. Läxor med PDF eller bild.
+- **Inte jämfört:** elevens vy i de fyra andra Live-formaten. Kurragömma i 3D under match. Datorn hann inte med, så båda versionerna visade kartan i 2D. Läxor med PDF eller bild.
 
 ### Emulatorproven
 
