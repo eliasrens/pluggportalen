@@ -67,7 +67,7 @@ export function skapaInne({ scen, utseende, lugnt, yta, rum: forstaRum, plats = 
     figur = byggRumsfigur(T, nytt, { lugnt });
     kvall = null;
     scen.varld.add(figur.grupp);
-    if (vilar?.sort === "sova") lagg(saker.find((s) => s.nyckel === vilar.nyckel)); // den nya figuren har egna mått
+    if (vilar) (vilar.sort === "sova" ? lagg : satt)(saker.find((s) => s.nyckel === vilar.nyckel)); // den nya figuren har egna mått
     scen.andrat({ skugga: false });
   }
 
@@ -83,6 +83,7 @@ export function skapaInne({ scen, utseende, lugnt, yta, rum: forstaRum, plats = 
     slappt = false;
     vilat = vantar = 0;
   }
+  const satt = (sak) => vila(sittplats(sak, p, figur.utanpa()));
   function lagg(sak) {
     const matt = figur.matt();
     vila(sovplats(sak, matt));
@@ -121,7 +122,7 @@ export function skapaInne({ scen, utseende, lugnt, yta, rum: forstaRum, plats = 
     get p() { return p; },
     get spar() { return vid.spar; },
     arTand: vid.arTand, tand: vid.tand, sag: vid.sag, gaTill: vid.gaTill, visa: vid.visa,
-    sitt: (sak) => vila(sittplats(sak, p)),
+    sitt: satt,
     sov: lagg,
   };
 

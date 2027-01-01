@@ -1,7 +1,7 @@
 // ============================================================================
 // Rummet i 3D (#1029): var figuren hamnar när den sitter eller sover. Ren geometri, inget three.
 //
-//   sittplats(sak, p)       → { sort: "sitta", nyckel, x, z, riktning, hojd }
+//   sittplats(sak, p, utanpa) → { sort: "sitta", nyckel, x, z, riktning, hojd }   utanpa = figur.utanpa()
 //   sovplats(sak, matt)     → { sort: "sova", nyckel, x, z, riktning, hojd, huvud: { x, z }, rot, sov, langs, at, bredd }
 //       matt    figurens mått på rygg, från huvudets mitt (figur.matt()): { topp, fot, vanster, hoger, sjunk, kropp, sak }
 //               sjunk = så djupt ligger kroppen i madrassen, kropp = [sida, längs, höjd] för hörn som ska vara under täcket,
@@ -21,7 +21,8 @@ const BREDARE = 0.2; // … och så mycket bredare än sängens eget får det bl
 const MITT = 0.3; // från huvudets mitt till figurens mitt
 const MATTA = 0.02; // mönstret ligger ovanpå mattans höjd
 
-export function sittplats({ nyckel, plats: { x, z, r }, recept: { sitt: [hojd, fram], yta: [bredd] } }, p) {
+export function sittplats({ nyckel, plats: { x, z, r }, recept: { sitt: [hojd, langst, mantel = langst], yta: [bredd] } }, p, utanpa = 0) {
+  const fram = langst + (mantel - langst) * utanpa;
   // I en bred soffa sitter figuren på den sida den kom ifrån.
   const [s, c] = [Math.sin((r * Math.PI) / 2), Math.cos((r * Math.PI) / 2)], halv = Math.max(0, bredd / 2 - RYMS);
   const sida = Math.max(-halv, Math.min(halv, (p.x - x) * c - (p.z - z) * s));

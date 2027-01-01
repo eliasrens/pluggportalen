@@ -31,10 +31,10 @@ async function kladd(avatarId, sak) {
   return {
     matt, slapp: f.slapp,
     i(id) {
-      const recept = receptFor(id), rad = { nyckel: id, recept, plats: { x: 0, z: 0, r: 0 } }, vila = recept.sov ? sovplats(rad, matt) : sittplats(rad, { x: 0, z: 2 });
+      const recept = receptFor(id), rad = { nyckel: id, recept, plats: { x: 0, z: 0, r: 0 } }, vila = recept.sov ? sovplats(rad, matt) : sittplats(rad, { x: 0, z: 2 }, f.utanpa());
       f.flytta();
       for (let n = 0; n < 2; n++) f.stega({ p: { x: 0, z: 2 }, riktning: 0, dt: 1, gar: false, fart: 0, vila });
-      return { recept, vila, p: horn(T, f, null, ["klader", "genom"]) };
+      return { recept, vila, p: horn(T, f, null, ["klader", "genom"]), kropp: horn(T, f, ["bal"], ["kropp"]) };
     },
   };
 }
@@ -108,6 +108,21 @@ test("mantlar, vingar och säcken går inte genom stolarnas ryggstöd", async ()
       const stod = recept.delar.filter((d) => ["lada", "cyl"].includes(d.form) && d.pos[2] < -0.1 && d.pos[1] + d.matt[d.form === "lada" ? 1 : 2] / 2 > hojd + 0.1).map(djupI);
       const inne = p.filter((v) => stod.some((d) => d(v) > 0)).length / p.length;
       if (inne > 0.02) fel.push(`${avatarId} ${sak} ${id}: ${(inne * 100).toFixed(1)} %`);
+    }
+    f.slapp();
+  }
+  assert.deepEqual(fel, []);
+});
+
+test("utan något på ryggen sitter figuren framför stolarnas ryggstöd, också den som är djup", async () => {
+  const fel = [];
+  for (const avatarId of [...FIGURER, "hedgehog", "owl"]) {
+    const f = await kladd(avatarId, "keps");
+    for (const id of ["koksstol", "barnstol", "matbank"]) {
+      const { kropp, recept } = f.i(id), { sitt: [hojd] } = recept;
+      const stod = recept.delar.filter((d) => d.form === "lada" && d.pos[2] < -0.1 && d.pos[1] > hojd + 0.1), bak = Math.min(...stod.map((d) => d.pos[2] - d.matt[2] / 2)), halv = Math.max(...stod.map((d) => d.matt[0] / 2)), topp = Math.max(...stod.map((d) => d.pos[1] + d.matt[1] / 2));
+      const ut = bak - Math.min(...kropp.filter((v) => Math.abs(v.x) < halv && v.y > hojd + 0.08 && v.y < topp).map((v) => v.z));
+      if (ut > 0.01) fel.push(`${avatarId} ${id}: ${ut.toFixed(3)} bakom ryggstödet`);
     }
     f.slapp();
   }

@@ -68,6 +68,7 @@ export function skapaFigur3d(T, { figur3d: figur, gangfart }, { lugnt }) {
     grupp,
     get rorelse() { return figur.rorelse; },
     matt: () => (matten ??= mat()),
+    utanpa: figur.utanpa,
     hoppa: () => figur.satRorelse("hoppa", HOPP),
     flytta() { nu = vilar = resa = null; },
     satKvall: (pa) => figur.satEgenljus(pa ? BILD_KVALL : 0xffffff),
