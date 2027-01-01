@@ -51,6 +51,7 @@ Utan `vrid` är det elevens egen kamera. Bilderna ur appen är tagna i `preview/
 
 ## 3D eller platt
 
+- Alla 42 figurer och alla 70 plagg i katalogen finns i 3D. Reserven nedan är för ett nytt plagg utan recept, eller en laddning som går fel.
 - Saknas figuren eller ett enda plagg i 3D, eller går laddningen fel, visas **hela** figuren platt. En 3D-figur utan plagget hade
   sett ut som om plagget var borta.
 - Byter eleven rum från sängen, soffan eller under gång står figuren och kameran direkt på plats i det nya rummet.
@@ -97,7 +98,7 @@ Provat i en kopia där armarna var bakåt och utåt sidorna: alla figurer låg u
 ## Känt
 
 - Spöket och snögubben har inga ben. De sitter direkt på sitsen.
-- Kepsens insida syns som svarta fläckar när figuren ligger ner. Det rättas i figurernas kod (epic #1031).
+- Kepsens insida syntes förut som svarta fläckar när figuren låg ner. Det är rättat: inga fläckar på räven, katten och pingvinen i dubbelsängen (#1045).
 - Plaggen på ryggen och i handen är prövade i #1043. Valen står i [FIGURER-3D.md](../../FIGURER-3D.md#plaggen-i-3d-rummet-1043).
 - Ett djur som står gömt bakom figuren visar sin namnskylt ovanpå figuren. Så är det sedan #1018.
 

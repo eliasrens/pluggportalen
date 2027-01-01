@@ -90,6 +90,7 @@ test("0, 5, 6 och 30 djur: ut, mata, döp, gåva, kläck, byt rum, i lådan och 
       await ledig(s);
       await s.knapp("dagens gåva");
       await klar(() => s.sd().coins === 18, "gåvan");
+      await ledig(s);
       await skot(s, "Ko");
       await s.knapp("Klöver");
       await klar(() => /\+25 trivsel/.test(besked(s)), "maten till kon");

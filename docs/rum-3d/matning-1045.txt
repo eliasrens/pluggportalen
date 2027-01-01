@@ -1,0 +1,597 @@
+Utskrifterna från admin/qa-rum3d-matning.mjs i #1045, 1 januari 2027. Mätt två gånger:
+- kl. 07:25 till 07:46, efter rättningen av stoppet (#1048). Appens kod (src) är densamma som i 6b06e855. De två första avsnitten.
+- kl. 05:24 till 06:16, före rättningen. Appens kod (src) är densamma som i 4ccc7826. Resten.
+"OFULLSTÄNDIG" och "inte avgjort" står för att varje körning bara tog några av de tolv fallen.
+
+
+===== Efter rättningen, varv 1 =====
+
+Kort: ANGLE (Intel, Mesa Intel(R) Graphics (ADL GT2), OpenGL ES 3.2), kantutjämning 4 prov
+Kod: mynt-fas1-929-gb7d913ff
+Yta: 1366 × 768, täthet 1
+
+Bilder/s är bilder som rummet ritade. Webbläsaren visar högst 60.
+
+| Fall | Moment | Medel, bilder/s | Sämsta sekund | Längsta uppehåll, ms | Uppehåll över 40 ms | Ritanrop | … med skuggan | Gick, m | Kod per bildruta, ms | Nivå | Duk |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 40 saker | öppnar, snurrar | 60,0 | 60 | 17 | 0 | 73 | 73 | – | 2,5 | Mellan | 1366 × 768 |
+| 40 saker | snurrar | 60,0 | 60 | 17 | 0 | 73 | 73 | – | 2,3 | Mellan | 1366 × 768 |
+| 40 saker | drar en sak | 60,0 | 60 | 17 | 0 | 74 | 95 | – | 4,0 | Mellan | 1366 × 768 |
+| 40 saker | går in | 58,3 | 53 | 117 | 1 | 76 | 76 | 7 | 3,2 | Mellan | 1366 × 768 |
+| 40 saker | går, dag | 60,0 | 60 | 17 | 0 | 78 | 78 | 103 | 2,6 | Mellan | 1366 × 768 |
+| 40 saker | blir kväll, går | 51,4 | 46 | 150 | 1 | 78 | 78 | 5 | 4,2 | Mellan | 1366 × 768 |
+| 40 saker | går, kväll | 57,5 | 48 | 34 | 0 | 78 | 78 | 104 | 2,8 | Mellan | 1366 × 768 |
+| 40 saker | 20 rumsbyten | 59,7 | 53 | 133 | 1 | 76 | 87 | – | 2,9 | Mellan | 1366 × 768 |
+| 40 saker, processorn 4 gånger långsammare | öppnar, snurrar | 59,9 | 59 | 33 | 0 | 73 | 73 | – | 3,2 | Mellan | 1366 × 768 |
+| 40 saker, processorn 4 gånger långsammare | snurrar | 60,0 | 60 | 17 | 0 | 73 | 73 | – | 2,9 | Mellan | 1366 × 768 |
+| 40 saker, processorn 4 gånger långsammare | drar en sak | 60,0 | 60 | 17 | 0 | 74 | 95 | – | 7,3 | Mellan | 1366 × 768 |
+| 40 saker, processorn 4 gånger långsammare | går in | 54,2 | 35 | 183 | 5 | 76 | 76 | 7 | 3,6 | Mellan | 1366 × 768 |
+| 40 saker, processorn 4 gånger långsammare | går, dag | 60,0 | 60 | 17 | 0 | 77 | 77 | 19 | 3,3 | Mellan | 1366 × 768 |
+| 40 saker, processorn 4 gånger långsammare | blir kväll, går | 59,0 | 56 | 83 | 1 | 74 | 74 | 7 | 3,3 | Mellan | 1366 × 768 |
+| 40 saker, processorn 4 gånger långsammare | går, kväll | 60,0 | 60 | 17 | 0 | 76 | 76 | 21 | 3,1 | Mellan | 1366 × 768 |
+| besök, 40 saker | kommer in, går | 59,9 | 59 | 33 | 0 | 78 | 78 | 29 | 2,7 | Mellan | 1366 × 768 |
+| besök, 40 saker | går, dag | 60,0 | 60 | 17 | 0 | 76 | 76 | 34 | 2,6 | Mellan | 1366 × 768 |
+| besök, 40 saker | blir kväll, går | 59,8 | 59 | 33 | 0 | 65 | 65 | 8 | 2,8 | Mellan | 1366 × 768 |
+| besök, 40 saker | går, kväll | 58,2 | 50 | 33 | 0 | 77 | 77 | 35 | 3,1 | Mellan | 1366 × 768 |
+| Hög, 40 saker | öppnar, snurrar | 59,9 | 59 | 33 | 0 | 72 | 72 | – | 2,5 | Hög | 1366 × 768 |
+| Hög, 40 saker | snurrar | 60,0 | 60 | 17 | 0 | 72 | 72 | – | 2,3 | Hög | 1366 × 768 |
+| Hög, 40 saker | drar en sak | 60,0 | 60 | 17 | 0 | 73 | 94 | – | 4,2 | Hög | 1366 × 768 |
+| Hög, 40 saker | går in | 60,0 | 60 | 17 | 0 | 75 | 75 | 7 | 2,6 | Hög | 1366 × 768 |
+| Hög, 40 saker | går, dag | 60,0 | 60 | 17 | 0 | 75 | 75 | 20 | 2,6 | Hög | 1366 × 768 |
+| Hög, 40 saker | blir kväll, går | 59,8 | 59 | 33 | 0 | 74 | 74 | 6 | 2,7 | Hög | 1366 × 768 |
+| Hög, 40 saker | går, kväll | 58,9 | 53 | 33 | 0 | 75 | 75 | 22 | 2,9 | Hög | 1366 × 768 |
+| Låg, 40 saker | öppnar, snurrar | 60,0 | 60 | 17 | 0 | 72 | 72 | – | 2,3 | Låg | 568 × 319 |
+| Låg, 40 saker | snurrar | 60,0 | 60 | 17 | 0 | 72 | 72 | – | 2,2 | Låg | 568 × 319 |
+| Låg, 40 saker | drar en sak | 60,0 | 60 | 17 | 0 | 73 | 73 | – | 4,1 | Låg | 568 × 319 |
+| Låg, 40 saker | går in | 58,5 | 54 | 83 | 2 | 75 | 75 | 7 | 2,7 | Låg | 568 × 319 |
+| Låg, 40 saker | går, dag | 60,0 | 60 | 17 | 0 | 75 | 75 | 20 | 2,4 | Låg | 568 × 319 |
+| Låg, 40 saker | blir kväll, går | 58,8 | 55 | 100 | 1 | 75 | 75 | 6 | 2,7 | Låg | 568 × 319 |
+| Låg, 40 saker | går, kväll | 60,0 | 60 | 17 | 0 | 76 | 76 | 22 | 2,4 | Låg | 568 × 319 |
+| litet rum, 40 saker | öppnar, snurrar | 59,9 | 59 | 33 | 0 | 72 | 72 | – | 2,5 | Mellan | 1366 × 768 |
+| litet rum, 40 saker | snurrar | 60,0 | 60 | 17 | 0 | 72 | 72 | – | 2,3 | Mellan | 1366 × 768 |
+| litet rum, 40 saker | drar en sak | 60,0 | 60 | 17 | 0 | 72 | 93 | – | 4,1 | Mellan | 1366 × 768 |
+| litet rum, 40 saker | går in | 58,7 | 55 | 67 | 2 | 72 | 72 | 2 | 2,9 | Mellan | 1366 × 768 |
+| litet rum, 40 saker | går, dag | 60,0 | 60 | 17 | 0 | 69 | 69 | 5 | 2,9 | Mellan | 1366 × 768 |
+| litet rum, 40 saker | blir kväll, går | 58,2 | 54 | 33 | 0 | 69 | 69 | 2 | 3,1 | Mellan | 1366 × 768 |
+| litet rum, 40 saker | går, kväll | 57,2 | 52 | 33 | 0 | 69 | 69 | 5 | 3,2 | Mellan | 1366 × 768 |
+| 60 saker | öppnar, snurrar | 59,9 | 59 | 33 | 0 | 92 | 92 | – | 2,7 | Mellan | 1366 × 768 |
+| 60 saker | snurrar | 60,0 | 60 | 17 | 0 | 92 | 92 | – | 2,5 | Mellan | 1366 × 768 |
+| 60 saker | drar en sak | 60,0 | 60 | 17 | 0 | 93 | 129 | – | 4,2 | Mellan | 1366 × 768 |
+| 60 saker | går in | 60,0 | 60 | 17 | 0 | 95 | 95 | 7 | 2,9 | Mellan | 1366 × 768 |
+| 60 saker | går, dag | 60,0 | 60 | 17 | 0 | 96 | 96 | 21 | 2,5 | Mellan | 1366 × 768 |
+| 60 saker | blir kväll, går | 57,8 | 53 | 33 | 0 | 91 | 91 | 7 | 3,1 | Mellan | 1366 × 768 |
+| 60 saker | går, kväll | 58,2 | 54 | 33 | 0 | 96 | 96 | 21 | 3,1 | Mellan | 1366 × 768 |
+
+Datorns last enligt top, i procent av 12 kärnor:
+- 40: 0,5 % före, som mest 1,4 % från andra program under tiden, 3,1 min
+- seg: 0,6 % före, som mest 0,8 % från andra program under tiden, 1,1 min
+- besok: 1,8 % före, som mest 1,1 % från andra program under tiden, 1,0 min
+- hog: 0,6 % före, som mest 2,8 % från andra program under tiden, 1,0 min
+- lag: 0,5 % före, som mest 1,0 % från andra program under tiden, 1,0 min
+- litet: 0,5 % före, som mest 0,9 % från andra program under tiden, 1,1 min
+- 60: 0,6 % före, som mest 0,6 % från andra program under tiden, 1,1 min
+
+Tid att rita en bild, vänta på kortet (25 ms är 40 bilder/s):
+- 40 saker: 7,8 ms i möbleringen på dagen, 13,5 ms på kvällen
+- 40 saker, processorn 4 gånger långsammare: 7,3 ms i möbleringen på dagen, 16,9 ms på kvällen
+- Hög, 40 saker: 8,0 ms i möbleringen på dagen, 20,5 ms på kvällen
+- Låg, 40 saker: 4,8 ms i möbleringen på dagen, 6,5 ms på kvällen
+- litet rum, 40 saker: 8,0 ms i möbleringen på dagen, 18,3 ms på kvällen
+- 60 saker: 9,2 ms i möbleringen på dagen, 17,1 ms på kvällen
+
+Målen med 40 saker, sämsta värdet av alla moment som räknas:
+- inte avgjort: medel minst 40 bilder/s: 51,4 (40 saker, blir kväll, går)
+- inte avgjort: aldrig under 25, sämsta sekund: 46 (40 saker, blir kväll, går)
+- inte avgjort: högst 120 ritanrop, med skuggan: 95 (40 saker, drar en sak)
+- Längsta uppehåll: 150 ms (40 saker, blir kväll, går)
+
+Inga brister i de fall som räknas.
+
+OFULLSTÄNDIG: 7 av 12 fall mättes klart vid låg last. Saknas: rad, vakt, stilla, litet60, minne
+
+
+===== Efter rättningen, varv 2 =====
+
+Kort: ANGLE (Intel, Mesa Intel(R) Graphics (ADL GT2), OpenGL ES 3.2), kantutjämning 4 prov
+Kod: mynt-fas1-929-gb7d913ff
+Yta: 1366 × 768, täthet 1
+
+Bilder/s är bilder som rummet ritade. Webbläsaren visar högst 60.
+
+| Fall | Moment | Medel, bilder/s | Sämsta sekund | Längsta uppehåll, ms | Uppehåll över 40 ms | Ritanrop | … med skuggan | Gick, m | Kod per bildruta, ms | Nivå | Duk |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 40 saker, processorn 4 gånger långsammare | öppnar, snurrar | 59,9 | 59 | 33 | 0 | 73 | 73 | – | 3,1 | Mellan | 1366 × 768 |
+| 40 saker, processorn 4 gånger långsammare | snurrar | 60,0 | 60 | 17 | 0 | 73 | 73 | – | 3,0 | Mellan | 1366 × 768 |
+| 40 saker, processorn 4 gånger långsammare | drar en sak | 59,8 | 59 | 33 | 0 | 74 | 95 | – | 7,2 | Mellan | 1366 × 768 |
+| 40 saker, processorn 4 gånger långsammare | går in | 51,5 | 26 | 183 | 7 | 76 | 76 | 7 | 4,1 | Mellan | 1366 × 768 |
+| 40 saker, processorn 4 gånger långsammare | går, dag | 60,0 | 60 | 17 | 0 | 76 | 76 | 19 | 3,4 | Mellan | 1366 × 768 |
+| 40 saker, processorn 4 gånger långsammare | blir kväll, går | 57,0 | 48 | 217 | 1 | 74 | 74 | 7 | 4,0 | Mellan | 1366 × 768 |
+| 40 saker, processorn 4 gånger långsammare | går, kväll | 60,0 | 60 | 17 | 0 | 76 | 76 | 21 | 3,2 | Mellan | 1366 × 768 |
+| besök, 40 saker | kommer in, går | 59,9 | 59 | 33 | 0 | 76 | 76 | 29 | 2,9 | Mellan | 1366 × 768 |
+| besök, 40 saker | går, dag | 60,0 | 60 | 17 | 0 | 77 | 77 | 34 | 2,7 | Mellan | 1366 × 768 |
+| besök, 40 saker | blir kväll, går | 59,8 | 59 | 33 | 0 | 67 | 67 | 8 | 3,0 | Mellan | 1366 × 768 |
+| besök, 40 saker | går, kväll | 58,3 | 51 | 33 | 0 | 76 | 76 | 35 | 3,1 | Mellan | 1366 × 768 |
+| Hög, 40 saker | öppnar, snurrar | 60,0 | 60 | 17 | 0 | 72 | 72 | – | 2,3 | Hög | 1366 × 768 |
+| Hög, 40 saker | snurrar | 60,0 | 60 | 17 | 0 | 72 | 72 | – | 2,4 | Hög | 1366 × 768 |
+| Hög, 40 saker | drar en sak | 60,0 | 60 | 17 | 0 | 73 | 94 | – | 4,2 | Hög | 1366 × 768 |
+| Hög, 40 saker | går in | 59,7 | 59 | 33 | 0 | 75 | 75 | 7 | 2,8 | Hög | 1366 × 768 |
+| Hög, 40 saker | går, dag | 60,0 | 60 | 17 | 0 | 75 | 75 | 20 | 2,5 | Hög | 1366 × 768 |
+| Hög, 40 saker | blir kväll, går | 59,5 | 58 | 33 | 0 | 74 | 74 | 6 | 2,7 | Hög | 1366 × 768 |
+| Hög, 40 saker | går, kväll | 58,8 | 53 | 33 | 0 | 75 | 75 | 22 | 2,9 | Hög | 1366 × 768 |
+| Låg, 40 saker | öppnar, snurrar | 60,0 | 60 | 17 | 0 | 72 | 72 | – | 2,3 | Låg | 568 × 319 |
+| Låg, 40 saker | snurrar | 60,0 | 60 | 17 | 0 | 72 | 72 | – | 2,2 | Låg | 568 × 319 |
+| Låg, 40 saker | drar en sak | 60,0 | 60 | 17 | 0 | 73 | 73 | – | 4,2 | Låg | 568 × 319 |
+| Låg, 40 saker | går in | 58,5 | 54 | 67 | 2 | 75 | 75 | 7 | 2,7 | Låg | 568 × 319 |
+| Låg, 40 saker | går, dag | 60,0 | 60 | 17 | 0 | 75 | 75 | 20 | 2,4 | Låg | 568 × 319 |
+| Låg, 40 saker | blir kväll, går | 58,5 | 54 | 117 | 1 | 73 | 73 | 6 | 2,7 | Låg | 568 × 319 |
+| Låg, 40 saker | går, kväll | 60,0 | 60 | 17 | 0 | 75 | 75 | 22 | 2,4 | Låg | 568 × 319 |
+| litet rum, 40 saker | öppnar, snurrar | 59,9 | 59 | 33 | 0 | 72 | 72 | – | 2,5 | Mellan | 1366 × 768 |
+| litet rum, 40 saker | snurrar | 60,0 | 60 | 17 | 0 | 72 | 72 | – | 2,4 | Mellan | 1366 × 768 |
+| litet rum, 40 saker | drar en sak | 60,0 | 60 | 17 | 0 | 72 | 93 | – | 4,2 | Mellan | 1366 × 768 |
+| litet rum, 40 saker | går in | 59,2 | 57 | 67 | 1 | 72 | 72 | 2 | 2,6 | Mellan | 1366 × 768 |
+| litet rum, 40 saker | går, dag | 60,0 | 60 | 17 | 0 | 69 | 69 | 5 | 2,9 | Mellan | 1366 × 768 |
+| litet rum, 40 saker | blir kväll, går | 57,7 | 53 | 50 | 1 | 69 | 69 | 2 | 3,3 | Mellan | 1366 × 768 |
+| litet rum, 40 saker | går, kväll | 57,4 | 52 | 34 | 0 | 69 | 69 | 5 | 3,1 | Mellan | 1366 × 768 |
+| 60 saker | öppnar, snurrar | 60,0 | 60 | 17 | 0 | 92 | 92 | – | 2,6 | Mellan | 1366 × 768 |
+| 60 saker | snurrar | 60,0 | 60 | 17 | 0 | 92 | 92 | – | 2,4 | Mellan | 1366 × 768 |
+| 60 saker | drar en sak | 60,0 | 60 | 17 | 0 | 93 | 129 | – | 4,3 | Mellan | 1366 × 768 |
+| 60 saker | går in | 60,0 | 60 | 17 | 0 | 95 | 95 | 7 | 3,0 | Mellan | 1366 × 768 |
+| 60 saker | går, dag | 60,0 | 60 | 17 | 0 | 96 | 96 | 22 | 2,8 | Mellan | 1366 × 768 |
+| 60 saker | blir kväll, går | 57,8 | 52 | 33 | 0 | 91 | 91 | 7 | 3,0 | Mellan | 1366 × 768 |
+| 60 saker | går, kväll | 58,8 | 55 | 33 | 0 | 96 | 96 | 21 | 3,0 | Mellan | 1366 × 768 |
+
+Datorns last enligt top, i procent av 12 kärnor:
+- seg: 1,7 % före (node 14.2 %), som mest 0,7 % från andra program under tiden, 1,1 min
+- besok: 1,4 % före, som mest 2,0 % från andra program under tiden, 1,0 min
+- hog: 0,6 % före, som mest 0,6 % från andra program under tiden, 1,1 min
+- lag: 1,2 % före, som mest 0,5 % från andra program under tiden, 1,0 min
+- litet: 3,1 % före (node 27.6 %), som mest 0,5 % från andra program under tiden, 1,1 min
+- 60: 0,5 % före, som mest 0,6 % från andra program under tiden, 1,1 min
+
+Tid att rita en bild, vänta på kortet (25 ms är 40 bilder/s):
+- 40 saker, processorn 4 gånger långsammare: 7,3 ms i möbleringen på dagen, 16,4 ms på kvällen
+- Hög, 40 saker: 8,0 ms i möbleringen på dagen, 19,8 ms på kvällen
+- Låg, 40 saker: 4,3 ms i möbleringen på dagen, 6,2 ms på kvällen
+- litet rum, 40 saker: 8,0 ms i möbleringen på dagen, 18,5 ms på kvällen
+- 60 saker: 9,1 ms i möbleringen på dagen, 17,2 ms på kvällen
+
+Målen med 40 saker, sämsta värdet av alla moment som räknas:
+- inte avgjort: medel minst 40 bilder/s: 57,4 (litet rum, 40 saker, går, kväll)
+- inte avgjort: aldrig under 25, sämsta sekund: 51 (besök, 40 saker, går, kväll)
+- inte avgjort: högst 120 ritanrop, med skuggan: 94 (Hög, 40 saker, drar en sak)
+- Längsta uppehåll: 117 ms (Låg, 40 saker, blir kväll, går)
+
+Inga brister i de fall som räknas.
+
+OFULLSTÄNDIG: 6 av 12 fall mättes klart vid låg last. Saknas: 40, rad, vakt, stilla, litet60, minne
+
+
+===== Före rättningen =====
+
+===== Omgång 1, 40 saker =====
+
+Kort: ANGLE (Intel, Mesa Intel(R) Graphics (ADL GT2), OpenGL ES 3.2), kantutjämning 4 prov
+Kod: mynt-fas1-921-g9669d953
+Yta: 1366 × 768, täthet 1
+
+Bilder/s är bilder som rummet ritade. Webbläsaren visar högst 60.
+
+| Fall | Moment | Medel, bilder/s | Sämsta sekund | Längsta uppehåll, ms | Uppehåll över 40 ms | Ritanrop | … med skuggan | Gick, m | Kod per bildruta, ms | Nivå | Duk |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 40 saker | öppnar, snurrar | 60,0 | 60 | 17 | 0 | 73 | 73 | – | 2,3 | Mellan | 1366 × 768 |
+| 40 saker | snurrar | 60,0 | 60 | 17 | 0 | 73 | 73 | – | 2,4 | Mellan | 1366 × 768 |
+| 40 saker | drar en sak | 60,0 | 60 | 17 | 0 | 74 | 95 | – | 4,2 | Mellan | 1366 × 768 |
+| 40 saker | går in | 56,8 | 47 | 233 | 1 | 74 | 74 | 7 | 3,2 | Mellan | 1366 × 768 |
+| 40 saker | går, dag | 60,0 | 60 | 17 | 0 | 78 | 78 | 103 | 2,5 | Mellan | 1366 × 768 |
+| 40 saker | blir kväll, går | 53,7 | 47 | 150 | 1 | 76 | 76 | 5 | 3,8 | Mellan | 1366 × 768 |
+| 40 saker | går, kväll | 57,3 | 48 | 33 | 0 | 78 | 78 | 103 | 2,9 | Mellan | 1366 × 768 |
+| 40 saker | 20 rumsbyten | 59,7 | 53 | 133 | 1 | 76 | 87 | – | 2,8 | Mellan | 1366 × 768 |
+
+Datorns last enligt top, i procent av 12 kärnor:
+- 40: 3,8 % före, som mest 3,9 % från andra program under tiden, 3,1 min
+
+Tid att rita en bild, vänta på kortet (25 ms är 40 bilder/s):
+- 40 saker: 7,9 ms i möbleringen på dagen, 15,0 ms på kvällen
+
+Målen med 40 saker, sämsta värdet av alla moment som räknas:
+- inte avgjort: medel minst 40 bilder/s: 53,7 (40 saker, blir kväll, går)
+- inte avgjort: aldrig under 25, sämsta sekund: 47 (40 saker, går in)
+- inte avgjort: högst 120 ritanrop, med skuggan: 95 (40 saker, drar en sak)
+- Längsta uppehåll: 233 ms (40 saker, går in)
+
+Inga brister i de fall som räknas.
+
+OFULLSTÄNDIG: 1 av 12 fall mättes klart vid låg last. Saknas: rad, besok, vakt, stilla, 60, litet, litet60, lag, hog, seg, minne
+
+
+===== Omgång 1, besök =====
+
+Kort: ANGLE (Intel, Mesa Intel(R) Graphics (ADL GT2), OpenGL ES 3.2), kantutjämning 4 prov
+Kod: mynt-fas1-921-g9669d953
+Yta: 1366 × 768, täthet 1
+
+Bilder/s är bilder som rummet ritade. Webbläsaren visar högst 60.
+
+| Fall | Moment | Medel, bilder/s | Sämsta sekund | Längsta uppehåll, ms | Uppehåll över 40 ms | Ritanrop | … med skuggan | Gick, m | Kod per bildruta, ms | Nivå | Duk |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| besök, 40 saker | kommer in, går | 59,8 | 59 | 33 | 0 | 78 | 78 | 29 | 2,9 | Mellan | 1366 × 768 |
+| besök, 40 saker | går, dag | 60,0 | 60 | 17 | 0 | 78 | 78 | 34 | 2,7 | Mellan | 1366 × 768 |
+| besök, 40 saker | blir kväll, går | 57,7 | 51 | 150 | 1 | 60 | 60 | 8 | 3,2 | Mellan | 1366 × 768 |
+| besök, 40 saker | går, kväll | 58,4 | 52 | 34 | 0 | 76 | 76 | 35 | 2,9 | Mellan | 1366 × 768 |
+
+Datorns last enligt top, i procent av 12 kärnor:
+- besok: 1,2 % före, som mest 3,4 % från andra program under tiden, 1,1 min
+
+Tid att rita en bild, vänta på kortet (25 ms är 40 bilder/s):
+
+Målen med 40 saker, sämsta värdet av alla moment som räknas:
+- inte avgjort: medel minst 40 bilder/s: 57,7 (besök, 40 saker, blir kväll, går)
+- inte avgjort: aldrig under 25, sämsta sekund: 51 (besök, 40 saker, blir kväll, går)
+- inte avgjort: högst 120 ritanrop, med skuggan: 78 (besök, 40 saker, kommer in, går)
+- Längsta uppehåll: 150 ms (besök, 40 saker, blir kväll, går)
+
+Inga brister i de fall som räknas.
+
+OFULLSTÄNDIG: 1 av 12 fall mättes klart vid låg last. Saknas: 40, rad, vakt, stilla, 60, litet, litet60, lag, hog, seg, minne
+
+
+===== Omgång 1, längs möblerna =====
+
+Kort: ANGLE (Intel, Mesa Intel(R) Graphics (ADL GT2), OpenGL ES 3.2), kantutjämning 4 prov
+Kod: mynt-fas1-921-g9669d953
+Yta: 1366 × 768, täthet 1
+
+Bilder/s är bilder som rummet ritade. Webbläsaren visar högst 60.
+
+| Fall | Moment | Medel, bilder/s | Sämsta sekund | Längsta uppehåll, ms | Uppehåll över 40 ms | Ritanrop | … med skuggan | Gick, m | Kod per bildruta, ms | Nivå | Duk |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| längs möblerna, 40 saker | går, dag | 60,0 | 60 | 17 | 0 | 66 | 66 | 35 | 2,3 | Mellan | 1366 × 768 |
+| längs möblerna, 40 saker | blir kväll, går | 56,0 | 46 | 167 | 1 | 66 | 66 | 7 | 3,1 | Mellan | 1366 × 768 |
+| längs möblerna, 40 saker | går, kväll | 54,2 | 50 | 34 | 0 | 66 | 66 | 34 | 2,6 | Mellan | 1366 × 768 |
+
+Datorns last enligt top, i procent av 12 kärnor:
+- rad: 1,0 % före, som mest 3,2 % från andra program under tiden, 1,1 min
+
+Tid att rita en bild, vänta på kortet (25 ms är 40 bilder/s):
+
+Målen med 40 saker, sämsta värdet av alla moment som räknas:
+- inte avgjort: medel minst 40 bilder/s: 54,2 (längs möblerna, 40 saker, går, kväll)
+- inte avgjort: aldrig under 25, sämsta sekund: 46 (längs möblerna, 40 saker, blir kväll, går)
+- inte avgjort: högst 120 ritanrop, med skuggan: 66 (längs möblerna, 40 saker, går, dag)
+- Längsta uppehåll: 167 ms (längs möblerna, 40 saker, blir kväll, går)
+
+Inga brister i de fall som räknas.
+
+OFULLSTÄNDIG: 1 av 12 fall mättes klart vid låg last. Saknas: 40, besok, vakt, stilla, 60, litet, litet60, lag, hog, seg, minne
+
+
+===== Omgång 1, 60 saker =====
+
+Kort: ANGLE (Intel, Mesa Intel(R) Graphics (ADL GT2), OpenGL ES 3.2), kantutjämning 4 prov
+Kod: mynt-fas1-921-g9669d953
+Yta: 1366 × 768, täthet 1
+
+Bilder/s är bilder som rummet ritade. Webbläsaren visar högst 60.
+
+| Fall | Moment | Medel, bilder/s | Sämsta sekund | Längsta uppehåll, ms | Uppehåll över 40 ms | Ritanrop | … med skuggan | Gick, m | Kod per bildruta, ms | Nivå | Duk |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 60 saker | öppnar, snurrar | 60,0 | 60 | 17 | 0 | 92 | 92 | – | 2,5 | Mellan | 1366 × 768 |
+| 60 saker | snurrar | 60,0 | 60 | 17 | 0 | 92 | 92 | – | 2,4 | Mellan | 1366 × 768 |
+| 60 saker | drar en sak | 60,0 | 60 | 17 | 0 | 93 | 129 | – | 4,2 | Mellan | 1366 × 768 |
+| 60 saker | går in | 56,5 | 46 | 250 | 1 | 95 | 95 | 7 | 3,3 | Mellan | 1366 × 768 |
+| 60 saker | går, dag | 60,0 | 60 | 17 | 0 | 96 | 96 | 21 | 2,7 | Mellan | 1366 × 768 |
+| 60 saker | blir kväll, går | 58,0 | 52 | 150 | 1 | 91 | 91 | 7 | 2,9 | Mellan | 1366 × 768 |
+| 60 saker | går, kväll | 59,3 | 54 | 33 | 0 | 96 | 96 | 22 | 2,9 | Mellan | 1366 × 768 |
+
+Datorns last enligt top, i procent av 12 kärnor:
+- 60: 0,9 % före, som mest 4,1 % från andra program under tiden, 1,1 min
+
+Tid att rita en bild, vänta på kortet (25 ms är 40 bilder/s):
+- 60 saker: 8,5 ms i möbleringen på dagen, 17,5 ms på kvällen
+
+Inga brister i de fall som räknas.
+
+OFULLSTÄNDIG: 1 av 12 fall mättes klart vid låg last. Saknas: 40, rad, besok, vakt, stilla, litet, litet60, lag, hog, seg, minne
+
+
+===== Omgång 2, 40 saker =====
+
+Kort: ANGLE (Intel, Mesa Intel(R) Graphics (ADL GT2), OpenGL ES 3.2), kantutjämning 4 prov
+Kod: mynt-fas1-921-g9669d953
+Yta: 1366 × 768, täthet 1
+
+Bilder/s är bilder som rummet ritade. Webbläsaren visar högst 60.
+
+| Fall | Moment | Medel, bilder/s | Sämsta sekund | Längsta uppehåll, ms | Uppehåll över 40 ms | Ritanrop | … med skuggan | Gick, m | Kod per bildruta, ms | Nivå | Duk |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 40 saker | öppnar, snurrar | 59,9 | 59 | 33 | 0 | 73 | 73 | – | 2,3 | Mellan | 1366 × 768 |
+| 40 saker | snurrar | 60,0 | 60 | 17 | 0 | 73 | 73 | – | 2,3 | Mellan | 1366 × 768 |
+| 40 saker | drar en sak | 60,0 | 60 | 17 | 0 | 74 | 95 | – | 4,1 | Mellan | 1366 × 768 |
+| 40 saker | går in | 56,5 | 46 | 233 | 1 | 76 | 76 | 8 | 3,2 | Mellan | 1366 × 768 |
+| 40 saker | går, dag | 60,0 | 60 | 17 | 0 | 77 | 77 | 103 | 2,5 | Mellan | 1366 × 768 |
+| 40 saker | blir kväll, går | 54,0 | 48 | 150 | 1 | 76 | 76 | 5 | 3,6 | Mellan | 1366 × 768 |
+| 40 saker | går, kväll | 57,8 | 50 | 34 | 0 | 78 | 78 | 103 | 2,7 | Mellan | 1366 × 768 |
+| 40 saker | 20 rumsbyten | 59,7 | 53 | 133 | 1 | 74 | 87 | – | 2,7 | Mellan | 1366 × 768 |
+
+Datorns last enligt top, i procent av 12 kärnor:
+- 40: 4,9 % före, som mest 4,0 % från andra program under tiden, 3,1 min
+
+Tid att rita en bild, vänta på kortet (25 ms är 40 bilder/s):
+- 40 saker: 6,3 ms i möbleringen på dagen, 15,5 ms på kvällen
+
+Målen med 40 saker, sämsta värdet av alla moment som räknas:
+- inte avgjort: medel minst 40 bilder/s: 54,0 (40 saker, blir kväll, går)
+- inte avgjort: aldrig under 25, sämsta sekund: 46 (40 saker, går in)
+- inte avgjort: högst 120 ritanrop, med skuggan: 95 (40 saker, drar en sak)
+- Längsta uppehåll: 233 ms (40 saker, går in)
+
+Inga brister i de fall som räknas.
+
+OFULLSTÄNDIG: 1 av 12 fall mättes klart vid låg last. Saknas: rad, besok, vakt, stilla, 60, litet, litet60, lag, hog, seg, minne
+
+
+===== Omgång 2, besök =====
+
+Kort: ANGLE (Intel, Mesa Intel(R) Graphics (ADL GT2), OpenGL ES 3.2), kantutjämning 4 prov
+Kod: mynt-fas1-921-g9669d953
+Yta: 1366 × 768, täthet 1
+
+Bilder/s är bilder som rummet ritade. Webbläsaren visar högst 60.
+
+| Fall | Moment | Medel, bilder/s | Sämsta sekund | Längsta uppehåll, ms | Uppehåll över 40 ms | Ritanrop | … med skuggan | Gick, m | Kod per bildruta, ms | Nivå | Duk |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| besök, 40 saker | kommer in, går | 59,9 | 59 | 33 | 0 | 76 | 76 | 29 | 2,7 | Mellan | 1366 × 768 |
+| besök, 40 saker | går, dag | 60,0 | 60 | 17 | 0 | 76 | 76 | 34 | 2,5 | Mellan | 1366 × 768 |
+| besök, 40 saker | blir kväll, går | 58,0 | 52 | 150 | 1 | 65 | 65 | 8 | 3,0 | Mellan | 1366 × 768 |
+| besök, 40 saker | går, kväll | 58,9 | 53 | 33 | 0 | 76 | 76 | 36 | 2,8 | Mellan | 1366 × 768 |
+
+Datorns last enligt top, i procent av 12 kärnor:
+- besok: 1,3 % före, som mest 1,9 % från andra program under tiden, 1,1 min
+
+Tid att rita en bild, vänta på kortet (25 ms är 40 bilder/s):
+
+Målen med 40 saker, sämsta värdet av alla moment som räknas:
+- inte avgjort: medel minst 40 bilder/s: 58,0 (besök, 40 saker, blir kväll, går)
+- inte avgjort: aldrig under 25, sämsta sekund: 52 (besök, 40 saker, blir kväll, går)
+- inte avgjort: högst 120 ritanrop, med skuggan: 76 (besök, 40 saker, kommer in, går)
+- Längsta uppehåll: 150 ms (besök, 40 saker, blir kväll, går)
+
+Inga brister i de fall som räknas.
+
+OFULLSTÄNDIG: 1 av 12 fall mättes klart vid låg last. Saknas: 40, rad, vakt, stilla, 60, litet, litet60, lag, hog, seg, minne
+
+
+===== Omgång 2, längs möblerna =====
+
+Kort: ANGLE (Intel, Mesa Intel(R) Graphics (ADL GT2), OpenGL ES 3.2), kantutjämning 4 prov
+Kod: mynt-fas1-921-g9669d953
+Yta: 1366 × 768, täthet 1
+
+Bilder/s är bilder som rummet ritade. Webbläsaren visar högst 60.
+
+| Fall | Moment | Medel, bilder/s | Sämsta sekund | Längsta uppehåll, ms | Uppehåll över 40 ms | Ritanrop | … med skuggan | Gick, m | Kod per bildruta, ms | Nivå | Duk |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| längs möblerna, 40 saker | går, dag | 60,0 | 60 | 17 | 0 | 66 | 66 | 35 | 2,2 | Mellan | 1366 × 768 |
+| längs möblerna, 40 saker | blir kväll, går | 54,7 | 46 | 167 | 1 | 66 | 66 | 7 | 3,3 | Mellan | 1366 × 768 |
+| längs möblerna, 40 saker | går, kväll | 55,2 | 49 | 33 | 0 | 66 | 66 | 34 | 2,5 | Mellan | 1366 × 768 |
+
+Datorns last enligt top, i procent av 12 kärnor:
+- rad: 1,1 % före, som mest 2,4 % från andra program under tiden, 1,1 min
+
+Tid att rita en bild, vänta på kortet (25 ms är 40 bilder/s):
+
+Målen med 40 saker, sämsta värdet av alla moment som räknas:
+- inte avgjort: medel minst 40 bilder/s: 54,7 (längs möblerna, 40 saker, blir kväll, går)
+- inte avgjort: aldrig under 25, sämsta sekund: 46 (längs möblerna, 40 saker, blir kväll, går)
+- inte avgjort: högst 120 ritanrop, med skuggan: 66 (längs möblerna, 40 saker, går, dag)
+- Längsta uppehåll: 167 ms (längs möblerna, 40 saker, blir kväll, går)
+
+Inga brister i de fall som räknas.
+
+OFULLSTÄNDIG: 1 av 12 fall mättes klart vid låg last. Saknas: 40, besok, vakt, stilla, 60, litet, litet60, lag, hog, seg, minne
+
+
+===== 60 saker omgång 2, och Hög, Låg och litet rum omgång 1 =====
+
+Kort: ANGLE (Intel, Mesa Intel(R) Graphics (ADL GT2), OpenGL ES 3.2), kantutjämning 4 prov
+Kod: mynt-fas1-921-g9669d953
+Yta: 1366 × 768, täthet 1
+
+Bilder/s är bilder som rummet ritade. Webbläsaren visar högst 60.
+
+| Fall | Moment | Medel, bilder/s | Sämsta sekund | Längsta uppehåll, ms | Uppehåll över 40 ms | Ritanrop | … med skuggan | Gick, m | Kod per bildruta, ms | Nivå | Duk |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 60 saker | öppnar, snurrar | 59,9 | 59 | 33 | 0 | 92 | 92 | – | 2,5 | Mellan | 1366 × 768 |
+| 60 saker | snurrar | 60,0 | 60 | 17 | 0 | 92 | 92 | – | 2,3 | Mellan | 1366 × 768 |
+| 60 saker | drar en sak | 60,0 | 60 | 17 | 0 | 93 | 129 | – | 4,2 | Mellan | 1366 × 768 |
+| 60 saker | går in | 56,7 | 47 | 233 | 1 | 95 | 95 | 7 | 3,4 | Mellan | 1366 × 768 |
+| 60 saker | går, dag | 60,0 | 60 | 17 | 0 | 96 | 96 | 21 | 2,7 | Mellan | 1366 × 768 |
+| 60 saker | blir kväll, går | 57,0 | 52 | 150 | 1 | 89 | 89 | 7 | 3,5 | Mellan | 1366 × 768 |
+| 60 saker | går, kväll | 58,6 | 55 | 33 | 0 | 96 | 96 | 22 | 3,0 | Mellan | 1366 × 768 |
+| Hög, 40 saker | öppnar, snurrar | 59,9 | 59 | 33 | 0 | 72 | 72 | – | 2,5 | Hög | 1366 × 768 |
+| Hög, 40 saker | snurrar | 60,0 | 60 | 17 | 0 | 72 | 72 | – | 2,3 | Hög | 1366 × 768 |
+| Hög, 40 saker | drar en sak | 60,0 | 60 | 17 | 0 | 73 | 94 | – | 4,2 | Hög | 1366 × 768 |
+| Hög, 40 saker | går in | 58,2 | 53 | 133 | 1 | 75 | 75 | 7 | 2,8 | Hög | 1366 × 768 |
+| Hög, 40 saker | går, dag | 60,0 | 60 | 17 | 0 | 75 | 75 | 20 | 2,5 | Hög | 1366 × 768 |
+| Hög, 40 saker | blir kväll, går | 59,8 | 59 | 33 | 0 | 72 | 72 | 6 | 2,8 | Hög | 1366 × 768 |
+| Hög, 40 saker | går, kväll | 58,8 | 53 | 33 | 0 | 76 | 76 | 22 | 2,9 | Hög | 1366 × 768 |
+| Låg, 40 saker | öppnar, snurrar | 60,0 | 60 | 17 | 0 | 72 | 72 | – | 2,3 | Låg | 568 × 319 |
+| Låg, 40 saker | snurrar | 60,0 | 60 | 17 | 0 | 72 | 72 | – | 2,2 | Låg | 568 × 319 |
+| Låg, 40 saker | drar en sak | 60,0 | 60 | 17 | 0 | 73 | 73 | – | 3,9 | Låg | 568 × 319 |
+| Låg, 40 saker | går in | 56,7 | 47 | 167 | 2 | 73 | 73 | 7 | 2,6 | Låg | 568 × 319 |
+| Låg, 40 saker | går, dag | 60,0 | 60 | 17 | 0 | 75 | 75 | 20 | 2,5 | Låg | 568 × 319 |
+| Låg, 40 saker | blir kväll, går | 58,7 | 55 | 100 | 1 | 73 | 73 | 7 | 2,8 | Låg | 568 × 319 |
+| Låg, 40 saker | går, kväll | 60,0 | 60 | 17 | 0 | 75 | 75 | 22 | 2,0 | Låg | 568 × 319 |
+| litet rum, 40 saker | öppnar, snurrar | 59,9 | 59 | 33 | 0 | 72 | 72 | – | 2,5 | Mellan | 1366 × 768 |
+| litet rum, 40 saker | snurrar | 60,0 | 60 | 17 | 0 | 72 | 72 | – | 2,4 | Mellan | 1366 × 768 |
+| litet rum, 40 saker | drar en sak | 60,0 | 60 | 17 | 0 | 72 | 93 | – | 4,2 | Mellan | 1366 × 768 |
+| litet rum, 40 saker | går in | 57,4 | 50 | 133 | 2 | 72 | 72 | 2 | 2,9 | Mellan | 1366 × 768 |
+| litet rum, 40 saker | går, dag | 60,0 | 60 | 17 | 0 | 69 | 69 | 5 | 2,9 | Mellan | 1366 × 768 |
+| litet rum, 40 saker | blir kväll, går | 58,0 | 53 | 33 | 0 | 69 | 69 | 2 | 3,2 | Mellan | 1366 × 768 |
+| litet rum, 40 saker | går, kväll | 57,6 | 54 | 34 | 0 | 69 | 69 | 5 | 3,1 | Mellan | 1366 × 768 |
+
+Datorns last enligt top, i procent av 12 kärnor:
+- 60: 1,9 % före, som mest 1,3 % från andra program under tiden, 1,1 min
+- hog: 0,8 % före, som mest 1,5 % från andra program under tiden, 1,1 min
+- lag: 0,9 % före, som mest 3,7 % från andra program under tiden, 1,0 min
+- litet: 0,9 % före, som mest 0,8 % från andra program under tiden, 1,1 min
+
+Tid att rita en bild, vänta på kortet (25 ms är 40 bilder/s):
+- 60 saker: 9,2 ms i möbleringen på dagen, 16,4 ms på kvällen
+- Hög, 40 saker: 7,2 ms i möbleringen på dagen, 20,0 ms på kvällen
+- Låg, 40 saker: 4,8 ms i möbleringen på dagen, 6,3 ms på kvällen
+- litet rum, 40 saker: 8,1 ms i möbleringen på dagen, 19,1 ms på kvällen
+
+Målen med 40 saker, sämsta värdet av alla moment som räknas:
+- inte avgjort: medel minst 40 bilder/s: 56,7 (Låg, 40 saker, går in)
+- inte avgjort: aldrig under 25, sämsta sekund: 47 (Låg, 40 saker, går in)
+- inte avgjort: högst 120 ritanrop, med skuggan: 94 (Hög, 40 saker, drar en sak)
+- Längsta uppehåll: 167 ms (Låg, 40 saker, går in)
+
+Inga brister i de fall som räknas.
+
+OFULLSTÄNDIG: 4 av 12 fall mättes klart vid låg last. Saknas: 40, rad, besok, vakt, stilla, litet60, seg, minne
+
+
+===== Stilla och långsammare processor omgång 1, och litet rum med 60, minnet och vakten en gång =====
+
+Kort: ANGLE (Intel, Mesa Intel(R) Graphics (ADL GT2), OpenGL ES 3.2), kantutjämning 4 prov
+Kod: mynt-fas1-921-g9669d953
+Yta: 1366 × 768, täthet 1
+
+Bilder/s är bilder som rummet ritade. Webbläsaren visar högst 60.
+
+| Fall | Moment | Medel, bilder/s | Sämsta sekund | Längsta uppehåll, ms | Uppehåll över 40 ms | Ritanrop | … med skuggan | Gick, m | Kod per bildruta, ms | Nivå | Duk |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 40 saker | stilla | 11,3 | 1 | 517 | 17 | 71 | 71 | – | 0,5 | Mellan | 1366 × 768 |
+| 40 saker, processorn 4 gånger långsammare | öppnar, snurrar | 60,0 | 60 | 17 | 0 | 73 | 73 | – | 3,2 | Mellan | 1366 × 768 |
+| 40 saker, processorn 4 gånger långsammare | snurrar | 60,0 | 60 | 17 | 0 | 73 | 73 | – | 3,0 | Mellan | 1366 × 768 |
+| 40 saker, processorn 4 gånger långsammare | drar en sak | 59,8 | 59 | 33 | 0 | 74 | 95 | – | 7,1 | Mellan | 1366 × 768 |
+| 40 saker, processorn 4 gånger långsammare | går in | 49,8 | 19 | 683 | 2 | 74 | 74 | 7 | 4,2 | Mellan | 1366 × 768 |
+| 40 saker, processorn 4 gånger långsammare | går, dag | 60,0 | 60 | 17 | 0 | 78 | 78 | 19 | 3,4 | Mellan | 1366 × 768 |
+| 40 saker, processorn 4 gånger långsammare | blir kväll, går | 57,3 | 49 | 200 | 1 | 74 | 74 | 7 | 3,9 | Mellan | 1366 × 768 |
+| 40 saker, processorn 4 gånger långsammare | går, kväll | 60,0 | 60 | 17 | 0 | 76 | 76 | 21 | 3,2 | Mellan | 1366 × 768 |
+| litet rum, 60 saker | öppnar, snurrar | 59,9 | 59 | 33 | 0 | 92 | 92 | – | 2,6 | Mellan | 1366 × 768 |
+| litet rum, 60 saker | snurrar | 60,0 | 60 | 17 | 0 | 92 | 92 | – | 2,5 | Mellan | 1366 × 768 |
+| litet rum, 60 saker | drar en sak | 60,0 | 60 | 17 | 0 | 90 | 126 | – | 4,2 | Mellan | 1366 × 768 |
+| litet rum, 60 saker | blir kväll, snurrar | 59,6 | 57 | 67 | 1 | 92 | 92 | – | 2,5 | Mellan | 1366 × 768 |
+| vakten | drar i små ryck | 38,1 | 4 | 233 | 43 | 67 | 88 | – | 1,7 | Mellan | 1366 × 768 |
+| vakten | snurrar i små ryck | 60,0 | 60 | 17 | 0 | 73 | 73 | – | 2,3 | Mellan | 1366 × 768 |
+| vakten | går i små steg | 60,0 | 60 | 17 | 0 | 73 | 73 | – | 2,6 | Mellan | 1366 × 768 |
+| vakten | hänger sig 1 s, tre gånger | 42,0 | 1 | 1000 | 2 | 73 | 73 | – | 2,3 | Mellan | 1366 × 768 |
+| vakten | tappar grafiken en gång | 45,2 | 0 | 1133 | 3 | 73 | 73 | – | 2,3 | Mellan | 946 × 532 |
+| vakten | 20 rumsbyten, hänger sig 0,7 s i varje | 39,1 | 19 | 700 | 21 | 76 | 87 | – | 2,4 | Mellan | 1366 × 768 |
+
+Datorns last enligt top, i procent av 12 kärnor:
+- stilla: 1,0 % före, som mest 3,3 % från andra program under tiden, 0,5 min
+- seg: 1,2 % före, som mest 2,5 % från andra program under tiden, 1,1 min
+- litet60: 3,4 % före (node 28.8 %), som mest 0,7 % från andra program under tiden, 0,6 min
+- minne: 1,6 % före, som mest 0,9 % från andra program under tiden, 0,8 min
+- vakt: 2,4 % före (node 16.3 %), som mest 1,3 % från andra program under tiden, 3,9 min
+
+Tid att rita en bild, vänta på kortet (25 ms är 40 bilder/s):
+- 40 saker, processorn 4 gånger långsammare: 6,8 ms i möbleringen på dagen, 16,8 ms på kvällen
+- litet rum, 60 saker: 9,0 ms i möbleringen på dagen, 9,9 ms på kvällen
+Stilla: 11,3 bilder ritas per sekund, sidan arbetar 16,2 % av tiden
+
+Minne, öppning 1 till 11:
+- 1: 40 saker, 37 former, 20 bilder, 1 WebGL-yta, 12,6 MB
+- 2: 40 saker, 37 former, 20 bilder, 1 WebGL-yta, 12,8 MB
+- 3: 40 saker, 37 former, 20 bilder, 1 WebGL-yta, 13,0 MB
+- 4: 40 saker, 37 former, 20 bilder, 1 WebGL-yta, 13,0 MB
+- 5: 40 saker, 37 former, 20 bilder, 1 WebGL-yta, 12,8 MB
+- 6: 40 saker, 37 former, 20 bilder, 1 WebGL-yta, 13,3 MB
+- 7: 40 saker, 37 former, 20 bilder, 1 WebGL-yta, 13,4 MB
+- 8: 40 saker, 37 former, 20 bilder, 1 WebGL-yta, 13,4 MB
+- 9: 40 saker, 37 former, 20 bilder, 1 WebGL-yta, 13,9 MB
+- 10: 40 saker, 37 former, 20 bilder, 1 WebGL-yta, 14,0 MB
+- 11: 40 saker, 37 former, 20 bilder, 1 WebGL-yta, 14,0 MB
+
+Inga brister i de fall som räknas.
+
+OFULLSTÄNDIG: 5 av 12 fall mättes klart vid låg last. Saknas: 40, rad, besok, 60, litet, lag, hog
+
+
+===== Hög, Låg och litet rum omgång 2 =====
+
+Kort: ANGLE (Intel, Mesa Intel(R) Graphics (ADL GT2), OpenGL ES 3.2), kantutjämning 4 prov
+Kod: mynt-fas1-921-g9669d953
+Yta: 1366 × 768, täthet 1
+
+Bilder/s är bilder som rummet ritade. Webbläsaren visar högst 60.
+
+| Fall | Moment | Medel, bilder/s | Sämsta sekund | Längsta uppehåll, ms | Uppehåll över 40 ms | Ritanrop | … med skuggan | Gick, m | Kod per bildruta, ms | Nivå | Duk |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Hög, 40 saker | öppnar, snurrar | 60,0 | 60 | 17 | 0 | 72 | 72 | – | 2,4 | Hög | 1366 × 768 |
+| Hög, 40 saker | snurrar | 60,0 | 60 | 17 | 0 | 72 | 72 | – | 2,3 | Hög | 1366 × 768 |
+| Hög, 40 saker | drar en sak | 60,0 | 60 | 17 | 0 | 73 | 94 | – | 4,2 | Hög | 1366 × 768 |
+| Hög, 40 saker | går in | 55,7 | 43 | 250 | 2 | 75 | 75 | 7 | 3,2 | Hög | 1366 × 768 |
+| Hög, 40 saker | går, dag | 60,0 | 60 | 17 | 0 | 75 | 75 | 20 | 2,6 | Hög | 1366 × 768 |
+| Hög, 40 saker | blir kväll, går | 56,5 | 47 | 150 | 1 | 75 | 75 | 7 | 3,3 | Hög | 1366 × 768 |
+| Hög, 40 saker | går, kväll | 59,2 | 55 | 33 | 0 | 76 | 76 | 22 | 2,8 | Hög | 1366 × 768 |
+| Låg, 40 saker | öppnar, snurrar | 60,0 | 60 | 17 | 0 | 72 | 72 | – | 2,3 | Låg | 568 × 319 |
+| Låg, 40 saker | snurrar | 60,0 | 60 | 17 | 0 | 72 | 72 | – | 2,3 | Låg | 568 × 319 |
+| Låg, 40 saker | drar en sak | 60,0 | 60 | 17 | 0 | 73 | 73 | – | 4,2 | Låg | 568 × 319 |
+| Låg, 40 saker | går in | 56,4 | 46 | 200 | 2 | 75 | 75 | 7 | 2,8 | Låg | 568 × 319 |
+| Låg, 40 saker | går, dag | 60,0 | 60 | 17 | 0 | 75 | 75 | 20 | 2,4 | Låg | 568 × 319 |
+| Låg, 40 saker | blir kväll, går | 58,7 | 55 | 100 | 1 | 73 | 73 | 6 | 2,8 | Låg | 568 × 319 |
+| Låg, 40 saker | går, kväll | 60,0 | 60 | 17 | 0 | 76 | 76 | 22 | 2,4 | Låg | 568 × 319 |
+| litet rum, 40 saker | öppnar, snurrar | 60,0 | 60 | 17 | 0 | 72 | 72 | – | 2,3 | Mellan | 1366 × 768 |
+| litet rum, 40 saker | snurrar | 60,0 | 60 | 17 | 0 | 72 | 72 | – | 2,3 | Mellan | 1366 × 768 |
+| litet rum, 40 saker | drar en sak | 60,0 | 60 | 17 | 0 | 72 | 93 | – | 4,1 | Mellan | 1366 × 768 |
+| litet rum, 40 saker | går in | 57,2 | 49 | 150 | 2 | 72 | 72 | 2 | 2,7 | Mellan | 1366 × 768 |
+| litet rum, 40 saker | går, dag | 60,0 | 60 | 17 | 0 | 69 | 69 | 5 | 2,8 | Mellan | 1366 × 768 |
+| litet rum, 40 saker | blir kväll, går | 58,2 | 54 | 33 | 0 | 69 | 69 | 2 | 3,1 | Mellan | 1366 × 768 |
+| litet rum, 40 saker | går, kväll | 57,6 | 54 | 33 | 0 | 69 | 69 | 5 | 3,1 | Mellan | 1366 × 768 |
+
+Datorns last enligt top, i procent av 12 kärnor:
+- hog: 1,5 % före, som mest 3,2 % från andra program under tiden, 1,1 min
+- lag: 1,1 % före, som mest 0,7 % från andra program under tiden, 1,0 min
+- litet: 4,0 % före (node 16.6 %), som mest 1,0 % från andra program under tiden, 1,0 min
+
+Tid att rita en bild, vänta på kortet (25 ms är 40 bilder/s):
+- Hög, 40 saker: 8,0 ms i möbleringen på dagen, 20,2 ms på kvällen
+- Låg, 40 saker: 4,1 ms i möbleringen på dagen, 5,9 ms på kvällen
+- litet rum, 40 saker: 8,0 ms i möbleringen på dagen, 18,3 ms på kvällen
+
+Målen med 40 saker, sämsta värdet av alla moment som räknas:
+- inte avgjort: medel minst 40 bilder/s: 55,7 (Hög, 40 saker, går in)
+- inte avgjort: aldrig under 25, sämsta sekund: 43 (Hög, 40 saker, går in)
+- inte avgjort: högst 120 ritanrop, med skuggan: 94 (Hög, 40 saker, drar en sak)
+- Längsta uppehåll: 250 ms (Hög, 40 saker, går in)
+
+Inga brister i de fall som räknas.
+
+OFULLSTÄNDIG: 3 av 12 fall mättes klart vid låg last. Saknas: 40, rad, besok, vakt, stilla, 60, litet60, seg, minne
+
+
+===== Stilla och långsammare processor omgång 2 =====
+
+Kort: ANGLE (Intel, Mesa Intel(R) Graphics (ADL GT2), OpenGL ES 3.2), kantutjämning 4 prov
+Kod: mynt-fas1-921-g9669d953
+Yta: 1366 × 768, täthet 1
+
+Bilder/s är bilder som rummet ritade. Webbläsaren visar högst 60.
+
+| Fall | Moment | Medel, bilder/s | Sämsta sekund | Längsta uppehåll, ms | Uppehåll över 40 ms | Ritanrop | … med skuggan | Gick, m | Kod per bildruta, ms | Nivå | Duk |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 40 saker | stilla | 14,0 | 1 | 517 | 16 | 71 | 71 | – | 0,6 | Mellan | 1366 × 768 |
+| 40 saker, processorn 4 gånger långsammare | öppnar, snurrar | 60,0 | 60 | 17 | 0 | 73 | 73 | – | 3,0 | Mellan | 1366 × 768 |
+| 40 saker, processorn 4 gånger långsammare | snurrar | 60,0 | 60 | 17 | 0 | 73 | 73 | – | 2,9 | Mellan | 1366 × 768 |
+| 40 saker, processorn 4 gånger långsammare | drar en sak | 59,8 | 59 | 33 | 0 | 74 | 95 | – | 7,0 | Mellan | 1366 × 768 |
+| 40 saker, processorn 4 gånger långsammare | går in | 50,1 | 20 | 683 | 2 | 76 | 76 | 7 | 4,0 | Mellan | 1366 × 768 |
+| 40 saker, processorn 4 gånger långsammare | går, dag | 60,0 | 60 | 17 | 0 | 76 | 76 | 19 | 3,3 | Mellan | 1366 × 768 |
+| 40 saker, processorn 4 gånger långsammare | blir kväll, går | 57,3 | 49 | 200 | 1 | 74 | 74 | 7 | 3,9 | Mellan | 1366 × 768 |
+| 40 saker, processorn 4 gånger långsammare | går, kväll | 60,0 | 60 | 17 | 0 | 76 | 76 | 21 | 3,1 | Mellan | 1366 × 768 |
+
+Datorns last enligt top, i procent av 12 kärnor:
+- stilla: 0,8 % före, som mest 1,2 % från andra program under tiden, 0,5 min
+- seg: 0,8 % före, som mest 2,9 % från andra program under tiden, 1,1 min
+
+Tid att rita en bild, vänta på kortet (25 ms är 40 bilder/s):
+- 40 saker, processorn 4 gånger långsammare: 7,3 ms i möbleringen på dagen, 16,7 ms på kvällen
+Stilla: 14,0 bilder ritas per sekund, sidan arbetar 16,2 % av tiden
+
+Inga brister i de fall som räknas.
+
+OFULLSTÄNDIG: 2 av 12 fall mättes klart vid låg last. Saknas: 40, rad, besok, vakt, 60, litet, litet60, lag, hog, minne

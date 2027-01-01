@@ -2,6 +2,7 @@
 //   elev1 Alva   tre rum (normalt, normalt, litet), 2D-rummen möblerade, tio djur av alla slag, skörd och Mysterymat, 1000 mynt.
 //                Ett av äggen kläcks en minut efter att databasen skapades (?reset).
 //                Leder en karta i Hitta rätt! och har schackpokalen: två pokaler, den ena uppställd i 2D (#1019).
+//                Kläder till alla fem platser på figuren, flera av varje, och hängmatta, enkelsäng och barnstol (#1045).
 //   elev2 Bilal  ett rum och få saker: "Fler rum finns i shoppen."
 //   elev3 Cleo   alla rum och alla saker som finns, för en full låda.
 //   elev4 Dana   klasskamrat att besöka: tre rum möblerade i 3D (ett litet, ett tomt), djur, ett ägg och en pizza (#1020).
@@ -32,6 +33,7 @@ export const SEED = {
       "soffa", "bokhylla", "lampa", "rum-2", "skrivbord", "byra", "rum-litet-1", "stol", "matbord", "matta", "sang", "nattduksbord", "lavalampa",
       "dator", "tavla", "poster-varld", "vaggklocka", "krukvaxt", "tv", "fatolj", "akvarium", "nallebjorn", "kok-bank", "kok-diskho", "kylskap",
       "cafebord", "koksstol", "garderob", "girlang", "mat-pizza", "mat-tarta", "keps", "halsduk", "trad",
+      "hangmatta", "barnstol", "enkelsang", "trollkarlshatt", "jul-luciakrona", "hjartglasogon", "myst-stjarnglas", "medalj", "ballong", "gitarr", "cape", "jul-tomtesack",
     ],
     ownedCounts: { "kok-bank": 2, stol: 4, soffa: 2, lavalampa: 2 },
     matTugg: { "mat-pizza": 2 },

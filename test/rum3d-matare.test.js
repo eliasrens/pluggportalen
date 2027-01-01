@@ -5,9 +5,12 @@ import assert from "node:assert/strict";
 import { installeraFirebaseStubbe } from "./helpers/firebase-stub-loader.js";
 import { ritanrop } from "./helpers/rum3d-scen.js";
 import { skapaInneRigg } from "./helpers/rum3d-inne.js";
-import { husetsRum, lager, matRum, paketId } from "../admin/qa-rum3d/matrum.mjs";
+import { GANGEN, KLADER, husetsRum, lager, matRum, paketId } from "../admin/qa-rum3d/matrum.mjs";
 import { ALLA, GANG, rapport } from "../admin/qa-rum3d/rapport.mjs";
 import { rutt } from "../admin/qa-rum3d/rutt.mjs";
+import { getItem } from "../src/shop-items.js";
+import { intill } from "../src/rum3d/rum-intill.js";
+import { lasSaker } from "../src/rum3d/rum-nara.js";
 import "../admin/qa-rum3d/guide.js";
 import "../admin/qa-rum3d/rakna.js";
 
@@ -53,7 +56,7 @@ test("KLARAT och kod 0 kräver att alla fall är mätta klart vid låg last", ()
   ]) {
     const { text, kod } = rapport({ laster, rader: laster.map((l) => bra(l.nyckel)), minne: [], brister: [] });
     assert.equal(kod, 3, vad);
-    assert.match(text, /OFULLSTÄNDIG: \d av 10/, vad);
+    assert.match(text, /OFULLSTÄNDIG: \d+ av 12/, vad);
     assert.doesNotMatch(text, /KLARAT/, vad);
   }
 });
@@ -142,4 +145,30 @@ test("20 rumsbyten i rad utan att figuren står stilla", () => {
     assert.notEqual(g.m.rum.index, fran, `byte ${i + 1}`);
   }
   assert.equal(g.logg.byten.length, 20);
+});
+
+test("figuren i mätningen har ett plagg på var och en av de fem platserna", () => {
+  const jag = lager()["studentData/elev1"];
+  assert.deepEqual(jag.avatarItems.map((id) => getItem(id).slot), ["hatt", "ansikte", "hals", "hand", "rygg"]);
+  assert.ok(KLADER.every((id) => jag.ownedItems.includes(id)));
+});
+
+test("längs möblerna: 40 saker, och armen dras in på vägen förbi raden", () => {
+  const g = rigg.gaIn({ sd: lager({ rad: true })["studentData/elev1"], start: 0 }), { lador } = lasSaker(g.m.rum, []);
+  assert.equal(Object.keys(g.m.rum.saker).length, 40);
+  const guide = globalThis.__guide(GANGEN), arm = [];
+  folj(g, guide, 600, () => guide.framme < 2); // från dörren till gångens ena ände och till den andra
+  guide.borja();
+  folj(g, guide, 1200, () => { arm.push(intill(g.inne.plats, g.inne.plats.riktning, lador).sida); return true; });
+  assert.ok(guide.meter >= GANG.rad * 20 && guide.fast === 0, `${guide.meter} m, fastnade ${guide.fast}`);
+  assert.ok(arm.filter((v) => v > 0.4).length > arm.length / 4, "armen är inne en stor del av vägen");
+  assert.ok(Math.min(...arm) === 0 && Math.max(...arm) === 1, "och helt ute på vägen tillbaka, när möblerna är på andra sidan");
+  g.stang();
+});
+
+test("besök i mätningen: kamraten har rummen och djuren, Alva har kläderna", async () => {
+  const { lasRum3d } = await import("../src/rum3d/rum-data.js");
+  const db = lager({ rum: 2, besok: true }), rum = lasRum3d(db["studentData/elev4"]).rum;
+  assert.deepEqual([Object.keys(rum[0].saker).length, Object.keys(rum[0].djur).length], [40, 5]);
+  assert.deepEqual(db["studentData/elev1"].avatarItems, KLADER);
 });

@@ -3,9 +3,9 @@
 // Bara fall som mättes klart medan datorn var lugn räknas. "KLARAT" står först när alla fall är med.
 export const MAL = { medel: 40, samst: 25, anrop: 120 }; // anrop med skuggan
 // Gången: syns = så stor del av möbleringens ritanrop ska den komma upp i, annars såg figuren bara en vägg. Rutten ger över 95 %.
-// vanlig och litet = meter i sekunden. I det lilla rummet med 40 saker finns bara 0,8 kvadratmeter golv att gå på.
-export const GANG = { syns: 0.7, vanlig: 1.2, litet: 0.35 };
-export const ALLA = ["40", "vakt", "stilla", "60", "litet", "litet60", "lag", "hog", "seg", "minne"];
+// vanlig, litet och rad = meter i sekunden. Längs raden vänder figuren på stället i var ände. I det lilla rummet med 40 saker finns bara 0,8 kvadratmeter golv att gå på.
+export const GANG = { syns: 0.7, vanlig: 1.2, litet: 0.35, rad: 1 };
+export const ALLA = ["40", "rad", "besok", "vakt", "stilla", "60", "litet", "litet60", "lag", "hog", "seg", "minne"];
 export const HOG_LAST = 15; // procent av datorn
 export const tal = (v, d = 0) => (v == null ? "–" : v.toFixed(d).replace(".", ","));
 

@@ -7,11 +7,13 @@
 //
 //   matRum({ antal, litet, djur, paket })   ett rum ur lasRum3d, för tester. paket: false = bara riktiga saker
 //   paketId(i)                       id på en påhittad sak
-//   husetsRum({ antal, litet, rum })   alla rum i huset
-//   lager({ antal, litet, rum })     databasen i webbläsarens minne: en elev som har `rum` stycken sådana rum
+//   husetsRum({ antal, litet, rum, rad })   alla rum i huset. rad: möblerna i RADEN står längs väggen, med en fri gång framför (#1045)
+//   lager({ antal, litet, rum, rad, besok })   databasen i webbläsarens minne: en elev som har `rum` stycken sådana rum. Figuren har
+//                                    KLADER på sig. besok: det är kamraten Dana (elev4) som har rummen, och Alva hälsar på
 import { SEED } from "../../preview/rum-3d-app/seed.js";
 import { loadCollectionArt } from "../../src/art-items.js";
 import { itemIdFromKey } from "../../src/shop-items.js";
+import { skapaGolv } from "../../src/rum3d/rum-golv.js";
 import { ledigPlats } from "../../src/rum3d/rum-ledigt.js";
 import { harRecept } from "../../src/rum3d/recept.js";
 import { RUM_MATT } from "../../src/rum3d/rum-tal.js";
@@ -34,6 +36,12 @@ const TILL_60 = [
 const SMA = ["nattduksbord", "lavalampa", "stol", "nallebjorn", "krukvaxt", "tavla", "barstol", "vaggklocka", "kaktus", "lampa", "discokula"];
 const DJUR = [["hund#1", "katt#1", "katt#2", "kanin#1", "brakdraken"], ["p1", "p2"]];
 
+/** Ett plagg på var och en av figurens fem platser: hatt, ansikte, hals, hand och rygg. */
+export const KLADER = ["jul-luciakrona", "myst-stjarnglas", "medalj", "ballong", "jul-tomtesack"];
+// Möblerna längs väggen, och gången framför dem. Där drar figuren in armen med ballongen (src/rum3d/rum-intill.js).
+const RADEN = [["bokhylla", -2.75], ["byra", -0.75], ["tv", 0.75], ["garderob", 2.75]]; // två luckor på 0,75 m: där svänger armen ut och in
+export const GANGEN = [{ x: 3, z: -2 }, { x: -3, z: -2 }];
+
 export const paketId = (i) => `pahittad-sak-${i + 1}`;
 
 /** De första 40 sakerna i den ordning de ställs in. */
@@ -46,17 +54,29 @@ function grunden(paket) {
 }
 
 /** Ställer in sakerna. `raknare` ger varje exemplar en egen nyckel i hela huset. */
-function moblera(rum, antal, raknare, paket = true) {
+function moblera(rum, antal, raknare, paket = true, rad = false) {
   const nyckelFor = (id) => {
     raknare[id] = (raknare[id] ?? 0) + 1;
     return raknare[id] > 1 ? `${id}#${raknare[id]}` : id;
+  };
+  if (rad) for (const [id, x] of RADEN) rum.saker[nyckelFor(id)] = { x, z: -2.5, r: 0 };
+  const gangenFri = () => {
+    const golv = skapaGolv(rum);
+    for (let x = GANGEN[1].x; x <= GANGEN[0].x; x += 0.25) if (!golv.fri(x, GANGEN[0].z)) return false;
+    return true;
   };
   const lista = [...grunden(paket), ...(antal > 40 ? TILL_60 : [])];
   for (let i = 0; i < 200; i++) lista.push(SMA[i % SMA.length]);
   for (const id of lista) {
     if (Object.keys(rum.saker).length >= antal) break;
     const plats = ledigPlats(rum, id);
-    if (plats) rum.saker[nyckelFor(id)] = plats;
+    if (!plats) continue;
+    const nyckel = nyckelFor(id);
+    rum.saker[nyckel] = plats;
+    if (rad && !gangenFri()) {
+      delete rum.saker[nyckel];
+      if (!--raknare[id]) delete raknare[id];
+    }
   }
   if (Object.keys(rum.saker).length !== antal) throw new Error(`bara ${Object.keys(rum.saker).length} av ${antal} saker fick plats`);
 }
@@ -80,25 +100,27 @@ export function matRum({ antal = 40, litet = false, djur = 5, paket = true } = {
 export const utanRecept = (rum) => Object.keys(rum.saker).filter((n) => !harRecept(itemIdFromKey(n))).length;
 
 /** Alla rum i elevens hus. Ett litet rum är alltid rum 2 eller senare, så då finns ett tomt rum 1 före. */
-export function husetsRum({ antal = 40, litet = false, rum: antalRum = 1 } = {}) {
+export function husetsRum({ antal = 40, litet = false, rum: antalRum = 1, rad = false } = {}) {
   const raknare = {}, totalt = litet ? 2 : antalRum;
   const rummen = Array.from({ length: totalt }, (_, i) => tomt(litet && i > 0, i, totalt));
   rummen.forEach((rum, i) => {
     if (litet && i === 0) return;
-    moblera(rum, antal, raknare);
+    moblera(rum, antal, raknare, true, rad);
     stallDjur(rum, DJUR[litet ? 0 : i] ?? []);
   });
   return { rummen, raknare };
 }
 
 export function lager(o = {}) {
-  const ut = structuredClone(SEED), elev = ut["studentData/elev1"], { rummen, raknare } = husetsRum(o);
+  const ut = structuredClone(SEED), jag = ut["studentData/elev1"], elev = o.besok ? ut["studentData/elev4"] : jag, { rummen, raknare } = husetsRum(o);
   const kop = o.litet ? ["rum-litet-1"] : ["rum-2", "rum-3"].slice(0, rummen.length - 1);
+  jag.avatarItems = [...KLADER];
   const tre = ({ saker, djur, golv }) => ({ v: 1, saker, djur, golv });
   Object.assign(elev, {
-    ownedItems: [...kop, ...Object.keys(raknare)], ownedCounts: raknare,
+    ownedItems: [...kop, ...Object.keys(raknare), ...(o.besok ? [] : KLADER)], ownedCounts: raknare,
     room: { paletteId: "persika", placements: {}, tre: tre(rummen[0]) },
-    pets: elev.pets.filter((p) => DJUR.flat().includes(p.id)), // inget ägg som kläcks mitt i mätningen
+    pets: SEED["studentData/elev1"].pets.filter((p) => DJUR.flat().includes(p.id)), // inget ägg som kläcks mitt i mätningen
+    ...(o.besok ? { roomAnimals: SEED["studentData/elev1"].roomAnimals, brakdrake: SEED["studentData/elev1"].brakdrake } : {}), // kamraten har samma djur
     extraRooms: Object.fromEntries(rummen.slice(1).map((r, i) => [i, { paletteId: "mint", placements: {}, tre: tre(r) }])),
   });
   return ut;

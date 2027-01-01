@@ -1,11 +1,10 @@
-# QA-rapport: Mitt rum i 3D (epic #1008, slutkontroll #1024)
+# QA-rapport: Mitt rum i 3D (epic #1008, slutkontroll #1024, omkontroll #1045)
 
 **3D-rummet fungerar, och inget som eleverna har i dag ändras.** Ingen elevdator är provad. Inget är infört i `main` eller utlagt.
 
-Alla testfiler är körda. En är röd, och den är röd av samma skäl på `main`. En till föll på grund av en inställning hos testaren och är grön utan den ([testerna](#5-testerna)).
+Alla testfiler är körda, de flesta om igen när kläderna var inne. En är röd, och den är röd av samma skäl på `main` ([testerna](#5-testerna)).
 
-**Gäller commit `66a7bf02`.** Det mesta provades på commiten före, och skillnaden är en knapps utseende ([§1](#1-så-testades-det)). Alla kläder i 3D (#1031) kommer in före släppet.
-Då görs en kort omkontroll, och [de här talen](#ändras-när-kläderna-kommer-in) byts.
+**Gäller commit `6b06e855`**, med alla 70 plagg i 3D. Vad som provades på vilken version står i [§1](#1-så-testades-det), och alla tal i [Talen](#talen).
 
 ## Innan det läggs ut
 
@@ -13,7 +12,7 @@ Görs av den som sköter utläggningen, i den här ordningen, **efter ditt ja**.
 
 1. **Reglerna läggs ut före mergen.** Annars kan läraren inte slå på Rumstid.
 2. **Taggen `rum-2d-sista`** sätts på sista committen på `main` och pushas före mergen. Den är vägen tillbaka till 2D.
-3. Epicen mergas, när kläderna är inne och omkontrollen är klar. Inga functions läggs ut.
+3. Epicen mergas. Inga functions läggs ut.
 
 ## Sammanfattning till Elias
 
@@ -22,12 +21,16 @@ Görs av den som sköter utläggningen, i den här ordningen, **efter ditt ja**.
 - **Rummet** är tomt första gången. Allt eleven äger ligger i lådan. Högst fem djur får plats i varje rum.
 - **Det gamla rummet är orört:** av 627 uppgifter var 623 lika efter en hel runda. De fyra andra ändrade eleven själv, med en tugga pizza och ett ägg som kläcktes ([så mättes det](#uppgifterna-i-databasen)).
 - **Eleven kan** gå, sitta, sova, tända lampor, äta, sköta djuren, byta kläder, gå till nästa rum och besöka en kamrat.
+- **Alla 42 figurer och alla 70 plagg finns i 3D.** Sju figurer med fem plagg var har sovit och suttit i appen. På stolen syns alla fem plaggen. I sängen ligger det som bärs runt halsen oftast under täcket ([bilder](#kläderna)).
 - **Rumstid** är av från början. Läraren slår på den, och klockan börjar direkt.
-- **Farten** klarar målen på en bärbar dator med Intel-grafik.
+- **Farten klarar målen** på en bärbar dator med Intel-grafik, också med fem plagg på figuren, på besök och längs möblerna ([talen](#talen)).
+- **Stoppet när en figur med kläder går in i rummet är rättat** (#1048). Med långsammare processor stod bilden still 0,68 sekunder förut, och 0,18 nu. Lite är kvar, se [Kvar](#kvar).
 
 ### Kvar
 
 - **Prova på en av elevernas HP-datorer.** Vi vet inte hur rummet går där.
+- **Ett kort stopp när figuren går in.** Bilden står still 0,12 sekunder på den här datorn, och 0,18 när processorn går fyra gånger långsammare. Före rättningen var det 0,23 och 0,68.
+  På en skoldator vet vi inte. Mer i [MATNING.md](rum-3d/MATNING.md#stoppet-när-figuren-går-in).
 - Prova med fingret på en riktig telefon eller surfplatta.
 - Resten står under [Inte provat](#inte-provat).
 
@@ -42,8 +45,11 @@ PORT=4175 node server.mjs
 Felet `EADDRINUSE` betyder att den redan är igång. Allt är låtsaselever.
 
 1. **[Alva](http://localhost:4175/preview/preview-rum-3d-app.html?reset&som=elev1)**, tre rum: dra ut en soffa och ett djur. Tryck på **Gå in i rummet**, gå med pilarna och tryck E vid soffan.
-2. Tryck på **Gå ut**, gå till klassbyn, klicka på Danas hus och gå in genom dörren.
-3. **[Frida](http://localhost:4175/preview/preview-rum-3d-app.html?reset&som=elev6&tid=1&snabb=30)**, kort Rumstid: gå in, vänta en minut och räkna två tal. **Byt Rumstid i 4B** är lärarens reglage. Efter första klicket står det "Rumstid av" eller "Rumstid på" på knappen i stället.
+2. **Klä figuren.** Tryck på **Möblera**. Dra ut **Enkelsäng** och **Hängmatta** ur fliken Sovrum, **Barnstol** ur Matplats och **Fåtölj** ur Vardagsrum.
+   Gå in igen, öppna **Verktyg** och **Kläder** och ta på trollkarlshatten, hjärtglasögonen, guldmedaljen, ballongen och hjältemanteln. Stäng med Esc.
+   Gå till en säng och tryck E, och sedan till en stol. Håll in vänster eller höger pil när figuren sitter, tills den syns framifrån. Då ska alla fem plaggen synas. I sängen ligger medaljen under täcket, och det ska den göra.
+3. Tryck på **Gå ut**, gå till klassbyn, klicka på Danas hus och gå in genom dörren.
+4. **[Frida](http://localhost:4175/preview/preview-rum-3d-app.html?reset&som=elev6&tid=1&snabb=30)**, kort Rumstid: gå in, vänta en minut och räkna två tal. **Byt Rumstid i 4B** är lärarens reglage. Efter första klicket står det "Rumstid av" eller "Rumstid på" på knappen i stället.
 
 `?reset` börjar om. Ta bort det ur adressen för att se att allt står kvar. En full låda har [Cleo](http://localhost:4175/preview/preview-rum-3d-app.html?reset&som=elev3).
 
@@ -51,7 +57,8 @@ Felet `EADDRINUSE` betyder att den redan är igång. Allt är låtsaselever.
 
 1. **Kameran:** snurrar, lutar och zoomar den lagom?
 2. **Gången:** är farten bra, och följer kameran med?
-3. **Rumstiden:** är 5 minuter från start, 10 sekunder per mynt och högst 20 minuter per dag rätt?
+3. **Kläderna:** ser sakerna i handen bra ut i sängen, och när figuren går tätt intill en möbel?
+4. **Rumstiden:** är 5 minuter från start, 10 sekunder per mynt och högst 20 minuter per dag rätt?
 
 ### Val vi gjorde åt dig
 
@@ -59,7 +66,8 @@ De här märks mest. Alla andra står i [listan](#alla-val-som-märks).
 
 - Det blir ingen gård i 3D. Den förblir gömd, och uppgifterna raderas inte. Det har du bestämt.
 - Ett rum rymmer 60 saker. Ägg räknas som djur.
-- Saknas ett plagg i 3D visas hela figuren som platt bild, så att inget försvinner.
+- Den stora sängens gavel är lägre än förut, 0,96 m i stället för 1,12, och hjärtat på den är mindre. Fönsterbrädan gick genom gaveln.
+- Den som bär något ligger lite åt vänster i sängen, med saken ovanpå täcket. Nära en möbel hålls saken framför magen.
 - En kamrat som inte har möblerat i 3D har ett tomt rum. De gamla möblerna visas inte.
 - Högst 20 minuters Rumstid per dag gäller all tid, också den eleven räknar ihop.
 - Går 3D inte att visa kommer en ruta med "Försök igen", inte 2D-rummet.
@@ -101,7 +109,10 @@ Kommandona är granskade genom att läsas. De är inte körda. Utan taggen funge
   - Hästen, kon och grisen får hö, som är gratis. Skörden från gården ligger kvar orörd.
   - En rätt som äts upp ligger hel i lådan igen, som förut.
 - **Figuren**
-  - Saknas figuren eller ett plagg i 3D visas hela figuren som platt bild, så att inget plagg försvinner ([vilka plagg](#ändras-när-kläderna-kommer-in)).
+  - Alla figurer och plagg finns i 3D. Går 3D-figuren inte att ladda, till exempel för att nätet försvann, visas hela figuren som bild i stället.
+  - I sängen ligger saken i handen ovanpå täcket, och figuren flyttar sig åt vänster för att den ska få plats.
+  - Nära en möbel dras armen in, så att saken hålls framför magen. Rakt bakifrån döljer ryggen den då.
+  - Den som har mantel, vingar eller säck sitter längre bak på stolar med smalt ryggstöd.
 - **Besök**
   - En kamrat som inte har möblerat i 3D har ett tomt rum, med en rad som säger det. De gamla möblerna visas inte.
   - Besökaren får sitta, sova och tända lampor. Maten går inte att äta.
@@ -120,31 +131,50 @@ Alla val finns med skäl i: [VAL.md](rum-3d/VAL.md) (data, möblering, gåendet,
 [besöken](rum-3d/val/besok.md), [Rumstid](rum-3d/val/rumstid.md), [gården](rum-3d/val/garden.md), [resorna](rum-3d/val/resor.md) och möblerna:
 [vardagsrum och sovrum](rum-3d/val/f1.md), [kök](rum-3d/val/f2.md), [badrum och mat](rum-3d/val/g1.md), [säsong, pokaler och ägg](rum-3d/val/g2.md).
 
-## Ändras när kläderna kommer in
+## Talen
 
-De här talen gäller `66a7bf02`. De ska bytas efter omkontrollen, och de står bara här och i tabellen i §5.
+Mätta på `6b06e855`, med ett plagg på var och en av figurens fem platser. Förra mätningen gjordes på `909ab43f`, och figuren hade då inga kläder på sig.
+Det är sämsta värdet av körningarna i tabellerna här. Före rättningen i #1048 (`4ccc7826`) var den sämsta sekunden 43, på nivån Hög när figuren gick in. Också det klarade målet.
 
-| Vad | Nu |
-| --- | --- |
-| Bilder i sekunden, medel, 40 saker (mål: minst 40) | 58,3 som sämst |
-| Bilder i sekunden, sämsta sekunden, 40 saker (mål: aldrig under 25) | 53 |
-| Ritanrop, 40 saker (mål: högst 120) | 95 som mest |
-| Samma tre tal med 60 saker, som är mer än målet gäller | 58,8, 56 och 129 |
-| Medel och sämsta sekund med 40 saker och bromsad processor, räknas inte mot målen | 56,2 och 45 |
-| Testfiler | Tabellen i [§5](#5-testerna) |
-| Figurer i 3D | Alla 42 |
-| Plagg i 3D | 33 av 70 |
-| Plagg som gör att figuren visas platt | 37: allt som sitter i ansiktet, i handen eller på ryggen |
+| Vad, med 40 saker | Mål | Förra, utan kläder | Nu, fem plagg | Nått |
+| --- | --- | --- | --- | --- |
+| Bilder i sekunden, medel | minst 40 | 58,3 | 51,4 | Ja |
+| Bilder i sekunden, sämsta sekunden | aldrig under 25 | 53 | 46 | Ja |
+| Ritanrop | högst 120 | 95 | 95 | Ja |
 
-De 37 plaggen:
+| Fall, i samma ordning: medel, sämsta sekund, ritanrop | Första körningen | Andra körningen | Alla mål nådda |
+| --- | --- | --- | --- |
+| 40 saker, dag och kväll | 51,4, 46 och 95 | kördes en gång | Ja |
+| Besök hos en kamrat | 58,2, 50 och 78 | 58,3, 51 och 77 | Ja |
+| Längs en möbelrad med ballong i handen † | 54,2, 46 och 66 | 54,7, 46 och 66 | Ja |
+| Nivån Hög | 58,9, 53 och 94 | 58,8, 53 och 94 | Ja |
+| Litet rum | 57,2, 52 och 93 | 57,4, 52 och 93 | Ja |
+| Nivån Låg | 58,5, 54 och 76 | 58,5, 54 och 75 | Ja |
+| 60 saker | 57,8, 53 och 129 | 57,8, 52 och 129 | Räknas inte |
+| Långsammare processor | 54,2, 35 och 95 | 51,5, 26 och 95 | Räknas inte |
 
-- **Ansiktet:** Coola solglasögon, glad mask, runda glasögon, ögonlapp, mustasch, monokel, hjärtglasögon, snorkelmask, stjärnglasögon, mumiebandage, spökmask, rosiga kinder med snöflinga och tomteskägg.
-- **Handen:** Ballong, trollstav, träsvärd, blomma, glasstrut, bok, paraply, gitarr, fiskespö, godisklubba, kristalltrollspö, godispåse, häxstav, julklapp och polkagrisstav.
-- **Ryggen:** Hjältemantel, févingar, fjärilsvingar, drakvingar, änglavingar, fladdermusvingar, vampyrmantel, tomtesäck och snöängelvingar.
+**Medel 51,4 kommer från en enda körning** med 40 saker. Före rättningen i #1048 (`4ccc7826`) gav samma fall 53,7 och 54,0. Orsaken är inte känd, och vi vet inte om det är slump.
+
+† Mätt på `4ccc7826`, före rättningen i #1048. Målen för gången längs möblerna är alltså prövade före rättningen. Det gäller också det lilla rummet med 60 saker, minnet och rummets vakt, som kördes en gång var, och rummet när inget rör sig.
+
+| Vad | I #1024 | Nu |
+| --- | --- | --- |
+| Figurer i 3D | 42 av 42 | 42 av 42 |
+| Plagg i 3D | 33 av 70 | 70 av 70 |
+| Plagg som gör att figuren visas platt | 37 | 0 |
+
+Antalet testfiler står i [§5](#5-testerna).
+
+### Kända småsaker om kläderna
+
+- Går figuren med en sak i handen förbi möbler som står 0,75 m isär åker armen halvvägs ut och in igen.
+- I de smala sängarna (enkelsängen, hängmattan och golvmadrassen) når några saker upp till 15 cm utanför kanten på några figurer.
+- I hängmattan rör höga hattar repen i huvudändan. Stolparna går de fria från.
 
 ## 1. Så testades det
 
-- **Version:** `9d32e4ab`, provad 31 december 2026 och 1 januari 2027. Jämfört med `main` i `9e32f1d3`. Efter provrundan togs `66a7bf02` in, där bara en knapps utseende är ändrad (`src/styles/65-rum-3d.css`, `src/styles.css` och ett nytt test). På den koden kördes alla 50 testfiler som börjar på `rum3d-` om, och knappen provades i fem skärmbredder. Där kördes också en hel runda i provappen igen, alla plagg i panelen Kläder och Rumstiden mot emulatorn.
+- **Kläderna** provades i #1045, 1 januari 2027, på `5f3a3c5a`. Besöket hos Dana, på dator och mobil, och den stora sängen provades på `4ccc7826`, där sängens gavel är rättad. Farten är mätt på `6b06e855`, utom fallen med † i [Talen](#talen). Att gå in, byta kläder snabbt och gå ut direkt provades på `6b06e855`, där stoppet är rättat. Provappens Alva fick då kläder till alla fem platser.
+- **Resten** provades i #1024, före kläderna. Version: `9d32e4ab`, provad 31 december 2026 och 1 januari 2027. Jämfört med `main` i `9e32f1d3`. Efter provrundan togs `66a7bf02` in, där bara en knapps utseende är ändrad (`src/styles/65-rum-3d.css`, `src/styles.css` och ett nytt test). På den koden kördes alla 50 testfiler som börjar på `rum3d-` om, och knappen provades i fem skärmbredder. Där kördes också en hel runda i provappen igen, alla plagg i panelen Kläder och Rumstiden mot emulatorn.
 - **Dator:** en bärbar med Intel Core i5-12450H, 16 GB minne, Linux och Chrome 159 utan fönster. Den inbyggda Intel-grafiken ritade, om inget annat står.
 - **Mus, tangentbord och finger** skickades av skript till webbläsaren. Pekskärmen är efterliknad, 390 × 844.
 
@@ -161,6 +191,11 @@ De 37 plaggen:
 ### Inte provat
 
 - Elevernas HP-datorer och Chromebooks.
+- Vägen från byn till Danas hus i mobilstorlek. Där öppnades huset med adressen.
+- Om figuren verkligen byggdes just när eleven gick ut direkt. Skriptet gick ut vid tre olika tider och inget gick fel, men det läste inte av det.
+- Kläderna i appen på fler än sju figurer, och alla 70 plagg på varje figur. De andra är provade i testerna och på bilder (#1039, #1043).
+- Alla sju figurer i mobilstorlek. Räven och pingvinen är provade där. Knappen trycktes med finger, och vägen till möbeln gicks med tangenter.
+- Testerna av functions, import, inloggningskedjan och marginalen i Matchdagen på den nya koden. De kördes i #1024. Reglerna och functions är oförändrade sedan dess.
 - Riktig telefon, surfplatta eller pekskärm. Safari och Firefox. Skärmläsare.
 - Det riktiga Firebase-projektet.
 - Ljudet när eleven äter: ingen har lyssnat på det.
@@ -176,6 +211,40 @@ De 37 plaggen:
 
 ## 2. Provrundan
 
+### Kläderna
+
+Provade i #1045, i provappen på 1366 × 768. Skriptet valde figur, kläder och möbler i databasen före provet. Sedan gick det fram till möbeln med piltangenterna och tryckte E.
+
+| Prov | Vad som hände |
+| --- | --- |
+| Fem plagg samtidigt på räven, pingvinen, elefanten, sköldpaddan, roboten, snögubben och enhörningen | Hatt, ansikte, hals, hand och rygg. Alla sju sov i enkelsängen och hängmattan och satt i barnstolen och fåtöljen, i 3D. I sängen ligger halssaken oftast under täcket |
+| Panelen Kläder | Ett plagg på var och en av de fem platserna togs på med klick på dator. I 390 × 844 togs glasögon, gitarr och säck på med finger. Figuren var i 3D hela tiden |
+| Gå in med fem plagg, efter #1048 | Ett skript läste av figuren i varje bildruta på dator, med processorn fyra gånger långsammare. Först syntes ingen figur, sedan hela figuren med alla kläder. Den var aldrig halvklädd |
+| Snabba klädbyten, efter #1048 | Skriptet klickade nio gånger i panelen Kläder, med ungefär 40 ms emellan. Figuren bytte en gång, till det sista valet, och det var också det som sparades |
+| Gå ut direkt, efter #1048 | Skriptet gick ut 50, 200 och 450 ms efter Gå in. Inga fel i konsolen, och figuren var hel när den gick in igen. Om bygget pågick just då lästes inte av |
+| Höga hattar i hängmattan | Kockmössan, trollkarlshatten, riddarhjälmen och luciakronan ryms innanför stolparna, också sett bakifrån på en provsida |
+| Mantel i barnstolen | Skålen syns inte genom magen. Sett från sidan och bakifrån på provsidan, med mantel och säck |
+| Längs en möbelrad med gitarr | Båda hållen på dator, och ett håll med finger på plattan i 390 × 844. Armen dras in vid möblerna |
+| Mobil, 390 × 844 | Räven och pingvinen i de fyra möblerna |
+| Hos Dana | Alva gick in genom Danas dörr med fem plagg, satt i soffan, gick längs möblerna och sov i sängen i Rum 2. Inget skrevs i databasen under besöket |
+| Hos Dana på mobil, 390 × 844 | Skriptet tryckte med finger på dörren, satte figuren i soffan, gick längs möblerna och lät den sova i Rum 2, med fem plagg i 3D. Inget skrevs i databasen. Huset öppnades med adressen, inte från byn |
+| "Så provspelar du" | Stegen för Alva, kläderna, Dana och Frida följda. Steg 2 gjordes om ordagrant i ett svep på `bb49bf24`: ett skript drog ut de fyra möblerna, tog på de fem plaggen och använde båda sängarna och båda stolarna, i 3D. Från sidan syns inte alla plagg på stolen. Med vänster pil intryckt vänds vyn, och då syntes alla fem. Det står nu i guiden. Rumstiden tog slut efter 58 sekunder, två rätta svar gav 20 sekunder, och reglaget slog av och på klockan |
+| Stor säng under ett fönster | Hos Dana och i eget rum, på `4ccc7826`. Fönsterbrädan går fri från gaveln, och figuren sov där med trollkarlshatten på |
+
+![Sju figurer med fem plagg var, i enkelsäng, hängmatta, barnstol och fåtölj](qa-rum-3d/klader-sang-och-stol.webp)
+
+![Panelen Kläder på dator, med räven i fem plagg](qa-rum-3d/klader-panel-dator.webp)
+
+![Längs en möbelrad med gitarr i handen](qa-rum-3d/klader-mobelrad.webp)
+
+![Hos Dana: i soffan, i sängen och längs möblerna](qa-rum-3d/klader-hos-dana.webp)
+
+![Hos Dana på mobil: i soffan, längs möblerna och i sängen](qa-rum-3d/klader-hos-dana-mobil.webp)
+
+![Mobil: panelen, sängen, fåtöljen och möbelraden](qa-rum-3d/klader-mobil.webp)
+
+### Resten, från #1024
+
 Provappen, 1366 × 768, om inget annat står. Allt i tabellen är godkänt, så långt det provades.
 
 Startläget, till exempel 30 djur eller ett fullt rum, lades in i databasen före provet. Sedan styrde skriptet appen som en elev, med mus, tangenter och finger.
@@ -188,7 +257,7 @@ Där själva handlingen var **efterliknad** står det i raden, och då står den
 | Gå in | Sitta, resa sig, sova, tända och släcka, och genom dörren till nästa rum och tillbaka. Figuren lyfter 0,89 m i ett hopp och landar på golvet igen |
 | Maten | Åtta rätter åts upp helt, fyra tuggor var: borta från rummet, hel i lådan. Pizzan och tårtan provades tidigare, i #1019 |
 | Djuren | Ett sjätte djur får nej. Klappa, döpa, hö, gåva (+8 mynt), Mysterymat och magiskt bär. Ett ägg kläcktes. Tecken som `<b>` i ett namn blir vanlig text |
-| Kläder | Keps och halsduk byttes i panelen Kläder och sparades. 14 säsongsplagg på 12 säsongsfigurer visades i 3D i soffan. De låg på figuren från start. Alla 33 plagg som finns i 3D gick att ta på i panelen, på räven |
+| Kläder | Keps och halsduk byttes i panelen Kläder och sparades. 14 säsongsplagg på 12 säsongsfigurer visades i 3D i soffan. De låg på figuren från start. |
 | Höga hattar i soffa och fåtölj mot väggen | Sju hattar på räven och fyra på elefanten, pingvinen och grodan. Minst 43 cm till väggen. Hattarna låg på figuren från start |
 | Besök | Klick på Danas hus i byn och in genom dörren till 3D-rummet. Dana: gå, sitta, sova och lampor, noll skrivningar, och omladdning fungerar. Bilal: "har inte möblerat i 3D än". Emil: låst. En elev i en annan klass: tillbaka till byn |
 | Resor | Med klick: eget hus, rummet, **Gå ut**, skylten till byn, Danas hus och Danas rum. Sedan bakåt i historiken hela vägen hem, in i rummet och ut igen. Snabbt ut och in provades genom att skriptet bytte adress |
@@ -250,13 +319,14 @@ Hö, gåvor, bär, namn och kläder var inte med i rundan. De provades för sig 
 
 ## 3. Farten
 
-Mätt för sig på `909ab43f`, 31 december 2026, på datorn i §1 med den inbyggda Intel-grafiken. I slutkontrollen räknades tabellen igenom, men mätningen gjordes inte om.
-Rummet hade 40 saker, fem djur och figuren i 3D. Alla tal och hur man mäter: [MATNING.md](rum-3d/MATNING.md).
+Mätt i #1045 på `6b06e855`, 1 januari 2027, på datorn i §1 med den inbyggda Intel-grafiken. Rummet hade 40 saker, fem djur och räven i 3D med luciakrona, stjärnglasögon, medalj, ballong och tomtesäck.
+Alla tre målen klarades. Talen står i [tabellen](#talen), och alla moment i [MATNING.md](rum-3d/MATNING.md). Verktygets utskrift är [sparad](rum-3d/matning-1045.txt).
 
-Alla tre målen klarades. Talen står i [tabellen](#ändras-när-kläderna-kommer-in).
-
-- **Kvällen är tyngst.** En bild tar då upp till 19 av de 25 millisekunder som målet tillåter. Ett svagare grafikkort får problem där först, och då sänker rummet sig till en enklare nivå.
-- Ett av tio mätfall mättes om för sig, för något annat tog för mycket av datorn i den hela omgången.
+- **Stoppet när figuren går in** är rättat i #1048. Med 40 saker står bilden still 0,12 sekunder, mot 0,23 före. Med långsammare processor är det 0,18, mot 0,68.
+- **Sämsta sekunden** är nu när det blir kväll medan figuren går, 46 bilder.
+- **Kvällen är tyngst.** En bild tar då upp till 20 av de 25 millisekunder som målet tillåter. Ett svagare grafikkort får problem där först, och då sänker rummet sig till en enklare nivå.
+- **Kvällen med 40 saker tar 13,5 ms per bild, mot 11,6 förra gången.** Det är inte utrett. En gissning är att talet beror på var figuren står när det mäts.
+- **När inget rör sig ritar rummet 2 bilder i sekunden, och 60 medan djuren går.** De går 10–16 sekunder i taget. Så var det i #1024 också.
 
 ## 4. Acceptansen i epicen, punkt för punkt
 
@@ -269,9 +339,9 @@ Alla tre målen klarades. Talen står i [tabellen](#ändras-när-kläderna-komme
 | Rumstid av från början, läraren slår på | Ja | Sett. `rumstid-reglage.test.js`, `rum3d-rumstid-lage.test.js` |
 | Allt från 2D-rummet finns i 3D, även besök | Ja, utom det som är valt bort | Sett. Listan med varje sak: [AVPRICKNING.md](rum-3d/AVPRICKNING.md). Bortvalt: spegelvända, flytta dörrar och gå till gården |
 | 2D-uppgifterna ändras aldrig | Ja | Alla 85 uppgifter om 2D-rummet var lika efter en hel runda. `rum3d-andra.test.js`: 250 elever med 40 ändringar var. `firestore-rules-rum3d.test.js` mot de riktiga reglerna |
-| Minst 40 bilder/s, aldrig under 25, högst 120 ritanrop | Ja, på den här datorn | [Talen](#ändras-när-kläderna-kommer-in) och [hur de mättes](#3-farten). Inte mätt på elevernas datorer |
+| Minst 40 bilder/s, aldrig under 25, högst 120 ritanrop | Ja, på den här datorn | [Talen](#talen) och [hur de mättes](#3-farten). Inte mätt på elevernas datorer |
 | En sak utan 3D-recept visas platt och försvinner aldrig | Ja | Alla 114 saker som kan stå i rummet har recept i dag, så den platta bilden syns inte i appen. Den provas i `rum3d-recept.test.js`. En sak som koden inte alls känner igen blir ett paket med frågetecken: tolv sådana sedda, ingen försvann |
-| `RUM-3D.md` visar vägen tillbaka till 2D | Ja | [Vägen tillbaka](RUM-3D.md#vägen-tillbaka). Provad i en kopia i #1021 och #1042, inte om här |
+| `RUM-3D.md` visar vägen tillbaka till 2D | Ja | [Vägen tillbaka](RUM-3D.md#vägen-tillbaka). Provad igen i en kopia i #1045, på `5f3a3c5a` och `bb49bf24` |
 
 ## 5. Testerna
 
@@ -279,17 +349,27 @@ Varje testfil i git har körts, på grenen och på `main`. **Inget som fortfaran
 
 | Testfiler | Grenen | `main` |
 | --- | --- | --- |
-| Gröna, en av dem först vid omkörning | 723 | 644 |
+| Gröna, en av dem först vid omkörning | 728 | 644 |
 | Röda | 1 | 1 |
 | Körda i två delar, mäter bara | 1 | 1 |
 | Inte körda | 0 | 0 |
-| **Summa** | **725** | **646** |
+| **Summa** | **730** | **646** |
+
+**Vilken version talen gäller:**
+
+- **De vanliga testfilerna** är 512 med 7128 test: 7121 gröna, 7 överhoppade och inget rött. Appens kod är densamma i alla delar här, `bb49bf24` och `6b06e855`:
+  - 511 filer och 7116 test kördes på `bb49bf24`, i epicens egen körning utan internet.
+  - `test/admin-credential.test.mjs`, 9 test, kördes i #1045 i en kopia, för den behöver ett paket till.
+  - Tre nya test i `test/rum3d-matare.test.js` kom till i #1045, efter den körningen. Filen kördes där, 10 av 10 gröna. `test/rum3d-djur-hela.test.js`, som också ändrades, är 6 av 6.
+- **Rummets och figurernas 63 testfiler** ingår i de vanliga. De kördes också för sig i #1048 på `bb49bf24`: 966 test, alla gröna i två omgångar. Med de tre nya är de 969.
+- **Reglerna och Räknare i Prov** kördes på `5f3a3c5a`: 135 filer och 1463 test, inget rött. [Fil för fil](rum-3d/regeltester-1045.md). Reglerna, functions och testfilerna för reglerna är oförändrade sedan dess.
+- **Functions, import, inloggningskedjan och Matchdagen** är från #1024 och kördes inte om. Det är `main` också.
 
 Antal filer, och antal test i dem:
 
 | Grupp | Grenen | `main` |
 | --- | --- | --- |
-| Vanliga, utan emulator | 507 filer, 7078 test | 432 filer, 6060 test |
+| Vanliga, utan emulator | 512 filer, 7128 test | 432 filer, 6060 test |
 | Reglerna i Firestore | 129 filer, 1414 test | 125 filer, 1386 test |
 | Reglerna för filer | 1 fil, 14 test | 1 fil, 14 test |
 | Reglerna i Realtime Database | 2 filer, 24 test | 2 filer, 24 test |
@@ -304,7 +384,7 @@ Antal filer, och antal test i dem:
 - Två test i Functions är märkta som ännu inte gjorda, på båda sidor.
 - Fem äldre testfiler har färre test än på `main`. De borttagna testen gällde hur 2D-rummet ritades och möblerades.
 
-Ingen testfil från `main` är borttagen, och 79 är nya i epicen. Reglerna för 3D-rummet (`firestore-rules-rum3d.test.js`) och för Rumstid
+Ingen testfil från `main` är borttagen, och 84 är nya i epicen. Reglerna för 3D-rummet (`firestore-rules-rum3d.test.js`) och för Rumstid
 (`firestore-rules-rumstid.test.js`) är gröna mot emulatorn.
 
 **Så kördes de:**
@@ -316,13 +396,13 @@ Ingen testfil från `main` är borttagen, och 79 är nya i epicen. Reglerna för
 
 **Bra att veta:**
 
+- `test/rum3d-djur-hela.test.js` var röd en gång i #1045, för att testet tryckte innan panelen var klar. Testet är rättat, inte appen. Efter det var den grön fem gånger i rad.
 - **Functions-testerna klarar inte att köras i ett svep med 3 GB.** Emulatorn startar en process per funktion och behåller dem. Minnet tog slut två gånger, efter 28 filer och sedan efter sex. Inget test blev rött av det, och filen som var igång kördes om. Därför kördes de första 34 filerna på grenen i större omgångar, och resten med tre filer i taget. På `main` kördes alla med tre i taget.
 - `admin/qa-matchdagen-marginal.test.js` mäter marginalen i Matchdagens regler och ställer inga krav. Den kördes i två delar, för den blev inte klar i ett svep på någon sida: på grenen tog emulatorns minne slut, på `main` tiden.
   Alla 18 mätningar är klara, och talen är lika på grenen och `main`. En av dem, `lagerMatch`, får nej direkt på båda sidor och ger därför inget mått.
 - `test/elevkonto-klient.test.mjs` har ett rött test när den körs direkt efter `importera-elever.test.mjs`, som lämnar kvar klasser i emulatorn. Det är likadant på `main`. Ensam är den grön på båda sidor.
 - `test/firestore-rules-matchdagen-namne-919.test.js` föll 8 av 8 på grenen när hela gruppen kördes. Det berodde på en inställning i testarens egen uppställning, inte på koden. Filen räknas som grön.
   - **Så vet vi:** filen kördes om med och utan inställningen: ensam, i en grupp med sju filer och i en med 50. Utan den var alla 8 test gröna varje gång, och med den var alla 8 röda. Alla andra filer i grupperna var gröna båda gångerna.
-  - **Felen i loggen:** `4 !== 5`, och sedan `Expected request to fail, but it succeeded.` Filen startar ett admin-skript som lägger till spelare. Felen passar med att skriptet aldrig gjorde det. Skriptets eget felmeddelande sparades inte.
   - På `main` var filen grön både i gruppen och ensam, utan inställningen.
 - `laxor-lank-982.test.js` har varit röd ibland på en upptagen dator, också utan våra ändringar. Den här gången var den grön på båda sidor.
 - När läraren loggar in skrivs ett fel i webbläsarens logg (`Failed to construct 'URL'`, `pages-varld.js`). Inloggningen fungerar ändå, och läraren ser inget. Det är likadant på `main`.
@@ -345,5 +425,9 @@ De 25 testfilerna som guiden räknar upp är gröna också med gården på.
 ## 7. Dokumenten
 
 - [RUM-3D.md](RUM-3D.md) är läst mot koden: adresserna, sparningen, rutorna, Rumstid och gården stämmer. Alla länkar i den och i `rum-3d/` leder till en fil.
-- **Vägen tillbaka** är läst här. Den provades i en kopia av repot i #1021 och #1042. Startgrafen är 100 filer på grenen och 109 på `main`, som guiden säger.
+- **Vägen tillbaka** är provad i #1045, i en kopia av repot med en låtsasmerge av `5f3a3c5a`, på två sätt: med och utan 3D-figurernas kod kvar.
+  - `git revert` gick utan krockar båda gångerna. Resultatet var lika med `main` före bytet, utom det guiden själv säger ska vara kvar: reglerna, kopian av `klass-membership.js`, guiden och i ena fallet figurerna med sina test.
+  - Startgrafen blev 109 filer, som guiden säger. Den är 100 på grenen. De sju testfilerna i guiden är gröna, 73 av 73, båda gångerna. Med figurerna kvar är deras 500 test gröna.
+  - Revert gjordes om med `bb49bf24`, där stoppet är rättat, utan figurerna kvar: startgrafen blev 109 igen, och guidens sju testfiler är gröna, 73 av 73. De 500 testen med figurerna kvar kördes bara på `5f3a3c5a`.
+  - "Till 3D igen" gav exakt samma kod som epicen. Avsnittet "Om revert krockar" är bara läst, för inget krockade.
 - Tre inaktuella rader är rättade i [DATAMODELL.md](DATAMODELL.md) och [VAL.md](rum-3d/VAL.md): gårdsdjuren i lådan, maten och figuren. I VAL.md står också att felet med snabba resor är rättat.

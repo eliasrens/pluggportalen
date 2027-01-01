@@ -1,4 +1,4 @@
-// Mäter 3D-rummet på datorns inbyggda Intel-kort (#1013). Ett kommando gör om hela mätningen, ungefär 20 minuter:
+// Mäter 3D-rummet på datorns inbyggda Intel-kort (#1013). Ett kommando gör om hela mätningen, ungefär 25 minuter:
 //
 //   node admin/qa-rum3d-matning.mjs                    allt, i den här mappens kod
 //   node admin/qa-rum3d-matning.mjs --fall=40,vakt     bara de fallen (namnen står i FALL)
@@ -81,6 +81,23 @@ const FALL = {
     await runda("40 saker", { rum: 2 }, { mal: true, ga: 60000 });
     const byten = await mat("40 saker", "20 rumsbyten", "dorrar(20)", { mal: true });
     if (byten.svar !== 20) brist(`bara ${byten.svar} av 20 rumsbyten gick`);
+  },
+  /** Fram och tillbaka tätt intill en rad möbler, med ballongen i handen: armen dras in, och det räknas i varje bildruta (#1045). */
+  async rad() {
+    await s.rum({ rad: true });
+    await s.js("__m.snurra(17000)"); // de första 16 sekunderna ritas allt
+    await s.gaIn();
+    await mat("längs möblerna, 40 saker", "går, dag", "ga(20000)", { mal: true, gang: GANG.rad });
+    await mat("längs möblerna, 40 saker", "blir kväll, går", "kvall('ga', 4000)", { mal: true });
+    await mat("längs möblerna, 40 saker", "går, kväll", "ga(20000)", { mal: true, gang: GANG.rad });
+  },
+  /** Samma rum som i 40, men det är en kamrats: figuren hälsar på. */
+  async besok() {
+    await s.rum({ rum: 2, besok: true });
+    await mat("besök, 40 saker", "kommer in, går", "ga(16000)", { mal: true, skarp: false });
+    await mat("besök, 40 saker", "går, dag", "ga(20000)", { mal: true, gang: GANG.vanlig });
+    await mat("besök, 40 saker", "blir kväll, går", "kvall('ga', 4000)", { mal: true });
+    await mat("besök, 40 saker", "går, kväll", "ga(20000)", { mal: true, gang: GANG.vanlig });
   },
   /**
    * Tar en kort hackning, eller en elev som rör sig lite i taget, bort rummet eller skärpan? Datorn orkar, så inget
