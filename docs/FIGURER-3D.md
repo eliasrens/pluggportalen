@@ -55,12 +55,13 @@ figur.slapp();
 | `grupp` | en `THREE.Group`. Anroparen flyttar och vrider den fritt |
 | `klar` | löfte `{ visas, saknas }` för det senaste klädvalet |
 | `kla(avatarItems)` | byter alla kläder. Samma löfte. De gamla syns tills de nya är klara |
-| `satRorelse(namn, { hojd, tid, tempo })` | se Rörelserna |
+| `satRorelse(namn, { hojd, tid, tempo, sjunk, tacke })` | se Rörelserna |
 | `rorelse` | rörelsen just nu |
 | `satAndas(pa)` | andningen av och på medan figuren lever |
 | `stega(dt)` | sekunder sedan förra bilden. Svarar `true` när bilden behöver ritas om |
 | `huvud()` | `{ x, y, z }` för huvudets mitt i gruppens meter, i den ställning rörelsen leder till. `null` tills figuren är laddad |
 | `hatthojd()` | hur långt hatten når ovanför hjässan i sängen, i meter längs sängen. 0 utan hatt och tills figuren är laddad. Mätt från huvudets översta punkt till hattens yttersta, med kontur. Lägg avståndet från `huvud()` till hjässan, 0,26 på de flesta, till för att räkna från huvudets mitt. Tal för alla hattar står under [Valen](#hattarna-och-halssakerna-1036-1) |
+| `utanpa()` | 0–1: så mycket av det på ryggen ska hänga utanpå ett smalt ryggstöd. Mantlarna 1 (`utanpa` i receptet), vingarna och säcken 0,5, inget på ryggen 0 |
 | `visaSkugga(pa)` | gömmer och visar den mjuka fläcken under fötterna |
 | `satEgenljus(farg)` | färgen på det figuren lyser själv, se Ljuset |
 | `satEnkel(pa)` | byter mellan den hela och den enklare formen |
@@ -87,6 +88,7 @@ Byter eleven figur skapas en ny med `skapaFigur`.
 - **`satRorelse("ga", { tempo })`**: hur fort benen går, 1 när inget anges. Går att ändra varje bild: steget fortsätter där det är. Tempo 1 passar när figuren flyttas **0,79 meter per sekund** (`GANGFART`). Sätt `tempo: fart / GANGFART`, så glider inte fötterna. Rummets 2,5 m/s ger tempo 3,2. Negativt tempo går baklänges. Hur stegen ändras med tempot står under [Valen](#valen).
 - **`satRorelse("sitta", { hojd })`**: sitsens höjd i meter över gruppens y = 0. Låt gruppen stå kvar på golvets höjd. Figuren sjunker 3 cm ner i dynan. Standard 0,45.
 - **`satRorelse("sova", { hojd })`**: liggytans höjd i meter. Figuren ligger på rygg och blundar. Huvudet pekar bakåt (−z) och kroppens mitt ligger ungefär över gruppens mitt: räven når från z = −0,88 till z = 0,55. Längst ner är fötterna, på alla figurer: svansen når högst till z = 0,52 och 0,48 åt sidan. Fråga `figur.huvud()` direkt efter anropet och flytta gruppen så att huvudet hamnar på kudden. Standard 0,55.
+  I en mjuk säng med täcke: `satRorelse("sova", { hojd, sjunk, tacke })`, i meter. `hojd` är fortfarande madrassens höjd. Kroppen ligger `sjunk` djupare. Saken i handen ligger på täcket, `tacke` över madrassen, och den på ryggen ligger på madrassen och flyttas upp på kudden. Rummet använder 0,1 och 0,04.
 - **`satRorelse("hoppa", { hojd, tid })`**: ett hopp på plats. `hojd` i meter (0,275) och `tid` för hela hoppet med sats och landning (1,3 s). Sedan fortsätter rörelsen före, eller den som valts under hoppet. Hoppar figuren när den sitter eller sover står den efteråt. `figur.rorelse` byter när hoppet är klart.
 
 **`lugnt`**: varje rörelse blir en stilla ställning, direkt på plats. Ingen andning, ingen blinkning, ingen övergång. När figuren går ser den ut som när den står, som dagens figur. Hoppet är en tredjedel så högt.
@@ -138,15 +140,15 @@ Högst fyra, hur många plagg figuren än bär: kroppen, alla kläder, det genom
 
 ## Koppla in modulen
 
-För den som visar figuren i ett rum eller ett spel. 3D-rummet på grenen `epic/mitt-rum-i-3d-m-blera-g-in-och-flera-rum-230d4f` är redan inkopplat, på en tidigare version av modulen. Läs `src/rum3d/rum-figur.js` och `rum-figur-3d.js` där som förebild. Ändringarna från #1037 och framåt är inte prövade i rummet.
+För den som visar figuren i ett rum eller ett spel. 3D-rummet är inkopplat. Läs `src/rum3d/rum-figur.js` och `rum-figur-3d.js` som förebild. Hand-, ansikts- och ryggsakerna är prövade där i #1043, se [valen](#plaggen-i-3d-rummet-1043).
 
 1. **Välj en gång, innan något visas.** Ladda `register.js` med `import()` och fråga `saknasI3d(avatarId, avatarItems)`. Är listan tom laddas `figur3d.js`, `skapaFigur` anropas och `klar` väntas in. Annars visas dagens platta figur (`byggFigur` i `src/tre/figur.js`), med alla kläder.
 2. **Ha en reserv.** Svarar `klar` med `visas: false`, går en `import()` fel eller tar det för lång tid (rummet väntar högst 4 sekunder), ska den platta figuren visas. Kalla `slapp()` på 3D-figuren då, också om den blir klar för sent. Figuren får aldrig saknas eller sakna ett plagg.
 3. **Skalan:** 1 enhet = 1 meter, som i rummet. Figuren ska inte skalas. Den platta bilden är också 1,5 meter hög, så de två går att byta rakt av.
 4. **Hållet:** framåt är +z. Rummets riktning är 0 längs +x och växer medurs uppifrån: `grupp.rotation.y = Math.PI / 2 - riktning`. Den platta figuren vänds mot kameran i stället. Det ska 3D-figuren inte göra.
 5. **Gången:** flytta gruppen själv och skicka farten, `satRorelse("ga", { tempo: fart / GANGFART })`. Minus är baklänges.
-6. **Sittandet:** ställ gruppen mitt i sitsen med y = 0 på golvet och skicka sitsens höjd, `satRorelse("sitta", { hojd })`. Med ryggsak behövs upp till 0,54 meter bakåt till ryggstödet, se [tabellen](#ryggsakerna-1038).
-7. **Sömnen:** `satRorelse("sova", { hojd })` med madrassens höjd. Fråga sedan `huvud()` och flytta gruppen så att huvudet hamnar på kudden. `hatthojd()` säger hur mycket plats hatten behöver till gaveln.
+6. **Sittandet:** ställ gruppen mitt i sitsen med y = 0 på golvet och skicka sitsens höjd, `satRorelse("sitta", { hojd })`. Med ryggsak behövs upp till 0,54 meter bakåt till ryggstödet, se [tabellen](#ryggsakerna-1038). Är ryggstödet smalt går det också att flytta figuren bakåt, så att saken hänger utanpå. `utanpa()` säger hur mycket.
+7. **Sömnen:** `satRorelse("sova", { hojd })` med madrassens höjd. Sjunker figuren ner i madrassen, skicka också `sjunk` och `tacke`, annars hamnar det den bär under täcket. Fråga sedan `huvud()` och flytta gruppen så att huvudet hamnar på kudden. `hatthojd()` säger hur mycket plats hatten behöver till gaveln.
 8. **Ritslingan:** `andas: false` när figuren skapas och `satAndas(true)` när den sover. Rita när `stega(dt)` svarar `true` eller när gruppen eller kameran har flyttats. Annars ritar rummet hela tiden.
 9. **Klädbyte:** `kla(avatarItems)`, eller en ny figur. Fråga `saknasI3d` först också här. **Figurbyte** är alltid en ny `skapaFigur`.
 10. **När rummet stängs:** `slapp()`. Den tar inte bort något som andra figurer använder.
@@ -688,3 +690,19 @@ Så långt når hatten ovanför hjässan när figuren sover, i meter. Hattarna h
 - **Halsduken och fjäderboan på pingvinen** syns bakifrån ovanför de små vingarna och vampyrmanteln. I dagens baksida täcks de. Pingvinen har ingen hals, så varvet sitter högre där.
 - **Säckens rem** går i en båge längs nacken ner i den andra axeln. I dagens bild går den högre, över bakhuvudet, och slutar i luften bredvid. I sängen ligger den kvar mot kroppen. På biet går den in bakom den egna vingen. På igelkotten har den nästan samma färg som taggarna, som i dagens bild, och syns därför svagt. Ovanför säckens kant syns mest rosetten och en smal bit av paketet.
 - **Halssaker under de stora vingarna.** Bakifrån syns i dag en bit av vampyrkragen och fjäderboan nedanför fladdermusvingarna och snöängelvingarna. I 3D täcker vingarna dem: halssaken går runt halsen, och vingarnas nederkant når 6–7 mått längre ner. Högre upp skulle vingarna täcka mer av huvudet och hattarna än i dag.
+
+### Plaggen i 3D-rummet (#1043)
+
+Bilder: [räven, pingvinen, roboten och tomtenissen med sex saker i alla fem sängar](figurer-3d/rum-sangar.webp), [samma på sex sittplatser](figurer-3d/rum-stolar.webp), [mantlarna i fåtöljen på nära håll](figurer-3d/rum-fatolj-mantel.webp). De är gjorda med `karta` på `preview/rum-3d-figur.html`.
+
+- **Saken i handen ligger på täcket.** Rummet sänker kroppen 10 cm i madrassen, och då hamnade saken under täcket: ballongen blev en bula. Armen som bär ligger också på täcket. Täcket trycks ner under saken, men aldrig ner i kroppen.
+- **Figuren flyttar sig åt vänster i sängen** när saken annars når utanför sängens kant. På några figurer räcker det inte i de smala sängarna (enkelsängen, hängmattan och golvmadrassen). Där når ballongen, blomman, fiskespöet, paraplyet, godisklubban och polkagrisstaven ut, högst 15 cm på fladdermusen, 13 på draken och 10 på pingvinen. Det är luft där, om inte en annan möbel står tätt intill.
+- **Det på ryggen flyttas upp på kudden**, bredvid huvudet, och lutar mer. Under täcket syntes mantlarna inte alls. Nu känns manteln, vingarna och säcken igen, och figuren ligger lika djupt som förut.
+- **Stolarna med smalt ryggstöd** (köksstolen, barnstolen, matbänken): med mantel sitter figuren längre bak, så att manteln hänger utanpå ryggstödet. Med vingar eller säck sitter den halvvägs. Utan något på ryggen sitter den som förut. Djupa kroppar, som pingvinens, går då några centimeter in i ryggstödet, men manteln täcker det bakifrån.
+- **Fåtöljen:** alla sitter 7 cm längre fram, så att vingarna och säcken går fria. Mantelns nederkant ligger mot sitsen och armstöden. Det ser ut som instoppat tyg, inte som att det skär igenom, varken i elevens kamera eller på nära håll.
+- **Hängmattans stolpar** står längre ut, så att höga hattar ryms. I enkelsängen når tomtenissens stjärnkrona 1,3 cm in i gaveln och hans riddarhjälm 0,6 cm. Det syns inte.
+- **Bandaget och ögonlappens band** går fria från kudden och ryggstöden. Sett på räven, pingvinen, roboten och tomtenissen.
+- **Vid fönstret och bokhyllan** kan det figuren bär döljas till hälften när den står tätt intill. Figuren utan plagg döljs lika mycket där, så det är rummets sätt och inte sakernas fel.
+- **Namnskyltar** har bara djuren i rummet, inte figuren. Ingen hatt kan alltså krocka med en egen skylt.
+
+`test/rum3d-plagg.test.js` mäter sakerna mot täcket, gaveln, stolparna och ryggstöden i den hela formen.

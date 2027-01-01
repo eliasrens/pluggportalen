@@ -67,7 +67,7 @@ Utan `vrid` är det elevens egen kamera. Bilderna ur appen är tagna i `preview/
 - **Kepsen** och andra plagg är kvar på när figuren sover.
 - **Höga hattar:** figuren ligger längre ner i sängen när hatten är hög. Alla 42 figurer är räknade med de åtta högsta hattarna.
   Ingen hatt går igenom gaveln i dubbelsängen, våningssängen eller golvmadrassen. I enkelsängen når tomtenissens hatt en
-  centimeter in i gaveln, och det syns inte. I hängmattan sticker hatten ut i luften mellan stolparna, högst 22 cm.
+  centimeter in i gaveln, och det syns inte. Hängmattans stolpar flyttades ut i #1043, så att hatten ryms innanför dem.
 - **Kameran** glider upp snett från sidan, så att ansiktet, täcket och z:na syns samtidigt. Den väljer den sida där rummet är störst.
 - **z:na** är vända mot kameran och stiger uppåt i bilden, så att de syns en och en.
 - **Andetagen mot ritandet:** den som sover ritas 12 gånger i sekunden, inte 60. Andetagen är så långsamma att det räcker, och datorn
@@ -80,11 +80,13 @@ Utan `vrid` är det elevens egen kamera. Bilderna ur appen är tagna i `preview/
 ## Sitta
 
 - **Fötterna** är framme vid sitsens kant eller utanför. De pekar rakt fram, som på ett gosedjur, för figuren har korta ben utan knän.
+- Den som har mantel, vingar eller säck sitter längre bak på köksstolen, barnstolen och matbänken. Det är `sitt`s tredje tal (#1043).
 - `sitt` flyttades fram på stolarna, fåtöljen, soffan, gungstolen, sittpuffen och toaletten. I barnstolen döljs skålen av figuren.
 
 ## Armarna
 
-Inget i rummet räknar med var armar eller händer är. Täcket mäts på hela kroppen, med armarna, och följer med om de flyttas.
+Täcket mäts på hela kroppen, med armarna, och följer med om de flyttas. Bär figuren något ligger saken och armen som håller den
+ovanpå täcket, och figuren flyttar sig åt vänster om saken annars når utanför sängen (#1043).
 Provat i en kopia där armarna var bakåt och utåt sidorna: alla figurer låg under täcket i alla sängar, och satt rätt på alla platser.
 
 ## Vad det kostar
@@ -96,7 +98,7 @@ Provat i en kopia där armarna var bakåt och utåt sidorna: alla figurer låg u
 
 - Spöket och snögubben har inga ben. De sitter direkt på sitsen.
 - Kepsens insida syns som svarta fläckar när figuren ligger ner. Det rättas i figurernas kod (epic #1031).
-- Ett plagg på ryggen eller i handen, när det kommer i 3D, kan sticka ner i madrassen. Titta på det då.
+- Plaggen på ryggen och i handen är prövade i #1043. Valen står i [FIGURER-3D.md](../../FIGURER-3D.md#plaggen-i-3d-rummet-1043).
 - Ett djur som står gömt bakom figuren visar sin namnskylt ovanpå figuren. Så är det sedan #1018.
 
 ## Ej testat
