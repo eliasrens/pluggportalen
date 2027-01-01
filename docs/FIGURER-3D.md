@@ -86,7 +86,7 @@ Byter eleven figur skapas en ny med `skapaFigur`.
 
 - **`satRorelse("ga", { tempo })`**: hur fort benen går, 1 när inget anges. Går att ändra varje bild: steget fortsätter där det är. Tempo 1 passar när figuren flyttas **0,79 meter per sekund** (`GANGFART`). Sätt `tempo: fart / GANGFART`, så glider inte fötterna. Rummets 2,5 m/s ger tempo 3,2. Negativt tempo går baklänges. Hur stegen ändras med tempot står under [Valen](#valen).
 - **`satRorelse("sitta", { hojd })`**: sitsens höjd i meter över gruppens y = 0. Låt gruppen stå kvar på golvets höjd. Figuren sjunker 3 cm ner i dynan. Standard 0,45.
-- **`satRorelse("sova", { hojd })`**: liggytans höjd i meter. Figuren ligger på rygg och blundar. Huvudet pekar bakåt (−z) och kroppens mitt ligger ungefär över gruppens mitt: räven når från z = −0,88 till z = 0,55. Fråga `figur.huvud()` direkt efter anropet och flytta gruppen så att huvudet hamnar på kudden. Standard 0,55.
+- **`satRorelse("sova", { hojd })`**: liggytans höjd i meter. Figuren ligger på rygg och blundar. Huvudet pekar bakåt (−z) och kroppens mitt ligger ungefär över gruppens mitt: räven når från z = −0,88 till z = 0,55. Längst ner är fötterna, på alla figurer: svansen når högst till z = 0,52 och 0,48 åt sidan. Fråga `figur.huvud()` direkt efter anropet och flytta gruppen så att huvudet hamnar på kudden. Standard 0,55.
 - **`satRorelse("hoppa", { hojd, tid })`**: ett hopp på plats. `hojd` i meter (0,275) och `tid` för hela hoppet med sats och landning (1,3 s). Sedan fortsätter rörelsen före, eller den som valts under hoppet. Hoppar figuren när den sitter eller sover står den efteråt. `figur.rorelse` byter när hoppet är klart.
 
 **`lugnt`**: varje rörelse blir en stilla ställning, direkt på plats. Ingen andning, ingen blinkning, ingen övergång. När figuren går ser den ut som när den står, som dagens figur. Hoppet är en tredjedel så högt.
@@ -415,6 +415,7 @@ Allt som skiljer mot dagens platta bild och får vara kvar. Varför står i [Val
 
 - Ko, rådjur, gris, drake och de andra med horn eller små öron: det som inte syns bredvid hatten i bilden göms helt ([tabellen](#hattarna-och-halssakerna-1036-1)).
 - Elefanten: halsbandets smycke hänger under snabeln, inte ovanpå.
+- Tigern: svansen har ränder och mörk tipp också framifrån, där den är enfärgad i bilden. De kommer från dagens baksida.
 - Fåret: fler ullpuffar bakifrån.
 - Igelkotten: taggar på ryggen, där bilden är slät. Sköldpaddan: rutor på skalet, där bilden är slät.
 - Biet: vingarna är täckande, inte genomskinliga.
@@ -434,7 +435,8 @@ Allt som skiljer mot dagens platta bild och får vara kvar. Varför står i [Val
 
 - Hattar som är smalare än huvudet står på hjässan och når inte lika långt ner i pannan. Blomkransen ligger lägre, så öronen syns mer.
 - Kronorna och luciakronan har uddar och ljus också bak. Pumpans ansikte finns bara fram.
-- Stjärnkronans stjärnor är större. Blomkransens kronblad saknar streck.
+- Stjärnkronan har en stor stjärna på varje spets. I bilden har den bara en liten, på mittspetsen.
+- Blomkransens kronblad saknar streck.
 - Öronmuffarna sitter lite lägre.
 - Kycklingens tofs och getens horn syns mer i blomkransen än i bilden, drakens horn mer i pumpan och luciakronan, rådjurets i pumpan och stråhatten, getens i cowboyhatten och Megarobotens antenner i kockmössan.
 - Små fel på nära håll: en mörk klump under grisens cowboyhatt snett framifrån, en ljus prick ovanför hamsterns och musens öra i kockmössan, en svart ring runt Megarobotens antenn i kepsen, och hårfina streck där delarna möts på julrenen i kattöron och kockmössa och på Taggroboten i kattöron.
@@ -496,7 +498,7 @@ Allt som skiljer mot dagens platta bild och får vara kvar. Varför står i [Val
 ### Figurerna mot bilden (#1033)
 
 - **Enhörningens man** har ett eget streck där den går in i huvudet (#1039). Den vanliga konturen smalnar av där, annars blir den avbrutna hårstreck.
-- **Svansen börjar mitt på ryggen** och går ut åt sidan bakom kroppen. Framifrån och bakifrån syns den där bilden har den. Kaninens svans sitter vid sidan, som i bilden. I sängen pekar svansen ner mot fötterna, så att tippen ligger under täcket (#1039).
+- **Svansen börjar mitt på ryggen** och går ut åt sidan bakom kroppen. Framifrån och bakifrån syns den där bilden har den. Kaninens svans sitter vid sidan, som i bilden. I sängen pekar svansen snett ner mot fötterna och dras ihop till 80 %, så att hela ligger under täcket utan att nå längre än fötterna (#1039). Det syns inte, för täcket ligger över.
 - **Det som saknar kontur i bilden saknar den i 3D också:** rådjurets horn, enhörningens svans, grisens och musens svansstreck.
 - **Från sidan finns ingen bild.** Nosarnas längd, manens djup bakåt och öronens tjocklek är valda.
 - **Strecket där huvudet möter örat** är ritat på örat, fram och bak. Räven och katten från provet har inte det strecket.
@@ -563,7 +565,7 @@ Elias tyckte att armarna satt för långt fram. [Före och efter](figurer-3d/arm
 - **Öronmuffarna** sitter vid sidan av huvudet, lite lägre än i bilden. Bygeln går i en båge över hjässan. Mellanrummet under den finns i bilden också.
 - **Luciakronans lågor** är stilla, med ett mjukt sken. Tre av de åtta ljusen står bak, så att kronan är hel från alla håll.
 - **Blommorna i kransen** är platta och lika stora som i bilden, med mörk ring och gul mitt. Kronbladen har inget eget streck. Med streck blev de svarta klumpar i 3D.
-- **Kockmössan** har ett gräddvitt band, och stjärnkronans stjärnor är större än i bilden. Annars täckte strecket nästan hela stjärnan.
+- **Kockmössan** har ett gräddvitt band, och stjärnkronan har en stor stjärna på varje spets i stället för en liten på mittspetsen. I bildens storlek täckte strecket nästan hela stjärnan.
 - **Öron, horn, antenner och tofsar som syns tydligt i bilden syns i 3D också**, och går rakt ut genom hatten med ett streck runt där de möter den (`genom.js`). Hatten är rund i 3D och når längre ut än i den platta bilden. Därför flyttas delen lika mycket: utåt på en tät hatt, uppåt på en krona, så att den syns mellan uddarna. Så långt står i hattens recept (`stick`) och foten sitter kvar i huvudet. Utan hatt ser figuren ut som förut. Testet jämför med ytan som syns i dagens bild (`test/helpers/figur3d-bildytor.js`), minst 60 procent av den.
 - **Från sidan** ser man delen komma ut genom hattens sida. I dagens platta bild finns ingen sådan vy. Delen skärs av precis vid hattens yta, och ett jämnt streck följer snittet runt om.
 - **Några delar har en egen plats i en viss hatt** (`hattar` i figurens `uppstick`). Julrenens horn går bakom vikinghjälmens horn och bakom öronmuffarnas bygel, annars skär de genom varandra. De runda öronen (björn, tiger, panda, koala, isbjörn) sitter lägre i stråhatten och slutar vid brättet. Taggrobotens sidotaggar göms bakom öronen och hornen på de tre bandplaggen, och mittaggen syns emellan.
