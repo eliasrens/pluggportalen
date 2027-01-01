@@ -1,6 +1,7 @@
 // Kon i 3D. Måtten kommer ur cowArt (src/art-characters-art.js).
 
-import { agg, hogst, kulYta } from "../nat.js";
+import { hogst, kulYta } from "../bildform.js";
+import { agg } from "../nat.js";
 import { BLACK, TUNN, del, kinder, ogon } from "../delar.js";
 import { SVANS, flack, form, gommer, huvud, leende, nosmatt, nosparti, over, ovaltOra, par, prick, stdHuvud, stdKropp, stdMatt, stickerPar, svansUr, uppstick } from "../standard.js";
 

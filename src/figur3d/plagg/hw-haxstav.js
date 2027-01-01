@@ -2,7 +2,8 @@
 
 import { del, ritat } from "../delar.js";
 import { handrecept, kors, stang } from "../handsaker.js";
-import { agg, ror, strimma } from "../nat.js";
+import { strimma } from "../bildform.js";
+import { agg, ror } from "../nat.js";
 import { urBild } from "../plaggbild.js";
 
 const B = urBild("hand", 44, 62), GUL = "#F7C948", KANT = 3 * B.s, G = Math.PI / 180;

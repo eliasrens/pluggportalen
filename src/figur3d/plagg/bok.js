@@ -4,7 +4,7 @@ import { TUNN, del } from "../delar.js";
 import { bada, handrecept, penna } from "../handsaker.js";
 import { lada, ladaUr } from "../kantigt.js";
 import { malad, rekt, stjarna, urBild } from "../plaggbild.js";
-import { bana } from "../nat.js";
+import { bana } from "../bildform.js";
 
 const B = urBild("hand", 44, 54), KANT = 3 * B.s, GUL = "#F7C948", DJUP = 2.6;
 const ruta = (x, y, b, h, r, djup, kant = KANT) => lada(ladaUr([B.x(x), B.y(y), b * B.s, h * B.s, r * B.s], djup, 0, kant), 3);

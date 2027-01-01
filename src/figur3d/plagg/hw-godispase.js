@@ -2,7 +2,8 @@
 
 import { TUNN, black, del, ritat } from "../delar.js";
 import { bada, flytt, handrecept, kula, penna, skiva, stang } from "../handsaker.js";
-import { antal, bana, kroppYta, rutnat, slinga, svarvad } from "../nat.js";
+import { bana, kroppYta } from "../bildform.js";
+import { antal, rutnat, slinga, svarvad } from "../nat.js";
 import { urBild } from "../plaggbild.js";
 
 const B = urBild("hand", 36, 62), KANT = 3 * B.s, SMAL = TUNN * B.s, MORK = "#2F2B3A", UT = B.x(18) - 50, DJUP = 0.62;

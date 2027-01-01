@@ -10,7 +10,8 @@
 
 import { black, del, ritat } from "./delar.js";
 import { passaHatt } from "./fasten.js";
-import { antal, kroppYta, ror, rutnat, slinga, svarvad, utat } from "./nat.js";
+import { kroppYta } from "./bildform.js";
+import { antal, ror, rutnat, slinga, svarvad, utat } from "./nat.js";
 
 /** Konturens tjocklek på hattar: bildens streck blir lite smalare, för hattens bild är förminskad. */
 export const STRECK = 2.4;

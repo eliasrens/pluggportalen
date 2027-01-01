@@ -11,6 +11,7 @@
 // Armen: ut = från rakt ner och utåt sidan, fram = svängd framåt. benFram = höfterna framåt, så att fötterna når ut
 // över kanten när figuren sitter. flax = vingarna på ryggen bakåt, fall = tyget nertill, som svansen, och platt = 0–1, så
 // platt det på ryggen ligger i sängen (ligglage i ryggsaker.js). ligg = 0–1, så mycket det som bärs ligger ner (liggvinkel i handsaker.js).
+// svansLangd = svansens storlek, mindre än 1 när den dras in i sängen.
 //
 // Vid t = 0 är varje rörelse en stilla ställning. Den används när inget får röra sig (lugnt, andas: false).
 // ============================================================================
@@ -59,7 +60,7 @@ const blink = (t) => { const s = t % 4.1; return s > 3.92 ? sin(((s - 3.92) / 0.
 
 const RAK = () => ({
   lyft: 0, bak: 0, lut: 0, rull: 0, bred: 1, hog: 1,
-  bal: [0, 0, 0], huvud: [0, 0, 0], armV: { ut: 0, fram: 0 }, armH: { ut: 0, fram: 0 }, benV: 0, benH: 0, fotV: 0, fotH: 0, benFram: 0, svans: [0, 0, 0], blund: 0, ligg: 0, platt: 0, flax: 0, fall: [0, 0, 0],
+  bal: [0, 0, 0], huvud: [0, 0, 0], armV: { ut: 0, fram: 0 }, armH: { ut: 0, fram: 0 }, benV: 0, benH: 0, fotV: 0, fotH: 0, benFram: 0, svans: [0, 0, 0], svansLangd: 1, blund: 0, ligg: 0, platt: 0, flax: 0, fall: [0, 0, 0],
 });
 
 /** Så mycket längre ner foten når när benet är svängt vinkeln v än när det hänger rakt ner. */
@@ -140,7 +141,8 @@ const POSER = {
     p.huvud = [0.16, 0, 0.12];
     p.armV = { ut: vila.sova * G, fram: 0.1 };
     p.armH = { ut: vila.sova * G, fram: 0.1 };
-    p.svans = [0, 0.1, 0];
+    p.svans = [0, 0.1, -0.6]; // ner mot fötterna och lite indragen: hel under täcket, men inte längre ner än fötterna
+    p.svansLangd = 0.8;
     p.platt = 1;
     p.blund = 1;
   },

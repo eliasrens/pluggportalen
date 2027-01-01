@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { CHARACTER_ART } from "../src/art-characters-art.js";
 import { BLACK } from "../src/figur3d/delar.js";
 import { HATT, passaHatt } from "../src/figur3d/fasten.js";
-import { kudde } from "../src/figur3d/nat.js";
+import { kudde } from "../src/figur3d/bildform.js";
 import { kulle } from "../src/figur3d/plagg/keps.js";
 import { REGISTER } from "../src/figur3d/register.js";
 

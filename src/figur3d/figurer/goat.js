@@ -1,6 +1,6 @@
 // Geten i 3D. Måtten kommer ur goatArt (src/art-characters-art.js).
 
-import { hogst, kulYta } from "../nat.js";
+import { hogst, kulYta } from "../bildform.js";
 import { BLACK, TUNN, kinder, ogon } from "../delar.js";
 import { form, gommer, huvud, leende, nos, nosmatt, nosparti, ovaltOra, par, stdHuvud, stdKropp, stdMatt, stickerPar, uppstick } from "../standard.js";
 

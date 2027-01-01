@@ -2,7 +2,8 @@
 
 import { del, ritat } from "../delar.js";
 import { lins, skal, skalmar, trad } from "../ansikten.js";
-import { bana, oval, pa, slinga, streck } from "../nat.js";
+import { bana, oval, pa, streck } from "../bildform.js";
+import { slinga } from "../nat.js";
 import { path, urBild } from "../plaggbild.js";
 
 const B = urBild("ansikte", 60, 24), GULD = "#F2A93B", BAGE = 3 * B.s, R = 9 * B.s;

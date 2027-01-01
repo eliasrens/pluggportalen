@@ -1,7 +1,8 @@
 // Katten i 3D. Måtten kommer ur catArt (src/art-characters-art.js).
 
 import { kulHuvud, skapaMatt } from "../fasten.js";
-import { agg, bana, fyll, hogst, kroppYta, kulYta, mellan, oronYta, oval, pa, ror, spetsora, streck, svarvad } from "../nat.js";
+import { bana, fyll, hogst, kroppYta, kulYta, mellan, oval, pa, streck } from "../bildform.js";
+import { agg, oronYta, ror, spetsora, svarvad } from "../nat.js";
 import { STDKROPP, TUNN, armar, benen, black, del, kinder, ogon, ritat, svans } from "../delar.js";
 import { orubbat } from "../standard.js";
 

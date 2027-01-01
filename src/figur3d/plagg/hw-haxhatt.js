@@ -2,7 +2,8 @@
 
 import { TUNN, del } from "../delar.js";
 import { STRECK, bratte, framOchBak, hattrecept, vulst } from "../hattar.js";
-import { kudde, ror } from "../nat.js";
+import { kudde } from "../bildform.js";
+import { ror } from "../nat.js";
 import { malad, rund, stjarna, urBild } from "../plaggbild.js";
 
 const B = urBild("hatt", 60, 50), GUL = "#F7C948";

@@ -2,7 +2,8 @@
 
 import { TUNN, del } from "../delar.js";
 import { STRECK, bratte, framOchBak, hattrecept, vulst } from "../hattar.js";
-import { kroppYta, svarvad } from "../nat.js";
+import { kroppYta } from "../bildform.js";
+import { svarvad } from "../nat.js";
 import { malad, stjarna, urBild } from "../plaggbild.js";
 
 const B = urBild("hatt", 64, 42);

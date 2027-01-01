@@ -1,7 +1,7 @@
 // Snöängelvingarna i 3D. Måtten kommer ur jul-art-kostymer.js: breda vita vingar med isblå fjädrar, en snöflinga och glitter.
 
 import { ritat } from "../delar.js";
-import { bana, pa, streck } from "../nat.js";
+import { bana, pa, streck } from "../bildform.js";
 import { urBild } from "../plaggbild.js";
 import { ryggkarta, vingar } from "../ryggsaker.js";
 

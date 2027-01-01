@@ -6,6 +6,7 @@
 //     spalter   antal figurer bredvid varandra, bredd = en bilds bredd i bildpunkter
 //     tom       så mycket av rutans topp som skärs bort. 0 när figurerna hoppar, så att öron och horn får plats
 //     utsnitt   [x, y, bredd, höjd] av rutans 140 × 176 mått, till närbilder. Går före tom
+//   Svaret är { bredd, hojd, ritanrop }: kartans storlek och flest ritanrop för en figur.
 //     figurer   id:n, eller { figur, namn, klader … }: då kan varje ruta ha egna kläder
 
 const FRAM_BAK = [
@@ -21,6 +22,7 @@ export async function byggKarta(bild, { figurer, namnPaFigur, kolumner = FRAM_BA
   const g = duk.getContext("2d");
   g.fillStyle = "#fff";
   g.fillRect(0, 0, duk.width, duk.height);
+  let ritanrop = 0;
   for (const [i, post] of figurer.entries()) {
     const { figur: id, namn = namnPaFigur(id), ...eget } = typeof post === "string" ? { figur: post } : post;
     const x0 = (i % spalter) * spaltbredd + 8, y0 = HUVUD + Math.floor(i / spalter) * RAD;
@@ -31,10 +33,11 @@ export async function byggKarta(bild, { figurer, namnPaFigur, kolumner = FRAM_BA
     for (const [n, kolumn] of kolumner.entries()) {
       if (i < spalter) g.fillText(kolumn.namn ?? "", x0 + n * bredd + 4, 16);
       const b = await bild(id, { ...eget, ...kolumn }, Math.round(140 * k), Math.round(176 * k)), del = b.width / 140;
+      ritanrop = Math.max(ritanrop, b.ritanrop ?? 0);
       g.drawImage(b, ux * del, uy * del, ub * del, uh * del, x0 + n * bredd, y0 + 24, bredd, h);
     }
   }
   document.getElementById("karta")?.remove();
   document.body.append(duk);
-  return { bredd: duk.width, hojd: duk.height };
+  return { bredd: duk.width, hojd: duk.height, ritanrop };
 }

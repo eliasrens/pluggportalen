@@ -3,7 +3,7 @@
 import { TUNN, del } from "../delar.js";
 import { bada, handrecept, penna, skiva } from "../handsaker.js";
 import { lada, ladaUr } from "../kantigt.js";
-import { oval } from "../nat.js";
+import { oval } from "../bildform.js";
 import { malad, urBild } from "../plaggbild.js";
 
 const B = urBild("hand", 40, 64), KANT = 3 * B.s, TRA = "#B0805A", MORK = "#8A6242", HALS = 1.6;

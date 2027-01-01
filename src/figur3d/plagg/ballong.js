@@ -2,7 +2,8 @@
 
 import { TUNN, black, del } from "../delar.js";
 import { bada, handrecept } from "../handsaker.js";
-import { agg, bana, kudde, kulYta, oval, ror } from "../nat.js";
+import { bana, kudde, kulYta, oval } from "../bildform.js";
+import { agg, ror } from "../nat.js";
 import { malad, urBild } from "../plaggbild.js";
 
 const B = urBild("hand", 36, 62), MITT = [B.x(18), B.y(18), 0], R = [14 * B.s - 1.35, 16 * B.s - 1.35, 14 * B.s - 1.35];

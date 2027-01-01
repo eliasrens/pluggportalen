@@ -2,7 +2,8 @@
 
 import { TUNN, black, del } from "../delar.js";
 import { STRECK, fotstreck, hattrecept, insida, kupa, vulst, framOchBak } from "../hattar.js";
-import { kudde, ror } from "../nat.js";
+import { kudde } from "../bildform.js";
+import { ror } from "../nat.js";
 import { urBild } from "../plaggbild.js";
 
 const B = urBild("hatt", 52, 50);

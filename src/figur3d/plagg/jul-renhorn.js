@@ -2,7 +2,8 @@
 
 import { TUNN, del, ritat } from "../delar.js";
 import { STRECK, bygel, framOchBak, hattrecept } from "../hattar.js";
-import { agg, bana, ror } from "../nat.js";
+import { bana } from "../bildform.js";
+import { agg, ror } from "../nat.js";
 import { urBild } from "../plaggbild.js";
 
 const B = urBild("hatt", 60, 30), ROD = "#D94F4F";

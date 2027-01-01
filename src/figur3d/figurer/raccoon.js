@@ -1,6 +1,7 @@
 // Tvättbjörnen i 3D. Måtten kommer ur raccoonArt (src/art-characters-art.js).
 
-import { agg, hogst, kulYta } from "../nat.js";
+import { hogst, kulYta } from "../bildform.js";
+import { agg } from "../nat.js";
 import { BLACK, TUNN, del, kinder, ogon } from "../delar.js";
 import { SPETSORON, SVANS, flack, huvud, leende, nos, nosmatt, nosparti, over, spetsoron, stdHuvud, stdKropp, stdMatt, svansUr } from "../standard.js";
 

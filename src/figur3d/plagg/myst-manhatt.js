@@ -1,7 +1,7 @@
 // Månhatten i 3D. Måtten kommer ur art-mystery.js.
 
 import { bratte, framOchBak, hattrecept, kupa } from "../hattar.js";
-import { bana } from "../nat.js";
+import { bana } from "../bildform.js";
 import { malad, stjarna, urBild } from "../plaggbild.js";
 
 const B = urBild("hatt", 48, 46), BLA = "#46557A", GUL = "#F7C948";

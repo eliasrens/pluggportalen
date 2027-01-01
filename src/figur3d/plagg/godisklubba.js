@@ -2,7 +2,7 @@
 
 import { TUNN } from "../delar.js";
 import { bada, handrecept, kula, penna, stang } from "../handsaker.js";
-import { bana } from "../nat.js";
+import { bana } from "../bildform.js";
 import { urBild } from "../plaggbild.js";
 
 const B = urBild("hand", 40, 64), KANT = 3 * B.s;

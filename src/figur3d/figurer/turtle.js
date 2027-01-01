@@ -1,7 +1,8 @@
 // Sköldpaddan i 3D. Måtten kommer ur turtleArt (src/art-characters-art.js). Skalet går runt kroppen som på en riktig
 // sköldpadda: framtill är det bildens mönster på magen, och baktill är det högt och rundat.
 
-import { bana, mjuk, radieVid, rutnat, ror, slinga, utat, antal, svarvad } from "../nat.js";
+import { bana } from "../bildform.js";
+import { mjuk, radieVid, rutnat, ror, slinga, utat, antal, svarvad } from "../nat.js";
 import { BLACK, STDKROPP, TUNN, armar, benen, black, del, kinder, ogon, profilUr } from "../delar.js";
 import { DJUP, huvud, leende, nos, stdHuvud, stdMatt } from "../standard.js";
 

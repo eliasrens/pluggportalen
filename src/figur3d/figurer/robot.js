@@ -6,7 +6,8 @@
 
 import { ladHuvud, ladKropp, ladYta, lada, ladaUr, tagg } from "../kantigt.js";
 import { skapaMatt } from "../fasten.js";
-import { agg, bana, mjuk, ror } from "../nat.js";
+import { bana } from "../bildform.js";
+import { agg, mjuk, ror } from "../nat.js";
 import { rekt } from "../plaggbild.js";
 import { BLACK, HANDFRAM, LINJE, TUNN, arm, benen, black, del, kinder, ogon, ritat } from "../delar.js";
 import { drag, flack, form, gommer, linje, over, par, prick, stickerPar, tat, uppstick } from "../standard.js";

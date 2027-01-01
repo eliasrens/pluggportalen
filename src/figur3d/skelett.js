@@ -60,6 +60,7 @@ export function byggSkelett(T, matt) {
       benH.rotation.x = p.benH;
       for (const [lag, vinkel] of [[lagV, p.benV], [lagH, p.benH]]) lag.scale.setScalar(Math.max(DOLT, mjuk(0.35, 0.9, Math.abs(vinkel))));
       svans.rotation.set(...p.svans);
+      svans.scale.setScalar(p.svansLangd);
       // Det på ryggen: platt på madrassen i sängen. Vingarna slår bakåt, bort från kroppen, och tyget nertill följer med svansen.
       rygg.position.set(hemma.ryggX + (p.platt * lage.sida) / PER_METER, hemma.ryggY, hemma.ryggZ + (p.platt * lage.fram) / PER_METER);
       const [topp, nere] = lage.bred.map((v) => 1 + (v - 1) * p.platt);

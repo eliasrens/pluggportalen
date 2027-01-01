@@ -1,7 +1,7 @@
 // Änglavingarna i 3D. Måtten kommer ur art-mystery.js: vita vingar i tre fjäderrader och en stjärna där de möts.
 
 import { LINJE, TUNN, black, del } from "../delar.js";
-import { bana, kudde, pa, streck } from "../nat.js";
+import { bana, kudde, pa, streck } from "../bildform.js";
 import { path, stjarna, urBild } from "../plaggbild.js";
 import { ryggkarta, vingar, vingyta } from "../ryggsaker.js";
 

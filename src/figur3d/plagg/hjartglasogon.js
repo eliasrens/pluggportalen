@@ -2,7 +2,7 @@
 
 import { ritat } from "../delar.js";
 import { lins, skal, skalmar, trad } from "../ansikten.js";
-import { bana, pa, streck } from "../nat.js";
+import { bana, pa, streck } from "../bildform.js";
 import { urBild } from "../plaggbild.js";
 
 const B = urBild("ansikte", 60, 26), KANT = 3 * B.s;

@@ -1,6 +1,7 @@
 // Kycklingen i 3D. Måtten kommer ur chickArt (src/art-characters-art.js).
 
-import { bana, fyll, hogst, kulYta, pa, rutnat, utat } from "../nat.js";
+import { bana, fyll, hogst, kulYta, pa } from "../bildform.js";
+import { rutnat, utat } from "../nat.js";
 import { TUNN, black, del, kinder, ogon } from "../delar.js";
 import { form, gommer, huvud, stdHuvud, stdKropp, stdMatt, uppstick } from "../standard.js";
 

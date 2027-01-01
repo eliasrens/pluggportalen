@@ -2,7 +2,7 @@
 
 import { TUNN, black, del } from "../delar.js";
 import { band, brost, krage, ner } from "../halsar.js";
-import { bana, kudde, pa, streck } from "../nat.js";
+import { bana, kudde, pa, streck } from "../bildform.js";
 import { urBild } from "../plaggbild.js";
 
 const B = urBild("hals", 48, 26), ROD = "#EF6F6C", MORK = "#D95550";
