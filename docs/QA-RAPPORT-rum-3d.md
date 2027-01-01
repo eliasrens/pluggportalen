@@ -1,86 +1,101 @@
 # QA-rapport: Mitt rum i 3D (epic #1008, slutkontroll #1024)
 
-**3D-rummet fungerar, och inget som eleverna har i dag ändras.** Alla testfiler är körda. En är röd, och den är röd av samma skäl på `main` ([testerna](#5-testerna)). Det är inte infört i `main` och inte utlagt.
-**Ingen elevdator är provad.**
+**3D-rummet fungerar, och inget som eleverna har i dag ändras.** Ingen elevdator är provad. Inget är infört i `main` eller utlagt.
 
-**Rapporten gäller commit `66a7bf02`.** Det mesta provades på commiten före, `9d32e4ab`. Skillnaden är bara en knapps utseende och ett nytt test, och de provades för sig ([§1](#1-så-testades-det)).
+Alla testfiler är körda. En är röd, och den är röd av samma skäl på `main`. En till föll en gång och var sedan grön ([testerna](#5-testerna)).
 
-Figurernas alla kläder i 3D (#1031) kommer in efteråt och släpps tillsammans med rummen. Då görs en egen, kort omkontroll
-med ny mätning. Det som ändras då står samlat i [tabellen här](#ändras-när-kläderna-kommer-in).
+**Gäller commit `66a7bf02`.** Det mesta provades på commiten före, och skillnaden är en knapps utseende ([§1](#1-så-testades-det)). Alla kläder i 3D (#1031) kommer in före släppet.
+Då görs en kort omkontroll, och [de här talen](#ändras-när-kläderna-kommer-in) byts.
 
 ## Innan det läggs ut
 
-Den som sköter utläggningen gör det här, i den här ordningen, **efter ditt ja**:
+Görs av den som sköter utläggningen, i den här ordningen, **efter ditt ja**. Kommandona står överst i [RUM-3D.md](RUM-3D.md#före-merge-till-main) och i [detaljerna](#utläggningen-steg-för-steg).
 
-1. **Reglerna läggs ut före mergen.** Annars kan läraren inte slå på Rumstid. Kommandot står överst i [RUM-3D.md](RUM-3D.md).
-   Det ersätter hela regelfilen, och besöksepicen (#1040) ändrar samma fil. Därför:
-   - Har den ena epicen redan släppts läggs reglerna bara ut från en version som har bådas ändringar. Den som släpps sist tar in `main` först och lägger ut därifrån.
-   - Kontrollera före utläggningen att det senaste från `main` är med i `firestore.rules`, och att `validRumstid` finns kvar.
-   - Lägg aldrig ut en gammal hel regelfil, inte heller på vägen tillbaka.
-2. **Taggen `rum-2d-sista`** sätts på den sista committen på `main` före mergen, och pushas. Utan den fungerar inte
-   [vägen tillbaka till 2D](RUM-3D.md#vägen-tillbaka).
-3. Sedan mergas epicen, när kläderna är inne och omkontrollen är klar. Inga functions behöver läggas ut.
+1. **Reglerna läggs ut före mergen.** Annars kan läraren inte slå på Rumstid.
+2. **Taggen `rum-2d-sista`** sätts på sista committen på `main` och pushas före mergen. Den är vägen tillbaka till 2D.
+3. Epicen mergas, när kläderna är inne och omkontrollen är klar. Inga functions läggs ut.
 
 ## Sammanfattning till Elias
 
 ### Klart
 
-- **Rummet:** första gången är 3D-rummet tomt. Allt eleven äger ligger i lådan, och högst fem djur får plats i varje rum.
-- **Det gamla rummet är orört.** I en hel runda jämfördes 572 uppgifter i databasen före och efter. Alla var lika. Det enda nya var 3D-rummet och listan som klassbyn alltid sparar.
-- **Inne i rummet:** eleven går, sitter, sover, tänder lampor, äter, sköter djuren, byter kläder och går genom dörren till nästa rum.
-- **Rumstid** är av från början. Läraren slår på den för en klass, och då börjar klockan utan att eleven laddar om.
-- **Besök** hos klasskamrater fungerar, och inget sparas under besöket.
-- **Farten** klarar målen med god marginal på en bärbar dator med inbyggd Intel-grafik ([talen](#ändras-när-kläderna-kommer-in)).
-- **Gården** är gömd. Inget som eleverna har där är raderat ([§6](#6-gården)).
+- **Rummet** är tomt första gången. Allt eleven äger ligger i lådan. Högst fem djur får plats i varje rum.
+- **Det gamla rummet är orört:** 572 uppgifter var lika före och efter en hel runda ([så mättes det](#uppgifterna-i-databasen)).
+- **Eleven kan** gå, sitta, sova, tända lampor, äta, sköta djuren, byta kläder, gå till nästa rum och besöka en kamrat.
+- **Rumstid** är av från början. Läraren slår på den, och klockan börjar direkt.
+- **Farten** klarar målen på en bärbar dator med Intel-grafik.
 
 ### Kvar
 
-- **Prova på en av elevernas HP-datorer** innan klasserna får det. Vi vet inte hur rummet går där.
-- Prova också med fingret på en riktig telefon eller surfplatta. Här är pekskärmen bara efterliknad.
-- Minnet ökade med 1,4 MB när rummet öppnades elva gånger i rad. Varför är inte undersökt.
+- **Prova på en av elevernas HP-datorer.** Vi vet inte hur rummet går där.
+- Prova med fingret på en riktig telefon eller surfplatta.
+- Resten står under [Inte provat](#inte-provat).
 
 ### Så provspelar du
 
-Starta i en terminal:
+Öppna en terminal i projektets mapp, på epicens gren:
 
 ```
-cd /home/elias/.barista/worktrees/pluggportalen/epics/1008-mitt-rum-i-3d-m-blera-g-in-och-flera-rum-230d4f/pluggportalen
 PORT=4175 node server.mjs
 ```
 
-Får du felet `EADDRINUSE` är förhandsvisningen redan igång. Öppna då bara adresserna. Allt är låtsaselever, och inget når den riktiga databasen.
+Felet `EADDRINUSE` betyder att den redan är igång. Allt är låtsaselever.
 
-| Vad | Adress |
-| --- | --- |
-| Alva: tre rum och tio djur | <http://localhost:4175/preview/preview-rum-3d-app.html?reset&som=elev1> |
-| Cleo: sju rum och en full låda | <http://localhost:4175/preview/preview-rum-3d-app.html?reset&som=elev3> |
-| Frida: Rumstid på, kort tid | <http://localhost:4175/preview/preview-rum-3d-app.html?reset&som=elev6&tid=1&snabb=30> |
+1. **[Alva](http://localhost:4175/preview/preview-rum-3d-app.html?reset&som=elev1)**, tre rum: dra ut en soffa och ett djur. Tryck på **Gå in i rummet**, gå med pilarna och tryck E vid soffan.
+2. Tryck på **Gå ut**, gå till klassbyn och klicka på Danas hus.
+3. **[Frida](http://localhost:4175/preview/preview-rum-3d-app.html?reset&som=elev6&tid=1&snabb=30)**, kort Rumstid: gå in, vänta en minut och räkna två tal. **Byt Rumstid i 4B** är lärarens reglage.
 
-1. Som Alva: dra ut en soffa, en säng, ett bord och ett djur. Tryck på **Gå in i rummet**. Gå med pilarna och tryck E vid soffan.
-2. Tryck på **Gå ut** och gå till klassbyn. Klicka på Danas hus.
-3. Som Frida: tryck på **Gå in i rummet** och vänta ungefär en minut. Räkna två tal och gå in igen. Knappen **Byt Rumstid i 4B** är lärarens reglage.
-
-`?reset` börjar om från början. Ta bort det ur adressen om du vill ladda om och se att allt står kvar.
+`?reset` börjar om. Ta bort det ur adressen för att se att allt står kvar. En full låda har [Cleo](http://localhost:4175/preview/preview-rum-3d-app.html?reset&som=elev3).
 
 ### Känn efter
 
-1. **Kameran:** snurrar, lutar och zoomar rummet lagom?
-2. **Gången:** är farten bra, och följer kameran med som du vill?
+1. **Kameran:** snurrar, lutar och zoomar den lagom?
+2. **Gången:** är farten bra, och följer kameran med?
 3. **Rumstiden:** är 5 minuter från start, 10 sekunder per mynt och högst 20 minuter per dag rätt?
 
 ### Val vi gjorde åt dig
 
-Säg till om du vill ändra något. De här märks mest:
+De här märks mest. Alla andra står i [listan](#alla-val-som-märks).
+
+- Det blir ingen gård i 3D. Den förblir gömd, och uppgifterna raderas inte. Det har du bestämt.
+- Ett rum rymmer 60 saker. Ägg räknas som djur.
+- Saknas ett plagg i 3D visas hela figuren som platt bild, så att inget försvinner.
+- En kamrat som inte har möblerat i 3D har ett tomt rum. De gamla möblerna visas inte.
+- Högst 20 minuters Rumstid per dag gäller all tid, också den eleven räknar ihop.
+- Går 3D inte att visa kommer en ruta med "Försök igen", inte 2D-rummet.
+
+---
+
+# Detaljer
+
+## Utläggningen steg för steg
+
+> **Varning: kommandona ändrar det riktiga projektet.** De körs bara av den som har fått ja till det.
+
+**Reglerna.** Kommandot och varningen står överst i [RUM-3D.md](RUM-3D.md#före-merge-till-main). Det ersätter hela regelfilen, och besöksepicen (#1040) ändrar samma fil. Därför:
+
+- Har den ena epicen redan släppts läggs reglerna bara ut från en version som har bådas ändringar. Den som släpps sist tar in `main` först och lägger ut därifrån.
+- Kontrollera före utläggningen att det senaste från `main` är med i `firestore.rules`, och att `validRumstid` finns kvar.
+- Lägg aldrig ut en gammal hel regelfil, inte heller på vägen tillbaka.
+
+**Taggen**, direkt före mergen:
+
+```
+git fetch origin
+git tag rum-2d-sista origin/main
+git push origin rum-2d-sista
+```
+
+Kommandona är granskade genom att läsas. De är inte körda. Utan taggen fungerar inte [vägen tillbaka](RUM-3D.md#vägen-tillbaka).
+
+## Alla val som märks
 
 - **Rummet**
-  - Ägg räknas som djur och tar en av de fem platserna.
-  - Ett rum rymmer 60 saker.
+  - Ägg tar en av de fem djurplatserna.
   - Saker går att vrida men inte att spegelvända. Dörrarna sitter fast.
   - Ett djur byter rum genom lådan, inte genom dörren.
   - De tre första lamporna lyser upp rummet på kvällen. Resten har bara en ljus skärm. Fler ljus gör en svag dator långsam.
   - Kväll och släckta lampor gäller bara i fliken och sparas inte.
-- **Gården**
-  - Det blir ingen gård i 3D. Den förblir gömd, och elevernas uppgifter raderas inte. Det har du bestämt.
 - **Djuren och maten**
   - Bråkdraken står helt stilla, och den växer långsammare än i 2D så att den alltid får plats.
   - Hästen, kon och grisen får hö, som är gratis. Skörden från gården ligger kvar orörd.
@@ -100,14 +115,10 @@ Säg till om du vill ändra något. De här märks mest:
   - Går 3D inte att visa kommer en ruta med "Försök igen", inte 2D-rummet.
   - Utan 3D går det inte att möblera, sköta djuren eller äta. Shoppen, byn, huset och kläderna fungerar.
 
-Alla val, med skäl: [VAL.md](rum-3d/VAL.md) (data, möblering, gåendet, mätningen) och [kameran](rum-3d/val/kamera.md),
+Alla val finns med skäl i: [VAL.md](rum-3d/VAL.md) (data, möblering, gåendet, mätningen) och [kameran](rum-3d/val/kamera.md),
 [bytet från 2D](rum-3d/val/bytet.md), [djuren](rum-3d/val/djur.md), [figuren](rum-3d/val/figur.md), [maten och pokalerna](rum-3d/val/mat.md),
 [besöken](rum-3d/val/besok.md), [Rumstid](rum-3d/val/rumstid.md), [gården](rum-3d/val/garden.md), [resorna](rum-3d/val/resor.md) och möblerna:
 [vardagsrum och sovrum](rum-3d/val/f1.md), [kök](rum-3d/val/f2.md), [badrum och mat](rum-3d/val/g1.md), [säsong, pokaler och ägg](rum-3d/val/g2.md).
-
----
-
-# Detaljer
 
 ## Ändras när kläderna kommer in
 
@@ -119,6 +130,7 @@ De här talen gäller `66a7bf02`. De ska bytas efter omkontrollen, och de står 
 | Bilder i sekunden, sämsta sekunden, 40 saker (mål: aldrig under 25) | 53 |
 | Ritanrop, 40 saker (mål: högst 120) | 95 som mest |
 | Samma tre tal med 60 saker, som är mer än målet gäller | 58,8, 56 och 129 |
+| Medel och sämsta sekund med 40 saker och bromsad processor, räknas inte mot målen | 56,2 och 45 |
 | Testfiler | Tabellen i [§5](#5-testerna) |
 | Figurer i 3D | Alla 42 |
 | Plagg i 3D | 33 av 70 |
@@ -154,6 +166,13 @@ De 37 plaggen:
 - Ljudet när eleven äter: ingen har lyssnat på det.
 - En riktig lektion med många elever samtidigt.
 - Att skicka draken på guldjakt från 3D-rummet i appen. Serverns del är provad i testerna.
+- Två riktiga flikar som möblerar samtidigt. Den andra flikens ändring lades in i databasen av skriptet.
+- Att eleven pluggar, får mynt och därefter mer Rumstid. Skriptet lade in mynten.
+- Att äta i samma runda som de 572 uppgifterna jämfördes. Maten provades för sig.
+- Att Rumstiden tar slut mot emulatorn. Det är sett i provappen.
+- Att byta till rum 2 mot emulatorn. Köpet och knappen Rum 2 är sedda där, men skriptet hittade inte knappen. Bytet är sett i provappen.
+- Klassvyn hos läraren, där elevernas figurer och färger syns. Listan den läser har test.
+- Varför minnet ökade med 1,4 MB när rummet öppnades elva gånger i rad.
 
 ## 2. Provrundan
 
@@ -164,21 +183,21 @@ Provappen, 1366 × 768, om inget annat står. Allt i tabellen är godkänt.
 | Elev med 2D-rum öppnar 3D första gången | Tomt rum. Alla möbler låg i lådan i rätt antal, också de som står framme i 2D |
 | Möblera | Dra, vrid, ångra, lägg i lådan, väggfärg, golv och fönster. Allt stod kvar efter omladdning |
 | Gå in | Sitta, resa sig, sova, tända och släcka, hoppa, och genom dörren till nästa rum och tillbaka |
-| Maten | Alla tio rätter. Åtta av dem åts upp helt, fyra tuggor var: borta från rummet, hel i lådan |
+| Maten | Åtta rätter åts upp helt, fyra tuggor var: borta från rummet, hel i lådan. Pizzan och tårtan provades tidigare, i #1019 |
 | Djuren | Ett sjätte djur får nej. Klappa, döpa, hö, gåva (+8 mynt), Mysterymat och magiskt bär. Ett ägg kläcktes. Tecken som `<b>` i ett namn blir vanlig text |
 | Kläder | Figuren byter direkt. 14 säsongsplagg på 12 säsongsfigurer visades i 3D i soffan |
 | Höga hattar i soffa och fåtölj mot väggen | Sju hattar på räven och fyra på elefanten, pingvinen och grodan. Minst 43 cm till väggen |
 | Besök | Dana: gå, sitta, sova och lampor, noll skrivningar, och omladdning fungerar. Bilal: "har inte möblerat i 3D än". Emil: låst. En elev i en annan klass: tillbaka till byn |
 | Resor | Rum, hus och by, framåt och med bakåtknappen, och snabbt ut och in |
-| Rumstid | Läraren slår på, tiden tar slut, fel svar ger inget, två rätt gav 20 sekunder, tre mynt från plugg gav 30. Omladdning gav ingen tid tillbaka. Läraren slår av: klockan försvinner och inget mer skrivs |
+| Rumstid | Läraren slår på, tiden tar slut, fel svar ger inget, två rätt gav 20 sekunder. Skriptet lade in tre mynt i dagens kvitto, och det gav 30 sekunder. Omladdning gav ingen tid tillbaka. Läraren slår av: klockan försvinner och inget mer skrivs |
 | Litet rum, fullt | Går att gå in, med tipset "Det är trångt här" |
 | 40 och 60 saker | Går att öppna och gå in. Sak 61 får nej |
 | Sju rum | Alla går att byta mellan. Tre fåtöljer gick att ställa ut, inte fler än eleven äger |
 | 30 djur | Alla ligger i lådan. Fem får plats |
 | Sak utan recept | Visas som ett paket med frågetecken. Tolv sådana i ett rum, ingen försvann |
 | Delad dator | Alva loggade ut med något osparat. Bilal såg inget av det. När Alva loggade in igen sparades det |
-| Två flikar | Båda flikarnas ändringar fanns kvar |
-| Tappat nät | "Inget försvinner. Vi försöker igen." Det sparades när databasen svarade igen, också efter omladdning |
+| Två flikar, efterliknat | Skriptet lade in en annan fliks ändring i databasen medan rummet stod öppet. Bådas ändringar fanns kvar efter omladdning |
+| Tappat nät, efterliknat | Låtsasdatabasen nekade, och svarade sedan inte alls. "Inget försvinner. Vi försöker igen." Det sparades när den svarade igen, också efter omladdning |
 | Utan WebGL | Rutan "går inte att visa på den här datorn" med vägar vidare, dator och mobil, och på besök |
 | För långsam dator | Utan grafikkort, 1920 × 1080 och 60 saker: rutan "Datorn orkar inte" kom efter ungefär 20 sekunder. "Försök igen" öppnade rummet |
 | Smala fönster, 390 och 683 px | Djurens panel, drakens panel, menyn Verktyg, Måla om, Nytt hus, Trädgård, Kläder och rumstidens klocka. Inget hamnar utanför skärmen och ingen knapp är tom |
@@ -195,8 +214,12 @@ Provappen, 1366 × 768, om inget annat står. Allt i tabellen är godkänt.
 | Lärare och elev i var sitt fönster | Läraren slog på Rumstid, och elevens klocka började utan omladdning. Av igen: klockan försvann |
 | Elevens gamla uppgifter efteråt | Bara mynten och drakens namn var ändrade, för att eleven köpte och döpte om |
 
-**Uppgifterna i databasen:** en hel runda i provappen med möblering, gång, besök, resor och omladdning. Alla 572 uppgifter som fanns före var lika efteråt. Av dem hör 85 till
-2D-rummet och 28 till gården. Hö, gåvor, bär, namn och kläder provades för sig. De ändrade bara det eleven själv gjorde.
+### Uppgifterna i databasen
+
+En hel runda i provappen med möblering, gång, besök, resor och omladdning. Alla 572 uppgifter som fanns före var lika efteråt. Av dem hör 85 till
+2D-rummet och 28 till gården. Det enda nya var 3D-rummet och listan som klassbyn alltid sparar.
+
+Mat, hö, gåvor, bär, namn och kläder var inte med i rundan. De provades för sig och ändrade bara det eleven själv gjorde.
 
 | Dator | Mobil |
 | --- | --- |
@@ -235,16 +258,16 @@ Alla tre målen klarades. Talen står i [tabellen](#ändras-när-kläderna-komme
 | Allt från 2D-rummet finns i 3D, även besök | Ja, utom det som är valt bort | Sett. Listan med varje sak: [AVPRICKNING.md](rum-3d/AVPRICKNING.md). Bortvalt: spegelvända, flytta dörrar och gå till gården |
 | 2D-uppgifterna ändras aldrig | Ja | 572 av 572 uppgifter lika efter en hel runda. `rum3d-andra.test.js`: 250 elever med 40 ändringar var. `firestore-rules-rum3d.test.js` mot de riktiga reglerna |
 | Minst 40 bilder/s, aldrig under 25, högst 120 ritanrop | Ja, på den här datorn | [Talen](#ändras-när-kläderna-kommer-in) och [hur de mättes](#3-farten). Inte mätt på elevernas datorer |
-| En sak utan 3D-recept visas platt och försvinner aldrig | Ja | Alla 114 saker i shoppen har recept i dag, så den platta bilden syns inte i appen. Den provas i `rum3d-recept.test.js`. En sak som koden inte alls känner igen blir ett paket med frågetecken: tolv sådana sedda, ingen försvann |
+| En sak utan 3D-recept visas platt och försvinner aldrig | Ja | Alla 114 saker som kan stå i rummet har recept i dag, så den platta bilden syns inte i appen. Den provas i `rum3d-recept.test.js`. En sak som koden inte alls känner igen blir ett paket med frågetecken: tolv sådana sedda, ingen försvann |
 | `RUM-3D.md` visar vägen tillbaka till 2D | Ja | [Vägen tillbaka](RUM-3D.md#vägen-tillbaka). Provad i en kopia i #1021 och #1042, inte om här |
 
 ## 5. Testerna
 
-Varje testfil i git har körts, på grenen och på `main`. **Inget är rött på grenen som inte också är rött på `main`.**
+Varje testfil i git har körts, på grenen och på `main`. **Inget som fortfarande är rött på grenen är grönt på `main`.**
 
 | Testfiler | Grenen | `main` |
 | --- | --- | --- |
-| Gröna | 723 | 644 |
+| Gröna, en av dem först vid omkörning | 723 | 644 |
 | Röda | 1 | 1 |
 | Körda i två delar, mäter bara | 1 | 1 |
 | Inte körda | 0 | 0 |
@@ -285,6 +308,10 @@ Ingen testfil från `main` är borttagen, och 79 är nya i epicen. Reglerna för
 - `admin/qa-matchdagen-marginal.test.js` mäter marginalen i Matchdagens regler och ställer inga krav. Den kördes i två delar, för den blev inte klar i ett svep på någon sida: på grenen tog emulatorns minne slut, på `main` tiden.
   Alla 18 mätningar är klara, och talen är lika på grenen och `main`. En av dem, `lagerMatch`, får nej direkt på båda sidor och ger därför inget mått.
 - `test/elevkonto-klient.test.mjs` har ett rött test när den körs direkt efter `importera-elever.test.mjs`, som lämnar kvar klasser i emulatorn. Det är likadant på `main`. Ensam är den grön på båda sidor.
+- `test/firestore-rules-matchdagen-namne-919.test.js` föll 8 av 8 på grenen när hela gruppen kördes, och var sedan grön ensam, 8 av 8. Den räknas som grön.
+  - **Felen i loggen:** `4 !== 5`, och sedan `Expected request to fail, but it succeeded.` Filen startar ett admin-skript som lägger till spelare. Felen passar med att skriptet aldrig gjorde det. Skriptets eget fel är inte sparat.
+  - **Trolig orsak:** i den omgången pekade `GOOGLE_APPLICATION_CREDENTIALS` på en tom fil. Importtesterna i samma omgång föll på just det: `Failed to parse contents of the credentials file`. Vid omkörningen var variabeln borttagen. Projektets id var utbytt före båda.
+  - På `main` var filen grön både i gruppen och ensam, utan variabeln.
 - `laxor-lank-982.test.js` har varit röd ibland på en upptagen dator, också utan våra ändringar. Den här gången var den grön på båda sidor.
 - När läraren loggar in skrivs ett fel i webbläsarens logg (`Failed to construct 'URL'`, `pages-varld.js`). Inloggningen fungerar ändå, och läraren ser inget. Det är likadant på `main`.
 - I provappen visar drakens panel ett ägg med 0 stjärnor fast draken är stor. Det beror på låtsasdatan: mot emulatorn visar panelen rätt.
