@@ -42,16 +42,19 @@ Fokuslägets lyssnare (`class-lock-watch.js`) följer redan elevens klassdokumen
 
 ## Lärarens reglage (#1023)
 
-![Reglaget under Vad eleverna ser](../rumstid-larare.webp)
+![Raden Rumstid under Vad eleverna ser, med förklaringen öppen](../rumstid-larare.webp)
 
 | Val | Varför |
 | --- | --- |
-| Reglaget ligger sist under Vad eleverna ser, med rubriken Mitt rum | De tre numrerade stegen har egna Spara-knappar. Det här sparas direkt |
+| Raden Rumstid ligger under Vad eleverna ser → Spel och delar, direkt efter spelen, med rubriken Mitt rum (flyttad i #1049) | Den gäller en klass och ser ut som spelens rader. En egen rubrik visar att den inte är en del av elevernas meny |
+| Den räknas inte i "x av y på", och Visa alla rör den inte | Visa alla visar delar i menyn. Ingen ska råka sätta tidsgräns på rummet |
+| Förklaringen ligger i detaljytan till höger, och raden säger bara "Klocka i elevernas rum" | Så är det för spelen också |
+| Sökningen "Vad vill du göra?" hittar raden | Det gäller alla funktioner på lärarsidan |
 | Det sparas när läraren trycker, utan Spara-knapp | Det är ett enda val, och eleverna märker det direkt |
-| En ändring i taget. Byter läraren flik medan det sparas visar reglaget det när hen kommer tillbaka | Läget på skärmen ska vara det som gäller |
+| En ändring i taget. Byter läraren sida medan det sparas visar reglaget rätt läge när det är klart, och gick det inte står det längst ned i fönstret | Läget på skärmen ska vara det som gäller |
 | Utan nät ger sparandet upp efter ungefär åtta sekunder | Ett läge som sparas långt senare, när nätet kommer tillbaka, skulle överraska både lärare och elever |
 | Går det inte att spara läses klassen om från servern, i högst fem sekunder, och reglaget visar det servern har | Servern kan ha sparat fast svaret kom bort |
-| Går klassen inte att läsa hoppar reglaget tillbaka. Texten ber läraren ladda om sidan och säger inte vilket läge som gäller | Ingen vet det just då |
+| Går klassen inte att läsa hoppar reglaget tillbaka. Texten ber läraren ladda om sidan och säger att vi inte vet om ändringen kom fram | Ingen vet det just då |
 | Texten säger att en elev i flera klasser får klockan bara om alla klasserna har den på | Annars undrar läraren varför klockan saknas för någon |
 | Av sparas som `false`, fältet tas inte bort | Reglerna kan då kräva en bool. Saknat fält visas också som av |
 | Texten har egna tal för 5 och 20 minuter | Filer utanför `src/rum3d/` får inte importera därifrån. Ett test jämför talen med `rum-tal.js` |

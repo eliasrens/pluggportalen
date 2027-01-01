@@ -83,37 +83,25 @@ Valen: [rum-3d/val/besok.md](rum-3d/val/besok.md).
 
 ## Rumstid
 
-Läraren slår på läget med reglaget under Mina klasser → Vad eleverna ser → Mitt rum. Det skriver `classes/{id}.rumstid`, en bool.
-Minuter och sekunder står i `RUMSTID` i `rum-tal.js`. Ändras de, ändra också `MINUTER` i `src/rumstid-reglage.js` (ett test jämför).
+Läraren slår på läget med reglaget under Klassen → Vad eleverna ser → Spel och delar, på raden **Rumstid** efter spelen
+(`#/larare/klassen/ser?klass=<id>&del=spel&oppen=rumstid`). Klick på raden öppnar en kort förklaring. Reglaget skriver `classes/{id}.rumstid`, en bool.
+Minuter och sekunder står i `RUMSTID` i `rum-tal.js`. Ändras de, ändra också `MINUTER` i `src/larare-klassen/rumstid.js` (ett test jämför).
 Tid per mynt kommer ur dagskvittot `myntDag`, källorna står i `TID_KALLOR` i `rumstid-rakna.js`. En ny källa i kvittot måste få ett val
 där, annars blir ett test rött. Valen: [rum-3d/val/rumstid.md](rum-3d/val/rumstid.md).
 
 | Fil | Gör |
 | --- | --- |
-| `src/rumstid-reglage.js` | Ritar reglaget: `rumstidReglage(klass)` ger ett element |
-| `src/data-class-rumstid.js` | Sparar: `sparaRumstid(classId, pa)` |
-| `src/styles/66-rumstid-reglage.css` | Utseendet. Lärarsidans färger (`--t-…`) används om de finns |
+| `src/larare-klassen/rumstid.js` | Raden, reglaget och förklaringen: `rumstidsdel(cls, { andrat })`. Läggs in av `ser-spel.js` |
+| `src/data-class-rumstid.js` | Sparar och läser om: `sparaRumstid(classId, pa)` och `lasRumstid(classId)` |
 | `validRumstid` i `firestore.rules` | Bara en bool. Admin och årskurskontot med klassen får skriva |
 
-**Flytta reglaget till den nya lärarsidan (#985).** Reglaget vet inget om sidan det ligger på. Importera det och lägg in det med en rad:
+Raden ritas med lärarsidans egna byggstenar (`rad`, `reglage`) och sparas i klassens kö (`src/larare-klassen/tur.js`), så den beter sig som
+raderna för spelen. Den räknas inte i "x av y på" och rörs inte av **Visa alla**, för den är inte en del av elevernas meny.
+`klass.rumstid` ändras först när servern har svarat. Går det inte att spara läses klassen om från servern, och reglaget visar det som gäller där.
 
-```js
-import { rumstidReglage } from "./rumstid-reglage.js";
-
-box.append(rumstidReglage(klass)); // klass = { id, rumstid? }, klassdokumentet
-```
-
-Ta sedan bort importen och raden i `src/teacher-mina-ser.js`, och raden `.mk-ser > .rumstid-reglage` i CSS-filen. Sidan ska laddas med
-`import()`, som lärarsidan gör i dag. Reglaget ändrar `klass.rumstid` när det är sparat.
-
-**Prova lärare och elev i emulatorn** (Java 25 eller nyare, och `npm install` i roten):
-
-```
-JAVA_BIN=<jre25>/bin APP_PORT=4823 FS_PORT=8723 AUTH_PORT=9723 bash admin/qa-mina-klasser-preview.sh
-```
-
-Logga in som `qaarskurs4` på `/#/larare` i ett fönster, och som `4a01` på `/#/elev` i ett annat (egen profil eller privat fönster).
-Lösenordet är `lilla123`. Eleven står på `#/elev/rum` när läraren ändrar reglaget för 4A.
+**Prova lärare och elev i emulatorn.** Gör kopian i [LARARSIDAN_EMULATORPROV.md](LARARSIDAN_EMULATORPROV.md), med ett påhittat projekt. Logga in som
+lärare på `#/larare` i ett fönster och som elev i klassen på `#/elev` i ett annat (egen profil eller privat fönster).
+Eleven står på `#/elev/rum` när läraren ändrar reglaget. Klockan ska komma och försvinna utan att eleven laddar om.
 
 ## Sparningen
 
@@ -170,7 +158,8 @@ måste det byggas i 2D-koden, för då fanns inte `GARDEN_SYNS`.
 
 Figurerna i 3D (#1031) kan följa med ut. Steg 1 visar hur man ser efter, och hur man behåller dem.
 
-**Läraren** ser inte reglaget Rumstid längre: rubriken "Mitt rum" under Mina klasser → Vad eleverna ser är borta. En lärarsida som redan är
+**Läraren** ser inte reglaget Rumstid längre: rubriken "Mitt rum" med raden Rumstid under Vad eleverna ser → Spel och delar är borta. Resten av
+lärarsidan är kvar och fungerar som förut. En lärarsida som redan är
 öppen visar det tills den laddas om, men det styr inget. En klass som hade Rumstid på har kvar valet i databasen. Kommer 3D-rummet
 tillbaka går klockan där igen.
 
@@ -239,7 +228,7 @@ till exempel gården, ska den göras om i 2D-koden: se den med `git show <commit
 låg då i `src/varld-rum-djur.js`. Ta sedan bort filerna:
 
 ```
-git rm -rq --ignore-unmatch -- src/rum3d 'src/rumstid*' src/data-class-rumstid.js 'test/rum3d-*' 'test/rumstid-*' 'test/helpers/rum3d-*' 'preview/rum-3d*' 'preview/preview-rum-3d*'
+git rm -rq --ignore-unmatch -- src/rum3d src/larare-klassen/rumstid.js src/data-class-rumstid.js 'test/rum3d-*' 'test/rumstid-*' 'test/helpers/rum3d-*' 'preview/rum-3d*' 'preview/preview-rum-3d*'
 for f in $(git diff --name-only --diff-filter=U); do git cat-file -e "rum-2d-sista:$f" 2>/dev/null || git rm -q -- "$f"; done
 ```
 
@@ -251,8 +240,8 @@ for f in $(git diff --name-only --diff-filter=U -- 'src/varld-rum*.js' 'src/page
 
 **c) Resten: för hand.** Se vilka som är kvar med `git diff --name-only --diff-filter=U`. Mellan `<<<<<<<` och `=======` står main, mellan
 `=======` och `>>>>>>>` står 2D-koden. Behåll 2D-koden för det som rör rummet och ändringen från main för allt annat. Kör `git add <fil>` på varje fil.
-De här låter som rummets egna men används också av andra delar av appen, till exempel gården, trädgården, Klasscentret och klädlådan. Lös dem för hand:
-`src/varld-rum-wear.js`, `src/art-room.js`, `src/rum-promenad.js`, `src/rum-promenad-golv.js`, `src/hitta-ratt/hr-pokal-rum.js`, `src/styles/10-rum.css` och `src/styles/21-husdjur-rum.css`.
+De här låter som rummets egna men används också av andra delar av appen, till exempel gården, trädgården, Klasscentret, klädlådan och lärarsidan. Lös dem för hand:
+`src/larare-klassen/ser-spel.js`, `src/varld-rum-wear.js`, `src/art-room.js`, `src/rum-promenad.js`, `src/rum-promenad-golv.js`, `src/hitta-ratt/hr-pokal-rum.js`, `src/styles/10-rum.css` och `src/styles/21-husdjur-rum.css`.
 
 `src/styles.css` löses inte för hand. Ta den sist, när de andra är klara:
 
@@ -290,11 +279,12 @@ vara gröna ändå. Kör därför båda:
 
 ```
 git grep -nE 'gard-syns|GARDEN_SYNS|rum3d/|rumstid|foljKlasser|varld-gard-djurplats|skapaResor|minSenasteData|feedFarmAnimalHay|reservRuta' -- src ':!src/figur3d'
-node -e 'const fs=require("fs"),p=require("path");for(const f of require("child_process").execSync("git ls-files src test :!test/fraga-karna-sync.test.js :!test/klass-schema.test.mjs :!test/live-guldrush-delat.test.js :!test/matchdagen-fragor.test.js").toString().split("\n"))if(/\.m?js$/.test(f))for(const m of fs.readFileSync(f,"utf8").replace(/^\s*(\/\/|\*).*$/gm,"").matchAll(/(?:from|import)\s*\(?\s*["\x27](\.[^"\x27?]+\.m?js)/g))if(!fs.existsSync(p.join(p.dirname(f),m[1])))console.log("saknas",m[1],"i",f)'
+node -e 'const fs=require("fs"),p=require("path");for(const f of require("child_process").execSync("git ls-files src test :!test/fraga-karna-sync.test.js :!test/klass-schema.test.mjs :!test/live-guldrush-delat.test.js :!test/matchdagen-fragor.test.js :!test/qa-vakt.test.mjs").toString().split("\n"))if(/\.m?js$/.test(f))for(const m of fs.readFileSync(f,"utf8").replace(/^\s*(\/\/|\*).*$/gm,"").matchAll(/(?:from|import)\s*\(?\s*["\x27](\.[^"\x27?]+\.m?js)/g))if(!fs.existsSync(p.join(p.dirname(f),m[1])))console.log("saknas",m[1],"i",f)'
 ```
 
-Ingen av dem ska skriva något. Den första letar efter det som bara fanns med 3D-rummet, också lärarens reglage om det har flyttats till en annan sida, den andra efter varje import av en fil som inte finns, i appen
-och i testerna. De fyra testfiler den hoppar över har importer som bara är text. Skriver någon av dem en rad: ta bort importen och det som använder den,
+Den första letar efter det som bara fanns med 3D-rummet. Den ska skriva en enda rad: kommentaren med Rumstid som exempel i
+`src/larare-ram/sok-funktioner.js`, som fanns före bytet. Den andra letar efter varje import av en fil som inte finns, i appen
+och i testerna, och ska inte skriva något. De fem testfiler den hoppar över har importer som bara är text. Skriver någon av dem något annat: ta bort importen och det som använder den,
 eller hela testet om det bara provar 3D-rummet. Kör `git commit -a --amend --no-edit` och sök igen. Då ligger allt i en commit, och det behövs för
 "Till 3D igen". Skriver `qa-bootgraf-bfs.mjs` "saknas …" är det samma fel, och då är talet ett för högt för varje sådan fil.
 
