@@ -707,7 +707,8 @@ djurets `feedCount`. Äpplet är en `mat`-kategori-vara i `src/shop-items.js`
 
 ### `studentData.farm` – gården
 
-**Gården är gömd (#1027)** medan `GARDEN_SYNS` i `src/gard-syns.js` är `false`. Fälten ligger kvar. Då skriver appen bara
+**Gården är gömd (#1027)** medan `GARDEN_SYNS` i `src/gard-syns.js` är `false`. Den förblir gömd: det blir
+ingen gård i 3D. Fälten ligger kvar och raderas inte. Då skriver appen bara
 `trivsel`, `lastFedAt`, `lastGiftAt` och `name` på djuren, och `inventoryHarvest.crop_berries` när eleven ger ett magiskt bär.
 
 Gård-expansionens tillstånd (epic trädgård/gård, grundlagd i #327). All ren
@@ -2509,7 +2510,7 @@ Allt importeras med `import()`. DOM-fritt och testat (`test/fraga-typer.test.js`
     väggen från mitten, `y` = höjden. Talen finns i `src/rum3d/rum-tal.js`.
   - **Nyckeln** är sak-id:t eller `"<id>#<n>"`, som i `placements`, men unik i **hela huset** och oförändrad när
     saken flyttar till ett annat rum. Pokaler: `hrpokal-…`. `djur-id` = `pets[].id`, `roomAnimals[].uid`,
-    `farm.animals[].uid` (bara djur som gården säger bor i huset) eller `brakdraken`.
+    `farm.animals[].uid` (alla gårdsdjur, också de som bor i hagen eller ladan, #1018) eller `brakdraken`.
   - **Liten sak på en möbel:** `x`, `z` och `r` räknas från möbelns mitt, i möbelns egen riktning. Flyttas eller
     vrids möbeln skrivs därför bara möbelns nyckel, och saken följer med. Bara en nivå: inget står på en sak som
     själv står på en möbel. Läggs möbeln i lådan följer det som står på den med.

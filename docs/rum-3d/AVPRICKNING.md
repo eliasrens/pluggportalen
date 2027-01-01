@@ -4,7 +4,7 @@ Varje rad i [INVENTERING.md](INVENTERING.md) som inte hör till djuren (#1018), 
 2D-koden: ingen funktion i rummets filer saknas i inventeringen.
 
 **Provat** säger vad som är gjort: **test** = ett automatiskt test, filen står i raden. **emulator** = mot `firestore.rules`.
-**kod** = bara läst i koden. **webbläsare** = kodaren har sett det i provappen (`f37e42d3`). **testaren** = testaren har sett det där, på den sammanslagna koden (`2976fc56`). En rad utan de orden har ingen sett i webbläsaren. De viktigaste luckorna står under nästa rubrik.
+**kod** = bara läst i koden. **webbläsare** = kodaren har sett det i provappen (`f37e42d3`). **testaren** = testaren har sett det där, på den sammanslagna koden (`2976fc56`). **slutkontrollen** = sett i provappen i #1024, på `9d32e4ab`. En rad utan de orden har ingen sett i webbläsaren. De viktigaste luckorna står under nästa rubrik.
 
 Provappen: `PORT=8000 node server.mjs` och <http://localhost:8000/preview/preview-rum-3d-app.html?reset>, se [RUM-3D.md](../RUM-3D.md).
 Ta bort `?reset` före omladdning. Inget annat sägs: använd `elev1`.
@@ -13,12 +13,9 @@ Ta bort `?reset` före omladdning. Inget annat sägs: använd `elev1`.
 
 | Vad | Läge |
 | --- | --- |
-| Ett riktigt grafikkort | Inte provat. All titt i webbläsaren är gjord med programvarugrafik, i låg upplösning |
+| Ett riktigt grafikkort | Provat på en dator: inbyggd Intel-grafik. Talen står i [MATNING.md](MATNING.md). Elevernas datorer är inte provade |
 | Ljudet när man äter | Inte lyssnat på |
 | Klassvyn | Inte provad i webbläsaren. Klassens lista, som den läser, har test |
-| Åtta av de tio rätterna | Inte provade i webbläsaren, bara pizzan och tårtan. Alla tio har test och är provade i emulatorn |
-| Julens och Halloweens kläder | Inte provade. Bara läst i koden |
-| Partyhatten | Inte provad av testaren. Kodaren såg att den ersätter kepsen i det sparade, men tittade inte på hatten på figuren |
 | En tugga kan gå förlorad om sidan laddas om innan servern har svarat | Med flit, se "Sparningen" i [RUM-3D.md](../RUM-3D.md). Eleven förlorar ingen mat |
 | Har eleven varit i byn och sedan byter kläder visar byn de gamla kläderna tills sidan laddas om | Så är det i dagens app också. Inte ändrat |
 | Molnen, kullen och krukan i fönstret | Sedda dag och kväll utan årstid. Testaren har sett hösten dag och kväll, vintern på kvällen, julen dag och kväll, och minskad rörelse. Vintern på dagen är bara testad. Molnen glider när rummet ändå ritas och står stilla när det vilar |
@@ -29,17 +26,17 @@ Ta bort `?reset` före omladdning. Inget annat sägs: använd `elev1`.
 | Rad | Var i 3D | Så provas det | Provat |
 | --- | --- | --- | --- |
 | Äta när en stol står intill maten | `narmastAnvandbar` i `rum-anvand.js` | Ställ en stol tätt framför bordet: E gäller det man är vänd mot, "ta en tugga" eller "sätt dig" | webbläsare |
-| En tugga i taget: hel, 3/4, 1/2, 1/4, borta | `rum-mat.js`, `tugga` i `rum-andra.js` | Ställ fram pizzan, Gå in, gå till den, E. För `elev1` är pizzan redan halv, så den tar slut efter två tuggor. Tårtan är hel | test `rum3d-mat`, emulator. webbläsare (pizzan halv, 1/4, borta, och tårtans första tugga). De andra åtta rätterna: inte provade i webbläsaren |
+| En tugga i taget: hel, 3/4, 1/2, 1/4, borta | `rum-mat.js`, `tugga` i `rum-andra.js` | Ställ fram pizzan, Gå in, gå till den, E. För `elev1` är pizzan redan halv, så den tar slut efter två tuggor. Tårtan är hel | test `rum3d-mat`, emulator. webbläsare (pizzan halv, 1/4, borta, och tårtans första tugga). De andra åtta rätterna: slutkontrollen, alla fyra tuggorna |
 | "Nom!" och "Mums!" ovanför rätten, ljudet, beskedet när den är slut | `rum-mat.js` | Samma. Ljudet hörs om det inte är avstängt | test (texterna). webbläsare. Ljudet är inte lyssnat på |
 | Nekas tuggan går rätten tillbaka, och eleven får veta det | `rum-ko.js`, `vidLage` i `rum-sida.js` | Rutan Servern: "nekar". Tryck E | test `rum3d-spara-fel`, `rum3d-mat` (formen). webbläsare: beskedet kommer, inget sparas och nästa tugga går bra |
 | Steget är kvar efter omladdning, `placements` är orörd | `matSteg`, `stegFor` i `rum-scen.js` | En tugga, ladda om | test, emulator. webbläsare |
 | Lådan visar en halväten rätt som den ser ut | `rum-lada-vy.js`, `sakSvg` i `rum-bild.js` | Fliken Mat för `elev1`: pizzan är halv | test (bilden). testaren |
-| Klädlådan: på, av, en sak per plats på kroppen. Finns i rummet och framför huset | Panelen Kläder: 🧰 Verktyg → 👗 Kläder. `mountWearTray` i `varld-rum-wear.js`, samma som förut | Gå in, öppna Kläder, ta på kepsen och halsduken | test `rum3d-klader`. webbläsare (i rummet: på, och partyhatten ersätter kepsen i det sparade). Framför huset: testaren |
+| Klädlådan: på, av, en sak per plats på kroppen. Finns i rummet och framför huset | Panelen Kläder: 🧰 Verktyg → 👗 Kläder. `mountWearTray` i `varld-rum-wear.js`, samma som förut | Gå in, öppna Kläder, ta på kepsen och halsduken | test `rum3d-klader`. webbläsare (i rummet: på, och partyhatten ersätter kepsen i det sparade). Partyhatten på figuren: slutkontrollen. Framför huset: testaren |
 | Figuren i 3D byter direkt, också medan den går | `onEquippedChange` i `pages-varld.js` → `nyaKlader` i `rum-ga.js` → `byt` i `rum-inne.js` | Samma. Figuren byter medan panelen är öppen | test `rum3d-ga` (tre test om klädbyten). webbläsare (stillastående). Medan den går: testaren |
 | Figuren framför huset och i menyn byter | `pages-varld.js`, `renderTopbar` | Gå ut efter bytet | kod. webbläsare |
 | Kläderna syns i byn och för klassen | `saveAvatarItems` i `data-room.js`, orörd | Byt, ladda om, gå till byn | test `rum3d-klader` (klassens lista). webbläsare (byn). Klassvyn: inte provad i webbläsaren |
-| Julens och Halloweens kläder | Samma panel, `wearableSvg` | Finns inte i provappens data. Lägg till ett id i `seed.js` | kod. Inte provat i webbläsaren |
-| Julens och Halloweens figurer | `hamtaFigur` i `rum-ga.js` hämtar bilden för elevens `avatarId` | Finns inte i provappens data | kod |
+| Julens och Halloweens kläder | Samma panel, `wearableSvg` | Finns inte i provappens data. Lägg till ett id i `seed.js` | kod. slutkontrollen: 14 plagg som har 3D, på figuren i soffan. Plagg utan 3D visas platt |
+| Julens och Halloweens figurer | `hamtaFigur` i `rum-ga.js` hämtar bilden för elevens `avatarId` | Finns inte i provappens data | kod. slutkontrollen: 12 figurer i soffan |
 | Pokalerna laddas efter rummet | `hamtaPokaler` i `rum-pokaler.js` | Fliken Pokaler för `elev1`: Sveriges län och Damens besegrare | kod. webbläsare |
 | Pokalen går att ställa ut, flytta, vrida och lägga i lådan. 2D:s plats är orörd | `rum-mobler.js`, som en möbel. `laddaHusPokaler` anropas utan `rum` | Ställ ut båda, flytta, Lägg i lådan, ladda om. `placements` i databasen har kvar `hrpokal-sverige-lan` | test `rum3d-mat`. webbläsare: ställa ut, och kvar efter omladdning. Flytta, vrida och lägga i lådan: testaren |
 | Tappad ledning: pokalen försvinner | `agerPokal` i `rum-agda.js` | Töm `packs` i `hittaRattPokaler/elev1` i `seed.js`, ladda om med `?reset` | test `rum3d-lada`, `rum3d-pokaler-las` |
@@ -151,4 +148,4 @@ Filerna `rum-promenad-golv.js`, `rum-promenad.js` och `rum-inredning.js` är or�
 
 ## Ritanrop
 
-40 saker på kvällen, alla rätter halvätna: högst 120 (`test/rum3d-mat.test.js`). Inte mätt på Intel-kortet i den här delen.
+40 saker på kvällen, alla rätter halvätna: högst 120 (`test/rum3d-mat.test.js`). Mätt på Intel-kortet senare, se [MATNING.md](MATNING.md).

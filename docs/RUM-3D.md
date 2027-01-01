@@ -1,12 +1,32 @@
 # Mitt rum i 3D
 
-> **Före merge till main:** lägg ut reglerna. Annars nekas läraren när hen slår på Rumstid (#1023).
+## Före merge till main
+
+> **1. Lägg ut reglerna.** Annars nekas läraren när hen slår på Rumstid (#1023).
 >
 > **Varning: kommandot ändrar reglerna i den riktiga databasen direkt, för alla elever och lärare.** Det körs bara av den som har fått ja till det.
 >
 > ```
 > firebase deploy --only firestore:rules --project pluggportalen-so-2026
 > ```
+>
+> **Kommandot ersätter hela regelfilen**, och besöksepicen (#1040) ändrar samma fil. Därför:
+>
+> - Har den ena epicen redan släppts läggs reglerna bara ut från en version som har bådas ändringar. Den som släpps sist tar in `main` först och lägger ut därifrån.
+> - Kontrollera före utläggningen att det senaste från `main` är med i `firestore.rules`, och att `validRumstid` finns kvar.
+> - Lägg aldrig ut en gammal hel regelfil, inte heller på [vägen tillbaka](#vägen-tillbaka).
+>
+> **2. Sätt taggen `rum-2d-sista`** på sista committen på `main`, direkt före mergen. Utan den fungerar inte [vägen tillbaka](#vägen-tillbaka).
+>
+> **Varning: sista raden pushar till GitHub.** Den körs bara av den som har fått ja till det.
+>
+> ```
+> git fetch origin
+> git tag rum-2d-sista origin/main
+> git push origin rum-2d-sista
+> ```
+
+## Vad det är
 
 Rumsnivån i husvärlden (`#/elev/rum`) är ett rum i 3D som eleven möblerar själv. Uppdraget står i
 [UTVECKLINGSUPPDRAG_RUM_3D.md](UTVECKLINGSUPPDRAG_RUM_3D.md), valen vi gjort i [rum-3d/VAL.md](rum-3d/VAL.md), datan i
@@ -338,6 +358,8 @@ Det går lika bra om revert krockade första gången: committen innehåller ocks
 räcker inte, för git räknar den som redan mergad. Elevernas 3D-rum står som de lämnade dem.
 
 ## Visa gården igen
+
+Elias har bestämt att det inte blir någon gård i 3D. Gården förblir gömd, och elevernas uppgifter raderas inte. Så här visas den gamla gården om det ändras:
 
 1. Sätt `GARDEN_SYNS` till `true` i `src/gard-syns.js`. Inget annat behöver ändras i koden.
 2. Kör `test/gard-*.test.js`, `test/jul-djur.test.js`, `test/varld-*.test.js` och `test/rum3d-djur-*.test.js`. Filerna som slutar på `-pa` provar gården påslagen vad konstanten än säger.
