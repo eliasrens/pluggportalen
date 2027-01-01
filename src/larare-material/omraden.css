@@ -64,6 +64,7 @@
 .om-sida .tl-rv-year { flex: none; min-width: 64px; font-weight: 600; font-variant-numeric: tabular-nums; }
 .om-sida .tl-rv-event { font-weight: 600; }
 .om-sida .tl-rv-desc { color: var(--lu-text-svag); }
+.om-sida .rv-tag { margin-right: var(--lu-avst-4); font-weight: 700; }
 
 /* Lägg till innehåll och Skapa ämnestexter */
 .om-sida .om-merge { padding: var(--lu-avst-8) 0 var(--lu-avst-24); }
