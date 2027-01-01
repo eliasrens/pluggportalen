@@ -18,6 +18,7 @@ const TJOCK = 0.035; // luft över kroppen: plats att andas
 const PLATT = 0.03; // så högt ligger täcket på madrassen bredvid figuren
 const LAGT = 0.2; // sidorna, ner över madrassen
 const MJUK = 0.12, RUTA = 0.05, VARV = 3; // täcket når så långt utanför kroppen innan det faller, och jämnas ut så många varv
+const UNDER = 0.02; // så långt under det figuren bär ligger täcket
 const RUND = [0, 0.02, 0.05, 0.09]; // den runda kanten, från ytterst och in
 const VID_HAKAN = 0.25, NERE = 9; // vid hakan är kanten tunnare, så att den ligger ovanpå bröstet
 const VIK = { langd: 0.15, upp: 0.012 }; // den vikta kanten ligger platt mot bröstet
@@ -26,7 +27,7 @@ const ANDAS = { takt: 1.3, djup: 0.025 }; // figurens egen takt när den sover
 const Z = { antal: 3, tid: 3.6, upp: 0.75, fran: 0.34, storlek: 0.2, sida: 0.2, framfor: 0.3 };
 
 /** Täckets höjd över madrassen, som (sida, längs) från sängens mitt. Det ligger mjukt över varje del av kroppen. */
-export function tackeYta({ langs, at, bredd, sov: { hojd: madrass, till, stang } }, { kropp, sjunk }) {
+export function tackeYta({ langs, at, bredd, sov: { hojd: madrass, till, stang } }, { kropp, sjunk, sak = [] }) {
   const x0 = -bredd / 2 - MJUK, z0 = langs, nx = Math.ceil((bredd + 2 * MJUK) / RUTA) + 1, nz = Math.ceil((till + MJUK - z0) / RUTA) + 1, nar = Math.ceil(MJUK / RUTA);
   let falt = new Float32Array(nx * nz).fill(PLATT);
   const under = kropp.map(([sida, fram, y]) => [at + sida, langs + fram, y - sjunk]);
@@ -37,6 +38,23 @@ export function tackeYta({ langs, at, bredd, sov: { hojd: madrass, till, stang }
       for (let b = Math.max(0, j - nar); b <= Math.min(nz - 1, j + nar); b++) falt[b * nx + a] = Math.max(falt[b * nx + a], hojd);
     }
   }
+  // Saken i handen ligger på täcket och trycker ner det, men aldrig ner i kroppen.
+  const nara = new Float32Array(nx * nz).fill(PLATT);
+  for (const [x, z, y] of under) {
+    for (const a of [Math.floor, Math.ceil]) for (const b of [Math.floor, Math.ceil]) {
+      const n = Math.min(nz - 1, Math.max(0, b((z - z0) / RUTA))) * nx + Math.min(nx - 1, Math.max(0, a((x - x0) / RUTA)));
+      nara[n] = Math.max(nara[n], y + UNDER);
+    }
+  }
+  const tak = new Float32Array(nx * nz).fill(Infinity);
+  for (const [sida, fram, y] of sak) {
+    const i = Math.round((at + sida - x0) / RUTA), j = Math.round((langs + fram - z0) / RUTA);
+    for (let a = Math.max(0, i - 1); a <= Math.min(nx - 1, i + 1); a++) {
+      for (let b = Math.max(0, j - 1); b <= Math.min(nz - 1, j + 1); b++) tak[b * nx + a] = Math.min(tak[b * nx + a], Math.max(nara[b * nx + a], y - sjunk - UNDER));
+    }
+  }
+  const tryck = () => { falt = falt.map((v, n) => Math.min(v, tak[n])); };
+  tryck();
   const vid = (i, j) => falt[Math.max(0, Math.min(nz - 1, j)) * nx + Math.max(0, Math.min(nx - 1, i))];
   for (let varv = 0; varv < VARV; varv++) {
     falt = falt.map((_, n) => {
@@ -45,6 +63,7 @@ export function tackeYta({ langs, at, bredd, sov: { hojd: madrass, till, stang }
       for (const a of [-1, 0, 1]) for (const b of [-1, 0, 1]) summa += vid(i + a, j + b) * (2 - Math.abs(a)) * (2 - Math.abs(b));
       return summa / 16;
     });
+    tryck();
   }
   return (x, z) => {
     const u = (x - x0) / RUTA, w = (z - z0) / RUTA, i = Math.floor(u), j = Math.floor(w), a = u - i, b = w - j;
