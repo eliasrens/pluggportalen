@@ -110,7 +110,7 @@ const lugnt = () => new Promise((r) => { setTimeout(r, 300); }); // laddningar s
 
 test("figuren släpps när besöket stängs", async () => {
   const { b, kvar, scen } = await raknat();
-  await tills(() => b.rot.classList.contains("rum3d-inne"), "inne");
+  await rigg.tillsInne(b.rot);
   await b.steg(1);
   assert.equal(figuren(scen()), "figur:fox");
   assert.ok(kvar() > 0);

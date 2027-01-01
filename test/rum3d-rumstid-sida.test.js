@@ -171,8 +171,7 @@ test("eleven gick i rummet när tiden tog slut, och går igen efteråt. Möbleri
   await s.knapp("Räkna");
   await svara(s);
   await s.knapp("Tillbaka in");
-  for (let i = 0; i < 400 && !s.rot.classList.contains("rum3d-inne"); i++) await new Promise((r) => setTimeout(r, 2));
-  assert.equal(s.rot.classList.contains("rum3d-inne"), true);
+  await rigg.tillsInne(s.rot);
   await s.knapp("Möblera");
   await s.tangent("ArrowRight");
   assert.match(s.rot.querySelector(".rum3d-vald").textContent, /soffa/i);
