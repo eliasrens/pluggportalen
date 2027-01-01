@@ -71,7 +71,7 @@ export const MATPLATS = {
     ],
   },
   koksstol: {
-    yta: [0.5, 0.5], hojd: 0.95, sitt: [0.5, 0.08],
+    yta: [0.5, 0.5], hojd: 0.95, sitt: [0.5, 0],
     delar: [
       ...ben(0.18, 0.17, 0.38, TRA, 0.028),
       lada([0.36, 0.03, 0.03], TRAM, [0, 0.18, 0.17], { runda: 0.012, kant: 0.014 }),
@@ -83,7 +83,7 @@ export const MATPLATS = {
     ],
   },
   barnstol: {
-    yta: [0.5, 0.5], hojd: 1, sitt: [0.57, 0.12],
+    yta: [0.5, 0.5], hojd: 1, sitt: [0.57, 0.02],
     delar: [
       ...spretben(0.13, 0.12, 0.5, 0.07, TRA, 0.026),
       lada([0.36, 0.035, 0.035], TRA, [0, 0.2, 0.165], { runda: 0.015, kant: 0.014 }),
@@ -98,7 +98,7 @@ export const MATPLATS = {
     ],
   },
   matbank: {
-    yta: [1.5, 0.5], hojd: 0.9, sitt: [0.5, 0.08],
+    yta: [1.5, 0.5], hojd: 0.9, sitt: [0.5, 0],
     delar: [
       ...ben(0.66, 0.17, 0.38, TRA, 0.032),
       cyl([0.03, 0.026, 0.38], TRA, [0, 0.19, 0.17], { sidor: 8 }),
