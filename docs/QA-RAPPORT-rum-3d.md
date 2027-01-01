@@ -4,7 +4,7 @@
 
 Alla testfiler är körda, de flesta om igen när kläderna var inne. En är röd, och den är röd av samma skäl på `main` ([testerna](#5-testerna)).
 
-**Gäller commit `4ccc7826`**, med alla 70 plagg i 3D. Vad som provades på vilken version står i [§1](#1-så-testades-det), och alla tal i [Talen](#talen).
+**Gäller commit `6b06e855`**, med alla 70 plagg i 3D. Vad som provades på vilken version står i [§1](#1-så-testades-det), och alla tal i [Talen](#talen).
 
 ## Innan det läggs ut
 
@@ -24,13 +24,13 @@ Görs av den som sköter utläggningen, i den här ordningen, **efter ditt ja**.
 - **Alla 42 figurer och alla 70 plagg finns i 3D.** Sju figurer med fem plagg var har sovit och suttit i appen, och allt syntes ([bilder](#kläderna)).
 - **Rumstid** är av från början. Läraren slår på den, och klockan börjar direkt.
 - **Farten klarar målen** på en bärbar dator med Intel-grafik, också med fem plagg på figuren, på besök och längs möblerna ([talen](#talen)).
-- **Stoppet när en figur med kläder går in i rummet är rättat** (#1048). I provet med långsammare processor stod bilden still ungefär tre gånger så länge förut. Lite är kvar, se [Kvar](#kvar).
+- **Stoppet när en figur med kläder går in i rummet är rättat** (#1048). Med långsammare processor stod bilden still 0,68 sekunder förut, och 0,18 nu. Lite är kvar, se [Kvar](#kvar).
 
 ### Kvar
 
 - **Prova på en av elevernas HP-datorer.** Vi vet inte hur rummet går där.
-- **Ett kort stopp när figuren går in.** Med processorn fyra gånger långsammare står bilden still 0,2–0,3 sekunder med fem plagg. Före rättningen var det 0,8–1,0.
-  Utan kläder är det knappt 0,2. Talen kommer från en profil på en dator som kanske inte var tyst. Mer i [MATNING.md](rum-3d/MATNING.md#stoppet-när-figuren-går-in).
+- **Ett kort stopp när figuren går in.** Bilden står still 0,12 sekunder på den här datorn, och 0,18 när processorn går fyra gånger långsammare. Före rättningen var det 0,23 och 0,68.
+  På en skoldator vet vi inte. Mer i [MATNING.md](rum-3d/MATNING.md#stoppet-när-figuren-går-in).
 - Prova med fingret på en riktig telefon eller surfplatta.
 - Resten står under [Inte provat](#inte-provat).
 
@@ -133,27 +133,29 @@ Alla val finns med skäl i: [VAL.md](rum-3d/VAL.md) (data, möblering, gåendet,
 
 ## Talen
 
-Mätta på `4ccc7826`, med ett plagg på var och en av figurens fem platser. Förra mätningen gjordes på `909ab43f`, och figuren hade då inga kläder på sig.
+Mätta på `6b06e855`, med ett plagg på var och en av figurens fem platser. Förra mätningen gjordes på `909ab43f`, och figuren hade då inga kläder på sig.
 Det är sämsta värdet av alla körningar som står.
 
 | Vad, med 40 saker | Mål | Förra, utan kläder | Nu, fem plagg | Nått |
 | --- | --- | --- | --- | --- |
-| Bilder i sekunden, medel | minst 40 | 58,3 | 53,7 | Ja |
-| Bilder i sekunden, sämsta sekunden | aldrig under 25 | 53 | 43 | Ja |
+| Bilder i sekunden, medel | minst 40 | 58,3 | 51,4 | Ja |
+| Bilder i sekunden, sämsta sekunden | aldrig under 25 | 53 | 46 | Ja |
 | Ritanrop | högst 120 | 95 | 95 | Ja |
 
 | Fall, i samma ordning: medel, sämsta sekund, ritanrop | Första körningen | Andra körningen | Alla mål nådda |
 | --- | --- | --- | --- |
-| 40 saker, dag och kväll | 53,7, 47 och 95 | 54,0, 46 och 95 | Ja |
-| Besök hos en kamrat | 57,7, 51 och 78 | 58,0, 52 och 76 | Ja |
-| Längs en möbelrad med ballong i handen | 54,2, 46 och 66 | 54,7, 46 och 66 | Ja |
-| Nivån Hög | 58,2, 53 och 94 | 55,7, 43 och 94 | Ja |
-| Litet rum | 57,4, 50 och 93 | 57,2, 49 och 93 | Ja |
-| Nivån Låg | 56,7, 47 och 75 | 56,4, 46 och 76 | Ja |
-| 60 saker | 56,5, 46 och 129 | 56,7, 47 och 129 | Räknas inte |
-| Långsammare processor | 49,8, 19 och 95 | 50,1, 20 och 95 | Räknas inte |
+| 40 saker, dag och kväll | 51,4, 46 och 95 | kördes en gång | Ja |
+| Besök hos en kamrat | 58,2, 50 och 78 | 58,3, 51 och 77 | Ja |
+| Längs en möbelrad med ballong i handen † | 54,2, 46 och 66 | 54,7, 46 och 66 | Ja |
+| Nivån Hög | 58,9, 53 och 94 | 58,8, 53 och 94 | Ja |
+| Litet rum | 57,2, 52 och 93 | 57,4, 52 och 93 | Ja |
+| Nivån Låg | 58,5, 54 och 76 | 58,5, 54 och 75 | Ja |
+| 60 saker | 57,8, 53 och 129 | 57,8, 52 och 129 | Räknas inte |
+| Långsammare processor | 54,2, 35 och 95 | 51,5, 26 och 95 | Räknas inte |
 
-Det lilla rummet med 60 saker, minnet och provet av rummets vakt kördes bara en gång.
+**Medel 51,4 kommer från en enda körning** med 40 saker. Före rättningen i #1048 (`4ccc7826`) gav samma fall 53,7 och 54,0. Orsaken är inte känd, och vi vet inte om det är slump.
+
+† Mätt på `4ccc7826`, före rättningen i #1048. Målen för gången längs möblerna är alltså prövade före rättningen. Det gäller också det lilla rummet med 60 saker, minnet och rummets vakt, som kördes en gång var, och rummet när inget rör sig.
 
 | Vad | I #1024 | Nu |
 | --- | --- | --- |
@@ -171,7 +173,7 @@ Antalet testfiler står i [§5](#5-testerna).
 
 ## 1. Så testades det
 
-- **Kläderna** provades i #1045, 1 januari 2027, på `5f3a3c5a`. Besöket hos Dana, på dator och mobil, och den stora sängen provades på `4ccc7826`, där sängens gavel är rättad. Farten är mätt på `4ccc7826`. Att gå in, byta kläder snabbt och gå ut direkt provades på `6b06e855`, där stoppet är rättat. Provappens Alva fick då kläder till alla fem platser.
+- **Kläderna** provades i #1045, 1 januari 2027, på `5f3a3c5a`. Besöket hos Dana, på dator och mobil, och den stora sängen provades på `4ccc7826`, där sängens gavel är rättad. Farten är mätt på `6b06e855`, utom fallen med † i [Talen](#talen). Att gå in, byta kläder snabbt och gå ut direkt provades på `6b06e855`, där stoppet är rättat. Provappens Alva fick då kläder till alla fem platser.
 - **Resten** provades i #1024, före kläderna. Version: `9d32e4ab`, provad 31 december 2026 och 1 januari 2027. Jämfört med `main` i `9e32f1d3`. Efter provrundan togs `66a7bf02` in, där bara en knapps utseende är ändrad (`src/styles/65-rum-3d.css`, `src/styles.css` och ett nytt test). På den koden kördes alla 50 testfiler som börjar på `rum3d-` om, och knappen provades i fem skärmbredder. Där kördes också en hel runda i provappen igen, alla plagg i panelen Kläder och Rumstiden mot emulatorn.
 - **Dator:** en bärbar med Intel Core i5-12450H, 16 GB minne, Linux och Chrome 159 utan fönster. Den inbyggda Intel-grafiken ritade, om inget annat står.
 - **Mus, tangentbord och finger** skickades av skript till webbläsaren. Pekskärmen är efterliknad, 390 × 844.
@@ -315,12 +317,13 @@ Hö, gåvor, bär, namn och kläder var inte med i rundan. De provades för sig 
 
 ## 3. Farten
 
-Mätt i #1045 på `4ccc7826`, 1 januari 2027, på datorn i §1 med den inbyggda Intel-grafiken. Rummet hade 40 saker, fem djur och räven i 3D med luciakrona, stjärnglasögon, medalj, ballong och tomtesäck.
+Mätt i #1045 på `6b06e855`, 1 januari 2027, på datorn i §1 med den inbyggda Intel-grafiken. Rummet hade 40 saker, fem djur och räven i 3D med luciakrona, stjärnglasögon, medalj, ballong och tomtesäck.
 Alla tre målen klarades. Talen står i [tabellen](#talen), och alla moment i [MATNING.md](rum-3d/MATNING.md). Verktygets utskrift är [sparad](rum-3d/matning-1045.txt).
 
-- **Sämsta sekunden** är när figuren går in i rummet. Stoppet är rättat i #1048, och talen ovan gäller före rättningen.
+- **Stoppet när figuren går in** är rättat i #1048. Med 40 saker står bilden still 0,12 sekunder, mot 0,23 före. Med långsammare processor är det 0,18, mot 0,68.
+- **Sämsta sekunden** är nu när det blir kväll medan figuren går, 46 bilder.
 - **Kvällen är tyngst.** En bild tar då upp till 20 av de 25 millisekunder som målet tillåter. Ett svagare grafikkort får problem där först, och då sänker rummet sig till en enklare nivå.
-- **Kvällen med 40 saker tar 15 ms per bild, mot 11,6 förra gången.** Det är inte utrett. En gissning är att talet beror på var figuren står när det mäts.
+- **Kvällen med 40 saker tar 13,5 ms per bild, mot 11,6 förra gången.** Det är inte utrett. En gissning är att talet beror på var figuren står när det mäts.
 - **När inget rör sig ritar rummet 2 bilder i sekunden, och 60 medan djuren går.** De går 10–16 sekunder i taget. Så var det i #1024 också.
 
 ## 4. Acceptansen i epicen, punkt för punkt
@@ -354,6 +357,8 @@ Varje testfil i git har körts, på grenen och på `main`. **Inget som fortfaran
 
 - **Alla vanliga testfiler** kördes på `5f3a3c5a`, med alla kläder inne: 511 filer och 7116 test, inget rött. Efter det lades ett test till om sängens gavel, så nu är de 7117.
 - **Rummets och figurernas 62 testfiler** kördes om på `4ccc7826`, där gaveln är rättad: 961 test, alla gröna. De andra vanliga filerna kördes inte om där.
+- **Efter rättningen i #1048**, på `bb49bf24`: rummets och figurernas test är 966, alla gröna i två omgångar. De kördes i #1048. `bb49bf24` har samma appkod som `6b06e855`.
+  **Talen för alla vanliga testfiler på `bb49bf24` är inte ifyllda än.**
 - **Reglerna och Räknare i Prov** kördes på `5f3a3c5a`: 135 filer och 1463 test, inget rött. [Fil för fil](rum-3d/regeltester-1045.md). Reglerna är desamma i `4ccc7826`.
 - **Functions, import, inloggningskedjan och Matchdagen** är från #1024 och kördes inte om. Det är `main` också.
 
