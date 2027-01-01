@@ -1,12 +1,12 @@
 # QA-rapport: lärarsidans nya design (#999, epic #985)
 
-**Läget: arbete pågår.** Fyra av fyra emulatorprov är godkända på koden före den senaste rättningen. Ett fel som kunde förlora
-data hittades i provet. Det är rättat men inte provat igen. Mycket är inte provat än, se del 3.
+**Läget: arbete pågår.** De fyra emulatorproven är godkända, och alla tester mot emulatorn är gröna. Ett fel som kunde förlora data
+hittades, är rättat och är provat igen. En ovanlig variant av felet finns kvar, se Kända begränsningar. Allt är inte provat än, se del 3.
 
 | Commit | Vad den är |
 | --- | --- |
-| `03f72508` | Koden som proven nedan kördes på, om inget annat står |
-| `1cb82845`, `cf8dadb5` | Rättningen av fel 1. **Inget prov i den här rapporten är kört på dem än** |
+| `03f72508` | Koden före rättningen av fel 1 |
+| `cf8dadb5` | Koden med rättningen av fel 1 (den ligger i `1cb82845` och `cf8dadb5`) |
 | `9e32f1d3` | `main`, det som kallas "före" |
 
 Rapporten har tre delar: vad vi valde åt dig, vad som är provat och vad som inte är provat.
@@ -71,7 +71,7 @@ regler som redan gäller på riktigt. Före första skrivningen kontrollerades a
 
 ### Fel som hittades
 
-**1. En gammal rättning skrev över en nyare (rättat, inte provat igen).**
+**1. En gammal rättning skrev över en nyare (rättat och provat igen).**
 Lärare A rättade med långsamt nät och loggade ut innan allt var sparat. Lärare B loggade in i samma flik och gav samma elev 4 poäng.
 När A loggade in igen blev det tyst 0,5 poäng, utan att A ens öppnade rättningen. Inget besked visades.
 
@@ -85,9 +85,51 @@ När A loggade in igen blev det tyst 0,5 poäng, utan att A ens öppnade rättni
 - B såg inget av A:s ändring, och inget skrevs med B:s inloggning. Skrivningen låg kvar i flikens minne under A:s konto.
 - Rättningen är att sidan laddas om efter utloggningen.
 
+Samma steg på `cf8dadb5`, efter rättningen:
+
+| Prov | Resultat |
+| --- | --- |
+| A ändrar med 6 s fördröjning, loggar ut, B rättar, A loggar in igen | Godkänt. B:s 4 poäng och kommentar är kvar, och A:s skrivning nådde aldrig servern |
+| Beskedet "Allt hann inte sparas när du loggade ut." | Godkänt. Bara A får det, med tid och utan elevnamn. Det syns inte på startsidan, vid inloggningen, hos B eller hos en elev |
+| A:s snabba utloggning | Godkänt. Poäng och kommentar sparades, och inget besked visades |
+| Elevens utloggning | Godkänt. Sidan laddas inte om, som förut |
+| Utan nät | Godkänt. A loggades ut efter 3,0 s. B släpptes inte in och fick ett tydligt besked. Sidan laddades om när nätet kom tillbaka, och A fick beskedet |
+| En skrivning som kommer fram sent, efter klientens avslut | Godkänt. Servern nekade den |
+
 **2. Litet fel i konsolen vid inloggning (finns även på `main`, inte rättat).**
 Loggar läraren in från en adress som redan är målet kommer "Failed to construct 'URL'" i konsolen, från `src/pages-varld.js:77`.
 Filen är oförändrad mot `main`. Inget märks på sidan.
+
+### Tester mot emulatorn (`cf8dadb5`)
+
+| Kommando i `package.json` | Filer | Tester | Resultat |
+| --- | --- | --- | --- |
+| `test:import`: `importera-elever`, `elevkonto-klient`, `egen-klass-klient`, `egen-klass-live-klient`, `kontokontroll` | 5 | 46 | Alla gröna |
+| `test:rules` | 124 | 1 380 | Alla gröna |
+| `test:functions`, de som rör elevkonton, roller och Live | 35 | 375 | Alla gröna |
+
+De körda kommandona, i en kopia med `demo-997` i alla filer och emulatorn på egna portar:
+
+```
+firebase emulators:exec --config firebase.demo.json --project demo-997 --only auth,firestore \
+  "node --test --test-concurrency=1 test/importera-elever.test.mjs test/elevkonto-klient.test.mjs \
+   test/egen-klass-klient.test.mjs test/egen-klass-live-klient.test.mjs test/kontokontroll.test.mjs"
+firebase emulators:exec --config firebase.demo.json --project demo-997 --only firestore "node --test <regelfil>"
+firebase emulators:exec --config firebase.demo2.json --project demo-997 --only functions,auth,firestore,database "node --test <functionsfil>"
+```
+
+`firebase.demo2.json` är samma fil med Realtime Database tillagd. Regel- och functionsfilerna kördes en i taget.
+
+Det här blev rött på vägen, och berodde på körningen, inte på appen:
+- **`importera-elever`, test 14** frågar git om en mapp är ignorerad, och kopian är inget git-repo. Grönt med `GIT_DIR` och `GIT_WORK_TREE`
+  mot arbetskopian.
+- **`elevkonto-klient`, `deleteStudent`** blir rött om `importera-elever` körs före i samma emulator, eftersom dess klasser ligger kvar.
+  Körs alla fem i ett kommando tar node dem i bokstavsordning, och då är det grönt. `main` ger samma resultat i båda fallen.
+- **18 regelfiler** blev röda när emulatorns Java-minne på 512 MB tog slut efter ungefär 50 filer. Gröna i en ny emulator med samma gräns.
+- **En functions-omgång** med 21 filer nådde minnesgränsen på 3 GB och avbröts. Gröna i mindre grupper med samma gräns.
+
+Importtesterna, de 18 regelfilerna och alla functions-tester kördes utan datorns inloggning (`XDG_CONFIG_HOME` till en tom mapp) och med
+alla fem emulatoradresserna satta. Övriga prov är från före den inställningen.
 
 ### Emulatorproven
 
@@ -95,7 +137,7 @@ Filen är oförändrad mot `main`. Inget märks på sidan.
 | --- | --- | --- | --- |
 | Sex flöden, `test/larare-emulator-999.test.mjs` | Godkänt, 6 av 6 | Alla sex kördes med de riktiga reglerna och functions | `03f72508` |
 | 1. Skapa elevkonto | Godkänt | Två konton skapades på Elever, och `adminCreateStudent` kördes två gånger. Den ena eleven loggade in. Ett upptaget användarnamn stoppades med ett tydligt besked | `03f72508` |
-| 2. Logga ut direkt från rättningen | Godkänt | Med 0,7 s långsammare skrivningar sparades poäng och kommentar, och utloggningen tog 1,0 s. Med 6 s loggades läraren ut efter 3,0 s | `03f72508` |
+| 2. Logga ut direkt från rättningen | Godkänt | Med 0,7 s långsammare skrivningar sparades poäng och kommentar, och utloggningen tog 1,0 s. Med 6 s loggades läraren ut efter 3,0 s | `03f72508`, utloggningen även `cf8dadb5` |
 | 3. En hel Live-match | Godkänt | Se nedan | `03f72508` |
 | 4. Rättning som årskurslärare | Godkänt | Poäng, kommentar och mynt sparades: 30, 12 och 25. Se nedan om de nekade försöken | `03f72508` |
 | Årskurslärarens sidor | Godkänt | 36 adresser öppnades. 0 nekade läsningar och 0 fel i konsolen | `03f72508` |
@@ -116,10 +158,6 @@ Projektorn visade eleverna, rätt andel rätta svar, felsvaret och pallen. Resul
 ## Del 3. Inte provat
 
 **Ska provas innan rapporten är klar**
-- Rättningen av fel 1, och utloggningsproven igen på den slutliga koden.
-- Testfilerna som behöver emulatorn: `importera-elever`, `elevkonto-klient`, `egen-klass-klient`, `egen-klass-live-klient` och
-  `kontokontroll`. De var röda i kodarens körning, och orsaken är inte bekräftad.
-- Regeltesterna och de functions-tester som rör elevkonton, roller och Live.
 - Bildjämförelsen: elevsidan, projektorvyerna, pågående Meteorstorm och Kurragömma, och Förhandsvisa som elev på 1280 px.
 - Hitta-provet före och efter, som admin och som årskurslärare. Klicken i inventeringen är räknade, inte klickade här.
 - Läsningar på Hem före och efter.
@@ -130,12 +168,16 @@ Projektorn visade eleverna, rätt andel rätta svar, felsvaret och pallen. Resul
 
 **Provas inte här**
 - Den riktiga webbplatsen och det riktiga projektet. Allt är kört lokalt med påhittade elever.
+- De 41 functions-tester som rör annat än elevkonton, roller och Live.
 - Elevens egen skärm under Live-matchen i prov 3, eftersom eleverna kördes från node.
 
 ### Kända begränsningar
 
-- **Långsamt nät vid utloggning.** Det som inte har sparats inom tre sekunder går förlorat. Läraren ska få veta det vid nästa
-  inloggning. Det är rättat men inte provat.
+- **Långsamt nät vid utloggning.** Det som inte har sparats inom tre sekunder går förlorat. Läraren får veta det vid nästa inloggning i
+  samma webbläsare.
+- **En rättning som fastnar på vägen.** Om den fastnar 20–30 s och en annan lärare under tiden rättar samma elev, kan den senare
+  rättningen ersättas av den äldre. Den första läraren får beskedet "Allt hann inte sparas". Fallet är framkallat med en proxy och inte
+  provat på `main`.
 - **Läxor** använder fortfarande webbläsarens egen fråga om man lämnar sidan mitt i en uppladdning.
 - **Äldre Safari:** bakåtknappen kan hoppa över en sida efter att läraren har valt att stanna kvar.
 - **Klassens sparade kopia** kan i sällsynta fall visa en äldre version en kort stund.
