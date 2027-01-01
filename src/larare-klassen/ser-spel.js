@@ -168,7 +168,7 @@ export function spelOchDelar(vy) {
     return vard;
   } }) : null;
   return {
-    el: h("div", { class: "lu-spalter kl-spel" }, meny, h("div", {}, sjalva, rumstid.el, byar && h("div", { class: "kl-byardel" }, byar.el))),
+    el: h("div", { class: "lu-spalter kl-spel" }, meny, h("div", {}, rumstid.el, sjalva, byar && h("div", { class: "kl-byardel" }, byar.el))),
     byar,
     /** Klassen har sparats från en sida som läraren har lämnat. */
     synka() {

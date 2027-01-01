@@ -51,7 +51,7 @@ describe("raden i Spel och delar", () => {
       const el = spelOchDelar(vy({ id: "4a" }, admin)).el;
       assert.deepEqual(el.querySelectorAll("[data-lu-valj]").map((b) => b.getAttribute("data-lu-valj")), [...TOGGLABLE_MODULES.map((m) => m.id), "rumstid"]);
       const spalt = switchen(el).closest("section").parentNode.children;
-      assert.equal(spalt.indexOf(switchen(el).closest("section")), 1);
+      assert.equal(spalt.indexOf(switchen(el).closest("section")), 0);
       assert.equal(spalt.length, admin ? 3 : 2);
       if (admin) assert.match(spalt[2].textContent, /Byar/);
     }

@@ -54,8 +54,8 @@ export function rumstidsdel(cls, { andrat, skriv = sparaRumstid, las = lasRumsti
       return {
         rubrik: h("span", {}, h("span", { class: "kl-panelikon", "aria-hidden": "true" }, IKON), "Rumstid"), under: UNDER,
         innehall: [h("div", { class: "kl-panelhuvud" }, lage),
-          h("p", { class: "lu-hjalp" }, `Eleverna får ${MINUTER.start} minuter per dag i sitt rum från början och mer tid när de pluggar, högst ${MINUTER.hogst} minuter. När tiden är slut kan de plugga mer, eller räkna ihop lite extra tid direkt i rummet.`),
-          h("p", { class: "lu-hjalp" }, "Går en elev i flera klasser gäller klockan bara om alla klasserna har Rumstid på.")],
+          h("div", {}, h("p", { class: "lu-hjalp" }, `Eleverna får ${MINUTER.start} minuter per dag i sitt rum från början och mer tid när de pluggar, högst ${MINUTER.hogst} minuter. När tiden är slut kan de plugga mer, eller räkna ihop lite extra tid direkt i rummet.`),
+          h("p", { class: "lu-hjalp" }, "Går en elev i flera klasser gäller klockan bara om alla klasserna har Rumstid på."))],
         andrad,
         stada() {},
       };
