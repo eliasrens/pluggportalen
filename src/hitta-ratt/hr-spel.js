@@ -85,11 +85,14 @@ function felVy(rubrik, text, igen, igenText = "Försök igen", hem = HASH) {
   app.replaceChildren(vy);
 }
 
+const lamnat = (deps) => deps.galler?.() === false;
+
 /**
  * Spela ett pack. `meta` = posten i index.json (id, title, type, geo …).
  * deps (tester/preview): { data: { startaForsok, skickaOmgang },
  *   pack: eget pack | () => Promise<pack> (kastar { code: "not-found" } om det saknas),
- *   prov: true = lärarens provspel, hem: route för "Tillbaka"/"Avsluta" }
+ *   prov: true = lärarens provspel, hem: route för "Tillbaka"/"Avsluta",
+ *   galler: () => false när läraren har gått vidare – då ritas inget mer }
  */
 export async function spelaPack(meta, deps = {}) {
   const hem = deps.hem || HASH;
@@ -102,6 +105,7 @@ export async function spelaPack(meta, deps = {}) {
     ]);
     geo = await hamtaJson(`geo/${pack.geo}.json`);
   } catch (err) {
+    if (lamnat(deps)) return;
     if (err?.code === "not-found") {
       felVy("Kartan finns inte längre", "Läraren kan ha tagit bort kartan eller slutat dela den med din klass.", null, "", hem);
     } else {
@@ -109,6 +113,7 @@ export async function spelaPack(meta, deps = {}) {
     }
     return;
   }
+  if (lamnat(deps)) return;
   if (typeof pack.startvy === "string") pack = { ...pack, startvy: startvyAuto(pack, geo) };
   await nyOmgang({ meta, deps, pack, geo, motor, data, hem, prov: deps.prov === true });
 }
@@ -120,9 +125,11 @@ async function nyOmgang(ctx) {
   try {
     attemptId = await data.startaForsok(pack.id);
   } catch (err) {
+    if (lamnat(ctx.deps)) return;
     felVy("Omgången kunde inte startas", err?.message || "Försök igen om en stund.", () => nyOmgang(ctx), "Försök igen", ctx.hem);
     return;
   }
+  if (lamnat(ctx.deps)) return;
   spelaOmgang(ctx, attemptId);
 }
 

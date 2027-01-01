@@ -21,6 +21,7 @@ import { huvud, oppnaSida } from "./larare-material/sida.js";
 import { egetFormular, farLamna, harOsparat } from "./larare-material/vakt.js";
 import { ROLE_LABEL, classNames, classPicker, passwordField, suggestUsername } from "./teacher-accounts-parts.js";
 import { kontoDetalj } from "./teacher-accounts-manage.js";
+import { onAuthChange } from "./auth.js";
 
 const HASH = "#/larare/konton";
 const HJALP = `Admin kan allt. Ett <b>årskurskonto</b> delas av lärarna i en årskurs och arbetar bara med klasserna du ger det:
@@ -34,6 +35,7 @@ export const listfel = (err, { gjort = false, losen = false } = {}) => [
     : `Kunde inte ladda lärarkontona: ${lasfel(err)} Ladda om sidan om en stund.`,
 ].filter(Boolean).join(" ");
 let nyss = null; // inloggningen till kontot som just skapats, till listan
+onAuthChange(() => (nyss = null)); // nästa lärare i samma flik (#999)
 
 /** Route-handler (TEACHER_TABS). */
 export async function pageLarareKonton(ctx) {

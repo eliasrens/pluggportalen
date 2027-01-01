@@ -6,10 +6,10 @@
 // statistikflik i STATS_TABS:
 //   roll  – vem som når den i dag ("alla" = årskurslärare + admin, "admin")
 //   efter – var den ligger
-//   del   – sub-issuen i epic #985 som flyttar den vidare (E–F); "–" = ligger rätt
+//   del   – sub-issuen i epic #985 som flyttar den vidare; "–" = ligger rätt
 // test/lararsida-inventering.test.js kontrollerar att varje rad finns, att
 // rollen stämmer med registryn och att allt går att nå i menyn. En ny flik
-// eller sektion utan rad här gör testet rött. E–F uppdaterar `efter`/`del` när
+// eller sektion utan rad här gör testet rött. Uppdatera `efter`/`del` när
 // de flyttar något. Den läsbara tabellen: docs/LARARSIDAN_INVENTERING.md. Gamla
 // adresser: TEACHER_REDIRECTS i teacher-shared.js (test/larare-adresser.test.js).
 // Ren data utan importer; laddas aldrig i bootgrafen (#271).

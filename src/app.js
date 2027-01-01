@@ -1,7 +1,7 @@
 // ============================================================================
 // Pluggporten – app.js
 // Hash-router och de gemensamma sidorna (start + lärare). Elevsidorna ligger i
-// pages-elev.js, lärarsidorna i teacher.js och delade UI-hjälpare i ui.js.
+// pages-elev.js, lärarsidorna i teacher-*.js och delade UI-hjälpare i ui.js.
 // Avatarer i avatars.js.
 //
 // Sidor / routes:
@@ -53,7 +53,7 @@ import {
 } from "./pages-elev.js";
 // Lärarsidans flikar (#440): routes registreras ur flik-registryn TEACHER_TABS;
 // sidmodulerna laddas med import() (utanför den statiska bootgrafen, #271).
-import { TEACHER_TABS, teacherRedirect, visaMeny } from "./teacher-shared.js";
+import { TEACHER_TABS, lazyPage, teacherRedirect, visaMeny } from "./teacher-shared.js";
 // Klasskamratens rum (#/elev/klasskamrat) – läs-endast vy av en annan elevs rum.
 import { pageElevKlasskamrat } from "./pages-klasskamrat.js";
 import { pageElevShop } from "./pages-shop.js";
@@ -78,9 +78,14 @@ export { AVATARS, avatarEmoji } from "./avatars.js";
 // diskreta "Lärare →"-länken på porten) – lärarspärren renderGate är kvar
 // oförändrad på #/larare/klasser.
 
-// Delad kontext som lärarsidorna (teacher.js) får: app-ytan, navigering och
-// topbar-renderaren. Håller lärarmodulen fri från globala beroenden.
-const teacherCtx = { app, go, renderTopbar };
+// Lärarsidornas ctx (app-ytan, navigering, topbar), så att de slipper globala beroenden. En per
+// navigering: galler() blir false när läraren går vidare, och sidorna frågar med lamnad() (teacher-shared.js).
+function larareCtx() {
+  const seq = routeSeq;
+  return { app, go, renderTopbar, galler: () => seq === routeSeq };
+}
+/** En lärarsida utan egen rad i TEACHER_TABS, laddad på samma sätt. */
+const larareSida = (load, fn) => () => lazyPage(load, fn)(larareCtx());
 
 function pageNotFound() {
   renderTopbar();
@@ -282,23 +287,18 @@ const routes = {
   // Lärarflikarna registreras ur TEACHER_TABS nedanför (#440); gamla lärar-
   // adresser omdirigeras i router() via TEACHER_REDIRECTS (#803).
   // Prov (#740): lärarens översikt över ett provtillfälle (?t=<tillfälle>).
-  "/larare/prov/tillfalle": async () =>
-    (await import("./prov/prov-tillfallen-sida.js")).pageProvTillfalle(teacherCtx),
+  "/larare/prov/tillfalle": larareSida(() => import("./prov/prov-tillfallen-sida.js"), "pageProvTillfalle"),
   // Prov (#741): rättningen av ett tillfälle (?t=, per fråga / per elev).
-  "/larare/prov/ratta": async () =>
-    (await import("./prov/prov-ratta-sida.js")).pageProvRatta(teacherCtx),
+  "/larare/prov/ratta": larareSida(() => import("./prov/prov-ratta-sida.js"), "pageProvRatta"),
   // Läxor (#938, §0.1): projektorvyn av en läxa (?id=) – fast adress för Klassrumsverktyget.
-  "/larare/laxor/visa": async () =>
-    (await import("./laxor/larare/laxl-visa.js")).pageLaxaVisa(teacherCtx),
+  "/larare/laxor/visa": larareSida(() => import("./laxor/larare/laxl-visa.js"), "pageLaxaVisa"),
   // Fråga klassen (#931): resultat- och projektorvyn för en frågestund (?id=).
   // Vyerna byggs i #929 D/E – tills dess ett vänligt besked i fliken.
-  "/larare/fraga/resultat": async () =>
-    (await import("./fraga/larare/page-larare-fraga.js")).pageFragaResultat(teacherCtx),
-  "/larare/fraga/projektor": async () =>
-    (await import("./fraga/larare/page-larare-fraga.js")).pageFragaProjektor(teacherCtx),
+  "/larare/fraga/resultat": larareSida(() => import("./fraga/larare/page-larare-fraga.js"), "pageFragaResultat"),
+  "/larare/fraga/projektor": larareSida(() => import("./fraga/larare/page-larare-fraga.js"), "pageFragaProjektor"),
 };
 // Lärarflikarna ur registryn (#440): en ny lärarmodul = en rad i TEACHER_TABS.
-for (const tab of TEACHER_TABS) routes[tab.hash.slice(1)] = () => tab.page(teacherCtx);
+for (const tab of TEACHER_TABS) routes[tab.hash.slice(1)] = () => tab.page(larareCtx());
 
 // Löpnummer per navigering: grinden (#412/#436) väntar asynkront på klasslistan
 // och får inte rita en gammal route om eleven hunnit navigera vidare.

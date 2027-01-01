@@ -5,15 +5,12 @@
    färggränser (#796), aldrig skrikigt, och alltid symbol + text (✓ ½ ✗ – ?).
    ========================================================================== */
 
-/* De enda färgerna: resultatets grönt, gult och rött, i mörkt och ljust läge. Allt annat
-   är lärarsidans egna (--lu-), eller den äldre lärarsidans (--t-) där statistiken visas
-   utanför .larare-ui. */
+/* Resultatets grönt, gult och rött (--st-gron, --st-gul, --st-rod) står i src/larare-ui/tokens.css.
+   Allt annat är lärarsidans egna färger. */
 :is(.provl-st, .provl-r) {
-  --st-gron: #6fcf97; --st-gul: #e2b84a; --st-rod: #f0907f;
-  --st-bakgrund: var(--lu-bakgrund, var(--t-surface)); --st-text: var(--lu-text, var(--t-text)); --st-svag: var(--lu-text-svag, var(--t-muted));
-  --st-linje: var(--lu-linje, var(--t-border)); --st-kant: var(--lu-kant, var(--t-border-strong)); --st-markering: var(--lu-markering, var(--t-accent));
+  --st-bakgrund: var(--lu-bakgrund); --st-text: var(--lu-text); --st-svag: var(--lu-text-svag);
+  --st-linje: var(--lu-linje); --st-kant: var(--lu-kant); --st-markering: var(--lu-markering);
 }
-[data-tema="ljus"] :is(.provl-st, .provl-r) { --st-gron: #1b7a48; --st-gul: #855b00; --st-rod: #b0413a; }
 .provl-st .hint { margin: 6px 0; }
 
 /* Brickor: totalen, snittet, summan per fråga */

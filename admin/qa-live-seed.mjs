@@ -6,21 +6,18 @@
 // för historik/statistik (spec Live-test 6: 340/17 = 20,0 mot 418/22 = 19,0).
 //
 //   FIRESTORE_EMULATOR_HOST=127.0.0.1:8080 FIREBASE_AUTH_EMULATOR_HOST=127.0.0.1:9099 \
-//   GCLOUD_PROJECT=pluggportalen-so-2026 node admin/qa-live-seed.mjs
+//   GCLOUD_PROJECT=demo-qa node admin/qa-live-seed.mjs
 //
 // Simulera elever i en befintlig session (lobby: "redo"; live: rätt svar):
 //   node admin/qa-live-seed.mjs --sim <sid> [--redo 15,18] [--svar 30]
 //   (skriver spelare + räknare direkt med admin – bara för projektor-QA)
 //
-// Vägrar köra utan emulator-variablerna (skriver aldrig till produktion).
+// Körs bara med ett demo-projekt och lokala emulatoradresser (qa-vakt.mjs).
 // ============================================================================
+import "./qa-vakt.mjs?firestore,auth"; // först av allt
 import admin from "firebase-admin";
 
-if (!process.env.FIRESTORE_EMULATOR_HOST || !process.env.FIREBASE_AUTH_EMULATOR_HOST) {
-  console.error("Avbryter: sätt FIRESTORE_EMULATOR_HOST och FIREBASE_AUTH_EMULATOR_HOST (bara emulator).");
-  process.exit(1);
-}
-const app = admin.initializeApp({ projectId: process.env.GCLOUD_PROJECT || "pluggportalen-so-2026" });
+const app = admin.initializeApp({ projectId: process.env.GCLOUD_PROJECT });
 const auth = admin.auth(app);
 const db = admin.firestore(app);
 const { FieldValue, Timestamp } = admin.firestore;

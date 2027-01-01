@@ -6,3 +6,4 @@ export const signOutCurrent = () => {};
 export const takeSessionLostNotice = () => null;
 export const currentStudentId = () => null;
 export const getSession = () => ({ role: "teacher" });
+export const onAuthChange = () => () => {};

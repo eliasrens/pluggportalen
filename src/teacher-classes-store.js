@@ -15,20 +15,31 @@
 // dynamiskt (via teacher-classes-page.js) – aldrig i den statiska bootgrafen.
 // ============================================================================
 
-/** Nyckel för vald klass (används när adressen saknar ?klass=). */
+/** Nyckeln för vald klass innan något konto är känt. Annars har kontot sin egen, se nyckel(). */
 export const SELECTED_KEY = "pp:larare:klass";
 
 // Den valda klassen gäller på hela lärarsidan (#994): menyn och sidorna läser och byter den här.
 // Webbläsarfliken minns sitt eget val, så att två flikar kan ha var sin klass och valet fungerar
 // även när lagringen är spärrad. localStorage är vad nästa besök börjar med.
-let vald = null;
+// Varje lärarkonto har sitt eget val, så att nästa lärare vid samma dator inte börjar i den förras klass (#999).
+let vald = null, konto = "";
 const lyssnare = new Set();
+const nyckel = () => (konto ? `pp:larare:${konto}:klass` : SELECTED_KEY);
+
+/** Kontot som är inloggat ("" = inget). Byts det glöms valet och det som skulle lämnas till nästa sida. */
+export function valjKonto(uid) {
+  if (konto === (uid || "")) return;
+  konto = uid || "";
+  vald = null;
+  OVERLAMNING.creds.clear();
+  OVERLAMNING.flashes.clear();
+}
 
 /** Den valda klassens id: flikens val, annars det förra besökets. */
 export function readSavedClass() {
   if (vald) return vald;
   try {
-    return localStorage.getItem(SELECTED_KEY) || sessionStorage.getItem(SELECTED_KEY);
+    return localStorage.getItem(nyckel());
   } catch {
     return null;
   }
@@ -38,9 +49,8 @@ export function readSavedClass() {
 export function saveClass(id) {
   vald = id || null;
   try {
-    if (id) localStorage.setItem(SELECTED_KEY, id);
-    else localStorage.removeItem(SELECTED_KEY);
-    sessionStorage.removeItem(SELECTED_KEY);
+    if (id) localStorage.setItem(nyckel(), id);
+    else localStorage.removeItem(nyckel());
   } catch {}
   for (const fn of [...lyssnare]) fn(vald);
 }

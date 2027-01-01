@@ -3,11 +3,6 @@
    från larare-ui/tokens.css. Laddas av sida.js, efter vy.css och former.css.
    ========================================================================== */
 
-/* ? bredvid rubriken visar hjälptexten */
-.ma-sida .ma-fraga { margin-left: calc(-1 * var(--lu-avst-16)); color: var(--lu-text-svag); font: 600 var(--lu-text-3)/1 var(--lu-typsnitt); }
-.ma-sida .ma-hjalptext { max-width: 720px; margin: 0 0 var(--lu-avst-8); }
-.ma-sida .ma-hjalptext a { color: var(--lu-markering); }
-
 /* En ifylld knapp i taget: finns något osparat är det Spara */
 .ma-sida:has(.lu-osparat:not([hidden]), .uv-form .uv-huvud) .lu-huvud .lu-knapp-huvud { background: none; box-shadow: inset 0 0 0 1px var(--lu-kant); color: var(--lu-text); }
 

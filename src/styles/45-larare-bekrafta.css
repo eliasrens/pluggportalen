@@ -1,0 +1,13 @@
+/* ==========================================================================
+   Bekräftelserutan på lärarsidan (teacher-bekrafta.js): en fråga med Ja och Avbryt
+   där knappen stod. Rött betyder att något tas bort.
+   ========================================================================== */
+.teacher-dark .et-bekrafta {
+  padding: 12px 14px;
+  border: 1px solid var(--t-border-strong);
+  border-left: 4px solid var(--t-accent);
+  border-radius: 10px;
+  background: var(--t-surface);
+}
+.teacher-dark .et-bekrafta.farlig { border-left-color: var(--t-fara); background: color-mix(in srgb, var(--t-fara) 7%, transparent); }
+.teacher-dark .et-bekrafta-text { margin: 0 0 10px; color: var(--t-text); overflow-wrap: anywhere; }

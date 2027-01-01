@@ -313,7 +313,7 @@ allt i `src/matchdagen/plan/` laddas först när matchen startar. Stilarna: `src
 | `src/matchdagen/md-data.js`, `md-lokal.js`, `md-spara.js` | Firestore (§10), det som sparas lokalt (pågående match, kön av osparade matcher) och kön + valet av karriär |
 | `src/matchdagen/vy/` | flikarna: `md-vy-match` (före avspark, ny klubb, säsongsslut), `md-match-spel` (matchen), `md-vy-tabell`, `md-vy-trupp`, `md-vy-stat`, `md-vy-klubb`, `md-vy-delat` |
 | `src/matchdagen/plan/` | planen (§12): `md-plan` (väljer 3D/2D, spelar upp händelserna), `md-formation` (ren), `md-tre-ritare`/`-arena`/`-figur` (3D), `md-plan-2d` (SVG-reserven), `md-tre-kamera` (kamerans mål, ren), `md-tre-publik` (läktaren, #882) |
-| `src/matchdagen/larare/md-larare-stat.js`, `md-lagnamn.js` | lärarens underflik Matchdagen i Hur går det? och Återställ lagnamn (§13) |
+| `src/matchdagen/larare/md-larare-stat.js`, `md-lagnamn.js` | lärarens del Matchdagen i Hur går det? och Återställ lagnamn (§13) |
 | `src/styles/49-matchdagen-match.css` | elevens app och matchvyn (kvällsarenan) |
 | `src/matchdagen/delat/md-straffar.js`, `md-kval.js` | ren: straffläggningen och kvalet (§14, #870) |
 | `src/matchdagen/vy/md-straff-spel.js` | straffläggningen i matchvyn (#870) |
@@ -504,7 +504,7 @@ Vänskapsmatcher: Etapp 4.
   tv-skylten (lagkort, resultat, minut), planen, kommentatorns rad och frågekortet direkt under (tangenterna
   1–4). Halvtid med paus, pauspåminnelsen ur `matchdagenInst.paus` i rutan efter matchen. Kvällsarenan med
   Barlow Condensed + Nunito som skissen; allt syns i 1366 × 768 under en match.
-- **Läraren** (`md-larare-stat.js`): underfliken **Matchdagen** i klassens Hur går det? (`STATS_TABS` i
+- **Läraren** (`md-larare-stat.js`): delen **Matchdagen** i Klassen → Hur går det? (`STATS_TABS` i
   `teacher-class.js`) visas bara när någon elev i klassen har Matchdagen. En rad per elev med åtkomst: speltid
   7 dagar och totalt, matcher, andel rätt totalt och per källa, division och säsong, senast spelat. Klick på en
   elev: de senaste matcherna (läses då) och andel rätt per vecka som en liten linje (8 veckor ur `dagar`).

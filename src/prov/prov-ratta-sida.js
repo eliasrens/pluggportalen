@@ -17,7 +17,7 @@
 // prov-ratta.css (.provl-r-) + prov-resultat.css (svaren).
 // ============================================================================
 
-import { errText, isTeacher, renderGate, teacherNav } from "../teacher-shared.js";
+import { errText, isTeacher, lamnad, renderGate, teacherNav } from "../teacher-shared.js";
 import { getClasses } from "../data-classes.js";
 import { onKlass } from "../teacher-classes-store.js";
 import { getStudentsByIds } from "../data-content.js";
@@ -64,7 +64,7 @@ export async function pageProvRatta(ctx) {
   let data;
   let elever;
   try {
-    data = await laddaRattning(t);
+    data = t ? await laddaRattning(t) : null;
     if (!data) throw new Error("Provtillfället finns inte (det kan ha raderats).");
     if (data.tf.status === STATUS.FORBERETT) throw new Error("Provet har inte öppnats än – det finns inget att rätta.");
     const klass = (await getClasses()).find((c) => c.id === data.tf.classId);
@@ -78,7 +78,7 @@ export async function pageProvRatta(ctx) {
     rot.replaceChildren(enkelYta(tillbaka("Provtillfällen", LISTA), sidhuvud({ rubrik: "Rätta prov" }), felText(errText(err))));
     return;
   }
-  if (window.location.hash !== route) return;
+  if (lamnad(ctx) || window.location.hash !== route) return;
   rattningsVy(ctx, rot, data, elever, q);
 }
 

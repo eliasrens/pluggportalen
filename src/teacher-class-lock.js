@@ -34,7 +34,9 @@ import {
 } from "./class-lock.js";
 import { setClassLock, clearClassLock, serverNow, syncServerClock } from "./data-class-lock.js";
 import { avsnitt, h, ikon, knapp, sparat } from "./larare-ui/index.js";
-import { hjalp } from "./larare-klassen/sida.js";
+import { inloggning, sagMissat } from "./larare-klassen/missat.js";
+import { hjalp } from "./larare-ui/hjalp.js";
+import { folj, syns } from "./larare-klassen/tur.js";
 
 const SNABBVAL_MIN = [15, 30, 45, 60]; // "+N min"-knapparna (bonus till klockslaget)
 const HJALP = "Så länge klassen är låst går inget annat att öppna, inte ens med en direktlänk. När tiden är ute, eller när du låser upp, får eleverna tillbaka allt utan att ladda om sidan.";
@@ -138,7 +140,7 @@ export async function klassensFokuslage(cls, library, { onChange } = {}) {
 
   // --- Läget just nu --------------------------------------------------------------
   const rubriken = h("p", { class: "kl-nu-text" }), under = h("p", { class: "lu-svag" });
-  const lasUpp = knapp({ text: "Lås upp nu", onClick: () => gor(lasUpp, "Klassen är upplåst", async () => {
+  const lasUpp = knapp({ text: "Lås upp nu", onClick: () => gor(lasUpp, { klart: "Klassen är upplåst", vad: "Lås upp nu, i fokusläget" }, async () => {
     await clearClassLock(cls.id);
     delete cls.lock;
   }) });
@@ -166,24 +168,29 @@ export async function klassensFokuslage(cls, library, { onChange } = {}) {
     else form.removeAttribute("data-osparat");
   };
   const satt = (v) => { [malEl.value, tillEl.value, doljEl.checked] = v; fel.textContent = ""; andrat(); };
-  /** Skriv låset. Går det fel står felet vid knapparna och formuläret är orört. */
-  async function gor(b, klart, fn) {
+  /**
+   * Skriv låset. Går det fel står felet vid knapparna och formuläret är orört. Har läraren gått till en
+   * annan sida säger missat.js att `vad` inte gick.
+   */
+  async function gor(b, { klart, vad }, fn) {
+    const vem = inloggning();
     b.disabled = true;
     fel.textContent = "";
     kvitto.rensa();
     try {
-      await fn();
+      await folj(fn());
       onChange?.();
       kvitto.visa(klart);
     } catch (err) {
       fel.textContent = err.besked || `Det gick inte att spara. ${errText(err)}`;
+      if (!err.besked && !syns(form)) sagMissat(vad, cls, err, vem);
     }
     b.disabled = false;
     ritaNu();
-    if (b.hidden) las.focus();
+    if (b.hidden && syns(form)) las.focus();
   }
   const nej = (besked) => Object.assign(new Error(besked), { besked });
-  const las = knapp({ text: "Lås klassen", typ: "huvud", onClick: () => gor(las, "Klassen är låst", async () => {
+  const las = knapp({ text: "Lås klassen", typ: "huvud", onClick: () => gor(las, { klart: "Klassen är låst", vad: "Lås klassen, i fokusläget" }, async () => {
     const till = tillFromKlockslag(tillEl.value, serverNow());
     if (!till) throw nej(`Välj ett klockslag senare idag, till exempel ${klockslagOm(30)}.`);
     const valt = malEl.value, doljOvrigt = doljEl.checked;

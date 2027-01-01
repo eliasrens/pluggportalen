@@ -37,6 +37,7 @@ import {
 } from "./plugga-teacher-rows.js";
 import { openPluggaDetail } from "./teacher-plugga-elev.js";
 import { renderAmnesSection } from "./teacher-amneslasning.js";
+import { onAuthChange } from "./auth.js";
 
 /** Elev-id → studentData.amneslasning. getStudentData är sessionscachad – samma läsning som progress. */
 async function defaultLoadAmnes(ids) {
@@ -49,6 +50,7 @@ async function defaultLoadAmnes(ids) {
 let lastSort = { key: "namn", dir: "asc" };
 let lastSubject = null;
 let lastArea = ""; // "" = hela ämnet
+onAuthChange(() => { lastSubject = null; lastArea = ""; }); // nästa lärare i samma flik (#999)
 
 const dash = `<span class="lrt-dash" aria-label="inget än">–</span>`;
 

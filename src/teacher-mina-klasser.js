@@ -23,6 +23,7 @@ import { KLASSEN_BASE, klassHash, klassSida, laddningar, sidHjalp, sidSektioner,
 import { enkelSida, laddaStil, narBorta } from "./larare-klassen/sida.js";
 import { allaSparade, narSparat, vantar } from "./larare-klassen/tur.js";
 import { farLamna, vaktaSidan } from "./larare-klassen/vakt.js";
+import { harFokus } from "./larare-ui/grund.js";
 import { lasTema } from "./larare-ui/tema.js";
 
 /** Sidan → modulen som bygger den. */
@@ -135,6 +136,8 @@ export async function mountKlassen(ctx) {
       oppnadSida = ny;
       panel.replaceChildren(ny.el);
       ny.visa?.(); // detaljen i adressen, när listan ligger på plats
+      // Från Skapa klass: knappen läraren tryckte på är borta. De nya kontona, eller sidans rubrik, får fokus.
+      if (flash && !harFokus()) (ny.el.querySelector(".cred-warn") || ny.el.querySelector(".lu-sidrubrik"))?.focus();
     }, (err) => {
       console.error("Sidan kunde inte ritas:", err);
       if (jag === ritar) panel.replaceChildren(enkelSida(el(`<p class="lu-fel" role="alert">Sidan kunde inte laddas – ladda om den om en stund. (${esc(errText(err))})</p>`)));

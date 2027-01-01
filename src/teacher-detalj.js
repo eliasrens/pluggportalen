@@ -6,6 +6,8 @@
 // Laddas bara via statistikens moduler, aldrig i bootgrafen (#271).
 // ============================================================================
 
+import { lasTema } from "./larare-ui/tema.js";
+
 let sidan = null;
 
 /**
@@ -49,6 +51,8 @@ export function visaDetalj(ruta, student) {
   ruta.addEventListener("click", (e) => e.target === ruta && close());
   document.addEventListener("keydown", onKey);
   window.addEventListener("hashchange", close);
+  ruta.classList.add("larare-ui");
+  ruta.dataset.tema = lasTema();
   document.body.appendChild(ruta);
   stangKnapp.focus();
   return { close };

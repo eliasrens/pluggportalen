@@ -13,6 +13,7 @@
 import { auth } from "../../firebase-config.js";
 import { getClasses } from "../../data-classes.js";
 import { avsnitt, bekrafta, h, rader, tomtLage } from "../../larare-ui/index.js";
+import { errText } from "../../teacher-shared.js";
 import { direktknapp, listrad, plats } from "../../larare-undervisning/rad.js";
 import { besked, felText } from "../../larare-undervisning/vy.js";
 import { TYPER, delaKatalog, geoNamn, klassText, raderaText } from "./lhr-modell.js";
@@ -27,7 +28,7 @@ export async function renderMina(ctx, host, { meddelande = "" } = {}) {
   try {
     [katalog, klasser] = await Promise.all([hamtaKatalog(), getClasses().catch(() => [])]);
   } catch (err) {
-    return host.replaceChildren(meddelande && h("p", { class: "lu-brod", role: "status" }, meddelande), felText(`Områdena gick inte att läsa: ${err?.message || err}`));
+    return host.replaceChildren(meddelande && h("p", { class: "lu-brod", role: "status" }, meddelande), felText(`Områdena gick inte att läsa. ${errText(err)}`));
   }
   const { mina, kollegor } = delaKatalog(katalog, auth.currentUser?.uid || "");
   const kvitto = besked();

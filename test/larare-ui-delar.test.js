@@ -199,6 +199,7 @@ describe("bekräftelsen", () => {
     klick(ruta.querySelector("button"));
     await lugn();
     assert.match(ruta.textContent, /Nätet är borta/);
+    assert.equal(doc.activeElement.textContent, "Avbryt", "Enter en gång till ska inte försöka igen (#999)");
     klick(ruta.querySelector("button"));
     await lugn();
     assert.equal(plats.children.length, 0);

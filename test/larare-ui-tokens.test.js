@@ -94,6 +94,7 @@ describe("stilen stannar på lärarsidan", () => {
       for (const [, valjare] of platt.matchAll(/([^{}]+)\{[^{}]*\}/g)) {
         // dela på komman utanför parenteser
         for (const v of valjare.trim().split(/,(?![^(]*\))/).map((x) => x.trim())) {
+          if (fil === "tokens.css" && v === ".teacher-dark.larare-projektor") continue; // projektorn och Förhandsvisa som elev
           assert.match(v, /^\.larare-ui\b/, `${fil}: ${v}`);
           if (fil !== "tokens.css" && v !== ".larare-ui" && v !== ".larare-ui .provv-rot") assert.match(v, /lu-/, `${fil}: ${v}`);
           assert.doesNotMatch(v, /(^|[\s>+~(])(h[1-6]|p|a|button|label|table|t[dhr]|ul|li|dl)\b/, `${fil}: ${v}`);

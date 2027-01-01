@@ -6,11 +6,7 @@
    Bedömningen har alltid symbol + text (✓ ½ ✗ ?), så den syns i svartvitt.
    ========================================================================== */
 
-/* Pappret ser likadant ut i mörkt och ljust läge. Färgerna finns bara här. */
-.provl-ut-sida {
-  --ut-papper: #fff; --ut-black: #1f2a3a; --ut-svag: #5b6878; --ut-linje: #8a96a6; --ut-ruta: #f7f9fb; --ut-accent: #2463b8;
-  --ut-gron: #1f6b44; --ut-gul: #7a5600; --ut-rod: #9a3d33;
-}
+/* Pappret ser likadant ut i mörkt och ljust läge. Färgerna (--ut-…) står i src/larare-ui/tokens.css. */
 /* Ytan runt bladen är lärarsidans, som rutorna över sidan (former.css). */
 div.larare-ui.uv-ruta.provl-utskrift { display: block; place-items: normal; overflow: auto; padding: var(--lu-avst-24) clamp(12px, 4vw, 40px) var(--lu-avst-48); background: var(--lu-bakgrund); }
 .provl-ut-verktyg { display: flex; flex-wrap: wrap; align-items: center; gap: var(--lu-avst-8) var(--lu-avst-24); }

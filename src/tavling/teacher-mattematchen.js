@@ -11,7 +11,7 @@
 // – samma definition som elevsidan (mm-core.competitionPhase).
 // ============================================================================
 
-import { isTeacher, renderGate, teacherNav } from "../teacher-shared.js";
+import { isTeacher, lamnad, renderGate, teacherNav } from "../teacher-shared.js";
 import { getParams } from "../ui.js";
 import { getClasses } from "../data-classes.js";
 import { gallandeKlass } from "../teacher-classes-store.js";
@@ -79,7 +79,7 @@ export async function pageLarareMattematchen(ctx) {
   ensureMmTeacherCss();
   const startHash = window.location.hash;
   const { id, vy } = getParams();
-  const kvar = () => window.location.hash === startHash;
+  const kvar = () => !lamnad(ctx) && window.location.hash === startHash;
   teacherNav(ctx, "mattematchen");
   const rot = await oppnaYta(ctx, { cls: "mmt-sida", laddar: "Laddar Mattematchen…", stilar: ["former.css", "mattematchen.css"] });
   if (!kvar()) return;

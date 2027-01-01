@@ -13,7 +13,7 @@
 // ägarfälten (tillDokument) → setDoc. Osparade ändringar → lämna-vakten frågar.
 // ============================================================================
 
-import { el, esc, icon } from "../../teacher-shared.js";
+import { el, esc, icon, lamnad } from "../../teacher-shared.js";
 import { myRole } from "../../teacher-role.js";
 import { GRADES } from "../../grades.js";
 import { armeraLamnaVakt } from "../../hitta-ratt/hr-lamna-vakt.js";
@@ -29,9 +29,11 @@ import { bedomningFalt } from "./provl-bedomning.js";
 import { felText, hamtaProv, sparaProv } from "./provl-data.js";
 import { HASH } from "./page-larare-prov.js";
 import { fragaRadera, korIKlass } from "./provl-lista.js";
+import { onAuthChange } from "../../auth.js";
 
 const LAMNA_TEXT = "Du har ändringar i provet som inte är sparade. Vill du lämna utan att spara?";
 let flash = null; // { id, html } – meddelande efter sparning, visas en gång
+onAuthChange(() => (flash = null)); // nästa lärare i samma flik (#999)
 
 export async function renderRedigera(ctx, host, { id, kopia } = {}) {
   // Direkt, före första läsningen: ett sparat formulär ska vara borta när det kollar om något är osparat.
@@ -42,6 +44,7 @@ export async function renderRedigera(ctx, host, { id, kopia } = {}) {
   } catch (err) {
     return fel(ctx, host, `Provet gick inte att läsa: ${err?.message || err}`);
   }
+  if (lamnad(ctx)) return;
   if ((id || kopia) && !dok) return fel(ctx, host, "Provet finns inte längre.");
   if (id && !kanAndra(dok, role)) return fel(ctx, host, "Bara läraren som skapade provet kan ändra det. Kopiera det i stället.", id);
   const st = {

@@ -46,6 +46,7 @@
 
 /* --- Schackets partier och topplista i detaljytan ------------------------------------- */
 .mk-page .kl-schack .sl { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--lu-avst-24); }
+.mk-page .kl-schack .sl-block + .sl-block { padding-top: var(--lu-avst-24); border-top: 1px solid var(--lu-linje); }
 .mk-page .kl-schack .sl-h { margin: 0 0 var(--lu-avst-4); font-size: var(--lu-text-3); font-weight: 600; }
 .mk-page .kl-schack .sl-h:focus { outline: none; }
 .mk-page .kl-schack .hint { margin: var(--lu-avst-4) 0; }

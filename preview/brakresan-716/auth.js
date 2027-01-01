@@ -4,3 +4,4 @@ export const isAdmin = () => true;
 export const signInTeacher = async () => {};
 export const signOutCurrent = () => {};
 export const takeSessionLostNotice = () => false;
+export const onAuthChange = () => () => {};

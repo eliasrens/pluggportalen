@@ -21,7 +21,6 @@ import { getStudentsByIds } from "../data.js";
 import { ALLA, arskursLabel, arskurserIMatch, filtreraArskurs } from "./arskurs.js";
 import { skapaArskursFilter } from "./mm-arskurs-ui.js";
 import { h, fakta, fallbar } from "../larare-ui/index.js";
-import { temaAttribut } from "../larare-undervisning/vy.js";
 import { onKlass, readSavedClass } from "../teacher-classes-store.js";
 
 const plats = (r) => `${r}.`;
@@ -175,8 +174,7 @@ export function renderStudentResults(ctx, host, comp, classes, api) {
 
 /** Elevens ruta ligger utanför sidan: samma läge och utseende som rutorna under Undervisning. Stängs den får raden fokus igen. */
 function klaRutan(ruta, rad) {
-  ruta.classList.add("larare-ui", "mmt-ruta");
-  if (temaAttribut()) ruta.dataset.tema = "ljus";
+  ruta.classList.add("mmt-ruta");
   const vakt = new MutationObserver(() => {
     if (ruta.isConnected) return;
     vakt.disconnect();

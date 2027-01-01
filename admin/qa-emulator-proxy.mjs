@@ -17,10 +17,12 @@
 // Storage-emulatorn och config-varianten sätter globalThis.__PP_STORAGE_URL =
 // origin (src/laxor/laxor-storage.js kopplar då SDK:t dit).
 //
-//   firebase emulators:start --only auth,firestore --project pluggportalen-so-2026
-//   FIRESTORE_EMULATOR_HOST=127.0.0.1:8080 FIREBASE_AUTH_EMULATOR_HOST=127.0.0.1:9099 \
+// Alltid ett demo-projekt (id som börjar på demo-), aldrig det riktiga. Samma id i alla tre
+// kommandona och i sidans src/firebase-config.js, se docs/LARARSIDAN_EMULATORPROV.md.
+//   firebase emulators:start --only auth,firestore --project demo-qa
+//   GCLOUD_PROJECT=demo-qa FIRESTORE_EMULATOR_HOST=127.0.0.1:8080 FIREBASE_AUTH_EMULATOR_HOST=127.0.0.1:9099 \
 //     node admin/qa-live-seed.mjs
-//   PORT=8000 node admin/qa-emulator-proxy.mjs
+//   GCLOUD_PROJECT=demo-qa PORT=8000 node admin/qa-emulator-proxy.mjs
 // ============================================================================
 import { createServer, request } from "node:http";
 import { readFile, stat } from "node:fs/promises";
@@ -34,7 +36,7 @@ const FS = (process.env.FIRESTORE_EMULATOR_HOST || "127.0.0.1:8080").split(":");
 const AUTH = (process.env.FIREBASE_AUTH_EMULATOR_HOST || "127.0.0.1:9099").split(":");
 const FN = (process.env.FUNCTIONS_EMULATOR_HOST || "127.0.0.1:5001").split(":");
 const STORAGE = process.env.FIREBASE_STORAGE_EMULATOR_HOST ? process.env.FIREBASE_STORAGE_EMULATOR_HOST.split(":") : null;
-const FN_BASE = `/${process.env.GCLOUD_PROJECT || "pluggportalen-so-2026"}/europe-west1`;
+const FN_BASE = `/${process.env.GCLOUD_PROJECT || "demo-qa"}/europe-west1`;
 const FN_NAMES = new Set(["/updateStudentLogin", "/adminCreateStudent", "/guldrushAnswer", "/guldrushOpenChest", "/guldrushChooseVictim", "/hittaRattSubmit",
   "/hittaRattSparaPack", "/hittaRattRaderaPack", "/hittaRattSattTopplista",
   "/datakuppAnswer", "/datakuppOpenFile", "/datakuppPickCode", "/datakuppChooseTarget", "/datakuppGuessCode",

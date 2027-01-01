@@ -176,7 +176,7 @@
   height: 80vh;
   border: 1px solid var(--t-border);
   border-radius: 10px;
-  background: #fff;
+  background: var(--panel);
 }
 .teacher-dark .lxl-visa-yta:fullscreen iframe.lxl-visa-pdf { height: calc(100vh - 140px); }
 .teacher-dark .lxl-visa-img { display: block; max-width: 100%; max-height: 80vh; margin: 0 auto; border-radius: 10px; }

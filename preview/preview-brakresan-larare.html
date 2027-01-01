@@ -26,7 +26,7 @@
   <body>
     <div class="layout"><main id="app" class="container"></main></div>
     <script type="module">
-      import { el, icon, teacherNav, teacherHead } from "../src/teacher-shared.js";
+      import { el, icon, teacherNav } from "../src/teacher-shared.js";
       import { renderClassBrakresan } from "../src/brakresan/larare/klass.js";
       import { pageLarareBrakresan } from "../src/brakresan/larare/testlage.js";
       import { API, ELEVER } from "./brakresan-716/data-larare.js";
@@ -37,7 +37,7 @@
 
       async function klass() {
         const sida = el(`<div class="teacher-page teacher-dark"></div>`);
-        sida.append(teacherNav(ctx, "statistik"), teacherHead(ctx, { icon: "chart", title: "Statistik" }));
+        sida.append(teacherNav(ctx, "statistik"), el(`<h1>Statistik</h1>`));
         const kort = el(`<div class="panel class-card"><div class="class-head"><div class="class-title">
           <span class="class-emoji" aria-hidden="true">${icon("school", 22)}</span><span class="class-name">6A</span>
           <span class="class-count">${ELEVER.length} elever</span></div></div>

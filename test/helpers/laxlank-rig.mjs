@@ -100,6 +100,7 @@ satt("document", {
   getElementById: byId, createElement: () => new El(), createElementNS: () => new El(),
   querySelector: () => null, querySelectorAll: () => [], addEventListener() {}, removeEventListener() {},
 });
+document.head.append = (...n) => n.forEach((e) => setTimeout(() => e.skicka?.("load"), 0)); // stilmallarna är framme direkt
 satt("matchMedia", () => ({ matches: true, addEventListener() {}, removeEventListener() {} }));
 satt("requestAnimationFrame", () => 0);
 
@@ -156,41 +157,56 @@ process.on("unhandledRejection", (e) => { if (process.env.RIGG_FEL) process.stde
 for (const k of ["log", "warn", "error"]) console[k] = (...a) => { if (process.env.RIGG_FEL) process.stderr.write(`${a.map((x) => x?.stack || x).join(" ")}\n`); };
 
 /**
- * Vänta tills adress och vy stått stilla i 150 ms (högst 5 s). En läxsida som ännu
- * visar "laddar" är inte klar: på en belastad dator tar den längre än så. Fastnar den
- * där blir bilden "laddar" efter 5 s och testet rött. (Huset ritas aldrig här.)
+ * Vänta tills adress och vy stått stilla i 150 ms (högst 5 s). På en belastad dator kan
+ * nästa vy dröja längre än så. Därför är det inte klart så länge inget är ritat, eller en
+ * läxsida ännu visar "laddar" eller, för en inloggad elev, samma vy som före steget (`fore`).
+ * Fastnar den där blir det bilden efter 5 s och testet rött. (Huset ritas aldrig här.)
  */
-async function lugnt() {
+const vantar = (fore) => {
+  const vy = vyAv(app.allt);
+  return !app.allt || (nu.startsWith("#/elev/laxor") && (vy === "laddar" || (Boolean(auth.currentUser) && vy === fore)));
+};
+async function lugnt(fore) {
   let forra = "", sedan = Date.now();
   for (const slut = Date.now() + 5000; Date.now() < slut;) {
     await new Promise((r) => setTimeout(r, 15));
     const n = `${nu}|${spar.length}`;
     if (n !== forra) { forra = n; sedan = Date.now(); }
-    else if (Date.now() - sedan > 150 && !(nu.startsWith("#/elev/laxor") && vyAv(app.allt) === "laddar")) return;
+    else if (Date.now() - sedan > 150 && !vantar(fore)) return;
   }
 }
 const bilder = [];
-const bild = async () => { await lugnt(); bilder.push({ hash: nu, vy: vyAv(app.allt) }); };
+const bild = async (fore) => { await lugnt(fore); bilder.push({ hash: nu, vy: vyAv(app.allt) }); };
 /** Elementet i den ritade vyn där `sok` har fått en lyssnare (kortet med formuläret, avatarvalet). */
 const hitta = (rot, sok) => {
   if (Object.keys(rot.valda.get(sok)?.ls || {}).length) return rot;
   for (const b of [...rot.barn, ...rot.valda.values()]) { const t = b instanceof El && hitta(b, sok); if (t) return t; }
   return null;
 };
+/** Sidomenyn och formulären ritas efter sidan: på en belastad dator är de inte alltid framme. Högst 5 s. */
+async function vantaPa(rot, sok) {
+  for (const slut = Date.now() + 5000; ;) {
+    const e = hitta(rot, sok);
+    if (e) return e;
+    if (Date.now() > slut) throw new Error(`${sok} kom aldrig fram`);
+    await new Promise((r) => setTimeout(r, 15));
+  }
+}
 
 await import("../../src/app.js");
 await bild();
 for (const [vad, arg] of steg) {
+  const fore = vyAv(app.allt);
   if (vad === "login" || vad === "larare") {
-    const kort = hitta(app, "#form");
+    const kort = await vantaPa(app, "#form");
     kort.querySelector(vad === "login" ? "#u" : "#username").value = arg || "larare";
     kort.querySelector("#p").value = "lilla123";
     await kort.querySelector("#form").skicka("submit");
-  } else if (vad === "avatar") await hitta(app, "#save").querySelector("#save").skicka("click");
-  else if (vad === "loggaUt") await hitta(byId("sidebar-body"), "#logout-btn").querySelector("#logout-btn").skicka("click"); // sidomenyn
+  } else if (vad === "avatar") await (await vantaPa(app, "#save")).querySelector("#save").skicka("click");
+  else if (vad === "loggaUt") await (await vantaPa(byId("sidebar-body"), "#logout-btn")).querySelector("#logout-btn").skicka("click"); // sidomenyn
   else if (vad === "tappa") await bytAuth(null);
   else if (vad === "ga") byt(arg);
-  await bild();
+  await bild(fore);
 }
 const besked = hitta(app, "#form")?.querySelector("#msg").innerHTML.replace(/<[^>]*>/g, "") ?? "";
 process.stdout.write(JSON.stringify({ bilder, spar, besked, lager: { local: localStorage.ut(), session: sessionStorage.ut() } }), () => process.exit(0));

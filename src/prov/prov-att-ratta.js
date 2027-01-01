@@ -68,12 +68,17 @@ export async function hamtaAttRatta({ classes, role } = {}) {
   if (!c.lofte || c.nyckel !== nyckel || Date.now() - c.tid > CACHE_MS) {
     c.nyckel = nyckel;
     c.tid = Date.now();
-    c.lofte = (mina.length ? lasAttRattaTillfallen(mina.map((k) => k.id)) : Promise.resolve([]))
-      .then((tf) => Object.assign(attRattaRader(tf, mina), { fler: !!tf.fler }))
+    const lofte = (mina.length ? lasAttRattaTillfallen(mina.map((k) => k.id)) : Promise.resolve([]))
+      .then((tf) => {
+        const rader = Object.assign(attRattaRader(tf, mina), { fler: !!tf.fler });
+        if (c.lofte === lofte) c.rader = rader; // annars ändrades räknarna medan vi läste
+        return rader;
+      })
       .catch((err) => {
-        c.lofte = null;
+        if (c.lofte === lofte) c.lofte = null;
         throw err;
       });
+    c.lofte = lofte;
   }
   return c.lofte;
 }
@@ -88,9 +93,14 @@ async function minaRader({ classes, role } = {}) {
   }
 }
 
-/** Märket på Prov i menyn: "18", "50+" när frågan slog i taket, och "" när inget väntar. */
-export async function provMarke(o) {
-  const rader = await minaRader(o);
+/**
+ * Märket på Prov i menyn: "18", "50+" när frågan slog i taket, och "" när inget väntar.
+ * paPlats = rättningen ändrade räknarna: räkna ur raderna som redan är lästa. Bara när de
+ * saknas läses de, med samma fråga som vid ett sidbyte.
+ */
+export async function provMarke({ paPlats = false, ...o } = {}) {
+  const lasta = paPlats && o.role && attRattaCache.rader;
+  const rader = lasta ? utanDolda(lasta, o.role) : await minaRader(o);
   const n = summaAttRatta(rader);
   return n ? `${n}${rader.fler ? "+" : ""}` : "";
 }

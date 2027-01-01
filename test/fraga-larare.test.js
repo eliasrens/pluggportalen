@@ -155,7 +155,7 @@ describe("fliken (§5.1)", () => {
     const page = readFileSync(new URL("../src/fraga/larare/page-larare-fraga.js", import.meta.url), "utf8");
     assert.match(page, /export async function pageLarareFraga\(ctx\)/);
     const app = readFileSync(new URL("../src/app.js", import.meta.url), "utf8");
-    assert.match(app, /"\/larare\/fraga\/resultat": async \(\) =>\s+\(await import\("\.\/fraga\/larare\/page-larare-fraga\.js"\)\)/);
-    assert.match(app, /"\/larare\/fraga\/projektor": async \(\) =>/);
+    assert.match(app, /"\/larare\/fraga\/resultat": larareSida\(\(\) => import\("\.\/fraga\/larare\/page-larare-fraga\.js"\), "pageFragaResultat"\)/);
+    assert.match(app, /"\/larare\/fraga\/projektor": larareSida\(/);
   });
 });

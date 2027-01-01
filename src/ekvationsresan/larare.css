@@ -1,76 +1,73 @@
 /* ==========================================================================
    Ekvationsresan – lärarvyn (#619). Laddas dynamiskt av teacher-ekvationsresan.js.
-   Tabell, modal och nivåkort ärver Läsresans lrt-/lrn-/cx-stilar (mörk
-   lärardesign); här bara det som är eget: trend, kurva och räknegångens häfte
+   Tabell, modal och nivåkort ärver Läsresans lrt-/lrn-/cx-stilar ; här bara det som är eget: trend, kurva och räknegångens häfte
    (samma ljusa mattehäfte som elevens MIN LÖSNING).
    ========================================================================== */
 
-.ekt-teacher .ekt-off { margin: 0 0 12px; }
-.ekt-panel { grid-template-columns: minmax(0, 1fr); }
 .ekt-tbl { min-width: 860px; }
 .ekt-stars { white-space: nowrap; font-variant-numeric: tabular-nums; }
 
 .ekt-trend { font-size: 1.15rem; font-weight: 800; }
-.ekt-trend--up { color: #5fd38d; }
-.ekt-trend--flat { color: var(--t-muted, #9aa7bd); }
-.ekt-trend--down { color: #ff8a7a; }
+.ekt-trend--up { color: var(--t-accent); }
+.ekt-trend--flat { color: var(--t-muted); }
+.ekt-trend--down { color: var(--t-varning); }
 
 .ekt-stat-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 
 /* --- nivåkurvan ----------------------------------------------------------- */
 .ekt-kurva { margin: 0; }
 .ekt-kurva svg { width: 100%; max-height: 170px; display: block; }
-.ekt-kurva-grid { stroke: var(--t-border, #2c3a52); stroke-width: 1; }
-.ekt-kurva-txt { fill: var(--t-muted, #9aa7bd); font-size: 11px; }
-.ekt-kurva-linje { fill: none; stroke: var(--t-accent, #7aa7ff); stroke-width: 2.5; stroke-linejoin: round; }
-.ekt-dot { stroke: #0f1626; stroke-width: 1.5; }
-.ekt-dot--3 { fill: #ffd34d; }
-.ekt-dot--2 { fill: #f0a83a; }
-.ekt-dot--1 { fill: #c07a3a; }
-.ekt-dot--0 { fill: #6b7486; }
+.ekt-kurva-grid { stroke: var(--t-border); stroke-width: 1; }
+.ekt-kurva-txt { fill: var(--t-muted); font-size: 11px; }
+.ekt-kurva-linje { fill: none; stroke: var(--t-accent); stroke-width: 2.5; stroke-linejoin: round; }
+.ekt-dot { stroke: var(--t-bg); stroke-width: 1.5; }
+.ekt-dot--3 { fill: var(--t-accent); }
+.ekt-dot--2 { fill: color-mix(in srgb, var(--t-accent) 65%, var(--t-bg)); }
+.ekt-dot--1 { fill: var(--t-varning); }
+.ekt-dot--0 { fill: var(--t-border-strong); }
 .ekt-dot-key { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin: 0 3px 0 8px; vertical-align: -1px; }
-.ekt-dot-key.ekt-dot--3 { background: #ffd34d; }
-.ekt-dot-key.ekt-dot--2 { background: #f0a83a; }
-.ekt-dot-key.ekt-dot--1 { background: #c07a3a; }
-.ekt-dot-key.ekt-dot--0 { background: #6b7486; }
+.ekt-dot-key.ekt-dot--3 { background: var(--t-accent); }
+.ekt-dot-key.ekt-dot--2 { background: color-mix(in srgb, var(--t-accent) 65%, var(--t-bg)); }
+.ekt-dot-key.ekt-dot--1 { background: var(--t-varning); }
+.ekt-dot-key.ekt-dot--0 { background: var(--t-border-strong); }
 
 /* --- senaste uppgifterna -------------------------------------------------- */
 .ekt-att { cursor: pointer; }
-.ekt-att:hover td, .ekt-att:focus-visible td { background: var(--t-accent-soft, rgba(122, 167, 255, 0.12)); }
-.ekt-att.is-vald td { background: var(--t-accent-soft, rgba(122, 167, 255, 0.18)); }
-.ekt-att.is-vald td:first-child { box-shadow: inset 3px 0 0 var(--t-accent, #7aa7ff); }
-.ekt-att:focus-visible { outline: 2px solid var(--t-accent, #7aa7ff); outline-offset: -2px; }
+.ekt-att:hover td, .ekt-att:focus-visible td { background: var(--t-accent-soft); }
+.ekt-att.is-vald td { background: var(--t-accent-soft); }
+.ekt-att.is-vald td:first-child { box-shadow: inset 3px 0 0 var(--t-accent); }
+.ekt-att:focus-visible { outline: 2px solid var(--t-accent); outline-offset: -2px; }
 .ekt-eq { font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .ekt-stj { white-space: nowrap; }
-.ekt-ej { color: var(--t-muted, #9aa7bd); font-style: italic; }
+.ekt-ej { color: var(--t-muted); font-style: italic; }
 
 /* --- räknegången som MIN LÖSNING (ljust häfte även i mörk vy) ------------- */
 .ekt-hafte {
-  --ekv-rod: #d63031;
-  --ekv-linje: #cfe0f5;
-  color: #1f2d4a;
+  --ekv-rod: var(--hafte-rod);
+  --ekv-linje: var(--hafte-linje);
+  color: var(--ljus-text);
   max-height: 420px;
   overflow-y: auto;
   padding: 4px 16px 14px 44px;
   border-radius: 12px;
-  background-color: #fffef8;
+  background-color: var(--hafte-yta);
   background-image:
-    linear-gradient(90deg, transparent 32px, rgba(214, 48, 49, 0.35) 32px, rgba(214, 48, 49, 0.35) 34px, transparent 34px),
+    linear-gradient(90deg, transparent 32px, color-mix(in srgb, var(--hafte-rod) 35%, transparent) 32px, color-mix(in srgb, var(--hafte-rod) 35%, transparent) 34px, transparent 34px),
     repeating-linear-gradient(180deg, transparent 0, transparent calc(2.1rem - 1px), var(--ekv-linje) calc(2.1rem - 1px), var(--ekv-linje) 2.1rem);
   background-attachment: local;
 }
-.ekt-hafte-rubrik { margin: 0; line-height: 2.1rem; font-size: 0.95rem; letter-spacing: 0.12em; color: #5b6b86; }
+.ekt-hafte-rubrik { margin: 0; line-height: 2.1rem; font-size: 0.95rem; letter-spacing: 0.12em; color: var(--hafte-svag); }
 .ekt-hafte-meta { letter-spacing: 0; margin-left: 8px; font-size: 0.85rem; }
 .ekt-hafte .ekv-rader { list-style: none; margin: 0; padding: 0; }
 .ekt-hafte .ekv-rad { min-height: 2.1rem; line-height: 2.1rem; font-size: 1.25rem; font-weight: 700; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 .ekt-hafte .ekv-rad--nytt-drag { margin-top: 2.1rem; }
 .ekt-hafte .ekv-rad--start, .ekt-hafte .ekv-rad--final { font-weight: 800; }
-.ekt-hafte .ekv-rad--final > * { border-bottom: 3px double #1f2d4a; }
-.ekt-hafte .ekv-rad--mid { color: #3d4f6b; }
+.ekt-hafte .ekv-rad--final > * { border-bottom: 3px double var(--ljus-text); }
+.ekt-hafte .ekv-rad--mid { color: var(--hafte-mitten); }
 .ekt-hafte .ekv-rod { color: var(--ekv-rod); }
 .ekt-hafte .ekv-frac { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; font-size: 0.75em; line-height: 1.05; }
 .ekt-hafte .ekv-frac > span:first-child { border-bottom: 0.12em solid currentColor; padding: 0 0.15em; }
-.ekt-visad { margin: 2.1rem 0 0; line-height: 2.1rem; font-size: 0.9rem; font-style: italic; color: #5b6b86; }
+.ekt-visad { margin: 2.1rem 0 0; line-height: 2.1rem; font-size: 0.9rem; font-style: italic; color: var(--hafte-svag); }
 .ekt-visad-rader .ekv-rad { opacity: 0.6; }
 
 /* --- färdighetsmodellen (#626, E2.5) ------------------------------------- */
@@ -80,28 +77,28 @@
 .teacher-dark .ekt-tbl .lrt-th:last-child { white-space: normal; min-width: 84px; }
 .ekt-korthet { min-width: 200px; max-width: 300px; font-size: 0.85rem; line-height: 1.3; }
 .ekt-korthet-txt { display: flex; flex-direction: column; gap: 2px; }
-.ekt-mening--svart { color: #ffb4a8; }
-.ekt-mening--bra { color: #8fe0ad; }
-.ekt-mening--info { color: var(--t-muted, #9aa7bd); }
+.ekt-mening--svart { color: var(--t-varning); }
+.ekt-mening--bra { color: var(--t-accent); }
+.ekt-mening--info { color: var(--t-muted); }
 .ekt-meningar { list-style: none; margin: 0 0 12px; padding: 0; display: grid; gap: 4px; }
 .ekt-meningar .ekt-mening { font-weight: 600; }
 .ekt-meningar .ekt-mening > span { display: inline-block; width: 1.3em; text-align: center; font-weight: 800; }
 .ekt-slag-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-bottom: 8px; }
-.ekt-slag h4, .ekt-h4 { margin: 8px 0 4px; font-size: 0.9rem; color: var(--t-muted, #9aa7bd); text-transform: uppercase; letter-spacing: 0.06em; }
+.ekt-slag h4, .ekt-h4 { margin: 8px 0 4px; font-size: 0.9rem; color: var(--t-muted); text-transform: uppercase; letter-spacing: 0.06em; }
 .ekt-slag p { margin: 0; display: flex; flex-wrap: wrap; gap: 6px; }
 .ekt-chip { padding: 2px 10px; border-radius: 999px; font-size: 0.85rem; border: 1px solid currentColor; }
-.ekt-slag--bra .ekt-chip { color: #8fe0ad; }
-.ekt-slag--svart .ekt-chip { color: #ffb4a8; }
+.ekt-slag--bra .ekt-chip { color: var(--t-accent); }
+.ekt-slag--svart .ekt-chip { color: var(--t-varning); }
 .ekt-problem { margin: 0 0 8px; padding-left: 18px; }
 .ekt-ind { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
 .ekt-ind th { text-align: left; font-weight: 600; padding: 3px 8px 3px 0; white-space: nowrap; }
 .ekt-ind td { padding: 3px 6px; white-space: nowrap; }
 .ekt-ind-bar { width: 40%; }
-.ekt-bar { display: block; height: 8px; border-radius: 4px; background: var(--t-border, #2c3a52); overflow: hidden; }
-.ekt-bar > span { display: block; height: 100%; border-radius: 4px; background: #9aa7bd; }
-.ekt-ind--stark .ekt-bar > span { background: #5fd38d; }
-.ekt-ind--mitt .ekt-bar > span { background: #f0c35a; }
-.ekt-ind--svag .ekt-bar > span { background: #ff8a7a; }
+.ekt-bar { display: block; height: 8px; border-radius: 4px; background: var(--t-border); overflow: hidden; }
+.ekt-bar > span { display: block; height: 100%; border-radius: 4px; background: var(--t-muted); }
+.ekt-ind--stark .ekt-bar > span { background: var(--t-accent); }
+.ekt-ind--mitt .ekt-bar > span { background: color-mix(in srgb, var(--t-accent) 65%, var(--t-bg)); }
+.ekt-ind--svag .ekt-bar > span { background: var(--t-varning); }
 .ekt-ind--lite { opacity: 0.7; }
 
 @media (max-width: 700px) {

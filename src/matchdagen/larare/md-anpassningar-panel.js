@@ -38,6 +38,7 @@ import {
 import { arSynligt, effektivaKallor, pluggaKallor } from "../delat/md-synlighet.js";
 import { raderUrBibliotek } from "../md-synlig.js";
 import { hasPassage } from "../../live/modes/quiz-passage.js";
+import { onAuthChange } from "../../auth.js";
 
 export const DOLT_TEXT = "Dolt för klassen – används inte just nu";
 export const LASTEXT_TEXT = "Visa lästext till frågorna";
@@ -55,6 +56,7 @@ function lastextOmraden(library) {
 
 /** Elev → inställningarna som sparades medan klassens kö väntade: panelen kan ha öppnats igen innan de var framme. */
 const nyssSparat = new Map();
+onAuthChange(() => nyssSparat.clear()); // nästa lärare i samma flik (#999)
 
 const antalText = (n) => (n ? `${n} ${n === 1 ? "vald" : "valda"}` : "");
 

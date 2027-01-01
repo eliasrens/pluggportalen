@@ -259,7 +259,7 @@ export function credentialsPanel(className, created, onClose) {
     created.map((c) => `${c.username}\tlösenord: ${c.password}`).join("\n");
 
   const box = el(`<div class="cred-panel">
-    <div class="cred-warn">✓ ${created.length} konto${created.length === 1 ? "" : "n"} skapade.
+    <div class="cred-warn" tabindex="-1">✓ ${created.length} konto${created.length === 1 ? "" : "n"} skapade.
       Skriv ut eller kopiera inloggningarna. Lösenorden finns sparade (bara för lärare) under
       Klassen → <b>Elever</b>: <b>Visa</b> på elevens rad, och byt dem under <b>⋯ → Byt lösenord</b>.</div>
     <div class="table-scroll"><table class="tbl cred-tbl">

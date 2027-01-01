@@ -5,13 +5,13 @@
 // Ren Node: node --test test/larare-klassen-tur.test.js
 // ============================================================================
 
-import { before, describe, it } from "node:test";
+import { after, before, describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import { installeraMinnesFirestore } from "./helpers/minnes-firestore-loader.js";
 
 const fs = await installeraMinnesFirestore();
-const { allaSparade, iTur, narSparat, vantar } = await import("../src/larare-klassen/tur.js");
+const { allaSparade, folj, iTur, narSparat, sparar, vantaMed, vantar } = await import("../src/larare-klassen/tur.js");
 const { sparaAnpassning, sparaElevModuler } = await import("../src/matchdagen/md-inst-data.js");
 const { andraKlassensElever } = await import("../src/teacher-class-accounts.js");
 
@@ -101,6 +101,48 @@ describe("läraren går och kommer tillbaka medan det sparas", () => {
     await pa(ny, "b");
     assert.equal(await fel, "nej");
     assert.deepEqual(fs.las("classes/tur").elevModuler, { b: MD });
+  });
+});
+
+describe("utloggning och stängd flik medan något sparas (#999)", () => {
+  const vila = (ms) => new Promise((r) => setTimeout(r, ms));
+  const FLIKEN = { lyssnar: 0, addEventListener: (t) => t === "beforeunload" && (FLIKEN.lyssnar = 1), removeEventListener: (t) => t === "beforeunload" && (FLIKEN.lyssnar = 0) };
+  let forr;
+  before(() => { globalThis.__ppStub.fordrojning = 40; forr = globalThis.window; globalThis.window = FLIKEN; });
+  after(() => { globalThis.window = forr; });
+
+  it("fyra snabba val i kön: utloggningen väntar tills alla har kommit fram", async () => {
+    const { sparaKlart } = await import("../src/larare-ram/utloggning.js");
+    const cls = await klass({ studentIds: ["a", "b", "c", "d"] });
+    const val = ["a", "b", "c", "d"].map((uid) => iTur(cls, () => sparaElevModuler(cls, [uid], true)));
+    await sparaKlart({ spara() {}, vantaPaSkrivningar: () => allaSparade(3000), tak: 3000 });
+    assert.deepEqual(Object.keys(fs.las("classes/tur").elevModuler), ["a", "b", "c", "d"]);
+    await Promise.all(val);
+  });
+  it("menyn väntar på kön innan den frågar databasen", () => {
+    const kod = readFileSync(new URL("../src/larare-ram/ram.js", import.meta.url), "utf8");
+    assert.match(kod, /await allaSparade\(TAK_MS\);[^\n]*\n\s*await firestore\.waitForPendingWrites/);
+  });
+  it("det som sparas utan kön väntas också in, och ett val som väntar på nästa tangent sparas genast", async () => {
+    let klart = 0, sluta;
+    folj(vila(60).then(() => klart++));
+    sluta = vantaMed(() => { sluta(); folj(vila(30).then(() => klart++)); });
+    await allaSparade(3000);
+    assert.deepEqual([klart, sparar()], [2, false]);
+  });
+  it("webbläsaren varnar bara så länge något sparas, också när det går fel", async () => {
+    const cls = await klass({ studentIds: ["a"] });
+    assert.equal(FLIKEN.lyssnar, 0);
+    const val = iTur(cls, async () => { throw new Error("nej"); }).catch(() => {});
+    assert.equal(FLIKEN.lyssnar, 1);
+    await val;
+    await vila(0);
+    assert.equal(FLIKEN.lyssnar, 0);
+    const annat = folj(vila(10));
+    assert.equal(FLIKEN.lyssnar, 1);
+    await annat;
+    await vila(0);
+    assert.equal(FLIKEN.lyssnar, 0);
   });
 });
 

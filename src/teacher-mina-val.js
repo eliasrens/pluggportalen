@@ -45,7 +45,7 @@ export const KLASS_SIDOR = [
     hjalp: `Det du slår på här dyker upp i elevernas meny och får sin statistik under ${lank(`${KLASSEN_BASE}/hur`, "Hur går det?")}. Nya områden skapar du under ${lank("#/larare/material/plugga", "Material → Plugga-områden")}.`,
   },
   {
-    key: "schema", sections: ["fokus"], oppen: LEKTION, hjalpNyckel: "mina-fokus",
+    key: "schema", sections: ["fokus"], oppen: LEKTION,
     hjalp: "Fokusläge låser klassen till en sak, till exempel ett område eller ett prov, tills tiden är ute eller du låser upp. Veckoschemat under det styr vad som är öppet på lektionerna.",
   },
   {

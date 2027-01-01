@@ -15,14 +15,21 @@
 
 import { auth, db } from "./firebase-config.js";
 import { doc, getDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-import { isAdmin } from "./auth.js";
+import { isAdmin, onAuthChange } from "./auth.js";
+import { valjKonto } from "./teacher-classes-store.js";
+import "./larare-ram/omstart.js"; // sidan laddas om efter utloggningen (#999)
 
 const TTL_MS = 20_000;
 let cache = null; // { uid, at, promise }
+onAuthChange((nu) => {
+  cache = null;
+  valjKonto(nu.teacher ? nu.uid : "");
+});
 
 /** Det egna teacherAccounts-dokumentet (eller null om det saknas / inte går att läsa). */
 export function loadMyAccount() {
   const uid = auth.currentUser?.uid || "";
+  valjKonto(uid); // alla sidor frågar efter kontot innan de väljer klass
   if (!cache || cache.uid !== uid || Date.now() - cache.at > TTL_MS) {
     const promise = uid
       ? getDoc(doc(db, "teacherAccounts", uid)).then((s) => (s.exists() ? s.data() : null), () => null)

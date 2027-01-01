@@ -16,8 +16,10 @@ import { getClasses } from "../../data-classes.js";
 import { filterClasses, myRole } from "../../teacher-role.js";
 import { getParams } from "../../ui.js";
 import { oppnaYta } from "../../larare-undervisning/vy.js";
+import { onAuthChange } from "../../auth.js";
 
 let nastaMeddelande = "";
+onAuthChange(() => (nastaMeddelande = "")); // nästa lärare i samma flik (#999)
 
 /** Ett meddelande (text) som listan visar överst nästa gång den ritas ("Frågestunden är öppen."). */
 export function meddelaLista(text) {

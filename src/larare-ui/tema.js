@@ -1,8 +1,10 @@
 // ============================================================================
-// Pluggporten – lärarsidans läge: mörkt eller ljust (#994)
+// Pluggporten – lärarsidans läge: mörkt eller ljust (#994, #999)
 // ----------------------------------------------------------------------------
-// Valet sparas i webbläsaren och kan läsas av alla lärarsidor. Mörkt är standard.
-// Det visas i profilmenyn först när alla sidor klarar ljust läge (epic #985 H).
+// Läraren väljer i profilmenyn (larare-ram/profil.js). Valet sparas i webbläsaren,
+// inte på kontot: det gäller skärmen man sitter vid. Mörkt är standard.
+// Bara .larare-ui följer läget. Elevsidan, projektorvyerna och "Förhandsvisa som
+// elev" ligger utanför och ändras aldrig.
 // ============================================================================
 
 const NYCKEL = "pp:larare:tema";
@@ -23,4 +25,10 @@ export function sparaTema(tema) {
   try {
     localStorage.setItem(NYCKEL, valt);
   } catch { /* gäller ändå, till nästa omladdning */ }
+}
+
+/** Spara läget och byt på allt som visas nu. Det som ritas senare läser lasTema(). */
+export function bytTema(tema) {
+  sparaTema(tema);
+  for (const e of document.querySelectorAll(".larare-ui")) e.setAttribute("data-tema", valt);
 }

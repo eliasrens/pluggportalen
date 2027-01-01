@@ -4,7 +4,7 @@
 //     på en flik/underflik/verktyg som finns (?flik=, ?del=, ?vy=)
 //   * de sju guiderna finns med 3–5 steg för både årskurslärare och admin; admin-länkar
 //     och admin-guider syns bara för admin
-//   * hjälptexterna är 1–2 meningar; valet att fälla ihop sparas utan att sidan kräver lagring
+//   * hjälptexterna är 1–2 meningar
 // Registry-modulerna importeras på riktigt med Firebase-SDK:t stubbat. Körs med: node --test
 import { before, describe, it } from "node:test";
 import assert from "node:assert/strict";
@@ -13,14 +13,13 @@ import { installeraFirebaseStubbe, installeraWebbStubbe } from "./helpers/fireba
 import { GUIDER, guiderFor } from "../src/teacher-hjalp-guider.js";
 import { KLASS_SIDOR, sidHjalp, startVal } from "../src/teacher-mina-val.js";
 
-let shared, material, stats, HJALP_PREFIX, arHopfalld, sparaHopfalld;
+let shared, material, stats;
 before(async () => {
   installeraFirebaseStubbe();
   installeraWebbStubbe();
   shared = await import("../src/teacher-shared.js");
   material = await import("../src/teacher-material-flikar.js");
   stats = (await import("../src/teacher-class.js")).STATS_TABS;
-  ({ HJALP_PREFIX, arHopfalld, sparaHopfalld } = await import("../src/teacher-hjalptext.js"));
 });
 
 const app = readFileSync(new URL("../src/app.js", import.meta.url), "utf8");
@@ -89,28 +88,6 @@ describe("hjälptexter (Klassen och Material)", () => {
   });
   it("Plugga-områden har ingen hjälptext, så fliken ritas helt utan ruta (#814)", () => {
     assert.equal(material.materialFlik("plugga").hint, undefined);
-  });
-});
-
-describe("hopfällbart val i localStorage", () => {
-  const lager = () => { const m = new Map(); return { getItem: (k) => m.get(k) ?? null, setItem: (k, v) => m.set(k, String(v)), removeItem: (k) => m.delete(k), m }; };
-  it("standard öppen; hopfälld sparas per ruta och öppen tar bort nyckeln", () => {
-    const l = lager();
-    assert.equal(arHopfalld("mina-hur", l), false);
-    sparaHopfalld("mina-hur", true, l);
-    assert.equal(arHopfalld("mina-hur", l), true);
-    assert.equal(arHopfalld("mina-ser", l), false);
-    assert.ok(l.m.has(HJALP_PREFIX + "mina-hur"));
-    sparaHopfalld("mina-hur", false, l);
-    assert.equal(l.m.size, 0);
-  });
-  it("sidan fungerar utan lagring: saknad eller kastande lagring ger öppen ruta, inget fel", () => {
-    const kastar = { getItem() { throw new Error("blockerad"); }, setItem() { throw new Error("full"); }, removeItem() { throw new Error("x"); } };
-    assert.equal(arHopfalld("x", kastar), false);
-    assert.doesNotThrow(() => sparaHopfalld("x", true, kastar));
-    assert.doesNotThrow(() => sparaHopfalld("x", false, kastar));
-    assert.equal(arHopfalld("x", null), false);
-    assert.doesNotThrow(() => sparaHopfalld("x", true, null));
   });
 });
 

@@ -39,7 +39,7 @@
 
     <script type="module">
       import {
-        icon, teacherNav, teacherHead, el,
+        icon, teacherNav, el,
       } from "/src/teacher-shared.js";
       import { lagen, omradesval } from "/src/larare-klassen/ser-omraden.js";
       import { renderClassStats } from "/src/teacher-class.js";
@@ -55,7 +55,7 @@
         const wrap = el(`<div class="teacher-page teacher-dark pv-sec"></div>`);
         wrap.appendChild(teacherNav(ctx, active));
         // Innehållsstudion har sitt sidhuvud inne i kortet (#453) → ingen titel.
-        if (title) wrap.appendChild(teacherHead(ctx, { icon: iconName, title }));
+        if (title) wrap.appendChild(el(`<h1>${title}</h1>`));
         root.appendChild(wrap);
         return wrap;
       }

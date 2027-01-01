@@ -37,6 +37,7 @@ export function bekrafta(plats, { text, knapp: jaText, tabort = true, onJa, onAv
       stang();
     } catch (err) {
       fel.textContent = `Det gick inte. ${errText(err)}`;
+      nej.focus(); // Enter en gång till ska inte försöka igen av misstag
     }
     upptagen = false;
     ja.removeAttribute("aria-disabled");

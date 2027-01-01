@@ -16,6 +16,7 @@ import { join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { FILER, MAL, SRC, driftedFiles, importer, syncAll, utanforListan } from "../admin/sync-fraga-karna.mjs";
 import { sammanstallFragestund, validateFragestund } from "../src/fraga/fraga-modell.js";
+import { egetRepo, git, utanGit } from "./helpers/eget-repo.js";
 
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
 const SKRIPT = "admin/sync-fraga-karna.mjs";
@@ -27,7 +28,7 @@ let dir;
 beforeEach(() => { dir = mkdtempSync(join(tmpdir(), "fraga-karna-")); });
 afterEach(() => { rmSync(dir, { recursive: true, force: true }); });
 
-const kor = (rot, ...arg) => spawnSync(process.execPath, [join(rot, SKRIPT), ...arg], { encoding: "utf8" });
+const kor = (rot, ...arg) => spawnSync(process.execPath, [join(rot, SKRIPT), ...arg], { encoding: "utf8", env: utanGit() });
 const filerI = (d) => readdirSync(d, { recursive: true }).filter((f) => statSync(join(d, f)).isFile()).sort();
 
 describe("kopieringen", () => {
@@ -35,7 +36,7 @@ describe("kopieringen", () => {
     const r = kor(ROOT, dir);
     assert.equal(r.status, 0, r.stderr);
     assert.deepEqual(filerI(dir), SJU.map((f) => `${MAL}/${f}`));
-    const commit = spawnSync("git", ["rev-parse", "--short", "HEAD"], { cwd: ROOT, encoding: "utf8" }).stdout.trim();
+    const commit = git(ROOT, "rev-parse", "--short", "HEAD");
     for (const f of SJU) {
       assert.equal(
         readFileSync(join(dir, MAL, f), "utf8"),
@@ -63,6 +64,20 @@ describe("kopieringen", () => {
       assert.match(r.stderr, /Användning/);
     }
     assert.deepEqual(filerI(dir), []);
+  });
+});
+
+describe("git i testerna skriver bara i en egen temporär mapp (#999)", () => {
+  it("utanGit tar bort alla GIT_*, och egetRepo vägrar utanför den temporära mappen", () => {
+    assert.deepEqual(utanGit({ PATH: "/bin", GIT_DIR: "/a", GIT_WORK_TREE: "/b", GIT_CONFIG_COUNT: "1", DIGIT_X: "kvar" }), { PATH: "/bin", DIGIT_X: "kvar" });
+    assert.throws(() => egetRepo("/"), /ingen temporär mapp/);
+    assert.throws(() => egetRepo(tmpdir()), /ingen temporär mapp/);
+  });
+  it("inget test kör git init, commit eller config på egen hand", () => {
+    const test = join(ROOT, "test");
+    const egna = filerI(test).filter((f) => /\.(m?js|sh)$/.test(f) && f !== "helpers/eget-repo.js" && f !== "fraga-karna-sync.test.js")
+      .filter((f) => /["'`]git["'`],\s*\[[^\]]*["'](init|commit|config)["']|["'`;&|]\s*git (-\S+ \S+ )*(init|commit|config)\b/.test(readFileSync(join(test, f), "utf8")));
+    assert.deepEqual(egna, []);
   });
 });
 
@@ -96,8 +111,7 @@ describe("importer utanför listan", () => {
     cpSync(SRC, join(rot, "src/fraga"), { recursive: true });
     // Sist i listan: filerna före får inte hinna skrivas.
     appendFileSync(join(rot, "src/fraga/fraga-modell.js"), 'import { db } from "../firebase-config.js";\n');
-    spawnSync("git", ["init", "-q"], { cwd: rot });
-    spawnSync("git", ["-c", "user.name=t", "-c", "user.email=t@example.com", "commit", "-q", "--allow-empty", "-m", "t"], { cwd: rot });
+    egetRepo(rot);
     const r = kor(rot, mal);
     assert.equal(r.status, 1);
     assert.match(r.stderr, /fraga-modell\.js → \.\.\/firebase-config\.js/);

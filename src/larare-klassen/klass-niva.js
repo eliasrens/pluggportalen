@@ -48,6 +48,7 @@ export function startniva(cls) {
   const val = lista(`Startnivå i Läsresan för ${klassNamn(cls)}`, LEVELS.map((n) => [n, `Nivå ${n}`]), startLevelInfo(cls).level);
   const besked = h("p", { class: "lu-hjalp", role: "status" }, "För nya elever och elever som inte har börjat.", startLevelInfo(cls).isDefault && ` Nivå ${startLevelInfo(cls).level} är standard.`);
   const v = direktval(val, {
+    cls, vad: (niva) => `startnivå ${niva} i Läsresan`,
     las: () => Number(val.value), satt: (n) => (val.value = String(n)),
     async spara(niva) {
       const sparad = await (await lasresanApi()).setClassStartLevel(cls.id, niva);

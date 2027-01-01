@@ -6,10 +6,10 @@
 //   * Små DOM-/text-hjälpare (el, esc, copyText, wireHashLinks).
 //   * Flik-registryn (TEACHER_TABS), kopplingen till vänstermenyn (teacherNav, #994)
 //     och kartan över gamla adresser (TEACHER_REDIRECTS).
-//   * Diskret sidtitel (teacherHead) och vänliga tomtillstånd (emptyState).
+//   * Vänliga tomtillstånd (emptyState).
 //   * renderGate: lärarspärren, laddas lat ur teacher-gate.js.
 //
-// Sidorna anropas från app.js router med ctx = { app, go, renderTopbar }.
+// Sidorna anropas från app.js router med ctx = { app, go, renderTopbar, galler }.
 // ============================================================================
 
 import { isAdmin, isTeacher } from "./auth.js";
@@ -151,12 +151,18 @@ export async function copyText(text, btn) {
 // --- Gemensam navigation & sidhuvud ----------------------------------------
 
 /**
+ * Har läraren gått vidare sedan sidan öppnades? Fråga efter varje väntan, innan något ritas i ctx.app:
+ * annars lägger sig en sen sida över den nya. ctx.galler() kommer från routern (larareCtx i app.js).
+ */
+export const lamnad = (ctx) => ctx.galler?.() === false;
+
+/**
  * Lazy route-handler för en lärarflik: laddar sidmodulen med import() och visar
  * ett snällt fel om modulen inte kan hämtas (t.ex. mitt i en Pages-utrullning,
  * #271) i stället för en evig spinner. admin-flikar spärras för årskurskonton
  * med ett vänligt besked (#679) – reglerna (#678) spärrar på riktigt.
  */
-function lazyPage(load, fn, admin = false) {
+export function lazyPage(load, fn, admin = false) {
   return async (ctx) => {
     if (admin && isTeacher() && !isAdmin()) return renderAdminOnly(ctx);
     let mod;
@@ -165,13 +171,16 @@ function lazyPage(load, fn, admin = false) {
     } catch (err) {
       return loadFailed(ctx, err);
     }
+    if (lamnad(ctx)) return;
     return mod[fn](ctx);
   };
 }
 
 function loadFailed(ctx, err) {
+  if (lamnad(ctx)) return;
   ctx.renderTopbar();
-  ctx.app.replaceChildren(el(`<div class="teacher-page teacher-dark"><div class="panel"><div class="msg error">
+  // Utan .teacher-dark: lärarsidans färger laddas med sidan, och de kan också saknas.
+  ctx.app.replaceChildren(el(`<div class="teacher-page"><div class="panel"><div class="msg error">
       Kunde inte ladda lärarsidan – ladda om sidan om en stund. (${esc(err.message)})</div></div></div>`));
 }
 
@@ -181,15 +190,13 @@ export function errText(err) {
   const code = String(err?.code || "").replace(/^(functions|firestore)\//, "");
   if (code === "permission-denied" || /insufficient permissions|permission.denied/i.test(err?.message || ""))
     return ADMIN_ONLY;
+  if (code === "unavailable") return "Servern gick inte att nå. Kontrollera nätet och försök igen."; // Firebase svarar på engelska
   return String(err?.message || err || "Okänt fel");
 }
 
 function renderAdminOnly(ctx) {
   ctx.renderTopbar();
-  const page = el(`<div class="teacher-page teacher-dark"><div class="panel">
-    <div class="msg warn">${ADMIN_ONLY}</div></div></div>`);
-  page.prepend(teacherNav(ctx, ""));
-  ctx.app.replaceChildren(page);
+  return import("./teacher-gate.js").then((m) => m.renderAdminOnly(ctx, ADMIN_ONLY), (err) => loadFailed(ctx, err));
 }
 
 /**
@@ -340,21 +347,6 @@ export function teacherNav(ctx, active, { klasser, elever } = {}) {
     topp.before(el(`<div class="msg error">Menyn kunde inte laddas – ladda om sidan om en stund.</div>`));
   });
   return topp;
-}
-
-/**
- * Diskret sidtitel för en lärar-undersida (#304: menyn orienterar). `emoji`/
- * `title` behålls, ev. `lead` ignoreras – eller en flik-nyckel ur TEACHER_TABS.
- */
-export function teacherHead(_ctx, opts = {}) {
-  // #440: en flik-nyckel (sträng) hämtar titel + ikon ur TEACHER_TABS.
-  if (typeof opts === "string") opts = TEACHER_TABS.find((t) => t.key === opts) || {};
-  const { emoji = "", title = "", icon: iconName = "" } = opts;
-  // Chromet är emoji-fritt (#363): linje-ikon; `emoji` ritas bara utan ikon (bakåtkompatibelt).
-  const mark = iconName ? `<span class="teacher-page-ic" aria-hidden="true">${icon(iconName, 22)}</span>` : emoji ? `${esc(emoji)} ` : "";
-  return el(`<header class="teacher-head-slim">
-    <h1 class="teacher-page-title">${mark}<span>${esc(title)}</span></h1>
-  </header>`);
 }
 
 /**
