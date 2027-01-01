@@ -1022,9 +1022,9 @@ Så många rader flyttar varje del:
 
 ## 4. Hitta-provet
 
-**I dag** är mätt i webbläsaren, som admin och som årskurslärare, från Hem med 4A redan vald. Uppgift 6 är räknad om efter #996. **Efter** är räknat på
-uppdragets §2–3 och valen i §1, med tom lagring. I skissen M2 är uppgifterna 2, 3 (till dialogen), 4 och 9 också genomklickade med
-tom lagring, och Klassen och Undervisning är öppna där. De två rollerna har samma väg och samma antal klick om inget annat står.
+**I dag** och **efter** är klickade i webbläsaren mot emulatorn, på `main` (`9e32f1d3`) och på grenen (`cf8dadb5`), som admin och som
+årskurslärare, från Hem med 4A redan vald. Båda ger samma antal som i tabellen. Uppgift 6 är räknad om efter #996. De två rollerna har
+samma väg och samma antal klick om inget annat står. Tabellen för en annan klass längre ned är räknad, inte klickad.
 
 | Uppgift | Väg i dag | I dag | Ny väg | Efter |
 | --- | --- | --- | --- | --- |
@@ -1249,15 +1249,16 @@ Namnet *Fråga klassen* ska därför vara kvar.
 
 ## 9. Läsningar på Hem
 
-Räknade i förhandsvisningen vid ett första besök. De stämmer med [`LARARSIDAN_HEM_LASNINGAR.md`](LARARSIDAN_HEM_LASNINGAR.md).
+Räknade i förhandsvisningen vid ett första besök, på `main` (`9e32f1d3`) och på `466fcdb3`. Det är samma läsningar i båda, en för en.
+De stämmer med [`LARARSIDAN_HEM_LASNINGAR.md`](LARARSIDAN_HEM_LASNINGAR.md).
 
-| Roll | Läsningar i dag | Vilka |
+| Roll | Läsningar, före och efter | Vilka |
 | --- | --- | --- |
 | Admin, 10 klasser | **15** | klasserna, kontot, 10 klassöversikter, öppna prov, prov att rätta, pågående Live |
 | Årskurslärare, 2 klasser | **9** första gången | klasserna, kontot, 2 klassöversikter, öppna prov, prov att rätta, pågående Live och två för Kom igång |
 
 Dokumentet anger 6 *nya* läsningar för årskurslärare. De tre andra är klasserna, kontot och Live, som fanns redan före #807.
-Hem får inte läsa mer än så efter E.
+Hem läser inte mer än så efter ombygget.
 
 ## 10. Bilder före ombygget
 
@@ -1280,9 +1281,57 @@ Alla ligger i [`lararsida-fore/`](lararsida-fore/), 1 280 px breda, med påhitta
 
 ## 11. Inte mätt eller fotograferat
 
-- Den nya vägen är räknad, inte mätt, för de sidor som inte är byggda. H mäter om allt.
+- Hitta-provet och läsningarna på Hem är mätta före och efter (§4 och §9). Klicken för varje enskild rad i §3 är räknade ur koden, och
+  har inte mätts om en och en.
 - Svaren från den riktiga `adminCreateStudent` är lästa i koden, inte framkallade. Den skarpa databasen är inte använd.
 - Bilder saknas av Lives historik med en spelad match och av elevens Mattematchen, eftersom båda kräver data som
   förhandsvisningen inte har. Elevens Läxor, Live och Fråga klassen är fotograferade när inget pågår.
 - Elevens Hem, by och gård rör sig. Bilderna räcker för att jämföra med ögat, men inte bildpunkt för bildpunkt.
   Den som ska visa det behöver frysa rörelserna och ta nya före-bilder på 8fa91e5f.
+
+## 12. Vad som är provat (#999)
+
+Numren är radnummer i den här filen. Raderna i §3 som **sparar, raderar, betalar ut, skapar konton eller styr vad eleverna ser** är
+347 av 662. 336 av dem är körda i appen, och 11 är inte det.
+
+- **Körd** betyder att raden är använd i webbläsaren, i förhandsvisningen med påhittade data eller mot emulatorn, och att ändringen
+  kontrollerades i databasen när raden skriver något.
+- **237** är körda på `466fcdb3`. Slutkoden `9ba6d3e5` skiljer sig från den bara i en kommentar.
+- **99** är körda på `06d5dc55` och inte igen. Det som ändrats i deras filer sedan dess är att en sida som laddas sent inte ritas, och att
+  Escape och fokus på Elever är rättade. Båda är provade för sig.
+- Mot emulatorn, med de riktiga reglerna och functions, på `466fcdb3`: 496, 499–501, 503–509, 511–518, 709–714, 717–719.
+
+| Del | Skrivande rader, körda på `466fcdb3` | Skrivande rader, körda på `06d5dc55` | Inte körda |
+| --- | --- | --- | --- |
+| 3.2 Hem | – | 305 | – |
+| 3.3 Klassen → Hur går det? | 352, 360, 390, 391, 399, 411–413, 417, 419 | 348, 349, 358, 385, 387, 397, 403, 407 | – |
+| 3.4 Klassen → Vad eleverna ser | 430–443 | 426, 427, 444–452, 454–458 | – |
+| 3.5 Klassen → Schema och fokus | 470 | 466–469, 471, 472, 474, 476–480, 482–484, 486 | – |
+| 3.6 Klassen → Elever | 496, 502, 504–509, 515–518, 520–524, 528–543 | – | – |
+| 3.7 Klassen → Klasscentret | – | 550–552, 554, 556, 561, 562, 564–566 | – |
+| 3.8 Undervisning → Läxor | 582–584, 586–589, 591–603 | 580, 585, 604, 608 | 590 |
+| 3.9 Undervisning → Prov | 627, 638–658, 662–672, 691, 692, 695–697, 704, 709, 710, 712–715, 717–722, 725–727 | 624, 625, 631, 634, 637, 659, 661, 673, 675, 676, 678–680, 684, 685, 690, 693, 698, 703, 705 | – |
+| 3.10 Undervisning → Live | 758–768, 772–776, 778–780, 784, 790–793 | 745, 747, 748, 753, 754, 781, 783, 785, 789 | 757, 769–771, 777, 794 |
+| 3.11 Undervisning → Fråga klassen | 804, 813–822, 829 | 803, 805, 807, 809, 810, 812, 823 | – |
+| 3.12 Undervisning → Mattematchen | 840 | 839, 841, 844–846, 850, 851, 856 | – |
+| 3.13 Material → Plugga-områden | 864, 870, 871, 873–880, 884, 888–891, 893–903 | – | – |
+| 3.14 Material → Spel och resor | 931, 934, 936–946, 951–955 | – | 947–950 |
+| 3.15 Admin → Klasser | 963–965 | – | – |
+| 3.16 Admin → Lärarkonton | 979–983, 985–991 | – | – |
+| 3.17 Admin → Säsong | 998–1005 | – | – |
+
+**Inte körda, 11 rader**
+
+| Rad | Vad | Varför |
+| --- | --- | --- |
+| 590 | Läxa med PDF eller bild | Behöver fillagring, som inte ingår i de lokala proven |
+| 757, 769, 770, 771 | Klassmatchen i formuläret Ny match | Formuläret erbjuder inte Klassmatchen sedan 62775724, varken före eller efter. Nämnare och trollkarlar i lobbyn är körda (784) |
+| 777 | Meteorstormens läge och attacker | Går bara att välja med två klasser, och Live spelas med en i taget. Med en klass sparas "en klass" och attacker av |
+| 794 | Vissla i Kurragömma | Behöver elever i 3D-kartan |
+| 947, 948 | Sök plats och bild på nätet i Hitta rätt! | Anropar tjänster på nätet |
+| 949, 950 | Ladda upp egen bild, Ingen bild | Behöver fillagring. Rutan om rätten till bilden visas, och Ladda upp är avstängd tills den är ifylld |
+
+**Övriga 315 rader** visar, sorterar, öppnar, skriver ut eller leder vidare.
+- **Körda i webbläsaren, 36:** 453, 497–501, 503, 510–514, 519, 526, 527, 711, 716, 723, 724, 872, 881–883, 885–887, 892, 904, 932, 933, 935, 956, 966, 978, 984, 1006.
+- **Bara kod eller node, 279:** 275–291, 297–304, 306–321, 327–347, 350, 351, 353–357, 359, 361–384, 386, 388, 389, 392–396, 398, 400–402, 404–406, 408–410, 414–416, 418, 425, 428, 429, 464, 465, 473, 475, 481, 485, 492–495, 525, 549, 553, 555, 557–560, 563, 572–579, 581, 605–607, 609–611, 617–623, 626, 628–630, 632, 633, 635, 636, 660, 674, 677, 681–683, 686–689, 694, 699–702, 706–708, 728–738, 744, 746, 749–752, 755, 756, 782, 786–788, 795, 801, 802, 806, 808, 811, 824–828, 830, 831, 837, 838, 842, 843, 847–849, 852–855, 862, 863, 865–869, 910–930, 957, 967–971, 977, 992, 1012–1021. Sidorna de ligger på är öppnade i webbläsaren, men raderna är inte
+  avbockade en och en. Testet `test/larare-sok-inventering.test.js` läser alla rader och kontrollerar att sökningen hittar dem som går att söka.
