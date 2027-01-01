@@ -128,3 +128,36 @@ test("utan något på ryggen sitter figuren framför stolarnas ryggstöd, också
   }
   assert.deepEqual(fel, []);
 });
+
+test("barnstolens skål göms i magen på alla figurer, med mantel, med vingar och utan", async () => {
+  const fel = [], [hojd, langst, mantel] = receptFor("barnstol").sitt;
+  const skal = receptFor("barnstol").delar.filter((d) => d.form === "cyl" && d.pos[1] > 0.7 && d.pos[2] > 0);
+  assert.equal(skal.length, 3, "skålen, maten och skeden");
+  for (const avatarId of Object.keys(REGISTER.figurer)) {
+    const f = skapaFigur(T, { avatarId, lugnt: true, andas: false });
+    await f.klar;
+    f.satRorelse("sitta", { hojd });
+    for (let n = 0; n < 2; n++) f.stega(1);
+    f.grupp.updateMatrixWorld(true);
+    const m = f.grupp.getObjectByName("kropp"), ix = m.geometry.index?.array, antal = ix?.length ?? m.geometry.attributes.position.count, h = Array.from({ length: m.geometry.attributes.position.count }, (_, i) => m.getVertexPosition(i, new T.Vector3()).applyMatrix4(m.matrixWorld));
+    for (const d of skal) {
+      const g = new T.CylinderGeometry(d.matt[0] + (d.kant ?? 0), d.matt[1] + (d.kant ?? 0), d.matt[2], 8), at = new T.Matrix4().compose(new T.Vector3(...d.pos), new T.Quaternion().setFromEuler(new T.Euler(...(d.vrid ?? [0, 0, 0]))), new T.Vector3(1, 1, 1));
+      for (let i = 0; i < g.attributes.position.count; i++) {
+        const q = new T.Vector3().fromBufferAttribute(g.attributes.position, i).applyMatrix4(at);
+        let bak = Infinity, fram = -Infinity; // kroppens yta rakt bakom och framför punkten
+        for (let t = 0; t < antal; t += 3) {
+          const [a, b, c] = [0, 1, 2].map((k) => h[ix ? ix[t + k] : t + k]), D = (b.y - c.y) * (a.x - c.x) + (c.x - b.x) * (a.y - c.y);
+          if (Math.abs(D) < 1e-12) continue;
+          const u = ((b.y - c.y) * (q.x - c.x) + (c.x - b.x) * (q.y - c.y)) / D, v = ((c.y - a.y) * (q.x - c.x) + (a.x - c.x) * (q.y - c.y)) / D;
+          if (u < 0 || v < 0 || u + v > 1) continue;
+          const z = u * a.z + v * b.z + (1 - u - v) * c.z;
+          [bak, fram] = [Math.min(bak, z), Math.max(fram, z)];
+        }
+        for (const dit of [langst, (langst + mantel) / 2, mantel]) if (q.z > fram + dit || q.z < bak + dit) fel.push(`${avatarId} ${dit}: ${q.toArray().map((v) => v.toFixed(2))} syns`);
+      }
+      g.dispose();
+    }
+    f.slapp();
+  }
+  assert.deepEqual(fel.slice(0, 20), []);
+});
