@@ -22,7 +22,7 @@ const varld = (saker) => {
   const rum = { index: 0, antalRum: 1, matt: { b: 8, d: 6, h: 3 }, saker, djur: {} };
   return { golv: skapaGolv(rum), lador: lasSaker(rum, []).lador };
 };
-const KOKSO = { "kok-o": { x: 0, z: 0, r: 0 } }, SPRINGA = { bokhylla: { x: 0, z: 0, r: 0 }, garderob: { x: 0, z: 1.25, r: 0 } }; // en halv meter emellan
+const KOKSO = { "kok-o": { x: 0, z: 0, r: 0 } }, SPRINGA = { bokhylla: { x: 0, z: 0, r: 0 }, garderob: { x: 0, z: 1, r: 0 } }; // en halv meter emellan
 async function ladda(avatarId, saker, lugnt = true) {
   const figur = skapaFigur(T, { avatarId, avatarItems: saker, lugnt, andas: false });
   assert.equal((await figur.klar).visas, true);
@@ -76,6 +76,36 @@ test("armen rör sig mjukt och utan fladder längs möbler, genom en springa och
       senast = nu.sida;
     }
     if (langst > 0.07 || antal > byten) fel.push(`${vad}${lugnt ? ", minskad rörelse" : ""}: ${(100 * langst).toFixed(1)} cm på en bild, vänder ${antal} gånger`);
+    figur.slapp();
+  }
+  assert.deepEqual(fel, []);
+});
+
+test("längs en rad möbler stannar armen inne förbi luckorna, och kommer ut lika fort som förut efter den sista", async () => {
+  const fel = [], bredd = (id) => varld({ [id]: { x: 0, z: 0, r: 0 } }).lador[0];
+  for (const lucka of [0.25, 0.5]) for (const avstand of [0.1, 0.3]) for (const hall of [1, -1]) for (const lugnt of [false, true]) {
+    // Framsidorna ligger i samma linje, på handens sida när figuren går åt `hall`.
+    const saker = {};
+    let x = -2;
+    for (const id of ["bokhylla", "garderob", "tv"]) {
+      const l = bredd(id), b = l.x1 - l.x0;
+      saker[id] = { x: x + b / 2, z: (hall * (l.z1 - l.z0)) / -2, r: 0 };
+      x += b + lucka;
+    }
+    const { lador } = varld(saker), slut = x - lucka, figur = await ladda("fox", ["gitarr"], lugnt), arm = figur.grupp.getObjectByName("armH");
+    const start = hall > 0 ? -3.5 : slut + 1.5, sist = hall > 0 ? slut : -2, riktning = hall > 0 ? 0 : Math.PI;
+    let inne = false, minst = 1, ute = null, allra = 0;
+    for (let i = 0; i < 240; i++) {
+      const p = { x: start + (hall * 2.5 * i) / 60, z: hall * avstand }, { sida } = intill(p, riktning, lador), kvar = (sist - p.x) * hall;
+      figur.satIntill({ sida, fram: 0 });
+      figur.satRorelse("sta");
+      figur.stega(1 / 60);
+      allra = Math.max(allra, arm.rotation.x * -1);
+      if (sida > 0.95) inne = true;
+      if (inne && kvar > 0.15) minst = Math.min(minst, sida);
+      if (kvar < 0 && ute === null && arm.rotation.x * -1 < 0.1 * allra) ute = -kvar / 2.5;
+    }
+    if (!inne || minst < 0.9 || ute === null || ute > 0.5) fel.push(`lucka ${lucka}, ${avstand} m, ${hall}: minst ${minst.toFixed(2)}, ute efter ${ute?.toFixed(2)} s`);
     figur.slapp();
   }
   assert.deepEqual(fel, []);
