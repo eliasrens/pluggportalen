@@ -699,10 +699,14 @@ Bilder: [räven, pingvinen, roboten och tomtenissen med sex saker i alla fem sä
 - **Figuren flyttar sig åt vänster i sängen** när saken annars når utanför sängens kant. På några figurer räcker det inte i de smala sängarna (enkelsängen, hängmattan och golvmadrassen). Där når ballongen, blomman, fiskespöet, paraplyet, godisklubban och polkagrisstaven ut, högst 15 cm på fladdermusen, 13 på draken och 10 på pingvinen. Det är luft där, om inte en annan möbel står tätt intill.
 - **Det på ryggen flyttas upp på kudden**, bredvid huvudet, och lutar mer. Under täcket syntes mantlarna inte alls. Nu känns manteln, vingarna och säcken igen, och figuren ligger lika djupt som förut.
 - **Stolarna med smalt ryggstöd** (köksstolen, barnstolen, matbänken): med mantel sitter figuren längre bak, så att manteln hänger utanpå ryggstödet. Med vingar eller säck sitter den halvvägs. Utan något på ryggen sitter den som förut. Djupa kroppar, som pingvinens, går då några centimeter in i ryggstödet, men manteln täcker det bakifrån.
+- **Barnstolens skål** står 8 cm längre in på brickan, som når längre bakåt. Då göms den i magen på alla 42 figurer, med mantel, med vingar och utan.
 - **Fåtöljen:** alla sitter 7 cm längre fram, så att vingarna och säcken går fria. Mantelns nederkant ligger mot sitsen och armstöden. Det ser ut som instoppat tyg, inte som att det skär igenom, varken i elevens kamera eller på nära håll.
 - **Hängmattans stolpar** står längre ut, så att höga hattar ryms. I enkelsängen når tomtenissens stjärnkrona 1,3 cm in i gaveln och hans riddarhjälm 0,6 cm. Det syns inte.
 - **Bandaget och ögonlappens band** går fria från kudden och ryggstöden. Sett på räven, pingvinen, roboten och tomtenissen.
-- **Vid fönstret och bokhyllan** kan det figuren bär döljas till hälften när den står tätt intill. Figuren utan plagg döljs lika mycket där, så det är rummets sätt och inte sakernas fel.
+- **Bredvid möbler går den som bär något undan**, högst 0,9 meter och bara så långt att saken går fri (`rum-undan.js`). Utan det hamnade saken i köksön, garderoben och bokhyllan, eller stack ut på andra sidan av soffans armstöd. Bara det som ritas flyttas: var figuren får gå och vad den når är som förut, så ingen springa blir smalare. Att bara dra in armen räckte inte, för kroppens mitt står en decimeter från möbeln. Den ser sig för 0,3 sekunder framåt, så att saken är undan i tid. Går figuren fort runt ett hörn kan sakens kant vara några centimeter inne en kort stund.
+- **I en springa på en halvmeter** får saken inte alltid plats. Då går den så lite in i möbeln som det går, och aldrig ut på andra sidan. Bilder: [intill möbler](figurer-3d/rum-intill-mobler.webp).
+- **Den som inte bär något** går som förut, och kroppen kan då gå in en bit i möbeln. Den platta figuren går också som förut.
+- **Framför fönstret** döljs det figuren bär till hälften när den står tätt intill, precis som figuren själv. Det är rummets sätt och är kvar.
 - **Namnskyltar** har bara djuren i rummet, inte figuren. Ingen hatt kan alltså krocka med en egen skylt.
 
-`test/rum3d-plagg.test.js` mäter sakerna mot täcket, gaveln, stolparna och ryggstöden i den hela formen.
+`test/rum3d-plagg.test.js` mäter sakerna mot täcket, gaveln, stolparna och ryggstöden i den hela formen. `test/rum3d-undan.test.js` mäter dem mot möblerna när figuren går.
