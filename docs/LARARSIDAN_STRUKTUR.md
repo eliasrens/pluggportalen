@@ -51,7 +51,7 @@ ligger också i `localStorage` (`pp:larare:klass`, `pp:larare:statsflik`), så l
 | Flik | Innehåll | Sektioner (`CLASS_SECTIONS`) |
 | --- | --- | --- |
 | **Hur går det?** `flik=hur` | Underflikar: Ämnen · Per område · Läsresan · Ekvationsresan · Prov · Bråkresan · Mattematchen · Live · Schack. Läsresans och Ekvationsresans nivåer ändras här. Avstängda moduler visas nedtonade med länk till Vad eleverna ser. | `statistik` (`STATS_TABS`) |
-| **Vad eleverna ser** `flik=ser` | Tre numrerade steg: 1. Områden (hela namn) · 2. Delar i elevernas meny (moduler på/av, byar för admin) · 3. Avancerat (ihopfällt: dölj övningslägen). "Sparat ✓" per steg. | `omraden`, `synlighet`, `lagen` |
+| **Vad eleverna ser** `flik=ser` | Tre numrerade steg: 1. Områden (hela namn) · 2. Delar i elevernas meny (moduler på/av, byar för admin) · 3. Avancerat (ihopfällt: dölj övningslägen). "Sparat ✓" per steg. Sist: Mitt rum med reglaget för Rumstid (#1023, sparas direkt). | `omraden`, `synlighet`, `lagen` |
 | **Fokusläge** `flik=fokus` | Lås klassen till en sak till ett klockslag, +N min, Lås upp nu, vad eleven får göra efter inlämning. Längst ned sektionen **Veckoschema** (#901, se nedan). | `fokus` |
 | **Elever** `flik=elever` | Den kompakta elevtabellen (se nedan) och under den **Anpassningar per elev** (#867). Admin får också Klasscentret längst ner. | `inloggning` + `anpassningar` (årskurs), `elever` + `anpassningar` + `klasscenter` (admin) |
 

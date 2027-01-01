@@ -8,7 +8,7 @@
 //   • versionshopp, current utan historikslot, ensam historikslot, fel slot,
 //     främmande föremål/fält, ogiltig position och merge-skrivning nekas,
 //   • inredningSparr skrivs bara av lärare (och bara det fältet),
-//   • layout/historik läses av alla inloggade (gästläge),
+//   • layout/historik läses av klassen och lärare,
 //   • två samtidiga sparningar → två hela versioner i följd, ingen blandning.
 // Körs av `npm run test:rules` (kräver emulatorn).
 // ============================================================================
@@ -143,7 +143,7 @@ describe("Layout: version + historik", () => {
     for (let i = 1; i <= 11; i++) await spara(elev("elev1"), "elev1", { guldstaty: { x: i, y: 1, z: 0 } });
     assert.equal((await las("classCenters", "6a", "layoutHistory", "1")).version, 11);
     assert.equal((await las("classCenters", "6a", "layoutHistory", "0")).version, 10);
-    const snap = await getDocs(collection(elev("elev2"), "classCenters", "6a", "layoutHistory"));
+    const snap = await getDocs(collection(elev("elev4"), "classCenters", "6a", "layoutHistory"));
     assert.equal(snap.size, 10);
   });
 
@@ -226,10 +226,14 @@ describe("Layout: återställ", () => {
 });
 
 describe("Layout: läsning + samtidighet", () => {
-  it("alla inloggade läser layout och historik (gästläge), inte utloggad", async () => {
+  it("klassen och läraren läser layout och historik, inte annan klass eller utloggad", async () => {
     await spara(elev("elev1"), "elev1");
-    await assertSucceeds(getDoc(doc(elev("elev2"), "classCenters", "6a", "layout", "current")));
-    await assertSucceeds(getDocs(collection(elev("elev3"), "classCenters", "6a", "layoutHistory")));
+    for (const db of [elev("elev3"), teacher()]) {
+      await assertSucceeds(getDoc(doc(db, "classCenters", "6a", "layout", "current")));
+      await assertSucceeds(getDocs(collection(db, "classCenters", "6a", "layoutHistory")));
+    }
+    await assertFails(getDoc(doc(elev("elev2"), "classCenters", "6a", "layout", "current")));
+    await assertFails(getDocs(collection(elev("elev2"), "classCenters", "6a", "layoutHistory")));
     await assertFails(getDoc(doc(unauth(), "classCenters", "6a", "layout", "current")));
     await assertFails(getDocs(collection(unauth(), "classCenters", "6a", "layoutHistory")));
   });

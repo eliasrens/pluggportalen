@@ -6,7 +6,7 @@
 //   • servern säljer dem (butikVara/kopVara, multi-varor) och har samma katalog
 //   • konsten i seriens stil; väggsakerna (vagg) hänger utan skugga
 //   • ⟳ fyra riktningar (samma höjd) + ↔ vänd för alla tolv
-//   • bänkraden: samma höjd/skala, snappaRad lägger dem kant i kant
+//   • bänkraden: samma höjd/skala
 //   • konstfilerna ligger utanför bootgrafen och under 400 rader
 // ============================================================================
 
@@ -20,7 +20,6 @@ import {
 } from "../src/art-items.js";
 import { KOK_VAROR } from "../src/kok-katalog.js";
 import { butikVara, kopVara } from "../src/butik-core.js";
-import { snappaRad, dragPos } from "../src/rum-promenad-golv.js";
 
 const KOK = KOK_VAROR.map((it) => it.id);
 const BANKRAD = KOK_VAROR.filter((it) => it.rad === "bank").map((it) => it.id);
@@ -123,30 +122,7 @@ test("bänkraden: modulerna har samma höjd och skala, de höga samma som kylsk�
   }
 });
 
-test("snappaRad: kant i kant med samma underkant; långt bort eller utanför scenen = orört", () => {
-  const halv = { halfW: 4.5, halfH: 10 };
-  const granne = { x: 30, y: 70, halfW: 4.5, halfH: 10 };
-  assert.deepEqual(snappaRad({ x: 40, y: 68 }, halv, [granne]), { x: 39, y: 70 }, "höger om grannen");
-  assert.deepEqual(snappaRad({ x: 20.5, y: 71 }, halv, [granne]), { x: 21, y: 70 }, "vänster om grannen");
-  // Högre granne (kyl och frys): underkanterna möts, inte centrumen.
-  assert.deepEqual(snappaRad({ x: 40, y: 75 }, halv, [{ x: 30, y: 65, halfW: 5, halfH: 15 }]), { x: 39.5, y: 70 });
-  assert.deepEqual(snappaRad({ x: 45, y: 70 }, halv, [granne]), { x: 45, y: 70 }, "för långt bort");
-  assert.deepEqual(snappaRad({ x: 40, y: 50 }, halv, [granne]), { x: 40, y: 50 }, "annan höjd");
-  assert.deepEqual(snappaRad({ x: 96, y: 70 }, halv, [{ ...granne, x: 90 }]), { x: 96, y: 70 }, "skulle hamna utanför scenen");
-  assert.deepEqual(snappaRad({ x: 40, y: 70 }, halv, []), { x: 40, y: 70 });
-  // A och B står redan kant i kant: C snäpper inte ovanpå B utan till B:s andra sida.
-  assert.deepEqual(snappaRad({ x: 40, y: 70 }, halv, [granne, { ...granne, x: 39 }]), { x: 40, y: 70 }, "upptagen plats");
-  assert.deepEqual(snappaRad({ x: 47, y: 70 }, halv, [granne, { ...granne, x: 39 }]), { x: 48, y: 70 });
-  // Närmaste kandidaten vinner.
-  assert.deepEqual(snappaRad({ x: 39.5, y: 70 }, halv, [granne, { ...granne, x: 49.5 }]), { x: 39, y: 70 });
-  assert.deepEqual(dragPos({ px: 50, py: 20, halfW: 4, halfH: 5, zon: "vagg" }), { x: 50, y: 20 }, "väggzonen når högt");
-});
-
-test("rummet: väggsakerna i väggzonen, bänkraden snäpper; konsten utanför bootgrafen, ≤ 400 rader", () => {
-  const rum = src("src/varld-rum.js");
-  assert.match(rum, /it\.category === "mobler" && !it\.vagg/, "vagg → väggzonen (isFloorItem)");
-  assert.match(rum, /snappaRad\(\{ x, y \}, drag, radGrannar\(drag\)\)/);
-  assert.match(src("src/rum-promenad-golv.js"), /const p = flytt\(drag, x, y\) \|\| \{ x, y \}/);
+test("konsten utanför bootgrafen, ≤ 400 rader", () => {
   const re = /(?:^|[;\n])\s*(?:import|export)\s+(?:[^'"]*?\sfrom\s+)?["']([^"']+)["']/g;
   const seen = new Set(["src/app.js"]);
   const q = ["src/app.js"];

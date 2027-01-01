@@ -41,4 +41,4 @@ function cape(matt, sallskap) {
   ];
 }
 
-export const recept = { plats: "rygg", sover: { bred: ({ svans }) => [svans ? 1.34 : 1.52, 1.2] }, delar: cape };
+export const recept = { plats: "rygg", utanpa: 1, sover: { bred: ({ svans }) => [svans ? 1.34 : 1.52, 1.2] }, delar: cape };

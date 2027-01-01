@@ -110,7 +110,7 @@ const hackPending = () => ({
 test("seed: elever i egen klass dk4b, en lobby, en pågående och en slut Datakupp", async () => {
   for (const uid of ELEVER) {
     await admin.auth(adminApp).createUser({ uid, email: email(uid), password: PW }).catch(() => {});
-    await adb.doc(`students/${uid}`).set({ namn: uid });
+    await adb.doc(`students/${uid}`).set({ namn: uid, classIds: ["dk4b"] });
   }
   await adb.doc("classes/dk4b").set({ name: "4B", studentIds: ELEVER });
   await session("dk-lobby", { status: "lobby", startedAt: null });

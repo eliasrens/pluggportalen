@@ -40,13 +40,14 @@ import {
   adjustInventoryIn,
   setPlacementIn,
   renameFarmAnimalIn,
-  withFarmAnimalPositions,
   feedFarmAnimalIn,
   claimGiftIn,
+  FODER_FOR,
   FARM_GIFT_COINS,
   FARM_MAX_GROWTH_STAGE,
 } from "./farm-core.js";
 import { getItem } from "./shop-items.js";
+import { GARDEN_SYNS } from "./gard-syns.js";
 
 /**
  * Hela gårds-tillståndet för inloggad (eller angiven) elev, alltid ett
@@ -159,10 +160,11 @@ export function advanceAllCropsGrowth(steps = 1, studentId = currentStudentId())
  * studentDatan först och gör INGENTING (ingen transaktion, ingen extra läsning)
  * för elever utan växande grödor – dvs. för alla som inte odlar just nu.
  * Fel propagieras (anroparen kör i icke-kastande try {}).
+ * Är gården gömd (#1027) står grödorna still tills den visas igen.
  * @returns {Promise<number>} antal grödor som växte
  */
 export async function growCropsFromExercise(studentId = currentStudentId()) {
-  if (!studentId) return 0;
+  if (!GARDEN_SYNS || !studentId) return 0;
   const farm = farmFromData(await getStudentData(studentId));
   const growing = farm.gardenSlots.some((s) => s.growthStage < FARM_MAX_GROWTH_STAGE);
   if (!growing) return 0;
@@ -214,19 +216,6 @@ function cleanFarmAnimalName(name) {
 // butikKop på servern (#854, butik-core.js) – nivåerna skrivs aldrig härifrån.
 
 /**
- * Spara bondgårdsdjurens positioner: { [uid]: { x, y } } (procent av scenen).
- * Okända uid/ogiltiga positioner ignoreras; ingen ändring → ingen skrivning.
- * @returns {Promise<{ok: boolean, farm: object}>}
- */
-export function saveFarmAnimalPositions(positions, studentId = currentStudentId()) {
-  return updateFarm(studentId, ["animals"], (farm) => {
-    const res = withFarmAnimalPositions(farm, positions);
-    // Oförändrat → rapportera ok utan skrivning (updateFarm skriver bara vid ok).
-    return res.changed ? res : { ok: false, farm, error: "inget att spara" };
-  });
-}
-
-/**
  * Döp (eller döp om) ett bondgårdsdjur. Namnet saneras som husdjurens
  * (cleanFarmAnimalName ovan); tomt namn nollställer.
  * @returns {Promise<{ok: boolean, farm: object, animal?: object, error?: string}>}
@@ -246,6 +235,20 @@ export function saveFarmAnimalName(uid, name, studentId = currentStudentId()) {
 export function feedFarmAnimal(uid, cropId, studentId = currentStudentId()) {
   return updateFarm(studentId, ["animals", "inventoryHarvest"], (farm) =>
     feedFarmAnimalIn(farm, uid, cropId));
+}
+
+/**
+ * Bjud ett bondgårdsdjur på hö (#1027): gratis, för den som inte kan odla när gården är gömd.
+ * Samma regler som feedFarmAnimalIn, som får låna en portion av djurets favoritgröda. Skörden är
+ * orörd och skrivs inte.
+ * @returns {Promise<{ok: boolean, farm: object, animal?: object, gavTrivsel?: boolean, error?: string}>}
+ */
+export function feedFarmAnimalHay(uid, studentId = currentStudentId()) {
+  return updateFarm(studentId, ["animals"], (farm) => {
+    const foder = FODER_FOR[farm.animals.find((a) => a.uid === uid)?.id];
+    const res = feedFarmAnimalIn({ ...farm, inventoryHarvest: { [foder]: 1 } }, uid, foder);
+    return { ...res, farm: { ...res.farm, inventoryHarvest: farm.inventoryHarvest } };
+  });
 }
 
 /**

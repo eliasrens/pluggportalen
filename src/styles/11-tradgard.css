@@ -106,19 +106,9 @@
   font-weight: 700;
 }
 
-/* "Mina djur"-lådan: mystery-djurens sprite-rigg är höjd-driven (aspect-ratio),
-   så thumbnailen behöver en fast-höjd-ruta för att inte kollapsa. Procedurella
-   SVG-djur skalar redan via .tray-emoji svg. */
-.tray-pet-sprite {
-  display: inline-block;
-  height: 2.6rem;
-  vertical-align: middle;
-}
-
-/* Bondgårdsdjurens placerings-rader i "Mina djur" (#330): konst + namn + tre
+/* Bondgårdsdjurens placerings-rader i laggårdens Verktyg (#330): konst + namn + tre
    platsval (Rummet/Hagen/Ladan). Aktivt val är ifylld knapp (disabled), övriga
    ghost. Raden spänner hela lådans bredd (bryter flex-flödet av tray-kort). */
-.djurtray-farm-hint { flex-basis: 100%; margin: 6px 0 0; }
 .djurtray-farm-rad {
   flex-basis: 100%;
   display: flex;

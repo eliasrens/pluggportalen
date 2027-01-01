@@ -6,8 +6,8 @@
 //   • konsten: fyra tuggsteg (hel, 3/4, 1/2, 1/4) i samma viewBox och storlek
 //   • servern säljer dem (butikVara/kopVara) – en gång – och har samma katalog
 //   • matSteg (data-room.js) och regel-listan i firestore.rules följer katalogen
-//   • rummet: klick = tugga, ritas ovanpå möblerna, fri zon; kamratbesöket visar
-//     steget men har ingen tugga; inget rör appleCount/data-pet.js
+//   • djurens mat (appleCount, data-pet.js) och dekormaten blandas aldrig ihop.
+//     Själva ätandet i rummet: test/rum3d-mat.test.js
 //   • Emoji ≤ 12, bootgrafen orörd, filerna under 400 rader
 // ============================================================================
 
@@ -115,23 +115,9 @@ test("tuggsteget: matSteg läser 1–3, allt annat = hel; regel-listan = katalog
   assert.match(regler, /isSelf\(studentId\) && kopAvatarOk\(\) && brakdrakeOk\(\) && schackOk\(\) && matTuggOk\(\)\) \|\| isAdmin\(\);/);
 });
 
-test("rummet: klick = tugga, fri zon, ritas överst; kamraten ser steget men äter inte; ingen djurmat", () => {
-  const rum = src("src/varld-rum.js");
-  assert.match(rum, /it\.category === "mobler" && !it\.vagg && !it\.mat/, "dekormat i fri zon (isFloorItem)");
-  assert.match(rum, /arMat\(itemIdFromKey\(k\)\) \? 2 : 1/, "ritas ovanpå möblerna");
-  assert.match(rum, /else if \(arMat\(itemIdFromKey\(drag\.id\)\)\) \{\s*tugga\(drag\.id\)/, "klick utan drag = tugga");
-  assert.match(rum, /itemSvg\(id, \{ rot, steg: matSteg\(id\) \}\)/);
-  assert.match(rum, /data\.sparaMatTugga\(id, steg, uppAten\)/);
-  const tugga = rum.match(/function tugga\(key\) \{[\s\S]*?\n  \}/)[0];
-  assert.doesNotMatch(tugga, /apple|petData|pets\b|djur/i, "tuggan rör aldrig djurmaten");
-  const kamrat = src("src/pages-klasskamrat.js");
-  assert.match(kamrat, /itemSvg\(id, \{ rot, steg: data\.matSteg\(sd, id\) \}\)/, "besökaren ser steget");
-  assert.doesNotMatch(kamrat, /sparaMatTugga|tugga\(/, "besökaren kan inte äta");
+test("djurens mat och dekormaten blandas aldrig ihop", () => {
   assert.doesNotMatch(src("src/data-pet.js"), /matTugg|mat-katalog/);
-  const spara = src("src/data-room.js").match(/export async function sparaMatTugga[\s\S]*?\n\}/)[0];
-  assert.match(spara, /deleteField\(\)/);
-  assert.match(spara, /\.placements`\] = uppAten\.placements/, "fjärde tuggan tar bort placeringen i samma skrivning");
-  assert.doesNotMatch(spara, /apple|coins|ownedItems/);
+  assert.doesNotMatch(src("src/rum3d/rum-mat.js"), /apple|data-pet|floorApples/i, "tuggan rör aldrig djurmaten");
 });
 
 test("Emoji ≤ 12 i namn och emoji-fallback (#590)", () => {

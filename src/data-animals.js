@@ -3,7 +3,7 @@
 // ----------------------------------------------------------------------------
 // Additiv systermodul till data.js (samma mönster som data-pet.js): allt som
 // rör studentData.roomAnimals – de VANLIGA djuren från shoppen (hund, katt,
-// kanin …). De är LEVANDE och promenerar omkring i rummet (rum-promenad.js)
+// kanin …). De är LEVANDE och går omkring i rummet (rum3d/djur-gang.js)
 // men till skillnad från mystery-djuren (studentData.pets, data-pet.js):
 //   * FAST storlek – ingen tillväxt, inga steg, ingen feedCount.
 //   * INGEN mat – de blir aldrig hungriga och ignorerar Mysterymat helt
@@ -20,9 +20,9 @@
 //                                pos i procent av rumsscenen.
 //                                name = elevens eget namn (sträng) eller null –
 //                                saneras med cleanPetName (samma som mystery-djur).
-//                                stowed = true → djuret är UNDANSTUVAT ("Mina
-//                                djur"): det syns inte i rummet men räknas som
-//                                ägt (kan läggas tillbaka). Se setAnimalStowed.
+//                                stowed = true → undanstuvat i 2D-rummet. pos och
+//                                stowed skrivs inte längre, men ligger kvar så att
+//                                det går att gå tillbaka (docs/RUM-3D.md).
 //
 // Bakåtkompatibilitet (uid): äldre poster saknar uid – de hade ett djur per art,
 // så artens id är unikt & stabilt och används då som uid (a.uid || a.id). Nya
@@ -35,7 +35,7 @@
 // Bakåtkompatibilitet: djur som köptes när de var statiska möbler ligger i
 // studentData.ownedItems (+ ev. room.placements). De läses in som roomAnimals
 // vid rendering (legacy-merge i animalsFromData) och skrivs ner till
-// roomAnimals första gången en position sparas – ownedItems lämnas orörd.
+// roomAnimals första gången ett djur döps – ownedItems lämnas orörd.
 // ============================================================================
 
 import { db } from "./firebase-config.js";
@@ -95,38 +95,10 @@ export function animalsFromData(data) {
 // som också skriver ägarbeviset agdaDjur.<uid> = art-id.
 
 /**
- * Spara de vanliga djurens positioner: { [uid]: { x, y } } (procent, per instans).
- * Skriver ner hela den aktuella listan (inkl. legacy-merge från ownedItems,
- * som därmed blir riktiga roomAnimals-poster första gången).
- * @returns {Promise<{animals: object[]}>}
- */
-export async function saveAnimalPositions(positions, studentId = currentStudentId()) {
-  if (!studentId) throw new Error("Ingen elev inloggad.");
-  const ref = doc(db, "studentData", studentId);
-  const result = await runTransaction(db, async (tx) => {
-    const snap = await tx.get(ref);
-    if (!snap.exists()) return { animals: [] };
-    const animals = animalsFromData(snap.data());
-    let changed = false;
-    const next = animals.map((a) => {
-      const pos = positions[a.uid];
-      if (!pos || !Number.isFinite(pos.x) || !Number.isFinite(pos.y)) return a;
-      changed = true;
-      return { ...a, pos: { x: pos.x, y: pos.y } };
-    });
-    if (!changed) return { animals };
-    tx.update(ref, { roomAnimals: next });
-    return { animals: next };
-  });
-  invalidateStudentData(studentId); // roomAnimals kan ha ändrats (#274)
-  return result;
-}
-
-/**
  * Döp (eller döp om) ett vanligt djur (per instans-uid). Namnet saneras precis
  * som mystery-djurens (cleanPetName: trimmat, maxlängd, utan HTML-tecken).
  * Skriver ner hela listan (inkl. ev. legacy-merge från ownedItems) i EN
- * transaktion – samma mönster som saveAnimalPositions och setPetName i data-pet.js.
+ * transaktion – samma mönster som setPetName i data-pet.js.
  * @returns {Promise<{ok: boolean, animal: object|null, animals: object[]}>}
  */
 export async function saveAnimalName(animalUid, name, studentId = currentStudentId()) {
@@ -140,31 +112,6 @@ export async function saveAnimalName(animalUid, name, studentId = currentStudent
     const i = animals.findIndex((a) => a.uid === animalUid);
     if (i === -1) return { ok: false, animal: null, animals };
     const next = animals.map((a) => (a.uid === animalUid ? { ...a, name: clean } : a));
-    tx.update(ref, { roomAnimals: next });
-    return { ok: true, animal: next[i], animals: next };
-  });
-  if (result.ok) invalidateStudentData(studentId); // roomAnimals ändrat (#274)
-  return result;
-}
-
-/**
- * Stuva undan / lägg tillbaka ett vanligt djur (per instans-uid): sätter
- * roomAnimals-postens stowed-flagga. Djuret TAPPAS aldrig – det ligger kvar i
- * roomAnimals (räknas fortfarande som ägt) men ritas inte i rummet när stowed:true.
- * Skriver ner hela listan (inkl. ev. legacy-merge) i EN transaktion – samma
- * mönster som saveAnimalName.
- * @returns {Promise<{ok: boolean, animal: object|null, animals: object[]}>}
- */
-export async function setAnimalStowed(animalUid, stowed, studentId = currentStudentId()) {
-  if (!studentId) throw new Error("Ingen elev inloggad.");
-  const ref = doc(db, "studentData", studentId);
-  const result = await runTransaction(db, async (tx) => {
-    const snap = await tx.get(ref);
-    if (!snap.exists()) return { ok: false, animal: null, animals: [] };
-    const animals = animalsFromData(snap.data());
-    const i = animals.findIndex((a) => a.uid === animalUid);
-    if (i === -1) return { ok: false, animal: null, animals };
-    const next = animals.map((a) => (a.uid === animalUid ? { ...a, stowed: !!stowed } : a));
     tx.update(ref, { roomAnimals: next });
     return { ok: true, animal: next[i], animals: next };
   });

@@ -43,7 +43,7 @@
   --z-bubbla: 6;        /* pratbubblor & tooltips (kc-bubbla) */
   --z-scen-hint: 8;     /* hint-remsa nederst i scenen (hus-hint) */
   --z-scen-ui: 12;      /* scenens overlay-kontrollskikt (varld-ui) */
-  --z-panel: 14;        /* flytande scen-paneler (varld-petpanel) */
+  --z-panel: 14;        /* flytande scen-paneler */
   --z-meny: 16;         /* popover-menyer i scenen (varld-verktyg-meny, varld-klass-stats) */
 
   /* 2) App-ram (sidnivå) */

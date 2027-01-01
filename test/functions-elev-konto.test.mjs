@@ -114,6 +114,9 @@ async function saMatch(sid, format, over = {}) {
   await adb.doc(`liveSessions/${sid}/players/ek-elev`).set({ uid: "ek-elev", name: "ek-elev", classId: KLASS });
 }
 
+// Väljer bland det eleven själv har öppnat: den som inte är med har inget att välja.
+const INGET_VAL = ["guldrushChooseVictim", "datakuppChooseTarget", "datakuppGuessCode"];
+
 test("matchfunktionerna: konto utan elevdokument och elever som inte gått med nekas", async () => {
   await saMatch("ek-gr", "guldrush");
   await saMatch("ek-dk", "datakuppen");
@@ -127,14 +130,14 @@ test("matchfunktionerna: konto utan elevdokument och elever som inte gått med n
   };
   const data = (sid) => ({
     sid, sessionId: sid, attemptId: "ekforsok01", q: { a: 2, b: 3, op: "mul" }, a: 2, b: 3, answer: 6, seq: 0, nr: 1,
-    qid: "2x3", index: 0, victimUid: "ek-elev", targetUid: "ek-elev", uid: "ek-elev", plats: "p1", code: "x", fel: [],
+    qid: "2x3", index: 0, victimUid: "ek-elev", targetUid: "ek-elev", uid: "ek-elev", x: 1, z: 1, code: "123456", fel: [],
   });
   for (const [sid, namn] of Object.entries(FN)) {
     for (const n of namn) {
       for (const uid of ["ek-utan", "ek-kompis", "ek-annan"]) {
         const r = await som(uid, n, data(sid));
-        // Formfel får komma före kontrollen – men aldrig ett svar med uppgifter.
-        assert.ok(["permission-denied", "invalid-argument", "failed-precondition"].includes(r.kod), `${n} som ${uid}: ${JSON.stringify(r)}`);
+        // Hela formen är rätt, så svaret kommer från behörigheten (eller från att eleven inget har att välja).
+        assert.equal(r.kod, INGET_VAL.includes(n) ? "failed-precondition" : "permission-denied", `${n} som ${uid}: ${JSON.stringify(r)}`);
       }
     }
   }

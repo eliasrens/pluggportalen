@@ -43,6 +43,8 @@ mdVanskap/{matchId}(/privat|/facit/{uid}) ← Matchdagen (#874): en vänskapsmat
 mdVanskapElev/{uid}                      ← Matchdagen (#874): spärren och dagens antal vänskapsmatcher – bara servern skriver
 mdTopplista/skolan                       ← Matchdagen (#880): topp 5 per årskurs – bara servern skriver (varje timme)
 mathCompetitions/{cid}/…                 ← Mattematchen (#457), se "Mattematchen & Live"
+mattematchKlass/{cid}_{classId}          ← Mattematchen: klassens kopia av tävlingen (#1011), se "Mattematchen & Live"
+hittaRattPokaler/{uid}                   ← Hitta rätt!: kartorna eleven leder (#1011) – bara servern skriver, se HITTA-RATT-ARKITEKTUR.md §3.2
 liveSessions/{sid}/…                     ← Live-matcher (#457), se "Mattematchen & Live"
 liveClock/{uid}                          ← Live: klocksynk per inloggad (#460)
 classCenters/{classId}/…                 ← Klasscentret (#476–): Klass-EXP, crowdfunding, layout, pokaler
@@ -459,11 +461,12 @@ avstängning gäller därför direkt, utan ny token.
 | `ownedCounts`| map    | `{ [itemId]: antal }` – hur många exemplar eleven äger av **multi-saker** (möbler/dekor, `isMultiItem`). Saknas ett id men finns i `ownedItems` räknas det som **1** (bakåtkompat). Köp via callablen `butikKop` (#854, `src/butik-core.js`); `ownedCount` i `src/klass-membership.js`. Vanliga djur (husdjur) räknas i stället per instans i `roomAnimals`. |
 | `avatarItems`| array  | Id:n på klädsaker eleven bär på avataren (delmängd av `ownedItems`) |
 | `roomAnimals`| array  | **Vanliga djuren** (köpbara promenerande djur, `src/data-animals.js`): `{ uid, id, pos:{x,y}, name, stowed }`. `id` = arten (shop-id, "hund"), `uid` = unik **instans** – eleven får äga **flera** av samma art. Legacy-poster utan `uid` använder art-id:t som uid. |
-| `room`       | map    | **Grundrummet (rum 0)** – `{ placements: { [key]: { x, y } }, paletteId, window }` – `x`/`y` i **procent** (0–100) av rummet. `key` är ett sak-id ("soffa") för ett exemplar, eller `"<id>#<n>"` ("soffa#2") för **flera exemplar** av samma möbel/dekor (`itemIdFromKey` härleder sak-id:t). `paletteId` är elevens färgpalett för hus & väggar (`src/room-palettes.js`, default `"persika"`; golvet färgas aldrig om). `window` = fönstrets läge `{ x, y, removed }`. **Riktning (#699):** en placering kan även bära valfria `rot` (heltal 1–3: 1 = sidan, 2 = bakifrån, 3 = andra sidan) och `flip` (`true` = spegelvänd). Saknas fälten = framifrån och ovänd, precis som förr (0/false skrivs aldrig). `rot` gäller bara saker med extra vyer (`src/art-furniture-vyer*.js`), `flip` alla saker utom de med text (`text: true` i konsten) – annars ignoreras fälten vid ritning. Hjälpare i `src/art-items.js` (`itemRiktning`, `vridPlacering`, `riktningsFalt`). |
-| `extraRooms` | map    | **Fler rum** (husuppgradering, `src/data-room.js`): map keyad på `"0"`,`"1"`,… där `"0"` = rum **#2**. Varje värde har samma form som `room` (`{ placements, paletteId, window }`). Antalet upplåsta extra rum = antal ägda rums-uppgraderingar (`rum-2`/`rum-3`/`rum-4` och de små `rum-litet-1..3` i `ownedItems`, se `roomUpgradeCount`). **Rumsstorleken** (#926) sparas inte: `getRooms(sd)[i].storlek` (`"normal"` \| `"litet"`) härleds ur vilket köp som låste upp rummet – se "Små rum" under Rum nedan. `getRooms(sd)` presenterar allt som en 0-indexerad lista `[rum0, rum1, …]` (rum → rooms[0], bakåtkompatibelt: saknas `extraRooms` funkar enrums-hus oförändrat). Rum 0:s `paletteId` är även husets **exteriör**-palett; extra rums palett rör bara det rummets väggar. |
+| `room`       | map    | **Grundrummet (rum 0)** – `{ placements: { [key]: { x, y } }, paletteId, window }` – `x`/`y` i **procent** (0–100) av rummet. `key` är ett sak-id ("soffa") för ett exemplar, eller `"<id>#<n>"` ("soffa#2") för **flera exemplar** av samma möbel/dekor (`itemIdFromKey` härleder sak-id:t). `paletteId` är elevens färgpalett för hus & väggar (`src/room-palettes.js`, default `"persika"`; golvet färgas aldrig om). `window` = fönstrets läge `{ x, y, removed }`. **Riktning (#699):** en placering kan även bära valfria `rot` (heltal 1–3: 1 = sidan, 2 = bakifrån, 3 = andra sidan) och `flip` (`true` = spegelvänd). Saknas fälten = framifrån och ovänd, precis som förr (0/false skrivs aldrig). `rot` gäller bara saker med extra vyer (`src/art-furniture-vyer*.js`), `flip` alla saker utom de med text (`text: true` i konsten) – annars ignoreras fälten vid ritning. Hjälpare i `src/art-items.js` (`itemRiktning`, `vridPlacering`, `riktningsFalt`). **`tre`** (#1009) = samma rum i 3D, med egna platser – se "Rummet i 3D" under Rum nedan. |
+| `extraRooms` | map    | **Fler rum** (husuppgradering, `src/data-room.js`): map keyad på `"0"`,`"1"`,… där `"0"` = rum **#2**. Varje värde har samma form som `room` (`{ placements, paletteId, window }`). Antalet upplåsta extra rum = antal ägda rums-uppgraderingar (`rum-2`/`rum-3`/`rum-4` och de små `rum-litet-1..3` i `ownedItems`, se `roomUpgradeCount`). **Rumsstorleken** (#926) sparas inte: `getRooms(sd)[i].storlek` (`"normal"` \| `"litet"`) härleds ur vilket köp som låste upp rummet – se "Små rum" under Rum nedan. `getRooms(sd)` presenterar allt som en 0-indexerad lista `[rum0, rum1, …]` (rum → rooms[0], bakåtkompatibelt: saknas `extraRooms` funkar enrums-hus oförändrat). Rum 0:s `paletteId` är även husets **exteriör**-palett; extra rums palett rör bara det rummets väggar. Även `extraRooms.<n>.tre` (3D, #1009). |
 | `garden`     | map    | **Trädgården** – köpta utomhussaker placerade runt huset i ute-vyn: `{ placements: { [key]: { x, y, scen?, rot?, flip? } } }`, `x`/`y` i **procent** (0–100) av scenen. `key` = sak-id ("trad") eller `"<id>#<n>"` för **flera exemplar** (kategori `tradgard`, se `MULTI_CATEGORIES`). `scen: "gard"` (#356) = saken står i **gårds-scenen** (baksidan, placerad via gård-vyns 🧰 Verktyg-låda); saknas fältet = framsidans ute-scen (**bakåtkompatibelt**). `rot`/`flip` (#699) = riktning som i `room.placements` (i dag bara `flip` för trädgårdssaker – ingen har extra vyer). Skilt från `room` (rör aldrig rummet). **Bakåtkompatibelt:** saknas fältet är trädgården tom. Ägande via `ownedItems`/`ownedCounts`; helpers `getGardenFrom`/`saveGarden` i `src/data-room.js`, rendering/placering i `src/varld-tradgard.js`. |
 | `husSkalId`  | string/null | Aktivt husskal (byter husets exteriör); `null` = default-stugan |
 | `husLast`    | bool   | `true` = huset är **låst**: en klasskamrats läs-vy (`src/pages-klasskamrat.js`) visar `🔒 Låst` i stället för rummet. Toggle i verktygsmenyn (`src/pages-varld.js`); delad hjälpare `isHouseLocked(studentData)` i `src/data-room.js`. Husets exteriör i byn påverkas inte. |
+| `rumstid`    | map    | **Rumstid i 3D-rummet** (#1022, `src/rum3d/rumstid-spara.js`): `{ dag, anvant, snabb }`. `dag` = svensk dag "ÅÅÅÅ-MM-DD", `anvant` = sekunder eleven har varit i rummet den dagen, `snabb` = sekunder hen har räknat ihop i rutan (högst 300). En annan dag än i dag betyder 0 och 0. Skrivs av eleven, högst en gång i minuten och när hen lämnar rummet, och bara när alla klasser har `rumstid: true`. Mynten räknas inte in här: de läses ur `myntDag/{dag}` |
 | `avatarId`   | string | Vald avatar (spegel av `students`). Köpbara avatarer (#694, `category: "avatar"`, katalogen i `src/avatars.js`) kräver att id:t finns i `ownedItems` – regeln `kopAvatarOk` |
 | `avatarChosen` | bool | `true` när eleven själv valt grundavatar (styr avatarvalet vid första inloggning) |
 | `readingLevel` | number | **Borttaget (#531).** Gamla läsnivån (1–3, #154). Skrivs inte längre i nya elevdokument; finns kvar i äldre dokument men ignoreras. Läsresans nivå är `lasresa.level`. |
@@ -477,7 +480,7 @@ avstängning gäller därför direkt, utan ny token.
 | `amneslasning` | map | **Ämnesläsning** (#671, `docs/UTVECKLINGSUPPDRAG_AMNESLASNING.md`): `{ areas: { [areaId]: { subjectId, read: { [textId]: { count, lastAt } }, currentTextId, currentStartedAt, totals } }, totals, updatedAt }` – läst-lista med tidpunkt (`count` = antal läsningar, styr omläsningstrappan för mynten) och påbörjad text per område. Ämnesläsningen har INGEN egen nivå: den läser och uppdaterar `lasresa`s dolda nivå + streaks (tak 7 uppåt, fritt nedåt) men rör aldrig resan (`worldId`, `stepInWorld`, `seenTextIds`, `currentTextId`, totaler). `totals` (#674, per område + för all ämnesläsning) = `{ totalTexts, totalQuestions, totalCorrect, totalIncorrect, moneyEarned, catStats }` (samma namn som `lasresa`), denormaliserade i textavslutets transaktion så att lärarvyerna (Läsresans källfilter, Per område) klarar sig med detta dokument. Kärna `src/amneslasning/`, brygga `src/data-amneslasning.js`. |
 | `kcDonation` | string | Klasscentret (#500): `"<classId>/<donationId>"` för elevens senaste donation – skrivs i samma batch som myntavdraget så att ett avdrag bara kan betala EN donationspost (se Crowdfunding). Läses inte av appen. |
 | `schack` | map | **Schack** (#779, `docs/SCHACK.md` §12.5): `{ datorPartier, aktivtParti, lektioner, pussel, pokaler }`. `datorPartier` = antal avslutade partier mot datorn – eleven ökar räknaren själv med en skrivning (`schack-moln.js` `datorPartiKlart`, fältväg + `increment(1)`). `aktivtParti` = serverns spärr "ett parti mot kompis åt gången" (partiId medan partiet pågår, `null` annars) – sätts och nollas av Cloud Functions i samma transaktion som partiet skapas/avslutas. Regeln `schackOk` tillåter bara nycklarna `datorPartier` (heltal, aldrig nedåt, högst +1 per skrivning), `aktivtParti` (oförändrad), `lektioner` och `pussel` (nedan). Lärare (årskurskonto) skriver det aldrig. Kompispartier räknas i `schackKlass.tabell`. **`lektioner`** (#790, `docs/SCHACK.md` §15) = guiden "Lär dig schack": `{ "1": 3, "2": 1, … }` – lektionsnummer 1–12 → bästa antal stjärnor 1–3. Eleven skriver EN fältväg (`schack.lektioner.<nr>`) när en lektion blir klar med ett bättre resultat (`lektionKlar`); `schackOk` kräver en map med högst 12 kända nycklar, heltal 1–3, och att en lektions stjärnor aldrig sänks eller tas bort. **`pussel`** (#791, `docs/SCHACK.md` §16) = pusslen: `{ ett: { losta, senast }, tva: { losta, senast } }` (Matt i ett / Matt i två drag) – `senast` = numret (1, 2, …) på det senast lösta nya pusslet i den statiska banken `src/schack/pussel/*.json`, `losta` = antal lösta nya pussel. Eleven skriver EN gång per nytt löst pussel (nummer > `senast`): fältvägarna `schack.pussel.<sort>.losta` (`increment(1)`) och `.senast` (= numret) i samma `updateDoc` (`pusselLost`); att göra om ett gammalt pussel skriver inget. Var eleven står (även efter "Hoppa över") ligger bara i `localStorage`. `schackOk` → `schackPusselOk`: bara `ett`/`tva`, var och en bara `losta`/`senast` (heltal), `losta` ökar med högst 1 och sjunker aldrig, `senast` sjunker aldrig, `losta ≤ senast ≤ 1000`, en sort tas aldrig bort. **`pokaler`** (#798, `docs/SCHACK.md` §18) = schackets pokaler `{ damen: ms }` ("Damens besegrare", första vinsten mot Damen) – **bara Cloud Functions** skriver den, i samma transaktion som mynten och kvittot `schackMynt/{uid}`; `schackOk` nekar varje klientändring (`!('pokaler' in d)`). Huset ritar pokalen ur den (ingen extra läsning). |
-| `matTugg` | map | **Dekormatens tuggsteg** (#925): `{ "<rätt-id>": 1 \| 2 \| 3 }` – hur många fjärdedelar av rätten som är uppätna (1 = 3/4 kvar, 2 = 1/2, 3 = 1/4). Saknas id:t = hel. Se "Dekormat" under Shop nedan. Saknas fältet = inget är uppätet. |
+| `matTugg` | map | **Dekormatens tuggsteg** (#925): `{ "<rätt-id>": 1 \| 2 \| 3 }` – hur många fjärdedelar av rätten som är uppätna (1 = 3/4 kvar, 2 = 1/2, 3 = 1/4). Saknas id:t = hel. Se "Dekormat" under Shop nedan. Saknas fältet = inget är uppätet. Delas av 2D- och 3D-rummet. |
 | `brakdrake` | map | **Bråkresans drake i huset** (#706/#714): `{ id, level, name, pos, stowed, room }` – servern skapar den vid kläckningen och håller `level`/`name` aktuella; eleven skriver bara placeringen (`pos`, `room`, `stowed` – reglerna nekar resten, #750). Se "Bråkresan" nedan. Saknas = ingen kläckt drake. |
 
 ### `studentData/{studentId}/lasresaAttempts/{autoId}` – Läsresan-försök (#399)
@@ -704,6 +707,9 @@ djurets `feedCount`. Äpplet är en `mat`-kategori-vara i `src/shop-items.js`
 
 ### `studentData.farm` – gården
 
+**Gården är gömd (#1027)** medan `GARDEN_SYNS` i `src/gard-syns.js` är `false`. Fälten ligger kvar. Då skriver appen bara
+`trivsel`, `lastFedAt`, `lastGiftAt` och `name` på djuren, och `inventoryHarvest.crop_berries` när eleven ger ett magiskt bär.
+
 Gård-expansionens tillstånd (epic trädgård/gård, grundlagd i #327). All ren
 tillståndslogik (validering, tillväxt, skörd, placeringar) ligger browser-fritt
 i [`src/farm-core.js`](../src/farm-core.js) (enhetstestad, `test/farm-core.test.js`);
@@ -801,9 +807,10 @@ flera klasser utan extra kopplingsdata).
 | `assignedAreas` | array\<Assignment\>   | Aktiva/tilldelade arbetsområden (valfritt, se nedan) |
 | `lock`          | ClassLock             | Fokusläge (#436): klassen låst till ETT mål till ett klockslag (valfritt, se nedan) |
 | `schema`        | ClassSchema           | Veckoschema (#900): klassens lektioner (dag, tid, ämne) – under en lektion ser eleverna bara lektionens ämne (valfritt, se nedan) |
+| `rumstid`       | bool                  | Rumstid (#1022): `true` = klockan går i elevernas 3D-rum. Saknas fältet, eller är det något annat än `true`, är läget av. Går eleven i flera klasser gäller klockan bara om **alla** klasserna har `true`. Skrivs av lärare med klassen (#1023), läsbart för klassen. |
 | `hiddenModules` / `enabledModules` | array\<string\> | Moduler som döljs (#412) respektive opt-in-moduler som slås på (#605) för hela klassen. `enabledModules` får också innehålla `"matchdagen"` (#876, hela klassen). |
-| `matchdagenInst` | map | Matchdagen (#876): klassens frågeinställningar, samma form som `matchdagenInst/{uid}` nedan (med `updatedAt`/`updatedBy`). Gäller elever utan egna. Läsbart för alla riktiga konton, skrivs av lärare med klassen (Elever → Anpassningar per elev → Hela klassen). Saknas = "Samma som Plugga" (#899), utan synliga områden med frågor multiplikationstabellerna 0–10. |
-| `elevModuler`   | map uid → array\<string\> | Moduler per ELEV (#867): `{ [uid]: ["matchdagen"] }` – modulen syns för de listade eleverna (`perElev` i `STUDENT_MODULES`). Högst 100 elever, bara klassens `studentIds` som nycklar, i dag bara listan `["matchdagen"]`. Läsbart för alla riktiga konton (elevens meny), skrivs av lärare med klassen (Elever → Anpassningar per elev). En elev utan modul har ingen nyckel. Se [MATCHDAGEN.md](MATCHDAGEN.md). |
+| `matchdagenInst` | map | Matchdagen (#876): klassens frågeinställningar, samma form som `matchdagenInst/{uid}` nedan (med `updatedAt`/`updatedBy`). Gäller elever utan egna. Läsbart för klassen, skrivs av lärare med klassen (Elever → Anpassningar per elev → Hela klassen). Saknas = "Samma som Plugga" (#899), utan synliga områden med frågor multiplikationstabellerna 0–10. |
+| `elevModuler`   | map uid → array\<string\> | Moduler per ELEV (#867): `{ [uid]: ["matchdagen"] }` – modulen syns för de listade eleverna (`perElev` i `STUDENT_MODULES`). Högst 100 elever, bara klassens `studentIds` som nycklar, i dag bara listan `["matchdagen"]`. Läsbart för klassen (elevens meny), skrivs av lärare med klassen (Elever → Anpassningar per elev). En elev utan modul har ingen nyckel. Se [MATCHDAGEN.md](MATCHDAGEN.md). |
 | `lasresaStartLevel10` | int 1–10      | Läsresans startnivå (#505, skala 1–10 i #519) för klassens elever som INTE börjat Läsresan (saknar `studentData.lasresa`) och nya elever. Saknas = 4. Påverkar inte elever som är igång. Bara lärare skriver (regeln validerar heltal 1–10; ⚠️ rules-deploy). Se [LASRESAN.md](LASRESAN.md). |
 | `lasresaStartLevel` | int 1–7           | SPEGEL av startnivån i gammal skala (ny − 3, klampad 1–7) för gamla cachade klienter. Skrivs alltid tillsammans med `lasresaStartLevel10`. Finns bara detta fält är värdet gammalt och tolkas +3 (gammal 3 → 6). |
 
@@ -847,7 +854,7 @@ subjectId | null }` – vilket ämne en inlärningsmodul hör till; nycklarna ä
 moduler med `amnesTips` (`lasresan`, `mattematchen`, `hittaratt`, `ekvationsresan`,
 `brakresan`, `schack` – alltid `null`) och `"matchdagen:tabeller"`. En saknad nyckel gissas
 ur ämnenas namn. `updatedAt` = serverns tid, `updatedBy` = läraren. Ett ämne som inte längre
-finns gör lektionen overksam. Läsbart för alla riktiga konton (elevens klient bevakar redan
+finns gör lektionen overksam. Läsbart för klassen (elevens klient bevakar redan
 klassdokumentet – 0 nya läsningar), skrivs av lärare med klassen (`hasClass`); reglerna
 prövar formen, taket 60 och kopplingen – lektionernas innehåll prövar klienten
 (`normalizeSchema` släpper en ogiltig lektion; uttrycksgränsen 1000). Logik:
@@ -918,7 +925,7 @@ i [`src/class-projection-entries.js`](../src/class-projection-entries.js)
 (`normalizeClassProject(s)`, `applyProjectDonation`, `isProjectFunded` –
 enhetstestade i `test/class-projects.test.js`).
 
-**Säkerhetsregler:** speglar `classProjections` – läsning för alla riktiga konton,
+**Säkerhetsregler:** speglar `classProjections` – läsning för klassen och lärare,
 skrivning för **klassmedlem** (`request.auth.uid ∈ classes/{classId}.studentIds`)
 eller lärare (`isClassMember` i `firestore.rules`; regeltester i
 `test/firestore-rules-class-docs.test.js`).
@@ -1033,7 +1040,7 @@ Ingen städning: en avslutad match ligger kvar (~10–20 kB med banken). ⚠️ 
 
 ### `mdTopplista/skolan` – topplistan per årskurs (#880)
 
-Skrivs bara av Cloud Functions (`mdTopplista`, schemalagd varje timme – docs/MATCHDAGEN.md §21); varje riktigt konto läser.
+Skrivs bara av Cloud Functions (`mdTopplista`, schemalagd varje timme – docs/MATCHDAGEN.md §21); lärare läser.
 
 | Fält | Typ | Beskrivning |
 | --- | --- | --- |
@@ -1141,20 +1148,24 @@ fråga). "Totalt i multiplikation" = två `count()` på `collectionGroup("answer
 collection-group-fält `answers.uid` + sammansatt `uid,isCorrect`); utan index
 visar elevdetaljen bara "inte tillgänglig".
 
-**Elevens synlighet (#458):** `mm-watch.js` håller EN onSnapshot-fråga
-`mathCompetitions where participatingClassIds array-contains-any [elevens klasser]`
-(enkelfälts-index) + timer till nästa `startAt`/`endAt` → menylänken 🧮 visas/döljs
-automatiskt. Frågan returnerar även klassens gamla (avslutade) tävlingar – få per
-klass, filtreras i klienten (ett `endAt`-filter skulle kräva sammansatt index).
+**Elevens synlighet (#458):** `mm-watch.js` håller EN onSnapshot-fråga på klassernas
+egna kopior, `mattematchKlass where classId in [elevens klasser] and status in
+["active", "stopped"]` (enkelfälts-index) + timer till nästa `startAt`/`endAt` →
+menylänken 🧮 visas/döljs automatiskt. En avslutad tävling försvinner ur svaret.
+Eleven läser aldrig `mathCompetitions/{cid}`: dokumentet bär alla klassers id och,
+efter avslut, `result`. Listan 🏆 är klassens Topp 25 ("Din klass"); Topp 25 för alla
+klasser och Klasskampen visas när `MELLAN_KLASSER` (`src/gamemode-visibility.js`)
+är på.
 
 ```
 mathCompetitions/{cid}                               ← MathCompetition (lärare)
 mathCompetitions/{cid}/answers/{attemptId}           ← ett svar (create-only)
 mathCompetitions/{cid}/liveAnswers/{attemptId}       ← ett Live-svar som räknats in (#847, create-only)
 mathCompetitions/{cid}/studentStats/{uid}            ← PRIVAT elevstatistik (cache)
-mathCompetitions/{cid}/scores/{uid}                  ← PUBLIK topplistepost (Topp 25)
+mathCompetitions/{cid}/scores/{uid}                  ← klassens topplistepost (Topp 25)
 mathCompetitions/{cid}/classCounters/{classId}_{n}   ← shardad klassräknare (Klasskamp)
 studentData/{uid}/mmMynt/{dag}                       ← MM-sidans pluggmynt: dagsräknare (#846)
+mattematchKlass/{cid}_{classId}                      ← klassens kopia av tävlingen: namn, tider, läge (#1011)
 liveSessions/{sid}                                   ← LiveSession (lärare)
 liveSessions/{sid}/answers/{attemptId}               ← ett Live-svar (create-only)
 liveSessions/{sid}/players/{uid}                     ← närvaro/"redo" + elevens matchresultat
@@ -1242,9 +1253,10 @@ Ingen backend finns – `firestore.rules` är servervalideringen. Varje svar bli
 
 **⚠️ DEPLOY KRÄVS:** `firebase deploy --only firestore:rules` – inget är deployat
 (inkl. #460:s matchslut-regel och `liveClock`).
-Index: Topp 25 (`scores` orderBy `correct` desc) och Live-listan
-(`liveSessions` where `participatingClassIds` array-contains) klarar sig med
-automatiska enkelfälts-index; kombineras `status`-filter krävs ett sammansatt index.
+Index: Topp 25 för alla klasser (`scores` orderBy `correct` desc) och lärarens Live-lista
+klarar sig med automatiska enkelfälts-index. Klassens Topp 25 (`scores`: `classId`,
+`correct` desc) och elevens Live-lista (`liveSessions`: `participatingClassIds`, `status`)
+har sammansatta index i `firestore.indexes.json`.
 
 ### `mathCompetitions/{cid}` – MathCompetition
 
@@ -1265,6 +1277,15 @@ automatiska enkelfälts-index; kombineras `status`-filter krävs ett sammansatt 
 **Nollställning** (med tydlig bekräftelse) = läraren raderar `answers`,
 `liveAnswers`, `studentStats`, `scores`, `classCounters` under tävlingen. Avslutade tävlingar
 ligger kvar = **historik** (`result` + alla underdokument).
+
+### `mattematchKlass/{cid}_{classId}` – klassens kopia (#1011)
+
+`{ tavlingId, classId, name, startAt, endAt, status, counterShards }` – alltid alla sju
+fälten, aldrig `result` eller vilka andra klasser som är med. Det är den här eleven
+läser. Lärarens klient skriver hela kopian för varje klass i **samma** skrivning som
+tävlingen (`mm-teacher-data.js`, formen i `mm-klasskopia.js`) och tar bort kopian för en
+klass som inte längre är med. `admin/backfill-mattematch-klass.mjs` jämför kopiorna med
+tävlingarna och rättar dem.
 
 ### `mathCompetitions/{cid}/answers/{attemptId}` – MathAnswer (även Live-svar)
 
@@ -1307,17 +1328,17 @@ räknarna direkt i sin egen transaktion utan ankare
 7×7 en gång). Totalt = `correct + incorrect`; procent räknas i klienten.
 Läses av eleven själv (📊) och lärare (klassöversikt/elevdetalj). Saknade fält = 0.
 
-### `mathCompetitions/{cid}/scores/{uid}` – topplistepost (publik)
+### `mathCompetitions/{cid}/scores/{uid}` – topplistepost (klassen)
 
 `{ uid, classId, name, correct, lastAttemptId, lastAt }` – bara det Topp 25
-behöver. Elever får läsa enstaka poster och **lista högst 25** (`limit(25)`),
-läraren allt. Skapas vid elevens första rätta svar.
+behöver. Elever läser och **listar högst 25** (`classId ==`, `limit(25)`) ur sina
+egna klasser, läraren allt. Skapas vid elevens första rätta svar.
 
 ### `mathCompetitions/{cid}/classCounters/{classId}_{shard}` – Klasskamp
 
 `{ classId, shard, correct, lastAttemptId, lastAt }`. Klassens rätt = summan av
 klassens shards; **Klasskamp = rätt / `classes/{classId}.studentIds.length`**
-(1 decimal). Läsbar för alla riktiga konton.
+(1 decimal). Läsbar för klassen och lärare.
 
 ### `liveSessions/{sid}` – LiveSession
 
@@ -1348,8 +1369,20 @@ klassens shards; **Klasskamp = rätt / `classes/{classId}.studentIds.length`**
 
 - Bara lärare skapar/ändrar, och **alla lärare** får styra alla sessioner.
   `gameMode`, `answerKind`, klasser, längd, nedräkning och shards låses när matchen startat.
-- Alla riktiga konton läser sessionen (eleven hittar sin lobby med
-  `where("participatingClassIds","array-contains",klassId)` + onSnapshot).
+- Eleven läser matcherna där någon av hens klasser är med och hittar sin lobby med
+  `where("status","in",["lobby","live"])` + `where("participatingClassIds",
+  "array-contains-any",[egna klasser])` + onSnapshot (`watchMyActiveSessions`). Läraren
+  läser alla. En avslutad match mellan klasser läses av eleven i en timme: `result` bär
+  namn ur alla klasser i matchen. Samma gräns gäller formatens gemensamma dokument
+  (`sbScores`, `gr*`, `dk*`, `msPublic`; `liveDeltagare` i reglerna) och Meteorstormens
+  funktioner för läget och resultatet (`assertVisas`). Utan `finishedAt` räknas matchen
+  som utgången. En match med en klass har ingen gräns. För dokumenten krävs också att
+  eleven går i någon av matchens klasser (`students.classIds`), i funktionerna när matchen
+  är avslutad. `grPublic` och `dkPublic` (bara
+  frågetexter) följer klassen.
+- **En klass per ny match (#1011):** reglerna kräver exakt en klass vid skapandet, och
+  formuläret följer `MELLAN_KLASSER.live` (`src/gamemode-visibility.js`). En match med
+  flera klasser som redan finns kan startas, styras och avslutas.
 - **Timer:** alla klienter räknar `endsAt` (eller `startedAt + …`) mot sin
   server-korrigerade klocka – aldrig en lokal lärartimer. Reglerna räknar slutet
   ur `startedAt`, så ett saknat `endsAt` stoppar aldrig matchen.
@@ -1572,7 +1605,7 @@ antal frågor i ögonblicksbilden). Övergångar: STARTA, `endsAt`, avsluta,
 auto-avslut efter 00:00 (`liveAutoFinishOk`), `result` en gång.
 
 **Quiz:** `grPublic/questions` `{ questions[{ id, key, text, options,
-statKeys, category? }] }` (alla riktiga konton läser – inget facit) och
+statKeys, category? }] }` (matchens klasser läser – inget facit) och
 `grPrivate/snapshot` `{ facit[{ answerIndex }] }` (BARA lärare + servern)
 skapas i SAMMA batch som sessionen (lobby), sedan aldrig ändrade. Servern
 väljer elevens nästa fråga (`grPlayers.nextQ`, aldrig samma två gånger i rad)
@@ -1666,11 +1699,11 @@ hela minuter 60–3600, `questionCount?`, `rewards?`; `hasOnly`), men
 
 | Dokument | Innehåll | Läser | Skriver |
 | --- | --- | --- | --- |
-| `dkPublic/questions` | quiz: `{ questions[] }` utan facit | alla riktiga konton | läraren, i sessionens batch (sedan aldrig) |
+| `dkPublic/questions` | quiz: `{ questions[] }` utan facit | matchens klasser, lärare | läraren, i sessionens batch (sedan aldrig) |
 | `dkPrivate/snapshot` | quiz: `{ facit[] }` | **bara läraren** (+ servern) | läraren, i sessionens batch |
 | `dkPrivate/stats` | `{ superservrar, virus, avbrutnaHack, kodlackor }` – klassens räknare (#832), aldrig per elev | **bara läraren** (+ servern) | **bara servern** |
 | `answers/{attemptId}` | svaret, rättat; `chest`/`chestIndex`/`chestAt` när filen öppnats | deltagare + lärare (som Live) | **bara servern** |
-| `dkPlayers/{uid}` | `{ uid, classId, name, gold (= MB), correct, incorrect, chests, protectedUntil, lastVictimUid, pending, lastHit, hackAttempts, hackSuccess, nextQ?, joinedAt, lastAnswerAt, lastChestAt }` – **inga koder** | deltagare + lärare (`grReader`) | **bara servern** |
+| `dkPlayers/{uid}` | `{ uid, classId, name, gold (= MB), correct, incorrect, chests, protectedUntil, lastVictimUid, pending, lastHit, hackAttempts, hackSuccess, nextQ?, joinedAt, lastAnswerAt, lastChestAt }` – **inga koder** | deltagare + lärare (`liveDeltagare`) | **bara servern** |
 | `dkEvents/{id}` | händelsen (som `grEvents`; lyckat hack = `type: "steal"`, `chest: "hack"`). Misslyckade hack skriver **ingen** händelse | deltagare + lärare | **bara servern** |
 | `dkMeta/leader` | `{ uid, gold, at }` | deltagare + lärare | **bara servern** |
 | `dkSelf/{uid}` | `{ code, codeVersion, offers[4] \| null (lobbyn, och "Välj ny kod" efter hack/kodläcka – #832), offersExpiresAt, kodbyte { orsak: "hack" \| "lacka", at } \| null, hack { targetUid, targetName, options[3], expiresAt } \| null }` | **bara eleven själv** – inte andra elever, inte läraren | **bara servern** |
@@ -1807,7 +1840,7 @@ firestore.rules har ingen nivågräns – nivån härleds i klienten.
 | `lastKalla` | string ≤ 40 | regelmodul/bonuskälla ("quiz", "live" …) |
 | `lasresan` | number (valfri, #528) | godkända Läsresan-texter i sharden; +1 bara i en elevs EXP-skrivning med `lastKalla == "lasresan"` (läraren rör den aldrig) → Läsresan-milstolparna |
 
-Läses av **alla riktiga konton** (mätaren syns även för gäster). Skrivs bara via
+Läses av klassen och lärare. Skrivs bara via
 `increment`: elev (klassmedlem) +1..+3 i samma batch som den egna
 `expMembers`-posten, lärare +1..+1000 (klassbonus). Radera = lärare (nollställ).
 
@@ -1942,7 +1975,7 @@ Misslyckas utdelningen (nät/regler) görs inget nytt försök automatiskt –
 EN transaktion: finns dokumentet → `ny: false`, inget skrivs; annars create.
 Flera lärarklienter samtidigt (projektor + historikvy) ger en enda pokal.
 
-**Regler (firestore.rules "Pokaler")**: läses av alla riktiga konton. Create bara
+**Regler (firestore.rules "Pokaler")**: läses av klassen och lärare. Create bara
 av lärare (teacher-claim), aldrig update; delete bara typ `larare` av lärare
 (#528). Fälten exakt enligt tabellen,
 `wonAt == request.time`, `awardedBy == auth.uid`, id == `typ + "-" + kallaId`,
@@ -2005,7 +2038,7 @@ rad i båda + rules-deploy (`test/kc-fund-plan.test.js` failar om de glider isä
 | `unlockedAt` | timestamp | serverns tid när målet nåddes (bara när köpt) |
 | `lastDonationId` | string | donationsposten som skrevs i samma batch |
 
-Läses av alla riktiga konton (realtid "150 / 5000"). Dokumentet skapas vid första
+Läses av klassen och lärare (realtid "150 / 5000"). Dokumentet skapas vid första
 donationen – saknat dokument = 0 insamlat (`normaliseraFunds`).
 
 #### `classCenters/{classId}/donations/{autoId}`
@@ -2021,7 +2054,7 @@ donationen – saknat dokument = 0 insamlat (`normaliseraFunds`).
 Create-only (ingen ändring/radering, inte ens lärare → insamlat == summan
 av posterna). **Läses bara av lärare** – för klassen är donationerna anonyma
 (BESLUT, bara totalsumman syns). Återanvänd INTE `classProjects` (#331): dess
-`contributions.{uid}` är läsbart för alla riktiga konton.
+`contributions.{uid}` är läsbart för hela klassen.
 
 **Donationen** (`korDonation` i `src/klasscenter/kc-fund-plan.js`, via
 `donate(classId, itemId, amount)` i den dynamiska `kc-fund-data.js`): läs
@@ -2166,8 +2199,8 @@ i `unlockedItems(getFunds(classId))`; okänd/ej upplåst/fel form → Fel med
 rummet) stöds i planmodulen, men crowdfunding ger ett exemplar per föremål
 och reglerna godtar bara katalog-id:n – flera exemplar kräver regeländring.
 
-**Regler (firestore.rules "KLASSCENTRET" → layout):** läses av alla riktiga konton
-(gästläge §7). Skrivs av lärare (`isTeacher`, som övriga lärarregler – det
+**Regler (firestore.rules "KLASSCENTRET" → layout):** läses av klassen och lärare.
+ Skrivs av lärare (`isTeacher`, som övriga lärarregler – det
 finns ingen lärare↔klass-koppling i dag), eller klassmedlem
 (`isClassMember`) som inte står i `inredningSparr`. `current`: bara de fyra
 fälten, `version == gammal + 1` (create: 1), `updatedBy == auth.uid`,
@@ -2381,10 +2414,8 @@ Allt importeras med `import()`. DOM-fritt och testat (`test/fraga-typer.test.js`
 - **Köksmöblerna** (#923): tolv `kok-*` i Kök, katalog i [`src/kok-katalog.js`](../src/kok-katalog.js)
   (lazy: `registreraKok` i `art-furniture-vyer-kok.js` slår in dem via `loadCollectionArt`;
   servern läser filen via `functions/butik/`). Två katalogflaggor: `vagg: true` = hänger
-  på väggen (väggzonen i rummet, som väggdekor; väggskåp, fläkt, hylla) och `rad: "bank"`/
-  `"vagg"` = snäpper kant i kant mot en granne i samma rad när den dras nära (samma
-  underkant; `snappaRad` i `rum-promenad-golv.js`). Kylskåpet är också `rad: "bank"`.
-  Inget nytt sparas – placeringen är vanliga `{ x, y, rot?, flip? }`.
+  på väggen (väggskåp, fläkt, hylla) och `rad: "bank"`/`"vagg"` = hör till en rad: i 2D-rummet
+  snäppte de kant i kant. Kylskåpet är också `rad: "bank"`. Inget nytt sparas.
 - **Matplatsens möbler** (#924): 8 vanliga möbler i sub-fliken Matplats (bordslopare,
   barstol, koksstol, barnstol, matbank, cafebord, rundbord, langbord; 30–180 mynt) i en
   EGEN katalogfil [`src/matplats-katalog.js`](../src/matplats-katalog.js) (shop-items.js är
@@ -2404,26 +2435,24 @@ Allt importeras med `import()`. DOM-fritt och testat (`test/fraga-typer.test.js`
   vanligt `ownedItems`, inget förbrukas) och låter den stå fritt i rummet (på ett bord, en
   bänk eller golvet – inte golvzonen) och ritas ovanpå möblerna. Ingen djurmat: rör aldrig
   `appleCount`, `floorApples`, `data-pet.js` eller djuren.
-  - **Klick på rätten i Mitt rum = en tugga** (`tugga` i `src/varld-rum.js`; dra = flytta som
-    vanligt, ↔ vänd går, ingen ⟳). Konsten har fyra steg: hel → 3/4 → 1/2 → 1/4
-    (`itemSvg(id, { steg })`, samma viewBox i alla steg), med "Nom!"-bubbla och ett kort
+  - **Tryck på rätten i Mitt rum = en tugga** (`src/rum3d/rum-mat.js`, `tugga` i `rum-andra.js`). Konsten har fyra
+    steg: hel → 3/4 → 1/2 → 1/4 (`itemSvg(id, { steg })` och receptet i 3D), med "Nom!"-bubbla och ett kort
     ljud (`sound.nom()` i fx.js, följer ljud av/på). Tuggan efter 1/4 äter upp rätten: den
     försvinner ur rummet och ligger **hel i lådan** igen – kan ställas ut och ätas igen.
   - **Datamodell – billigaste regelsäkra valet:** eftersom rätten köps en gång ÄR id:t dess
     placering, så steget sparas per rätt i top-level-fältet `studentData.matTugg = { <id>:
     1|2|3 }` (saknas = hel) i stället för på placeringen – en tugga är EN fältväg
-    (`matTugg.<id>`), placements skrivs inte om, och reglerna kan pröva just den ändrade
-    nyckeln. Fjärde tuggan skriver `matTugg.<id>` = `deleteField()` **och** rummets
-    `placements` (rätten borttagen) i samma `updateDoc` (`sparaMatTugga` i
-    `src/data-room.js`), så en omladdning aldrig ser en hel rätt kvar i rummet eller ett
-    steg på en rätt i lådan. Läggs en halväten rätt i lådan med 🗑️ behåller den sitt steg
+    (`matTugg.<id>`), rummet skrivs inte om, och reglerna kan pröva just den ändrade
+    nyckeln. Fjärde tuggan tar bort `matTugg.<id>` **och** rättens nyckel i `tre.saker` i samma
+    `updateDoc` (`src/rum3d/rum-spara.js`), så en omladdning aldrig ser en hel rätt kvar i rummet eller ett
+    steg på en rätt i lådan. Läggs en halväten rätt i lådan behåller den sitt steg
     (man kan inte o-äta) och visas så i lådan; `matSteg(sd, id)` läser steget (0–3).
   - **Regler** (`matTuggOk` i firestore.rules, på elevens create/update): bara de tio id:na,
     bara rätter i `ownedItems`, heltal; en ny/ändrad nyckel = exakt gamla steget + 1 (0 = hel)
     och högst 3; en borttagen nyckel bara från 3 (uppäten). Hoppa över, backa, nollställa
     fältet och främmande nycklar nekas. Bara ändrade nycklar prövas (gränsen 1000 uttryck).
-    Klasskamrater skriver aldrig studentData – **kamratbesöket** (`pages-klasskamrat.js`)
-    ritar rätten i sitt steg men har ingen tugga. Listan i reglerna = `MAT_VAROR`
+    Klasskamrater skriver aldrig studentData – **kamratbesöket** (`rum3d/besok-sida.js`)
+    visar rätten i sitt steg men har ingen tugga. Listan i reglerna = `MAT_VAROR`
     (`test/dekormat.test.js`). Placeringen själv valideras inte (som alla placeringar).
   - **Deploy:** rules → functions (`butikKop` säljer rätterna) → webb. De gamla reglerna
     prövar inte `matTugg` alls, så reglerna ska ut först; utan functions-deployen säger
@@ -2457,20 +2486,52 @@ Allt importeras med `import()`. DOM-fritt och testat (`test/fraga-typer.test.js`
     Saknad storlek = normal, så alla gamla elever (bara `rum-2..rum-4`) är oförändrade, och ett
     nytt köp lägger alltid till ett rum SIST – befintliga rum byter aldrig index eller storlek.
     Rummens innehåll ligger kvar i `extraRooms.<i-1>` som förut; inga regler ändrade.
-  - **Ramen:** ett litet rum är scenens mittenhalva i sidled (`rumRam("litet")` = `{ l: 25,
-    r: 75 }` i `src/rum-promenad-golv.js`, procent av scenbredden; djupet är detsamma), med
-    husets timmervägg ritad utanför (`roomBackdropHtml(ram)` i `src/art-room.js`,
-    `.rum-sidovagg` i `src/styles/55-sma-rum.css`). Allt som klampar i sidled tar ramen:
-    dragningen (`dragPos`/`kopplaRumDrag`), bänkraden (`snappaRad`), startplatsen ur lådan
-    (`nastaPlats`), djurens promenadzon (`petWalkZone`), golvmaten (`varld-rum-mat.js`), dörrarna
-    (`varld-rum-vaxlare.js`), fönstret (`varld-rum-fonster.js`, smalare i `.rum-litet`) och
-    Bråkdraken (`--rum-l`/`--rum-r` via `applyRam`). Sparade lägen som ligger utanför (t.ex. ett
-    djur flyttat hit från ett stort rum) ritas innanför: sakernas `left` klampas i CSS
-    (`ramLeft`) så hela saken står i rummet vid varje skärmbredd, djuren klampas vid ritning.
-    Kamratbesöket (`pages-klasskamrat.js`) ritar samma ram i läsläge. Klassprojektionen
-    (`classProjections`) innehåller inga rum och påverkas inte.
+  - **Måtten:** i 3D är ett litet rum hälften så brett (`src/rum3d/rum-tal.js`). 2D-platserna räknas i procent av scenen, och
+    ett litet rum är scenens mittenhalva: `rumRam("litet")` = `{ l: 25, r: 75 }` i `src/rum-promenad-golv.js`. Den används för mat
+    som lades ut i 2D (`rum3d/djur-matbitar.js`). Klassprojektionen (`classProjections`) innehåller inga rum och påverkas inte.
   - **Butiken** visar på rumskortet vilket rum köpet blir/är (`roomUpgradeLabel`: "Blir rum 3
     · litet rum" / "Ditt rum 2"), så upplåsningsordningen syns.
+- **Rummet i 3D** (#1009, `src/rum3d/`): varje rum kan bära **`tre`**, bredvid 2D-fälten – `room.tre` för
+  rum 1 och `extraRooms.<n>.tre` för de andra. Saknas `tre` är 3D-rummet tomt och allt eleven äger ligger i lådan.
+  ```
+  tre: {
+    v: 1,                                   // version; en sida med äldre kod vägrar skriva över en nyare
+    saker: { "<nyckel>": { x, z, r }                    // står på golvet
+                       | { vagg, u, y }                 // hänger på en vägg
+                       | { pa: "<möbelns nyckel>", x, z, r } },  // står på en möbel
+    djur:  { "<djur-id>": { x, z } },       // högst 5 per rum, Bråkdraken räknas
+    golv:  "tragolv",                       // tragolv (förval) | ljust-tra | rutigt | mjuk-matta
+    fonster: { vagg, u, y } | { borta: true }           // saknas = följer rummets `window`
+  }
+  ```
+  - **Mått i meter** (en enhet = en meter). Origo mitt på golvet, `x` åt höger (±4, i ett litet rum ±2), `z` mot tittaren (±3), `y` uppåt
+    (0–3). `r` = kvartsvarv 0–3 (`rotation.y = r · 90°`). `vagg`: 0 bakre, 1 vänster, 2 främre, 3 höger; `u` = längs
+    väggen från mitten, `y` = höjden. Talen finns i `src/rum3d/rum-tal.js`.
+  - **Nyckeln** är sak-id:t eller `"<id>#<n>"`, som i `placements`, men unik i **hela huset** och oförändrad när
+    saken flyttar till ett annat rum. Pokaler: `hrpokal-…`. `djur-id` = `pets[].id`, `roomAnimals[].uid`,
+    `farm.animals[].uid` (bara djur som gården säger bor i huset) eller `brakdraken`.
+  - **Liten sak på en möbel:** `x`, `z` och `r` räknas från möbelns mitt, i möbelns egen riktning. Flyttas eller
+    vrids möbeln skrivs därför bara möbelns nyckel, och saken följer med. Bara en nivå: inget står på en sak som
+    själv står på en möbel. Läggs möbeln i lådan följer det som står på den med.
+  - **Lådan sparas inte.** Den räknas ut: det eleven äger (`ownedItems`, `ownedCounts`, djuren, pokalerna) minus det som
+    står framme i `tre` i något rum (`ladan` i `rum-lada.js`). Därför kan inget tappas bort.
+  - **Läsning** (`lasRum3d` i `rum-data.js`) tål trasig data: fler framme än eleven äger, samma djur på två ställen,
+    okända värden, en möbel som är borta. Det första rummet och den första nyckeln gäller, resten ligger i lådan.
+    Städningen skrivs med elevens nästa ändring, aldrig av att bara titta.
+  - **Skrivning** (`rum-andra.js` räknar, `rum-spara.js` sparar): dot-path på enskilda nycklar i **en** `updateDoc`,
+    800 ms efter sista ändringen. En flytt mellan två rum är alltså en enda skrivning. Skrivs till eleven som var
+    inloggad när rummet öppnades.
+    Det servern inte har bekräftat ligger i webbläsaren, `pp:rum3d:kvar:<uid>` i localStorage, och görs om (`rum-kvar.js`,
+    #1011). Hur sparningen fungerar: `docs/RUM-3D.md`.
+  - **2D-fälten ändras aldrig** av 3D (`placements`, `window`, `doors`, `pos`, `stowed`, `placedAnimals`); `skrivPatch`
+    kastar fel om någon försöker. Två saker är gemensamma: väggfärgen `paletteId` (`saveRoomAt`) och tuggsteget `matTugg`.
+    Sista tuggan i 3D tar bort `matTugg.<id>` och nyckeln i `tre.saker`, men låter rätten stå i 2D:s `placements`.
+  - **Reglerna** är oförändrade: eleven skriver sitt eget dokument (`test/firestore-rules-rum3d.test.js`). Äldre kod
+    skriver andra dot-paths och låter `tre` vara.
+  - **2D-fälten finns kvar hos eleven** fast 2D-rummet är borta ur appen (#1021): `placements`, `window` och `doors` i varje rum, `pos` och
+    `stowed` på djuren och på `brakdrake`. Inget skriver dem, och de får inte raderas: de behövs för att gå tillbaka
+    (`docs/RUM-3D.md`, "Vägen tillbaka"). Ett nytt djur eller ägg får fortfarande en `pos` av servern när det köps.
+  - Vad 2D-rummet gjorde och vilka delar som bygger det i 3D: `docs/rum-3d/INVENTERING.md`.
 
 **Trädgård (utomhussaker)**
 - `getGardenFrom(sd)` – ren hjälpare: `{ placements: { [key]: { x, y } } }` ur `sd.garden`

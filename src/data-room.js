@@ -14,7 +14,6 @@ import {
   doc,
   setDoc,
   updateDoc,
-  deleteField,
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import {
   currentStudentId,
@@ -155,6 +154,8 @@ function normalizeRoom(r) {
     // Rums-dörrarnas (växlarens) sparade lägen per sida: { prev:{x,y}, next:{x,y} }.
     // Saknas → dörrarna hamnar på sin snygga default-plats på väggen (issue #59).
     doors: room.doors && typeof room.doors === "object" ? room.doors : null,
+    // 3D-rummets egna uppgifter (#1009, src/rum3d/): följer med orörda när de finns.
+    ...(room.tre && typeof room.tre === "object" ? { tre: room.tre } : {}),
   };
 }
 
@@ -209,7 +210,7 @@ export function roomUpgradeLabel(ownedItems, id) {
  * studentData.room (bakåtkompatibelt); extra rum fylls ur studentData.extraRooms
  * och saknade/oinredda extra rum blir tomma rum (så de kan inredas).
  * @param {object|null|undefined} sd studentData
- * @returns {Array<{placements:object, paletteId:string|null, window:object|null, doors:object|null, storlek:"normal"|"litet"}>}
+ * @returns {Array<{placements:object, paletteId:string|null, window:object|null, doors:object|null, tre?:object, storlek:"normal"|"litet"}>}
  */
 export function getRooms(sd) {
   const count = getRoomCount(sd);
@@ -243,41 +244,16 @@ export async function saveRoomAt(index, partial, studentId = currentStudentId())
 }
 
 // --- Dekormat (#925): tuggsteget per rätt ------------------------------------
-// Dekormaten (mat-katalog.js, `mat: true`) köps EN gång, så rättens id ÄR dess
-// placering (nyckeln i placements). Steget bor därför i ETT top-level fält,
-// studentData.matTugg = { <id>: 1|2|3 } (saknas = hel), och skrivs som en
-// enda fältväg per tugga – inga placements skrivs om för en tugga, och
-// firestore.rules (matTuggOk) kan pröva just den ändrade nyckeln: bara +1,
-// bara ägda rätter, och bort ur kartan först efter steg 3. Den fjärde tuggan
-// tar bort nyckeln OCH placeringen i SAMMA skrivning → rätten ligger hel i
-// lådan. Läggs en halväten rätt i lådan med 🗑️ behåller den sitt steg (man
-// kan inte o-äta); den räknas aldrig som djurmat (appleCount/data-pet.js orörda).
+// Dekormaten (mat-katalog.js, `mat: true`) köps EN gång. Steget bor i ETT top-level
+// fält, studentData.matTugg = { <id>: 1|2|3 } (saknas = hel), som rummet i 3D skriver
+// (rum3d/rum-andra.js). firestore.rules (matTuggOk) prövar bara den ändrade nyckeln:
+// +1, bara ägda rätter, och bort ur kartan först efter steg 3. Den räknas aldrig som
+// djurmat (appleCount/data-pet.js orörda).
 
 /** Rättens tuggsteg 0–3 (0 = hel) ur en redan inläst studentData. */
 export function matSteg(sd, id) {
   const v = sd && sd.matTugg && typeof sd.matTugg === "object" ? sd.matTugg[id] : 0;
   return Number.isInteger(v) && v >= 1 && v <= 3 ? v : 0;
-}
-
-/**
- * Spara en tugga. steg 1–3 → matTugg.<id> = steg. steg 4 = uppäten → nyckeln
- * bort och rummets placeringar (där rätten redan är borttagen) i samma skrivning.
- * @param {string} id rättens id
- * @param {number} steg nytt steg 1–4
- * @param {{ rum: number, placements: object }} [uppAten] rummet rätten stod i (steg 4)
- */
-export async function sparaMatTugga(id, steg, uppAten, studentId = currentStudentId()) {
-  if (!studentId) throw new Error("Ingen elev inloggad.");
-  const updates = {};
-  if (steg >= 4) {
-    updates[`matTugg.${id}`] = deleteField();
-    const rum = uppAten.rum === 0 ? "room" : `extraRooms.${uppAten.rum - 1}`;
-    updates[`${rum}.placements`] = uppAten.placements;
-  } else {
-    updates[`matTugg.${id}`] = steg;
-  }
-  await updateDoc(doc(db, "studentData", studentId), updates);
-  invalidateStudentData(studentId);
 }
 
 // --- Husskal (byter husets exteriör – "Köp nytt hus") -----------------------

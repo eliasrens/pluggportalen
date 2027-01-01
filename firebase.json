@@ -41,6 +41,7 @@
     "ignore": [
       "firebase.json",
       "**/.*",
+      ".git/**",
       "**/node_modules/**",
       "server.mjs",
       "functions/**",

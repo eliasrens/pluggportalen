@@ -337,13 +337,3 @@ export function gateJul() {
     <circle cx="96" cy="230" r="9" fill="${ROD}" ${THIN}/><circle cx="1104" cy="230" r="9" fill="#F7C948" ${THIN}/>
     ${snolykta(150, 676, 2)}${tomte(1050, 690, 1.6)}</g>`;
 }
-
-/**
- * Ljusslingan i rumsfönstrets båge (art-room.js, viewBox 252×240): två mjuka
- * bågar längs fönstrets överkant, framför ramen.
- */
-export function fonsterJul() {
-  const linje = [];
-  for (let x = 18; x <= 234; x += 4) linje.push([x, 16 + 12 * Math.sin((Math.PI * (x - 18)) / 108) ** 2]);
-  return `<g class="julv-dekor julv-fonster">${ljusslinga(langsLinje(linje, 21), { r: 5.4, sag: 3 })}</g>`;
-}

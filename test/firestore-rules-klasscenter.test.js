@@ -81,9 +81,11 @@ describe("Klass-EXP: klassmedlem inom gränsen", () => {
     await assertSucceeds(commit(elev("elev1"), [planRaknareWrite({ classId: "6a", uid: "elev1", raknare: { "rakna|ratt": 7 } })]));
   });
 
-  it("alla inloggade (även annan klass) läser shardarna – inte utloggad", async () => {
+  it("klassen och läraren läser shardarna – inte annan klass eller utloggad", async () => {
     await commit(elev("elev1"), award("elev1"));
-    await assertSucceeds(getDocs(collection(elev("elev2"), "classCenters", "6a", "expShards")));
+    await assertSucceeds(getDocs(collection(elev("elev3"), "classCenters", "6a", "expShards")));
+    await assertSucceeds(getDocs(collection(teacher(), "classCenters", "6a", "expShards")));
+    await assertFails(getDocs(collection(elev("elev2"), "classCenters", "6a", "expShards")));
     await assertFails(getDocs(collection(unauth(), "classCenters", "6a", "expShards")));
   });
 

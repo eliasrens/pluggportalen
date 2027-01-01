@@ -41,7 +41,7 @@ import {
 // Session-cache (#274): klasslistan läses varje gång plugga/världen/sidomenyn
 // ritas. Kort TTL-cache (createTtlCache); lärarens skrivvägar nedan invaliderar
 // explicit, TTL:en fångar ändringar från andra sessioner. Nyckeln är "classes"
-// för läraren och "classes/<uid>" för eleven (sina egna klasser).
+// för läraren och "classes/<uid>" för eleven (som bara får sina egna klasser).
 const _classCache = createTtlCache();
 
 /** Töm klass-session-cachen (lärar-skriv, in-/utloggning, test). */
@@ -62,7 +62,7 @@ export function clearClassCache() {
 
 /**
  * Klasserna, sorterade efter `order` och sedan namn: alla för läraren, elevens
- * egna för eleven. Tom lista utan
+ * egna för eleven (reglerna kräver att frågan bara gäller dem). Tom lista utan
  * inloggning och för en elev utan klass.
  */
 export async function getClasses() {
@@ -81,7 +81,7 @@ export async function getClasses() {
   });
 }
 
-/** Hämtas klassens uppgifter för den inloggade? Läraren alltid, eleven i sina egna klasser. */
+/** Får den inloggade läsa klassens uppgifter? Läraren alltid, eleven i sina egna klasser. */
 export async function kanLasaKlass(classId) {
   return isTeacher() || (await getClasses()).some((c) => c.id === classId);
 }
@@ -106,7 +106,7 @@ export async function upsertClass(classId, { name, order } = {}) {
 
 /** Ta bort en klass (elevkontona rörs inte – bara grupperingen försvinner).
  *  Städar även bort klass-id:t ur medlemmarnas students/{id}.classIds så att
- *  reglernas kamratläsning (sharesClass) inte lämnar kvar stale-åtkomst. */
+ *  reglernas kamratläsning (minaKlasser och klasskamrat i firestore.rules) inte lämnar kvar stale-åtkomst. */
 export async function deleteClass(classId) {
   const snap = await getDoc(doc(db, "classes", classId));
   const members = snap.exists() && Array.isArray(snap.data().studentIds)

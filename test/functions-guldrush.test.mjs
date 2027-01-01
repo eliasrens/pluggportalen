@@ -102,7 +102,7 @@ const pending = (kind) => ({
 test("seed: elever i egen klass gr4b, en pågående och en slut Guldrush-match", async () => {
   for (const uid of ELEVER) {
     await admin.auth(adminApp).createUser({ uid, email: email(uid), password: PW }).catch(() => {});
-    await adb.doc(`students/${uid}`).set({ namn: uid });
+    await adb.doc(`students/${uid}`).set({ namn: uid, classIds: ["gr4b"] });
   }
   await adb.doc("classes/gr4b").set({ name: "4B", studentIds: ELEVER });
   await session("gr");

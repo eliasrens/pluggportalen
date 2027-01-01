@@ -122,6 +122,7 @@ function snap(ref) {
 const vila = () => new Promise((r) => setTimeout(r, 2));
 
 export async function getDoc(ref) { await vila(); notera("las", ref.path); return snap(ref); }
+export const getDocFromServer = (ref) => getDoc(ref);
 
 function skrivSet(ref, data, opt) {
   notera("skriv", ref.path);

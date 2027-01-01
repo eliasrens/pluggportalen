@@ -366,7 +366,6 @@
 }
 
 /* På by-nivån göms rums-/husverktygen (Måla om gäller det egna huset). */
-.varld-stage[data-niva="by"] .varld-knapp.bara-rum,
 .varld-stage[data-niva="by"] .varld-knapp.rum-och-hus,
 .varld-stage[data-niva="by"] .varld-knapp[data-panel="palett"],
 .varld-stage[data-niva="by"] .varld-knapp[data-panel="hus"] { display: none; }

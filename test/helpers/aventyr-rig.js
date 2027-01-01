@@ -30,7 +30,7 @@ const TOMMA = new Set(["br", "img", "hr", "input", "path", "rect", "circle", "el
 class SpelEl extends El {
   constructor(doc, tag) {
     super(doc, tag);
-    this.style = { setProperty: (k, v) => { this.style[k] = v; } };
+    this.style = { setProperty: (k, v) => { this.style[k] = v; }, removeProperty: (k) => { delete this.style[k]; } };
     this.clientWidth = 800;
     this.clientHeight = 600;
     this.offsetTop = 0;

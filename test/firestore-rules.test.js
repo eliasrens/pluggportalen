@@ -121,14 +121,10 @@ describe("Elev når bara sitt eget", () => {
     await assertSucceeds(getDoc(doc(elev("elev1"), "classes", "6a")));
   });
 
-  // #114: läsning av en ANNAN elevs students/studentData är numera öppen för alla
-  // inloggade (grannby-vyn ska kunna gå in i andra klassers rum). Isoleringen
-  // ligger nu i SKRIVreglerna (nedan) + huslåset – inte i läsningen.
-  it("FÅR nu läsa en annan elevs students-dokument (#114: öppet för inloggade)", async () => {
-    await assertSucceeds(getDoc(doc(elev("elev1"), "students", "elev2")));
-  });
-  it("FÅR nu läsa en annan elevs (olåsta) studentData (#114: öppet för inloggade)", async () => {
-    await assertSucceeds(getDoc(doc(elev("elev1"), "studentData", "elev2")));
+  // Läsning av en ANNAN elevs students/studentData kräver en gemensam klass.
+  it("kan INTE läsa students eller studentData för en elev utan gemensam klass", async () => {
+    await assertFails(getDoc(doc(elev("elev1"), "students", "elev2")));
+    await assertFails(getDoc(doc(elev("elev1"), "studentData", "elev2")));
   });
   it("kan INTE skriva en annan elevs studentData", async () => {
     await assertFails(
@@ -172,11 +168,10 @@ describe("Elev når bara sitt eget", () => {
   });
 });
 
-describe("Cross-class-läsning (#114) – öppen för inloggade, skriv-isolerad", () => {
-  // elev1 & elev2 i "6a", elev3 i "6b" (olika klasser). #114: grannby-vyn ska
-  // kunna gå in i en ANNAN klass elevers hus/rum → students/studentData-läsning
-  // är öppen för ALLA inloggade (huslåset spärrar fortfarande låsta rum, och
-  // skrivning är alltid isolerad till eleven själv/läraren).
+describe("Läsning mellan elever – klasskamrater, skriv-isolerad", () => {
+  // elev1 & elev2 i "6a", elev3 i "6b" (olika klasser). Klasskamrater läser
+  // varandras students/studentData (huslåset spärrar låsta rum, och skrivning
+  // är alltid isolerad till eleven själv/läraren).
   beforeEach(async () => {
     await testEnv.withSecurityRulesDisabled(async (ctx) => {
       const db = ctx.firestore();
@@ -195,18 +190,21 @@ describe("Cross-class-läsning (#114) – öppen för inloggade, skriv-isolerad"
     await assertSucceeds(getDoc(doc(elev("elev1"), "students", "elev2")));
     await assertSucceeds(getDoc(doc(elev("elev1"), "studentData", "elev2")));
   });
-  it("elev får nu LÄSA en elev i en ANNAN klass (grannby-rum, #114)", async () => {
-    await assertSucceeds(getDoc(doc(elev("elev1"), "students", "elev3")));
-    await assertSucceeds(getDoc(doc(elev("elev1"), "studentData", "elev3")));
+  it("elev får INTE läsa en elev i en ANNAN klass", async () => {
+    await assertFails(getDoc(doc(elev("elev1"), "students", "elev3")));
+    await assertFails(getDoc(doc(elev("elev1"), "studentData", "elev3")));
   });
   it("elev får ändå INTE skriva en annan elevs studentData eller students (någon klass)", async () => {
     await assertFails(setDoc(doc(elev("elev1"), "studentData", "elev2"), { coins: 0 }));
     await assertFails(setDoc(doc(elev("elev1"), "students", "elev2"), { namn: "x" }));
     await assertFails(setDoc(doc(elev("elev1"), "studentData", "elev3"), { coins: 0 }));
   });
-  it("en klasslös elev får också läsa andra (öppet), men inte skriva", async () => {
-    await assertSucceeds(getDoc(doc(elev("elev3"), "students", "elev1")));
-    await assertSucceeds(getDoc(doc(elev("elev3"), "studentData", "elev2")));
+  it("en klasslös elev läser sitt eget, men varken läser eller skriver andras", async () => {
+    await testEnv.withSecurityRulesDisabled((ctx) => updateDoc(doc(ctx.firestore(), "students", "elev3"), { classIds: [] }));
+    await assertSucceeds(getDoc(doc(elev("elev3"), "students", "elev3")));
+    await assertSucceeds(getDoc(doc(elev("elev3"), "studentData", "elev3")));
+    await assertFails(getDoc(doc(elev("elev3"), "students", "elev1")));
+    await assertFails(getDoc(doc(elev("elev3"), "studentData", "elev2")));
     await assertFails(setDoc(doc(elev("elev3"), "studentData", "elev1"), { coins: 0 }));
   });
 });
@@ -235,8 +233,7 @@ describe("Huslås (#33): husLast==true spärrar kamratläsning av studentData", 
   it("klasskamrat får INTE läsa en LÅST elevs studentData", async () => {
     await assertFails(getDoc(doc(elev("elev1"), "studentData", "elev2")));
   });
-  it("en elev i en ANNAN klass får INTE heller läsa en LÅST elevs studentData (#114)", async () => {
-    // Huslåset spärrar oavsett klass – låset går inte att kringgå cross-class.
+  it("en elev i en ANNAN klass får INTE heller läsa en LÅST elevs studentData", async () => {
     await assertFails(getDoc(doc(elev("elev3"), "studentData", "elev2")));
   });
   it("eleven själv läser/skriver sin egen studentData även när den är låst", async () => {
@@ -253,8 +250,7 @@ describe("Huslås (#33): husLast==true spärrar kamratläsning av studentData", 
   });
 });
 
-// (#114) Kollektionerna classStats (#113) och looks är borttagna – grannby-vyn
-// räknar hus + stjärnor live ur grannklassens studentData. Verifiera att båda nu
+// (#114) Kollektionerna classStats (#113) och looks är borttagna. Verifiera att båda
 // faller på "neka allt"-regeln (ingen kvarlämnad öppen regel).
 describe("Borttagna collections (looks/classStats, #114) nekas helt", () => {
   it("neka läs/skriv på classStats även för lärare/elev (död collection)", async () => {

@@ -25,9 +25,9 @@
 //   2. Lägg till EN rad i SPRITE_SPECIES: { id, name, kind: "sprite", mystery: true, dir }.
 //   Klart – riggen mäter PNG:erna själv och monterar figuren.
 //
-// Animationerna (andning, gång, rull-på-rygg + sprattel) bor i styles.css
+// Animationerna (andning, gång) bor i styles.css
 // under ".pet-sprite"/".ps-*" och styrs av samma klasser som SVG-djuren
-// (.promenerar, .pet-rygg, .vand-vanster) – riggen är ren DOM.
+// (.promenerar, .vand-vanster) – riggen är ren DOM.
 //
 // Id:na sparas i Firestore (studentData.pets[].speciesId) – håll dem STABILA.
 // ============================================================================
@@ -37,7 +37,7 @@
 const ASSET_ROOT = new URL("../design/assets/husdjur", import.meta.url).href;
 
 // stageNames (valfri): namn på de 3 utvecklingsstegen [bebis, ung, fullvuxen].
-// Visas i husdjurspanelens steg-chips (pages-rum-pet-panel.js); saknas den
+// Visas i djurets panel i rummet (rum3d/djur-panel.js); saknas den
 // faller panelen tillbaka på de generiska namnen (Bebis/Halvstor/Fullvuxen).
 export const SPRITE_SPECIES = [
   { id: "butterfly", name: "Fjärlis", kind: "sprite", mystery: true, dir: "butterfly" },
@@ -255,4 +255,21 @@ export function spriteRigHtml(speciesId, stage, mood) {
     `<span class="ps-humor">${SPRITE_MOODS[mood] || ""}</span>` +
     `</span>`
   );
+}
+
+/**
+ * Delarna till en stillbild av figuren (3D-rummet, #1011): i ritordning, i enheter på ytan 340×360.
+ * → Promise<{ bredd, hojd, delar: [{ src, x, y, w }] } | null>
+ */
+export async function spriteDelar(speciesId, stage) {
+  const s = BY_ID[speciesId];
+  if (!s) return null;
+  const stageIdx = clampStage(stage);
+  const dims = await measureDims(s.dir, stageIdx);
+  if (!dims) return null;
+  const g = layoutFor(dims);
+  return {
+    bredd: REF_W, hojd: REF_H,
+    delar: ["lf", "rf", "torso", "lh", "rh", "head"].map((k) => ({ ...g[k], src: `${evoDir(s.dir, stageIdx)}/${PART_FILES[PART_KEYS.indexOf(k)]}` })),
+  };
 }

@@ -82,7 +82,8 @@ export function matchWindow(s) {
 
 const UTGANGEN_MS = 3_600_000;
 /**
- * Eleven ser en avslutad match mellan klasser i en timme. Utan finishedAt räknas den som utgången.
+ * Eleven ser en avslutad match mellan klasser i en timme (samma gräns som
+ * liveInomTiden i firestore.rules). Utan finishedAt räknas den som utgången.
  */
 export function matchUtgangen(s, now) {
   if (s?.status !== "finished" || (s.participatingClassIds || []).length === 1) return false;
@@ -91,7 +92,8 @@ export function matchUtgangen(s, now) {
 
 /**
  * Eleven ser en avslutad matchs läge och resultat inom tidsgränsen, och bara när
- * hen går i någon av matchens klasser (students.classIds). En pågående match utan resultat läser inget här. Avslutar elevens
+ * hen går i någon av matchens klasser (students.classIds, som liveDeltagare i
+ * firestore.rules). En pågående match utan resultat läser inget här. Avslutar elevens
  * eget anrop matchen prövas den avslutade matchen innan resultatet lämnas ut.
  */
 export async function assertVisas(deps, s, uid) {

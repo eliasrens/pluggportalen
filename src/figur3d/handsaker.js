@@ -2,7 +2,7 @@
 // Figurerna i 3D (#1037): det som handsakerna delar. De är ritade i dagens bild, i figurens mått, och följer leden handH.
 //
 //   handrecept(bygg, { lut, fram, ut, sover })   receptet. bygg() ritar saken som i bilden, med z = 0 i handens mitt
-//   liggvinkel(recept, matt)                     så mycket saken lutar bakåt i sängen, i radianer
+//   liggvinkel(recept, matt, over)               så mycket saken lutar bakåt i sängen, i radianer. over = så högt över figurens rygg den vilar
 //   stang, kors, skiva, kula, penna, flytt, bada formerna
 //
 // Bilden ligger på samma plats på alla figurer. I 3D följer saken handen i stället, så att den aldrig släpper den.
@@ -35,11 +35,11 @@ export const handrecept = (bygg, { lut = 14, fram = 0, ut = 0, sover } = {}) => 
 });
 
 /** Saken ligger så lågt den kan utan att gå ner i madrassen, med handen kvar runt den. */
-export function liggvinkel({ sover, delar }, matt) {
+export function liggvinkel({ sover, delar }, matt, over = 0) {
   if (sover === "upp") return -80 * G;
   const { hand: { H: [hx, hy, hz] }, leder: { armH: { vid: [ax, ay, az] } }, rygg, vila } = matt;
   const arm = Math.hypot(hx - ax, hy - ay) * Math.cos(Math.min(vila.bar, LIGGARM) * G);
-  const hojd = rygg.djup + LINJE - SJUNK - rygg.sjunk + az + 0.1 * arm + hz; // handens höjd över madrassen, med armen lite framåt (sova i rorelser.js)
+  const hojd = rygg.djup + LINJE - SJUNK - rygg.sjunk + az + 0.1 * arm + hz - over; // handens höjd över madrassen eller täcket, med armen lite framåt (sova i rorelser.js)
   const p = delar(matt).flatMap((d) => { const n = normaler(d.nat); return d.nat.pos.map(([, y, z], i) => [hy - y - n[i][1] * d.kant, z - hz + n[i][2] * d.kant]); }).filter(([upp]) => upp > 4);
   for (let v = 60; v > -80; v -= 2) {
     const c = Math.cos(v * G), s = Math.sin(v * G);

@@ -100,23 +100,25 @@ beforeEach(async () => {
 describe("Test 15: Årskurs 4 skapar Live", () => {
   const ny = (db) => doc(db, "liveSessions", `ny-${Math.random().toString(36).slice(2)}`);
 
-  it("Klassmatchen 4A mot 5A godtas (motståndaren får vara vilken klass som helst)", async () => {
-    await assertSucceeds(setDoc(ny(env.ak4()), klassmatch(["4a", "5a"], "ak4")));
-    await assertSucceeds(setDoc(ny(env.ak4()), klassmatch(["6a", "4b"], "ak4")));
+  it("en egen klass godtas; en annan lärares klass nekas; admin väljer valfri", async () => {
+    await assertSucceeds(setDoc(ny(env.ak4()), klassmatch(["4a"], "ak4")));
+    await assertFails(setDoc(ny(env.ak4()), klassmatch(["5a"], "ak4")));
+    await assertSucceeds(setDoc(ny(env.ak5()), klassmatch(["5a"], "ak5")));
+    await assertSucceeds(setDoc(ny(env.admin()), klassmatch(["6a"], "admin1")));
   });
-  it("Klassmatchen 5A mot 6A nekas – ingen av klasserna är kontots", async () => {
-    await assertFails(setDoc(ny(env.ak4()), klassmatch(["5a", "6a"], "ak4")));
-    await assertSucceeds(setDoc(ny(env.ak5()), klassmatch(["5a", "6a"], "ak5")));
-    await assertSucceeds(setDoc(ny(env.admin()), klassmatch(["5a", "6a"], "admin1")));
+  it("två klasser i en ny match nekas för alla konton", async () => {
+    await assertFails(setDoc(ny(env.ak4()), klassmatch(["4a", "5a"], "ak4")));
+    await assertFails(setDoc(ny(env.ak4()), klassmatch(["4a", "4b"], "ak4")));
+    await assertFails(setDoc(ny(env.admin()), klassmatch(["5a", "6a"], "admin1")));
   });
   it("mynt-pris till klasskassan får bara admin sätta", async () => {
-    await assertFails(setDoc(ny(env.ak4()), klassmatch(["4a", "5a"], "ak4", { coinPrize: 500 })));
-    await assertSucceeds(setDoc(ny(env.admin()), klassmatch(["4a", "5a"], "admin1", { coinPrize: 500 })));
+    await assertFails(setDoc(ny(env.ak4()), klassmatch(["4a"], "ak4", { coinPrize: 500 })));
+    await assertSucceeds(setDoc(ny(env.admin()), klassmatch(["4a"], "admin1", { coinPrize: 500 })));
   });
   it("övriga format: bara med egna klasser (pluggmynt ställs in som vanligt)", async () => {
-    await assertSucceeds(skapaSb(env.ak4(), "sb-egen", ["4a", "4b"], "ak4"));
-    await assertFails(skapaSb(env.ak4(), "sb-blandad", ["4a", "5a"], "ak4"));
-    await assertSucceeds(skapaSb(env.admin(), "sb-admin", ["4a", "5a"], "admin1"));
+    await assertSucceeds(skapaSb(env.ak4(), "sb-egen", ["4a"], "ak4"));
+    await assertFails(skapaSb(env.ak4(), "sb-annan", ["5a"], "ak4"));
+    await assertSucceeds(skapaSb(env.admin(), "sb-admin", ["5a"], "admin1"));
   });
 });
 
@@ -258,13 +260,13 @@ describe("#682 H1/H2: Pluggmynt utan riktig match nekas", () => {
   it("H1: en Klassmatch kan inte bära rewards – varken skapas, läggas till eller betalas", async () => {
     const ny = (db) => doc(db, "liveSessions", `ny-${Math.random().toString(36).slice(2)}`);
     const fusk = { rewards: { firstPrize: 1000000, perCorrect: 0, cap: 1000000 } };
-    await assertFails(setDoc(ny(env.ak4()), { ...klassmatch(["4a", "5a"], "ak4"), ...fusk }));
-    await assertFails(setDoc(ny(env.ak4()), { ...klassmatch(["4a", "5a"], "ak4"), rewards: { firstPrize: 10, perCorrect: 0, cap: 10 } }));
-    await assertFails(setDoc(ny(env.admin()), { ...klassmatch(["4a", "5a"], "admin1"), ...fusk }));
+    await assertFails(setDoc(ny(env.ak4()), { ...klassmatch(["4a"], "ak4"), ...fusk }));
+    await assertFails(setDoc(ny(env.ak4()), { ...klassmatch(["4a"], "ak4"), rewards: { firstPrize: 10, perCorrect: 0, cap: 10 } }));
+    await assertFails(setDoc(ny(env.admin()), { ...klassmatch(["4a"], "admin1"), ...fusk }));
     await assertFails(updateDoc(doc(env.ak4(), "liveSessions", "m4a6a"), fusk));
     // Hela attacken: skapa → avsluta → result → kvitto.
     const sid = "fusk-km";
-    await assertSucceeds(setDoc(doc(env.ak4(), "liveSessions", sid), klassmatch(["4a", "5a"], "ak4")));
+    await assertSucceeds(setDoc(doc(env.ak4(), "liveSessions", sid), klassmatch(["4a"], "ak4")));
     await assertFails(updateDoc(doc(env.ak4(), "liveSessions", sid),
       { status: "finished", ...fusk, result: { rewards: { e4a: { prize: 1000000, correctCoins: 0, total: 1000000 } } } }));
     // Även om data redan finns (äldre klient/seed): en Klassmatch betalar aldrig ut.

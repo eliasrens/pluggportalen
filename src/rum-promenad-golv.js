@@ -3,14 +3,13 @@
 // ----------------------------------------------------------------------------
 // 1. Promenad-AI:ns golvzon (rum-promenad.js): pickTarget, seekStep OCH den
 //    hårda re-clampen i walkStep.
-// 2. Inrednings-kärnan (#490) som Mitt rum (varld-rum.js) och Klasscentrets
-//    rum (rum-inredning.js → klasscenter/kc-rum-vy.js) DELAR: drag-klamringen
-//    (golv/vägg/fönster), ritordningen, startplatsen för en ny sak, placerings-
-//    nycklarna, sak-noden och pekar-pipelinen (kopplaRumDrag).
-// Kärnan bor här – inte i en ny fil – eftersom varld-rum.js ligger i den
-// statiska bootgrafen och nya bootfiler är förbjudna (#271: Pages-deployen är
-// inte atomär). Allt utom kopplaRumDrag är ren matematik/strängar utan DOM, så
-// det regressionstestas fristående (test/rum-promenad-golv.test.js,
+// 2. Inrednings-kärnan (#490) för Klasscentrets rum (rum-inredning.js →
+//    klasscenter/kc-rum-vy.js) och trädgården (varld-tradgard.js): drag-
+//    klamringen (golv/vägg/fönster), ritordningen, startplatsen för en ny sak,
+//    placerings-nycklarna, sak-noden och pekar-pipelinen (kopplaRumDrag).
+//    Rummet i 3D läser startplatsen, nycklarna och ramen ur 2D-placeringar.
+// Allt utom kopplaRumDrag är ren matematik/strängar utan DOM, så det
+// regressionstestas fristående (test/rum-promenad-golv.test.js,
 // test/rum-inredning.test.js); kopplaRumDrag rör DOM:en först när den anropas.
 //
 // Regression #63: husdjur (t.ex. E:s hund) gick upp på väggarna igen. Rotorsaken
@@ -28,8 +27,7 @@ export const clampRange = (v, min, max) => Math.max(min, Math.min(max, v));
 // --- Rummets ram (#926: små rum) ---------------------------------------------
 // Ramen är rummets golv/vägg i SIDLED, i procent av scenbredden: { l, r }. Ett
 // normalt rum fyller scenen (0–100); ett litet rum (rooms[i].storlek "litet",
-// data-room.js) har halva golvet – mittenhalvan, med husväggen ritad på sidorna
-// (art-room.js). Djupet (golvlinjen FLOOR_TOP → botten) är detsamma. Allt som
+// data-room.js) har halva golvet – mittenhalvan. Djupet (golvlinjen FLOOR_TOP → botten) är detsamma. Allt som
 // klampar i sidled tar ramen; utan ram (eller normal ram) är matten exakt som förr.
 export const RAM_NORMAL = Object.freeze({ l: 0, r: 100 });
 export const RAM_LITET = Object.freeze({ l: 25, r: 75 });
@@ -42,20 +40,6 @@ export const arSmalRam = (ram) => !!ram && (ram.l > 0 || ram.r < 100);
 
 /** x (procent av ett helt rum, 0–100) mappat in i ramen – normal ram = oförändrat. */
 export const iRamen = (x, ram = RAM_NORMAL) => ram.l + (x * (ram.r - ram.l)) / 100;
-
-/**
- * Ramen som klassen .rum-litet + CSS-variabler på scenen (--rum-l/--rum-r i
- * procent, --rum-andel = golvets andel av bredden) åt det som klampar i CSS
- * (fönstret, Bråkdraken i rum-drake.js). Ett normalt rum får varken klass eller
- * variabler – exakt som förr. (Rör DOM:en.)
- */
-export function applyRam(stage, ram) {
-  stage.classList.toggle("rum-litet", arSmalRam(ram));
-  for (const [k, v] of [["--rum-l", `${ram.l}%`], ["--rum-r", `${ram.r}%`], ["--rum-andel", String((ram.r - ram.l) / 100)]]) {
-    if (arSmalRam(ram)) stage.style.setProperty(k, v);
-    else stage.style.removeProperty(k);
-  }
-}
 
 /**
  * Golvzonen (i procent av scenen) ett djur får ha sitt CENTRUM i, utifrån dess
@@ -102,31 +86,6 @@ export function dragPos({ px, py, halfW, halfH, zon, golvTopp = FLOOR_TOP, ram =
     minY = Math.max(halfH, golvTopp + 4 - halfH);
   }
   return { x, y: klampa(py, minY, maxY) };
-}
-
-/**
- * Bänkraden (#923): en dragen sak med `rad` (köksmodulerna) snäpper kant i kant
- * mot en granne i samma rad när kanterna kommer nära – samma underkant, ingen
- * glipa. Rutor i procent av scenen: centrum x/y + halfW/halfH. Ingen granne
- * inom räckhåll (eller platsen skulle hamna utanför scenen) → pos oförändrad.
- */
-export const SNAPP_AVSTAND = 2.5;
-
-export function snappaRad(pos, { halfW, halfH, ram = RAM_NORMAL }, grannar) {
-  const iRaden = (g) => Math.abs(pos.y + halfH - (g.y + g.halfH)) <= SNAPP_AVSTAND * 2;
-  // En plats där en annan granne redan står (B intill A) är upptagen.
-  const upptagen = (x, g) => grannar.some((o) => o !== g && iRaden(o) && Math.abs(o.x - x) < o.halfW + halfW - 0.5);
-  let bast = null;
-  for (const g of grannar) {
-    if (!iRaden(g)) continue;
-    for (const sida of [-1, 1]) {
-      const x = g.x + sida * (g.halfW + halfW);
-      const d = Math.abs(pos.x - x);
-      if (d > SNAPP_AVSTAND || x < ram.l + halfW || x > ram.r - halfW || (bast && d >= bast.d) || upptagen(x, g)) continue;
-      bast = { d, x, y: g.y + g.halfH - halfH };
-    }
-  }
-  return bast ? { x: +bast.x.toFixed(2), y: +bast.y.toFixed(2) } : pos;
 }
 
 /**
@@ -249,9 +208,8 @@ export function kopplaVridTangenter(stage, { aktiv, gor }) {
  * @param {(node:HTMLElement) => ("golv"|"vagg"|"fonster"|null)} h.zon
  *        nodens zon; null = får inte dras (läsläge)
  * @param {() => void} [h.tomYta]  pointerdown utanför alla saker
- * @param {(drag:object, x:number, y:number) => ({x:number, y:number}|void)} h.flytt
- *        ny klamrad plats (noden flyttas av kärnan efteråt, till en returnerad
- *        justerad plats om flytt ger en – bänkraden snäpper, #923)
+ * @param {(drag:object, x:number, y:number) => void} h.flytt
+ *        ny klamrad plats (noden flyttas av kärnan efteråt)
  * @param {(drag:object) => void} h.slapp  drag.moved = false → det var ett klick
  * @param {number} [h.golvTopp]
  * @param {() => {l:number, r:number}} [h.ram]  aktiva rummets ram (#926, små rum)
@@ -298,9 +256,9 @@ export function kopplaRumDrag(stage, { zon, tomYta, flytt, slapp, golvTopp = FLO
       py: ((e.clientY - drag.rect.top) / drag.rect.height) * 100,
       halfW: drag.halfW, halfH: drag.halfH, zon: drag.zon, golvTopp, ram: drag.ram,
     });
-    const p = flytt(drag, x, y) || { x, y };
-    drag.node.style.left = p.x + "%";
-    drag.node.style.top = p.y + "%";
+    flytt(drag, x, y);
+    drag.node.style.left = x + "%";
+    drag.node.style.top = y + "%";
   });
 
   function endDrag() {

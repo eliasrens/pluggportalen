@@ -44,7 +44,8 @@
 //
 // API (deps = { db, FieldValue, Timestamp, now?(), packs? })
 //   submit → { packId, leaderboard: false, result, pb, nyttRekord, coins }
-//     Svaret bär elevens eget resultat, varken rader eller plats (#1011).
+//     Topplistan bär namn ur hela skolan och läses bara av lärare (#1011), så
+//     svaret till eleven innehåller varken rader eller plats.
 //   HrFel(code, message) – code = HttpsError-kod, message på svenska
 // ============================================================================
 

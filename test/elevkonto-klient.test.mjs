@@ -83,6 +83,48 @@ test("deleteStudent: eleven tas ur alla klasser där uid:t står", async () => {
   for (const c of ["students", "studentData", "studentCredentials"]) assert.equal(await finns(`${c}/${id}`), false, c);
 });
 
+// classes.studentIds och students.classIds ska alltid säga samma sak: reglerna
+// läser elevens klasser ur students.classIds, klasslistan ur classes.studentIds.
+const sammaKlasser = async (id, vantat) => {
+  const dok = (await aDb.doc(`students/${id}`).get()).data();
+  const listor = await aDb.collection("classes").where("studentIds", "array-contains", id).get();
+  assert.deepEqual([...(dok.classIds || [])].sort(), vantat, "students.classIds");
+  assert.deepEqual(listor.docs.map((d) => d.id).sort(), vantat, "classes.studentIds");
+};
+
+test("elevens klasser: båda fälten följs åt när en elev läggs till, byter klass, tas ur och när klassen raderas", async () => {
+  await data.upsertClass("k1", { name: "K1" });
+  await data.upsertClass("k2", { name: "K2" });
+  const kompis = await data.upsertStudent(null, elev("klass907"));
+  await data.setClassStudents("k1", [kompis]);
+  const id = await data.upsertStudent(null, elev("klass908"));
+  await sammaKlasser(id, []); // kontot finns, ingen klass än
+
+  await data.setClassStudents("k1", [kompis, id]);
+  await sammaKlasser(id, ["k1"]);
+  await data.setClassStudents("k2", [id]);
+  await sammaKlasser(id, ["k1", "k2"]);
+  await data.setClassStudents("k1", [kompis]); // ur den gamla klassen = bytet klart
+  await sammaKlasser(id, ["k2"]);
+  await data.upsertStudent(id, { namn: "Nytt namn", avatarId: "owl" });
+  await sammaKlasser(id, ["k2"]);
+
+  await data.setClassStudents("k1", [kompis, id]);
+  await data.deleteClass("k2");
+  await sammaKlasser(id, ["k1"]);
+  await data.setClassStudents("k1", [kompis]);
+  await sammaKlasser(id, []);
+  await sammaKlasser(kompis, ["k1"]);
+});
+
+test("elevens klasser: nekas klassdokumentet skrivs inte elevdokumentet heller", async () => {
+  const a = await data.upsertStudent(null, elev("klass909"));
+  // Ett ogiltigt fält i klassdokumentet: reglerna nekar hela batchen.
+  await aDb.doc("classes/k3").set({ name: "K3", studentIds: [], hiddenModules: 3 });
+  await assert.rejects(data.setClassStudents("k3", [a]));
+  await sammaKlasser(a, []);
+});
+
 test("inloggning utan elevdokument: utloggad igen med ett tydligt besked", async () => {
   const { uid } = await aAuth.createUser({ email: "utandok906@elev.pluggportalen.local", password: PW });
   const r = await data.login("utandok906", PW);
