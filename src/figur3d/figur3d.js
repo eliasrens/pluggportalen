@@ -10,29 +10,28 @@
 //   await figur.klar;                    { visas, saknas }
 //   figur.satRorelse("sitta", { hojd: 0.5 });
 //   if (figur.stega(dt)) … rita …
-//   await figur.kla(avatarItems);        { visas, saknas }
+//   await figur.kla(avatarItems);        { visas, saknas }. Byggs i steg (steg.js) och byts på en gång
 //   figur.hatthojd();                    meter från hjässan till hattens topp i sängen, 0 utan hatt
 //   figur.slapp();
 //
 // Hela gränssnittet står i docs/FIGURER-3D.md.
 // ============================================================================
 
-import { antalNat, antalTrianglar, byggGeo, byggMaterial, byggSkugga, dela } from "./bygg.js";
+import { antalTrianglar, byggMaterial, byggSkugga, skarvaGeo } from "./bygg.js";
 import { PER_METER } from "./delar.js";
-import { medUppstick } from "./genom.js";
 import { liggvinkel } from "./handsaker.js";
-import { medDetalj, normaler } from "./nat.js";
+import { normaler } from "./nat.js";
 import { REGISTER, STANDARD, figurLaddare, saknasI3d } from "./register.js";
 import { GANGFART, HOPP_TID, LANGT, LUGN_DEL, RORELSER, VILA, blanda, gangKlocka, stallning } from "./rorelser.js";
 import { ligglage } from "./ryggsaker.js";
 import { byggSkelett } from "./skelett.js";
+import { byggISteg } from "./steg.js";
 
 export { GANGFART, RORELSER, saknasI3d };
 
 const OVERGANG = 0.3; // sekunder mellan två rörelser
 const INTILL_TAKT = 7; // så mjukt dras det den bär in när en möbel är nära, också med minskad rörelse
 const STEGBYTE = 0.15; // sekunder: så mjukt blir stegen längre och kortare när tempot ändras
-const ENKEL = 0.5; // den enklare formen har hälften så många steg åt varje håll, alltså runt en fjärdedel av trianglarna
 const RACKVIDD = 1.8; // meter från figurens mitt: allt den når och bär, till kamerans bortsållning
 const SITTER_LIGGER = new Set(["sitta", "sova"]);
 
@@ -53,8 +52,8 @@ export function skapaFigur(T, { avatarId, evo, avatarItems = [], rorelse = "sta"
   const grupp = new T.Group(), inre = new T.Group(); // inre göms när något saknas, grupp är anroparens
   grupp.name = `figur:${id}`;
   grupp.add(inre);
-  let slappt = false, senaste = null; // senaste = löftet för det klädval som gäller
-  let kropp = null; // { recept, bas, skelett, material, skugga, meshar } när receptet är laddat
+  let slappt = false, senaste = null, valda = []; // senaste = löftet för det klädval som gäller, valda = kläderna i det
+  let kropp = null; // { recept, bas, material, skugga, meshar, enkel, uppstick, synliga, byggda } när den är byggd första gången
   let burna = []; // recepten för kläderna som syns
   // nu = rörelsen, sedan = den som kommer efter hoppet, t = rörelsens klocka, som går fortare när tempot är högre.
   // fran = ställningen vi glider ifrån, glidit = sekunder sedan dess
@@ -82,9 +81,15 @@ export function skapaFigur(T, { avatarId, evo, avatarItems = [], rorelse = "sta"
     return { saknas, figur, klader };
   }
 
-  /** Klär på figuren. Hinner ett nytt val komma emellan svarar löftet med hur det gick för det nya. */
+  /**
+   * Klär på figuren. Det som syns är orört tills allt är uträknat. Hinner ett nytt val komma emellan avbryts bygget, och löftet
+   * svarar med hur det gick för det nya.
+   */
   function kla(items) {
-    const denna = (senaste = hamta(items ?? []).then(({ saknas, figur, klader }) => {
+    valda = items ?? [];
+    const denna = (senaste = hamta(valda).then(async ({ saknas, figur, klader }) => {
+      const avbruten = () => slappt || senaste !== denna, form = enkel;
+      const nytt = saknas.length || avbruten() ? null : await byggISteg(T, { recept: figur, klader, enkel: form, kropp: kropp?.enkel === form ? kropp : null, avbruten });
       if (slappt) return { visas: false, saknas: [] };
       if (senaste !== denna) return senaste;
       // Hellre ingen figur än en utan sitt plagg: anroparen visar den platta bilden.
@@ -92,7 +97,7 @@ export function skapaFigur(T, { avatarId, evo, avatarItems = [], rorelse = "sta"
       else {
         kropp ??= byggKropp(figur);
         burna = klader;
-        byggForm();
+        bytForm(nytt, form);
       }
       inre.visible = !saknas.length;
       andrad = true;
@@ -108,15 +113,15 @@ export function skapaFigur(T, { avatarId, evo, avatarItems = [], rorelse = "sta"
     return { recept, bas, material, skugga, meshar: {} };
   }
 
-  function satMesh(namn, delar, material) {
-    const { bas, meshar, recept } = kropp;
+  function satMesh(namn, bitar, material) {
+    const { bas, meshar } = kropp;
     meshar[namn]?.geometry.dispose();
-    if (!delar.length) {
+    if (!bitar.some((bit) => bit.index.length)) {
       meshar[namn]?.removeFromParent();
       delete meshar[namn];
       return;
     }
-    const geo = byggGeo(T, delar, bas.nummer, recept.matt.golv);
+    const geo = skarvaGeo(T, bitar);
     if (meshar[namn]) return void (meshar[namn].geometry = geo);
     const mesh = (meshar[namn] = new T.SkinnedMesh(geo, material));
     mesh.name = namn;
@@ -128,20 +133,15 @@ export function skapaFigur(T, { avatarId, evo, avatarItems = [], rorelse = "sta"
   /** Har figuren något i handen? */
   const bar = () => burna.some((plagg) => plagg.plats === "hand");
 
-  /** Kroppen är en geometri, kläderna en och det genomskinliga en. Med skuggan högst fyra ritanrop. */
-  function byggForm({ baraKlader = !!kropp.meshar.kropp } = {}) {
-    const { recept, material } = kropp, { matt } = recept, bygg = (f) => medDetalj(enkel ? ENKEL : 1, () => f(matt));
-    // Horn, öron och antenner (uppstick) ritas med hatten, där de går genom den. De ligger sist i kroppen, så att de går att hoppa över.
-    const hatt = burna.find((plagg) => plagg.plats === "hatt");
-    if (!baraKlader) {
-      const delar = bygg(recept.delar), synliga = delar.filter((d) => !d.uppstick);
-      satMesh("kropp", [...synliga, ...delar.filter((d) => d.uppstick)], material.tat);
-      kropp.synliga = 3 * antalNat(synliga);
+  /** Sätter på allt som byggISteg har räknat ut. Kroppen är en geometri, kläderna en och det genomskinliga en: med skuggan högst fyra ritanrop. */
+  function bytForm({ kropp: ny, byggda, tata, genom }, form) {
+    const { material, meshar } = kropp;
+    if (ny) {
+      satMesh("kropp", ny.bitar, material.tat);
+      Object.assign(kropp, { enkel: form, uppstick: ny.uppstick, synliga: ny.synliga });
     }
-    kropp.meshar.kropp.geometry.setDrawRange(0, hatt ? kropp.synliga : Infinity);
-    // Det på ryggen hänger utanpå figuren och de andra kläderna, och får veta vilka de är.
-    const sallskap = { figur: recept, klader: burna }, byggda = burna.map((plagg) => (plagg === hatt ? bygg((m) => medUppstick(recept, hatt, m)) : bygg((m) => plagg.delar(m, sallskap))));
-    const { tata, genom } = dela(byggda.flat());
+    // Med hatt ritas uppsticken med den i stället.
+    meshar.kropp.geometry.setDrawRange(0, burna.some((plagg) => plagg.plats === "hatt") ? kropp.synliga : Infinity);
     satMesh("klader", tata, material.tat);
     satMesh("genom", genom, material.genom);
     kropp.byggda = byggda;
@@ -294,12 +294,11 @@ export function skapaFigur(T, { avatarId, evo, avatarItems = [], rorelse = "sta"
       return hojd;
     },
 
+    /** Samma löfte som kla(). Den gamla formen syns tills den nya är klar. */
     satEnkel(pa) {
-      if (pa === enkel) return;
+      if (pa === enkel || slappt) return senaste;
       enkel = pa;
-      if (!kropp || slappt) return;
-      byggForm({ baraKlader: false });
-      andrad = true;
+      return kla(valda);
     },
     visaSkugga(pa) {
       medSkugga = pa;
