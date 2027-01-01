@@ -5,7 +5,8 @@
 //     matt  figurens mått (fasten.js)
 //     val   { hojd, tid, langd, sjunk }   hojd = sitsens, liggytans eller hoppets höjd i bildens mått, tid = hela hoppet i
 //           sekunder, langd = tempot som stegen är så långa som i, bar = figuren har något i höger hand,
-//           sjunk = så mycket djupare än vanligt figuren ligger i en mjuk madrass
+//           sjunk = så mycket djupare än vanligt figuren ligger i en mjuk madrass,
+//           intill = { sida, fram }, 0–1: så nära en möbel är det som bärs, vid sidan och framför
 //
 // Vinklar i radianer. lyft och bak = hela figurens läge i bildens mått. lut = hela figuren bakåt (−π/2 = på rygg).
 // fotV och fotH = benet uppåt i förhållande till kroppen.
@@ -156,9 +157,13 @@ const POSER = {
   },
 };
 
+export const LANGT = { sida: 0, fram: 0 }; // ingen möbel nära
 export const LIGGARM = 58; // grader: så långt ut är armen med det som bärs i sängen
+/** Nära en möbel hålls saken in framför kroppen (sida), eller dras bakåt från det som är framför (fram). Grader. */
+const INTILL = { ut: -35, fram: 75, bak: 25 };
+const UPPRATT = new Set(["sta", "ga", "vinka"]);
 /** Med något i handen hålls höger arm ut, så att saken går fri från kroppen och huvudet, och figuren vinkar med den vänstra. */
-function medSak(rorelse, p, bar) {
+function medSak(rorelse, p, bar, { sida, fram }) {
   if (rorelse === "ga") p.armH = { ut: bar, fram: 0.35 * p.armH.fram };
   if (rorelse === "sitta") p.armH.ut = max(p.armH.ut, bar);
   if (rorelse === "sova") { p.armH.ut = min(bar, LIGGARM * G); p.ligg = 1; }
@@ -168,14 +173,19 @@ function medSak(rorelse, p, bar) {
     p.huvud[2] *= -1;
     p.rull *= -1;
   }
+  if (UPPRATT.has(rorelse)) {
+    const { armH } = p;
+    armH.fram -= fram * INTILL.bak * G;
+    p.armH = { ut: armH.ut + (INTILL.ut * G - armH.ut) * sida, fram: armH.fram + (INTILL.fram * G - armH.fram) * sida };
+  }
 }
 
-export function stallning(rorelse, t, matt, { hojd = HOJDER[rorelse], tid = HOPP_TID, langd = 1, bar = false, sjunk = 0 } = {}) {
+export function stallning(rorelse, t, matt, { hojd = HOJDER[rorelse], tid = HOPP_TID, langd = 1, bar = false, sjunk = 0, intill = LANGT } = {}) {
   const p = RAK();
   p.armV.ut = matt.vila.armV * G;
   p.armH.ut = (bar ? matt.vila.bar : matt.vila.armH) * G;
   POSER[rorelse](p, t, matt, { hojd, tid, langd, bar, sjunk });
-  if (bar) medSak(rorelse, p, matt.vila.bar * G);
+  if (bar) medSak(rorelse, p, matt.vila.bar * G, intill);
   p.blund = max(p.blund, blink(t));
   return p;
 }
