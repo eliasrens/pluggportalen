@@ -341,7 +341,7 @@ Alla tre målen klarades. Talen står i [tabellen](#talen), och alla moment i [M
 | 2D-uppgifterna ändras aldrig | Ja | Alla 85 uppgifter om 2D-rummet var lika efter en hel runda. `rum3d-andra.test.js`: 250 elever med 40 ändringar var. `firestore-rules-rum3d.test.js` mot de riktiga reglerna |
 | Minst 40 bilder/s, aldrig under 25, högst 120 ritanrop | Ja, på den här datorn | [Talen](#talen) och [hur de mättes](#3-farten). Inte mätt på elevernas datorer |
 | En sak utan 3D-recept visas platt och försvinner aldrig | Ja | Alla 114 saker som kan stå i rummet har recept i dag, så den platta bilden syns inte i appen. Den provas i `rum3d-recept.test.js`. En sak som koden inte alls känner igen blir ett paket med frågetecken: tolv sådana sedda, ingen försvann |
-| `RUM-3D.md` visar vägen tillbaka till 2D | Ja | [Vägen tillbaka](RUM-3D.md#vägen-tillbaka). Provad igen i en kopia i #1045, på `5f3a3c5a` |
+| `RUM-3D.md` visar vägen tillbaka till 2D | Ja | [Vägen tillbaka](RUM-3D.md#vägen-tillbaka). Provad igen i en kopia i #1045, på `5f3a3c5a` och `bb49bf24` |
 
 ## 5. Testerna
 
@@ -349,26 +349,27 @@ Varje testfil i git har körts, på grenen och på `main`. **Inget som fortfaran
 
 | Testfiler | Grenen | `main` |
 | --- | --- | --- |
-| Gröna, en av dem först vid omkörning | 727 | 644 |
+| Gröna, en av dem först vid omkörning | 728 | 644 |
 | Röda | 1 | 1 |
 | Körda i två delar, mäter bara | 1 | 1 |
 | Inte körda | 0 | 0 |
-| **Summa** | **729** | **646** |
+| **Summa** | **730** | **646** |
 
 **Vilken version talen gäller:**
 
-- **Alla vanliga testfiler** kördes på `5f3a3c5a`, med alla kläder inne: 511 filer och 7116 test, inget rött. Efter det lades ett test till om sängens gavel, så nu är de 7117.
-- **Rummets och figurernas 62 testfiler** kördes om på `4ccc7826`, där gaveln är rättad: 961 test, alla gröna. De andra vanliga filerna kördes inte om där.
-- **Efter rättningen i #1048**, på `bb49bf24`: rummets och figurernas test är 966, alla gröna i två omgångar. De kördes i #1048. `bb49bf24` har samma appkod som `6b06e855`.
-  **Talen för alla vanliga testfiler på `bb49bf24` är inte ifyllda än.**
-- **Reglerna och Räknare i Prov** kördes på `5f3a3c5a`: 135 filer och 1463 test, inget rött. [Fil för fil](rum-3d/regeltester-1045.md). Reglerna är desamma i `4ccc7826`.
+- **De vanliga testfilerna** är 512 med 7128 test: 7121 gröna, 7 överhoppade och inget rött. Appens kod är densamma i alla delar här, `bb49bf24` och `6b06e855`:
+  - 511 filer och 7116 test kördes på `bb49bf24`, i epicens egen körning utan internet.
+  - `test/admin-credential.test.mjs`, 9 test, kördes i #1045 i en kopia, för den behöver ett paket till.
+  - Tre nya test i `test/rum3d-matare.test.js` kom till i #1045, efter den körningen. Filen kördes där, 10 av 10 gröna. `test/rum3d-djur-hela.test.js`, som också ändrades, är 6 av 6.
+- **Rummets och figurernas 63 testfiler** ingår i de vanliga. De kördes också för sig i #1048 på `bb49bf24`: 966 test, alla gröna i två omgångar. Med de tre nya är de 969.
+- **Reglerna och Räknare i Prov** kördes på `5f3a3c5a`: 135 filer och 1463 test, inget rött. [Fil för fil](rum-3d/regeltester-1045.md). Reglerna, functions och testfilerna för reglerna är oförändrade sedan dess.
 - **Functions, import, inloggningskedjan och Matchdagen** är från #1024 och kördes inte om. Det är `main` också.
 
 Antal filer, och antal test i dem:
 
 | Grupp | Grenen | `main` |
 | --- | --- | --- |
-| Vanliga, utan emulator | 511 filer, 7117 test | 432 filer, 6060 test |
+| Vanliga, utan emulator | 512 filer, 7128 test | 432 filer, 6060 test |
 | Reglerna i Firestore | 129 filer, 1414 test | 125 filer, 1386 test |
 | Reglerna för filer | 1 fil, 14 test | 1 fil, 14 test |
 | Reglerna i Realtime Database | 2 filer, 24 test | 2 filer, 24 test |
@@ -383,7 +384,7 @@ Antal filer, och antal test i dem:
 - Två test i Functions är märkta som ännu inte gjorda, på båda sidor.
 - Fem äldre testfiler har färre test än på `main`. De borttagna testen gällde hur 2D-rummet ritades och möblerades.
 
-Ingen testfil från `main` är borttagen, och 83 är nya i epicen. Reglerna för 3D-rummet (`firestore-rules-rum3d.test.js`) och för Rumstid
+Ingen testfil från `main` är borttagen, och 84 är nya i epicen. Reglerna för 3D-rummet (`firestore-rules-rum3d.test.js`) och för Rumstid
 (`firestore-rules-rumstid.test.js`) är gröna mot emulatorn.
 
 **Så kördes de:**
@@ -427,6 +428,6 @@ De 25 testfilerna som guiden räknar upp är gröna också med gården på.
 - **Vägen tillbaka** är provad i #1045, i en kopia av repot med en låtsasmerge av `5f3a3c5a`, på två sätt: med och utan 3D-figurernas kod kvar.
   - `git revert` gick utan krockar båda gångerna. Resultatet var lika med `main` före bytet, utom det guiden själv säger ska vara kvar: reglerna, kopian av `klass-membership.js`, guiden och i ena fallet figurerna med sina test.
   - Startgrafen blev 109 filer, som guiden säger. Den är 100 på grenen. De sju testfilerna i guiden är gröna, 73 av 73, båda gångerna. Med figurerna kvar är deras 500 test gröna.
-  - Revert gjordes om med `6b06e855`, där stoppet är rättat: startgrafen blev 109 igen, och inget saknas. Testerna i den här punkten kördes bara på `5f3a3c5a`.
+  - Revert gjordes om med `bb49bf24`, där stoppet är rättat, utan figurerna kvar: startgrafen blev 109 igen, och guidens sju testfiler är gröna, 73 av 73. De 500 testen med figurerna kvar kördes bara på `5f3a3c5a`.
   - "Till 3D igen" gav exakt samma kod som epicen. Avsnittet "Om revert krockar" är bara läst, för inget krockade.
 - Tre inaktuella rader är rättade i [DATAMODELL.md](DATAMODELL.md) och [VAL.md](rum-3d/VAL.md): gårdsdjuren i lådan, maten och figuren. I VAL.md står också att felet med snabba resor är rättat.

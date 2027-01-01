@@ -1,6 +1,6 @@
 # Regeltesterna i #1045, fil för fil
 
-Körda den 1 januari 2027 på `5f3a3c5a`. Reglerna är desamma i `4ccc7826`. Sammanfattningen står i [QA-rapporten](../QA-RAPPORT-rum-3d.md#5-testerna).
+Körda den 1 januari 2027 på `5f3a3c5a`. Reglerna, functions och testfilerna för reglerna är oförändrade sedan dess. Sammanfattningen står i [QA-rapporten](../QA-RAPPORT-rum-3d.md#5-testerna).
 
 | Grupp | Filer | Pass | Fail |
 | --- | --- | --- | --- |
