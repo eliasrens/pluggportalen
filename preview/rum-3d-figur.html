@@ -15,6 +15,7 @@
   <body>
     <!-- Elevens figur i rummet (#1029): går, sitter och sover, med den riktiga scenen och rum-inne.js. Adressen styr en bild:
          ?figur=fox&klader=keps,parlhalsband&mobel=sang&lage=ga|sta|sitta|sova&vrid=0&upp=1.9&langt=3&kvall=1&platt=1
+         x, z = möbelns plats, till exempel mot en vägg. fran = { x, z, riktning } där figuren börjar (bara i konsolen)
          vrid = grader runt figuren, 0 = framifrån (sova: från fotändan). Utan vrid visas elevens egen kamera.
          I konsolen: await karta([{ figur, mobel, lage, vrid, text }, …], { kolumner, bredd, hojd }) -->
     <div id="karta"></div>
@@ -30,9 +31,9 @@
       const tomt = { index: 0, antalRum: 1, matt: { b: 8, d: 6, h: 3 }, paletteId: "persika", golv: "tragolv", fonster: null, fonster2d: null, saker: {}, djur: {} };
 
       /** En bild av rummet, som en egen canvas. */
-      window.bild = async function bild({ figur = "fox", klader = [], mobel = null, lage = "sta", vrid = null, upp = 1.9, langt = 3, kvall = false, platt = false, bredd = 480, hojd = 360, sek = 1.5, r = 0, mer = {} }) {
+      window.bild = async function bild({ figur = "fox", klader = [], mobel = null, lage = "sta", vrid = null, upp = 1.9, langt = 3, kvall = false, platt = false, bredd = 480, hojd = 360, sek = 1.5, r = 0, x = 0.25, z = -0.25, fran = null, mer = {} }) {
         const scen = skapa({ fastNiva: 2 }), { T, kamera } = scen.tre;
-        const saker = mobel ? { [mobel]: { x: 0.25, z: -0.25, r }, ...mer } : mer, rum = { ...tomt, saker };
+        const saker = mobel ? { [mobel]: { x, z, r }, ...mer } : mer, rum = { ...tomt, saker };
         let stega = null;
         const sat = scen.satKamera;
         scen.satKamera = (styr, dold) => sat(styr && ((k, dt) => {
@@ -47,7 +48,7 @@
         const utseende = await laddaUtseende({ T, avatarId: figur, avatarItems: klader, bredd: FIGUR_BREDD, ...(platt ? { register: async () => ({ saknasI3d: () => ["platt"] }) } : {}) });
         const d = mobel ? receptFor(mobel).yta[1] / 2 + 0.3 : 0, v = (r * Math.PI) / 2;
         const inne = skapaInne({
-          scen, utseende, lugnt: false, yta, rum, plats: { rum: 0, x: 0.25 + Math.sin(v) * d, z: -0.25 + Math.cos(v) * d, riktning: mobel ? -Math.PI / 2 - v : Math.PI / 2 },
+          scen, utseende, lugnt: false, yta, rum, plats: fran ? { rum: 0, ...fran } : { rum: 0, x: x + Math.sin(v) * d, z: z + Math.cos(v) * d, riktning: mobel ? -Math.PI / 2 - v : Math.PI / 2 },
           vid: { tips() {}, sag() {}, gaTill() {}, ut() {}, arTand: () => true, tand() {}, visa() {}, slappt() {} },
         });
         let nu = 0;
@@ -101,7 +102,7 @@
         return lista.length;
       };
       const f = new URLSearchParams(location.search), tal = (n) => (f.has(n) ? { [n]: Number(f.get(n)) } : {}), ord = (n) => (f.has(n) ? { [n]: f.get(n) } : {});
-      if (f.size) await window.karta([{ ...ord("figur"), ...ord("mobel"), ...ord("lage"), klader: f.get("klader")?.split(",") ?? [], ...tal("vrid"), ...tal("upp"), ...tal("langt"), ...tal("r"), kvall: f.get("kvall") === "1", platt: f.get("platt") === "1" }], { bredd: 960, hojd: 640 });
+      if (f.size) await window.karta([{ ...ord("figur"), ...ord("mobel"), ...ord("lage"), klader: f.get("klader")?.split(",") ?? [], ...tal("vrid"), ...tal("upp"), ...tal("langt"), ...tal("r"), ...tal("x"), ...tal("z"), kvall: f.get("kvall") === "1", platt: f.get("platt") === "1" }], { bredd: 960, hojd: 640 });
       window.klar = true;
     </script>
   </body>
