@@ -1,14 +1,23 @@
 # QA-rapport: lärarsidans nya design (#999, epic #985)
 
-**Läget: arbete pågår.** De fyra emulatorproven är godkända, alla tester mot emulatorn är gröna, och elevens
-sidor och projektorvyerna ser ut som förut. Ett fel som kunde förlora data
-hittades, är rättat och är provat igen. En ovanlig variant av felet finns kvar, se Kända begränsningar. Allt är inte provat än, se del 3.
+**Läget: nästan klart. Två fel ska rättas före `main`.** Allt läraren gör varje dag fungerar: konton, läxor, prov, rättning, mynt,
+Live och utloggning. Alla tester är gröna, och elevens sidor ser ut som förut.
+
+Det som är öppet:
+1. **Det man skriver kan försvinna** om man byter sida snabbt på ett långsamt nät. Felet finns redan på dagens sida. Se fel 3.
+2. **Escape stänger inte** frågan "Ta bort konto" och några till på sidan Elever. Det är likadant i dag. Se fel 4.
+
+Båda rättas efter granskningen och provas sedan igen.
 
 | Commit | Vad den är |
 | --- | --- |
 | `03f72508` | Koden före rättningen av fel 1 |
 | `cf8dadb5` | Koden med rättningen av fel 1 (den ligger i `1cb82845` och `cf8dadb5`) |
+| `06d5dc55` | Den senaste koden. Märket "att rätta" följer med medan man rättar |
 | `9e32f1d3` | `main`, det som kallas "före" |
+
+Reglerna och functions är desamma i alla tre. Mellan `cf8dadb5` och `06d5dc55` ändrades fyra filer i `src/`: märket i menyn och rättningen.
+De delarna är provade igen på `06d5dc55`.
 
 Rapporten har tre delar: vad vi valde åt dig, vad som är provat och vad som inte är provat.
 
@@ -101,7 +110,34 @@ Samma steg på `cf8dadb5`, efter rättningen:
 Loggar läraren in från en adress som redan är målet kommer "Failed to construct 'URL'" i konsolen, från `src/pages-varld.js:77`.
 Filen är oförändrad mot `main`. Inget märks på sidan.
 
-### Tester mot emulatorn (`cf8dadb5`)
+**3. En sida som laddas sent ersätter den nya (öppet, finns även på `main`).**
+Läraren klickar på Hem och direkt efter på Ny läxa. Är nätet långsamt kommer Hem fram sist och lägger sig över läxan, och det som hunnit
+skrivas är borta. Adressen säger fortfarande Ny läxa.
+- **Så här återskapas det:** ladda om på Live, fördröj filen för Hem 1,5 s, klicka på Hem och 0,2 s senare på Ny läxa, och skriv en titel.
+  Efter ungefär 2,5 s visas Hem. Det hände 2 av 2 gånger, både på grenen och på `main`.
+- **Det händer bara första gången** en sida öppnas efter en omladdning. Underflikarna i Läxor, Fråga klassen och Prov klarar sig, 3 av 3.
+- **Efter utloggningen** visas inget. En sida som kommer sent lägger sig inte över inloggningen.
+- **Var:** `lazyPage` i `src/teacher-shared.js:159` och sidorna som hämtas i `src/app.js:286–298`.
+
+**4. Escape stänger inte frågan på Elever (öppet, finns även på `main`).**
+Gäller Ta bort konto, Ta ur klassen och Ge mynt. Trycker man på Avbryt stängs frågan, men markören hamnar överst på sidan i stället för på
+elevens rad. Avbryt är förvalt, så inget tas bort av misstag. På de andra sidorna fungerar Escape. **Var:** `src/teacher-bekrafta.js`.
+
+**5. Småfel (öppna).**
+- Kolumnrubriker i Hur går det? → Ämnen delas mitt i ordet på 1 366 px: "Vikingatide-n". På `main` får de plats där, men inte på 820 px.
+- Adressen `#/larare/prov/ratta` utan prov visar ett felmeddelande på engelska. Likadant på `main`. Ingen länk leder dit.
+- Rutan Förhandsvisa ligger kvar om man byter adress bakom den. Likadant på `main`.
+- I Läsresan står länkarna "Nivån för hela klassen" och "Nivån för en elev" för tätt.
+
+### Alla tester i node (`06d5dc55`)
+
+456 filer, 6 368 tester: 6 367 godkända och 1 överhoppat. Firebase-paketen var på plats. I första körningen föll fyra, eftersom kopian inte är
+ett git-repo och testerna frågar git. Med `GIT_DIR` och `GIT_WORK_TREE` mot arbetskopian är deras fyra filer gröna, 106 av 106.
+
+### Tester mot emulatorn
+
+Reglerna och functions kördes på `cf8dadb5` och har inte ändrats sedan dess. Importtesterna är gröna även på `06d5dc55`.
+
 
 | Kommando i `package.json` | Filer | Tester | Resultat |
 | --- | --- | --- | --- |
@@ -159,15 +195,106 @@ bildpunkter, med samma data, samma konto och läraren i ljust läge. För varje 
 - **Mattematchen** har ingen egen projektorvy, varken förut eller nu. Dess sida på lärarsidan har det nya utseendet.
 - **Inte jämfört:** elevens vy i de fyra andra Live-formaten. Kurragömma i 3D under match. Datorn hann inte med, så båda versionerna visade kartan i 2D. Läxor med PDF eller bild.
 
+### Skärmdumpar (`06d5dc55` och `main`)
+
+34 bilder i [`lararsida-efter/`](lararsida-efter/). Utom de två av sökfältet visar varje bild samma sida tolv gånger: överst den nya i mörkt,
+i mitten den nya i ljust och längst ned dagens sida. Från vänster 1 920, 1 366, 820 och 375 px. Alla elever och konton är påhittade. I
+`konton`, `live` och `live-ny` är ett användarnamn från testdatan övermålat. Fler bilder på dagens sida finns i
+[`lararsida-fore/`](lararsida-fore/).
+
+### Färger och kontrast (`06d5dc55`)
+
+Varje sida mättes på fyra bredder, i mörkt och ljust. På lärarsidan har all text minst 4,5:1. Ingen knapp saknar namn, ingen sida går
+att dra i sidled, och det gamla gröna är borta. Mätningen provades först mot ett påhittat fel, och den hittade det.
+
+Det som avviker är elevernas eget innehåll, som ska se ut som hos eleven:
+- **Ekvationsresan och Schack:** gröna knappar med kontrasten 2,87:1, och ett tomt fält i Ekvationsresan med 1,56:1.
+- **Säsong:** bilden av elevens värld. **Rättning:** elevens vita provpapper.
+- **Rättningens grönt** för rätt svar finns kvar med mening, som ett trafikljus: rött, gult och grönt.
+
+### Tangentbord och skärmläsare (`06d5dc55`)
+
+| Prov | Resultat |
+| --- | --- |
+| 27 sidor, ungefär 1 200 knappar och fält | Alla går att nå med Tab, och man ser var man är. Inget går bara att klicka med mus |
+| ⋯-menyerna | Escape stänger, och markören är tillbaka på raden |
+| Radera läxa, prov, provtillfälle, fråga, klass och område | Avbryt är förvalt, Escape stänger, och markören är tillbaka på raden |
+| Ta bort konto, Ta ur klassen, Ge mynt | **Inte godkänt**, se fel 4 |
+| Lämna tillbaka prov | Markören står på en kryssruta i stället för Avbryt. Det går att ångra, så det är inte farligt |
+| Sökfältet på 1 920 px, mörkt och ljust | Ctrl+K, pilar, Enter och Escape fungerar. Lägsta kontrast 5,46:1. Fältet har namn, vald träff är utmärkt och antalet träffar sägs som "8 träffar". Att söka en elev i den valda klassen gav inga nya läsningar |
+
+En riktig skärmläsare har inte använts. Det är namnen, rollerna och beskeden i sidan som är kontrollerade.
+
+### Mörkt, ljust och menyn (`06d5dc55`)
+
+- Mörkt är standard. Ljust finns i profilmenyn och ligger kvar efter omladdning.
+- Flera menygrupper och hopfällda delar kan vara öppna samtidigt, och menyn är som man lämnade den efter omladdning.
+- Klassens namn är aldrig större än raderna runt: 17 px på Hem och i Klasser, och 15 px bredvid sidans rubrik.
+- Hjälpen har 20 länkar. Alla går till de nya adresserna och ingen är trasig.
+
+### Hitta-provet: antal klick från Hem
+
+Uppgifterna är klickade i emulatorn på `main` och på `cf8dadb5`, med 4A vald.
+
+| Uppgift | Före | Efter |
+| --- | --- | --- |
+| Lägg upp en läxa | 3 | 3 |
+| Slå på schack | 3 | 3 |
+| Byt en elevs lösenord | 6 | 5 |
+| Ändra en elevs nivå i Läsresan | 5 | 3 |
+| Lägg in en lektion i schemat | 4 | 3 |
+| Starta Live | 3 | 2 |
+| Rätta ett prov | 1 | 1 |
+| Dela ut en pokal (admin) | 3 | 2 |
+| Dölj ett område | 3 | 3 |
+| Se vem som inte har övat | 0 | 0 |
+| **Summa admin** | **31** | **25** |
+| **Summa årskurslärare** | **28** | **23** |
+
+**Läsningar på Hem** efter en omladdning: 19 före och 19 efter, både som admin och som årskurslärare.
+
+### Märket "att rätta" i menyn (`06d5dc55`)
+
+| Prov | Resultat |
+| --- | --- |
+| Tre prov blev färdigrättade, ett i taget | Godkänt. 6 → 5 → 3 → 2, i samma stund som det sparades. 0 extra läsningar |
+| Lämna tillbaka och Ångra | Godkänt. Rätt antal, 0 extra läsningar |
+| Efter sidbyte och omladdning | Godkänt. Fortfarande 2 |
+| Ett färdigt prov får något att rätta igen | Inte provat i webbläsaren, eftersom det inte gick att få fram genom att klicka. Bara testat i node |
+
+### Två lärare efter varandra, och utloggning (`06d5dc55`)
+
+| Prov | Resultat |
+| --- | --- |
+| Admin fyllde i alla fält på 38 sidor och loggade ut. Sedan loggade en årskurslärare in i samma flik | Godkänt. Inget fanns kvar på de 29 sidor årskursläraren kan öppna, och inget låg sparat i webbläsaren |
+| Årskursläraren öppnade 10 adresser till adminsidor och den andras klasser | Godkänt. Bara egna klasser visas, annars "Det här kan bara admin göra." |
+| A:s rättning hölls kvar 14 s, A loggade ut och B rättade samma elev | Godkänt. B:s poäng står kvar. Bara A får veta att allt inte sparades |
+| Fyra reglage snabbt efter varandra och utloggning direkt, 700 ms fördröjning | Godkänt, 4 av 4 sparades. När kön tog mer än 3 s sparades 3 av 4, och läraren fick veta det vid nästa inloggning |
+| "Lås klassen" nekas efter att läraren har bytt sida | Godkänt. Nästa sida säger "Sparades inte för 4A: Lås klassen, i fokusläget. Det här kan bara admin göra." |
+
+### Fler funktioner som är klickade (`06d5dc55`)
+
+Som admin, och varje ändring kontrollerades i databasen:
+- **Klassen:** sortering per område, alla tio delar i Hur går det?, lås och lås upp, veckoschemat, lektion måndag–fredag, dölj Havshoppet,
+  startnivå för klassen och nivå för en elev i Läsresan, Insamling och kassa och Rummet.
+- **Elever:** visa lösenord och mynt, 7 mynt till hela klassen, byt namn, Ta ur klassen (kontot finns kvar) och inloggningskort.
+- **Admin:** skapa, byt namn på och radera klass, kontopanelen och säsongen.
+- **Bråkresan:** formuläret för rekommendationer öppnades men sparades inte.
+
+### QA-skript med spärr
+
+`admin/qa-live-seed.mjs` och `admin/qa-lararkonton-callables.mjs` använder spärren i `admin/qa-vakt.mjs`, och testet
+`test/qa-vakt.test.mjs` är grönt. Övriga skript behöver demo-projekt och lokala emulatoradresser, se #1048.
+
 ### Emulatorproven
 
 | Prov | Resultat | Vad som syntes | Kod |
 | --- | --- | --- | --- |
-| Sex flöden, `test/larare-emulator-999.test.mjs` | Godkänt, 6 av 6 | Alla sex kördes med de riktiga reglerna och functions | `03f72508` |
+| Sex flöden, `test/larare-emulator-999.test.mjs` | Godkänt, 6 av 6 | Alla sex kördes med de riktiga reglerna och functions | `03f72508` och `06d5dc55` |
 | 1. Skapa elevkonto | Godkänt | Två konton skapades på Elever, och `adminCreateStudent` kördes två gånger. Den ena eleven loggade in. Ett upptaget användarnamn stoppades med ett tydligt besked | `03f72508` |
-| 2. Logga ut direkt från rättningen | Godkänt | Med 0,7 s långsammare skrivningar sparades poäng och kommentar, och utloggningen tog 1,0 s. Med 6 s loggades läraren ut efter 3,0 s | `03f72508`, utloggningen även `cf8dadb5` |
+| 2. Logga ut direkt från rättningen | Godkänt | Med 0,7 s långsammare skrivningar sparades poäng och kommentar, och utloggningen tog 1,0 s. Med 6 s loggades läraren ut efter 3,0 s | `03f72508` och `06d5dc55` |
 | 3. En hel Live-match | Godkänt | Se nedan | `03f72508` |
-| 4. Rättning som årskurslärare | Godkänt | Poäng, kommentar och mynt sparades: 30, 12 och 25. Se nedan om de nekade försöken | `03f72508` |
+| 4. Rättning som årskurslärare | Godkänt | Poäng, kommentar och mynt sparades: 30, 12 och 25. Nytt prov på den senaste koden: 10, 15 och 15, och inget betalades två gånger. Se nedan om de nekade försöken | `03f72508` och `06d5dc55` |
 | Årskurslärarens sidor | Godkänt | 36 adresser öppnades. 0 nekade läsningar och 0 fel i konsolen | `03f72508` |
 
 **Prov 3.** Läraren skapade Snilleblixten för 4A från sidan Ny match och styrde matchen från projektorn, i webbläsaren. Två elever
@@ -175,7 +302,7 @@ gick med och svarade **från node**, med appens egna klientmoduler och inloggade
 Projektorn visade eleverna, rätt andel rätta svar, felsvaret och pallen. Resultatet sparades och syns i historiken. Mynten stämde:
 25 till den som hade 5 rätt och 15 till den som hade 3.
 
-**Prov 4, nekade försök.**
+**Prov 4, nekade försök.** Samma resultat på `03f72508` och `06d5dc55`.
 - En elev bytte klass medan läraren rättade. Sidan sa "Pluggmynten kunde inte betalas ut till 1 elev – det görs nästa gång du öppnar
   rättningen." Den andra eleven fick sina mynt. När eleven var tillbaka och rättningen öppnades igen betalades mynten ut, en gång.
 - Läraren miste klassen medan rättningen var öppen. Sidan sa "Rättningen kunde inte sparas (behörighet). Ladda om sidan.", och
@@ -185,18 +312,23 @@ Projektorn visade eleverna, rätt andel rätta svar, felsvaret och pallen. Resul
 
 ## Del 3. Inte provat
 
-**Ska provas innan rapporten är klar**
-- Hitta-provet före och efter, som admin och som årskurslärare. Klicken i inventeringen är räknade, inte klickade här.
-- Läsningar på Hem före och efter.
-- Tangentbord hela vägen, och färger och kontrast på varje sida i mörkt och ljust.
-- Skärmdumpar före och efter på 1920, 1366, 820 och 375 px.
-- "Lås klassen" som inte går att spara, i webbläsaren.
-- Två lärare efter varandra på alla sidor, inte bara i rättningen.
+**Görs efter granskningen**
+- Fel 3 och 4 provas igen när de är rättade.
+
+**Inte provat i webbläsaren**
+- **Alla 662 rader i inventeringen** är inte klickade var för sig. Det som är klickat står i del 2.
+- **Funktioner som behöver sparade speldata:** Bråkresans tabell, Matchdagen per elev, partier i Schack, kontoeditorn och Byar.
+- **Hitta rätt!:** riktig sökning av bilder och platser, eftersom den anropar tjänster på nätet.
+- **Läxor med PDF eller bild.**
+- **Live:** Kurragömma i 3D, och elevens vy i Snilleblixten, Guldrushen, Datakuppen och Klassmatchen.
+- **Märket "att rätta"** när ett färdigt prov får något att rätta igen.
+- **Andra webbläsare än Chrome**, riktiga surfplattor och mobiler, och en riktig skärmläsare.
 
 **Provas inte här**
 - Den riktiga webbplatsen och det riktiga projektet. Allt är kört lokalt med påhittade elever.
 - De 41 functions-tester som rör annat än elevkonton, roller och Live.
-- Elevens egen skärm under Live-matchen i prov 3, eftersom eleverna kördes från node.
+- Hela emulatorguiden kopierad som ett enda block. Delarna är körda en i taget, 98 av 100 tester gröna. De två röda finns i
+  `functions-teacher-accounts`, som guiden säger ska köras för sig.
 
 ### Kända begränsningar
 
@@ -212,3 +344,6 @@ Projektorn visade eleverna, rätt andel rätta svar, felsvaret och pallen. Resul
 - **Utan nät** kommer beskedet om en utebliven sparning först när nätet är tillbaka.
 - **Live-raden på Hem** visar klassens id för en match utan sparade klassnamn, om läraren saknar klassen.
 - **Elevsidan** ingår inte. Några knappar i spelen har för låg kontrast, och provspelet i Hitta rätt! använder webbläsarens egen fråga.
+- **Märket "att rätta"** ändras först vid nästa sidbyte när man stänger, öppnar igen eller raderar ett provtillfälle.
+- **Konsolen vid inloggning:** fel 2 ovan, i `src/pages-varld.js:77`.
+- **Två skript för förhandsvisningen** väntar på #1048.
