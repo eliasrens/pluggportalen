@@ -11,7 +11,7 @@ import { BILD_KVALL, HOPP } from "./rum-tal.js";
 const RESA = 0.4; // sekunder till eller från möbeln
 const BAGE = { sitta: 0.1, sova: 0.25 }; // så högt lyfter den på vägen
 const KLIV = 0.4; // meter i sekunden upp på och ner från en matta
-const VAR = 5; // vart femte hörn räcker för att mäta figuren. Plaggen på huvudet mäts hela: kattöronens spetsar är ett hörn var
+const VAR = 5; // vart femte hörn räcker för att mäta figuren
 const SJUNK = 0.1; // så djupt ligger kroppen i madrassen, så att täcket blir lågt
 const SANG = { sjunk: SJUNK, tacke: 0.04 }; // det figuren bär sjunker inte ner: det ligger på madrassen, eller på täcket som är så här tjockt bredvid
 
@@ -40,8 +40,7 @@ export function skapaFigur3d(T, { figur3d: figur, gangfart }, { lugnt }) {
       if (!o.isSkinnedMesh) return;
       const { skinIndex, skinWeight } = o.geometry.attributes, [huvud, arm, hand] = ["huvud", "armH", "handH"].map((namn) => o.skeleton.bones.findIndex((ben) => ben.name === namn));
       const foljer = (i, led) => [0, 1, 2, 3].some((k) => skinIndex.getComponent(i, k) === led && skinWeight.getComponent(i, k) > 0.5), klader = o.name !== "kropp";
-      for (let i = 0; i < o.geometry.attributes.position.count; i++) {
-        if (i % VAR && !(klader && foljer(i, huvud))) continue;
+      for (let i = 0; i < o.geometry.attributes.position.count; i += VAR) {
         o.getVertexPosition(i, p);
         const langs = p.z - h.z;
         m.topp = Math.max(m.topp, -langs);

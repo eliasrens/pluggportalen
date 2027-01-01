@@ -53,7 +53,7 @@ export const VARDAGSRUM = {
     ],
   },
   fatolj: {
-    yta: [1, 1], hojd: 1.2, sitt: [0.62, 0.3],
+    yta: [1, 1], hojd: 1.2, sitt: [0.62, 0.35],
     delar: [
       ...ben(0.33, 0.32, 0.2, TRAM),
       lada([0.95, 0.3, 0.9], "#9c7ed0", [0, 0.33, 0], { runda: 0.12 }),
