@@ -132,7 +132,10 @@ elevens rad. Avbryt är förvalt, så inget tas bort av misstag. På de andra si
 ### Alla tester i node (`06d5dc55`)
 
 456 filer, 6 368 tester: 6 367 godkända och 1 överhoppat. Firebase-paketen var på plats. I första körningen föll fyra, eftersom kopian inte är
-ett git-repo och testerna frågar git. Med `GIT_DIR` och `GIT_WORK_TREE` mot arbetskopian är deras fyra filer gröna, 106 av 106.
+ett git-repo och testerna frågar git. Med git tillgängligt är deras fyra filer gröna, 106 av 106.
+
+**Misstag i QA-körningen:** kopian fick låna arbetskopians git-repo genom `GIT_DIR`. Ett av testerna gör egna commits, och därför hamnade två
+tomma commits med namnet "t" på grenen. Inga filer ändrades av dem. Gör inte så: låt kopian få ett eget git-repo i stället.
 
 ### Tester mot emulatorn
 
@@ -158,8 +161,7 @@ firebase emulators:exec --config firebase.demo2.json --project demo-997 --only f
 `firebase.demo2.json` är samma fil med Realtime Database tillagd. Regel- och functionsfilerna kördes en i taget.
 
 Det här blev rött på vägen, och berodde på körningen, inte på appen:
-- **`importera-elever`, test 14** frågar git om en mapp är ignorerad, och kopian är inget git-repo. Grönt med `GIT_DIR` och `GIT_WORK_TREE`
-  mot arbetskopian.
+- **`importera-elever`, test 14** frågar git om en mapp är ignorerad, och kopian är inget git-repo. Grönt när git finns.
 - **`elevkonto-klient`, `deleteStudent`** blir rött om `importera-elever` körs före i samma emulator, eftersom dess klasser ligger kvar.
   Körs alla fem i ett kommando tar node dem i bokstavsordning, och då är det grönt. `main` ger samma resultat i båda fallen.
 - **18 regelfiler** blev röda när emulatorns Java-minne på 512 MB tog slut efter ungefär 50 filer. Gröna i en ny emulator med samma gräns.
