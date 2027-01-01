@@ -456,7 +456,7 @@ Den nya lärarsidan (#985) kom till `main` och togs in i epicen i `34d3d5b3`. Si
 | --- | --- | --- |
 | `rum3d-besok-tester1020.test.js`, `rum3d-rumstid-lage.test.js` | Testens låtsasdatabas hade fått en ny lyssnare, som räknade sina egna läsningar som appens. Appen läser inte mer än förut | Gröna, testens uppställning är rättad |
 | `rumstid-reglage.test.js` | Läste en fil som inte finns längre | Ersatt av `rumstid-larare.test.js` och `rumstid-data.test.js` |
-| `qa-vakt.test.mjs` | Ett paket, `firebase-admin`, saknades där testen kördes | Inte körd om än |
+| `qa-vakt.test.mjs` | Ett paket, `firebase-admin`, saknades där testen kördes | Grön, 10 av 10, med paketet på plats |
 | `adventure-flee.test.js` | Ett slumptest som missar ungefär en gång av 50, också på `main` | Inte ändrad |
 
 **Med det nya reglaget**, på `960176eb`. Hela sviten är inte körd om på den koden.
@@ -468,6 +468,35 @@ Den nya lärarsidan (#985) kom till `main` och togs in i epicen i `34d3d5b3`. Si
 | Lärarsidan, `larare-*` och `lararsida-*` | 32 | 454 | 0 |
 | De som nämner startvägen | 77 | 1254 | 0 |
 | Gården, fokusläget och veckoschemat, som rör samma kod | 9 | 116, ett överhoppat | 0 |
+
+**Testarens körning**, på `3c3035ef`:
+
+| Testfiler | Filer | Test | Röda |
+| --- | --- | --- | --- |
+| Lärarsidan, Rumstid och klockan i rummet: `larare-*`, `lararsida-*`, `rumstid-*`, `rum3d-rumstid*` | 37 | 512 | 0 |
+| Reglerna för databasen, mot emulatorn | 129 | 1414 | 0 |
+| Reglerna för filer (läxorna), mot emulatorn | 1 | 14 | 0 |
+| Reglerna för Realtime Database (kurragömma), mot emulatorn | 2 | 24 | 0 |
+
+Rumstesternas uppställning räknar fortfarande appens läsningar: `getDoc`, `getDocs`, `getDocFromServer` och läsning i en transaktion gav en var, en lyssnare ingen.
+
+### Lärare och elev samtidigt, mot emulatorn
+
+Den riktiga appen i två fönster, med de riktiga reglerna och påhittade konton:
+
+- **Admin och årskurslärare** slog på Rumstid för 4A. Eleven fick klockan i 3D-rummet inom ungefär en sekund, och den försvann direkt när läraren slog av. Elevens sida laddades inte om.
+- **En elev i både 4A och 4B** fick klockan först när båda klasserna hade Rumstid på, och den försvann när den ena slogs av.
+- **En klass läraren inte har:** servern nekar, och värdet i databasen är oförändrat. Adressen till en sådan klass visar lärarens egen klass. Förlorar läraren klassen medan sidan är öppen står det "Kontot får inte ändra den här klassen", och reglaget går tillbaka.
+- **Sparningen kom inte fram:** efter ungefär sju sekunder går reglaget tillbaka, och det står "Rumstid är fortfarande på. Försök igen."
+- **Svaret kom bort, men servern hade sparat:** reglaget visar det som servern har, med "Sparat ✓".
+- **Inget nät alls:** reglaget går tillbaka, och det står att vi inte vet om ändringen kom fram.
+- **Läraren bytte sida medan det sparades:** raden visade rätt läge efteråt. Gick det inte att spara kom en ruta längst ned som sa vilket val det gällde.
+- **Visa alla** ändrade inte Rumstid, och "x av y på" räknade inte med den. Schack och Rumstid ändrade i samma ögonblick sparades båda.
+- Bara exakt `true` är på: texten "true" och talet 1 visas som av.
+- **Tangentbord:** Tab till raden, Enter öppnar förklaringen, Escape stänger den och fokus är tillbaka på raden, mellanslag slår om reglaget. Namnet för skärmläsare är "Rumstid för 4A", som på de andra raderna.
+- I 390 × 844 får raden och felet plats i mörkt och ljust läge, och förklaringen i mörkt. I 1366 × 768 får raden plats i båda lägena, och förklaringen i ljust. De två andra står under "Sett i webbläsaren".
+
+**Lärarsidan jämförd med `main`** (`8aa89a69`), mot samma databas: 20 adresser som admin, i mörkt och ljust, i 1366 × 768. Texter, lägen, storlekar och färger mättes. 16 adresser är exakt lika. De tre för Spel och delar skiljer sig genom raden Rumstid och det som flyttas ned av den. Schema och fokus skiljer sig genom att hjälptexten inte nämner gården.
 
 ### Sett i webbläsaren
 
@@ -489,8 +518,7 @@ I en kopia av repot, med en låtsasmerge av `960176eb` ovanpå `main`:
 
 ### Inte provat efter sammanslagningen
 
-- Lärare och elev i var sitt fönster mot emulatorn, med de riktiga reglerna: admin och årskurslärare slår på och av, och elevens klocka följer med.
-- Att servern nekar en lärare som inte har klassen, med det nya reglaget.
-- Regeltesterna i emulatorn. `firestore.rules` och functions ändrades inte i #1049.
+- Testerna för functions. Functions ändrades inte i #1049.
 - Farten i rummet och provrundan i 3D-rummet. De gjordes före sammanslagningen.
-- Skärmläsare, och mörkt läge i mobilstorlek.
+- En riktig skärmläsare. Namnen och rollerna är kontrollerade i webbläsaren.
+- Jämförelsen med `main` som årskurslärare och i mobilstorlek.
