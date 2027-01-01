@@ -23,11 +23,14 @@ Görs av den som sköter utläggningen, i den här ordningen, **efter ditt ja**.
 - **Eleven kan** gå, sitta, sova, tända lampor, äta, sköta djuren, byta kläder, gå till nästa rum och besöka en kamrat.
 - **Alla 42 figurer och alla 70 plagg finns i 3D.** Sju figurer med fem plagg var har sovit och suttit i appen, och allt syntes ([bilder](#kläderna)).
 - **Rumstid** är av från början. Läraren slår på den, och klockan börjar direkt.
-@@FART@@
+- **Farten klarar målen** på en bärbar dator med Intel-grafik, också med fem plagg på figuren, på besök och längs möblerna ([talen](#talen)).
+- **Bilden står still en kort stund när en figur med kläder går in i rummet.** Det rättas i ett eget ärende (#1048), se [Kvar](#kvar).
 
 ### Kvar
 
 - **Prova på en av elevernas HP-datorer.** Vi vet inte hur rummet går där.
+- **Stoppet när figuren går in (#1048).** Kläderna byggs i ett svep, och bilden står still så länge: 0,25 sekunder som längst på den här datorn, och 0,7 sekunder när processorn
+  går fyra gånger långsammare. Utan kläder är det 0,2 sekunder även då. Talen kommer från mätningen och från en profil på en dator som inte var tyst. Mer i [MATNING.md](rum-3d/MATNING.md#stoppet-när-figuren-går-in).
 - Prova med fingret på en riktig telefon eller surfplatta.
 - Resten står under [Inte provat](#inte-provat).
 
@@ -130,11 +133,29 @@ Alla val finns med skäl i: [VAL.md](rum-3d/VAL.md) (data, möblering, gåendet,
 
 ## Talen
 
-Med alla kläder inne, mätta på `4ccc7826`. "Före" är talen från #1024. Det är sämsta värdet som står.
+Mätta på `4ccc7826`, med ett plagg på var och en av figurens fem platser. Förra mätningen gjordes på `909ab43f`, och figuren hade då inga kläder på sig.
+Det är sämsta värdet av alla körningar som står.
 
-@@TALTABELL@@
+| Vad, med 40 saker | Mål | Förra, utan kläder | Nu, fem plagg | Nått |
+| --- | --- | --- | --- | --- |
+| Bilder i sekunden, medel | minst 40 | 58,3 | 53,7 | Ja |
+| Bilder i sekunden, sämsta sekunden | aldrig under 25 | 53 | 43 | Ja |
+| Ritanrop | högst 120 | 95 | 95 | Ja |
 
-| Vad | Före | Nu |
+| Fall, i samma ordning: medel, sämsta sekund, ritanrop | Första körningen | Andra körningen | Alla mål nådda |
+| --- | --- | --- | --- |
+| 40 saker, dag och kväll | 53,7, 47 och 95 | 54,0, 46 och 95 | Ja |
+| Besök hos en kamrat | 57,7, 51 och 78 | 58,0, 52 och 76 | Ja |
+| Längs en möbelrad med ballong i handen | 54,2, 46 och 66 | 54,7, 46 och 66 | Ja |
+| Nivån Hög | 58,2, 53 och 94 | 55,7, 43 och 94 | Ja |
+| Litet rum | 57,4, 50 och 93 | 57,2, 49 och 93 | Ja |
+| Nivån Låg | 56,7, 47 och 75 | 56,4, 46 och 76 | Ja |
+| 60 saker | 56,5, 46 och 129 | 56,7, 47 och 129 | Räknas inte |
+| Långsammare processor | 49,8, 19 och 95 | 50,1, 20 och 95 | Räknas inte |
+
+Det lilla rummet med 60 saker, minnet och provet av rummets vakt kördes bara en gång.
+
+| Vad | I #1024 | Nu |
 | --- | --- | --- |
 | Figurer i 3D | 42 av 42 | 42 av 42 |
 | Plagg i 3D | 33 av 70 | 70 av 70 |
@@ -150,7 +171,7 @@ Antalet testfiler står i [§5](#5-testerna).
 
 ## 1. Så testades det
 
-- **Kläderna** provades i #1045, 1 januari 2027, på `5f3a3c5a`. Besöket hos Dana och den stora sängen provades på `4ccc7826`, där sängens gavel är rättad. Farten är mätt på `4ccc7826`. Provappens Alva fick då kläder till alla fem platser.
+- **Kläderna** provades i #1045, 1 januari 2027, på `5f3a3c5a`. Besöket hos Dana, på dator och mobil, och den stora sängen provades på `4ccc7826`, där sängens gavel är rättad. Farten är mätt på `4ccc7826`. Provappens Alva fick då kläder till alla fem platser.
 - **Resten** provades i #1024, före kläderna. Version: `9d32e4ab`, provad 31 december 2026 och 1 januari 2027. Jämfört med `main` i `9e32f1d3`. Efter provrundan togs `66a7bf02` in, där bara en knapps utseende är ändrad (`src/styles/65-rum-3d.css`, `src/styles.css` och ett nytt test). På den koden kördes alla 50 testfiler som börjar på `rum3d-` om, och knappen provades i fem skärmbredder. Där kördes också en hel runda i provappen igen, alla plagg i panelen Kläder och Rumstiden mot emulatorn.
 - **Dator:** en bärbar med Intel Core i5-12450H, 16 GB minne, Linux och Chrome 159 utan fönster. Den inbyggda Intel-grafiken ritade, om inget annat står.
 - **Mus, tangentbord och finger** skickades av skript till webbläsaren. Pekskärmen är efterliknad, 390 × 844.
@@ -169,7 +190,6 @@ Antalet testfiler står i [§5](#5-testerna).
 
 - Elevernas HP-datorer och Chromebooks.
 - Kläderna i appen på fler än sju figurer, och alla 70 plagg på varje figur. De andra är provade i testerna och på bilder (#1039, #1043).
-- Att hälsa på Dana med alla fem plagg i mobilstorlek. Det är provat på dator.
 - Alla sju figurer i mobilstorlek. Räven och pingvinen är provade där. Knappen trycktes med finger, och vägen till möbeln gicks med tangenter.
 - Testerna av functions, import, inloggningskedjan och marginalen i Matchdagen på den nya koden. De kördes i #1024. Reglerna och functions är oförändrade sedan dess.
 - Riktig telefon, surfplatta eller pekskärm. Safari och Firefox. Skärmläsare.
@@ -200,6 +220,7 @@ Provade i #1045, i provappen på 1366 × 768. Skriptet valde figur, kläder och 
 | Längs en möbelrad med gitarr | Båda hållen på dator, och ett håll med finger på plattan i 390 × 844. Armen dras in vid möblerna |
 | Mobil, 390 × 844 | Räven och pingvinen i de fyra möblerna |
 | Hos Dana | Alva gick in genom Danas dörr med fem plagg, satt i soffan, gick längs möblerna och sov i sängen i Rum 2. Inget skrevs i databasen under besöket |
+| Hos Dana på mobil, 390 × 844 | Skriptet tryckte med finger på dörren, satte figuren i soffan, gick längs möblerna och lät den sova i Rum 2, med fem plagg i 3D. Inget skrevs i databasen. Huset öppnades med adressen, inte från byn |
 | "Så provspelar du" | Stegen för Alva, kläderna, Dana och Frida följda. I steg 2 drogs möblerna ut och räven sov i båda sängarna. Stolarna provades i en omgång där möblerna klickades ut i stället. Rumstiden tog slut efter 58 sekunder, två rätta svar gav 20 sekunder, och reglaget slog av och på klockan |
 | Stor säng under ett fönster | Hos Dana och i eget rum, på `4ccc7826`. Fönsterbrädan går fri från gaveln, och figuren sov där med trollkarlshatten på |
 
@@ -210,6 +231,8 @@ Provade i #1045, i provappen på 1366 × 768. Skriptet valde figur, kläder och 
 ![Längs en möbelrad med gitarr i handen](qa-rum-3d/klader-mobelrad.webp)
 
 ![Hos Dana: i soffan, i sängen och längs möblerna](qa-rum-3d/klader-hos-dana.webp)
+
+![Hos Dana på mobil: i soffan, längs möblerna och i sängen](qa-rum-3d/klader-hos-dana-mobil.webp)
 
 ![Mobil: panelen, sängen, fåtöljen och möbelraden](qa-rum-3d/klader-mobil.webp)
 
@@ -289,7 +312,13 @@ Hö, gåvor, bär, namn och kläder var inte med i rundan. De provades för sig 
 
 ## 3. Farten
 
-@@FARTEN@@
+Mätt i #1045 på `4ccc7826`, 1 januari 2027, på datorn i §1 med den inbyggda Intel-grafiken. Rummet hade 40 saker, fem djur och räven i 3D med luciakrona, stjärnglasögon, medalj, ballong och tomtesäck.
+Alla tre målen klarades. Talen står i [tabellen](#talen), och alla moment i [MATNING.md](rum-3d/MATNING.md). Verktygets utskrift är [sparad](rum-3d/matning-1045.txt).
+
+- **Sämsta sekunden** är när figuren går in i rummet. Det är stoppet som rättas i #1048. Talen ovan gäller före rättningen.
+- **Kvällen är tyngst.** En bild tar då upp till 20 av de 25 millisekunder som målet tillåter. Ett svagare grafikkort får problem där först, och då sänker rummet sig till en enklare nivå.
+- **Kvällen med 40 saker tar 15 ms per bild, mot 11,6 förra gången.** Det är inte utrett. En gissning är att talet beror på var figuren står när det mäts.
+- **När inget rör sig ritar rummet 2 bilder i sekunden, och 60 medan djuren går.** De går 10–16 sekunder i taget. Så var det i #1024 också.
 
 ## 4. Acceptansen i epicen, punkt för punkt
 
@@ -302,7 +331,7 @@ Hö, gåvor, bär, namn och kläder var inte med i rundan. De provades för sig 
 | Rumstid av från början, läraren slår på | Ja | Sett. `rumstid-reglage.test.js`, `rum3d-rumstid-lage.test.js` |
 | Allt från 2D-rummet finns i 3D, även besök | Ja, utom det som är valt bort | Sett. Listan med varje sak: [AVPRICKNING.md](rum-3d/AVPRICKNING.md). Bortvalt: spegelvända, flytta dörrar och gå till gården |
 | 2D-uppgifterna ändras aldrig | Ja | Alla 85 uppgifter om 2D-rummet var lika efter en hel runda. `rum3d-andra.test.js`: 250 elever med 40 ändringar var. `firestore-rules-rum3d.test.js` mot de riktiga reglerna |
-| Minst 40 bilder/s, aldrig under 25, högst 120 ritanrop | @@FARTKRAV@@ | [Talen](#talen) och [hur de mättes](#3-farten). Inte mätt på elevernas datorer |
+| Minst 40 bilder/s, aldrig under 25, högst 120 ritanrop | Ja, på den här datorn | [Talen](#talen) och [hur de mättes](#3-farten). Inte mätt på elevernas datorer |
 | En sak utan 3D-recept visas platt och försvinner aldrig | Ja | Alla 114 saker som kan stå i rummet har recept i dag, så den platta bilden syns inte i appen. Den provas i `rum3d-recept.test.js`. En sak som koden inte alls känner igen blir ett paket med frågetecken: tolv sådana sedda, ingen försvann |
 | `RUM-3D.md` visar vägen tillbaka till 2D | Ja | [Vägen tillbaka](RUM-3D.md#vägen-tillbaka). Provad igen i en kopia i #1045, på `5f3a3c5a` |
 
