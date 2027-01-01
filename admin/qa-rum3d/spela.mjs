@@ -9,7 +9,7 @@ import { join } from "node:path";
 import { promisify } from "node:util";
 import { kortval, starta } from "../../docs/qa-skarpa/skript/chrome.mjs";
 import { serva } from "../../docs/qa-skarpa/skript/server.mjs";
-import { husetsRum, lager } from "./matrum.mjs";
+import { GANGEN, husetsRum, lager } from "./matrum.mjs";
 import { rutt } from "./rutt.mjs";
 
 export const BREDD = 1366, HOJD = 768;
@@ -65,17 +65,21 @@ export async function oppna({ rot, kort }) {
     lage: () => js("__m.lage()"),
     fel: () => c.logg,
     /** niva: 0, 1 eller 2 från start. Utan den startar rummet som hos en ny elev. */
-    async rum({ niva = null, rum = 1, antal = 40, litet = false } = {}) {
+    async rum({ niva = null, rum = 1, antal = 40, litet = false, rad = false, besok = false } = {}) {
       const gammalt = skript;
       skript = null; // går något fel här nedanför ska nästa rum inte ta bort samma skript en gång till
       if (gammalt) await cdp("Page.removeScriptToEvaluateOnNewDocument", { identifier: gammalt });
-      const vag = JSON.stringify(rutt(husetsRum({ antal, litet, rum }).rummen[litet ? 1 : 0]));
-      const nyckel = `fall${++nr}`, fs = JSON.stringify(JSON.stringify(lager({ antal, litet, rum })));
+      const vag = JSON.stringify(rad ? GANGEN : rutt(husetsRum({ antal, litet, rum }).rummen[litet ? 1 : 0]));
+      const nyckel = `fall${++nr}`, fs = JSON.stringify(JSON.stringify(lager({ antal, litet, rum, rad, besok })));
       const minne = `if (sessionStorage.getItem("matning") !== "${nyckel}") { sessionStorage.clear(); localStorage.clear(); sessionStorage.setItem("matning", "${nyckel}"); localStorage.setItem("pv1011.fs", ${fs}); ${niva === null ? "" : `sessionStorage.setItem("pp:rum3d:niva", "${niva}");`} }`;
       ({ identifier: skript } = await cdp("Page.addScriptToEvaluateOnNewDocument", { source: `if (location.protocol === "http:") { try { ${minne} } catch {}\n${SIDA}\n__m.rutt = ${vag}; }` }));
       await cdp("Page.navigate", { url: "about:blank" });
       await cdp("Page.navigate", { url: `http://127.0.0.1:${srv.port}/preview/preview-rum-3d-app.html?som=elev1` });
       await tills("!!window.__m?.scen && !!document.querySelector('.rum3d-lada')", "rummet öppnas", 30000);
+      if (besok) { // hos kamraten går figuren runt direkt, och det finns ingen låda
+        await js(`__m.scen = __m.r = null, location.hash = "#/elev/klasskamrat?id=elev4"`);
+        await tills("!!__m.scen && !!document.querySelector('.rum3d-hemma-hos .rum3d-inne')", "besöket öppnas", 30000);
+      }
       await klick(".rum3d-vy > :last-child");
       await tills(`document.querySelector(".rum3d-yta").clientWidth === ${BREDD} && document.querySelector(".rum3d-yta").clientHeight === ${HOJD}`, "helskärm");
       if (litet) {
