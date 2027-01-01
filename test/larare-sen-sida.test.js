@@ -5,6 +5,7 @@
 //   * Hem och sedan Ny läxa: formuläret och det som skrivits står kvar
 //   * samma sak för rättningen, adminbeskedet, projektorvyerna och när laddningen misslyckas
 //   * en sida som öppnas igen på samma adress ritas
+// Och rättningen och översikten utan ?t= i adressen: ett besked på svenska, utan läsning.
 // Körs med: node --test
 // ============================================================================
 
@@ -145,4 +146,15 @@ describe("en lärarsida som laddas klart sent", () => {
     hallna["teacher-hjalp.js"].resolve();
     await vanta("guiden", () => !titel() && app.textContent.includes("Hjälp"));
   });
+});
+
+describe("ett provtillfälle utan ?t= i adressen", () => {
+  for (const hash of ["#/larare/prov/ratta", "#/larare/prov/tillfalle", "#/larare/prov/ratta?t="]) {
+    it(`${hash}: "Provtillfället finns inte"`, async () => {
+      fs.nollstall();
+      await ga(hash);
+      await vanta("beskedet", () => app.textContent.includes("Provtillfället finns inte"));
+      assert.deepEqual(fs.rakna.logg.filter((l) => l.includes("provTillfallen/")), [], "inget läses: ett tomt id ger ett engelskt fel från Firestore");
+    });
+  }
 });

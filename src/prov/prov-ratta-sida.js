@@ -64,7 +64,7 @@ export async function pageProvRatta(ctx) {
   let data;
   let elever;
   try {
-    data = await laddaRattning(t);
+    data = t ? await laddaRattning(t) : null;
     if (!data) throw new Error("Provtillfället finns inte (det kan ha raderats).");
     if (data.tf.status === STATUS.FORBERETT) throw new Error("Provet har inte öppnats än – det finns inget att rätta.");
     const klass = (await getClasses()).find((c) => c.id === data.tf.classId);

@@ -40,7 +40,7 @@ export async function pageProvTillfalle(ctx) {
   let elever;
   try {
     await syncServerClock();
-    tf = await hamtaTillfalle(t);
+    tf = t ? await hamtaTillfalle(t) : null;
     if (!tf) throw new Error("Provtillfället finns inte (det kan ha raderats).");
     const klass = (await getClasses()).find((c) => c.id === tf.classId);
     // Elevernas namn – en gång när vyn öppnas (§9.2: en klass i taget). Ett omprov: bara de valda (#748).
