@@ -2,7 +2,7 @@
 
 **3D-rummet fungerar, och inget som eleverna har i dag ändras.** Ingen elevdator är provad. Inget är infört i `main` eller utlagt.
 
-@@TESTINGRESS@@
+Alla testfiler är körda, de flesta om igen när kläderna var inne. En är röd, och den är röd av samma skäl på `main` ([testerna](#5-testerna)).
 
 **Gäller commit `4ccc7826`**, med alla 70 plagg i 3D. Vad som provades på vilken version står i [§1](#1-så-testades-det), och alla tal i [Talen](#talen).
 
@@ -128,7 +128,19 @@ Alla val finns med skäl i: [VAL.md](rum-3d/VAL.md) (data, möblering, gåendet,
 [besöken](rum-3d/val/besok.md), [Rumstid](rum-3d/val/rumstid.md), [gården](rum-3d/val/garden.md), [resorna](rum-3d/val/resor.md) och möblerna:
 [vardagsrum och sovrum](rum-3d/val/f1.md), [kök](rum-3d/val/f2.md), [badrum och mat](rum-3d/val/g1.md), [säsong, pokaler och ägg](rum-3d/val/g2.md).
 
-@@TALEN@@
+## Talen
+
+Med alla kläder inne, mätta på `4ccc7826`. "Före" är talen från #1024. Det är sämsta värdet som står.
+
+@@TALTABELL@@
+
+| Vad | Före | Nu |
+| --- | --- | --- |
+| Figurer i 3D | 42 av 42 | 42 av 42 |
+| Plagg i 3D | 33 av 70 | 70 av 70 |
+| Plagg som gör att figuren visas platt | 37 | 0 |
+
+Antalet testfiler står i [§5](#5-testerna).
 
 ### Kända småsaker om kläderna
 
@@ -157,6 +169,7 @@ Alla val finns med skäl i: [VAL.md](rum-3d/VAL.md) (data, möblering, gåendet,
 
 - Elevernas HP-datorer och Chromebooks.
 - Kläderna i appen på fler än sju figurer, och alla 70 plagg på varje figur. De andra är provade i testerna och på bilder (#1039, #1043).
+- Att hälsa på Dana med alla fem plagg i mobilstorlek. Det är provat på dator.
 - Alla sju figurer i mobilstorlek. Räven och pingvinen är provade där. Knappen trycktes med finger, och vägen till möbeln gicks med tangenter.
 - Testerna av functions, import, inloggningskedjan och marginalen i Matchdagen på den nya koden. De kördes i #1024. Reglerna och functions är oförändrade sedan dess.
 - Riktig telefon, surfplatta eller pekskärm. Safari och Firefox. Skärmläsare.
@@ -187,7 +200,7 @@ Provade i #1045, i provappen på 1366 × 768. Skriptet valde figur, kläder och 
 | Längs en möbelrad med gitarr | Båda hållen på dator, och ett håll med finger på plattan i 390 × 844. Armen dras in vid möblerna |
 | Mobil, 390 × 844 | Räven och pingvinen i de fyra möblerna |
 | Hos Dana | Alva gick in genom Danas dörr med fem plagg, satt i soffan, gick längs möblerna och sov i sängen i Rum 2. Inget skrevs i databasen under besöket |
-| "Så provspelar du" | Stegen för Alva, Dana och Frida följda. Rumstiden tog slut efter 58 sekunder, två rätta svar gav 20 sekunder, och reglaget slog av och på klockan |
+| "Så provspelar du" | Stegen för Alva, kläderna, Dana och Frida följda. I steg 2 drogs möblerna ut och räven sov i båda sängarna. Stolarna provades i en omgång där möblerna klickades ut i stället. Rumstiden tog slut efter 58 sekunder, två rätta svar gav 20 sekunder, och reglaget slog av och på klockan |
 | Stor säng under ett fönster | Hos Dana och i eget rum, på `4ccc7826`. Fönsterbrädan går fri från gaveln, och figuren sov där med trollkarlshatten på |
 
 ![Sju figurer med fem plagg var, i enkelsäng, hängmatta, barnstol och fåtölj](qa-rum-3d/klader-sang-och-stol.webp)
