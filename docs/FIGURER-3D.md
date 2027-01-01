@@ -62,6 +62,7 @@ figur.slapp();
 | `huvud()` | `{ x, y, z }` för huvudets mitt i gruppens meter, i den ställning rörelsen leder till. `null` tills figuren är laddad |
 | `hatthojd()` | hur långt hatten når ovanför hjässan i sängen, i meter längs sängen. 0 utan hatt och tills figuren är laddad. Mätt från huvudets översta punkt till hattens yttersta, med kontur. Lägg avståndet från `huvud()` till hjässan, 0,26 på de flesta, till för att räkna från huvudets mitt. Tal för alla hattar står under [Valen](#hattarna-och-halssakerna-1036-1) |
 | `utanpa()` | 0–1: så mycket av det på ryggen ska hänga utanpå ett smalt ryggstöd. Mantlarna 1 (`utanpa` i receptet), vingarna och säcken 0,5, inget på ryggen 0 |
+| `satIntill({ sida, fram })` | 0–1: så nära en möbel är det figuren bär, vid sidan och framför. Armen glider in framför kroppen, eller bakåt. Gäller när den står, går och vinkar |
 | `visaSkugga(pa)` | gömmer och visar den mjuka fläcken under fötterna |
 | `satEgenljus(farg)` | färgen på det figuren lyser själv, se Ljuset |
 | `satEnkel(pa)` | byter mellan den hela och den enklare formen |
@@ -703,10 +704,11 @@ Bilder: [räven, pingvinen, roboten och tomtenissen med sex saker i alla fem sä
 - **Fåtöljen:** alla sitter 7 cm längre fram, så att vingarna och säcken går fria. Mantelns nederkant ligger mot sitsen och armstöden. Det ser ut som instoppat tyg, inte som att det skär igenom, varken i elevens kamera eller på nära håll.
 - **Hängmattans stolpar** står längre ut, så att höga hattar ryms. I enkelsängen når tomtenissens stjärnkrona 1,3 cm in i gaveln och hans riddarhjälm 0,6 cm. Det syns inte.
 - **Bandaget och ögonlappens band** går fria från kudden och ryggstöden. Sett på räven, pingvinen, roboten och tomtenissen.
-- **Bredvid möbler går den som bär något undan**, högst 0,9 meter och bara så långt att saken går fri (`rum-undan.js`). Utan det hamnade saken i köksön, garderoben och bokhyllan, eller stack ut på andra sidan av soffans armstöd. Bara det som ritas flyttas: var figuren får gå och vad den når är som förut, så ingen springa blir smalare. Att bara dra in armen räckte inte, för kroppens mitt står en decimeter från möbeln. Den ser sig för 0,3 sekunder framåt, så att saken är undan i tid. Går figuren fort runt ett hörn kan sakens kant vara några centimeter inne en kort stund.
-- **I en springa på en halvmeter** får saken inte alltid plats. Då går den så lite in i möbeln som det går, och aldrig ut på andra sidan. Bilder: [intill möbler](figurer-3d/rum-intill-mobler.webp).
+- **Nära en möbel dras armen in**, så att saken hålls framför magen i stället för ute åt sidan (`satIntill`). Är möbeln rakt framför dras armen lite bakåt. Rummet räknar ut hur nära möbeln är (`rum-intill.js`). Talen ändras jämnt, och armen glider mjukt också med minskad rörelse. Figuren ritas precis där den går. Bilder: [intill möbler](figurer-3d/rum-intill-mobler.webp).
+- **Lite beröring är godtaget.** Kroppens mitt står en decimeter från möbeln, så tätt intill kan upp till ungefär hälften av saken vara inne i möbeln, och den kan gå in i magen på breda figurer. Ingen stor lös bit syns på andra sidan av köksön, soffan, garderoben eller bokhyllan.
+- **Bakifrån, i elevens egen kamera, döljer ryggen saken** medan armen är indragen. Den syns igen när figuren går från möbeln.
 - **Den som inte bär något** går som förut, och kroppen kan då gå in en bit i möbeln. Den platta figuren går också som förut.
 - **Framför fönstret** döljs det figuren bär till hälften när den står tätt intill, precis som figuren själv. Det är rummets sätt och är kvar.
 - **Namnskyltar** har bara djuren i rummet, inte figuren. Ingen hatt kan alltså krocka med en egen skylt.
 
-`test/rum3d-plagg.test.js` mäter sakerna mot täcket, gaveln, stolparna och ryggstöden i den hela formen. `test/rum3d-undan.test.js` mäter dem mot möblerna när figuren går.
+`test/rum3d-plagg.test.js` mäter sakerna mot täcket, gaveln, stolparna och ryggstöden i den hela formen. `test/rum3d-intill.test.js` mäter armen nära möblerna.
