@@ -12,7 +12,7 @@ import { readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
-  arPokalNyckel, minaPokaler, packIdFranNyckel, pokalNamn, pokalNyckel, rensaPokaler,
+  arPokalNyckel, minaPokaler, packIdFranNyckel, pokalNamn, pokalNyckel,
 } from "../src/hitta-ratt/hr-pokal.js";
 import { kartmastareSvg, motivFor, POKAL_STORLEK } from "../src/hitta-ratt/hr-pokal-art.js";
 import { ledare } from "../src/hitta-ratt/delat/rank.js";
@@ -75,20 +75,6 @@ describe("vilka pokaler en elev har", () => {
     assert.equal(packIdFranNyckel("soffa"), null);
     assert.ok(arPokalNyckel("hrpokal-x") && !arPokalNyckel("pokal-x") && !arPokalNyckel(null));
     assert.equal(pokalNamn("Sveriges landskap"), "Kartmästare – Skolrekord Sveriges landskap");
-  });
-});
-
-describe("placeringen städas när ledningen tappas", () => {
-  it("bara pokaler eleven inte längre har tas bort – möbler och giltiga pokaler står kvar", () => {
-    const pl = {
-      soffa: { x: 10, y: 80 }, "lampa#2": { x: 20, y: 80 },
-      "hrpokal-sverige-stader": { x: 40, y: 80 }, "hrpokal-europa-lander-20": { x: 60, y: 80 },
-    };
-    const n = rensaPokaler(pl, new Set(["hrpokal-sverige-stader"]));
-    assert.equal(n, 1);
-    assert.deepEqual(Object.keys(pl).sort(), ["hrpokal-sverige-stader", "lampa#2", "soffa"]);
-    assert.equal(rensaPokaler(pl, new Set(["hrpokal-sverige-stader"])), 0, "idempotent");
-    assert.equal(rensaPokaler({}, new Set()), 0);
   });
 });
 
@@ -163,11 +149,11 @@ function staticBootGraph() {
   return seen;
 }
 
-it("bootgrafen: pokalmodulerna laddas bara dynamiskt (#271), grafen är kvar på 109", () => {
+it("bootgrafen: pokalmodulerna laddas bara dynamiskt (#271), grafen är kvar på 100", () => {
   const g = staticBootGraph();
-  assert.ok(g.has(join(SRC, "varld-rum.js")) && g.has(join(SRC, "pages-klasskamrat.js")), "husen är statiska – pokalerna inte");
+  assert.ok(g.has(join(SRC, "pages-varld.js")) && g.has(join(SRC, "pages-klasskamrat.js")), "husen är statiska – pokalerna inte");
   for (const f of ["hitta-ratt/hr-pokal.js", "hitta-ratt/hr-pokal-art.js", "hitta-ratt/hr-pokal-rum.js"]) {
     assert.equal(g.has(join(SRC, f)), false, `${f} får inte ligga i bootgrafen`);
   }
-  assert.equal(g.size, 109);
+  assert.equal(g.size, 100);
 });

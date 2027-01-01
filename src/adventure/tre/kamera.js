@@ -20,7 +20,14 @@ const SVANG_TAKT = 5; // … och figurens riktning
 const MAX_SVANG = 4.2; // rad/s: vid en helomvändning syns ansiktet en kort stund
 const PEK_SVANG = 1.7; // rad/s när fingret pekar rakt åt sidan
 
-export function skapaFoljKamera() {
+/**
+ * @param {object} [o]  måtten är Gruvans från början
+ * @param {number} [o.bakom], [o.upp]  kamerans plats räknat från figuren
+ * @param {number} [o.blick], [o.fram] blickpunktens höjd, och hur långt framför figuren den är
+ * @param {number} [o.svang]         hur snabbt kameran hinner ikapp figurens riktning (per sekund)
+ * @param {boolean} [o.lugnt]          prefers-reduced-motion: kameran hoppar i stället för att glida
+ */
+export function skapaFoljKamera({ bakom = BAKOM, upp = UPP, blick = BLICKHOJD, fram = 0, svang = SVANG_TAKT, lugnt = false } = {}) {
   let x = 0, z = 0, yaw = 0, satt = false;
   return {
     get yaw() { return yaw; },
@@ -38,15 +45,15 @@ export function skapaFoljKamera() {
         satt = true;
         x = p.x; z = p.z; yaw = riktning;
       }
-      const f = 1 - Math.exp(-FOLJ_TAKT * dt);
+      const f = lugnt ? 1 : 1 - Math.exp(-FOLJ_TAKT * dt);
       x += (p.x - x) * f;
       z += (p.z - z) * f;
       const kvar = vinkelDiff(riktning, yaw);
-      const steg = pekar ? Math.sin(kvar) * PEK_SVANG * dt : kvar * (1 - Math.exp(-SVANG_TAKT * dt));
-      yaw += Math.max(-MAX_SVANG * dt, Math.min(MAX_SVANG * dt, steg));
+      const steg = pekar ? Math.sin(kvar) * PEK_SVANG * dt : kvar * (1 - Math.exp(-svang * dt));
+      yaw += lugnt && !pekar ? kvar : Math.max(-MAX_SVANG * dt, Math.min(MAX_SVANG * dt, steg));
       return {
-        x: x - Math.cos(yaw) * BAKOM, y: UPP, z: z - Math.sin(yaw) * BAKOM,
-        mal: { x, y: BLICKHOJD, z },
+        x: x - Math.cos(yaw) * bakom, y: upp, z: z - Math.sin(yaw) * bakom,
+        mal: { x: x + Math.cos(yaw) * fram, y: blick, z: z + Math.sin(yaw) * fram },
       };
     },
   };

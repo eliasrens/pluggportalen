@@ -4,7 +4,7 @@
 // Ritar och animerar bondgårdsdjuren (farm.animals, data-farm.js) på gårds-
 // grenens två nivåer: djur placerade i "paddock" går omkring i hagen
 // (gard-lagret) och djur i "barn" inne i laggården (laggard-lagret). Djur
-// placerade i "room" ritas av rummet (varld-rum-djur.js) – inte här.
+// placerade i "room" ritas av rummet (rum3d/) – inte här.
 //
 // Promenad-AI:n är rummets (rum-promenad.js) – återbrukad orörd via den
 // injicerbara zonen (`zoneFor`): rörelseytan mäts ur scenernas osynliga

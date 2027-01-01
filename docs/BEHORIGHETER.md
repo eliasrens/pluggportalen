@@ -289,7 +289,7 @@ Filerna ligger i Firebase Storage (`storage.rules`, spec `docs/UTVECKLINGSUPPDRA
 - Elevens egen `studentData`-skrivning (#750, BR): fältet `brakdrake` (Bråkdraken i huset)
   skapas, tas bort och får `id`/`level`/`name`/`stage` bara av Cloud Functions. Eleven får
   bara ändra `brakdrake.pos`, `.room` och `.stowed` (`brakdrakeOk` i `firestore.rules`,
-  skrivs som fältvägar av `src/brakresan/rum-drake.js`). Årskurskontot skriver aldrig fältet.
+  hör till 2D-rummet; appen skriver dem inte sedan #1021, men regeln är kvar så att det går att gå tillbaka). Årskurskontot skriver aldrig fältet.
 - `payLiveRewards` (`src/live/live-rewards-pay.js`) skriver nu `lastLiveReceipt` = sessionen.
 - Provets pluggmynt (#746, PM) betalas av `betalaProvMynt` (`src/prov/prov-mynt-pay.js`) med samma
   mönster: en transaktion per elev, `lastProvMynt` = tillfället. Ingen callable. Precis som Live

@@ -1,0 +1,37 @@
+Utskrifterna från profilen av "Gå in i rummet" i #1045, 1 januari 2027. Processorn fyra gånger långsammare. Ingen kontrollerade att datorn var tyst.
+Tider i ms. Delarna gäller det längsta stoppet, och de överlappar. byggForm finns inte kvar efter rättningen, och står därför som 0.
+
+===== 1. Före och efter rättningen i #1048, tre varv växelvis =====
+
+node admin/qa-rum3d/profil.mjs fem utan, och samma kommando med --rot mot en utcheckning av 4ccc7826. Bara raderna med tal sparades. Rubrikerna är verktygets.
+
+| Plagg | Längsta stoppet | De två näst längsta | Inne efter | byggForm | medUppstick | ryggkarta | byggGeo | render | getProgramInfoLog | (garbage collector) |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+Varv 1, 6b06e855
+| fem | 233 | 200, 100 | 876 | 0 | 160 | 0 | 0 | 6 | 0 | 30 |
+| utan | 183 | 150, 17 | 421 | 0 | 0 | 0 | 0 | 89 | 51 | 13 |
+Varv 1, 4ccc7826
+| fem | 967 | 33, 17 | 1070 | 677 | 235 | 148 | 140 | 165 | 115 | 69 |
+| utan | 267 | 33, 17 | 353 | 123 | 0 | 0 | 49 | 99 | 57 | 11 |
+Varv 2, 6b06e855
+| fem | 300 | 250, 167 | 1159 | 0 | 214 | 0 | 0 | 4 | 0 | 20 |
+| utan | 150 | 133, 17 | 358 | 0 | 0 | 0 | 0 | 85 | 47 | 3 |
+Varv 2, 4ccc7826
+| fem | 867 | 17, 17 | 944 | 647 | 238 | 140 | 118 | 141 | 100 | 39 |
+| utan | 217 | 17, 17 | 288 | 101 | 0 | 0 | 43 | 75 | 45 | 17 |
+Varv 3, 6b06e855
+| fem | 250 | 233, 133 | 1014 | 0 | 177 | 0 | 0 | 5 | 0 | 17 |
+| utan | 150 | 133, 17 | 352 | 0 | 0 | 0 | 0 | 88 | 53 | 6 |
+Varv 3, 4ccc7826
+| fem | 783 | 17, 17 | 855 | 544 | 199 | 114 | 108 | 140 | 100 | 68 |
+| utan | 217 | 17, 17 | 273 | 98 | 0 | 0 | 44 | 69 | 40 | 23 |
+
+===== 2. Koden från förra mätningen, 909ab43f =====
+
+Gjord tidigare samma dag med en äldre version av skriptet, ett prov var. Den versionen är inte sparad i git.
+
+## 1 utan: längsta 183 ms (236 efter klick), 33 ms (270 efter klick), 17 ms (686 efter klick), 17 ms (-397 efter klick) | inne efter 246 ms | 0 filer, sista efter 0 ms | profil 224 ms
+    byggForm 87 | medUppstick 0 | ryggkarta 0 | tomtesack 0 | normaler 30 | byggGeo 35 | render 68 | getProgramInfoLog 40 | (garbage 6
+
+## 2 jul-luciakrona: längsta 483 ms (532 efter klick), 17 ms (1032 efter klick), 17 ms (1232 efter klick), 17 ms (-134 efter klick) | inne efter 533 ms | 0 filer, sista efter 0 ms | profil 523 ms
+    byggForm 322 | medUppstick 201 | ryggkarta 0 | tomtesack 0 | normaler 58 | byggGeo 69 | render 125 | getProgramInfoLog 86 | (garbage 19

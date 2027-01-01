@@ -622,3 +622,13 @@ node admin/sync-fraga-karna.mjs ../classroom --check  # exit 1 om kopian glidit
 pluggportalen-so-2026` **före** mergen till main (som deployar webben). Nya
 frågestunder bär `karnaVersion`, och de gamla reglerna nekar okända fält – då går
 det inte att skapa eller spara en frågestund.
+
+## 11. Mitt rum i 3D: tillbaka till 2D, och gården (#1021)
+
+Bytet kräver ingen migrering och ingen deploy av functions. Reglerna läggs ut **före** mergen, för lärarens reglage Rumstid (#1023):
+`firebase deploy --only firestore:rules --project pluggportalen-so-2026`. Sedan webben (steg 5 i §8). Tillbaka till 2D: bara webben.
+
+- Tillbaka till 2D-rummet: `docs/RUM-3D.md`, "Vägen tillbaka". Taggen `rum-2d-sista` måste finnas på GitHub. Den sätts på sista
+  committen på main **före** mergen: `git tag rum-2d-sista <commit>` och `git push origin rum-2d-sista`.
+- Visa gården igen: `docs/RUM-3D.md`, "Visa gården igen".
+- Radera inte elevernas gamla 2D-fält (`placements`, `window`, `doors`, `pos`, `stowed`). De behövs för att gå tillbaka.

@@ -130,6 +130,7 @@ const skrivs = new Set();
 export const waitForPendingWrites = async () => void (await Promise.allSettled([...skrivs]));
 
 export async function getDoc(ref) { await vila(); notera("las", ref.path); return snap(ref); }
+export const getDocFromServer = (ref) => getDoc(ref);
 
 function skrivSet(ref, data, opt) {
   notera("skriv", ref.path);

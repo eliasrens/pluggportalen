@@ -59,8 +59,9 @@ describe("bootgrafen (#271): src/schack/ laddas bara med import()", () => {
     assert.deepEqual(i, []);
     assert.ok(g.size > 50, "grafen hittades");
   });
-  it("ingen fil utanför src/schack/ importerar schack statiskt", () => {
-    for (const fil of filerUnder(SRC).filter((f) => f.endsWith(".js") && !f.startsWith(SCHACK + "/"))) {
+  // Undantag: src/rum3d/ laddas själv bara med import() (test/rum3d-recept.test.js) och ritar schackpokalen.
+  it("ingen fil utanför src/schack/ och src/rum3d/ importerar schack statiskt", () => {
+    for (const fil of filerUnder(SRC).filter((f) => f.endsWith(".js") && !f.startsWith(SCHACK + "/") && !f.startsWith(join(SRC, "rum3d") + "/"))) {
       const src = readFileSync(fil, "utf8");
       assert.doesNotMatch(src, /^\s*(?:import|export)\s[^;]*?from\s+["'][^"']*schack\//m, relative(ROOT, fil));
     }

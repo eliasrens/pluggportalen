@@ -284,10 +284,10 @@ function staticBootGraph() {
   return seen;
 }
 
-test("bootgrafen: 109 filer, tidslinjen bara dynamiskt (#271)", () => {
+test("bootgrafen: 100 filer, tidslinjen bara dynamiskt (#271)", () => {
   const g = staticBootGraph();
   for (const f of ["timeline-answer.js", "timeline-logic.js", "timeline-dom.js", "timeline-gestures.js"]) {
     assert.equal(g.has(join(SRC, "timeline", f)), false, `${f} får inte ligga i bootgrafen`);
   }
-  assert.equal(g.size, 109);
+  assert.equal(g.size, 100);
 });

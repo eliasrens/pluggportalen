@@ -53,13 +53,15 @@ import { kompisHusHtml } from "./varld-kompis.js";
  * @param {(klass:object) => Promise<{students:Array, stats:object|null}>} o.laddaData
  *        hämtar den klickade klassens elever (studentData → students för mountByScen)
  *        + LIVE-beräknat stjärn-aggregat. Best-effort; en tom lista tål vyn.
+ * @param {() => Promise<void>} o.ensureSkolan  ta huvudkameran till "skola" om den står någon
+ *        annanstans, så att grenen alltid zoomar in från skolan och ut till den.
  * @param {(stats:object|null, klassNamn:string) => void} o.onStats  fyll grannby-stjärn-UI:t.
  * @param {(nivaId:string) => void} o.onNiva  körs när grannby-kameran bytt nivå.
  * @returns {object}
  */
 export function createGrannbyVy({
   stage, skolaLager, grannbyLager, grannbyhusLager, skolaNiva,
-  meId, meClassId, ensureSkola, laddaData, onStats, onNiva,
+  meId, meClassId, ensureSkola, ensureSkolan, laddaData, onStats, onNiva,
 }) {
   // Pekar på samma skol-lager men har EGET fokus (den klickade klassens plats),
   // så den egna skola↔by-zoomen aldrig störs.
@@ -84,8 +86,9 @@ export function createGrannbyVy({
 
   // Bygg (eller återanvänd) grannbyns by för en klass: rita mountByScen i grann-
   // by-lagret, fyll stjärn-UI:t och sätt skol-fokus mot klassens plats. Memoiseras
-  // per klass-id så ett hus-in/ut-hopp inte bygger om byn i onödan.
-  async function ensureGrannby(klass) {
+  // per klass-id så ett hus-in/ut-hopp inte bygger om byn i onödan. Gäller resan
+  // inte längre när datan kommit ritas inget (null): lagret kan visa en annan klass.
+  async function ensureGrannby(klass, galler) {
     if (byggd && byggd.klassId === klass.id) return byggd;
 
     let students = [];
@@ -95,9 +98,10 @@ export function createGrannbyVy({
       students = Array.isArray(res?.students) ? res.students : [];
       stats = res?.stats ?? null;
     } catch (err) {
-      flash("Kunde inte hämta klassens by: " + err.message, true);
+      if (galler()) flash("Kunde inte hämta klassens by: " + err.message, true);
       students = [];
     }
+    if (!galler()) return null;
 
     const klassNamn = String(klass.name || klass.id || "");
     // Rita byn IDENTISKT med den egna klassbyn (samma mountByScen). meId matchar
@@ -118,7 +122,8 @@ export function createGrannbyVy({
   }
 
   // Zooma in till en annan klass by-översikt. Egen klass/okänt id → snäll fallback.
-  async function visa(id) {
+  // `galler` = gäller resan fortfarande? (skapaResor i varld-kamera.js)
+  async function visa(id, galler) {
     if (!id) return go("#/elev/skolan");
 
     // Redan inzoomad på ETT hus i samma klass? Zooma bara UT till översikten
@@ -133,36 +138,27 @@ export function createGrannbyVy({
     try {
       skola = await ensureSkola();
     } catch (err) {
-      flash("Kunde inte hämta skolan: " + err.message, true);
+      if (galler()) flash("Kunde inte hämta skolan: " + err.message, true);
       return;
     }
+    if (!galler()) return;
     const klass = skola.classes.find((c) => c.id === id);
     if (!klass) return go("#/elev/skolan");
     if (klass.id === meClassId) return go("#/elev/by"); // egen by → klassbyn
+    if (!(await ensureGrannby(klass, galler))) return;
     klassNu = klass;
     elevNu = null;
-
-    await ensureGrannby(klass);
 
     // Kamerafokus (skol-lagret) = den klickade klassens plats → mjuk zoom dit.
     skolaGrannbyNiva.fokus = skola.fokusById[klass.id] || skolaNiva.fokus;
 
-    const forsta = !kamera;
-    const cam = ensureKamera();
-    if (forsta) {
-      // Nyskapad kamera bär varld-utan-anim tills nästa frame; vänta ett par
-      // frames så den ALLRA första zoomen faktiskt animeras (inte hoppar).
-      requestAnimationFrame(() =>
-        requestAnimationFrame(() => cam.gaTill("grannby"))
-      );
-    } else {
-      cam.gaTill("grannby");
-    }
+    await ensureSkolan();
+    if (galler()) ensureKamera().resTill("grannby", galler);
   }
 
   // Gå IN i en elevs hus-exteriör (läs-vy) i den klickade klassens by. Kräver att
   // byn är byggd; bygger den vid behov (djuplänk). Låst/egen/okänd elev → fallback.
-  async function visaHus(studentId, klassId) {
+  async function visaHus(studentId, klassId, galler) {
     if (!studentId) return go("#/elev/skolan");
 
     // Bygg/hämta rätt klass by först (djuplänk kan sakna klassNu).
@@ -172,17 +168,19 @@ export function createGrannbyVy({
       try {
         skola = await ensureSkola();
       } catch (err) {
-        flash("Kunde inte hämta skolan: " + err.message, true);
+        if (galler()) flash("Kunde inte hämta skolan: " + err.message, true);
         return;
       }
+      if (!galler()) return;
       klass = skola.classes.find((c) => c.id === klassId) || null;
       if (!klass) return go("#/elev/skolan");
       if (klass.id === meClassId) return go("#/elev/hus");
-      klassNu = klass;
       skolaGrannbyNiva.fokus = skola.fokusById[klass.id] || skolaNiva.fokus;
     }
 
-    const byggnad = await ensureGrannby(klass);
+    const byggnad = await ensureGrannby(klass, galler);
+    if (!byggnad) return;
+    klassNu = klass;
     const elev = byggnad.students.find((s) => s.id === studentId);
     // Elev saknas (looks ej speglat) eller är egen → tillbaka till översikten.
     if (!elev || elev.id === meId) return go(`#/elev/grannby?id=${encodeURIComponent(klass.id)}`);
@@ -204,17 +202,10 @@ export function createGrannbyVy({
     // grannby-fokus = elevens tomt → mjuk zoom just dit (grannby→grannbyhus).
     grannbyNiva.fokus = byggnad.fokusById[elev.id] || grannbyNiva.fokus;
 
-    const forsta = !kamera;
-    const cam = ensureKamera();
     // Står vi redan i grannbyn? Ett steg in. Annars (djuplänk från skola) tar
     // kameran hoppet direkt (mer än ett steg) utan animation.
-    if (forsta) {
-      requestAnimationFrame(() =>
-        requestAnimationFrame(() => cam.gaTill("grannbyhus"))
-      );
-    } else {
-      cam.gaTill("grannbyhus");
-    }
+    await ensureSkolan();
+    if (galler()) ensureKamera().resTill("grannbyhus", galler);
   }
 
   // Klick/knappar på elevens hus → in i deras rum (läs-vy, cross-class). Klass-id
@@ -234,24 +225,16 @@ export function createGrannbyVy({
     }
   });
 
-  /** Zooma UT ett steg (grannbyhus → grannby, eller grannby → skola). */
+  /** Zooma UT till skolan (om vi står i grannbyn, inte vid ett hus). @returns hanterat? */
   function tillbaka() {
-    if (!kamera) return false;
-    if (kamera.aktivId === "grannbyhus") {
-      elevNu = null;
-      kamera.gaTill("grannby");
-      return true;
-    }
-    if (kamera.aktivId === "grannby") {
-      kamera.gaTill("skola");
-      return true;
-    }
-    return false;
+    if (kamera?.aktivId !== "grannby") return false;
+    kamera.gaTill("skola");
+    return true;
   }
 
   /** Hård nollställning till skolan (ovanliga hopp grannby/grannbyhus → by/hus/rum). */
   function nollstall() {
-    if (kamera && kamera.aktivId !== "skola") kamera.hoppaTill("skola");
+    kamera?.nollstall("skola");
     elevNu = null;
   }
 

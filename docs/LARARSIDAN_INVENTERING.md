@@ -61,7 +61,8 @@ Elias har inte fått frågorna. Det som gör det lättast att hitta har valts, e
 9. **Klassväljaren i menyn ska byta klass med ett val.** I skissen tar det två klick (Byt och sedan klassen). I dag tar det
    ett för årskurslärare och ett för admin. Använd en rullgardin eller knappar som syns direkt.
 10. **Rumstid får plats i Vad eleverna ser → Spel och delar,** som egen rad efter spelen och före Byar. Det gäller en viss klass
-    och hör till det eleverna når. Adressen kan bli `klassen/ser?del=spel&oppen=rumstid`. Ingen rad visas innan reglaget finns.
+    och hör till det eleverna når. Adressen är `klassen/ser?del=spel&oppen=rumstid`. Byggt i #1049, under rubriken Mitt rum. Raden är ny och
+    räknas inte i §3, som visar det som fanns i dag.
 11. **Avslutade provtillfällen, stängda frågor och Lives historik fälls ihop.** Finns inget pågående är delen öppen från början.
 12. **Visa för lösenord och mynt blir kvar i elevtabellen.** Läggs de bara i elevens panel kostar det ett klick till per elev.
 13. **Matchdagens inställningar för hela klassen nås på två ställen:** knappen *Hela klassen* på Elever och spelets rad i Vad

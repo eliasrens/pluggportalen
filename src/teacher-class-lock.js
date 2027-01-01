@@ -19,6 +19,7 @@
 // ============================================================================
 
 import { visibleGamemodesForClassArea, normalizeEnabledModules, normalizeHiddenModules } from "./gamemode-visibility.js";
+import { GARDEN_SYNS } from "./gard-syns.js";
 import { errText } from "./teacher-shared.js";
 import {
   activeLock,
@@ -217,7 +218,7 @@ export async function klassensFokuslage(cls, library, { onChange } = {}) {
       h("div", { class: "lu-knappar", role: "group", "aria-label": "Snabbval för sluttiden" }, SNABBVAL_MIN.map((m) =>
         knapp({ text: `+${m} min`, typ: "lank", onClick: () => { tillEl.value = klockslagOm(m); andrat(); } })))),
     h("label", { class: "kl-kryss" }, doljEl, h("span", { class: "kl-kryssnamn" }, "Dölj allt annat",
-      h("span", { class: "lu-hjalp" }, "Döljer också shoppen, huset, gården och rummet. Annars döljs bara de andra områdena och delarna."))),
+      h("span", { class: "lu-hjalp" }, `Döljer också shoppen, huset${GARDEN_SYNS ? ", gården" : ""} och rummet. Annars döljs bara de andra områdena och delarna.`))),
     h("div", { class: "lu-knappar" }, las, angra, kvitto.el), fel);
 
   // Förifyllt med det aktiva låset, annars första målet om 45 min.

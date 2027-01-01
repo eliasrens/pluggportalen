@@ -501,17 +501,13 @@ Mönstret finns redan: Guldrushens functions (#563) och `updateStudentLogin`.
 **Levererat i G #610 (Kartmästare-pokalerna):**
 - Ingen ägd sak (§0): `src/hitta-ratt/hr-pokal.js` (ren) – `minaPokaler(meta, uid)`
   ger de pack eleven leder, ur `hittaRattPokaler/{uid}` (delad etta = alla ettor; `av: true` eller tom lista = ingen pokal).
-  `rensaPokaler` tar bort placeringar som inte längre gäller.
 - `src/hitta-ratt/hr-pokal-art.js`: jordglobspokal, unik per pack (motiv ur
   kategorin, kartnål/område ur typen, rosettfärg ur packId). 2,85 rums-enheter
   bred (Klasscentrets pokaler 3,17).
 - `src/hitta-ratt/hr-pokal-rum.js` (dynamisk): EN läsning av elevens pokaldokument,
-  cachad 60 s och nollad av `skickaOmgang`. Saknas dokumentet ritas inga Kartmästare-
-  pokaler, och deras placeringar rörs inte. `varld-rum.js` ritar pokalen som
-  en golvsak (nyckel `hrpokal-<packId>`, samma drag/🗑️ som möbler), lägger
-  oplacerade först i Möbler-lådan och städar + sparar placeringar för tappade
-  pokaler. `pages-klasskamrat.js` visar kamratens utställda pokaler (läsläge).
-  Hover/vald: skylt "🏆 Kartmästare – Skolrekord {titel}" (`hr-pokal.css`).
+  cachad 60 s och nollad av `skickaOmgang`. Rummet i 3D (`src/rum3d/rum-pokaler.js`, `rum-agda.js`) visar pokalerna i lådan
+  och där eleven ställt dem (nyckel `hrpokal-<packId>`). En tappad pokal syns inte. Saknas dokumentet står kartpokalerna
+  kvar där de står. En klasskamrat ser de utställda (`rum3d/besok-sida.js`).
 - Servern: oförändrad tilldelning (F:s transaktion). Ny `stangTopplista(deps,
   packId)` i `functions/hitta-ratt-core.js` – förberedd toggle för epic 2/2,
   tar bort topplistan och `ledare.packs.{id}` i en transaktion, idempotent,

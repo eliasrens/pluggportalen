@@ -1,5 +1,5 @@
 // Förhandsvisning #908 (preview-vinter-908.html): vinterdekoren i konsten utan
-// inloggning. ?vy=matris (QA 24: snö på alla hus) | fonster (rumsfönstret) |
+// inloggning. ?vy=matris (QA 24: snö på alla hus) |
 // gate (lärarspärrens dekor) och ?sasong=vinter|host|sommar|halloween|jul.
 // Hela appen (byn, huset ute, gården, porten, spärren) med riktig routing:
 // preview-vinter-908-app.html.
@@ -27,7 +27,7 @@ const lank = (k, v, txt) => {
   return `<a href="?${p}"${cur ? ' aria-current="true"' : ""}>${txt}</a>`;
 };
 ctrl.innerHTML =
-  ["matris", "fonster", "gate"].map((v) => lank("vy", v, v)).join("") +
+  ["matris", "gate"].map((v) => lank("vy", v, v)).join("") +
   " · " +
   ["vinter", "host", "sommar", "halloween", "jul"].map((v) => lank("sasong", v, v)).join("");
 
@@ -45,11 +45,6 @@ async function rita() {
           ${husMini({ skalId: s.id })}<div>${s.id}</div></div>`;
       })
       .join("")}</div>`;
-  } else if (vy === "fonster") {
-    const { windowItemHtml } = await import("../../src/art-room.js");
-    // Bara fönstrets SVG (svg.room-window får paletten), förstorad.
-    const html = windowItemHtml({ x: 50, y: 50, interactive: false });
-    yta.innerHTML = `<div class="pv-fonster">${html.slice(html.indexOf("<svg"), html.indexOf("</svg>") + 6)}</div>`;
   } else if (vy === "gate") {
     const { mountGateSasong } = await import("../../src/season-world.js");
     yta.innerHTML = `<div class="teacher-page teacher-dark"><div class="panel gate-panel center"><h1>Lärarläge</h1></div></div>`;

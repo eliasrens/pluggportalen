@@ -14,6 +14,7 @@ import { runMysteryBox } from "./pages-shop-mystery.js";
 import { wearableSvg } from "./art-wearables.js";
 import { itemSvg, categorySvg, loadCollectionArt } from "./art-items.js";
 import { coinIcon } from "./icons.js";
+import { GARDEN_SYNS } from "./gard-syns.js";
 
 // --- "🌾 Baksidan"-fliken (#358) --------------------------------------------
 // Ren UI-GRUPPERING: samlar allt gård/trädgård-relaterat i en egen flik. Items
@@ -22,19 +23,18 @@ import { coinIcon } from "./icons.js";
 // en); den tömda trädgårds-fliken försvinner ur flikraden (tomma visas ej).
 // OBS: mysterymaten (äpplet, category "mat") ligger INTE här – den är mat till
 // mysterydjuren INOMHUS och har en egen topp-flik "Djurmat" i shoppen.
-const BAKSIDAN_TAB = {
-  id: "baksidan", name: "Baksidan", emoji: "🌾",
-  hint: "Allt till gården och trädgården bakom ditt hus – frön, djur, pynt och uppgraderingar.",
-};
+const BAKSIDAN_TAB = { id: "baksidan", ...(GARDEN_SYNS
+  ? { name: "Baksidan", emoji: "🌾", hint: "Allt till gården och trädgården bakom ditt hus – frön, djur, pynt och uppgraderingar." }
+  : { name: "Trädgård", emoji: "🌳", hint: "Pynta trädgården runt ditt hus. Här finns också djur som kan bo i ditt rum." }) };
 // id:t är stabilt (för att minnas vald sub-flik i localStorage, #364); rubrik
-// visas som sub-flik-etikett. Ordning/match orörda (#358-grupperingen).
+// visas som sub-flik-etikett. `gard` = säljs bara när gården syns (#1027).
 const BAKSIDAN_SEKTIONER = [
-  { id: "odling", rubrik: "🌱 Odling", match: (it) => isSeedItem(it.id) },
+  { id: "odling", gard: true, rubrik: "🌱 Odling", match: (it) => isSeedItem(it.id) },
   { id: "bondgardsdjur", rubrik: "🐴 Bondgårdsdjur", match: (it) => isFarmAnimalItem(it.id) },
   { id: "tradgard", rubrik: "🌳 Trädgård & pynt", match: (it) => isGardenItem(it.id) && !isSeedItem(it.id) && !isFarmUpgradeItem(it.id) },
-  { id: "uppgraderingar", rubrik: "⬆️ Uppgraderingar", match: (it) => isFarmUpgradeItem(it.id) },
+  { id: "uppgraderingar", gard: true, rubrik: "⬆️ Uppgraderingar", match: (it) => isFarmUpgradeItem(it.id) },
   // Lada-skins (#353) har category "hus" men väljs på gården (🛖 Ny lada).
-  { id: "lada", rubrik: "🛖 Lada-typer", match: (it) => !!it.barnSkin },
+  { id: "lada", gard: true, rubrik: "🛖 Lada-typer", match: (it) => !!it.barnSkin },
 ];
 
 // "🏛️ Klasscentrum"-fliken (#488): klassens crowdfunding. ALLT UI bor i den
@@ -53,7 +53,7 @@ function itemsInTab(catId) {
 
 /** Baksidans sektioner med varor (tomma får ingen sub-flik); samlingsvaror (#692) bor i sin flik. */
 function baksidanSektioner() {
-  return BAKSIDAN_SEKTIONER
+  return BAKSIDAN_SEKTIONER.filter((s) => GARDEN_SYNS || !s.gard)
     .map((s) => ({ id: s.id, rubrik: s.rubrik, items: SHOP_ITEMS.filter((it) => !it.mysteryOnly && !it.collection && s.match(it)) }))
     .filter((s) => s.items.length > 0);
 }

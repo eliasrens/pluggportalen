@@ -15,7 +15,7 @@ import { onAuthChange } from "../auth.js";
 import { inloggning, sagMissat } from "./missat.js";
 
 /** Det på klassen som sparas genom kön. */
-const FALT = ["studentIds", "elevModuler", "enabledModules", "hiddenModules", "matchdagenInst", "schema", "assignedAreas", "areaModes", "hiddenVillages"];
+const FALT = ["studentIds", "elevModuler", "enabledModules", "hiddenModules", "matchdagenInst", "schema", "assignedAreas", "areaModes", "hiddenVillages", "rumstid"];
 
 let koer = new Map(); // klassens id → { antal, sist, nytt: det som har sparats sedan kön var tom }
 const lyssnare = new Set();

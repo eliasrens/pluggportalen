@@ -41,7 +41,7 @@ Tyckte jag en sak Jag funderar på det om man ska kunna flera drop Downs upp en 
   panel på Elever. Matrisen blir en hopfälld del i resultatet.
 - **Läsresans milstolpar** (pokaler till klassen) delas ut som i dag: när admin öppnar en sida under Klassen, högst var femte
   minut, alltid när sidan Klasscentret öppnas, oavsett flik, och som i dag när en lärare öppnar rummet i elevernas värld.
-- **Rumstid** får sin plats i Vad eleverna ser → Spel och delar, efter spelen och före Byar. Ingen rad visas innan det finns.
+- **Rumstid** får sin plats i Vad eleverna ser → Spel och delar, efter spelen och före Byar. Raden är byggd i #1049.
 - **Avslutade provtillfällen, stängda frågor och Lives historik** fälls ihop, men är öppna när inget pågår.
 - **Visa** för lösenord och mynt blir kvar i elevtabellen.
 - **Matchdagens inställningar för hela klassen** nås både från Elever och från Vad eleverna ser, som i dag.

@@ -120,16 +120,12 @@
    [hidden]{display:none!important}-regeln högst upp, så en knapp med hidden=true
    verkligen döljs. (Historiskt bet detta "🔭 Andra byar", numera en skylt.) */
 
-/* Möbler & Mysterymat finns bara inne i rummet. Kläder (👗) visas även i
-   ute-vyn (rum-och-hus) så avataren framför huset kan bytas om på plats. */
-.varld-stage[data-niva="hus"] .varld-knapp.bara-rum { display: none; }
-
 /* Trädgården (🌳) finns bara UTE runt huset → dölj knappen inne i rummet
-   (bara-hus, motsvarigheten till bara-rum). På by-/kompis-/skolnivåerna är hela
+   (bara-hus). På by-/kompis-/skolnivåerna är hela
    verktygsmenyn redan dold, så en hus-vs-rum-regel räcker. */
 .varld-stage[data-niva="rum"] .varld-knapp.bara-hus { display: none; }
 
-/* Flytande verktygspanel (Måla om / Möbler / Kläder) under knappraden. */
+/* Flytande verktygspanel (Måla om / Trädgården / Kläder) under knappraden. */
 .varld-panel {
   position: relative;
   pointer-events: auto;
@@ -164,25 +160,6 @@
   cursor: pointer;
 }
 .varld-panel-stang:hover { background: #e2ecfb; color: var(--bla-mork); }
-
-/* Husdjurspanelen som overlay nere i scenen (matning/namn/nedräkning). */
-.varld-petpanel {
-  pointer-events: auto;
-  position: absolute;
-  left: 50%;
-  bottom: 10px;
-  transform: translateX(-50%);
-  width: min(480px, 94%);
-  max-height: 62%;
-  overflow-y: auto;
-  z-index: var(--z-panel);
-}
-.varld-petpanel:empty { pointer-events: none; }
-.varld-petpanel .rum-pet-panel {
-  margin: 0;
-  border: 2.5px solid #3b3350;
-  background: rgba(255, 255, 255, 0.97);
-}
 
 @media (max-width: 700px) {
   /* Mobil är AVSIKTLIGT oförändrad mot originalet (issue #373): kant-i-kant-

@@ -150,7 +150,7 @@ export function xpFromStudentData(sd) {
 // många stjärnor de samlat ihop. Inga jämförelser mellan elever, inga negativa
 // tal – bara sådant som VÄXER när klassen pluggar. Rena funktioner (ingen
 // Firestore); klassbyn härleder aggregatet vid inläsning ur kamraternas redan
-// klass-scopat läsbara studentData (se firestore.rules sharesClass), så inget
+// klass-scopat läsbara studentData (klasskamrat i firestore.rules), så inget
 // behöver persisteras och behörighetsreglerna rörs inte.
 // ---------------------------------------------------------------------------
 
