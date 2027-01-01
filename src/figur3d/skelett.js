@@ -1,10 +1,10 @@
 // ============================================================================
 // Figurerna i 3D (#1032): lederna i three, och hur en ställning (rorelser.js) sätts på dem. T = three-modulen.
 //
-//   byggSkelett(T, matt) → { rot, skelett, nummer, stall(p), satLigger(v), satLage(v), punkt(led, [x, y, z]), slapp() }
+//   ledNummer(matt) → { led: ledens nummer i skelettet }, till raknaGeo i bygg.js
+//   byggSkelett(T, matt) → { rot, skelett, stall(p), satLigger(v), satLage(v), punkt(led, [x, y, z]), slapp() }
 //     rot     leden som allt hänger i. Läggs i figurens grupp
 //     satLigger  så mycket det som bärs lutar bakåt i sängen, i radianer
-//     nummer  ledens nummer i skelettet, till byggGeo
 //     satLage    hur det på ryggen läggs platt i sängen (ligglage i ryggsaker.js)
 //     punkt   en punkt på en led i vila, räknad i gruppens meter så som lederna står nu
 // ============================================================================
@@ -17,12 +17,13 @@ const G = Math.PI / 180;
 const UTAT = 8 * G;
 const DOLT = 0.001; // skalan på det som inte syns. Noll ger trasiga normaler
 
+export const ledNummer = (matt) => Object.fromEntries(Object.keys(matt.leder).map((led, i) => [led, i]));
+
 export function byggSkelett(T, matt) {
-  const namn = Object.keys(matt.leder), nummer = {}, leder = {}, rum = tillMeter(matt.golv);
-  namn.forEach((n, i) => {
+  const namn = Object.keys(matt.leder), leder = {}, rum = tillMeter(matt.golv);
+  namn.forEach((n) => {
     const { i: far, vid } = matt.leder[n], ben = (leder[n] = new T.Bone()), hem = new T.Vector3(...rum(vid));
     if (far) hem.sub(new T.Vector3(...rum(matt.leder[far].vid)));
-    nummer[n] = i;
     ben.name = n;
     ben.position.copy(hem);
     if (far) leder[far].add(ben);
@@ -34,7 +35,7 @@ export function byggSkelett(T, matt) {
   let ligger = 0, lage = { platt: 1, fram: 0, upp: 0, lut: 0, vik: 0, sida: 0, bred: [1, 1] };
   const vrid = new T.Quaternion(), euler = new T.Euler();
   return {
-    rot: leder.rot, skelett, nummer,
+    rot: leder.rot, skelett,
     satLigger(v) { ligger = v; },
     satLage(v) { lage = v; },
     stall(p) {

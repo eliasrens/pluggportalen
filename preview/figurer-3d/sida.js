@@ -184,14 +184,16 @@ async function starta() {
       const ny = figur;
       stativ.add(ny.grupp);
       ny.grupp.position.y = await fothojd(visad);
-    } else figur.kla(burna());
+    } else {
+      figur.satEnkel(val.form === "enkel");
+      figur.kla(burna());
+    }
     if (nr !== bytNr) return; // ett nyare val är på väg
     const { visas, saknas } = await figur.klar;
     await synlig();
     if (nr !== bytNr) return;
     felet(visas ? "" : `${saknas.map(namnPa).join(", ")} saknas. Den platta bilden visas i stället.`);
     if (!visas) return rita(dukar);
-    figur.satEnkel(val.form === "enkel");
     figur.satRorelse(val.rorelse);
     figur.stega(frusen ?? 0);
     for (const sak of Object.values(mobler)) sak.visible = sak === mobelTill(val.rorelse);
