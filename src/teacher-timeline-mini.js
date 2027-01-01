@@ -70,7 +70,7 @@ const pct = (y, s) => (((y - s.from) / (s.to - s.from)) * 100).toFixed(2);
 
 /**
  * Minitidslinjen som HTML: skalstreck med årtal + en prick per händelse (titel =
- * händelse + år). Händelser utanför spannet markeras (rött) vid kanten.
+ * händelse + år). Händelser utanför spannet markeras (gult) vid kanten.
  * @param {object[]} events
  * @param {{from:*, to:*}|null} [span]
  * @returns {string} tom sträng om det inte finns något att rita.
@@ -119,13 +119,13 @@ export function timelineReviewHtml(timeline, span) {
           <div class="tl-rv-event">${esc(e.event)}</div>
           <div class="tl-rv-q">${esc(e.question)}</div>
           ${e.description ? `<div class="tl-rv-desc"><span class="rv-tag">Före svaret</span> ${esc(e.description)}</div>` : ""}
-          ${e.explanation ? `<div class="tl-rv-desc"><span class="rv-tag">💡 Efter svaret</span> ${esc(e.explanation)}</div>` : ""}
+          ${e.explanation ? `<div class="tl-rv-desc"><span class="rv-tag">Efter svaret</span> ${esc(e.explanation)}</div>` : ""}
         </div>
       </li>`
     )
     .join("");
   return `<section class="tl-review" aria-label="Tidsjakten – granska händelserna">
-    <h4 class="tl-review-h">⏳ Tidsjakten <span class="badge">${list.length}</span></h4>
+    <h4>Tidsjakten <span class="badge">${list.length}</span></h4>
     ${miniTimelineHtml(list, span)}
     <ol class="tl-rv-list">${items}</ol>
   </section>`;

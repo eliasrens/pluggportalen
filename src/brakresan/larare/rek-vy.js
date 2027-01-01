@@ -16,6 +16,7 @@
 import { CHALLENGES, SECTIONS, challengeMeta } from "../schema/katalog.js";
 import { datumText, esc, namnPa } from "./vy-delat.js";
 import { ms } from "./statistik.js";
+import { egetFormular } from "../../larare-klassen/vakt.js";
 
 let raknare = 0;
 
@@ -32,11 +33,12 @@ function formHtml(id, { cls, students, student }) {
     <fieldset class="brr-utm"><legend>Utmaningar</legend>
       ${SECTIONS.map((s) => `<div class="brr-grupp"><p class="brr-grupp-namn">${esc(s.name)}</p>
         ${CHALLENGES.filter((c) => c.section === s.id).map((c) => `<label class="brr-val">
-          <input type="checkbox" value="${c.id}"><span><b>${c.id}</b> ${esc(c.name)}</span></label>`).join("")}</div>`).join("")}
+          <input type="checkbox" class="lu-kryss" value="${c.id}"><span><b>${c.id}</b> ${esc(c.name)}</span></label>`).join("")}</div>`).join("")}
     </fieldset>
     <div class="brr-falt"><label for="${id}-komm">Kommentar (valfri, syns för eleven)</label>
       <input id="${id}-komm" class="brr-komm input" maxlength="200" placeholder="Till exempel: Börja med de här innan vi ses på fredag"></div>
     <div class="brr-knappar"><button type="submit" class="btn small">Rekommendera</button>
+      <button type="button" class="btn small ghost brr-rensa" hidden>Rensa</button>
       <span class="brr-msg" role="status" aria-live="polite"></span></div>
   </form>`;
 }
@@ -76,27 +78,39 @@ export async function ritaRekommendationer(host, { cls = null, students = [], ap
 
   const form = host.querySelector(".brr-form");
   const msg = form.querySelector(".brr-msg");
+  const kryssade = () => [...form.querySelectorAll(".brr-utm input")].filter((i) => i.checked);
+  const komm = form.querySelector(".brr-komm");
+  const rensa = form.querySelector(".brr-rensa");
+  const tom = () => {
+    kryssade().forEach((i) => (i.checked = false));
+    komm.value = "";
+    koll();
+  };
+  const koll = egetFormular(form, {
+    osparat: () => kryssade().length || komm.value.trim(), knapp: form.querySelector("button[type=submit]"), rensa,
+    text: "Rekommendera eller rensa innan du går vidare.",
+  });
+  rensa.addEventListener("click", () => { tom(); msg.textContent = ""; form.querySelector(".brr-utm input").focus(); });
+  const las = (ja) => form.querySelectorAll("input, select, button").forEach((e) => (e.disabled = ja)); // det som sparas är det som syns
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
     const [typ, malId] = form.querySelector(".brr-mal").value.split(/:(.*)/s);
-    const ids = [...form.querySelectorAll(".brr-utm input:checked")].map((i) => i.value);
-    const knapp = form.querySelector("button[type=submit]");
-    knapp.disabled = true;
+    const ids = kryssade().map((i) => i.value);
+    las(true);
     msg.textContent = "Sparar …";
     try {
       const rek = await api.createRec({
         classId: typ === "k" ? malId : null, studentId: typ === "s" ? malId : null,
-        challengeIds: ids, comment: form.querySelector(".brr-komm").value,
+        challengeIds: ids, comment: komm.value,
       });
       lista = [rek, ...lista];
       rita();
-      form.querySelectorAll(".brr-utm input:checked").forEach((i) => (i.checked = false));
-      form.querySelector(".brr-komm").value = "";
+      tom();
       msg.textContent = `✓ Rekommenderat till ${typ === "k" ? "hela klassen" : namnAv(malId)}.`;
     } catch (err) {
       msg.textContent = err.message || "Kunde inte spara.";
     } finally {
-      knapp.disabled = false;
+      las(false);
     }
   });
 

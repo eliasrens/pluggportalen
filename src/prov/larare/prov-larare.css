@@ -1,197 +1,131 @@
 /* ==========================================================================
-   Prov – lärarfliken "Mina prov" (#739). Laddas lat av page-larare-prov.js.
-   Mörk lärardesign (.teacher-dark, variablerna --t-* i 05-larare-mork.css).
+   Prov – redigeraren och dess rutor (#739, nytt utseende #996). Laddas lat av
+   page-larare-prov.js. Listan, provtillfällena och de andra rutorna:
+   larare-undervisning/prov.css. Fält, knappar och spararaden: former.css.
    Prefix provl- (elevens provsida har provv-; Hitta rätt!:s lhr-prov krockar inte).
    ========================================================================== */
 
-.provl-sida { padding-bottom: 48px; }
-.provl-msg:empty { display: none; }
-.provl-msg { margin-bottom: 12px; }
-.provl-knappar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-.provl-knappar .btn, .provl-atgarder .btn, .provl-kort-knappar .btn { display: inline-flex; align-items: center; gap: 6px; }
-.provl-spacer { flex: 1; }
-.provl-fel { max-width: 640px; }
-
-/* --- Listan ------------------------------------------------------------------ */
-.provl-topp { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-start; justify-content: space-between; margin-bottom: 14px; }
-.provl-ingress { max-width: 70ch; margin: 0; }
-.provl-tbl td { vertical-align: middle; }
-.provl-rad-namn { display: block; }
-.provl-rad-amne { display: block; font-size: 0.85rem; }
-.provl-tal { font-variant-numeric: tabular-nums; white-space: nowrap; }
-.provl-datum { white-space: nowrap; color: var(--t-muted); }
-.provl-atgarder { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; }
-.provl-kollegor { margin-top: 18px; }
-.provl-kollegor summary { cursor: pointer; padding: 4px 0; }
-.provl-kollegor .panel { margin: 12px 0 0; padding: 0; background: none; border: 0; }
-.provl-bekrafta td { padding-top: 0; }
-.provl-bekrafta-ruta { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; justify-content: space-between; margin: 6px 0; }
+.uv-form .provl-msg:empty { display: none; }
+.uv-form .provl-knappar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--lu-avst-4) var(--lu-avst-24); }
+.uv-form .provl-spacer { flex: 1; }
 
 /* --- Redigeraren --------------------------------------------------------------- */
-.provl-redigera { display: grid; gap: 16px; }
-.provl-redigera-topp { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; justify-content: space-between; }
-.provl-redigera-topp .subhead { margin: 0; }
-.provl-uppgifter { display: grid; gap: 14px; margin: 0; }
-.provl-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px 16px; align-items: start; }
-.provl-falt { display: grid; gap: 6px; font-weight: 650; }
-.provl-falt .hint { font-weight: 400; }
-.provl-falt-namn, .provl-falt-bred { grid-column: 1 / -1; }
-.provl-falt input, .provl-falt select, .provl-falt textarea { width: 100%; padding: 9px 11px; font: inherit; font-weight: 400; box-sizing: border-box; }
-.provl-falt textarea { resize: vertical; }
-.provl-falt-rad { display: grid; grid-template-columns: 110px 1fr; gap: 12px; }
-.provl-tid input { max-width: 140px; }
-.provl-grupp { border: 1px solid var(--t-border); border-radius: 12px; padding: 10px 14px 12px; display: grid; gap: 8px; margin: 0; }
-.provl-grupp legend { padding: 0 6px; color: var(--t-muted); font-size: 0.85rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; }
-.provl-check { display: flex; gap: 9px; align-items: flex-start; font-weight: 400; cursor: pointer; }
-.provl-check input { margin-top: 3px; accent-color: var(--t-accent); width: 17px; height: 17px; flex: none; }
-.provl-check-under { margin-left: 26px; } /* #762: hör till "Poängsätt frågorna" */
-.provl-check:has(input:disabled) { opacity: 0.55; cursor: default; }
-.provl-val { display: flex; gap: 18px; flex-wrap: wrap; }
+.uv-form.provl-redigera { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--lu-avst-16); }
+.uv-form.provl-redigera > .hint { margin: 0; }
+.uv-sida .uv-form.teacher-dark .panel.provl-uppgifter { display: grid; gap: var(--lu-avst-24); padding-block: var(--lu-avst-16) 0; }
+.uv-form .provl-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: var(--lu-avst-16) var(--lu-avst-32); align-items: start; }
+.uv-form .provl-falt { display: grid; align-content: start; gap: var(--lu-avst-4); font-weight: 550; }
+.uv-form :is(.provl-falt-namn, .provl-falt-bred) { grid-column: 1 / -1; }
+.uv-form .provl-falt :is(input, select, textarea) { width: 100%; box-sizing: border-box; }
+.uv-form .provl-falt textarea { resize: vertical; }
+.uv-form .provl-falt-rad { display: grid; grid-template-columns: 110px 1fr; gap: var(--lu-avst-12) var(--lu-avst-24); }
+.uv-form .provl-tid input { max-width: 140px; }
+.uv-form .provl-grupp { display: grid; gap: var(--lu-avst-4); min-width: 0; margin: 0; padding: var(--lu-avst-16) 0 0; border: 0; border-top: 1px solid var(--lu-linje); }
+.uv-form .provl-grupp > legend { float: left; width: 100%; margin-bottom: var(--lu-avst-4); padding: 0; font-size: var(--lu-text-4); font-weight: 600; letter-spacing: -0.01em; }
+.uv-form .provl-check { display: flex; align-items: flex-start; gap: var(--lu-avst-12); min-height: 32px; padding: var(--lu-avst-4) 0; font-size: var(--lu-text-3); font-weight: 400; cursor: pointer; }
+.uv-form .provl-check b { font-weight: 550; }
+.uv-form .provl-check-under { margin-left: 34px; } /* #762: hör till "Poängsätt frågorna" */
+.uv-form .provl-check:has(input:disabled) { color: var(--lu-text-svag); cursor: default; }
+.uv-form .provl-val { display: flex; flex-wrap: wrap; gap: 0 var(--lu-avst-32); }
 /* Pluggmynt (#746, provl-mynt.js): sifferfälten sitter i radioknapparnas text. */
-.provl-check input.provl-mynt-antal { width: 5em; height: auto; margin: -3px 4px 0; padding: 3px 6px; font: inherit; }
-.provl-mynt-krav[hidden] { display: none; }
+.uv-form .provl-check input.provl-mynt-antal { width: 5em; margin: -9px var(--lu-avst-4) 0; }
+.uv-form .provl-mynt-krav[hidden] { display: none; }
 /* Stavfel och färggränser (#759, provl-bedomning.js). */
-.provl-granser { display: flex; flex-wrap: wrap; gap: 10px 22px; }
-.provl-grans-in { display: inline-flex; align-items: center; gap: 6px; font-weight: 400; }
-.provl-falt .provl-grans-in input { width: 5.5em; padding: 6px 9px; }
-.provl-grans-text { margin: 0; }
-.provl-grans-fel { color: #f08a80; }
-.provl-prick { display: inline-block; width: 0.75em; height: 0.75em; border-radius: 50%; vertical-align: -0.05em; }
-.provl-prick-gul { background: #e3b341; }
-.provl-prick-gron { background: #2fa866; }
-.provl-fel-rad[hidden] { display: none; }
-.provl-spara-rad { padding-top: 4px; }
+.uv-form .provl-granser { display: flex; flex-wrap: wrap; gap: var(--lu-avst-12) var(--lu-avst-32); }
+.uv-form .provl-grans-in { display: inline-flex; align-items: center; gap: var(--lu-avst-8); font-weight: 400; }
+.uv-form .provl-falt .provl-grans-in input { width: 5.5em; }
+.uv-form .provl-grans-text { margin: 0; }
+.uv-sida .uv-form.teacher-dark .hint.provl-grans-fel { color: var(--lu-uppmarksamhet); }
+.uv-form .provl-fel-rad[hidden] { display: none; }
 
-/* Frågekorten */
-.provl-fragor-rubrik { margin: 4px 0 10px; font-size: 1.05rem; }
-.provl-fragelista { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
-.provl-kort {
-  background: var(--t-surface);
-  border: 1px solid var(--t-border);
-  border-radius: 14px;
-  padding: 12px 14px;
-  display: grid;
-  gap: 6px;
-}
-.provl-kort-text { border-style: dashed; }
+/* --- Frågorna: rader med en tunn linje emellan ------------------------------------- */
+.uv-form .provl-fragelista { margin: 0; padding: 0; list-style: none; }
+.uv-form .provl-kort { display: grid; gap: var(--lu-avst-4); padding: var(--lu-avst-12) 0; border-top: 1px solid var(--lu-linje); background: var(--lu-bakgrund); }
 /* #762: avsnittet – en rubrik som delar in provet, med sin poängsumma */
-.provl-kort-avsnitt { border-left: 4px solid var(--t-accent); background: color-mix(in srgb, var(--t-accent) 8%, var(--t-surface)); margin-top: 8px; }
-.provl-kort-avsnitt .provl-kort-text-rad { font-size: 1.1rem; }
-.provl-kort-summa { font-weight: 700; font-size: 0.9rem; color: var(--t-accent); }
-.provl-kort-ny { margin-top: 10px; border-color: var(--t-accent); }
-.provl-kort-huvud { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; }
-.provl-kort-nr { font-weight: 800; color: var(--t-accent); min-width: 64px; }
-.provl-kort-typ { color: var(--t-muted); font-size: 0.9rem; }
-.provl-kort-knappar { margin-left: auto; display: flex; flex-wrap: wrap; gap: 5px; }
-.provl-kort-knappar .btn.small { padding: 6px 10px; }
-.provl-kort-text-rad { font-weight: 600; white-space: pre-wrap; overflow-wrap: anywhere; }
-.provl-kort-rubrik, .provl-kort-hjalp { font-size: 0.86rem; overflow-wrap: anywhere; }
-.provl-tom { padding: 14px; border: 1px dashed var(--t-border-strong); border-radius: 12px; text-align: center; }
-.provl-lagg-till-host { margin-top: 12px; }
-.provl-angra { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
-/* #763: flytta korten – handtaget ⋮⋮ (dra), "Flytta till…" och var släppet hamnar */
-.provl-handtag {
-  display: inline-grid; place-items: center; width: 44px; height: 44px; margin: -6px 0 -6px -8px; padding: 0;
-  border: 0; border-radius: 8px; background: transparent; color: var(--t-muted); font-size: 1.1rem; letter-spacing: -3px;
-  cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none;
-}
-.provl-handtag:hover, .provl-handtag:focus-visible { background: color-mix(in srgb, var(--t-accent) 14%, transparent); color: var(--t-accent); }
-.provl-kort.provv-drar { opacity: 0.45; }
-.provl-redigera .provv-dra-kopia { opacity: 0.95; box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35); cursor: grabbing; }
-.provl-slapp-fore { box-shadow: 0 -4px 0 -1px var(--t-accent); }
-.provl-slapp-efter { box-shadow: 0 4px 0 -1px var(--t-accent); }
-.provl-flytta-till { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; padding: 8px 10px; border-radius: 10px; background: color-mix(in srgb, var(--t-accent) 8%, var(--t-surface)); }
-.provl-flytta-till input { width: 5em; margin-left: 6px; }
-.provl-flytta-fel { color: var(--t-danger, #e5534b); font-size: 0.9rem; }
-.provl-flytta-fel:empty { display: none; }
-.provl-rader-meddelande { margin: 4px 0 0; color: var(--t-warn, #e3b341); }
-.provl-rader-meddelande:empty { display: none; }
+.uv-form .provl-kort-avsnitt { margin-top: var(--lu-avst-16); }
+.uv-form .provl-kort-avsnitt .provl-kort-text-rad { font-size: var(--lu-text-4); font-weight: 600; }
+.uv-form .provl-kort-summa { color: var(--lu-text-svag); font-size: var(--lu-text-2); }
+.uv-form .provl-kort-huvud { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--lu-avst-12); }
+.uv-form .provl-kort-nr { min-width: 64px; font-weight: 600; }
+.uv-form .provl-kort-typ { color: var(--lu-text-svag); font-size: var(--lu-text-2); }
+.uv-form .provl-kort-knappar { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--lu-avst-16); margin-left: auto; }
+.uv-form .provl-kort-text-rad { font-weight: 550; white-space: pre-wrap; overflow-wrap: anywhere; }
+.uv-form :is(.provl-kort-rubrik, .provl-kort-hjalp) { overflow-wrap: anywhere; }
+.uv-form .provl-tom { padding: var(--lu-avst-12) 0; border-top: 1px solid var(--lu-linje); }
+.uv-form .provl-lagg-till-host { padding-top: var(--lu-avst-12); border-top: 1px solid var(--lu-linje); }
+.uv-form .provl-kort-ny { padding-top: 0; border-top: 0; }
+.uv-form .provl-angra { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--lu-avst-24); }
+/* #763: flytta frågorna – handtaget ⋮⋮ (dra), "Flytta till…" och var släppet hamnar */
+.uv-form .provl-handtag { display: inline-grid; place-items: center; width: 44px; height: 44px; margin: 0 0 0 -14px; padding: 0; border: 0; border-radius: var(--lu-horn-2); background: none; color: var(--lu-text-svag); font-size: var(--lu-text-3); letter-spacing: -3px; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
+.uv-form .provl-handtag:hover { color: var(--lu-markering); }
+.uv-form .provl-kort.provv-drar { opacity: 0.45; }
+.uv-form .provv-dra-kopia { opacity: 0.95; box-shadow: var(--lu-skugga); cursor: grabbing; }
+.uv-form .provl-slapp-fore { box-shadow: 0 -3px 0 0 var(--lu-markering); }
+.uv-form .provl-slapp-efter { box-shadow: 0 3px 0 0 var(--lu-markering); }
+.uv-form .provl-flytta-till { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--lu-avst-16); padding-left: var(--lu-avst-16); border-left: 3px solid var(--lu-linje); }
+.uv-form .provl-flytta-till input { width: 5em; margin-left: var(--lu-avst-8); }
+.uv-form .provl-flytta-fel { color: var(--lu-uppmarksamhet); font-size: var(--lu-text-2); }
+.uv-form :is(.provl-flytta-fel, .provl-rader-meddelande, .provl-form-fel):empty { display: none; }
+.uv-sida .uv-form.teacher-dark .hint.provl-rader-meddelande { margin: var(--lu-avst-4) 0 0; color: var(--lu-uppmarksamhet); }
 
 /* Typväljaren */
-.provl-typvaljare { margin: 0; }
-.provl-typvaljare-topp { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
-.provl-typ-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 8px; }
-.provl-typ {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  gap: 2px 10px;
-  text-align: left;
-  padding: 10px 12px;
-  background: var(--t-surface-2);
-  border: 1px solid var(--t-border-strong);
-  border-radius: 11px;
-  color: var(--t-text);
-  font: inherit;
-  cursor: pointer;
-}
-.provl-typ:hover, .provl-typ:focus-visible { border-color: var(--t-accent); background: var(--t-raised); outline: none; }
-.provl-typ-ikon { grid-row: span 2; font-size: 1.4rem; line-height: 1.2; }
-.provl-typ .hint { font-size: 0.82rem; }
+.uv-sida .uv-form.teacher-dark .panel.provl-typvaljare { padding: 0; border-top: 0; }
+.uv-form .provl-typvaljare-topp { display: flex; align-items: center; justify-content: space-between; }
+.uv-form .provl-typ-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 0 var(--lu-avst-32); }
+.uv-form .provl-typ { display: grid; align-content: start; min-height: 64px; padding: var(--lu-avst-12) 0; border: 0; border-top: 1px solid var(--lu-linje); background: none; color: var(--lu-text); font-size: var(--lu-text-3); text-align: left; cursor: pointer; }
+.uv-form .provl-typ b { font-weight: 550; }
+.uv-form .provl-typ:hover b { text-decoration: underline 1px; text-underline-offset: 5px; }
 
 /* Formuläret för en fråga */
-.provl-form { display: grid; gap: 12px; }
-.provl-form-titel { font-weight: 800; }
-.provl-etikett { font-weight: 650; }
-.provl-rader { display: grid; gap: 8px; }
-.provl-rader-lista { display: grid; gap: 6px; }
-.provl-rad { display: flex; gap: 8px; align-items: center; }
-.provl-rad input[type="text"] { flex: 1; min-width: 0; padding: 8px 10px; font: inherit; font-weight: 400; }
-.provl-ratt { display: inline-flex; gap: 6px; align-items: center; cursor: pointer; }
-.provl-ratt input { accent-color: var(--t-accent); width: 18px; height: 18px; }
-.provl-radnr { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--t-raised); color: var(--t-muted); font-size: 0.8rem; font-weight: 800; flex: none; }
-.provl-pil { color: var(--t-muted); }
-.provl-bort { padding: 6px 8px !important; }
-.provl-ny-rad { justify-self: start; }
-.provl-ny-rad[hidden] { display: none; }
-.provl-form-fel:empty { display: none; }
-.provl-form code { background: var(--t-raised); padding: 1px 5px; border-radius: 5px; }
+.uv-form .provl-form { display: grid; gap: var(--lu-avst-16); }
+.uv-form .provl-form-titel { font-size: var(--lu-text-4); font-weight: 600; }
+.uv-form :is(.provl-rader, .provl-rader-lista) { display: grid; gap: var(--lu-avst-4); }
+.uv-form .provl-rad { display: flex; align-items: center; gap: var(--lu-avst-12); }
+.uv-form .provl-rad input[type="text"] { flex: 1; min-width: 0; }
+.uv-form .provl-ratt { display: inline-flex; align-items: center; gap: var(--lu-avst-8); cursor: pointer; }
+.uv-form .provl-radnr { flex: none; min-width: 24px; color: var(--lu-text-svag); font-size: var(--lu-text-2); font-weight: 550; font-variant-numeric: tabular-nums; }
+.uv-form .provl-pil { color: var(--lu-text-svag); }
+.uv-form .provl-ny-rad { justify-self: start; }
+.uv-form .provl-ny-rad[hidden] { display: none; }
+.uv-form .provl-form code { padding: 1px var(--lu-avst-4); border-radius: var(--lu-horn-1); background: var(--lu-hovring); }
 
-/* --- Dialogerna (AI + förhandsvisning) ------------------------------------------ */
-.provl-dialog {
-  width: min(860px, calc(100vw - 24px));
-  max-height: calc(100vh - 32px);
-  padding: 0;
-  border: 1px solid var(--t-border-strong);
-  border-radius: 16px;
-  background: var(--t-bg);
-  box-shadow: var(--t-shadow);
-}
-.provl-dialog::backdrop { background: rgba(4, 7, 11, 0.72); }
-.provl-dialog-inre { display: grid; gap: 14px; padding: 18px 20px 20px; }
-.provl-dialog-topp { display: flex; gap: 12px; align-items: flex-start; justify-content: space-between; }
-.provl-dialog-topp .subhead { margin: 0; }
-.provl-dialog-topp .hint { margin: 4px 0 0; }
-.provl-dialog-fot { justify-content: flex-end; }
-.provl-ai-steg { margin: 0; padding: 0; list-style: none; display: grid; gap: 18px; }
-.provl-ai-steg > li { display: grid; gap: 10px; }
-.provl-ai-steg textarea { width: 100%; box-sizing: border-box; padding: 9px 11px; font: inherit; }
-.provl-ai-prompt { font-family: ui-monospace, monospace; font-size: 0.8rem; }
-.provl-ai-typer { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 6px 14px; }
-.provl-ai-poang { align-self: end; padding-bottom: 10px; }
-.provl-ai-resultat:empty { display: none; }
-.provl-ai-resultat { display: grid; gap: 8px; }
-
-/* Förhandsvisningen: elevens egen provvy (prov-elev.css, #740) i en dialog. */
-.provl-fh-dialog { width: min(1040px, calc(100vw - 24px)); }
-.provl-fh-papper { border-radius: 12px; }
+/* --- Rutorna: Skapa med AI och Hämta från område ------------------------------------ */
+.uv-ruta.provl-stor-ruta { width: min(860px, calc(100vw - 24px)); }
+.uv-ruta .provl-dialog-inre { display: grid; gap: var(--lu-avst-16); }
+.uv-ruta .provl-dialog-topp { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--lu-avst-16); }
+.uv-ruta .provl-dialog-topp .hint { margin: 0; }
+.uv-form .provl-ai-steg { display: grid; gap: var(--lu-avst-24); margin: 0; padding: 0; list-style: none; }
+.uv-form .provl-ai-steg > li { display: grid; gap: var(--lu-avst-12); }
+.uv-form .provl-ai-steg textarea { width: 100%; box-sizing: border-box; }
+.uv-ruta .uv-form.teacher-dark textarea.provl-ai-prompt { font-family: ui-monospace, monospace; font-size: var(--lu-text-1); }
+.uv-form .provl-ai-typer { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 0 var(--lu-avst-16); }
+.uv-form .provl-ai-poang { align-self: end; }
+.uv-form .provl-ai-resultat { display: grid; gap: var(--lu-avst-8); }
+.uv-form .provl-ai-resultat:empty { display: none; }
+/* Hämta från område (#745). En enda scrollyta (#749 F5): listan tar höjden som blir över, så
+   sammanfattningen och "Lägg till i provet" syns utan att rutan scrollar (rutan scrollar bara
+   på mycket låga skärmar, när listans minsta höjd inte får plats). */
+.uv-ruta .provl-fo { display: flex; flex-direction: column; box-sizing: border-box; max-height: calc(100vh - 34px); }
+.uv-ruta .provl-fo > * { flex: 0 0 auto; }
+.uv-ruta .provl-fo-saker { display: grid; align-content: start; gap: var(--lu-avst-16); flex: 1 1 auto; min-height: 96px; padding-right: var(--lu-avst-8); overflow-y: auto; }
+.uv-ruta :is(.provl-fo-saker, .provl-fo-resultat):empty { display: none; }
+.uv-ruta .provl-fo-lista { margin: 0; padding: 0; list-style: none; }
+.uv-ruta .provl-fo-del { margin-top: var(--lu-avst-8); color: var(--lu-text-svag); font-size: var(--lu-text-2); font-weight: 550; }
+.uv-ruta .provl-fo-alla { border-bottom: 1px solid var(--lu-linje); }
+.uv-ruta .provl-fo-ej { color: var(--lu-text-svag); cursor: default; }
+.uv-ruta .provl-fo-orsak { color: var(--lu-text-svag); }
 
 @media (max-width: 640px) {
-  .provl-falt-rad { grid-template-columns: 1fr; }
-  .provl-kort-knappar { margin-left: 0; }
-  .provl-atgarder { justify-content: flex-start; }
+  .uv-form .provl-falt-rad { grid-template-columns: 1fr; }
+  .uv-form .provl-kort-knappar { width: 100%; margin-left: 0; }
 }
 
-/* --- Hämta från område (#745) ------------------------------------------------------ */
-/* En enda scrollyta (#749 F5): listan tar höjden som blir över, så sammanfattningen
-   och "Lägg till i provet" syns utan att rutan scrollar (rutan scrollar bara på
-   mycket låga skärmar, när listans minsta höjd inte får plats). */
-.provl-fo-dialog { overflow-y: auto; }
-.provl-fo { display: flex; flex-direction: column; max-height: calc(100vh - 34px); box-sizing: border-box; }
-.provl-fo > * { flex: 0 0 auto; }
-.provl-fo-saker { display: grid; align-content: start; gap: 12px; flex: 1 1 auto; min-height: 96px; overflow-y: auto; padding-right: 4px; }
-.provl-fo-saker:empty, .provl-fo-resultat:empty { display: none; }
-.provl-fo-lista { list-style: none; margin: 0; padding: 0 0 0 4px; display: grid; gap: 6px; }
-.provl-fo-del { margin-top: 6px; color: var(--t-muted); font-size: 0.85rem; font-weight: 700; }
-.provl-fo-alla { padding-bottom: 4px; border-bottom: 1px solid var(--t-border); }
-.provl-fo-ej { cursor: default; opacity: 0.6; }
-.provl-fo-orsak { color: var(--t-muted); font-style: italic; }
+/* --- Förhandsvisa som elev: elevens egen provvy (prov-elev.css, #740) i en dialog. Oförändrad: .larare-projektor (tokens.css). --- */
+.provl-dialog { width: min(860px, calc(100vw - 24px)); max-height: calc(100vh - 32px); padding: 0; border: 1px solid var(--t-border-strong); border-radius: 16px; background: var(--t-bg); box-shadow: var(--t-shadow); }
+.provl-dialog::backdrop { background: var(--t-bakom); }
+.provl-dialog > .provl-dialog-inre { display: grid; gap: 14px; padding: 18px 20px 20px; }
+.provl-dialog .provl-dialog-topp { display: flex; gap: 12px; align-items: flex-start; justify-content: space-between; }
+.provl-dialog .provl-dialog-topp .subhead { margin: 0; }
+.provl-dialog .provl-dialog-topp .hint { margin: 4px 0 0; }
+.provl-fh-dialog { width: min(1040px, calc(100vw - 24px)); }
+.provl-fh-papper { border-radius: 12px; }

@@ -10,6 +10,7 @@
     </script>
     <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="../src/styles.css" />
+    <link rel="stylesheet" href="./live-larare.css" />
     <style>
       body { margin: 0; padding: 16px 20px 40px; }
       .wrap { max-width: 1100px; margin: 0 auto; }
@@ -23,7 +24,7 @@
       (ms-elev-demo.js, formatets riktiga regler). ?lage=en-klass · ?quiz=1.
       Ingen Firestore, inga pluggmynt.
     -->
-    <div class="wrap" id="app"><div class="spinner">Laddar …</div></div>
+    <div class="wrap larare-ui uv-sida live-sida pv-larare" data-tema="ljus" id="app"><div class="spinner">Laddar …</div></div>
     <script type="module">
       import * as H from "../src/live/formats/meteorstorm/meteorstorm-history.js";
       import { createMsElevDemo } from "../src/live/formats/meteorstorm/ms-elev-demo.js";
@@ -44,13 +45,13 @@
       const result = demo.avsluta();
       const s = { ...demo.session, status: "finished" };
       const fmt = (x) => new Date(x).toLocaleString("sv-SE", { dateStyle: "medium", timeStyle: "short" });
-      document.getElementById("app").innerHTML = `<div class="panel live-history-detail">
+      document.getElementById("app").innerHTML = `<div class="panel uv-form teacher-dark live-history-detail">
           <a class="back-link">← Till Live</a>
-          <h2 class="live-h2">☄️ ${s.name} <small class="hint">${H.winnerText(s, result)}</small></h2>
+          <h2>☄️ ${s.name} <small class="hint">${H.winnerText(s, result)}</small></h2>
           <p class="hint">${fmt(s.startedAt)} · ${s.gameMode === "plugga_quiz" ? "Quiz" : "Multiplikation 0–10"} · ${Math.round(s.durationSeconds / 60)} min · demo</p>
           ${H.detailHtml(s, result)}
         </div>
-        <div class="panel"><h2 class="live-h2">Statistik → Live (klass 4B)</h2>
+        <div class="panel uv-form teacher-dark live-history-detail"><h2>Statistik → Live (klass 4B)</h2>
           <h4>Matcher</h4>
           <div class="table-scroll"><table class="live-table"><thead><tr><th>Match</th><th>Datum</th>${H.classStats.head}<th class="num">Elever</th></tr></thead>
           <tbody><tr><th scope="row">${s.name}</th><td>${fmt(s.startedAt)}</td>${H.classStats.cells(s, result, "4b")}<td class="num">${result.perClass["4b"].players}</td></tr></tbody></table></div>

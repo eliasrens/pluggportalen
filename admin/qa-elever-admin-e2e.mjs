@@ -1,5 +1,5 @@
 // ============================================================================
-// QA (#805): Mina klasser → Elever (kompakt elevtabell med ⋯) och Admin-sidan
+// QA (#805, #994): Klassen → Elever (kompakt elevtabell med ⋯) och Admin → Klasser
 // i en riktig webbläsare mot stub-förhandsvisningen
 // (preview/preview-mina-klasser.html – hela appen mot ett minnes-Firestore).
 // Inga beroenden: Node 22 (global WebSocket) + `chromium` i PATH.
@@ -11,8 +11,8 @@
 // klassen, Ta bort konto, Lägg till elev, Ge hela klassen mynt, Skapa klass eller
 // Admin; ⋯-menyn (tangentbord, Esc), Visa lösenord/mynt, sök, bekräftelserutor
 // (aldrig confirm/prompt/alert), Ge mynt/hela klassen, Ta ur, Ta bort, Lägg till
-// elev, Admin-sidans kort (skapa/döp om/ta bort klass), omdirigeringen av
-// #/larare/admin/klasser, inga läsningar när Elever öppnas, mobil 320 px utan
+// elev, Admin → Klasser (⋯ Döp om och Ta bort, Skapa klass), gamla adresser,
+// inga läsningar när Elever öppnas, mobil 320 px utan
 // sidscroll. Skärmdumpar till utmappen. Avslutar med kod 1 om något fallerar.
 // ============================================================================
 import { spawn } from "node:child_process";
@@ -95,13 +95,13 @@ async function webblasare(namn) {
 async function oppna(b, roll) {
   await b.storlek(1366, 900);
   await b.cdp("Page.navigate", { url: `${BASE}/preview/preview-mina-klasser.html?roll=${roll}#/larare/hem` });
-  return b.tills(`!!document.querySelector(".teacher-nav")`, 20000);
+  return b.tills(`!!document.querySelector("#larare-ram .lm-rad")`, 20000);
 }
 
 const klick = (b, sel) => b.js(`(() => { const e = document.querySelector(${JSON.stringify(sel)}); if (e) e.click(); return !!e; })()`);
 const skriv = (b, sel, v) => b.js(`(() => { const e = document.querySelector(${JSON.stringify(sel)}); if (!e) return false; e.value = ${JSON.stringify(v)}; e.dispatchEvent(new Event("input", { bubbles: true })); return true; })()`);
 const tangent = (b, key) => b.js(`document.activeElement.dispatchEvent(new KeyboardEvent("keydown", { key: ${JSON.stringify(key)}, bubbles: true }))`);
-const elever = (b) => b.tills(`!!document.querySelector(".et-tabell, .mk-innehall .hint") && !document.querySelector(".mk-innehall .spinner")`);
+const elever = (b) => b.tills(`!!document.querySelector(".mk-page .et-tabell, .mk-page .et-lista .hint, .mk-page .lu-tomt") && !document.querySelector(".mk-page .spinner")`);
 const ingenSidscroll = `document.documentElement.scrollWidth <= document.documentElement.clientWidth`;
 const synligaNamn = `[...document.querySelectorAll(".et-elev:not([hidden]) .et-namn-txt")].map((n) => n.textContent).join(",")`;
 const radMed = (namn) => `[...document.querySelectorAll(".et-elev")].find((r) => r.querySelector(".et-namn-txt").textContent === ${JSON.stringify(namn)})`;
@@ -112,18 +112,18 @@ const ADMINTEXT = /Ge mynt|Ge hela klassen mynt|Ta ur klassen|Ta bort konto|Läg
   const b = await webblasare("arskurs");
   kolla("årskurs: förhandsvisningen laddar", await oppna(b, "arskurs"));
   await b.js(`window.__ppStub.nollstallRakning()`);
-  await b.ga("#/larare/mina-klasser?klass=4a&flik=elever");
+  await b.ga("#/larare/klassen/elever?klass=4a");
   await elever(b);
   await vanta(400);
   // Läsningar: bara klasser + elever + kontot (som förut) – ingen läsning per elev när fliken öppnas.
   const las = await b.js(`window.__ppStub.rakna.logg.filter((l) => l.startsWith("las")).filter((l) => /studentData|studentCredentials/.test(l))`);
   kolla("Elever-fliken: inga läsningar per elev (studentData/studentCredentials) när den öppnas", las.length === 0, JSON.stringify(las));
-  const vy = await b.js(`({ rader: document.querySelectorAll(".et-elev").length, huvud: [...document.querySelectorAll(".et-huvud [role=columnheader]")].map((h) => h.textContent.trim()).filter((t) => t && t !== "Fler val"),
+  const vy = await b.js(`({ rader: document.querySelectorAll(".et-elev").length, huvud: [...document.querySelectorAll(".et-huvud [role=columnheader]")].map((h) => h.textContent.trim()).filter((t) => t && t !== "Fler val" && t !== "Välj"),
     knappar: [...document.querySelectorAll(".et-knappar button")].map((k) => k.textContent.trim()), sok: !!document.querySelector(".et-sok-falt"), text: document.querySelector(".mk-page").innerText })`);
-  kolla("årskurs: en rad per elev (7) med Namn · Användarnamn · Lösenord", vy.rader === 7 && vy.huvud.join("|") === "Namn|Användarnamn|Lösenord", JSON.stringify(vy.huvud));
+  kolla("årskurs: en rad per elev (7) med Namn · Användarnamn · Lösenord · Matchdagen", vy.rader === 7 && vy.huvud.join("|") === "Namn|Användarnamn|Lösenord|Matchdagen", JSON.stringify(vy.huvud));
   kolla("årskurs: bara Skriv ut inloggningskort överst + sökfält", vy.knappar.join("|") === "Skriv ut inloggningskort" && vy.sok, JSON.stringify(vy.knappar));
   kolla("årskurs: ingen admintext någonstans på sidan (Ge mynt, Ta bort konto, Skapa klass …)", !ADMINTEXT.test(vy.text), (vy.text.match(ADMINTEXT) || [])[0]);
-  kolla("årskurs: Admin finns inte i toppmenyn eller profilmenyn", await b.js(`![...document.querySelectorAll(".teacher-nav a, .teacher-nav button")].some((a) => /Admin/.test(a.textContent))`));
+  kolla("årskurs: Admin finns inte i menyn eller profilmenyn", await b.js(`![...document.querySelectorAll("#larare-ram a, #larare-ram button")].some((a) => /Admin/.test(a.textContent))`));
 
   // ⋯-menyn: bara Byt lösenord; Esc stänger och fokus tillbaka.
   await b.js(`${radMed("Bilal")}.querySelector(".et-meny-knapp").click()`);
@@ -134,7 +134,7 @@ const ADMINTEXT = /Ge mynt|Ge hela klassen mynt|Ta ur klassen|Ta bort konto|Läg
   await tangent(b, "Escape");
   kolla("⋯: Esc stänger och fokus går tillbaka till ⋯", await b.js(`!document.querySelector(".et-meny:not([hidden])") && document.activeElement?.classList.contains("et-meny-knapp")`));
   await b.js(`${radMed("Bilal")}.querySelector(".et-meny-knapp").click()`);
-  await b.js(`document.querySelector(".mk-namn").click()`);
+  await b.js(`document.querySelector(".mk-page .lu-sidrubrik").click()`);
   kolla("⋯: klick utanför stänger", await b.js(`!document.querySelector(".et-meny:not([hidden])")`));
 
   // Byt lösenord: samma dialog, användarnamnet låst.
@@ -179,14 +179,14 @@ const ADMINTEXT = /Ge mynt|Ge hela klassen mynt|Ta ur klassen|Ta bort konto|Läg
 
   // Admin-adresser.
   await b.ga("#/larare/admin");
-  kolla("årskurs: #/larare/admin → 'Det här kan bara admin göra.'", await b.tills(`/Det här kan bara admin göra\\./.test(document.querySelector("#app").innerText) && !document.querySelector(".adm-kort")`));
+  kolla("årskurs: #/larare/admin → 'Det här kan bara admin göra.'", await b.tills(`/Det här kan bara admin göra\\./.test(document.querySelector("#app").innerText) && !document.querySelector(".adm-sida")`));
   await b.ga("#/larare/admin/klasser?klass=4b");
-  kolla("årskurs: gamla #/larare/admin/klasser?klass=4b → Mina klasser → Elever för 4B", await b.tills(`/flik=elever/.test(location.hash) && document.querySelector(".mk-namn")?.textContent === "4B" && !!document.querySelector(".et-tabell")`));
+  kolla("årskurs: gamla #/larare/admin/klasser?klass=4b → Klassen → Elever för 4B", await b.tills(`/klassen\\/elever/.test(location.hash) && /4B/.test(document.querySelector(".lu-sidklass")?.textContent) && !!document.querySelector(".et-tabell")`));
 
   // Mobil.
   for (const w of [320, 375]) {
     await b.storlek(w, 780);
-    await b.ga("#/larare/mina-klasser?klass=4a&flik=elever");
+    await b.ga("#/larare/klassen/elever?klass=4a");
     await elever(b);
     await b.js(`${radMed("Alva")}.querySelector(".et-meny-knapp").click()`);
     await vanta(300);
@@ -203,13 +203,12 @@ const ADMINTEXT = /Ge mynt|Ge hela klassen mynt|Ta ur klassen|Ta bort konto|Läg
   const b = await webblasare("admin");
   kolla("admin: förhandsvisningen laddar", await oppna(b, "admin"));
   await b.js(`window.__ppStub.nollstallRakning()`);
-  await b.ga("#/larare/mina-klasser?klass=4a&flik=elever");
+  await b.ga("#/larare/klassen/elever?klass=4a");
   await elever(b);
-  await b.tills(`/Klasscentret/.test(document.querySelector(".mk-innehall").innerText)`);
-  const vy = await b.js(`({ huvud: [...document.querySelectorAll(".et-huvud [role=columnheader]")].map((h) => h.textContent.trim()).filter((t) => t && t !== "Fler val"),
+  const vy = await b.js(`({ huvud: [...document.querySelectorAll(".et-huvud [role=columnheader]")].map((h) => h.textContent.trim()).filter((t) => t && t !== "Fler val" && t !== "Välj"),
     knappar: [...document.querySelectorAll(".et-knappar button")].map((k) => k.textContent.trim()) })`);
-  kolla("admin: kolumnerna Namn · Användarnamn · Lösenord · Mynt", vy.huvud.join("|") === "Namn|Användarnamn|Lösenord|Mynt", JSON.stringify(vy.huvud));
-  kolla("admin: Skriv ut inloggningskort · Ge hela klassen mynt · Lägg till elev", vy.knappar.join("|") === "Skriv ut inloggningskort|Ge hela klassen mynt|Lägg till elev", JSON.stringify(vy.knappar));
+  kolla("admin: kolumnerna Namn · Användarnamn · Lösenord · Mynt · Matchdagen", vy.huvud.join("|") === "Namn|Användarnamn|Lösenord|Mynt|Matchdagen", JSON.stringify(vy.huvud));
+  kolla("admin: Skriv ut inloggningskort · Ge hela klassen mynt ovanför listan, Lägg till elev i sidhuvudet", vy.knappar.join("|") === "Skriv ut inloggningskort|Ge hela klassen mynt" && await b.js(`!!document.querySelector('.lu-huvud [data-klass="lagg-till"]')`), JSON.stringify(vy.knappar));
   const las = await b.js(`window.__ppStub.rakna.logg.filter((l) => l.startsWith("las") && /studentData|studentCredentials/.test(l))`);
   kolla("admin: inga läsningar per elev när Elever öppnas (Mynt visas först vid Visa)", las.length === 0, JSON.stringify(las));
   kolla("admin: destruktiva val aldrig framme på raden", await b.js(`![...document.querySelectorAll(".et-rad")].some((r) => [...r.querySelectorAll("button")].some((k) => !k.closest(".et-meny") && /Ta bort|Ta ur/.test(k.textContent)))`));
@@ -265,7 +264,7 @@ const ADMINTEXT = /Ge mynt|Ge hela klassen mynt|Ta ur klassen|Ta bort konto|Läg
   await klick(b, '.et-meny:not([hidden]) [data-val="ur"]');
   await b.tills(`!!${radMed("Dante")}?.querySelector(".et-ja")`);
   await b.js(`${radMed("Dante")}.querySelector(".et-ja").click()`);
-  kolla("… Ja → Dante borta, 6 elever i huvudet, kontot finns kvar", await b.tills(`!${radMed("Dante")} && document.querySelector(".mk-antal").textContent === "6 elever"`) &&
+  kolla("… Ja → Dante borta, 6 elever i huvudet, kontot finns kvar", await b.tills(`!${radMed("Dante")} && document.querySelector(".kl-antal").textContent === "6 elever"`) &&
     !!(await b.js(`window.__ppStub.las("students/stub-dante")`)));
 
   // Ta bort konto.
@@ -278,68 +277,65 @@ const ADMINTEXT = /Ge mynt|Ge hela klassen mynt|Ta ur klassen|Ta bort konto|Läg
     JSON.stringify({ ebbaBorta, doc: await b.js(`window.__ppStub.las("students/stub-ebba")`), logg: await b.js(`window.__ppStub.rakna.logg.filter((l) => /ebba/.test(l))`) }));
 
   // Lägg till elev: befintliga (Dante tillbaka).
-  await klick(b, '.et-knappar [data-klass="lagg-till"]');
+  await klick(b, '.lu-huvud [data-klass="lagg-till"]');
   kolla("Lägg till elev: Skapa nya elevkonton (öppen) + Lägg till befintliga", await b.tills(`document.querySelectorAll(".et-klasspanel .mm-add").length === 2 && !!document.querySelector(".et-klasspanel .mm-create")`));
   await b.bild("efter-admin-desktop-lagg-till", false);
   await b.js(`document.querySelectorAll(".et-klasspanel .mm-add")[1].open = true; document.querySelector('.et-klasspanel .mm-existing input[value="stub-dante"]').checked = true; document.querySelector(".et-klasspanel .mm-link").click()`);
-  kolla("… Lägg till valda → Dante tillbaka (6 elever)", await b.tills(`!!${radMed("Dante")} && document.querySelector(".mk-antal").textContent === "6 elever"`));
+  kolla("… Lägg till valda → Dante tillbaka (6 elever)", await b.tills(`!!${radMed("Dante")} && document.querySelector(".kl-antal").textContent === "6 elever"`));
 
-  // Klasscentret ligger kvar under tabellen.
-  kolla("Klasscentret under tabellen (admin)", await b.js(`/Vem får inreda/.test(document.querySelector(".mk-innehall").innerText)`));
   await b.bild("efter-admin-desktop-elever");
+  // Klasscentret är en egen sida.
+  await klick(b, '.lm-rad[href="#/larare/klassen/klasscentret"]');
+  kolla("Klasscentret är en egen sida (admin)", await b.tills(`document.querySelector(".lu-sidrubrik")?.textContent.startsWith("Klasscentret") && [...document.querySelectorAll("[role=tab]")].map((t) => t.textContent).join("|") === "Pokaler|Insamling och kassa|Rummet"`));
 
   // Admin-sidan.
-  await b.ga("#/larare/admin/klasser");
-  kolla("gamla #/larare/admin/klasser → #/larare/admin", await b.tills(`location.hash === "#/larare/admin" && !!document.querySelector(".adm-kort")`));
-  const kort = await b.js(`[...document.querySelectorAll(".adm-kortet b")].map((k) => k.textContent)`);
-  kolla("Admin: kort Skapa klass · Döp om klass · Ta bort klass · Lärarkonton · Säsong · Hitta rätt! · Mattematchen",
-    kort.join("|") === "Skapa klass|Döp om klass|Ta bort klass|Lärarkonton|Säsong|Hitta rätt!|Mattematchen", JSON.stringify(kort));
-  kolla("Admin: underraden Översikt · Lärarkonton · Säsong", (await b.js(`[...document.querySelectorAll(".teacher-subnav .tsub")].map((a) => a.textContent.trim()).join("|")`)) === "Översikt|Lärarkonton|Säsong");
+  await b.ga("#/larare/admin");
+  // Admin → Klasser är en lista med ⋯ per klass (#997).
+  const klassrad = (namn) => `[...document.querySelectorAll(".adm-sida .uv-rad")].find((r) => r.querySelector(".lu-radnamn").textContent === ${JSON.stringify(namn)})`;
+  const menyval = (namn, text) => b.js(`(() => { const r = ${klassrad(namn)}; r.querySelector(".lu-meny > button").click(); [...r.querySelectorAll(".lu-menyval")].find((v) => v.textContent === ${JSON.stringify(text)}).click(); })()`);
+  kolla("gamla #/larare/admin → #/larare/admin/klasser", await b.tills(`location.hash === "#/larare/admin/klasser" && document.querySelectorAll(".adm-sida .uv-rad").length === 10`));
+  kolla("Admin i menyn: Klasser · Lärarkonton · Säsong", (await b.js(`[...document.querySelectorAll("#lm-sidor-admin .lm-namn")].map((a) => a.textContent.trim()).join("|")`)) === "Klasser|Lärarkonton|Säsong");
   await b.bild("efter-admin-desktop-admin");
 
-  await klick(b, '.adm-kortet[data-verktyg="dopom"]');
-  await b.tills(`document.querySelectorAll(".adm-klassrad").length === 10`);
-  kolla("Döp om klass: ?verktyg=dopom i adressen", await b.js(`location.hash === "#/larare/admin?verktyg=dopom"`));
-  await b.js(`(() => { const r = [...document.querySelectorAll(".adm-klassrad")].find((f) => f.querySelector("input").value === "4C"); r.querySelector("input").value = "4C Ugglorna"; r.requestSubmit(); })()`);
-  kolla("Döp om 4C → '4C Ugglorna' sparat", await b.tills(`window.__ppStub.las("classes/4c")?.name === "4C Ugglorna"`));
+  await menyval("4C", "Döp om");
+  await b.js(`(() => { const f = ${klassrad("4C")}.querySelector("form"); f.querySelector("input").value = "4C Ugglorna"; f.requestSubmit(); })()`);
+  kolla("Döp om 4C → '4C Ugglorna' sparat", await b.tills(`window.__ppStub.las("classes/4c")?.name === "4C Ugglorna" && !!${klassrad("4C Ugglorna")}`));
 
-  await klick(b, '.adm-kortet[data-verktyg="tabort"]');
-  await b.tills(`document.querySelectorAll(".adm-klassrad").length === 10`);
-  await b.js(`[...document.querySelectorAll(".adm-klassrad-wrap")].find((r) => r.querySelector("b").textContent === "Flex").querySelector("button").click()`);
-  kolla("Ta bort klass: bekräftelseruta på sidan", await b.tills(`/Ta bort klassen Flex/.test(document.querySelector(".adm-bekrafta:not([hidden]) .et-bekrafta")?.textContent || "")`));
-  kolla("… fokus på Avbryt (Enter bekräftar inte av misstag)", await b.js(`document.activeElement?.classList.contains("et-avbryt")`));
-  await b.js(`[...document.querySelectorAll(".adm-klassrad-wrap")].find((r) => r.querySelector("b").textContent === "Studion").querySelector("button").click()`);
-  await b.js(`[...document.querySelectorAll(".adm-klassrad-wrap")].find((r) => r.querySelector("b").textContent === "Flex").querySelector("button").click()`);
-  kolla("… bara EN bekräftelseruta öppen åt gången", (await b.js(`document.querySelectorAll(".adm-bekrafta:not([hidden])").length`)) === 1);
+  await menyval("Flex", "Ta bort");
+  kolla("Ta bort klass: frågan står under raden", await b.tills(`/Ta bort klassen Flex/.test(${klassrad("Flex")}.querySelector(".lu-bekrafta")?.textContent || "")`));
+  kolla("… fokus på Avbryt (Enter bekräftar inte av misstag)", await b.js(`document.activeElement?.textContent === "Avbryt"`));
+  await menyval("Studion", "Ta bort");
+  await menyval("Flex", "Ta bort");
+  kolla("… bara EN fråga öppen åt gången", (await b.js(`document.querySelectorAll(".lu-bekrafta").length`)) === 1);
   await b.bild("efter-admin-desktop-ta-bort-klass", false);
-  await klick(b, ".adm-bekrafta:not([hidden]) .et-ja");
-  kolla("… Ja → Flex borttagen", await b.tills(`/Flex" togs bort/.test(document.querySelector(".adm-besked").textContent) && !window.__ppStub.las("classes/flex")`));
-  kolla("… fokus flyttar till grannklassens Ta bort…", await b.js(`document.activeElement?.closest(".adm-klassrad-wrap")?.querySelector("b")?.textContent === "Studion"`));
+  await b.js(`${klassrad("Flex")}.querySelector(".lu-bekrafta button").click()`);
+  kolla("… Ja → Flex borttagen", await b.tills(`/Flex" togs bort/.test(document.querySelector(".adm-sida").textContent) && !window.__ppStub.las("classes/flex")`));
+  kolla("… fokus flyttar till grannklassens ⋯", await b.js(`document.activeElement?.closest(".uv-rad")?.querySelector(".lu-radnamn")?.textContent === "Studion"`));
 
-  await klick(b, '.adm-kortet[data-verktyg="skapa"]');
-  await b.tills(`!!document.querySelector(".adm-panel #new-name")`);
-  await b.js(`document.querySelector("#new-name").value = "6Z"; document.querySelector(".adm-panel form.new-class").requestSubmit()`);
-  kolla("Skapa klass 6Z (0 elever) → Mina klasser → Elever för 6Z med beskedet", await b.tills(`/klass=6z&flik=elever/.test(location.hash) && document.querySelector(".mk-namn")?.textContent === "6Z" && /Klassen "6Z" skapades/.test(document.querySelector(".mk-flash").textContent)`));
-  const tomKnappar = `[...document.querySelectorAll(".et-knappar button")].map((k) => k.textContent.trim()).join("|")`;
+  await b.js(`[...document.querySelectorAll(".adm-sida .lu-huvud button")].find((k) => k.textContent.trim() === "Skapa klass").click()`);
+  kolla("Skapa klass är en egen sida (?vy=ny)", await b.tills(`location.hash === "#/larare/admin/klasser?vy=ny" && !!document.querySelector("#new-name")`));
+  await b.js(`document.querySelector("#new-name").value = "6Z"; document.querySelector(".cls-create form").requestSubmit()`);
+  kolla("Skapa klass 6Z (0 elever) → Klassen → Elever för 6Z med beskedet", await b.tills(`/klassen\\/elever\\?klass=6z/.test(location.hash) && /6Z/.test(document.querySelector(".lu-sidklass")?.textContent) && /Klassen "6Z" skapades/.test(document.querySelector(".kl-flash")?.textContent)`));
+  const tomKnappar = `[...document.querySelectorAll(".lu-huvud button:not(.kl-fraga), .et-knappar button")].map((k) => k.textContent.trim()).join("|")`;
   kolla("… tom klass: Lägg till elev finns, ingen utskrift", await b.tills(`${tomKnappar} === "Lägg till elev"`), await b.js(tomKnappar));
-  kolla("… tom klass: ingen fotnot om ⋯", await b.js(`document.querySelector(".et-fot").hidden && !document.querySelector(".et-fot").offsetParent`));
+  kolla("… tom klass: Inga elever i klassen än", await b.js(`/Inga elever i klassen än/.test(document.querySelector(".et-lista").innerText)`));
 
   // Mobil.
   for (const w of [320, 375]) {
     await b.storlek(w, 780);
-    await b.ga("#/larare/mina-klasser?klass=4a&flik=elever");
+    await b.ga("#/larare/klassen/elever?klass=4a");
     await elever(b);
     await b.js(`${radMed("Alva")}.querySelector(".et-meny-knapp").click()`);
     await vanta(300);
     kolla(`admin mobil ${w} px Elever: ingen horisontell scroll (meny öppen)`, await b.js(ingenSidscroll), String(await b.js("document.documentElement.scrollWidth")));
     if (w === 320) await b.bild("efter-admin-mobil-elever-meny", false);
-    await b.ga("#/larare/admin?verktyg=tabort");
-    await b.tills(`!!document.querySelector(".adm-klassrad")`);
+    await b.ga("#/larare/admin/klasser?verktyg=tabort");
+    await b.tills(`!!document.querySelector(".adm-sida .uv-rad")`);
     kolla(`admin mobil ${w} px Admin: ingen horisontell scroll`, await b.js(ingenSidscroll), String(await b.js("document.documentElement.scrollWidth")));
     if (w === 320) await b.bild("efter-admin-mobil-admin");
   }
   await b.storlek(320, 780);
-  await b.ga("#/larare/mina-klasser?klass=4a&flik=elever");
+  await b.ga("#/larare/klassen/elever?klass=4a");
   await elever(b);
   await b.bild("efter-admin-mobil-elever");
   if (b.fel.length) console.log("  JS-fel (admin):", b.fel.slice(0, 5));

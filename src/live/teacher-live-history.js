@@ -13,7 +13,7 @@
 // detailHtml får ge ett Promise, ownPlayerTable (formatet ritar elevtabellen
 // själv), playerCounts(s, result) → Map uid → { correct, incorrect } (format
 // som inte räknar på spelardokumenten) och classSummaryHtml(entries, classId)
-// (formatets sammanfattning i Statistik → Live). Formatets ikon visas före
+// (formatets sammanfattning i Statistik → Live). Formatets namn står under
 // matchnamnet när fler än ett format är registrerat (#548).
 //
 // API
@@ -32,6 +32,9 @@ import {
   listFinishedSessions, listClassSessions, getSession, getPlayers, getCounters, writeResultIfMissing,
 } from "./live-data.js";
 import { toMs } from "./live-core.js";
+import { h, rader, sidhuvud } from "../larare-ui/index.js";
+import { enkelYta, felText, tillbaka } from "../larare-undervisning/vy.js";
+import { listrad } from "../larare-undervisning/rad.js";
 import { canSeeLiveSession } from "../teacher-role-core.js";
 
 const fmtDate = (t) => {
@@ -40,17 +43,6 @@ const fmtDate = (t) => {
 };
 const pct = (c, w) => (c + w ? `${Math.round((100 * c) / (c + w))} %` : "–");
 const className = (s, id) => s.classNames?.[id] || id;
-
-/**
- * Formatets ikon före matchnamnet (#548) – bara när fler än ett format finns,
- * så att historiken med enbart Klassmatchen ser ut exakt som förut. Session
- * utan `format` = Klassmatchen (formatOf).
- */
-function formatIcon(s) {
-  if (listFormats().length <= 1) return "";
-  const fmt = formatOf(s);
-  return fmt ? `<span class="live-format-badge" title="${esc(fmt.displayName)}">${esc(fmt.icon)}</span> ` : "";
-}
 
 /** Formatets historikdel (null = okänt format i den här versionen). */
 function historyFor(s) {
@@ -73,29 +65,29 @@ async function ensureResult(s, players) {
 }
 
 export async function renderHistoryList(ctx, host, role = null) {
-  host.replaceChildren(el(`<div class="spinner">Laddar historik…</div>`));
+  host.replaceChildren(h("p", { class: "lu-svag", role: "status" }, "Laddar historiken…"));
   let list, hist;
   try {
     list = (await listFinishedSessions()).filter((s) => s.startedAt && canSeeLiveSession(s, role));
     hist = await Promise.all(list.slice(0, 30).map((s) => historyFor(s).catch(() => null)));
   } catch (err) {
-    host.replaceChildren(el(`<p class="err-inline">Kunde inte läsa historiken: ${esc(err.message)}</p>`));
+    host.replaceChildren(felText(`Kunde inte läsa historiken: ${err.message}`));
     return;
   }
   if (!list.length) {
-    host.replaceChildren(el(`<p class="hint">Inga avslutade matcher ännu.</p>`));
+    host.replaceChildren(h("p", { class: "lu-svag" }, "Inga avslutade matcher ännu."));
     return;
   }
-  const ul = el(`<ul class="live-history-ul">${list.slice(0, 30).map((s, i) => `<li>
-    <button class="live-history-item" data-sid="${esc(s.id)}">
-      <span>${formatIcon(s)}<b>${esc(s.name)}</b> <small class="hint">${fmtDate(s.startedAt)}</small></span>
-      <span>${hist[i] ? hist[i].winnerText(s, s.result) : "–"}</span></button></li>`).join("")}</ul>`);
-  ul.querySelectorAll("[data-sid]").forEach((b) => b.addEventListener("click", () => ctx.go(`#/larare/live?historik=${b.dataset.sid}`)));
-  host.replaceChildren(ul);
+  host.replaceChildren(rader(...list.slice(0, 30).map((s, i) => listrad({
+    hash: `#/larare/live?historik=${encodeURIComponent(s.id)}`, namn: s.name,
+    under: [listFormats().length > 1 && formatOf(s)?.displayName, fmtDate(s.startedAt)].filter(Boolean).join(" · "),
+    lage: el(`<span>${hist[i] ? hist[i].winnerText(s, s.result) : "–"}</span>`),
+  }))));
 }
 
-export async function renderHistoryDetail(ctx, host, sid) {
-  host.replaceChildren(el(`<div class="spinner">Laddar matchen…</div>`));
+/** En avslutad match på en egen sida (?historik=). `rot` är sidans yta (oppnaYta). */
+export async function renderHistoryDetail(ctx, rot, sid) {
+  const bakat = () => tillbaka("Live", "#/larare/live");
   let s, players, result, hist, detail;
   try {
     s = await getSession(sid);
@@ -109,7 +101,7 @@ export async function renderHistoryDetail(ctx, host, sid) {
     // Pluggmynt (#557) som inte hann betalas ut (projektorn stängdes) – idempotent.
     if (s.result?.rewards) import("./live-rewards-data.js").then((m) => m.settleLiveRewards(s.id, s)).catch(() => {});
   } catch (err) {
-    host.replaceChildren(el(`<p class="err-inline">Kunde inte läsa matchen: ${esc(err.message)}</p>`));
+    rot.replaceChildren(enkelYta(bakat(), sidhuvud({ rubrik: "Live" }), felText(`Kunde inte läsa matchen: ${err.message}`)));
     return;
   }
   const mode = getGameMode(s.gameMode);
@@ -119,18 +111,15 @@ export async function renderHistoryDetail(ctx, host, sid) {
     return `<tr><th scope="row">${esc(p.name || p.uid)}</th><td>${esc(className(s, p.classId))}</td>
       <td class="num">${c}</td><td class="num">${w}</td><td class="num">${c + w}</td><td class="num">${pct(c, w)}</td></tr>`;
   }).join("");
-  const view = el(`<div class="panel live-history-detail">
-    <a class="back-link" data-back>← Till Live</a>
-    <h2 class="live-h2">${formatIcon(s)}${esc(s.name)}</h2>
-    <p class="hint">${fmtDate(s.startedAt)} · ${esc(mode ? mode.displayName : s.gameMode)}${s.durationSeconds ? ` · ${Math.round(s.durationSeconds / 60)} min` : ""}
-      ${s.status !== "finished" ? " · pågår ännu" : ""}</p>
+  const view = el(`<div class="teacher-dark uv-form live-history-detail">
     ${detail}
     ${hist.ownPlayerTable ? "" : `<h3>Elevresultat</h3>
     ${players.length ? `<div class="table-scroll"><table class="live-table"><thead><tr><th>Elev</th><th>Klass</th><th class="num">Rätt</th><th class="num">Fel</th>
       <th class="num">Totalt</th><th class="num">Rätt %</th></tr></thead><tbody>${playerRows}</tbody></table></div>` : `<p class="hint">Inga elever anslöt.</p>`}`}
   </div>`);
-  view.querySelector("[data-back]").addEventListener("click", () => ctx.go("#/larare/live"));
-  host.replaceChildren(view);
+  const om = [listFormats().length > 1 && formatOf(s)?.displayName, fmtDate(s.startedAt), mode ? mode.displayName : s.gameMode,
+    s.durationSeconds && `${Math.round(s.durationSeconds / 60)} min`, s.status !== "finished" && "pågår ännu"].filter(Boolean).join(" · ");
+  rot.replaceChildren(enkelYta(bakat(), sidhuvud({ rubrik: s.name }), h("p", { class: "lu-svag" }, om), view));
 }
 
 /** Statistik → Live för en klass. */

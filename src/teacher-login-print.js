@@ -11,6 +11,7 @@
 // från teacher-login-cards.js (lösenords-panelen efter kontoskapande).
 // ============================================================================
 
+import { lasTema } from "./larare-ui/tema.js";
 import { el, esc, icon } from "./teacher-shared.js";
 import { avatarEmoji } from "./avatars.js";
 import { auth } from "./firebase-config.js";
@@ -53,7 +54,7 @@ function cardHtml(className, c) {
  */
 export function printLoginCards(className, entries) {
   const unknown = entries.filter((c) => !c.password).length;
-  const overlay = el(`<div class="login-cards-overlay teacher-dark" role="dialog" aria-label="Inloggningskort">
+  const overlay = el(`<div class="login-cards-overlay teacher-dark larare-ui" data-tema="${lasTema()}" role="dialog" aria-label="Inloggningskort">
     <div class="lc-toolbar">
       <h2 class="lc-title">${icon("printer", 20)}<span>Inloggningskort – ${esc(className)} (${entries.length})</span></h2>
       <div class="row-inline">
@@ -67,18 +68,22 @@ export function printLoginCards(className, entries) {
     <div class="login-cards-grid">${entries.map((c) => cardHtml(className, c)).join("")}</div>
   </div>`);
 
+  const fore = document.activeElement;
   const close = () => {
     overlay.remove();
-    document.removeEventListener("keydown", onKey);
+    if (fore?.isConnected) fore.focus();
+    document.removeEventListener("keydown", onKey, true);
   };
   const onKey = (e) => {
-    if (e.key === "Escape") close();
+    if (e.key !== "Escape") return;
+    e.stopImmediatePropagation(); // bara dialogen stängs, inte elevens detaljer bakom (#995)
+    close();
   };
   overlay.querySelector(".lc-print").addEventListener("click", () => window.print());
   // Hem → Kom igång (#807): "Skriv ut inloggningskort" räknas klart när utskriften öppnats en gång.
   try { localStorage.setItem(`pp:larare:${auth.currentUser?.uid || ""}:kortUtskrivna`, "true"); } catch { /* ingen lagring */ }
   overlay.querySelector(".lc-close").addEventListener("click", close);
-  document.addEventListener("keydown", onKey);
+  document.addEventListener("keydown", onKey, true);
   document.body.appendChild(overlay);
   overlay.scrollTop = 0;
   return { close };
@@ -102,7 +107,7 @@ export function openPrintPicker(className, members, opts = {}) {
       </label>`
     )
     .join("");
-  const overlay = el(`<div class="cx-modal-overlay teacher-dark lp-modal" role="dialog" aria-modal="true"
+  const overlay = el(`<div class="cx-modal-overlay teacher-dark larare-ui lp-modal" data-tema="${lasTema()}" role="dialog" aria-modal="true"
       aria-label="Skriv ut inloggningskort – ${esc(className)}">
     <div class="cx-modal">
       <button class="cx-modal-close" aria-label="Stäng">✕</button>
@@ -155,12 +160,16 @@ export function openPrintPicker(className, members, opts = {}) {
       refresh();
     });
 
+  const fore = document.activeElement;
   const close = () => {
     overlay.remove();
-    document.removeEventListener("keydown", onKey);
+    if (fore?.isConnected) fore.focus();
+    document.removeEventListener("keydown", onKey, true);
   };
   const onKey = (e) => {
-    if (e.key === "Escape") close();
+    if (e.key !== "Escape") return;
+    e.stopImmediatePropagation(); // bara dialogen stängs, inte elevens detaljer bakom (#995)
+    close();
   };
   goBtn.addEventListener("click", () => {
     const picked = new Set(boxes.filter((b) => b.checked).map((b) => b.value));
@@ -174,7 +183,7 @@ export function openPrintPicker(className, members, opts = {}) {
   overlay.addEventListener("click", (e) => {
     if (e.target === overlay) close();
   });
-  document.addEventListener("keydown", onKey);
+  document.addEventListener("keydown", onKey, true);
   document.body.appendChild(overlay);
   return { close };
 }

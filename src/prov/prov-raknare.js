@@ -89,11 +89,33 @@ export function attRattaRader(tillfallen, klasser = []) {
 export const summaAttRatta = (rader) => rader.reduce((n, r) => n + r.antal, 0);
 
 /**
- * Sessionscachen för märket och "Att rätta" (prov-att-ratta.js). Skrivningarna
- * som ändrar räknarna tömmer den, så att märket stämmer direkt efteråt.
+ * Raderna när ett tillfälle har fått nya räknare. null = raden är inte läst men
+ * har prov att rätta (den var färdig förut): då måste raderna läsas.
  */
-export const attRattaCache = { nyckel: "", tid: 0, lofte: null };
-export function glomAttRatta() {
-  attRattaCache.tid = 0;
-  attRattaCache.lofte = null;
+export function raderEfter(rader, { id, rattStatus }) {
+  const antal = attRattaAntal({ rattStatus });
+  if (!rader.some((r) => r.id === id)) return antal && !rader.fler ? null : rader; // "50+" stämmer ändå
+  const ut = rader.map((r) => (r.id === id ? { ...r, antal, inlamnade: rattStatus.antal, rattade: rattStatus.rattade } : r)).filter((r) => r.antal > 0);
+  return Object.assign(ut, { fler: rader.fler });
+}
+
+/**
+ * Sessionscachen för märket och "Att rätta" (prov-att-ratta.js). Skrivningarna
+ * som ändrar räknarna tömmer den, så att nästa sida läser om. rader = de senast
+ * lästa raderna: rättningen vet sina nya räknare ({ id, rattStatus }), så märket
+ * räknas om på plats (onRaknare) utan att något läses.
+ */
+export const attRattaCache = { nyckel: "", tid: 0, lofte: null, rader: null };
+const lyssnare = new Set();
+export function glomAttRatta(andrat = null) {
+  const c = attRattaCache;
+  c.tid = 0;
+  c.lofte = null;
+  c.rader = andrat && c.rader ? raderEfter(c.rader, andrat) : null;
+  if (andrat) for (const fn of [...lyssnare]) fn();
+}
+/** Säg till när rättningen har ändrat räknarna. Svarar med en funktion som slutar. */
+export function onRaknare(fn) {
+  lyssnare.add(fn);
+  return () => lyssnare.delete(fn);
 }

@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="sv" data-tema="mork" data-farg="hav">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>M1 Rak mix – Lärarsidan</title>
+  <!-- Skiss för #1003. Påhittad data, ingen databas, inget hämtas från nätet. -->
+  <script>
+    // Läge och färg ur adressen, innan något ritas. app.js utgår från det som sätts här.
+    for (const [namn, val] of [["tema", ["mork", "ljus"]], ["farg", ["hav", "petrol", "lavendel", "gron"]]]) {
+      const v = new URLSearchParams(location.hash.slice(1)).get(namn);
+      if (val.includes(v)) document.documentElement.dataset[namn] = v;
+    }
+  </script>
+  <link rel="icon" href="data:," />
+  <link rel="stylesheet" href="../farger.css" />
+  <link rel="stylesheet" href="m1.css" />
+</head>
+<body>
+  <div id="scen"></div>
+  <div id="besked" role="status"></div>
+  <noscript>Skissen behöver JavaScript.</noscript>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

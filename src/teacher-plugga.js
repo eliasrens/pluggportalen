@@ -37,6 +37,7 @@ import {
 } from "./plugga-teacher-rows.js";
 import { openPluggaDetail } from "./teacher-plugga-elev.js";
 import { renderAmnesSection } from "./teacher-amneslasning.js";
+import { onAuthChange } from "./auth.js";
 
 /** Elev-id → studentData.amneslasning. getStudentData är sessionscachad – samma läsning som progress. */
 async function defaultLoadAmnes(ids) {
@@ -49,6 +50,7 @@ async function defaultLoadAmnes(ids) {
 let lastSort = { key: "namn", dir: "asc" };
 let lastSubject = null;
 let lastArea = ""; // "" = hela ämnet
+onAuthChange(() => { lastSubject = null; lastArea = ""; }); // nästa lärare i samma flik (#999)
 
 const dash = `<span class="lrt-dash" aria-label="inget än">–</span>`;
 
@@ -78,7 +80,7 @@ export function miniBarsHtml(row) {
 function rowHtml(r, student) {
   const name = student ? student.namn || student.username || r.studentId : r.namn;
   const lp = r.lastPlayed;
-  return `<tr class="lrt-row${r.active ? "" : " lrt-not-started"}" data-student="${esc(r.studentId)}" tabindex="0"
+  return `<tr class="lrt-row${r.active ? "" : " lrt-not-started"}" data-student="${esc(r.studentId)}" data-lu-valj="${esc(r.studentId)}" tabindex="0"
       role="button" title="Klicka för resultat per kategori för ${esc(name)}">
     <th class="lrt-name" scope="row">
       <span class="cx-avatar">${avatarEmoji(student && student.avatarId)}</span>
@@ -156,7 +158,7 @@ export async function renderClassPlugga(ctx, host, { students, subjects, loadAre
       emptyState(ctx, {
         icon: "users",
         title: "Klassen har inga elever än",
-        text: "Lägg till elever under fliken Elever så syns deras resultat här.",
+        text: "Lägg till elever under Klassen → Elever så syns deras resultat här.",
       })
     );
     return;
@@ -168,7 +170,7 @@ export async function renderClassPlugga(ctx, host, { students, subjects, loadAre
         title: "Inga ämnen än",
         text: "Lägg in ditt första arbetsområde så dyker klassens resultat upp här.",
         actionLabel: "Lägg in innehåll",
-        actionHash: "#/larare/innehall",
+        actionHash: "#/larare/material/plugga",
       })
     );
     return;
@@ -280,7 +282,7 @@ export async function renderClassPlugga(ctx, host, { students, subjects, loadAre
           title: "Ämnet har inga arbetsområden än",
           text: "Lägg in innehåll i ämnet så visas elevernas resultat här.",
           actionLabel: "Lägg in innehåll",
-          actionHash: "#/larare/innehall",
+          actionHash: "#/larare/material/plugga",
         })
       );
       return;

@@ -1,5 +1,5 @@
 // ============================================================================
-// Pluggporten – lärarsidan: panelen "📖 Skapa ämnestexter"
+// Pluggporten – lärarsidan: panelen "Skapa ämnestexter"
 // (teacher-amnes-create.js, issue #673, spec §6.2)
 // ----------------------------------------------------------------------------
 // Samma flöde som "Lägg till innehåll" (teacher-content-merge.js): kopiera en
@@ -28,6 +28,8 @@ import {
 } from "./amneslasning/content.js";
 import { AMNES_TEXTS_PER_LEVEL_DEFAULT, AMNES_TEXTS_PER_LEVEL_RANGE } from "./lasresan/config.js";
 import { openReaderPreview, textMetaHtml } from "./teacher-amnes-preview.js";
+import { harFokus } from "./larare-ui/grund.js";
+import { egetFormular } from "./larare-material/vakt.js";
 import { el, esc, icon, copyText, warningsHtml } from "./teacher-shared.js";
 
 let seq = 0;
@@ -35,7 +37,7 @@ let seq = 0;
 /** Felrutan (samma stil som Lägg till-panelen). */
 function errorsHtml(intro, errors) {
   return `<div class="msg error">
-    <div style="margin-bottom:6px">${esc(intro)}</div>
+    <div>${esc(intro)}</div>
     <ul class="error-list">${errors.map((e) => `<li>${esc(e)}</li>`).join("")}</ul>
   </div>`;
 }
@@ -51,43 +53,39 @@ export function buildAmnesCreatePanel(area, { subjectId, subjectName, onSaved, o
   const [min, max] = AMNES_TEXTS_PER_LEVEL_RANGE;
   const counts = Array.from({ length: max - min + 1 }, (_, i) => min + i);
   const nOld = readingTextsOf(area).length;
-  const p = el(`<section class="amn-create" aria-labelledby="${id}-h">
-    <h4 class="amn-create-h" id="${id}-h">📖 Skapa ämnestexter till "${esc(area.name)}"</h4>
-    <p class="amn-step"><span class="amn-step-nr">1</span> Beställ texterna av AI:n</p>
-    <div class="amn-create-grid">
-      <label class="amn-field amn-count">
+  const p = el(`<section class="amn-create ma-falt" aria-labelledby="${id}-h">
+    <h4 id="${id}-h">Skapa ämnestexter till "${esc(area.name)}"</h4>
+    <p class="amn-step"><b>1.</b> Beställ texterna av AI:n</p>
+      <label class="field">
         <span>Antal texter per nivå</span>
-        <select class="select" name="count">
+        <select name="count">
           ${counts.map((n) => `<option value="${n}"${n === AMNES_TEXTS_PER_LEVEL_DEFAULT ? " selected" : ""}>${n}</option>`).join("")}
         </select>
-        <span class="amn-total" aria-live="polite"></span>
+        <span class="hint amn-total" aria-live="polite"></span>
       </label>
-      <label class="amn-field amn-wish">
+      <label class="field">
         <span>Önskemål (valfritt)</span>
         <input type="text" name="wish" autocomplete="off" placeholder="t.ex. fokusera på vikingarnas handel" />
       </label>
-      <label class="amn-field amn-material">
+      <label class="field">
         <span>Eget material (valfritt) – AI:n utgår från det</span>
         <textarea name="material" rows="3" placeholder="Klistra in t.ex. ett stycke ur läroboken"></textarea>
       </label>
-    </div>
-    <div class="amn-copy-row">
-      <button type="button" class="btn gron" data-act="copy">${icon("copy")}<span>Kopiera AI-prompt</span></button>
-      <span class="hint">Klistra in prompten i Claude (eller en annan AI)${nOld ? `. De ${nOld} texter som redan finns följer med, så att AI:n inte skriver samma igen` : ""}.</span>
-    </div>
-    <p class="amn-step"><span class="amn-step-nr">2</span> Klistra in AI:ns svar</p>
-    <textarea class="json-input amn-paste" name="paste" spellcheck="false" aria-label="AI:ns svar"
+    <div><button type="button" class="btn" data-act="copy">${icon("copy", 16)}<span>Kopiera AI-prompt</span></button></div>
+    <p class="hint">Klistra in prompten i Claude (eller en annan AI)${nOld ? `. De ${nOld} texter som redan finns följer med, så att AI:n inte skriver samma igen` : ""}.</p>
+    <p class="amn-step"><b>2.</b> Klistra in AI:ns svar</p>
+    <textarea class="om-json" name="paste" spellcheck="false" aria-label="AI:ns svar"
       placeholder='{ "readingTexts": [ { "title": "…", "level": 1, "body": "…", "questions": [ … ] } ] }'></textarea>
-    <div class="row-inline amn-check-row">
-      <button type="button" class="btn" data-act="check">${icon("check")}<span>Kontrollera</span></button>
+    <div>
+      <button type="button" class="btn" data-act="check">${icon("check", 16)}<span>Kontrollera</span></button>
     </div>
     <div class="amn-result" aria-live="polite"></div>
-    <div class="amn-save-row" hidden>
-      <button type="button" class="btn gron" data-act="save">${icon("save")}<span>Spara</span></button>
+    <div class="lu-knappar amn-save-row" hidden>
+      <button type="button" class="btn uv-huvud" data-act="save"><span>Spara</span></button>
       <span class="hint amn-save-hint"></span>
     </div>
     <div class="amn-save-msg" role="status"></div>
-    <div class="row-inline"><button type="button" class="btn ghost small" data-act="close">Stäng</button></div>
+    <div><button type="button" class="btn ghost" data-act="close">Stäng</button></div>
   </section>`);
 
   const $ = (sel) => p.querySelector(sel);
@@ -100,6 +98,11 @@ export function buildAmnesCreatePanel(area, { subjectId, subjectName, onSaved, o
 
   /** Senaste kontrollen: { items, warnings } och vilka index läraren tagit bort. */
   let checked = null;
+  let klar = false; // sparat, tills detaljerna ritas om
+  const koll = egetFormular(p, {
+    osparat: () => !klar && ["wish", "material", "paste"].some((n) => p.querySelector(`[name="${n}"]`).value.trim()),
+    text: "Spara texterna, eller tryck Stäng, innan du går vidare.", knapp: () => (saveRow.hidden ? p.querySelector('[data-act="check"]') : saveBtn),
+  });
   const removed = new Set();
 
   const showTotal = () => {
@@ -134,8 +137,8 @@ export function buildAmnesCreatePanel(area, { subjectId, subjectName, onSaved, o
       : off
         ? `<span class="amn-badge off">Borttagen</span>`
         : it.warnings.length
-          ? `<span class="amn-badge warn">⚠️ ${it.warnings.length} varning${it.warnings.length > 1 ? "ar" : ""}</span>`
-          : `<span class="amn-badge ok">✓ OK</span>`;
+          ? `<span class="amn-badge warn">${it.warnings.length} varning${it.warnings.length > 1 ? "ar" : ""}</span>`
+          : `<span class="amn-badge ok">OK</span>`;
     const notes = [...it.errors.map((m) => ["bad", m]), ...it.warnings.map((m) => ["warn", m])];
     return `<li class="amn-item ${state}" data-index="${it.index}">
       <div class="amn-item-main">
@@ -144,10 +147,10 @@ export function buildAmnesCreatePanel(area, { subjectId, subjectName, onSaved, o
         ${notes.length ? `<ul class="amn-notes">${notes.map(([k, m]) => `<li class="${k}">${esc(m)}</li>`).join("")}</ul>` : ""}
       </div>
       <div class="amn-item-acts">
-        ${bad ? "" : `<button type="button" class="btn ghost small" data-it="preview">${icon("eye", 15)}<span>Förhandsgranska</span></button>`}
+        ${bad ? "" : `<button type="button" class="btn ghost" data-it="preview">${icon("eye", 15)}<span>Förhandsgranska</span></button>`}
         ${bad ? "" : off
-          ? `<button type="button" class="btn ghost small" data-it="undo">Ångra</button>`
-          : `<button type="button" class="btn ghost small amn-del" data-it="remove">${icon("trash", 15)}<span>Ta bort</span></button>`}
+          ? `<button type="button" class="btn ghost" data-it="undo">Ångra</button>`
+          : `<button type="button" class="btn danger amn-del" data-it="remove">${icon("trash", 15)}<span>Ta bort</span></button>`}
       </div>
     </li>`;
   }
@@ -163,20 +166,20 @@ export function buildAmnesCreatePanel(area, { subjectId, subjectName, onSaved, o
       .map(([level, list]) => {
         const nKept = list.filter((it) => !it.errors.length && !removed.has(it.index)).length;
         return `<section class="amn-level">
-          <h5 class="amn-level-h">Nivå ${level} <span class="amn-level-n">${nKept} text${nKept === 1 ? "" : "er"}</span></h5>
-          ${list.length ? `<ol class="amn-list">${list.map(itemHtml).join("")}</ol>` : `<p class="amn-empty">Inga texter på nivå ${level} i svaret.</p>`}
+          <h4>Nivå ${level} <span class="hint">${nKept} text${nKept === 1 ? "" : "er"}</span></h4>
+          ${list.length ? `<ol class="amn-list">${list.map(itemHtml).join("")}</ol>` : `<p class="hint">Inga texter på nivå ${level} i svaret.</p>`}
         </section>`;
       })
       .join("");
     const otherHtml = other.length
-      ? `<section class="amn-level"><h5 class="amn-level-h">Okänd nivå</h5><ol class="amn-list">${other.map(itemHtml).join("")}</ol></section>`
+      ? `<section class="amn-level"><h4>Okänd nivå</h4><ol class="amn-list">${other.map(itemHtml).join("")}</ol></section>`
       : "";
     // Per-text-meddelandena står vid texten; här bara de som gäller helheten.
     const textMsgs = new Set(items.flatMap((it) => it.warnings));
     const global = warnings.filter((w) => !textMsgs.has(w));
     const head = errors.length
       ? errorsHtml(`${items.filter((it) => it.errors.length).length} text(er) har fel och sparas inte. Rätta i AI-svaret (eller be AI:n rätta) och kontrollera igen:`, errors)
-      : `<div class="msg ok">✓ Ser bra ut! ${items.length} text${items.length === 1 ? "" : "er"} kontrollerade.</div>`;
+      : `<div class="msg ok">Ser bra ut! ${items.length} text${items.length === 1 ? "" : "er"} kontrollerade.</div>`;
     result.innerHTML = `${head}${warningsHtml(global)}<div class="amn-levels">${groups}${otherHtml}</div>`;
     saveRow.hidden = kept.length === 0;
     saveBtn.querySelector("span").textContent = `Spara ${kept.length} text${kept.length === 1 ? "" : "er"}`;
@@ -241,11 +244,14 @@ export function buildAmnesCreatePanel(area, { subjectId, subjectName, onSaved, o
         return;
       }
       await data.saveArea(subjectId, area.id, next);
+      klar = true;
+      koll();
       onSaved(`${texts.length} ämnestext${texts.length === 1 ? "" : "er"} lades till i "${area.name}".`);
     } catch (err) {
       saveMsg.innerHTML = `<div class="msg error">Kunde inte spara till databasen: ${esc(err.message)}</div>`;
     } finally {
       if (saveBtn.isConnected) saveBtn.disabled = false;
+      if (saveBtn.isConnected && !harFokus()) saveBtn.focus(); // låst tappade knappen fokus
     }
   });
 

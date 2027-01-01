@@ -1,0 +1,133 @@
+/* ==========================================================================
+   Lärarsidans vänstermeny (#994), enligt M2. Färger, storlekar och avstånd ur
+   larare-ui/tokens.css. Platsen bredvid sidan (body.larare-meny) och måtten
+   --lm-bredd och --lm-topp ligger i styles/42-larare-meny.css, så att inget
+   hoppar när den här filen har laddats.
+   ========================================================================== */
+#larare-ram { display: none; background: none; }
+body.larare-meny #larare-ram { display: block; }
+#larare-ram :is([hidden]) { display: none !important; }
+#larare-ram * { box-sizing: border-box; scrollbar-width: thin; scrollbar-color: var(--lu-kant) transparent; }
+#larare-ram :focus-visible { outline: 2px solid var(--lu-markering); outline-offset: -2px; border-radius: var(--lu-horn-1); }
+.lm-dold { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+.lm-meny {
+  container-type: inline-size; position: fixed; inset: 0 auto 0 0; z-index: var(--z-sidomeny); display: flex; flex-direction: column; gap: var(--lu-avst-8);
+  width: var(--lm-bredd); padding: var(--lu-avst-16) var(--lu-avst-16) var(--lu-avst-8); border-right: 1px solid var(--lu-linje); background: var(--lu-bakgrund);
+}
+/* Bara grupperna rullar. Rullisten ligger i kanten, så att raderna är lika breda med och utan den. */
+.lm-lista { flex: 1; min-height: 0; margin: 0 calc(-1 * var(--lu-avst-16)); padding-left: var(--lu-avst-16); overflow: hidden auto; overscroll-behavior: contain; }
+.lm-grupp { width: 100cqw; }
+.lm-sidor { padding-bottom: var(--lu-avst-8); }
+
+.lm-rad, .lm-gruppknapp {
+  position: relative; display: flex; align-items: center; gap: var(--lu-avst-12); width: 100%; min-height: 36px; margin: 0; padding: 0 var(--lu-avst-8);
+  border: 0; background: none; color: var(--lu-text-svag); font: 400 var(--lu-text-2)/1.2 var(--lu-typsnitt); text-align: left; text-decoration: none; cursor: pointer;
+}
+.lm-gruppknapp { gap: var(--lu-avst-8); min-height: 40px; color: var(--lu-text); font-weight: 550; }
+.lm-gruppknapp .lm-namn { margin-right: auto; }
+.lm-gruppknapp .lu-ikon { color: var(--lu-text-svag); }
+.lm-gruppknapp[aria-expanded="true"] .lu-ikon { transform: rotate(180deg); }
+.lm-rad:hover { color: var(--lu-text); }
+.lm-gruppknapp:hover .lm-namn { text-decoration: underline 1px; text-underline-offset: 5px; }
+/* Sidan man är på: vikt, ikon och linje. Är gruppen stängd får rubriken linjen. */
+.lm-rad[aria-current] { color: var(--lu-text); font-weight: 650; }
+.lm-rad[aria-current] .lu-ikon { color: var(--lu-markering); }
+.lm-rad[aria-current]::before, .lm-har:not(.lm-oppen) .lm-gruppknapp::before {
+  content: ""; position: absolute; top: 6px; bottom: 6px; left: calc(-1 * var(--lu-avst-16)); width: 3px; background: var(--lu-markering);
+}
+.lm-antal { margin-left: auto; color: var(--lu-uppmarksamhet); font-size: var(--lu-text-1); font-weight: 650; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.lm-gruppknapp .lm-antal { margin-left: 0; }
+.lm-oppen .lm-gruppknapp .lm-antal { display: none; }
+
+.lm-hem { display: flex; align-items: center; gap: var(--lu-avst-12); min-height: 28px; padding: 0 var(--lu-avst-8); color: var(--lu-text-svag); font: 550 var(--lu-text-1)/1.2 var(--lu-typsnitt); text-decoration: none; }
+.lm-hem:hover { color: var(--lu-text); }
+
+/* --- Klassen --------------------------------------------------------------- */
+.lm-klass { padding-bottom: var(--lu-avst-8); border-bottom: 1px solid var(--lu-linje); }
+.lm-klassknappar { display: flex; flex-wrap: wrap; max-height: 28vh; overflow: hidden auto; }
+.lm-klassknapp {
+  display: inline-flex; align-items: center; gap: var(--lu-avst-4); max-width: 100%; min-height: 36px; margin: 0; padding: 0 var(--lu-avst-8); border: 0;
+  background: none; color: var(--lu-text-svag); font: 400 var(--lu-text-2)/1.2 var(--lu-typsnitt); cursor: pointer;
+}
+.lm-klassknapp:hover { color: var(--lu-text); }
+.lm-klassknapp[aria-pressed="true"] { color: var(--lu-text); font-weight: 650; }
+.lm-klassnamn { min-width: 0; padding: 4px 0 3px; border-bottom: 2px solid transparent; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lm-klassknapp[aria-pressed="true"] .lm-klassnamn { border-bottom-color: var(--lu-markering); }
+.lm-marke { display: inline-grid; flex: none; color: var(--lu-text-svag); font-size: var(--lu-text-1); }
+#larare-ram .lm-klass:not(.lm-manga) .lm-klassrulle { display: none; }
+.lm-klassfilter { width: 100%; }
+#larare-ram .lm-klassrulle { display: flex; align-items: center; gap: var(--lu-avst-8); min-width: 0; }
+#larare-ram .lm-klassrulle[hidden] { display: none; }
+#larare-ram .lm-rullfalt { flex: 1; width: 100%; min-width: 0; font-weight: 650; text-overflow: ellipsis; }
+.lm-rullmarken { display: inline-flex; flex: none; gap: var(--lu-avst-4); }
+.lm-rullmarken:empty { display: none; }
+
+/* --- Profilen ---------------------------------------------------------------- */
+.lm-profil { position: relative; padding-top: var(--lu-avst-4); border-top: 1px solid var(--lu-linje); }
+.lm-profilknapp {
+  display: flex; align-items: center; gap: var(--lu-avst-12); width: 100%; min-height: 44px; margin: 0; padding: 0 var(--lu-avst-8); border: 0; background: none;
+  color: var(--lu-text); font: 550 var(--lu-text-2)/1.2 var(--lu-typsnitt); text-align: left; cursor: pointer;
+}
+.lm-profilknapp .lu-ikon { margin-left: auto; color: var(--lu-text-svag); transform: rotate(180deg); }
+.lm-profilnamn { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lm-initialer { display: grid; place-items: center; flex: none; width: 28px; height: 28px; border-radius: 50%; background: var(--lu-hovring); color: var(--lu-text); font-size: var(--lu-text-1); font-weight: 650; }
+.lm-profilmeny { position: absolute; bottom: 100%; left: 0; z-index: var(--z-meny); width: max(100%, 224px); padding: var(--lu-avst-4); border: 1px solid var(--lu-linje); border-radius: var(--lu-horn-3); background: var(--lu-yta); box-shadow: var(--lu-skugga); }
+.lm-vem { display: block; padding: var(--lu-avst-8) var(--lu-avst-12); color: var(--lu-text-svag); font-size: var(--lu-text-1); overflow-wrap: anywhere; }
+.lm-lagen { margin-bottom: var(--lu-avst-4); padding-bottom: var(--lu-avst-4); border-bottom: 1px solid var(--lu-linje); }
+.lm-lage .lm-bock { margin-left: auto; color: var(--lu-markering); }
+.lm-lage:not([aria-checked="true"]) .lm-bock { visibility: hidden; }
+
+.lm-topp, .lm-sloja { display: none; }
+body.larare-meny #app:focus { outline: none; } /* får fokus när en träff i sökningen har öppnat sidan */
+
+/* --- Smal meny: ikon med namnet under -------------------------------------------- */
+@media (min-width: 800px) and (max-width: 1099px) {
+  .lm-meny { container-type: normal; padding-inline: var(--lu-avst-8); }
+  .lm-lista { margin-inline: calc(-1 * var(--lu-avst-8)); padding-left: var(--lu-avst-8); }
+  .lm-grupp { width: calc(var(--lm-bredd) - var(--lu-avst-24)); } /* rullisten får plats bredvid */
+  .lm-rad { flex-direction: column; justify-content: center; gap: 2px; min-height: 52px; padding: var(--lu-avst-4) 0; font-size: var(--lu-text-1); text-align: center; }
+  .lm-rad .lm-antal { margin: 0; }
+  .lm-gruppknapp { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-content: center; gap: 0; width: calc(100% + 6px); padding: 0; font-size: var(--lu-text-1); }
+  .lm-gruppknapp .lm-antal { grid-row: 2; }
+  .lm-rad[aria-current]::before, .lm-har:not(.lm-oppen) .lm-gruppknapp::before { left: calc(-1 * var(--lu-avst-8)); }
+  .lm-hem { justify-content: center; padding: 0; }
+  .lm-hem .lu-ikon { display: none; }
+  .lm-klassknappar { display: none; }
+  #larare-ram .lm-klass:not(.lm-manga) .lm-klassrulle:not([hidden]) { display: flex; }
+  .lm-profilknapp { justify-content: center; padding: 0; }
+  .lm-profilknapp .lu-ikon { display: none; }
+  .lm-profilknapp:not(.lm-besked) .lm-profilnamn { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); }
+  .lm-besked { font-size: var(--lu-text-1); }
+  .lm-besked .lm-initialer { display: none; } /* "Loggar ut…" får hela bredden */
+}
+
+/* --- Liten skärm: en rad överst och menyn som en låda ------------------------------- */
+@media (max-width: 799px) {
+  .lm-topp {
+    position: fixed; inset: 0 0 auto; z-index: var(--z-flik-nav); display: flex; align-items: center; gap: var(--lu-avst-8); height: var(--lm-topp);
+    padding: 0 var(--lu-avst-12); border-bottom: 1px solid var(--lu-linje); background: var(--lu-bakgrund);
+  }
+  .lm-topp .lm-klassrulle { flex: 0 1 260px; min-height: 40px; }
+  .lm-burger { flex: none; width: 44px; height: 44px; color: var(--lu-text); }
+  .lm-meny { display: none; width: min(304px, 88vw); }
+  .lm-ute .lm-meny { display: flex; }
+  .lm-ute .lm-sloja { display: block; position: fixed; inset: 0; z-index: var(--z-sido-overlay); background: color-mix(in srgb, var(--lu-bakgrund) 70%, transparent); }
+  .lm-rad, .lm-gruppknapp, .lm-klassknapp { min-height: 44px; }
+}
+
+@media print {
+  body.larare-meny #larare-ram { display: none; }
+}
+
+/* --- Det här sparades inte (larare-klassen/missat.js): längst ned i fönstret, på alla lärarsidor -- */
+.larare-ui.kl-missat {
+  position: fixed; inset: auto var(--lu-avst-16) var(--lu-avst-16); z-index: var(--z-toast); display: flex; align-items: flex-start; gap: var(--lu-avst-16);
+  width: fit-content; max-width: min(640px, calc(100vw - 2 * var(--lu-avst-16))); margin-inline: auto; padding: var(--lu-avst-12) var(--lu-avst-16);
+  border: 1px solid var(--lu-uppmarksamhet); border-radius: var(--lu-horn-3); background: var(--lu-yta); color: var(--lu-text); box-shadow: var(--lu-skugga); font: 400 var(--lu-text-2)/1.45 var(--lu-typsnitt);
+}
+.kl-missat .kl-missat-lista { display: grid; gap: var(--lu-avst-8); min-width: 0; max-height: 40vh; overflow-y: auto; overflow-wrap: anywhere; }
+.kl-missat .kl-missat-lista > p { margin: 0; }
+.kl-missat .kl-missat-lista b { color: var(--lu-uppmarksamhet); font-weight: 600; }
+.kl-missat > .lu-knapp { flex: none; }
+@media print { .kl-missat { display: none; } }

@@ -304,10 +304,9 @@ describe("förhandsvisningen delar provet som när det öppnas", () => {
 });
 
 describe("lärarfliken och bootgrafen", () => {
-  it("gruppen Prov och en rad i TEACHER_TABS med lazy import", () => {
+  it("gruppen Undervisning och en rad i TEACHER_TABS med lazy import", () => {
     const src = readFileSync(join(SRC, "teacher-shared.js"), "utf8");
-    assert.match(src, /\{ key: "prov", label: "Prov"/);
-    assert.match(src, /tab\("prov", "#\/larare\/prov", "prov", "Mina prov"[^\n]*import\("\.\/prov\/larare\/page-larare-prov\.js"\), "pageLarareProv"\)/);
+    assert.match(src, /tab\("prov", "#\/larare\/prov", "undervisning", "Prov", "Mina prov"[^\n]*import\("\.\/prov\/larare\/page-larare-prov\.js"\), "pageLarareProv"\)/);
     assert.doesNotMatch(src, /^import .*prov\//m, "ingen statisk import");
   });
   it("modulerna i src/prov/ är max 400 rader", () => {

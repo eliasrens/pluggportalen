@@ -1,6 +1,6 @@
 // ============================================================================
-// Prov (#807, epic #802 §1.3 + DEL 5): märket på Prov i toppmenyn ("Prov 18")
-// och rutan "Att rätta" överst på Prov → Mina prov (Hem visar samma rader).
+// Prov (#807, epic #802 §1.3 + DEL 5): märket på Prov i menyn ("18 att rätta")
+// och delen "Att rätta" överst på Prov → Mina prov (Hem visar samma rader).
 // Siffrorna kommer från räknarna på tillfällena (prov-raknare.js) – inga svar-
 // eller rättningsdokument läses.
 //
@@ -9,13 +9,12 @@
 // träff, minst en). Två likhetsvillkor = inget sammansatt index. Svaret cachas i
 // sessionen (CACHE_MS) och töms när rättningen, Stäng, Öppna igen eller Radera
 // ändrar räknarna, så att märket inte läser om vid varje sidbyte.
-// Laddas med import() från teacherNav (teacher-shared.js), Mina prov och Hem –
+// Laddas med import() från menyn (larare-ram/ram.js), Mina prov och Hem –
 // aldrig i bootgrafen (#271).
 // ============================================================================
 
 import { db } from "../firebase-config.js";
 import { collection, getDocs, limit, query, where } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-import { el, esc, icon } from "../teacher-shared.js";
 import { getClasses } from "../data-classes.js";
 import { filterClasses, myRole } from "../teacher-role.js";
 import { SAMLING_TILLFALLEN } from "./prov-modell.js";
@@ -69,57 +68,53 @@ export async function hamtaAttRatta({ classes, role } = {}) {
   if (!c.lofte || c.nyckel !== nyckel || Date.now() - c.tid > CACHE_MS) {
     c.nyckel = nyckel;
     c.tid = Date.now();
-    c.lofte = (mina.length ? lasAttRattaTillfallen(mina.map((k) => k.id)) : Promise.resolve([]))
-      .then((tf) => Object.assign(attRattaRader(tf, mina), { fler: !!tf.fler }))
+    const lofte = (mina.length ? lasAttRattaTillfallen(mina.map((k) => k.id)) : Promise.resolve([]))
+      .then((tf) => {
+        const rader = Object.assign(attRattaRader(tf, mina), { fler: !!tf.fler });
+        if (c.lofte === lofte) c.rader = rader; // annars ändrades räknarna medan vi läste
+        return rader;
+      })
       .catch((err) => {
-        c.lofte = null;
+        if (c.lofte === lofte) c.lofte = null;
         throw err;
       });
+    c.lofte = lofte;
   }
   return c.lofte;
 }
 
 /** Lärarens rader utan Hem-dolda klasser (admin) – märket och Mina prov. Tyst vid fel. */
-async function minaRader() {
+async function minaRader({ classes, role } = {}) {
   try {
-    const role = await myRole();
-    return utanDolda(await hamtaAttRatta({ role }), role);
+    role ||= await myRole();
+    return utanDolda(await hamtaAttRatta({ classes, role }), role);
   } catch {
     return [];
   }
 }
 
-/** Märket "Prov 18" på toppmenyns Prov (och samma val i ☰-menyn); "50+" när frågan slog i taket. */
-export async function provMarke(nav) {
-  const rader = await minaRader();
+/**
+ * Märket på Prov i menyn: "18", "50+" när frågan slog i taket, och "" när inget väntar.
+ * paPlats = rättningen ändrade räknarna: räkna ur raderna som redan är lästa. Bara när de
+ * saknas läses de, med samma fråga som vid ett sidbyte.
+ */
+export async function provMarke({ paPlats = false, ...o } = {}) {
+  const lasta = paPlats && o.role && attRattaCache.rader;
+  const rader = lasta ? utanDolda(lasta, o.role) : await minaRader(o);
   const n = summaAttRatta(rader);
-  if (!n || !nav.isConnected) return;
-  const text = `${n}${rader.fler ? "+" : ""}`;
-  nav.querySelectorAll('.tnav[data-hash="#/larare/prov"]').forEach((a) => {
-    a.querySelector(".tnav-marke")?.remove();
-    a.append(el(`<span class="tnav-marke" title="${text} prov att rätta"><span class="sr-only">, </span>${text}<span class="sr-only"> att rätta</span></span>`));
-  });
+  return n ? `${n}${rader.fler ? "+" : ""}` : "";
 }
 
-/** En rad i "Att rätta": provnamn · klass, siffrorna och knappen Rätta. */
-export function attRattaRad(r) {
-  return `<li class="hem-rad">
-    <span class="hem-rad-ic gul" aria-hidden="true">${icon("pencil", 18)}</span>
-    <span class="hem-rad-txt"><b>${r.antal} prov att rätta</b>
-      <span class="hint">${esc(r.namn)}${r.omprov ? " (omprov)" : ""} · ${esc(r.klass)} · ${r.inlamnade} inlämnade · ${r.rattade} rättade</span></span>
-    <button type="button" class="btn small" data-hash="${esc(rattaHash(r.id))}">Rätta</button>
-  </li>`;
-}
-
-/** Rutan "Att rätta" överst på Mina prov (DEL 5). Visas bara när något väntar. */
+/** "Att rätta" överst på Mina prov (DEL 5). Visas bara när något väntar. */
 export async function renderAttRatta(ctx, host) {
   const rader = await minaRader();
   if (!rader.length || !host.isConnected) return;
-  const ruta = el(`<section class="panel hem-att-ratta" aria-labelledby="provl-att-ratta">
-    <h2 class="subhead hem-h" id="provl-att-ratta">${icon("inbox", 18)}<span>Att rätta</span></h2>
-    <ul class="hem-lista">${rader.map(attRattaRad).join("")}</ul>
-    ${rader.fler ? `<p class="hint">Visar de ${rader.length} första – resten finns under <a data-hash="#/larare/prov/tillfallen">Provtillfällen</a>.</p>` : ""}
-  </section>`);
-  ruta.querySelectorAll("[data-hash]").forEach((b) => b.addEventListener("click", () => ctx.go(b.dataset.hash)));
-  host.replaceChildren(ruta);
+  const { avsnitt, h, knapp, rader: lista } = await import("../larare-ui/index.js");
+  host.replaceChildren(h("section", { class: "uv-del provl-att-ratta" }, avsnitt("Att rätta", `${summaAttRatta(rader)}${rader.fler ? "+" : ""} prov`),
+    lista(...rader.map((r) => h("li", { class: "lu-rad provl-ratta-rad" },
+      h("span", { class: "lu-vaxer lu-radtext" }, h("span", { class: "lu-radnamn" }, `${r.namn}${r.omprov ? " (omprov)" : ""}`),
+        h("span", { class: "lu-svag" }, `${r.klass} · ${r.inlamnade} inlämnade · ${r.rattade} rättade`)),
+      h("span", { class: "lu-pagar lu-tal" }, `${r.antal} att rätta`),
+      knapp({ text: "Rätta", namn: `Rätta: ${r.namn}, ${r.klass}`, onClick: () => ctx.go(rattaHash(r.id)) })))),
+    rader.fler && h("p", { class: "lu-svag" }, `Visar de ${rader.length} första – resten finns under `, h("a", { href: "#/larare/prov/tillfallen", class: "uv-lank" }, "Provtillfällen"), ".")));
 }

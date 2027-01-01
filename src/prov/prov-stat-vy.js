@@ -132,7 +132,7 @@ export function oversiktVy(v) {
     const svarast = m.svarast.length
       ? h("p", { class: "provl-st-svarast" }, h("b", { text: "Svåraste frågorna: " }),
         ...m.svarast.flatMap((s, i) => [i ? ", " : "", h("a", {
-          class: "provl-lank", href: "#", text: `Fråga ${s.nr} (${procent(s.andel)})`,
+          href: "#", text: `Fråga ${s.nr} (${procent(s.andel)})`,
           on: { click: (e) => { e.preventDefault(); v.oppnaFraga(s.fid); } },
         })]))
       : null;
@@ -216,7 +216,7 @@ export function elevStatVy(v, uid) {
       h("button", { type: "button", class: "btn ghost small", text: "‹ Föregående", disabled: i <= 0, on: { click: () => v.oppnaElev(v.med[i - 1]) } }),
       h("button", { type: "button", class: "btn ghost small", text: "Nästa ›", disabled: i >= v.med.length - 1, on: { click: () => v.oppnaElev(v.med[i + 1]) } }),
       h("button", { type: "button", class: "btn small", text: "Rätta eleven", on: { click: () => v.oppnaSvar(uid, null) } }),
-      h("button", { type: "button", class: "btn ghost small", text: "🖨 Skriv ut", title: "Skriv ut elevens rättade prov (#747)",
+      h("button", { type: "button", class: "btn ghost small", text: "Skriv ut", title: "Skriv ut elevens rättade prov (#747)",
         on: { click: () => import("./prov-fordjupad-vy.js").then((mod) => mod.skrivUtElever(v, [uid])) } })),
     h("h3", { class: "provl-st-elev-namn", text: v.visNamn(uid) }),
     h("p", { class: "provl-st-elev-summa" }, totalBricka(rad, poangsatt),

@@ -6,7 +6,7 @@
 //
 //   const kv = skapaKartval(host, st, { omraden, andrad, omritaLista })
 //   kv.synka()        listan ändrades (ta bort, namn) → markeringar/mål följer med
-//   kv.valjFraga(it)  punkt: "📍 Flytta på kartan" i en frågerad → den blir målet
+//   kv.valjFraga(it)  punkt: "Flytta på kartan" i en frågerad → den blir målet
 //   kv.destroy()
 //
 // PUNKT: sök (knapp eller Enter, lhr-platssok.js) → förslag (utanför packets
@@ -41,17 +41,17 @@ export function skapaKartval(host, st, { omraden = null, andrad = () => {}, omri
   const vy = el(`<section class="lhr-kartval" aria-label="Välj på kartan">
     ${area ? `<p class="hint lhr-kartval-hjalp">Klicka på ett område för att lägga till det som fråga – klicka igen för att ta bort det. Valda områden är blå.</p>`
       : `<div class="lhr-platssok" role="search">
-        <label class="lhr-mini">Sök plats<input type="search" data-v="q" maxlength="80" placeholder="t.ex. Gävle, Kebnekaise, Eiffeltornet" autocomplete="off" /></label>
-        <button type="button" class="btn small" data-act="sok">🔍 <span>Sök</span></button>
-        <button type="button" class="btn small ghost" data-act="osm" title="Om Wikidata inte hittar platsen">Sök i OpenStreetMap</button>
+        <label class="lhr-mini"><span>Sök plats</span><input type="search" data-v="q" maxlength="80" placeholder="t.ex. Gävle, Kebnekaise, Eiffeltornet" autocomplete="off" /></label>
+        <button type="button" class="btn" data-act="sok">${icon("search", 16)}<span>Sök</span></button>
+        <button type="button" class="btn ghost" data-act="osm" title="Om Wikidata inte hittar platsen">Sök i OpenStreetMap</button>
       </div>
       <div class="lhr-platssok-svar" aria-live="polite"></div>`}
-    <div class="lhr-kartval-karta"><div class="spinner">Laddar kartan…</div></div>
+    <div class="lhr-kartval-karta"><p class="lu-svag" role="status">Laddar kartan…</p></div>
     <div class="lhr-kartval-fot">
       <span class="lhr-kartval-status" aria-live="polite"></span>
       ${area ? "" : `<span class="lhr-spacer"></span>
-        <button type="button" class="btn small ghost" data-act="avbryt" hidden>Avbryt</button>
-        <button type="button" class="btn small gron" data-act="anvand" disabled>${icon("check", 16)}<span>Använd denna plats</span></button>`}
+        <button type="button" class="btn ghost" data-act="avbryt" hidden>Avbryt flytten</button>
+        <button type="button" class="btn" data-act="anvand" disabled>${icon("check", 16)}<span>Använd denna plats</span></button>`}
     </div>
   </section>`);
   const $ = (s) => vy.querySelector(s);
@@ -175,7 +175,7 @@ export function skapaKartval(host, st, { omraden = null, andrad = () => {}, omri
     const fullt = !mal && st.f.items.length >= GRANS.items;
     anvand.disabled = !inom || fullt;
     anvand.lastElementChild.textContent = mal ? `Använd för fråga ${nr}` : "Använd denna plats";
-    status(`📍 ${kandidat.namn ? `<b>${esc(kandidat.namn)}</b> · ` : ""}${koord(kandidat)}${
+    status(`${kandidat.namn ? `<b>${esc(kandidat.namn)}</b> · ` : ""}${koord(kandidat)}${
       !inom ? ` – <span class="lhr-utanfor">utanför kartan</span>`
       : fullt ? ` – max ${GRANS.items} frågor`
       : " – dra markören eller klicka för att justera."}`);
@@ -200,7 +200,7 @@ export function skapaKartval(host, st, { omraden = null, andrad = () => {}, omri
     k?.satGissning(null);
     svar.querySelectorAll(".vald").forEach((x) => x.classList.remove("vald"));
     omritaLista();
-    status(`✓ Sparade platsen i fråga ${nr}${it.name ? ` ”${esc(it.name)}”` : " – skriv ett namn i frågan"}. Glöm inte Spara.`);
+    status(`Platsen står nu i fråga ${nr}${it.name ? ` ”${esc(it.name)}”` : " – skriv ett namn i frågan"}. Glöm inte Spara.`);
     if (!it.name) host.parentElement?.querySelector(`.lhr-fraga[data-i="${nr - 1}"] [data-f="name"]`)?.focus();
   });
 

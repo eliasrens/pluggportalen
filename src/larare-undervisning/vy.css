@@ -1,0 +1,93 @@
+/* ==========================================================================
+   Ytan runt Hem och sidorna under Undervisning (#996), enligt skissen M2. Färger,
+   storlekar och avstånd kommer från larare-ui/tokens.css. Laddas av vy.js.
+   ========================================================================== */
+
+/* Sidan fyller allt bredvid vänstermenyn. */
+body:has(.uv-sida) .container.container { max-width: none; margin: 0; padding: 0; }
+.uv-sida { position: relative; isolation: isolate; min-height: calc(100vh - var(--lm-topp, 0px)); }
+.uv-sida::before { content: ""; position: fixed; inset: 0; z-index: -1; background: var(--lu-bakgrund); }
+.uv-sida .lu-lista { container: uv-lista / inline-size; }
+
+/* Platsen för sidans innehåll när sidan byter mellan lista och formulär */
+.uv-sida .uv-plats { height: 100%; }
+
+/* På en dator rullar listan och detaljerna var för sig, så att menyn och Stäng står kvar. */
+@media (min-width: 1100px) {
+  .uv-sida { height: 100vh; }
+  .uv-sida .lu-yta:not(.lu-delad) > .lu-lista { scrollbar-gutter: stable; }
+}
+
+/* Alla delar på sidan har samma luft emellan */
+.uv-sida .uv-del { margin-top: var(--lu-avst-24); }
+.uv-sida .uv-del > .lu-avsnitt:first-child { margin-top: 0; }
+
+/* Beskedet efter att något har sparats eller raderats */
+.uv-sida .uv-besked { margin: 0 0 var(--lu-avst-16); padding-left: var(--lu-avst-16); border-left: 3px solid var(--lu-markering); font-size: var(--lu-text-2); }
+.uv-sida .uv-besked:empty { display: none; }
+.uv-sida .uv-besked ul { margin: var(--lu-avst-4) 0 0; padding-left: var(--lu-avst-16); color: var(--lu-uppmarksamhet); }
+
+/* Vägen tillbaka på en undersida, och länkar i löpande text */
+.uv-sida .uv-tillbaka { margin-bottom: var(--lu-avst-8); }
+.uv-sida .uv-tillbaka .lu-ikon { transform: rotate(90deg); }
+.uv-sida .uv-lank { color: var(--lu-markering); }
+
+/* Flikarna i Prov: två sidor med var sin adress (teacherNav), samma utseende som .lu-flik */
+.uv-sida .teacher-subnav { display: flex; flex-wrap: wrap; gap: 0 var(--lu-avst-32); margin: var(--lu-avst-8) 0 var(--lu-avst-16); }
+.uv-sida .tsub { display: inline-flex; align-items: center; min-height: 40px; border-bottom: 2px solid transparent; color: var(--lu-text-svag); font: 550 var(--lu-text-3)/1.45 var(--lu-typsnitt); text-decoration: none; }
+.uv-sida .tsub .t-icon { display: none; }
+.uv-sida .tsub:hover { color: var(--lu-text); }
+.uv-sida .tsub.active { border-color: var(--lu-markering); color: var(--lu-text); }
+.uv-sida .tsub:focus-visible { outline: 2px solid var(--lu-markering); outline-offset: 3px; border-radius: var(--lu-horn-1); }
+
+/* Text som bara skärmläsaren läser */
+.uv-sida .uv-dold { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* Staplar: hur många som är klara */
+.uv-sida .uv-stapel { display: block; flex: none; width: 128px; height: 2px; background: var(--lu-linje); }
+.uv-sida .uv-stapel > span { display: block; height: 4px; margin-top: -1px; background: var(--lu-markering); }
+.uv-sida .lu-detalj .uv-stapel { width: 100%; }
+
+/* Raderna (rad.js): dagen, namnet, läget och knapparna */
+.uv-sida .uv-radfast { flex: 1 1 0; align-items: center; font: 400 var(--lu-text-3)/1.45 var(--lu-typsnitt); min-width: 0; min-height: var(--lu-rad); }
+.uv-sida a.uv-radknapp { color: inherit; text-decoration: none; }
+.uv-sida .uv-radknapp { display: grid; grid-template-columns: minmax(0, 1fr) 18px; align-content: center; padding: var(--lu-avst-8) 0; row-gap: 0; }
+.uv-sida .uv-radknapp.uv-medforst { grid-template-columns: 76px minmax(0, 1fr) 18px; }
+.uv-sida .uv-forst { align-self: start; padding-top: 2px; }
+.uv-sida .uv-vad { display: grid; min-width: 0; overflow-wrap: anywhere; }
+.uv-sida .uv-lage { grid-column: -3; }
+.uv-sida .uv-lage:empty { display: none; }
+.uv-sida .uv-radknapp > .lu-pil { grid-column: -2; grid-row: 1 / span 2; align-self: center; }
+.uv-sida .uv-atgard { display: flex; align-items: center; gap: var(--lu-avst-24); }
+.uv-sida .uv-plats-svar { flex-basis: 100%; }
+.uv-sida .uv-plats-svar:empty { display: none; }
+.uv-sida .lu-delad .uv-direkt { display: none; }
+.uv-sida .uv-detaljknappar { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--lu-avst-16); }
+
+@container uv-lista (min-width: 860px) {
+  .uv-sida .uv-radknapp { grid-template-columns: minmax(0, 1fr) 264px 18px; padding: var(--lu-avst-4) 0; }
+  .uv-sida .uv-radknapp.uv-medforst { grid-template-columns: 76px minmax(0, 1fr) 264px 18px; }
+  .uv-sida .uv-forst { align-self: center; padding: 0; }
+  .uv-sida .uv-vad { padding-right: var(--lu-avst-24); } /* en lång undertext ska inte nå fram till läget */
+  .uv-sida .uv-lage, .uv-sida .uv-lage:empty { display: block; grid-column: -3; }
+  .uv-sida .uv-radknapp > .lu-pil { grid-row: 1; }
+  /* Rader med olika många knappar: sidan sätter måttet, så att kolumnerna ligger i linje */
+  .uv-sida .lu-yta:not(.lu-delad) .uv-atgard { min-width: var(--uv-atgard, 0); }
+  .uv-sida .uv-atgard > .lu-meny { margin-left: auto; }
+}
+/* Smalt: knapparna får en egen rad under namnet */
+@container uv-lista (max-width: 700px) {
+  .uv-sida .lu-yta:not(.lu-delad) .uv-radknapp { flex-basis: 100%; }
+  .uv-sida .lu-yta:not(.lu-delad) .uv-atgard { flex-wrap: wrap; column-gap: var(--lu-avst-24); row-gap: 0; width: 100%; }
+  .uv-sida .lu-yta:not(.lu-delad) .uv-medforst + .uv-atgard { padding-left: calc(76px + var(--lu-avst-12)); }
+  .uv-sida .lu-yta:not(.lu-delad) .uv-atgard > .lu-meny { margin-left: auto; }
+}
+
+/* Mobil: tre knappar och ⋯ får plats på samma rad */
+@container uv-lista (max-width: 400px) {
+  .uv-sida .lu-yta:not(.lu-delad) .uv-atgard { column-gap: var(--lu-avst-8); }
+}
+
+@media print {
+  .uv-sida { height: auto; }
+}

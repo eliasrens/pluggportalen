@@ -7,22 +7,13 @@
 //   passwordField(id)                       lösenord + "Skapa ett lösenord åt mig"
 //   generatePassword()                      t.ex. "tiger-panda-482"
 //   suggestUsername("Årskurs 4")            "arskurs4"
-//   ensureAccountsCss()                     teacher-accounts.css (en gång)
+// Utseendet: larare-undervisning/former.css och larare-material/ (#997).
 // ============================================================================
 
 import { el, esc, icon } from "./teacher-shared.js";
 
 export const ROLE_LABEL = { admin: "Admin", arskurs: "Årskurskonto" };
 export const MIN_PASSWORD_LEN = 6;
-
-export function ensureAccountsCss() {
-  if (document.querySelector('link[data-ta-css="1"]')) return;
-  const link = document.createElement("link");
-  link.rel = "stylesheet";
-  link.href = new URL("./teacher-accounts.css", import.meta.url).href;
-  link.dataset.taCss = "1";
-  document.head.appendChild(link);
-}
 
 // Lätta att läsa upp och skriva (ren ASCII). Två ord + tre siffror ≈ 2^20 varianter
 // – kontot skyddas dessutom av Firebase Auths spärr mot många felförsök.
@@ -70,17 +61,17 @@ export function classPicker(classes, valda = [], { digitFrom = () => "" } = {}) 
   const sorted = [...classes].sort(byClassName);
   const node = el(`<fieldset class="ta-klasser">
     <legend>Klasser kontot får arbeta med</legend>
-    ${sorted.length ? `<div class="ta-klass-lista">${sorted.map((k) => `
-      <label class="ta-klass">
+    ${sorted.length ? `<div class="ma-valrad">${sorted.map((k) => `
+      <label class="ma-val">
         <input type="checkbox" value="${esc(k.id)}"${set.has(k.id) ? " checked" : ""} />
         <span>${esc(k.name || k.id)}</span>
       </label>`).join("")}</div>
-      <div class="row-inline ta-klass-snabb">
+      <div class="lu-knappar">
         <button type="button" class="btn ghost small" data-siffra="1"></button>
         <button type="button" class="btn ghost small" data-inga="1">Avmarkera alla</button>
-      </div>` : `<p class="hint">Det finns inga klasser än – skapa dem under Klasser &amp; elever.</p>`}
+      </div>` : `<p class="hint">Det finns inga klasser än – skapa dem under Admin → Klasser.</p>`}
   </fieldset>`);
-  const boxes = () => [...node.querySelectorAll(".ta-klass input")];
+  const boxes = () => [...node.querySelectorAll(".ma-val input")];
   const siffraBtn = node.querySelector("[data-siffra]");
   const digits = [...new Set(sorted.map((k) => gradeDigit(k.name || k.id)).filter(Boolean))];
   const currentDigit = () => {
@@ -93,14 +84,19 @@ export function classPicker(classes, valda = [], { digitFrom = () => "" } = {}) 
     siffraBtn.hidden = !d;
     siffraBtn.innerHTML = `${icon("check", 15)}<span>Välj klasser som börjar på ${esc(d)}</span>`;
   };
+  const andrat = () => node.dispatchEvent(new Event("change", { bubbles: true })); // knapparna ändrar kryssen utan att fälten säger till
   siffraBtn?.addEventListener("click", () => {
     const d = currentDigit();
     // Lägger till klasserna (tar inte bort redan valda andra klasser).
     sorted.forEach((k, i) => {
       if (String(k.name || k.id).trim().startsWith(d)) boxes()[i].checked = true;
     });
+    andrat();
   });
-  node.querySelector("[data-inga]")?.addEventListener("click", () => boxes().forEach((b) => (b.checked = false)));
+  node.querySelector("[data-inga]")?.addEventListener("click", () => {
+    boxes().forEach((b) => (b.checked = false));
+    andrat();
+  });
   refresh();
   return { node, selected: () => boxes().filter((b) => b.checked).map((b) => b.value), refresh };
 }
@@ -109,7 +105,7 @@ export function classPicker(classes, valda = [], { digitFrom = () => "" } = {}) 
 export function passwordField(id, label = "Lösenord") {
   const node = el(`<div class="field ta-losen">
     <label for="${id}">${esc(label)} <small>(minst ${MIN_PASSWORD_LEN} tecken)</small></label>
-    <div class="row-inline ta-losen-rad">
+    <div class="ma-radform">
       <input id="${id}" type="text" autocomplete="new-password" spellcheck="false" maxlength="64" />
       <button type="button" class="btn ghost small" data-skapa="1">${icon("sparkle", 15)}<span>Skapa ett lösenord åt mig</span></button>
     </div>
@@ -117,13 +113,9 @@ export function passwordField(id, label = "Lösenord") {
   const input = node.querySelector("input");
   node.querySelector("[data-skapa]").addEventListener("click", () => {
     input.value = generatePassword();
+    input.dispatchEvent(new Event("input", { bubbles: true }));
     input.focus();
     input.select();
   });
   return { node, value: () => input.value, input };
 }
-
-/** Status-/rollbricka. */
-export const chip = (kind, text) => `<span class="ta-chip ta-chip-${kind}">${esc(text)}</span>`;
-export const roleChip = (role) => chip(role === "admin" ? "admin" : "arskurs", ROLE_LABEL[role] || role);
-export const activeChip = (a) => (a === false ? chip("av", "Avstängt") : chip("aktiv", "Aktivt"));

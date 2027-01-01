@@ -1,23 +1,30 @@
 // ============================================================================
-// Prov (#739, spec §5.1): listan "Mina prov" (src/prov/larare/provl-lista.js)
+// Prov (#739, spec §5.1, ny design #996): listan "Mina prov" (src/prov/larare/provl-lista.js)
 // ----------------------------------------------------------------------------
-// Namn, antal frågor, senast ändrat och ägare. Knappar: Nytt prov, Redigera,
-// Förhandsvisa, Skriv ut (#747), Kopiera, Radera. Kollegors prov (hopfällda) går att
-// förhandsvisa och kopiera – inte ändra (samma regler som områdena, #680).
-// Radera frågar i en ruta på sidan (inte confirm()).
+// "Att rätta" överst, sedan mina prov och kollegors prov (hopfällda, framme när egna
+// saknas). Klick på raden öppnar detaljytan med provets frågor – ur det som redan är
+// läst. Redigera och Kör i klass finns direkt på raden; Förhandsvisa, Skriv ut (#747),
+// Kopiera och Radera i menyn ⋯ och i detaljerna. Kollegors prov går inte att ändra
+// (samma regler som områdena, #680). Radera frågar i sidan (inte confirm()).
 // "Kör i klass" (§5.2) öppnar provtillfällets ruta (#740, korIKlass i
 // src/prov/prov-tillfallen-sida.js) – laddas först vid klick.
 // ============================================================================
 
-import { el, emptyState, esc, icon } from "../../teacher-shared.js";
 import { myRole } from "../../teacher-role.js";
+import { gradeLabel } from "../../grades.js";
+import { avsnitt, bekrafta, detaljyta, fakta, fallbar, h, knapp, rader, sidhuvud, tomtLage } from "../../larare-ui/index.js";
+import { besked, enkelYta, felText as felRad } from "../../larare-undervisning/vy.js";
+import { detaljknappar, direktknapp, listrad, plats } from "../../larare-undervisning/rad.js";
+import { arAvsnitt, arFraga, fragetyp } from "../prov-fragetyper.js";
+import { poangP } from "../prov-poang.js";
+import { provSumma } from "../prov-redigera-ops.js";
 import { datumText, delaProvlista } from "../prov-lista-ops.js";
 import { felText, hamtaProv, listaProv, raderaProv } from "./provl-data.js";
 import { HASH } from "./page-larare-prov.js";
 
 /**
  * "Kör i klass" (§5.2): rutan ägs av provtillfället (#740). Laddas först vid
- * klick; saknas modulen (än) visas ett vänligt besked i `msg`.
+ * klick; går det inte visas ett vänligt besked i `msg`.
  */
 export async function korIKlass(ctx, provId, msg) {
   try {
@@ -28,127 +35,128 @@ export async function korIKlass(ctx, provId, msg) {
     });
   } catch (err) {
     console.warn("Kör i klass", err);
-    if (msg) msg.innerHTML = `<div class="msg warn">Det går inte att köra provet i en klass just nu. Ladda om sidan och försök igen.</div>`;
+    msg?.replaceChildren(felRad("Det går inte att köra provet i en klass just nu. Ladda om sidan och försök igen."));
   }
 }
 
-function radHtml(r, { kollega = false } = {}) {
-  return `<tr data-prov="${esc(r.id)}">
-    <td><b class="provl-rad-namn">${esc(r.namn)}</b>${r.amne ? `<span class="hint provl-rad-amne">${esc(r.amne)}</span>` : ""}</td>
-    <td class="provl-tal">${r.antal}${r.textblock ? `<span class="hint"> + ${r.textblock} text</span>` : ""}</td>
-    <td class="provl-datum">${esc(datumText(r.andrad))}</td>
-    ${kollega ? `<td>${esc(r.agare)}</td>` : ""}
-    <td class="provl-atgarder">
-      ${r.kanAndra ? `<button type="button" class="btn small" data-act="redigera">${icon("pencil", 16)}<span>Redigera</span></button>` : ""}
-      <button type="button" class="btn small ghost" data-act="kor">${icon("users", 16)}<span>Kör i klass</span></button>
-      <button type="button" class="btn small ghost" data-act="forhand" title="Förhandsvisa som elev" aria-label="Förhandsvisa ${esc(r.namn)} som elev">${icon("eye", 16)}</button>
-      <button type="button" class="btn small ghost" data-act="skrivut" title="Skriv ut" aria-label="Skriv ut ${esc(r.namn)}">${icon("printer", 16)}</button>
-      <button type="button" class="btn small ghost" data-act="kopia" title="Kopiera" aria-label="Kopiera ${esc(r.namn)}">${icon("copy", 16)}${kollega ? "<span>Kopiera</span>" : ""}</button>
-      ${r.kanAndra ? `<button type="button" class="btn small ghost danger" data-act="radera" title="Radera" aria-label="Radera ${esc(r.namn)}">${icon("trash", 16)}</button>` : ""}
-    </td>
-  </tr>`;
+/** Radera provet, efter en fråga i sidan (spec §3: ingen confirm()). `efter` körs när det är borta. */
+export const fragaRadera = (plats, { id, namn }, efter) => void bekrafta(plats, {
+  text: `Radera provet "${namn}"? Det går inte att ångra. Provtillfällen som redan körts finns kvar.`, knapp: "Radera",
+  onJa: async () => {
+    await raderaProv(id).catch((err) => { throw new Error(felText(err, "Provet kunde inte raderas")); });
+    efter();
+  },
+}).scrollIntoView({ block: "center" });
+
+const antalText = (r) => `${r.antal} ${r.antal === 1 ? "fråga" : "frågor"}${r.textblock ? ` + ${r.textblock} text` : ""}`;
+
+/** Provets frågor i ordning, så att man känner igen provet utan att öppna det. */
+function fragelista(dok) {
+  const poang = dok.installningar?.poang !== false;
+  let nr = 0;
+  return h("ol", { class: "provl-innehall" }, (dok.fragor || []).map((f) => {
+    if (arAvsnitt(f)) return h("li", { class: "provl-innehall-avsnitt" }, f.titel || "Avsnitt");
+    if (!arFraga(f)) return h("li", { class: "lu-svag" }, `Text: ${f.titel || "utan rubrik"}`);
+    nr += 1;
+    return h("li", { class: "provl-innehall-fraga" }, h("span", { class: "lu-svag lu-tal" }, nr),
+      h("span", {}, f.fraga, h("span", { class: "lu-svag provl-innehall-typ" }, fragetyp(f.typ)?.namn || f.typ)),
+      poang && h("span", { class: "lu-svag lu-tal" }, poangP(f.poang ?? 1)));
+  }));
 }
 
-const tabell = (rader, { kollega = false } = {}) => `<div class="panel table-scroll"><table class="tbl provl-tbl">
-  <thead><tr><th>Namn</th><th>Frågor</th><th>Senast ändrat</th>${kollega ? "<th>Ägare</th>" : ""}<th><span class="sr-only">Åtgärder</span></th></tr></thead>
-  <tbody>${rader.map((r) => radHtml(r, { kollega })).join("")}</tbody>
-</table></div>`;
-
-export async function renderLista(ctx, host, { meddelande = "" } = {}) {
-  host.replaceChildren(el(`<div class="spinner">Laddar proven…</div>`));
+export async function renderLista(ctx, host, { flikar, meddelande } = {}) {
+  // Direkt, före första läsningen: ett sparat formulär ska vara borta när det kollar om något är osparat.
+  host.replaceChildren(enkelYta(h("p", { class: "lu-svag", role: "status" }, "Laddar proven…")));
+  const go = (q) => ctx.go(`${HASH}?${q}`);
+  const huvud = () => [sidhuvud({ rubrik: "Prov", knappar: [knapp({ text: "Nytt prov", ikon: "plus", typ: "huvud", onClick: () => go("vy=ny") })] }), flikar].filter(Boolean);
   let doks, role;
   try {
     [doks, role] = await Promise.all([listaProv(), myRole()]);
   } catch (err) {
-    host.replaceChildren(el(`<p class="err-inline">Proven gick inte att läsa: ${esc(err?.message || err)}</p>`));
+    host.replaceChildren(enkelYta(...huvud(), felRad(`Proven gick inte att läsa: ${err?.message || err}`)));
     return;
   }
-  const { mina, andras } = delaProvlista(doks, role);
-  const vy = el(`<div class="provl-lista">
-    <div class="provl-msg" aria-live="polite">${meddelande}</div>
-    <div class="provl-topp">
-      <p class="hint provl-ingress">Prov med blandade frågetyper. Skapa ett prov här och kör det sedan i en klass.
-        Frågor som går att rätta automatiskt får ett förslag – du bestämmer.</p>
-      <button type="button" class="btn gron small" data-act="ny">${icon("plus", 16)}<span>Nytt prov</span></button>
-    </div>
-    <div class="provl-mina"></div>
-    ${andras.length ? `<details class="panel provl-kollegor"${mina.length ? "" : " open"}>
-      <summary><b>Kollegors prov</b> <span class="hint">(${andras.length}) – kör i klass, förhandsvisa eller kopiera</span></summary>
-      ${tabell(andras, { kollega: true })}
-    </details>` : ""}
-  </div>`);
 
-  const minaHost = vy.querySelector(".provl-mina");
-  if (mina.length) minaHost.innerHTML = tabell(mina);
-  else minaHost.replaceChildren(emptyState(null, {
-    icon: "clipboard", title: "Inga prov ännu",
-    text: "Skapa ett nytt prov – skriv frågorna själv eller låt en AI föreslå dem.",
-  }));
+  const kvitto = besked(), msg = h("div", {}), proven = h("div", {}), attRatta = h("div", {});
+  if (meddelande) kvitto.visa(meddelande);
+  const hitta = (id) => doks.find((d) => d.id === id);
+  const st = { kollegorOppen: null };
+  const alla = () => { const { mina, andras } = delaProvlista(doks, role); return [...mina, ...andras]; };
 
-  const go = (q) => ctx.go(`${HASH}?${q}`);
-  const msg = vy.querySelector(".provl-msg");
-  vy.querySelector('[data-act="ny"]').addEventListener("click", () => go("vy=ny"));
-  const alla = [...mina, ...andras];
-  vy.querySelectorAll("tr[data-prov]").forEach((tr) => {
-    const id = tr.dataset.prov;
-    const rad = alla.find((r) => r.id === id);
-    const knapp = (act) => tr.querySelector(`[data-act="${act}"]`);
-    knapp("redigera")?.addEventListener("click", () => go(`vy=ny&id=${encodeURIComponent(id)}`));
-    knapp("kopia").addEventListener("click", () => go(`vy=ny&kopia=${encodeURIComponent(id)}`));
-    knapp("forhand").addEventListener("click", async () => {
-      const dok = doks.find((d) => d.id === id) || (await hamtaProv(id));
+  // --- Vad knapparna gör ------------------------------------------------------------
+  const dokFor = async (id) => hitta(id) || (await hamtaProv(id));
+  const gor = {
+    redigera: (id) => go(`vy=ny&id=${encodeURIComponent(id)}`),
+    kopia: (id) => go(`vy=ny&kopia=${encodeURIComponent(id)}`),
+    kor: (id) => korIKlass(ctx, id, msg),
+    async forhand(id) {
       const { visaForhandsvisning } = await import("./provl-forhandsvisa.js");
-      visaForhandsvisning(dok);
-    });
-    knapp("skrivut").addEventListener("click", async () => {
-      const dok = doks.find((d) => d.id === id) || (await hamtaProv(id));
+      visaForhandsvisning(await dokFor(id));
+    },
+    async skrivut(id) {
       const { skrivUtProvDok } = await import("../prov-utskrift.js");
-      skrivUtProvDok(dok);
+      skrivUtProvDok(await dokFor(id));
+    },
+    radera: (r, svar) => fragaRadera(svar, r, () => {
+      doks = doks.filter((d) => d.id !== r.id);
+      kvitto.visa(`"${r.namn}" är raderat.`);
+      rita();
+    }),
+  };
+  const val = (r, svar) => [
+    { text: "Förhandsvisa som elev", ikon: "eye", onClick: () => gor.forhand(r.id) },
+    { text: "Skriv ut", ikon: "printer", onClick: () => gor.skrivut(r.id) },
+    { text: "Kopiera", ikon: "copy", onClick: () => gor.kopia(r.id) },
+    r.kanAndra && { text: "Radera", ikon: "trash", tabort: true, onClick: () => gor.radera(r, svar) },
+  ].filter(Boolean);
+
+  // --- Raden och detaljerna ------------------------------------------------------------
+  function provrad(r, kollega) {
+    const svar = plats();
+    return listrad({
+      id: r.id, namn: r.namn, under: [r.amne, antalText(r), kollega && r.agare].filter(Boolean).join(" · "),
+      lage: `Ändrat ${datumText(r.andrad)}`, val: val(r, svar), plats: svar, data: { "data-prov": r.id },
+      direkt: [r.kanAndra && direktknapp("Redigera", r.namn, () => gor.redigera(r.id)), direktknapp("Kör i klass", r.namn, () => gor.kor(r.id))].filter(Boolean),
     });
-    knapp("kor").addEventListener("click", () => korIKlass(ctx, id, msg));
-    knapp("radera")?.addEventListener("click", () => fragaRadera(tr, rad, async () => {
-      try {
-        await raderaProv(id);
-        renderLista(ctx, host, { meddelande: `<div class="msg ok">"${esc(rad.namn)}" är raderat.</div>` });
-      } catch (err) {
-        msg.innerHTML = `<div class="msg error">${esc(felText(err, "Provet kunde inte raderas"))}</div>`;
-      }
-    }));
-  });
-  host.replaceChildren(vy);
-}
+  }
+  function detalj(r) {
+    const dok = hitta(r.id), svar = plats(), ins = dok.installningar || {};
+    return {
+      rubrik: r.namn,
+      under: [r.amne, dok.arskurs && gradeLabel(dok.arskurs).toLowerCase(), provSumma(dok.fragor || [], ins.poang !== false)].filter(Boolean).join(" · "),
+      innehall: [
+        h("div", {}, detaljknappar([
+          r.kanAndra && knapp({ text: "Redigera", ikon: "pencil", onClick: () => gor.redigera(r.id) }),
+          knapp({ text: "Kör i klass", ikon: "users", onClick: () => gor.kor(r.id) }),
+        ].filter(Boolean), val(r, svar), r.namn), svar),
+        fakta([["Tidsgräns", ins.tidsgransMin ? `${ins.tidsgransMin} minuter` : "Ingen"], ["Senast ändrat", datumText(r.andrad)], ["Skapat av", r.agare]].filter(([, v]) => v)),
+        dok.beskrivning && h("p", { class: "lu-brod" }, dok.beskrivning),
+        h("div", {}, avsnitt("Frågor"), (dok.fragor || []).length ? fragelista(dok) : h("p", { class: "lu-svag" }, "Inga frågor än.")),
+      ].filter(Boolean),
+    };
+  }
 
-/**
- * Bekräftelsen "Radera provet?" som en ruta på sidan (spec §3: ingen confirm()).
- * Avbryt tar bort rutan; Radera kör `radera()`.
- */
-export function raderaRuta(namn, radera) {
-  const ruta = el(`<div class="msg warn provl-bekrafta-ruta" role="alertdialog" aria-label="Radera provet">
-    <span>Radera provet <b>${esc(namn)}</b>? Det går inte att ångra. Provtillfällen som redan körts finns kvar.</span>
-    <span class="provl-knappar">
-      <button type="button" class="btn small danger" data-act="ja">${icon("trash", 15)}<span>Radera</span></button>
-      <button type="button" class="btn small ghost" data-act="nej">Avbryt</button>
-    </span>
-  </div>`);
-  const ja = ruta.querySelector('[data-act="ja"]');
-  ruta.querySelector('[data-act="nej"]').addEventListener("click", () => (ruta.closest(".provl-bekrafta") || ruta).remove());
-  ja.addEventListener("click", async () => {
-    ja.disabled = true;
-    ja.lastElementChild.textContent = "Raderar…";
-    await radera();
-  });
-  return ruta;
-}
+  const vy = h("div", {}, kvitto.el, huvud(), msg, attRatta, proven);
+  const yta = detaljyta({ lista: vy, sidnamn: "Prov", visa: (id) => {
+    const r = alla().find((x) => x.id === id);
+    return r ? detalj(r) : null;
+  } });
 
-/** Rutan som en tabellrad direkt under provets rad i listan. */
-function fragaRadera(tr, rad, radera) {
-  tr.parentElement.querySelector(".provl-bekrafta")?.remove();
-  const ny = document.createElement("tr");
-  ny.className = "provl-bekrafta";
-  const td = document.createElement("td");
-  td.colSpan = tr.children.length;
-  td.appendChild(raderaRuta(rad.namn, radera));
-  ny.appendChild(td);
-  tr.after(ny);
-  ny.querySelector('[data-act="ja"]').focus();
+  function rita() {
+    const { mina, andras } = delaProvlista(doks, role);
+    proven.replaceChildren(...[
+      h("section", { class: "uv-del" }, mina.length ? [avsnitt("Mina prov", String(mina.length)), rader(...mina.map((r) => provrad(r)))]
+        : tomtLage({ ikon: "clipboard", rubrik: "Inga prov än", text: "Skapa ett nytt prov – skriv frågorna själv eller låt en AI föreslå dem." })),
+      andras.length > 0 && h("div", { class: "uv-del" }, fallbar({
+        rubrik: "Kollegors prov", info: `${andras.length} prov – kör i klass, förhandsvisa eller kopiera`, niva: 2,
+        oppen: st.kollegorOppen ?? !mina.length, onVaxla: (ny) => { st.kollegorOppen = ny; },
+        innehall: rader(...andras.map((r) => provrad(r, true))),
+      })),
+    ].filter(Boolean));
+    yta.uppdatera();
+  }
+  rita();
+  host.replaceChildren(yta.el);
+  // "Att rätta" (#807, epic #802 DEL 5) – ur tillfällenas räknare, väntar inte in listan.
+  import("../prov-att-ratta.js").then((m) => m.renderAttRatta(ctx, attRatta), () => {});
 }

@@ -90,118 +90,7 @@ body.live-lage .container {
   100% { transform: scale(1); }
 }
 
-/* --- Lärare: Live-fliken ---------------------------------------------------- */
-.live-teacher-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
-  gap: 20px;
-  align-items: start;
-}
-@media (max-width: 900px) { .live-teacher-grid { grid-template-columns: 1fr; } }
-.live-col-side { display: flex; flex-direction: column; gap: 20px; }
-.teacher-dark .live-h2 { margin: 0 0 14px; font-size: 1.25rem; }
-.live-modes, .live-classes, .live-durations { display: flex; flex-wrap: wrap; gap: 8px; }
-.live-chip { position: relative; display: inline-flex; cursor: pointer; }
-.live-chip input { position: absolute; opacity: 0; pointer-events: none; }
-.live-chip span {
-  padding: 7px 13px;
-  border-radius: 999px;
-  border: 1px solid var(--t-border-strong, #ccd);
-  background: var(--t-raised, #fff);
-}
-.live-chip input:checked + span {
-  background: var(--t-accent-soft, #e8f8ef);
-  border-color: var(--t-accent, #27ae60);
-  color: var(--t-text, inherit);
-  font-weight: 700;
-}
-.live-chip input:focus-visible + span { outline: 2px solid var(--t-accent, #27ae60); }
-.live-chip input:disabled + span { opacity: 0.4; cursor: not-allowed; }
-/* "Egen tid" (#589): chip med ett synligt minutfält */
-.live-chip-egen span { display: inline-flex; align-items: center; gap: 6px; padding-block: 3px; }
-.live-chip .live-egen {
-  position: static; opacity: 1; pointer-events: auto;
-  width: 4.2em; padding: 3px 6px; margin: 0; font: inherit; font-weight: 400;
-}
-.live-divisors, .live-perclass { margin: 4px 0 14px; }
-.live-form .field[hidden] { display: none; }
-/* Formatväljaren (#548) – visas bara när fler än ett format finns */
-.live-answerkinds, .live-choices { display: flex; flex-wrap: wrap; gap: 8px; }
-.live-formats { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; }
-.live-form .live-format-card { position: relative; display: flex; cursor: pointer; margin: 0; font-weight: 400; }
-.live-form .live-toggle { display: inline-flex; gap: 8px; align-items: center; }
-.live-form .live-toggle input { width: auto; }
-.live-format-card input { position: absolute; opacity: 0; pointer-events: none; }
-.live-format-card > span {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  padding: 14px 16px;
-  border-radius: 14px;
-  border: 2px solid var(--t-border-strong, #ccd);
-  background: var(--t-raised, #fff);
-}
-.live-format-card small { color: var(--t-muted, #667); line-height: 1.3; }
-.live-format-icon { font-size: 2rem; line-height: 1; }
-/* Experiment-format (#884) – bara admin, egen grupp under de vanliga */
-.live-format-experiment { margin-top: 14px; padding-top: 10px; border-top: 1px dashed var(--t-border-strong, #ccd); }
-.live-format-grupp { margin: 0 0 8px; font-size: 1rem; }
-.live-format-card input:checked + span { border-color: var(--t-accent, #27ae60); background: var(--t-accent-soft, #e8f8ef); }
-.live-format-card input:focus-visible + span { outline: 2px solid var(--t-accent, #27ae60); outline-offset: 2px; }
-.live-wizard-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 6px; }
-.live-divisor-rows { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 6px; }
-/* Quiz från Plugga (#553): ämne + arbetsområde + antal frågor */
-.live-quiz-pick { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
-.live-quiz-pick select { min-width: 200px; max-width: 100%; }
-.live-quiz-info { margin: 8px 0 0; }
-.live-quiz-info:empty { display: none; }
-.live-divisor { display: inline-flex; gap: 8px; align-items: center; }
-.live-divisor input {
-  width: 5.5ch;
-  padding: 6px 8px;
-  border-radius: 8px;
-  border: 1px solid var(--t-border-strong, #ccd);
-  background: var(--t-surface-2, #fff);
-  color: inherit;
-  font: inherit;
-}
-.live-active-ul, .live-history-ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
-.live-active-item {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 10px;
-  padding: 10px 12px;
-  border-radius: 10px;
-  background: var(--t-surface-2, #f5f7fa);
-}
-.live-status { font-size: 0.85rem; padding: 2px 8px; border-radius: 999px; margin-left: 6px; }
-.live-status.lobby { background: rgba(242, 201, 76, 0.18); color: #f2c94c; }
-.live-status.live { background: rgba(235, 87, 87, 0.18); color: #ff9d9d; }
-.live-status.ended { background: rgba(255, 255, 255, 0.08); }
-.live-history-item {
-  width: 100%;
-  display: flex;
-  justify-content: space-between;
-  gap: 10px;
-  padding: 9px 12px;
-  border-radius: 10px;
-  border: 1px solid var(--t-border, #dde);
-  background: transparent;
-  color: inherit;
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-}
-.live-history-item:hover { border-color: var(--t-accent, #27ae60); }
-.live-table { width: 100%; border-collapse: collapse; margin: 8px 0 18px; }
-.live-table th, .live-table td { padding: 7px 10px; border-bottom: 1px solid var(--t-border, #e3e8ef); text-align: left; }
-.live-table .num { text-align: right; font-variant-numeric: tabular-nums; }
-.live-table tr.live-win th { color: var(--t-accent, #27ae60); }
-.live-history-winner { font-size: 1.3rem; font-weight: 800; }
-/* Mynt-pris (#526): lärarens historik + elevens lobby/slutskärm. */
-.live-prize { font-weight: 700; color: var(--t-accent, #b7791f); margin: -4px 0 12px; }
+/* Mynt-pris (#526): elevens lobby och slutskärm */
 .live-elev-prize {
   display: inline-block;
   margin: 10px 0;
@@ -212,12 +101,9 @@ body.live-lage .container {
   color: #7a5200;
   font-weight: 800;
 }
-.live-link { cursor: pointer; text-decoration: underline; }
-
-/* Projektorvyn (#461): projector.css + projector-views.css (laddas av projector.js). */
 
 /* --- "Ändra nämnare"-dialogen (#543, live-divisor-dialog.js) ---------------- */
-/* Hängs i projektorns rot (syns i fullskärm) eller i lärarsidan. */
+/* I projektorns rot (syns i fullskärm). På lärarsidan har dialogen lärarsidans utseende (former.css). */
 .ldv-back {
   position: fixed;
   inset: 0;
@@ -271,4 +157,17 @@ body.live-lage .container {
 }
 .ldv-save { background: #2f80ed; border-color: #2f80ed; }
 .ldv-btn:disabled { opacity: 0.5; cursor: default; }
-.live-active-btns { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+
+/* --- Lärare: Live-fliken ---------------------------------------------------- */
+/* Tabellerna och resultaten i Lives historik. De visas också under Klassen → Hur går
+   det?. Sidorna under Live: larare-undervisning/live.css. Utanför .larare-ui gäller den
+   äldre lärarsidans färger (--t-). */
+:where(.teacher-dark, .larare-ui) {
+  --lh-linje: var(--lu-linje, var(--t-border)); --lh-svag: var(--lu-text-svag, var(--t-muted));
+  --lh-markering: var(--lu-markering, var(--t-accent)); --lh-lag: var(--lu-uppmarksamhet, var(--t-text));
+}
+.live-table { width: 100%; border-collapse: collapse; margin: 8px 0 18px; }
+.live-table th, .live-table td { padding: 7px 10px; border-bottom: 1px solid var(--lh-linje); text-align: left; }
+.live-table .num { text-align: right; font-variant-numeric: tabular-nums; }
+.live-table tr.live-win th { color: var(--lh-markering); }
+.live-link { cursor: pointer; text-decoration: underline; }

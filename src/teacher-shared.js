@@ -4,15 +4,15 @@
 // Delade byggstenar för lärarsidans undersidor:
 //   * Lärarinloggning via Firebase Auth (claim teacher:true, src/auth.js).
 //   * Små DOM-/text-hjälpare (el, esc, copyText, wireHashLinks).
-//   * Flik-registryn (TEACHER_TABS), toppmenyn med profilmeny (teacherNav, #803)
-//     och kartan över gamla adresser (TEACHER_REDIRECTS, DEL 7 i epic #802).
-//   * Diskret sidtitel (teacherHead) och vänliga tomtillstånd (emptyState).
+//   * Flik-registryn (TEACHER_TABS), kopplingen till vänstermenyn (teacherNav, #994)
+//     och kartan över gamla adresser (TEACHER_REDIRECTS).
+//   * Vänliga tomtillstånd (emptyState).
 //   * renderGate: lärarspärren, laddas lat ur teacher-gate.js.
 //
-// Sidorna anropas från app.js router med ctx = { app, go, renderTopbar }.
+// Sidorna anropas från app.js router med ctx = { app, go, renderTopbar, galler }.
 // ============================================================================
 
-import { isAdmin, isTeacher, signOutCurrent } from "./auth.js";
+import { isAdmin, isTeacher } from "./auth.js";
 
 // --- Lärarläge --------------------------------------------------------------
 // isTeacher()/isAdmin() läser claims ur Auth-användaren – re-exporteras här
@@ -39,7 +39,7 @@ export function esc(s) {
 export function warningsHtml(warnings) {
   if (!Array.isArray(warnings) || warnings.length === 0) return "";
   return `<div class="msg warn" role="status">
-    <div style="margin-bottom:6px">⚠️ Bra att veta (du kan ändå spara):</div>
+    <div style="margin-bottom:6px">Bra att veta (du kan ändå spara):</div>
     <ul class="error-list">${warnings.map((w) => `<li>${esc(w)}</li>`).join("")}</ul>
   </div>`;
 }
@@ -93,6 +93,8 @@ const ICONS = {
   shuffle:
     '<path d="M4 7h3l10 10h3"/><path d="M4 17h3L17 7h3"/><path d="M18 4l3 3-3 3"/><path d="M18 14l3 3-3 3"/>',
   minus: '<path d="M5 12h14"/>',
+  search: '<circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/>',
+  image: '<rect x="4" y="5" width="16" height="14" rx="1.5"/><path d="M4 16l4.5-4.5L13 16l3-3 4 4"/>',
   clipboard: '<rect x="5" y="4.5" width="14" height="16.5" rx="2"/><path d="M9 3h6v3H9z"/><path d="M8.5 11h7M8.5 15h5"/>',
   trophy:
     '<path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5a3 3 0 0 0 3 4.5M16 6h3a3 3 0 0 1-3 4.5"/><path d="M12 13v4"/><path d="M8.5 20h7l-.8-3H9.3z"/>',
@@ -105,6 +107,7 @@ const ICONS = {
   brak: '<circle cx="12" cy="12" r="8"/><path d="M12 4v8h8"/>',
   home: '<path d="M4 11.5 12 5l8 6.5"/><path d="M6.5 10v9.5h11V10"/><path d="M10 19.5v-5h4v5"/>',
   upload: '<path d="M12 15V4"/><path d="M8 8l4-4 4 4"/><path d="M5 15v3a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-3"/>',
+  calendar: '<rect x="4" y="5.5" width="16" height="15" rx="2"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/>',
   bag: '<rect x="5" y="7" width="14" height="14" rx="3"/><path d="M9 7V5.5a3 3 0 0 1 6 0V7"/><path d="M8.5 14h7v3.5h-7z"/><path d="M5 12h14"/>',
 };
 
@@ -148,12 +151,18 @@ export async function copyText(text, btn) {
 // --- Gemensam navigation & sidhuvud ----------------------------------------
 
 /**
+ * Har läraren gått vidare sedan sidan öppnades? Fråga efter varje väntan, innan något ritas i ctx.app:
+ * annars lägger sig en sen sida över den nya. ctx.galler() kommer från routern (larareCtx i app.js).
+ */
+export const lamnad = (ctx) => ctx.galler?.() === false;
+
+/**
  * Lazy route-handler för en lärarflik: laddar sidmodulen med import() och visar
  * ett snällt fel om modulen inte kan hämtas (t.ex. mitt i en Pages-utrullning,
  * #271) i stället för en evig spinner. admin-flikar spärras för årskurskonton
  * med ett vänligt besked (#679) – reglerna (#678) spärrar på riktigt.
  */
-function lazyPage(load, fn, admin = false) {
+export function lazyPage(load, fn, admin = false) {
   return async (ctx) => {
     if (admin && isTeacher() && !isAdmin()) return renderAdminOnly(ctx);
     let mod;
@@ -162,13 +171,16 @@ function lazyPage(load, fn, admin = false) {
     } catch (err) {
       return loadFailed(ctx, err);
     }
+    if (lamnad(ctx)) return;
     return mod[fn](ctx);
   };
 }
 
 function loadFailed(ctx, err) {
+  if (lamnad(ctx)) return;
   ctx.renderTopbar();
-  ctx.app.replaceChildren(el(`<div class="teacher-page teacher-dark"><div class="panel"><div class="msg error">
+  // Utan .teacher-dark: lärarsidans färger laddas med sidan, och de kan också saknas.
+  ctx.app.replaceChildren(el(`<div class="teacher-page"><div class="panel"><div class="msg error">
       Kunde inte ladda lärarsidan – ladda om sidan om en stund. (${esc(err.message)})</div></div></div>`));
 }
 
@@ -178,196 +190,163 @@ export function errText(err) {
   const code = String(err?.code || "").replace(/^(functions|firestore)\//, "");
   if (code === "permission-denied" || /insufficient permissions|permission.denied/i.test(err?.message || ""))
     return ADMIN_ONLY;
+  if (code === "unavailable") return "Servern gick inte att nå. Kontrollera nätet och försök igen."; // Firebase svarar på engelska
   return String(err?.message || err || "Okänt fel");
 }
 
 function renderAdminOnly(ctx) {
   ctx.renderTopbar();
-  const page = el(`<div class="teacher-page teacher-dark"><div class="panel">
-    <div class="msg warn">${ADMIN_ONLY}</div></div></div>`);
-  page.prepend(teacherNav(ctx, ""));
-  ctx.app.replaceChildren(page);
+  return import("./teacher-gate.js").then((m) => m.renderAdminOnly(ctx, ADMIN_ONLY), (err) => loadFailed(ctx, err));
 }
 
 /**
- * Lärarsidans toppmeny (epic #802 DEL 1.1): Hem, Mina klasser, Material, Prov,
- * Läxor (#938), Live och – bara för admin – Admin. Varje flik i TEACHER_TABS hör till en grupp;
- * toppnaven visar grupperna och, när gruppen har flera flikar, en underrad.
- * Grupper utan synliga flikar (Admin för årskurskonton) döljs helt. Flikar med en
- * grupp utanför listan (Hjälp och guide) nås via profilmenyn.
+ * Vänstermenyns grupper (epic #985 §2). Varje flik i TEACHER_TABS hör till en grupp; gruppen "profil"
+ * (Hjälp och guide) nås via profilmenyn. Hem har ingen rubrik. En grupp utan synliga sidor (Admin för
+ * årskurskonton) finns inte alls. Menyn ritas av src/larare-ram/ (lat, #271).
  */
 export const TEACHER_GROUPS = [
-  { key: "hem", label: "Hem", icon: "home" },
-  { key: "klasser", label: "Mina klasser", icon: "users" },
-  { key: "material", label: "Material", icon: "book" },
-  { key: "prov", label: "Prov", icon: "pencil" },
-  { key: "laxor", label: "Läxor", icon: "bag" }, // epic #936: egen grupp, inte i Material (docs/LAXOR.md beslut 1)
-  { key: "live", label: "Live", icon: "bolt" },
-  { key: "admin", label: "Admin", icon: "key" },
+  { key: "hem", label: "Hem", rubrik: false },
+  { key: "klassen", label: "Klassen" },
+  { key: "undervisning", label: "Undervisning" },
+  { key: "material", label: "Material" },
+  { key: "admin", label: "Admin" },
 ];
 
 /**
  * Lärarskalets flik-registry (#440). EN rad per lärarsida: key/hash/label/title/icon
- * (id, route som app.js registrerar, fliktext, sidtitel, linje-ikon), group (ur
+ * (id, route som app.js registrerar, menytext, sidtitel, linje-ikon), group (ur
  * TEACHER_GROUPS), admin (bara admin, #679) och page (lat import(), #271).
- * Var varje flik hamnar efter omgörningen (#802) står i teacher-struktur.js.
+ * under = sidan har ingen egen rad i menyn utan är en flik på sidan med den nyckeln.
+ * Var varje sida och del ligger står i teacher-struktur.js.
  */
-const tab = (key, hash, group, label, title, icon, load, fn, admin = false) => ({ key, hash, group, label, title, icon, admin, page: lazyPage(load, fn, admin) });
+const tab = (key, hash, group, label, title, icon, load, fn, { admin = false, under = "" } = {}) => ({ key, hash, group, label, title, icon, admin, under, page: lazyPage(load, fn, admin) });
+const klassen = (key, label, icon, o) => tab(key, `#/larare/klassen/${key}`, "klassen", label, label, icon, () => import("./teacher-classes.js"), "pageLarareKlassen", o);
+const ADMIN = { admin: true };
 export const TEACHER_TABS = [
-  // Hem (#807): Kom igång, Att göra, Snabbval och Mina klasser (ersätter översikten).
+  // Hem (#807): Kom igång, Att göra, Snabbval och klasskorten.
   tab("hem", "#/larare/hem", "hem", "Hem", "Hem", "home", () => import("./teacher-hem.js"), "pageLarareHem"),
-  // Mina klasser (#804): klassväljare + Hur går det? | Vad eleverna ser | Fokusläge | Elever.
-  tab("klasser", "#/larare/mina-klasser", "klasser", "Mina klasser", "Mina klasser", "users", () => import("./teacher-classes.js"), "pageLarareMinaKlasser"),
-  // Material (#806): en sida med underflikar (Plugga-områden, Läsresan, Ekvationsresan, Bråkresan, Hitta rätt!, Schack)
-  // som laddas lat ur teacher-material.js (?flik=). Gamla adresser omdirigeras (TEACHER_REDIRECTS).
-  tab("material", "#/larare/material", "material", "Material", "Material", "book", () => import("./teacher-material.js"), "pageLarareMaterial"),
-  // Prov (epic #737): Mina prov (#739, skapa/redigera) + Provtillfällen (#740, öppna/stäng/översikt). Lat.
-  tab("prov", "#/larare/prov", "prov", "Mina prov", "Mina prov", "clipboard", () => import("./prov/larare/page-larare-prov.js"), "pageLarareProv"),
-  tab("provtillfallen", "#/larare/prov/tillfallen", "prov", "Provtillfällen", "Provtillfällen", "inbox", () => import("./prov/prov-tillfallen-sida.js"), "pageProvTillfallen"),
+  // Klassen (#804, #994): fem sidor om klassen som är vald i menyn, samma vy (teacher-mina-klasser.js).
+  klassen("hur", "Hur går det?", "chart"),
+  klassen("elever", "Elever", "users"),
+  klassen("ser", "Vad eleverna ser", "eye"),
+  klassen("schema", "Schema och fokus", "calendar"),
+  klassen("klasscentret", "Klasscentret", "school", ADMIN),
   // Läxor (#938): lista per klass/vecka + formuläret (?vy=ny); projektorvyn /larare/laxor/visa i app.js.
-  tab("laxor", "#/larare/laxor", "laxor", "Läxor", "Läxor", "bag", () => import("./laxor/larare/page-larare-laxor.js"), "pageLarareLaxor"),
+  tab("laxor", "#/larare/laxor", "undervisning", "Läxor", "Läxor", "bag", () => import("./laxor/larare/page-larare-laxor.js"), "pageLarareLaxor"),
+  // Prov (epic #737): Mina prov (#739, skapa/redigera) + fliken Provtillfällen (#740, öppna/stäng/översikt).
+  tab("prov", "#/larare/prov", "undervisning", "Prov", "Mina prov", "clipboard", () => import("./prov/larare/page-larare-prov.js"), "pageLarareProv"),
+  tab("provtillfallen", "#/larare/prov/tillfallen", "undervisning", "Provtillfällen", "Provtillfällen", "inbox", () => import("./prov/prov-tillfallen-sida.js"), "pageProvTillfallen", { under: "prov" }),
   // Live (#460): realtidsmatch klass mot klass. ?id=<sid> = projektorvyn. Fråga klassen (#931): rösta/önska/tyck till.
-  tab("live", "#/larare/live", "live", "Live", "Live", "bolt", () => import("./live/teacher-live.js"), "pageLarareLive"),
-  tab("fraga", "#/larare/fraga", "live", "Fråga klassen", "Fråga klassen", "chat", () => import("./fraga/larare/page-larare-fraga.js"), "pageLarareFraga"),
+  tab("live", "#/larare/live", "undervisning", "Live", "Live", "bolt", () => import("./live/teacher-live.js"), "pageLarareLive"),
+  tab("fraga", "#/larare/fraga", "undervisning", "Fråga klassen", "Fråga klassen", "chat", () => import("./fraga/larare/page-larare-fraga.js"), "pageLarareFraga"),
   // Mattematchen (#459): skapa/styr tävlingsperioder – bara admin (§2.2).
-  tab("mattematchen", "#/larare/mattematchen", "live", "Mattematchen", "Mattematchen", "trophy", () => import("./tavling/teacher-mattematchen.js"), "pageLarareMattematchen", true),
-  // Admin (#805): sida med kort – skapa/döp om/ta bort klass + genvägar till verktygen.
-  tab("admin", "#/larare/admin", "admin", "Översikt", "Admin", "key", () => import("./teacher-admin.js"), "pageLarareAdmin", true),
-  tab("konton", "#/larare/konton", "admin", "Lärarkonton", "Lärarkonton", "key", () => import("./teacher-accounts.js"), "pageLarareKonton", true),
+  tab("mattematchen", "#/larare/mattematchen", "undervisning", "Mattematchen", "Mattematchen", "trophy", () => import("./tavling/teacher-mattematchen.js"), "pageLarareMattematchen", ADMIN),
+  // Material (#806, #994): Plugga-områden, och Spel och resor med ett testläge i taget (?flik=).
+  tab("plugga", "#/larare/material/plugga", "material", "Plugga-områden", "Plugga-områden", "book", () => import("./teacher-material.js"), "pageLarareMaterial"),
+  tab("spel", "#/larare/material/spel", "material", "Spel och resor", "Spel och resor", "sparkle", () => import("./teacher-material.js"), "pageLarareMaterial"),
+  // Admin → Klasser (#805): skapa/döp om/ta bort klass + genvägar till verktygen.
+  tab("klasser", "#/larare/admin/klasser", "admin", "Klasser", "Klasser", "school", () => import("./teacher-admin.js"), "pageLarareAdmin", ADMIN),
+  tab("konton", "#/larare/konton", "admin", "Lärarkonton", "Lärarkonton", "key", () => import("./teacher-accounts.js"), "pageLarareKonton", ADMIN),
   // Säsong (#690): config/season – Sommar/Höst + Halloween på/av och slutdatum.
-  tab("sasong", "#/larare/admin/sasong", "admin", "Säsong", "Säsong och tillägg", "sparkle", () => import("./teacher-season.js"), "pageLarareSasong", true),
-  // Hjälp och guide (#803, fylls i sub-issue F): nås via profilmenyn, ingen toppflik.
+  tab("sasong", "#/larare/admin/sasong", "admin", "Säsong", "Säsong och tillägg", "sparkle", () => import("./teacher-season.js"), "pageLarareSasong", ADMIN),
+  // Hjälp och guide (#803): nås via profilmenyn.
   tab("hjalp", "#/larare/hjalp", "profil", "Hjälp och guide", "Hjälp och guide", "book", () => import("./teacher-hjalp.js"), "pageLarareHjalp"),
 ];
 
+// --- Gamla adresser -----------------------------------------------------------
+// ?flik= i Mina klasser och ?sektion= från före #804 → sidan under Klassen.
+const FLIK = { __proto__: null, hur: "hur", ser: "ser?del=omraden", fokus: "schema", elever: "elever" };
+const SEKTION = {
+  __proto__: null, statistik: "hur", schack: "hur?del=schack", omraden: "ser?del=omraden", lagen: "ser?del=omraden&oppen=lagen",
+  synlighet: "ser?del=spel", fokus: "schema", inloggning: "elever", elever: "elever", anpassningar: "elever", klasscenter: "klasscentret",
+};
+const SPEL = ["lasresan", "ekvationsresan", "brakresan", "hitta-ratt", "schack"];
+const ta = (q, namn) => { const v = q.get(namn); q.delete(namn); return v; };
+const tillKlassen = (standard) => (q) => {
+  const sektion = SEKTION[ta(q, "sektion")], flik = FLIK[ta(q, "flik")];
+  const mal = sektion || flik || standard;
+  if (mal !== "hur") q.delete("del"); // del hörde bara till Hur går det?
+  return `#/larare/klassen/${mal}`;
+};
+
 /**
- * Gamla lärar-adresser (DEL 7) → ny plats. EN karta: sub-issues B–D byter bara
- * målen här när den nya platsen finns. Mål = samma route betyder "dagens sida
- * är fortfarande platsen"; ett mål kan bero på adressens parametrar (q => mål).
- * Kedjor följs, och adressens egna parametrar (?prov=, ?klass= …) följer med.
+ * Gamla lärar-adresser → ny plats (docs/LARARSIDAN_INVENTERING.md §8). Ett mål är en adress eller
+ * en funktion av adressens parametrar, som tar bort dem den själv använder (null = sidan finns).
+ * Alla andra parametrar (?klass=, ?prov=, ?id= …) följer med oförändrade.
  */
 export const TEACHER_REDIRECTS = {
   "/larare": "#/larare/hem",
-  "/larare/oversikt": "#/larare/hem", // Hem
-  "/larare/klasser": "#/larare/mina-klasser?flik=ser", // Mina klasser → Vad eleverna ser (#804)
-  "/larare/statistik": "#/larare/mina-klasser?flik=hur", // Mina klasser → Hur går det? (#804)
-  // #805: Admin, och för en vald klass (?klass=) Mina klasser → Elever.
-  "/larare/admin/klasser": (q) => (q.get("klass") ? "#/larare/mina-klasser?flik=elever" : "#/larare/admin"),
-  "/larare/innehall": "#/larare/material?flik=plugga", // Material → Plugga-områden (#806)
-  "/larare/brakresan": "#/larare/material?flik=brakresan", // Material → Bråkresan (#806)
-  "/larare/hitta-ratt": "#/larare/material?flik=hitta-ratt", // Material → Hitta rätt! (?prov= följer med, #806)
-  "/larare/klass": "#/larare/statistik", // äldre sammanslagningar (#62, #299, #679)
-  "/larare/elever": "#/larare/mina-klasser?flik=elever",
-  "/larare/prompter": "#/larare/innehall",
+  "/larare/oversikt": "#/larare/hem",
+  "/larare/klassen": tillKlassen("hur"),
+  "/larare/mina-klasser": tillKlassen("hur"),
+  "/larare/klasser": tillKlassen("ser"),
+  "/larare/statistik": tillKlassen("hur"),
+  "/larare/klass": tillKlassen("hur"),
+  "/larare/elever": tillKlassen("elever"),
+  // Sidan Klasser (Admin), men med ?klass= är det den gamla adressen till klassens elever.
+  "/larare/admin/klasser": (q) => (q.get("klass") ? tillKlassen("elever")(q) : null),
+  // ?verktyg=dopom|tabort följer med och öppnar verktyget på sidan Klasser.
+  "/larare/admin": (q) => (q.get("verktyg") === "skapa" ? (q.delete("verktyg"), "#/larare/admin/klasser?vy=ny") : "#/larare/admin/klasser"),
+  "/larare/material": (q) => (SPEL.includes(q.get("flik")) ? "#/larare/material/spel" : (q.delete("flik"), "#/larare/material/plugga")),
+  "/larare/innehall": "#/larare/material/plugga",
+  "/larare/prompter": "#/larare/material/plugga",
+  "/larare/brakresan": "#/larare/material/spel?flik=brakresan",
+  "/larare/hitta-ratt": "#/larare/material/spel?flik=hitta-ratt",
 };
 
 /** Ny adress för en gammal lärarroute (path utan #, query utan ?) – null = ingen omdirigering. */
 export function teacherRedirect(path, query = "") {
-  let to = null;
-  for (let p = path, i = 0; i < 8 && TEACHER_REDIRECTS[p]; i++) {
-    let next = TEACHER_REDIRECTS[p];
-    if (typeof next === "function") next = next(new URLSearchParams(query));
-    if (next.split("?")[0].slice(1) === p) break;
-    to = next;
-    p = next.split("?")[0].slice(1);
-  }
-  if (!to) return null;
-  const [base, own] = to.split("?");
-  const q = new URLSearchParams(own || "");
-  for (const [k, v] of new URLSearchParams(query)) q.set(k, v);
-  return q.size ? `${base}?${q}` : base;
+  const q = new URLSearchParams(query);
+  const mal = TEACHER_REDIRECTS[path];
+  const till = typeof mal === "function" ? mal(q) : mal;
+  if (!till) return null;
+  const [bas, egna] = till.split("?");
+  const ut = new URLSearchParams(egna || "");
+  for (const [k, v] of q) ut.set(k, v);
+  return ut.size ? `${bas}?${ut}` : bas;
 }
 
-/** Toppmenyns grupper med sina synliga flikar för rollen (admin = true/false). */
+// --- Ramen runt sidorna (src/larare-ram/) ----------------------------------------
+
+/** Menyns grupper med sina sidor för rollen (admin = true/false). */
 export function navGroups(admin) {
-  const tabs = TEACHER_TABS.filter((t) => !t.admin || admin);
+  const tabs = TEACHER_TABS.filter((t) => (!t.admin || admin) && !t.under);
   return TEACHER_GROUPS.map((g) => ({ ...g, tabs: tabs.filter((t) => t.group === g.key) })).filter((g) => g.tabs.length);
 }
 
-const initialer = (name) =>
-  String(name).split(/\s+/).filter((w) => /^[\p{L}\p{N}]/u.test(w)).slice(0, 2).map((w) => w[0]).join("").toUpperCase() || "?";
-
-/**
- * Gemensam lärar-toppnav (sticky): huvuddelarna + ev. underrad för aktiv del,
- * profilmenyn (kontots namn ▾: Inloggad som …, Hjälp och guide, Admin, Logga ut)
- * och ☰ som fäller ut samma val på smala skärmar (DEL 1.2/1.4).
- */
-export function teacherNav(ctx, active) {
-  const admin = isAdmin();
-  const groups = navGroups(admin);
-  const activeGroup = TEACHER_TABS.find((t) => t.key === active)?.group;
-  const link = (cls, on, hash, ic, label) =>
-    `<a class="${cls} ${on ? "active" : ""}" data-hash="${hash}"${on ? ' aria-current="page"' : ""}><span class="tnav-ic">${icon(ic)}</span><span class="tnav-txt">${esc(label)}</span></a>`;
-  const item = (hash, ic, label) => `<a class="tprof-val" role="menuitem" data-hash="${hash}">${icon(ic, 16)}<span>${esc(label)}</span></a>`;
-  const sub = groups.find((g) => g.key === activeGroup && g.tabs.length > 1);
-  const adminHash = groups.find((g) => g.key === "admin")?.tabs[0].hash;
-  const nav = el(`<nav class="teacher-nav" aria-label="Lärarnavigation">
-    <div class="teacher-nav-inner">
-      <span class="teacher-nav-brand" aria-hidden="true">
-        <span class="teacher-nav-logo">${icon("school", 20)}</span>
-        <span class="teacher-nav-wordmark">Lärarsida</span>
-      </span>
-      <button type="button" class="tnav tnav-burger" aria-expanded="false" aria-controls="tnav-huvud" aria-label="Meny">☰ <span class="tnav-txt">Meny</span></button>
-      <span class="teacher-nav-tabs" id="tnav-huvud">${groups.map((g) => link("tnav", g.key === activeGroup, g.tabs[0].hash, g.icon, g.label)).join("")}</span>
-      <div class="tprof">
-        <button type="button" class="tprof-knapp" aria-haspopup="true" aria-expanded="false" aria-controls="tprof-meny">
-          <span class="tprof-ava" aria-hidden="true">${admin ? "A" : "?"}</span><span class="tprof-namn">${admin ? "Admin" : "Mitt konto"}</span><span aria-hidden="true">▾</span>
-        </button>
-        <div class="tprof-meny" id="tprof-meny" role="menu" hidden>
-          <small class="tprof-who">Inloggad som …</small>
-          ${item("#/larare/hjalp", "book", "Hjälp och guide")}
-          ${adminHash ? item(adminHash, "key", "Admin") : ""}
-          <button type="button" class="tprof-val" role="menuitem" data-logout="1">${icon("logout", 16)}<span>Logga ut</span></button>
-        </div>
-      </div>
-    </div>
-    ${sub ? `<div class="teacher-subnav" aria-label="${esc(sub.label)}">${sub.tabs.map((t) => link("tsub", t.key === active, t.hash, t.icon, t.label)).join("")}</div>` : ""}
-  </nav>`);
-  nav.querySelectorAll("[data-hash]").forEach((a) => a.addEventListener("click", () => ctx.go(a.dataset.hash)));
-  nav.querySelector("[data-logout]").addEventListener("click", () => {
-    signOutCurrent(); // lås lärarläget
-    ctx.go("#/");
-  });
-  // Profilmenyn och ☰: en öppen i taget; klick utanför eller Esc stänger.
-  const prof = nav.querySelector(".tprof-knapp");
-  const burger = nav.querySelector(".tnav-burger");
-  const open = (btn, on = btn.getAttribute("aria-expanded") !== "true") => {
-    btn.setAttribute("aria-expanded", String(on));
-    if (btn === prof) nav.querySelector(".tprof-meny").hidden = !on;
-    else nav.classList.toggle("meny-oppen", on);
-  };
-  prof.addEventListener("click", () => (open(burger, false), open(prof)));
-  burger.addEventListener("click", () => (open(prof, false), open(burger)));
-  const close = (e) => {
-    if (!nav.isConnected) return document.removeEventListener("click", close), document.removeEventListener("keydown", close);
-    if (e.type === "keydown" ? e.key !== "Escape" : nav.contains(e.target)) return;
-    open(prof, false), open(burger, false);
-  };
-  document.addEventListener("click", close);
-  document.addEventListener("keydown", close);
-  // Kontots namn (§5.2) läses dynamiskt (#271).
-  import("./teacher-role.js").then((m) => m.myRole()).then((r) => {
-    nav.querySelector(".tprof-namn").textContent = r.name;
-    nav.querySelector(".tprof-ava").textContent = initialer(r.name);
-    nav.querySelector(".tprof-who").textContent = `Inloggad som ${r.name}`;
-  }, () => {});
-  import("./prov/prov-att-ratta.js").then((m) => m.provMarke(nav), () => {}); // "Prov 18" (#807)
-  return nav;
+/** Vyer som fyller hela skärmen, utan menyn: projektorn och provspelet i Hitta rätt!. */
+const UTAN_MENY = {
+  __proto__: null, "/larare/laxor/visa": () => true, "/larare/fraga/projektor": () => true,
+  "/larare/live": (q) => !!q.get("id"), "/larare/material/spel": (q, admin) => admin && !!q.get("prov"), // Hitta rätt! är bara för admin
+};
+/** Har adressen (utan #) menyn runt sig, för rollen? */
+export function harMeny(adress, admin = isAdmin()) {
+  const [path, query] = String(adress).split("?");
+  return path.startsWith("/larare/") && !UTAN_MENY[path]?.(new URLSearchParams(query || ""), admin);
+}
+/** Gör plats för menyn, eller tar bort den. Routern anropar den före sidan, så att inget hoppar. */
+export function visaMeny(adress = window.location.hash.slice(1)) {
+  document.body.classList.toggle("larare-meny", isTeacher() && harMeny(adress));
 }
 
 /**
- * Diskret sidtitel för en lärar-undersida (#304: toppnaven orienterar). `emoji`/
- * `title` behålls, ev. `lead` ignoreras – eller en flik-nyckel ur TEACHER_TABS.
+ * Sidans plats i menyn. Vänstermenyn ligger bredvid sidorna och ritas inte om när man byter sida:
+ * här får den veta vilken sida som visas. Det som returneras läggs överst på sidan: flikarna, om sidan
+ * har några (Prov), annars ingenting synligt. klasser och elever() = det sidan redan har läst.
  */
-export function teacherHead(_ctx, opts = {}) {
-  // #440: en flik-nyckel (sträng) hämtar titel + ikon ur TEACHER_TABS.
-  if (typeof opts === "string") opts = TEACHER_TABS.find((t) => t.key === opts) || {};
-  const { emoji = "", title = "", icon: iconName = "" } = opts;
-  // Chromet är emoji-fritt (#363): linje-ikon; `emoji` ritas bara utan ikon (bakåtkompatibelt).
-  const mark = iconName ? `<span class="teacher-page-ic" aria-hidden="true">${icon(iconName, 22)}</span>` : emoji ? `${esc(emoji)} ` : "";
-  return el(`<header class="teacher-head-slim">
-    <h1 class="teacher-page-title">${mark}<span>${esc(title)}</span></h1>
-  </header>`);
+export function teacherNav(ctx, active, { klasser, elever } = {}) {
+  visaMeny();
+  const nu = TEACHER_TABS.find((t) => t.key === active);
+  const rad = nu?.under || nu?.key;
+  const flikar = TEACHER_TABS.filter((t) => t.under === rad || (t.key === rad && TEACHER_TABS.some((x) => x.under === rad)));
+  const topp = el(flikar.length ? `<nav class="teacher-subnav" aria-label="${esc(flikar[0].label)}">${flikar.map((t) =>
+    `<a class="tsub${t.key === active ? " active" : ""}" href="${t.hash}"${t.key === active ? ' aria-current="page"' : ""}>${icon(t.icon)}<span>${esc(t.title)}</span></a>`).join("")}</nav>`
+    : `<div class="teacher-topp"></div>`);
+  import("./larare-ram/ram.js").then((m) => m.visaRam(ctx, rad || "", { klasser, elever }), (err) => {
+    console.error("Menyn kunde inte laddas:", err);
+    topp.before(el(`<div class="msg error">Menyn kunde inte laddas – ladda om sidan om en stund.</div>`));
+  });
+  return topp;
 }
 
 /**

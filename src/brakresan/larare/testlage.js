@@ -8,41 +8,44 @@
 // kan därför inte ändras; servern nekar dessutom lärarkonton i alla
 // brakresa*-callables (functions/index.js, test/functions-brakresan*.mjs).
 //
-//   #/larare/material?flik=brakresan                         alla 50, i ämnesgrupper
-//   #/larare/material?flik=brakresan&u=NN[&seed=…]           granska: tio uppgifter med facit och hjälp
-//   #/larare/material?flik=brakresan&u=NN&vy=spela[&seed=…]  spela som en elev (demoBackend)
+//   #/larare/material/spel?flik=brakresan                         alla 50, i ämnesgrupper
+//   #/larare/material/spel?flik=brakresan&u=NN[&seed=…]           granska: tio uppgifter med facit och hjälp
+//   #/larare/material/spel?flik=brakresan&u=NN&vy=spela[&seed=…]  spela som en elev (demoBackend)
 // (förr #/larare/brakresan – omdirigeras, #806)
 // "Ny variant" byter seed – samma seed ger alltid samma tio uppgifter.
-// Ritas som underfliken Bråkresan i Material (teacher-material.js), laddad med import() (#271).
+// Ritas under rubriken Bråkresan på Spel och resor (teacher-material.js), laddad med import() (#271).
 // ============================================================================
 
-import { el, esc, icon, isTeacher, renderGate, teacherHead, teacherNav } from "../../teacher-shared.js";
+import { el, esc, icon, isTeacher, renderGate } from "../../teacher-shared.js";
 import { getParams } from "../../ui.js";
+import { avsnitt, flikar, h, rader } from "../../larare-ui/index.js";
+import { listrad } from "../../larare-undervisning/rad.js";
+import { felText, tillbaka } from "../../larare-undervisning/vy.js";
 import { CHALLENGES, SECTIONS, challengeMeta, extraLabel, isChallengeId } from "../schema/katalog.js";
 import { loadChallenge } from "../utmaningar/index.js";
 import { laddaLarareCss } from "./vy-delat.js";
 
-const HASH = "#/larare/material?flik=brakresan"; // Material → Bråkresan (#806)
+const HASH = "#/larare/material/spel?flik=brakresan"; // Material → Bråkresan (#806)
 const STEG = { orientering: "Orientering", princip: "Princip", modellering: "Modellering", atergang: "Nu provar du själv" };
 const nySeed = () => `larare-${Date.now().toString(36)}-${Math.floor(Math.random() * 1e6).toString(36)}`;
 const rensaSeed = (s) => (typeof s === "string" ? s.replace(/[^A-Za-z0-9_-]/g, "").slice(0, 40) : "");
 const lank = (u, { vy = null, seed = null } = {}) =>
   `${HASH}&u=${u}${vy ? `&vy=${vy}` : ""}${seed ? `&seed=${encodeURIComponent(seed)}` : ""}`;
 
-const BANNER = `<p class="brl-testbanner" role="note">${icon("eye", 16)}
+const BANNER = `<p class="mat-testbanner" role="note">${icon("eye", 18)}
   <span><b>Testläge.</b> Inget sparas: elevernas resultat, mynt, stjärnor, draknivåer och jaktdagar ändras aldrig.</span></p>`;
 
-async function listaHtml() {
+/** Alla 50, i ämnesgrupper: namnet öppnar Granska, knappen Spela. */
+async function lista() {
   const byggda = new Map(await Promise.all(CHALLENGES.map(async (c) => [c.id, !!(await loadChallenge(c.id).catch(() => null))?.implemented])));
-  return SECTIONS.map((s) => `<section class="brl-test-grupp"><h3>${esc(s.name)} <span class="brl-svag">åk ${esc(s.grade)}</span></h3>
-    <ul class="brl-test-lista">${CHALLENGES.filter((c) => c.section === s.id).map((c) => {
-      const extra = extraLabel(c);
-      const klar = byggda.get(c.id);
-      return `<li class="brl-test-rad"><span class="brl-utm-nr">${c.id}</span>
-        <span class="brl-test-namn"><b>${esc(c.name)}</b>${extra ? ` <span class="brl-tag">${esc(extra)}</span>` : ""}<br><span class="brl-svag">${esc(c.goal)}</span></span>
-        ${klar ? `<a class="btn small" href="${lank(c.id)}">Granska</a><a class="btn small ghost" href="${lank(c.id, { vy: "spela" })}">Spela</a>`
-          : `<span class="brl-svag">Byggs</span>`}</li>`;
-    }).join("")}</ul></section>`).join("");
+  const rad = (c) => {
+    const klar = byggda.get(c.id);
+    return listrad({
+      forst: c.id, namn: c.name, under: c.goal, lage: [extraLabel(c), !klar && "Byggs"].filter(Boolean).join(" · "), hash: klar && lank(c.id), fast: !klar,
+      direkt: klar ? [h("a", { class: "lu-knapp uv-direkt", href: lank(c.id, { vy: "spela" }), "aria-label": `Spela: ${c.name}` }, h("span", { class: "lu-knapp-text" }, "Spela"))] : [],
+    });
+  };
+  return SECTIONS.flatMap((s) => [avsnitt(s.name, `åk ${s.grade}`), rader(...CHALLENGES.filter((c) => c.section === s.id).map(rad))]);
 }
 
 /** Granska: tio uppgifter ur EN planerad omgång, med kontroll, hjälp och facit. */
@@ -87,60 +90,62 @@ async function granska(yta, id, seed) {
 }
 
 export async function pageLarareBrakresan(ctx) {
-  ctx.renderTopbar();
   if (!isTeacher()) return renderGate(ctx);
   const p = getParams();
   const id = isChallengeId(p.u) ? p.u : null;
-  const seed = rensaSeed(p.seed) || (id ? `larare-${id}` : "");
-  const vy = p.vy === "spela" ? "spela" : "granska";
   await laddaLarareCss();
-  const sida = el(`<div class="teacher-page teacher-dark brl-testsida"></div>`);
-  if (!ctx.embedded) sida.append(teacherNav(ctx, "material"), teacherHead(ctx, "material")); // Material (#806) har ramen
-  sida.append(el(BANNER));
-  ctx.app.replaceChildren(sida);
-
+  const banner = h("div", { class: "teacher-dark uv-form" }, el(BANNER));
   if (!id) {
-    const panel = el(`<div class="panel"><p class="brl-svag">Välj en utmaning. <b>Granska</b> visar tio uppgifter med facit och hjälp;
-      <b>Spela</b> kör omgången som en elev ser den.</p><div class="spinner">Laddar utmaningarna…</div></div>`);
-    sida.append(panel);
-    panel.querySelector(".spinner").outerHTML = await listaHtml();
-    return;
+    const info = h("p", { class: "lu-brod" }, h("b", {}, "Granska"), " visar tio uppgifter med facit och hjälp. Tryck på en utmaning. ", h("b", {}, "Spela"), " kör omgången som en elev ser den.");
+    const laddar = h("p", { class: "lu-svag", role: "status" }, "Laddar utmaningarna…");
+    ctx.app.replaceChildren(banner, info, laddar);
+    return laddar.replaceWith(...await lista());
   }
+  return visaUtmaning(ctx, banner, id, { vy: p.vy === "spela" ? "spela" : "granska", seed: rensaSeed(p.seed) || `larare-${id}` });
+}
+
+/** En utmaning: Granska och Spela är flikar, och varianten gäller båda. Svarar { destroy }. */
+function visaUtmaning(ctx, banner, id, { vy, seed }) {
   const meta = challengeMeta(id);
-  const panel = el(`<div class="panel brl-test-panel">
-    <div class="brl-test-huvud">
-      <a class="btn small ghost" href="${HASH}">← Alla utmaningar</a>
-      <h3><span class="brl-utm-nr">${id}</span> ${esc(meta.name)}</h3>
-      <nav class="brl-delar" aria-label="Läge">
-        <a class="brl-del${vy === "granska" ? " active" : ""}" href="${lank(id, { seed })}"${vy === "granska" ? ' aria-current="page"' : ""}>Granska med facit</a>
-        <a class="brl-del${vy === "spela" ? " active" : ""}" href="${lank(id, { vy: "spela", seed })}"${vy === "spela" ? ' aria-current="page"' : ""}>Spela som elev</a>
-      </nav>
-      <form class="brl-seed"><label for="brl-seed">Variant</label>
-        <input id="brl-seed" class="input" value="${esc(seed)}" maxlength="40" spellcheck="false">
-        <button type="submit" class="btn small ghost">Visa</button>
-        <button type="button" class="btn small brl-ny">Ny variant</button></form>
-    </div>
-    <p class="brl-svag">${esc(meta.goal)} Samma variant ger alltid samma tio uppgifter.</p>
-    <div class="brl-ljus"><div class="spinner">Bygger uppgifterna…</div></div>
-  </div>`);
-  sida.append(panel);
-  const gaTill = (s) => ctx.go(lank(id, { vy: vy === "spela" ? "spela" : null, seed: s }));
-  panel.querySelector(".brl-seed").addEventListener("submit", (e) => {
-    e.preventDefault();
-    gaTill(rensaSeed(panel.querySelector("#brl-seed").value) || nySeed());
-  });
-  panel.querySelector(".brl-ny").addEventListener("click", () => gaTill(nySeed()));
-  const yta = panel.querySelector(".brl-ljus");
-  try {
-    if (vy === "granska") return await granska(yta, id, seed);
-    const [{ demoBackend }, { createUtmaningsvy }] = await Promise.all([import("../omgang-backend.js"), import("../omgang.js")]);
-    await createUtmaningsvy(yta, {
-      challengeId: id, backend: demoBackend(id, { seed }),
-      onBack: () => ctx.go(HASH),
-      onOpen: (nytt) => ctx.go(lank(nytt, { vy: "spela" })),
-      onReward: () => {},
-    });
-  } catch (err) {
-    yta.replaceChildren(el(`<div class="msg error">Kunde inte visa utmaningen: ${esc(err.message)}</div>`));
+  let omgang = null; // omgången i Spela, som ska städas när den byts ut
+  const falt = h("input", { type: "text", maxlength: "40", spellcheck: "false", value: seed });
+  const visa = (s) => {
+    seed = falt.value = s;
+    f.panel.replaceChildren(yta());
+    history.replaceState(history.state, "", lank(id, { vy: vy === "spela" ? "spela" : null, seed }));
+  };
+  function yta() {
+    omgang?.destroy();
+    omgang = null;
+    const rot = h("div", { class: "brl-ljus" }, h("p", { class: "lu-svag", role: "status" }, "Bygger uppgifterna…"));
+    (vy === "granska" ? granska(rot, id, seed) : spela(ctx, rot, id, seed).then((o) => (rot.isConnected ? (omgang = o) : o.destroy())))
+      .catch((err) => rot.replaceChildren(felText(`Kunde inte visa utmaningen: ${err.message}`)));
+    return h("div", { class: "lu-orord" }, rot);
   }
+  const f = flikar({
+    namn: "Läge", vald: vy, val: [{ id: "granska", text: "Granska med facit" }, { id: "spela", text: "Spela som elev" }],
+    rita: (ny) => ((vy = ny), yta()),
+    onByt: () => history.replaceState(history.state, "", lank(id, { vy: vy === "spela" ? "spela" : null, seed })),
+  });
+  ctx.app.replaceChildren(banner,
+    h("p", {}, tillbaka("Alla utmaningar", HASH)),
+    avsnitt(`${id} ${meta.name}`), h("p", { class: "lu-svag" }, `${meta.goal} Samma variant ger alltid samma tio uppgifter.`),
+    h("div", { class: "teacher-dark uv-form" }, h("form", { class: "ma-radform mat-variant", on: { submit: (e) => {
+      e.preventDefault();
+      visa(rensaSeed(falt.value) || nySeed());
+    } } }, h("label", {}, "Variant ", falt), h("button", { type: "submit", class: "btn ghost" }, "Visa"),
+    h("button", { type: "button", class: "btn ghost", on: { click: () => visa(nySeed()) } }, "Ny variant"))),
+    f.el);
+  return { destroy: () => omgang?.destroy() };
+}
+
+/** Spela omgången som en elev: samma vy, med demo.js i stället för servern. */
+async function spela(ctx, yta, id, seed) {
+  const [{ demoBackend }, { createUtmaningsvy }] = await Promise.all([import("../omgang-backend.js"), import("../omgang.js")]);
+  return createUtmaningsvy(yta, {
+    challengeId: id, backend: demoBackend(id, { seed }),
+    onBack: () => ctx.go(HASH),
+    onOpen: (nytt) => ctx.go(lank(nytt, { vy: "spela" })),
+    onReward: () => {},
+  });
 }

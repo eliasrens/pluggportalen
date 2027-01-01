@@ -1,0 +1,15 @@
+/* ==========================================================================
+   Läxor (#996): listan och detaljerna, enligt skissen M2. Raden: vy.css
+   (.uv-rad). Formulärets delar: styles/59-laxor-larare.css.
+   ========================================================================== */
+.lxl-sida .lxl-lage, .lxl-sida .lxl-klara { display: flex; align-items: center; gap: var(--lu-avst-16); }
+.lxl-sida .lxl-klara:empty { display: none; }
+.lxl-sida .lxl-arkiv .lu-radnamn { color: var(--lu-text-svag); }
+
+.lxl-sida .lxl-beskrivning { white-space: pre-line; overflow-wrap: anywhere; }
+.lxl-sida .lxl-oversikt { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--lu-avst-12); justify-items: start; }
+.lxl-sida .lxl-summa { display: flex; flex-wrap: wrap; align-items: center; gap: var(--lu-avst-8) var(--lu-avst-12); width: 100%; }
+.lxl-sida .lxl-rulla { width: 100%; overflow-x: auto; }
+.lxl-sida .lxl-rulla .lu-cell { white-space: nowrap; }
+.lxl-sida .lxl-ja { display: inline-flex; align-items: center; gap: var(--lu-avst-8); color: var(--lu-markering); }
+.lxl-sida .lxl-natt { color: var(--lu-markering); font-weight: 600; }

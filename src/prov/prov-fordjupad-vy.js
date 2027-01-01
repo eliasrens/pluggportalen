@@ -73,9 +73,9 @@ export async function skrivUtElever(v, uids) {
 export function verktyg(v) {
   const knapp = (text, titel, fn) => h("button", { type: "button", class: "btn ghost small", text, title: titel, on: { click: fn } });
   return h("div", { class: "provl-st-utverktyg", role: "group", "aria-label": "Exportera och skriv ut" },
-    knapp("⬇ Exportera CSV", "Klassens resultat som CSV: elev, poäng per fråga, total och nivå", () => exporteraCsv(v)),
-    knapp("🖨 Skriv ut provet", "Provet på papper med namnrad och skrivlinjer – facit på ett eget blad om du vill", () => skrivUtProvet(v)),
-    knapp("🖨 Skriv ut resultat", `Alla ${v.med.length} elevers rättade prov, en elev per sida`, () => skrivUtElever(v, v.med)));
+    knapp("Exportera CSV", "Klassens resultat som CSV: elev, poäng per fråga, total och nivå", () => exporteraCsv(v)),
+    knapp("Skriv ut provet", "Provet på papper med namnrad och skrivlinjer – facit på ett eget blad om du vill", () => skrivUtProvet(v)),
+    knapp("Skriv ut resultat", `Alla ${v.med.length} elevers rättade prov, en elev per sida`, () => skrivUtElever(v, v.med)));
 }
 
 // --- per fråga ---------------------------------------------------------------------

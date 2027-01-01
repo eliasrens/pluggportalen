@@ -1,0 +1,20 @@
+/* Material → Spel och resor: det runt spelen. Själva spelen har elevens utseende (.lu-orord). */
+.ma-sida .mat-hint { max-width: 720px; margin: var(--lu-avst-8) 0 var(--lu-avst-16); }
+.ma-sida .mat-hint a { color: var(--lu-markering); }
+.ma-sida .mat-testbanner { display: flex; align-items: center; gap: var(--lu-avst-12); max-width: 860px; margin: 0 0 var(--lu-avst-16); color: var(--lu-text); font-size: var(--lu-text-2); }
+.ma-sida .mat-testbanner .t-icon { flex: none; color: var(--lu-text-svag); }
+.ma-sida .mat-ekv-val { display: flex; align-items: center; gap: var(--lu-avst-12); font-size: var(--lu-text-2); }
+.ma-sida .mat-variant label { display: flex; flex: 0 1 320px; align-items: center; gap: var(--lu-avst-12); font-size: var(--lu-text-2); }
+.ma-sida .mat-variant input { flex: 1; min-width: 0; }
+
+.ma-sida .mat-info p { max-width: 720px; }
+.ma-sida .mat-niva-tabell { width: 100%; max-width: 420px; border-collapse: collapse; font-size: var(--lu-text-2); }
+.ma-sida .mat-niva-tabell :is(th, td) { padding: var(--lu-avst-8) 0; border-bottom: 1px solid var(--lu-linje); text-align: left; }
+.ma-sida .mat-niva-tabell th { color: var(--lu-text-svag); font-weight: 550; }
+
+/* Schackvyerna är elevens och ljusa */
+.ma-sida .mat-schack .schack-rot { padding: var(--lu-avst-16); border-radius: var(--lu-horn-3); background: var(--ljus); color: var(--text); }
+/* Brädet är minst 320 px brett: på mobil får det plats med lika mycket luft på båda sidor. */
+@media (max-width: 480px) { .ma-sida .mat-schack .schack-rot { padding-inline: var(--lu-avst-4); } }
+/* "‹ Till Schack" på nivåvalet går till samma sida i provläget – dold där (i partiet leder den tillbaka till nivåvalet). */
+.ma-sida .mat-schack .schack-sida > .schack-tillbaka { display: none; }

@@ -1,30 +1,36 @@
 // ============================================================================
-// Lärarsidan – panelen för EN elev i "Anpassningar per elev" (md-anpassningar-panel.js) · #867
+// Lärarsidan – Matchdagens inställningar för en elev eller hela klassen (md-anpassningar-panel.js) · #867
 // ----------------------------------------------------------------------------
 // Spec §1.2: Matchdagen på/av, frågekällor (Plugga-områden, multiplikationstabeller
 // 0–10, Räkna-områden), svarssätt, klocka, lugnt läge, påminnelse om paus och
-// Återställ lagnamn. Spara = EN batch (md-inst-data.js sparaAnpassning).
+// Återställ lagnamn. Visas i elevens detaljer (Klassen → Elever) och för klassen.
+// #995: reglagen och valen (på/av, lästext, svarssätt, klocka, lugnt läge, paus) sparas direkt,
+// en skrivning var. Områden och tabeller har Spara, för dem ändrar man flera åt gången.
+// En skrivning i taget: två snabba val skriver aldrig över varandra.
 // Plugga-områden = områden med quiz eller par; Räkna = områden med generator
 // (areaContentFlags, samma grind som elevens lägen). Klassens tilldelade områden
 // och redan valda står överst i sitt ämne, och de ämnena är utfällda.
 // Återställ lagnamn (#869): bara klubb.namn i matchdagen/{uid} (md-lagnamn.js) –
 // har eleven inte startat något lag än står det i svaret.
 // Hela klassen (#876, elev = null): samma formulär för classes/{id}.matchdagenInst och
-// Matchdagen för klassen (enabledModules) – md-inst-data.js sparaKlass. En elev utan egna
-// inställningar visar klassens (annars tabellerna 0–10); Spara skriver egna bara om
-// läraren ändrat något. "Följ klassens inställningar" raderar elevens egna.
+// Matchdagen för klassen (enabledModules) – md-inst-data.js sparaKlass, sparaKlassPa. En elev utan
+// egna inställningar visar klassens (annars tabellerna 0–10) och får egna först när läraren
+// ändrar något annat än på/av. "Följ klassens inställningar" raderar elevens egna.
 // #899 (Veckoschema A.2–A.3): överst bland frågekällorna "Samma som Plugga" (foljPlugga, standard)
 // eller "Välj områden själv". I det senare står ett valt område som är dolt för klassen kvar, gråat
 // ("Dolt för klassen – används inte just nu"). Ger valen inga frågor alls efter filtret står det
 // överst med knappen "Byt till Samma som Plugga". Synligheten = klassens assignedAreas (tom = allt),
 // samma regel som eleven och servern (delat/md-synlighet.js) – räknas ur biblioteket, ingen läsning.
-// #905: under källorna kryssrutan "Visa lästext till frågorna" (lastext, samma text som Live) – ikryssad
-// som standard; gråad ("Inga valda områden har lästexter") när inget av områdena som används
-// (effektivaKallor – dolda räknas inte) har frågor med lästext. Ett gråat val sparas som det var.
+// #905: "Visa lästext till frågorna" (lastext, samma text som Live) – på som standard; avstängd
+// ("Inga valda områden har lästexter") när inget av områdena som används (effektivaKallor – dolda
+// räknas inte) har frågor med lästext. Ett avstängt val sparas som det var.
 // ============================================================================
 
 import { el, esc, errText, icon } from "../../teacher-shared.js";
 import { areaContentFlags } from "../../gamemode-visibility.js";
+import { osparat, reglage } from "../../larare-ui/index.js";
+import { direktval } from "../../larare-klassen/direktval.js";
+import { iTur, vantar } from "../../larare-klassen/tur.js";
 import {
   KLOCKA_VAL, MAX_OMRADEN, PAUS_VAL, STANDARD_FRAGOR, TABELLER, elevPa, harKallor, klassInst, klassPa, normalizeInst, omradeNyckel,
   sammaInst, sammanfattning,
@@ -32,6 +38,7 @@ import {
 import { arSynligt, effektivaKallor, pluggaKallor } from "../delat/md-synlighet.js";
 import { raderUrBibliotek } from "../md-synlig.js";
 import { hasPassage } from "../../live/modes/quiz-passage.js";
+import { onAuthChange } from "../../auth.js";
 
 export const DOLT_TEXT = "Dolt för klassen – används inte just nu";
 export const LASTEXT_TEXT = "Visa lästext till frågorna";
@@ -46,6 +53,10 @@ function lastextOmraden(library) {
   }
   return ut;
 }
+
+/** Elev → inställningarna som sparades medan klassens kö väntade: panelen kan ha öppnats igen innan de var framme. */
+const nyssSparat = new Map();
+onAuthChange(() => nyssSparat.clear()); // nästa lärare i samma flik (#999)
 
 const antalText = (n) => (n ? `${n} ${n === 1 ? "vald" : "valda"}` : "");
 
@@ -76,13 +87,13 @@ function grupper(library, cls, valda, passar) {
 }
 
 function omradesHtml(typ, gs) {
-  if (!gs.length) return `<p class="hint">Det finns inga sådana områden än.</p>`;
+  if (!gs.length) return `<p class="lu-svag">Det finns inga sådana områden än.</p>`;
   return gs.map(({ subj, areas }) => {
     const n = areas.filter((a) => a.vald).length;
     const oppen = areas.some((a) => a.vald || a.klassens);
     return `<details class="mda-amne"${oppen ? " open" : ""}>
       <summary>${esc(subj.icon || "📚")} ${esc(subj.name || subj.id)} <span class="mda-antal" data-antal>${antalText(n)}</span></summary>
-      <div class="mda-kryss">${areas.map((a) => `<label class="mda-val${a.dolt ? " mda-dolt" : ""}${a.dolt && a.vald ? " mda-dolt-vald" : ""}"><input type="checkbox" data-${typ}="${esc(a.nyckel)}"${a.vald ? " checked" : ""} />
+      <div class="mda-kryss">${areas.map((a) => `<label class="mda-val${a.dolt ? " mda-dolt" : ""}${a.dolt && a.vald ? " mda-dolt-vald" : ""}"><input type="checkbox" class="lu-kryss" data-${typ}="${esc(a.nyckel)}"${a.vald ? " checked" : ""} />
         <span>${esc(a.namn)}${a.klassens ? ' <small class="mda-tagg">klassens</small>' : ""}${a.dolt ? ` <small class="mda-dolt-text">${DOLT_TEXT}</small>` : ""}</span></label>`).join("")}</div>
     </details>`;
   }).join("");
@@ -91,200 +102,257 @@ function omradesHtml(typ, gs) {
 /**
  * Rita panelen för `elev` (null = hela klassen, #876) i `host`.
  * @param {object} ctx
- * @param {{cls:object, elev:object|null, host:HTMLElement, avbryt:{aborted:boolean},
- *   loadLibrary:Function, onSaved:Function}} o
+ * @param {{cls:object, elev:object|null, host:HTMLElement, avbryt:{aborted:boolean, spola?:Function, synkaPa?:Function},
+ *   loadLibrary:Function, onSaved:Function}} o  avbryt: panelen fyller i spola() (sparar ett val som väntar,
+ *   när ytan stängs) och synkaPa() (på/av har ändrats någon annanstans)
  */
 export async function renderPanel(ctx, o) {
   const { cls, elev, host, avbryt, loadLibrary, onSaved } = o;
-  host.replaceChildren(el(`<div class="spinner">Laddar inställningar…</div>`));
-  let inst, library;
+  host.replaceChildren(el(`<p class="lu-svag" role="status">Laddar inställningar…</p>`));
+  let inst, library, data;
   try {
-    const data = await import("../md-inst-data.js");
+    data = await import("../md-inst-data.js");
     // Klassens inställningar ligger på klassdokumentet – ingen läsning.
     [inst, library] = await Promise.all([elev ? data.lasInst(elev.id) : klassInst(cls), loadLibrary()]);
   } catch (err) {
-    if (!avbryt.aborted) host.replaceChildren(el(`<p class="err-inline">Kunde inte ladda inställningarna: ${esc(errText(err))}</p>`));
+    if (!avbryt.aborted) host.replaceChildren(el(`<p class="lu-fel" role="alert">Kunde inte ladda inställningarna: ${esc(errText(err))}</p>`));
     return;
   }
   if (avbryt.aborted) return;
-  const egna = !!inst;
+  if (elev && !vantar(cls.id)) nyssSparat.delete(elev.id);
+  let egna = !!inst;
   const arvd = elev && !egna ? klassInst(cls) : null; // vad en elev utan egna spelar med
-  const i = inst || arvd || normalizeInst(STANDARD_FRAGOR);
+  let i = inst || arvd || normalizeInst(STANDARD_FRAGOR); // det som gäller just nu
+  // Utan några inställningar alls blir det tabellerna 0–10 om klassen inte ser något med underlag.
+  let standard = elev ? !egna && !arvd : !inst;
   const namn = elev ? esc(elev.namn || elev.username || elev.id) : "";
-  const kalla = !elev ? "" : egna
-    ? `<p class="hint mda-kalla">${namn} har egna inställningar, som gäller före klassens.
-        <button type="button" class="btn ghost small" data-folj>Följ klassens inställningar</button></p>`
-    : `<p class="hint mda-kalla">${namn} följer ${arvd ? "klassens inställningar" : "standard (Samma som Plugga) – klassen har inga inställningar än"}.
-        Ändrar du något här får ${namn} egna.</p>`;
-  const paRad = elev
-    ? `<label class="mda-pa"><input type="checkbox" name="pa"${elevPa(cls, elev.id) ? " checked" : ""} />
-      <span><b>Matchdagen</b> för ${namn}<small>${klassPa(cls) ? "Matchdagen är redan på för hela klassen." : "Syns under Öva i elevens meny. Klasskamraterna ser den inte."}</small></span></label>`
-    : `<label class="mda-pa"><input type="checkbox" name="pa"${klassPa(cls) ? " checked" : ""} />
-      <span><b>Matchdagen</b> för hela ${esc(cls.name || cls.id)}<small>Alla elever i klassen ser den under Öva (samma som i Vad eleverna ser).
-        Inställningarna gäller elever utan egna.</small></span></label>`;
+  const kallaHtml = () => (egna
+    ? `${namn} har egna inställningar, som gäller före klassens.
+        <button type="button" class="lu-knapp lu-knapp-lank" data-folj><span class="lu-knapp-text">Följ klassens inställningar</span></button>`
+    : `${namn} följer ${arvd ? "klassens inställningar" : "standard (Samma som Plugga) – klassen har inga inställningar än"}.
+        Ändrar du något av det här nedanför får ${namn} egna.`);
+  const paText = elev
+    ? `<b>Matchdagen</b> för ${namn}<span class="lu-hjalp" data-pa-hjalp></span>`
+    : `<b>Matchdagen</b> för hela ${esc(cls.name || cls.id)}<span class="lu-hjalp">Alla elever i klassen ser den under Öva.
+        Inställningarna gäller elever utan egna.</span>`;
   // "Samma som Plugga" för klassen (#899): de synliga områdena med underlag, ur biblioteket.
   const synliga = klassensSynliga(cls);
   const plugga = pluggaKallor(raderUrBibliotek(library, synliga));
-  // Utan några inställningar alls blir det tabellerna 0–10 om klassen inte ser något med underlag.
-  const standard = elev ? !egna && !arvd : !inst;
+  const reglagerad = (namnet, text) => `<div class="lu-reglagerad" data-reglage="${namnet}"><span class="lu-vaxer">${text}</span></div>`;
   const box = el(`<form class="mda-form" novalidate>
+    ${reglagerad("pa", paText)}
+    ${elev ? `<p class="lu-svag mda-kalla" data-kalla></p>` : ""}
     <div class="mda-tom" data-tom role="status" hidden>
       <span data-tom-valj><b>Inga frågor just nu.</b> Inget av det som är valt syns för klassen, så eleven kan inte spela.</span>
       <span data-tom-folj hidden><b>Inga frågor just nu.</b> Klassen ser inga områden med frågor. Välj multiplikationstabeller
         eller områden under Vad eleverna ser.</span>
-      <button type="button" class="btn gron small" data-byt-plugga>Byt till Samma som Plugga</button>
+      <button type="button" class="lu-knapp" data-byt-plugga><span class="lu-knapp-text">Byt till Samma som Plugga</span></button>
     </div>
-    ${paRad}
-    ${kalla}
 
-    <fieldset class="mda-del"><legend>Frågekällor</legend>
-      <p class="hint">Frågorna blir aldrig svårare högre upp i divisionerna. Det kommer aldrig frågor från ett område som är dolt för klassen.</p>
+    <fieldset class="mda-del mda-fragor"><legend>Frågekällor</legend>
       <div class="mda-rad-val mda-folj">
         ${radio("folj", "1", "Samma som Plugga – frågor från de områden eleven ser just nu <small>(rekommenderat)</small>", i.foljPlugga)}
         ${radio("folj", "0", "Välj områden själv", !i.foljPlugga)}
       </div>
-      <p class="hint mda-folj-info" data-folj-info>${esc(pluggaInfo(plugga))}</p>
+      <p class="lu-hjalp mda-folj-info" data-folj-info>${esc(pluggaInfo(plugga))}</p>
       <div data-valj-sjalv>
         <h4>Plugga-områden</h4>${omradesHtml("omrade", grupper(library, cls, i.omraden, (h) => h.quiz || h.pairs))}
         <h4>Räkna</h4>${omradesHtml("rakna", grupper(library, cls, i.rakna, (h) => h.generator))}
       </div>
-      <label class="mda-val mda-lastext"><input type="checkbox" name="lastext"${i.lastext ? " checked" : ""} />
-        <span>${LASTEXT_TEXT} <small data-lastext-info>${LASTEXT_INFO}</small></span></label>
       <h4>Multiplikationstabeller</h4>
-      <div class="mda-kryss mda-tabeller">${TABELLER.map((t) => `<label class="mda-val mda-tal"><input type="checkbox" data-tabell="${t}"${i.tabeller.includes(t) ? " checked" : ""} /><span>${t}</span></label>`).join("")}</div>
-      <p class="hint">Tabellerna går att ha med i båda lägena.</p>
+      <div class="mda-kryss mda-tabeller">${TABELLER.map((t) => `<label class="mda-val mda-tal"><input type="checkbox" class="lu-kryss" data-tabell="${t}"${i.tabeller.includes(t) ? " checked" : ""} /><span>${t}</span></label>`).join("")}</div>
     </fieldset>
+    <p class="lu-svag mda-resultat" role="status"></p>
+    ${reglagerad("lastext", `${LASTEXT_TEXT}<span class="lu-hjalp" data-lastext-info>${LASTEXT_INFO}</span>`)}
 
-    <fieldset class="mda-del"><legend>Svarssätt</legend>
+    <fieldset class="mda-del" data-direkt="svarssatt"><legend>Svarssätt</legend>
       <div class="mda-rad-val">${radio("svarssatt", "flerval", "Flerval <small>(standard)</small>", i.svarssatt === "flerval")}${radio("svarssatt", "skriv", "Skriv själv", i.svarssatt === "skriv")}</div>
-      <p class="hint">Skriv själv gäller där källan stödjer det, annars blir det flerval.</p>
+      <p class="lu-hjalp">Skriv själv gäller där källan stödjer det, annars blir det flerval.</p>
     </fieldset>
-    <fieldset class="mda-del"><legend>Klocka på frågorna</legend>
+    <fieldset class="mda-del" data-direkt="klocka"><legend>Klocka på frågorna</legend>
       <div class="mda-rad-val">${KLOCKA_VAL.map((k) => radio("klocka", k, k ? `${k} sekunder` : "Av <small>(standard)</small>", i.klocka === k)).join("")}</div>
     </fieldset>
-    <fieldset class="mda-del"><legend>Lugnt läge</legend>
-      <label class="mda-val"><input type="checkbox" name="lugnt"${i.lugnt ? " checked" : ""} /><span>På – färre effekter, ingen publik som jublar och inga skakningar</span></label>
-    </fieldset>
-    <fieldset class="mda-del"><legend>Påminnelse om paus</legend>
+    <fieldset class="mda-del" data-direkt="paus"><legend>Påminnelse om paus</legend>
       <div class="mda-rad-val">${PAUS_VAL.map((p) => radio("paus", p, p ? `${p} minuter${p === 60 ? " <small>(standard)</small>" : ""}` : "Av", i.paus === p)).join("")}</div>
-      <p class="hint">Efter den tiden visas "Bra jobbat! Dags för en paus." efter nästa slutsignal. Den spärrar ingenting.</p>
+      <p class="lu-hjalp">"Bra jobbat! Dags för en paus." visas efter nästa slutsignal. Den spärrar ingenting.</p>
     </fieldset>
-    ${elev ? `<fieldset class="mda-del"><legend>Lagnamn</legend>
-      <button type="button" class="btn ghost small" data-lagnamn disabled>${icon("pencil", 16)}<span>Återställ lagnamn</span></button>
+    ${reglagerad("lugnt", `Lugnt läge<span class="lu-hjalp">Färre effekter, ingen publik som jublar och inga skakningar</span>`)}
+    ${elev ? `<div class="mda-lagnamn">
+      <button type="button" class="lu-knapp" data-lagnamn disabled>${icon("pencil", 16)}<span class="lu-knapp-text">Återställ lagnamn</span></button>
       <span class="mda-lagnamn-status" role="status"></span>
-      <p class="hint">Om eleven skriver något olämpligt. Lagnamnet blir då Pluggporten FC.</p>
-    </fieldset>` : ""}
-
-    <div class="mda-spara">
-      <button type="submit" class="btn gron small">${icon("save", 16)}<span>Spara</span></button>
-      <span class="mda-resultat" role="status"></span>
-    </div>
+      <p class="lu-hjalp">Om eleven skriver något olämpligt. Lagnamnet blir då Pluggporten FC.</p>
+    </div>` : ""}
   </form>`);
+  box.addEventListener("submit", (e) => e.preventDefault());
 
+  // --- Sparningen: en i taget i klassens kö, och alltid utifrån det som senast sparades ------
+  const vem = elev ? "eleven" : "eleverna";
   const resultat = box.querySelector(".mda-resultat");
-  if (elev) import("./md-lagnamn.js").then(({ kopplaAterstall }) => kopplaAterstall(box.querySelector("[data-lagnamn]"),
-    { uid: elev.id, elevNamn: elev.namn || "Eleven", status: box.querySelector(".mda-lagnamn-status") }));
-  box.querySelector("[data-folj]")?.addEventListener("click", async (e) => {
-    const knapp = e.currentTarget;
-    knapp.disabled = true;
-    try {
-      await (await import("../md-inst-data.js")).foljKlassen(elev.id);
-      if (!avbryt.aborted) renderPanel(ctx, o);
-    } catch (err) {
-      knapp.disabled = false;
-      resultat.innerHTML = `<span class="err-inline">Kunde inte ändra: ${esc(errText(err))}</span>`;
-    }
-  });
-  const las = () => {
-    const kryss = (attr) => [...box.querySelectorAll(`input[data-${attr}]:checked`)].map((c) => c.dataset[attr]);
-    // Ett sparat område som inte visas (borttaget eller utan innehåll just nu) behålls –
-    // läraren kan inte ha bockat ur det. md-fragor.js (1b) hoppar över det som saknas.
-    const dolda = (attr, sparade) => {
-      const visade = new Set([...box.querySelectorAll(`input[data-${attr}]`)].map((c) => c.dataset[attr]));
-      return sparade.filter((k) => !visade.has(k));
-    };
-    const val = (n) => box.querySelector(`input[name="${n}"]:checked`)?.value;
-    return {
-      pa: box.querySelector('input[name="pa"]').checked,
-      inst: {
-        omraden: [...kryss("omrade"), ...dolda("omrade", i.omraden)], rakna: [...kryss("rakna"), ...dolda("rakna", i.rakna)],
-        tabeller: kryss("tabell").map(Number),
-        svarssatt: val("svarssatt"), klocka: Number(val("klocka")), paus: Number(val("paus")),
-        lugnt: box.querySelector('input[name="lugnt"]').checked,
-        foljPlugga: val("folj") === "1",
-        lastext,
-      },
-    };
+  const senast = () => (elev ? nyssSparat.get(elev.id) : klassInst(cls)) || i;
+  const val = (vad) => ({ vad: `${vad} för ${elev ? elev.namn || elev.username || elev.id : "hela klassen"}`, vid: box });
+  /** Spara en ändring av inställningarna. En elev utan egna får egna nu. */
+  const spara = async (andring) => {
+    i = await iTur(cls, async () => {
+      const inst = { ...senast(), ...andring };
+      if (!elev) return data.sparaKlass(cls, { pa: klassPa(cls), inst });
+      const sparad = await data.sparaAnpassning(cls, elev.id, { pa: elevPa(cls, elev.id), inst });
+      nyssSparat.set(elev.id, sparad);
+      return sparad;
+    }, val("Matchdagens inställningar"));
+    egna = true;
+    standard = false;
+    ritaKalla();
+    onSaved();
   };
-  // Lästexten (#905): lärarens val, oavsett om rutan just nu är gråad.
-  let lastext = i.lastext;
-  const medLastext = lastextOmraden(library);
-  const lastextCb = box.querySelector('input[name="lastext"]');
+  const sparaPa = async (pa) => {
+    const vad = `Matchdagen ${pa ? "på" : "av"}`;
+    if (elev) await iTur(cls, () => data.sparaAnpassning(cls, elev.id, { pa, inst: null }), val(vad)); // bara på/av – eleven följer klassen vidare
+    else await iTur(cls, () => data.sparaKlassPa(cls, pa), val(vad));
+    onSaved();
+    resultat.textContent = pa && !harKallor(anvands(i)) ? `Välj frågor, annars kan ${vem} inte spela.` : "";
+  };
+
+  const satta = (namnet, r) => box.querySelector(`[data-reglage="${namnet}"]`).append(r.sparat, r.knapp, r.fel);
+  const pa = reglage({ namn: elev ? `Matchdagen för ${elev.namn || elev.username || elev.id}` : "Matchdagen för hela klassen", pa: elev ? elevPa(cls, elev.id) : klassPa(cls), spara: sparaPa });
+  const lastext = reglage({ namn: LASTEXT_TEXT, pa: i.lastext, spara: (ja) => spara({ lastext: ja }).finally(() => setTimeout(synka)) }); // områdena kan ha ändrats under tiden
+  const lugnt = reglage({ namn: "Lugnt läge", pa: i.lugnt, spara: (ja) => spara({ lugnt: ja }) });
+  satta("pa", pa);
+  satta("lastext", lastext);
+  satta("lugnt", lugnt);
+  const synkaPa = () => {
+    pa.satt(elev ? elevPa(cls, elev.id) : klassPa(cls));
+    const hjalp = box.querySelector("[data-pa-hjalp]");
+    if (hjalp) hjalp.textContent = klassPa(cls) ? "Matchdagen är redan på för hela klassen." : "Syns under Öva i elevens meny. Klasskamraterna ser den inte.";
+  };
+  synkaPa();
+
+  const vald = (n) => box.querySelector(`input[name="${n}"]:checked`)?.value;
+  const direkta = [["svarssatt", String], ["klocka", Number], ["paus", Number]].map(([n, typ]) => {
+    const falt = box.querySelector(`[data-direkt="${n}"]`);
+    const v = direktval(falt, {
+      las: () => typ(vald(n)),
+      satt: (varde) => (falt.querySelector(`input[value="${varde}"]`).checked = true),
+      spara: (varde) => spara({ [n]: varde }),
+    });
+    falt.append(v.kvitto, v.fel);
+    return v;
+  });
+  Object.assign(avbryt, { synkaPa: () => { synkaPa(); synkaInst(); }, spola: () => direkta.forEach((v) => v.spola()) });
+
+  // --- Frågorna: Samma som Plugga eller egna områden, och tabellerna, med Spara --
+  const kryss = (attr) => [...box.querySelectorAll(`input[data-${attr}]:checked`)].map((c) => c.dataset[attr]);
+  // Ett sparat område som inte visas (borttaget eller utan innehåll just nu) behålls –
+  // läraren kan inte ha bockat ur det. md-fragor.js (1b) hoppar över det som saknas.
+  const dolda = (attr, sparade) => {
+    const visade = new Set([...box.querySelectorAll(`input[data-${attr}]`)].map((c) => c.dataset[attr]));
+    return sparade.filter((k) => !visade.has(k));
+  };
+  const las = () => ({
+    foljPlugga: vald("folj") === "1",
+    omraden: [...kryss("omrade"), ...dolda("omrade", i.omraden)], rakna: [...kryss("rakna"), ...dolda("rakna", i.rakna)],
+    tabeller: kryss("tabell").map(Number),
+  });
+  const visaSparat = () => {
+    box.querySelector(`input[name="folj"][value="${i.foljPlugga ? 1 : 0}"]`).checked = true;
+    for (const [attr, lista] of [["omrade", i.omraden], ["rakna", i.rakna], ["tabell", i.tabeller.map(String)]]) {
+      box.querySelectorAll(`input[data-${attr}]`).forEach((c) => (c.checked = lista.includes(c.dataset[attr])));
+    }
+    synka();
+  };
+  const sparaFragor = async () => {
+    const falt = [...box.querySelectorAll(".mda-fragor input")].filter((f) => !f.disabled);
+    falt.forEach((f) => (f.disabled = true)); // det som sparas är det som syns
+    try {
+      await spara(las());
+    } finally {
+      falt.forEach((f) => (f.disabled = false));
+    }
+    resultat.textContent = `Nu: ${sammanfattning(i)}${harKallor(anvands(i)) ? "" : ` – välj frågor, annars kan ${vem} inte spela`}`;
+    synka();
+  };
+  const osparad = osparat({ onSpara: sparaFragor, onAngra: visaSparat });
+  box.querySelector(".mda-fragor").append(osparad.el);
+
   // Läget (Samma som Plugga / Välj själv), de gråade dolda och "Inga frågor just nu" följer formuläret.
+  const medLastext = lastextOmraden(library);
+  const anvands = (v) => effektivaKallor(normalizeInst(v), { synliga, plugga, standard: standard && sammaInst(v, i) });
   const tom = box.querySelector("[data-tom]");
-  const synka = () => {
-    const v = las().inst;
+  function synka() {
+    const v = { ...i, ...las() };
+    const kallor = anvands(v);
     box.querySelector("[data-valj-sjalv]").hidden = v.foljPlugga;
     box.querySelector("[data-folj-info]").hidden = !v.foljPlugga;
     box.querySelectorAll(".mda-dolt").forEach((l) => l.classList.toggle("mda-dolt-vald", l.querySelector("input").checked));
-    const anvands = effektivaKallor(normalizeInst(v), { synliga, plugga, standard: standard && sammaInst(v, i) });
+    // Antalet valda per ämne följer kryssen.
+    box.querySelectorAll(".mda-amne").forEach((a) => (a.querySelector("[data-antal]").textContent = antalText(a.querySelectorAll("input:checked").length)));
     // Lästexten: bara områdena som faktiskt används (inte de dolda) räknas.
-    const har = anvands.omraden.some((k) => medLastext.has(k));
-    lastextCb.disabled = !har;
-    lastextCb.checked = har && lastext;
-    lastextCb.closest(".mda-lastext").classList.toggle("mda-gra", !har);
+    const har = kallor.omraden.some((k) => medLastext.has(k));
+    lastext.knapp.disabled = !har;
+    lastext.satt(har && i.lastext);
     box.querySelector("[data-lastext-info]").textContent = har ? LASTEXT_INFO : LASTEXT_INGA;
-    tom.hidden = harKallor(anvands);
+    tom.hidden = harKallor(kallor);
     tom.querySelector("[data-tom-valj]").hidden = v.foljPlugga;
     tom.querySelector("[data-tom-folj]").hidden = !v.foljPlugga;
     tom.querySelector("[data-byt-plugga]").hidden = v.foljPlugga;
-  };
-  // Antalet valda per ämne följer kryssen; ändrat = "Sparat" bort.
-  box.addEventListener("change", (e) => {
-    resultat.innerHTML = "";
-    if (e.target === lastextCb) lastext = lastextCb.checked;
-    const amne = e.target.closest(".mda-amne");
-    if (amne) {
-      const n = amne.querySelectorAll("input:checked").length;
-      amne.querySelector("[data-antal]").textContent = antalText(n);
-    }
+  }
+  box.querySelector(".mda-fragor").addEventListener("change", () => {
+    resultat.textContent = "";
+    osparad.andrat(!sammaInst({ ...i, ...las() }, i));
     synka();
   });
-  box.querySelector("[data-byt-plugga]").addEventListener("click", () => {
-    box.querySelector('input[name="folj"][value="1"]').checked = true;
-    synka();
-    box.requestSubmit();
-  });
-  box.addEventListener("submit", async (e) => {
-    e.preventDefault();
-    const knapp = box.querySelector('button[type="submit"]');
-    const val = las();
+  box.querySelector("[data-byt-plugga]").addEventListener("click", async (e) => {
+    const knapp = e.currentTarget;
     knapp.disabled = true;
-    resultat.innerHTML = "Sparar…";
+    box.querySelector('input[name="folj"][value="1"]').checked = true;
     try {
-      const data = await import("../md-inst-data.js");
-      // En elev utan egna som läraren inte ändrat: bara på/av – eleven följer klassen vidare.
-      const foljer = elev && !egna && sammaInst(val.inst, i);
-      const sparad = elev
-        ? await data.sparaAnpassning(cls, elev.id, { pa: val.pa, inst: foljer ? null : val.inst })
-        : await data.sparaKlass(cls, val);
-      const galler = sparad || i;
-      const vem = elev ? "eleven" : "eleverna";
-      const anvands = effektivaKallor(galler, { synliga, plugga, standard: standard && foljer });
-      const varning = val.pa && !harKallor(anvands) ? ` – välj frågor, annars kan ${vem} inte spela` : "";
-      resultat.innerHTML = `<span class="ok-inline">Sparat ✓ ${esc(sammanfattning(galler))}${foljer ? (arvd ? " (klassens)" : " (standard)") : ""}${varning}</span>`;
-      onSaved();
-      // Fick eleven nyss egna: rita om så att "Följ klassens inställningar" syns.
-      if (elev && !egna && sparad && !avbryt.aborted) renderPanel(ctx, o).then(() => {
-        const r = host.querySelector(".mda-resultat");
-        if (r) r.innerHTML = `<span class="ok-inline">Sparat ✓ ${esc(sammanfattning(sparad))}</span>`;
-      });
+      await sparaFragor();
+      osparad.andrat(false);
     } catch (err) {
-      resultat.innerHTML = `<span class="err-inline">Kunde inte spara: ${esc(errText(err))}</span>`;
-    } finally {
+      osparad.andrat(true);
+      resultat.textContent = `Det gick inte att spara. ${errText(err)}`;
+    }
+    knapp.disabled = false;
+    synka();
+  });
+
+  // --- Elevens egna inställningar eller klassens, och lagnamnet ------------------
+  function ritaKalla() {
+    const rad = box.querySelector("[data-kalla]");
+    if (rad) rad.innerHTML = kallaHtml();
+  }
+  ritaKalla();
+  /** Något sparades från en sida som läraren har lämnat: visa det. Frågor som läraren håller på att ändra står kvar. */
+  function synkaInst() {
+    const nu = senast();
+    if (sammaInst(nu, i)) return;
+    const orord = sammaInst({ ...i, ...las() }, i);
+    i = nu;
+    egna = true;
+    standard = false;
+    ritaKalla();
+    lugnt.satt(i.lugnt);
+    direkta.forEach((v, nr) => v.satt([i.svarssatt, i.klocka, i.paus][nr]));
+    if (orord) visaSparat(); else synka();
+  }
+  box.addEventListener("click", async (e) => {
+    const knapp = e.target.closest("[data-folj]");
+    if (!knapp || !osparad.farLamna()) return;
+    knapp.disabled = true;
+    try {
+      await iTur(cls, async () => {
+        await data.foljKlassen(elev.id);
+        nyssSparat.delete(elev.id);
+      }, val("Följ klassens inställningar"));
+      if (avbryt.aborted) return;
+      await renderPanel(ctx, o);
+      host.querySelector('[data-reglage="pa"] button')?.focus();
+    } catch (err) {
       knapp.disabled = false;
+      resultat.textContent = `Kunde inte ändra: ${errText(err)}`;
     }
   });
+  if (elev) import("./md-lagnamn.js").then(({ kopplaAterstall }) => kopplaAterstall(box.querySelector("[data-lagnamn]"),
+    { uid: elev.id, elevNamn: elev.namn || "Eleven", status: box.querySelector(".mda-lagnamn-status") }));
   synka();
   host.replaceChildren(box);
 }

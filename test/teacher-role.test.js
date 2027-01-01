@@ -41,35 +41,34 @@ test("createdByLabel tål saknade fält (före #680)", () => {
   assert.equal(createdByLabel({ createdBy: "u4", createdByName: "Årskurs 4" }), "Årskurs 4");
 });
 
-test("toppnaven: Hem, Mina klasser, Material, Prov, Läxor (#938), Live, Admin (#803), admin-flikar markerade", () => {
+test("menyn (#994): grupperna i ordning, admin-sidor markerade", () => {
   const src = readFileSync(join(SRC, "teacher-shared.js"), "utf8");
-  const groups = [...src.matchAll(/\{ key: "(\w+)", label: "([^"]+)", icon:/g)].map((m) => m[2]);
-  assert.deepEqual(groups, ["Hem", "Mina klasser", "Material", "Prov", "Läxor", "Live", "Admin"]);
-  for (const key of ["mattematchen", "admin", "konton", "sasong"]) {
-    assert.match(src, new RegExp(`tab\\("${key}",[^\\n]*, true\\),`), `${key} är bara för admin`);
+  const groups = [...src.matchAll(/\{ key: "(\w+)", label: "([^"]+)"(?:, rubrik: false)? \}/g)].map((m) => m[2]);
+  assert.deepEqual(groups, ["Hem", "Klassen", "Undervisning", "Material", "Admin"]);
+  const rad = (key) => src.match(new RegExp(`(?:tab|klassen)\\("${key}",[^\\n]*`))?.[0] ?? assert.fail(`${key} saknas`);
+  for (const key of ["klasscentret", "mattematchen", "klasser", "konton", "sasong"]) {
+    assert.match(rad(key), /, ADMIN\),$/, `${key} är bara för admin`);
   }
-  // Hitta rätt! är en admin-flik under Material (#806); Material i sig syns för alla.
+  // Hitta rätt! är en admin-flik på Spel och resor (#806); sidan i sig syns för alla.
   assert.match(readFileSync(join(SRC, "teacher-material-flikar.js"), "utf8"), /key: "hitta-ratt"[^\n]*admin: true/);
-  for (const key of ["hem", "klasser", "material", "prov", "provtillfallen", "laxor", "live", "statistik"]) {
-    assert.doesNotMatch(src, new RegExp(`tab\\("${key}",[^\\n]*, true\\),`), `${key} syns för alla`);
+  for (const key of ["hem", "hur", "elever", "ser", "schema", "laxor", "prov", "provtillfallen", "live", "fraga", "plugga", "spel", "hjalp"]) {
+    assert.doesNotMatch(rad(key), /ADMIN|admin: true/, `${key} syns för alla`);
   }
 });
 
-test("klasslägen: årskurs-sektionerna saknar elevkonton/ekonomi, bara Admin får hantera klasser", () => {
-  const src = readFileSync(join(SRC, "teacher-classes-sections.js"), "utf8");
-  const mode = (k) => src.match(new RegExp(`${k}: \\{[^\\n]*\\}`))[0];
-  // #804: Klasser + Statistik = Mina klasser (schack är statistikens underflik).
+test("sidorna under Klassen: årskurs-sektionerna saknar elevkonton/ekonomi", () => {
+  const src = readFileSync(join(SRC, "teacher-mina-val.js"), "utf8");
+  const rad = (k) => src.match(new RegExp(`key: "${k}", sections: (\\[[^\\]]*\\])(?:, admin: (\\[[^\\]]*\\]))?`)).slice(1).map((x) => x && JSON.parse(x));
   // #867: Anpassningar per elev (Matchdagen) under Elever för båda rollerna.
-  assert.match(mode("mina"), /sections: \["statistik", "omraden", "synlighet", "lagen", "fokus", "inloggning", "anpassningar"\], manage: false/);
-  // #805: elevkonton och Klasscentret = Mina klasser → Elever, bara admin; ingen sida hanterar klasser här.
-  assert.match(mode("minaAdmin"), /sections: \["elever", "klasscenter"\], manage: false, admin: true/);
-  assert.doesNotMatch(src, /manage: true/);
+  assert.deepEqual(rad("elever"), [["inloggning", "anpassningar"], ["elever", "anpassningar"]]);
+  assert.deepEqual(rad("klasscentret"), [[], ["klasscenter"]]);
+  for (const k of ["hur", "ser", "schema"]) assert.equal(rad(k)[1], undefined, `${k} är lika för båda rollerna`);
 });
 
 test("bootgrafen: rollfilerna och Översikt laddas bara dynamiskt", () => {
   const src = readFileSync(join(SRC, "teacher-shared.js"), "utf8");
   assert.doesNotMatch(src, /^import .*teacher-(role|overview)/m);
-  assert.match(src, /import\("\.\/teacher-role\.js"\)/);
+  assert.match(src, /import\("\.\/larare-ram\/ram\.js"\)/, "menyn, som läser rollen, laddas lat");
 });
 
 // auth.js drar in Firebase-SDK:t från CDN → plocka ut den rena regeln ur källan.

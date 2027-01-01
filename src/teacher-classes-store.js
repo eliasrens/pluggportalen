@@ -15,25 +15,75 @@
 // dynamiskt (via teacher-classes-page.js) – aldrig i den statiska bootgrafen.
 // ============================================================================
 
-/** Nyckel för senast vald klass (reserv när URL:en saknar ?klass=). */
+/** Nyckeln för vald klass innan något konto är känt. Annars har kontot sin egen, se nyckel(). */
 export const SELECTED_KEY = "pp:larare:klass";
 
-/** Senast vald klass – localStorage sedan #804 (minns över omladdning), förr sessionStorage. */
+// Den valda klassen gäller på hela lärarsidan (#994): menyn och sidorna läser och byter den här.
+// Webbläsarfliken minns sitt eget val, så att två flikar kan ha var sin klass och valet fungerar
+// även när lagringen är spärrad. localStorage är vad nästa besök börjar med.
+// Varje lärarkonto har sitt eget val, så att nästa lärare vid samma dator inte börjar i den förras klass (#999).
+let vald = null, konto = "";
+const lyssnare = new Set();
+const nyckel = () => (konto ? `pp:larare:${konto}:klass` : SELECTED_KEY);
+
+/** Kontot som är inloggat ("" = inget). Byts det glöms valet och det som skulle lämnas till nästa sida. */
+export function valjKonto(uid) {
+  if (konto === (uid || "")) return;
+  konto = uid || "";
+  vald = null;
+  OVERLAMNING.creds.clear();
+  OVERLAMNING.flashes.clear();
+}
+
+/** Den valda klassens id: flikens val, annars det förra besökets. */
 export function readSavedClass() {
+  if (vald) return vald;
   try {
-    return localStorage.getItem(SELECTED_KEY) || sessionStorage.getItem(SELECTED_KEY);
+    return localStorage.getItem(nyckel());
   } catch {
     return null;
   }
 }
 
-/** Kom ihåg vald klass (null = glöm). Mina klasser; Admin-sidan glömmer en borttagen klass (#805). */
+/** Välj klass på hela lärarsidan (null = glöm, t.ex. en borttagen klass). Lyssnarna får veta det direkt. */
 export function saveClass(id) {
+  vald = id || null;
   try {
-    if (id) localStorage.setItem(SELECTED_KEY, id);
-    else localStorage.removeItem(SELECTED_KEY);
-    sessionStorage.removeItem(SELECTED_KEY);
+    if (id) localStorage.setItem(nyckel(), id);
+    else localStorage.removeItem(nyckel());
   } catch {}
+  for (const fn of [...lyssnare]) fn(vald);
+}
+
+/** fn(id) när klassen väljs, och fn(null) när klasslistan har ändrats. Svarar med en funktion som slutar lyssna. */
+export function onKlass(fn) {
+  lyssnare.add(fn);
+  return () => lyssnare.delete(fn);
+}
+
+/** En klass har fått nytt namn eller tagits bort: menyn läser om listan. */
+export function klasserAndrade() {
+  for (const fn of [...lyssnare]) fn(null);
+}
+
+const norm = (s) => String(s ?? "").trim().toLocaleLowerCase("sv");
+
+/** Klass ur ?klass= – id först, annars namnet utan skiftlägeskänslighet ("4B"). */
+export function hittaKlass(classes, q) {
+  q = String(q ?? "").trim(); // blankt ?klass=%20 matchar ingen klass utan namn (#804 F2)
+  if (!q) return null;
+  return classes.find((c) => c.id === q) || classes.find((c) => norm(c.name) === norm(q)) || null;
+}
+
+/** Klassen som gäller: adressens (?klass=), annars den valda, annars den första i listan. */
+export function gallandeKlass(classes, klass = null) {
+  return hittaKlass(classes, klass) || hittaKlass(classes, readSavedClass()) || sortClasses(classes)[0] || null;
+}
+
+/** Klasserna vars namn (eller id) innehåller söktexten. Tom text → alla. */
+export function filtreraKlasser(classes, text) {
+  const t = norm(text);
+  return t ? classes.filter((c) => norm(c.name || c.id).includes(t) || norm(c.id).includes(t)) : classes;
 }
 
 /** Klasser i visningsordning: `order`, sedan namn (sv) – samma regel som förr (K-10). */
@@ -101,7 +151,7 @@ export async function loadLibraryFrom(data) {
 
 /**
  * Överlämning mellan sidor (#805): Admin → Skapa klass lämnar nyss skapade
- * lösenord (X-08) och "✓ Klassen skapades" till nästa Mina klasser-sida, som
+ * lösenord (X-08) och "✓ Klassen skapades" till nästa sida under Klassen, som
  * tar dem EN gång när dess store skapas. classId → värde.
  */
 export const OVERLAMNING = { creds: new Map(), flashes: new Map() };

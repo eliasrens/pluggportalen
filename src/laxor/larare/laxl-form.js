@@ -14,10 +14,12 @@
 // och nästa fredag.
 // ============================================================================
 
-import { el, esc, icon } from "../../teacher-shared.js";
+import { el, esc, icon, lamnad } from "../../teacher-shared.js";
+import { h, sidhuvud } from "../../larare-ui/index.js";
+import { enkelYta, felText as felRad } from "../../larare-undervisning/vy.js";
 import { filterClasses, myRole } from "../../teacher-role.js";
 import { getClasses } from "../../data-classes.js";
-import { readSavedClass, saveClass } from "../../teacher-classes-store.js";
+import { gallandeKlass, saveClass } from "../../teacher-classes-store.js";
 import { armeraLamnaVakt } from "../../hitta-ratt/hr-lamna-vakt.js";
 import { GRANS } from "../typer/delat.js";
 import {
@@ -26,15 +28,15 @@ import {
 } from "./laxl-ops.js";
 import { kopplaBilagor, laggTillHtml } from "./laxl-form-bilagor.js";
 import { sparaUtkast } from "./laxl-spara.js";
-import { deps, felText, hamtaLaxa, raderaLaxa } from "./laxl-data.js";
-import { raderaRuta, renderLista } from "./laxl-lista.js";
+import { deps, felText, hamtaLaxa } from "./laxl-data.js";
+import { fragaRadera, renderLista } from "./laxl-lista.js";
 import { HASH } from "./page-larare-laxor.js";
 
 const LAMNA_TEXT = "Du har ändringar i läxan som inte är sparade. Vill du lämna utan att spara?";
 const SPARAR_TEXT = "Läxan sparas just nu. Om du går härifrån avbryts uppladdningen. Vill du lämna?";
 
 export async function renderForm(ctx, host, { id, kopia, mall, klass } = {}) {
-  host.replaceChildren(el(`<div class="spinner">Laddar läxan…</div>`));
+  host.replaceChildren(enkelYta(h("p", { class: "lu-svag", role: "status" }, "Laddar läxan…")));
   let mina, kalla;
   try {
     const [role, klasser, dok] = await Promise.all([myRole(), getClasses(), id || kopia ? hamtaLaxa(id || kopia) : null]);
@@ -43,13 +45,13 @@ export async function renderForm(ctx, host, { id, kopia, mall, klass } = {}) {
   } catch (err) {
     return fel(ctx, host, `Läxan gick inte att läsa: ${err?.message || err}`);
   }
+  if (lamnad(ctx)) return;
   if ((id || kopia) && !kalla) return fel(ctx, host, "Läxan finns inte längre.");
   if (id && !mina.some((c) => c.id === kalla.classId)) return fel(ctx, host, "Läxan hör till en klass som du inte har.");
   if (!mina.length) return fel(ctx, host, "Du har inga klasser än – läxor läggs upp till en klass.");
 
   const nu = Date.now();
-  const start = [klass, readSavedClass()].find((k) => k && mina.some((c) => c.id === k));
-  const klasser = start ? [start] : [];
+  const klasser = [gallandeKlass(mina, klass).id]; // klassen i menyn
   const utkast = id ? utkastFranLaxa(kalla, nu)
     : kopia ? utkastKopia(kalla, nu)
     : mall === "laslaxa" ? lasLaxaMall({ nu, klasser })
@@ -58,24 +60,18 @@ export async function renderForm(ctx, host, { id, kopia, mall, klass } = {}) {
 }
 
 function fel(ctx, host, text) {
-  const vy = el(`<div class="panel lxl-fel" role="alert"><p>${esc(text)}</p>
-    <button class="btn" data-act="tillbaka">← Läxor</button></div>`);
-  vy.querySelector('[data-act="tillbaka"]').addEventListener("click", () => ctx.go(HASH));
-  host.replaceChildren(vy);
+  host.replaceChildren(enkelYta(sidhuvud({ rubrik: "Läxor" }), felRad(text),
+    h("a", { class: "lu-knapp lu-knapp-vanlig", href: HASH }, h("span", { class: "lu-knapp-text" }, "← Läxor"))));
 }
 
 const del = (nr, rubrik, inner, extra = "") => `<section class="panel lxl-del" aria-labelledby="lxl-d${nr}">
-  <h3 class="lxl-del-rubrik" id="lxl-d${nr}"><span class="lxl-nr">${nr}</span> ${rubrik}${extra}</h3>${inner}</section>`;
+  <h2 class="lxl-del-rubrik" id="lxl-d${nr}">${rubrik}${extra}</h2>${inner}</section>`;
 
 function formHtml(st) {
   const u = st.utkast;
   const ny = !st.id && !st.kopiaAv;
-  const rubrik = st.id ? `Redigera ”${esc(st.original.titel)}”` : st.kopiaAv ? `Kopiera ”${esc(st.kopiaAv.titel)}” till en annan klass` : "Ny läxa";
-  return `<form class="lxl-form" novalidate>
-    <div class="lxl-form-topp">
-      <h2 class="subhead">${rubrik}</h2>
-      ${ny ? `<button type="button" class="btn small" data-act="mall">${icon("book", 16)}<span>Använd mallen Läsläxa</span></button>` : ""}
-    </div>
+  return `<form class="teacher-dark uv-form uv-smal lxl-form" novalidate>
+    ${ny ? `<p class="lxl-form-topp"><button type="button" class="btn small" data-act="mall">${icon("book", 16)}<span>Använd mallen Läsläxa</span></button></p>` : ""}
     ${st.kopiaAv ? `<p class="hint">Kopian är inte sparad än. Välj klass och spara – filerna kopieras till den nya läxan.</p>` : ""}
     ${del(1, "Klass", `<div class="lxl-klassval" role="group" aria-label="Klasser">
         ${st.mina.map((c) => `<label class="lxl-chip lxl-chip-check"><input type="checkbox" data-klass="${esc(c.id)}" ${u.klasser.includes(c.id) ? "checked" : ""} ${st.id ? "disabled" : ""} /><span>${esc(c.name || c.id)}</span></label>`).join("")}
@@ -113,8 +109,11 @@ function formHtml(st) {
       <span class="lxl-forlopp-text" aria-live="polite">Laddar upp…</span>
       <button type="button" class="btn small ghost" data-act="avbryt">Avbryt</button>
     </div>
-    <div class="lxl-knappar lxl-spara-rad">
-      <button type="submit" class="btn gron" data-act="spara">${icon("save", 16)}<span>Spara läxan</span></button>
+    <div class="lxl-radera"></div>
+    <div class="uv-spararad">
+      <span class="uv-osparat" role="status"></span>
+      <button type="submit" class="btn uv-huvud" data-act="spara">${icon("save", 16)}<span>Spara läxan</span></button>
+      <button type="button" class="btn ghost" data-act="angra" hidden>Ångra</button>
       <button type="button" class="btn ghost" data-act="tillbaka">Tillbaka</button>
       ${st.id ? `<span class="lxl-spacer"></span>
         <button type="button" class="btn small ghost" data-act="visa">${icon("eye", 16)}<span>Visa på tavlan</span></button>
@@ -127,6 +126,7 @@ function ritaForm(ctx, host, st) {
   const vy = el(formHtml(st));
   const $ = (s) => vy.querySelector(s);
   const ny = !st.id && !st.kopiaAv;
+  const start = structuredClone(st.utkast); // Ångra går tillbaka hit
 
   // --- Osparat-läge (lämna-vakten). Ett nytt formulär är "sparat" som det ritades:
   // tomt, eller mallen Läsläxa som ingen har rört (en kopia är alltid osparad). --
@@ -136,12 +136,25 @@ function ritaForm(ctx, host, st) {
     avarmera?.();
     avarmera = null;
   };
-  const andrad = () => {
+  const visaOsparat = () => {
     const smutsig = !!st.kopiaAv || utkastBild(st.utkast) !== sparadBild;
     if (smutsig && !avarmera) avarmera = armeraLamnaVakt({ text: LAMNA_TEXT });
     if (!smutsig && avarmera) slappVakt();
-    $(".lxl-fel-rad").hidden = true;
+    const text = smutsig ? "Du har ändringar som inte är sparade" : "";
+    if ($(".uv-osparat").textContent !== text) $(".uv-osparat").textContent = text;
+    $('[data-act="angra"]').hidden = !smutsig || !!st.kopiaAv;
   };
+  /** Läraren har ändrat något: felet från förra försöket att spara gäller inte längre. */
+  const andrad = () => {
+    $(".lxl-fel-rad").hidden = true;
+    visaOsparat();
+  };
+  $('[data-act="angra"]').addEventListener("click", () => {
+    st.utkast = start;
+    slappVakt();
+    ritaForm(ctx, host, st);
+    host.querySelector(".lu-sidrubrik").focus();
+  });
 
   // --- 1–2: klasser och texterna -----------------------------------------------
   vy.querySelectorAll("[data-klass]").forEach((r) => r.addEventListener("change", () => {
@@ -239,12 +252,11 @@ function ritaForm(ctx, host, st) {
       if (!r.ok) return visaFel(r.errors);
       if (!vy.isConnected) return; // läraren gick vidare – rör inte den nya sidans adress
       const namn = st.utkast.klasser.map((k) => st.mina.find((c) => c.id === k)?.name || k);
-      const varn = r.warnings.length ? `<ul class="error-list">${r.warnings.map((w) => `<li>${esc(w)}</li>`).join("")}</ul>` : "";
-      const text = r.ids.length > 1 ? `${r.ids.length} läxor är sparade – en för varje klass (${esc(namn.join(", "))}).` : `”${esc(st.utkast.titel.trim())}” är sparad.`;
+      const text = r.ids.length > 1 ? `${r.ids.length} läxor är sparade – en för varje klass (${namn.join(", ")}).` : `”${st.utkast.titel.trim()}” är sparad.`;
       const forsta = st.utkast.klasser[0];
       saveClass(forsta);
       history.replaceState(null, "", `${HASH}?klass=${encodeURIComponent(forsta)}`);
-      renderLista(ctx, host, { klass: forsta, meddelande: `<div class="msg ok">${text}${varn}</div>` });
+      renderLista(ctx, host, { klass: forsta, meddelande: { text, varningar: r.warnings } });
     } catch (err) {
       console.warn("Spara läxa", err);
       if (err?.kopiering) {
@@ -273,29 +285,19 @@ function ritaForm(ctx, host, st) {
       forlopp.hidden = true;
       knapp.disabled = false;
       knapp.lastElementChild.textContent = "Spara läxan";
-      if (vy.isConnected) andrad(); // osparat igen (sparningen misslyckades) → vakten tillbaka
+      if (vy.isConnected) visaOsparat(); // osparat igen (sparningen misslyckades) → vakten tillbaka, felet står kvar
     }
   });
 
   $('[data-act="tillbaka"]').addEventListener("click", () => ctx.go(st.utkast.klasser[0] ? `${HASH}?klass=${encodeURIComponent(st.utkast.klasser[0])}` : HASH));
   $('[data-act="visa"]')?.addEventListener("click", () => ctx.go(`#/larare/laxor/visa?id=${encodeURIComponent(st.id)}`));
-  $('[data-act="radera"]')?.addEventListener("click", () => {
-    vy.querySelector(".lxl-bekrafta")?.remove();
-    const ruta = raderaRuta(st.original.titel, async () => {
-      try {
-        await raderaLaxa(st.original);
-        slappVakt();
-        ctx.go(`${HASH}?klass=${encodeURIComponent(st.original.classId)}`);
-      } catch (err) {
-        ruta.remove();
-        visaFel([felText(err, "Läxan kunde inte raderas")]);
-      }
-    });
-    $(".lxl-spara-rad").after(ruta);
-    ruta.querySelector('[data-act="ja"]').focus();
-  });
+  $('[data-act="radera"]')?.addEventListener("click", () => fragaRadera($(".lxl-radera"), st.original, () => {
+    slappVakt();
+    ctx.go(`${HASH}?klass=${encodeURIComponent(st.original.classId)}`);
+  }));
 
-  host.replaceChildren(vy);
+  const rubrik = st.id ? `Redigera ”${st.original.titel}”` : st.kopiaAv ? `Kopiera ”${st.kopiaAv.titel}” till en annan klass` : "Ny läxa";
+  host.replaceChildren(enkelYta(sidhuvud({ rubrik }), vy));
   bilagor.rita();
   ritaKlar();
   ritaSynlig();

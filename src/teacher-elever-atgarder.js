@@ -2,7 +2,7 @@
 // Pluggporten – lärarsidan: elevtabellens åtgärder (teacher-elever-atgarder.js)
 // ----------------------------------------------------------------------------
 // #805 (epic #802 §3.4). Panelerna som öppnas under en rad (valen i menyn ⋯)
-// och under knapparna för hela klassen i Mina klasser → Elever:
+// och under knapparna för hela klassen i Klassen → Elever:
 //   rad:   namn → Ändra namn och avatar · mynt → Ge mynt ·
 //          ur → Ta ur klassen · bort → Ta bort konto (båda bekräftas här)
 //   klass: mynt → Ge hela klassen mynt · lagg-till → Lägg till elev
@@ -16,9 +16,12 @@
 import * as data from "./data.js";
 import { el, errText, esc, icon } from "./teacher-shared.js";
 import { coinIcon } from "./icons.js";
-import { giveCoinsHtml, renderAddExisting, renderCreateAccounts, renderNameEditor, wireGiveCoins } from "./teacher-class-accounts.js";
+import { andraKlassensElever, giveCoinsHtml, renderAddExisting, renderCreateAccounts, renderNameEditor, vaktaMynt, wireGiveCoins } from "./teacher-class-accounts.js";
 import { fordelaMynt } from "./teacher-elever-val.js";
-import { bekrafta } from "./teacher-bekrafta.js";
+import { bekrafta, stangMedEscape } from "./teacher-bekrafta.js";
+import { inloggning, sagMissat } from "./larare-klassen/missat.js";
+import { folj, syns } from "./larare-klassen/tur.js";
+import { farLamna } from "./larare-klassen/vakt.js";
 
 const ram = (host, titel, stang) => {
   const box = el(`<div class="et-panelram">
@@ -27,6 +30,7 @@ const ram = (host, titel, stang) => {
     <div class="et-panelkropp"></div>
   </div>`);
   box.querySelector(".et-stang").addEventListener("click", stang);
+  stangMedEscape(box, stang);
   host.replaceChildren(box);
   host.hidden = false;
   return box.querySelector(".et-panelkropp");
@@ -53,9 +57,7 @@ export function oppnaRadpanel(host, typ, { cls, s, students, klasser = [], stang
       knapp: "Ta ur klassen",
       onAvbryt: stang,
       onJa: async () => {
-        const nextIds = (cls.studentIds || []).filter((id) => id !== s.id);
-        await data.setClassStudents(cls.id, nextIds);
-        cls.studentIds = nextIds;
+        await andraKlassensElever(cls, (ids) => ids.filter((id) => id !== s.id), { vad: `Ta ${s.namn || s.username || s.id} ur klassen`, vid: host });
         borta();
       },
     });
@@ -66,16 +68,17 @@ export function oppnaRadpanel(host, typ, { cls, s, students, klasser = [], stang
       knapp: "Ta bort konto",
       onAvbryt: stang,
       onJa: async () => {
+        const vem = inloggning();
         // Ur klassen FÖRST: setClassStudents skriver students/{id}.classIds (merge) och
         // återskapade förr ett tomt elevdokument när kontot redan var raderat (#805).
-        const nextIds = (cls.studentIds || []).filter((id) => id !== s.id);
-        await data.setClassStudents(cls.id, nextIds);
-        cls.studentIds = nextIds;
+        await andraKlassensElever(cls, (ids) => ids.filter((id) => id !== s.id), { vad: `Ta bort kontot för ${s.namn || s.username || s.id}`, vid: host });
         try {
-          await data.deleteStudent(s.id);
+          await folj(data.deleteStudent(s.id));
         } catch (err) {
           // Eleven är redan ur klassen – rita om (raden försvinner) och säg att kontot finns kvar (#805 F4).
+          const kvar = syns(host);
           borta();
+          if (!kvar) return sagMissat(`Ta bort kontot för ${s.namn || s.username || s.id} (eleven är tagen ur klassen, men kontot finns kvar)`, cls, err, vem);
           fel(`Kunde inte ta bort kontot för <b>${namn}</b> (${esc(errText(err))}). Eleven är tagen ur klassen ${klass}, men kontot finns kvar – lägg till eleven igen under Lägg till elev, eller försök igen.`);
           return;
         }
@@ -96,7 +99,7 @@ export function oppnaRadpanel(host, typ, { cls, s, students, klasser = [], stang
  */
 export function oppnaKlasspanel(host, typ, { cls, students, medlemmar, stang, saldo, skapade, tillagda }) {
   if (typ === "lagg-till") {
-    const kropp = ram(host, "Lägg till elev", stang);
+    const kropp = ram(host, "Lägg till elev", () => { if (farLamna(host)) stang(); });
     const delar = el(`<div class="et-lagg-till">
       <details class="mm-add" open><summary>${icon("plus", 16)} Skapa nya elevkonton i klassen</summary>
         <div class="mm-add-body et-skapa"></div></details>
@@ -115,8 +118,15 @@ export function oppnaKlasspanel(host, typ, { cls, students, medlemmar, stang, sa
   const amountEl = kropp.querySelector(".gc-amount");
   const flash = kropp.querySelector(".gc-flash");
   const bekraftaHost = kropp.querySelector(".et-mynt-bekrafta");
-  kropp.querySelectorAll(".gc-quick").forEach((b) => b.addEventListener("click", () => ((amountEl.value = b.dataset.add), amountEl.focus())));
-  kropp.querySelector(".gc-give").addEventListener("click", () => {
+  const ge = kropp.querySelector(".gc-give");
+  const given = vaktaMynt(kropp, amountEl, ge);
+  /** Frågan försvinner. Stod fokus i den går det till knappen som öppnade den. */
+  const stangFragan = () => {
+    const inne = bekraftaHost.contains(document.activeElement);
+    bekraftaHost.replaceChildren();
+    if (inne) ge.focus();
+  };
+  ge.addEventListener("click", () => {
     const { antal, fel } = fordelaMynt(amountEl.value);
     if (fel) return void (flash.innerHTML = `<span class="gc-err">${esc(fel)}</span>`, amountEl.focus());
     flash.innerHTML = "";
@@ -125,12 +135,13 @@ export function oppnaKlasspanel(host, typ, { cls, students, medlemmar, stang, sa
       text: `Ge <b>${antal}</b> ${coinIcon("1em")} till var och en av ${elever.length} elever i ${esc(cls.name || cls.id)}?`,
       knapp: "Ja, ge mynt",
       farlig: false,
-      onAvbryt: () => bekraftaHost.replaceChildren(),
-      onJa: async (ruta) => {
-        const msg = ruta.querySelector(".et-bekrafta-msg");
+      onAvbryt: stangFragan,
+      onJa: (ruta) => folj((async () => {
+        const vem = inloggning(), msg = ruta.querySelector(".et-bekrafta-msg");
         const misslyckade = [];
         // En elev i taget (samma addCoins som Ge mynt per elev): inga parallella transaktioner.
         for (let i = 0; i < elever.length; i++) {
+          if (vem !== inloggning()) return; // läraren har loggat ut
           msg.innerHTML = `<span class="hint">Ger mynt… ${i + 1}/${elever.length}</span>`;
           try {
             saldo(elever[i].id, await data.addCoins(antal, elever[i].id));
@@ -139,10 +150,14 @@ export function oppnaKlasspanel(host, typ, { cls, students, medlemmar, stang, sa
           }
         }
         const klara = elever.length - misslyckade.length;
-        bekraftaHost.replaceChildren();
-        flash.innerHTML = `<span class="gc-ok">✓ ${klara} elev${klara === 1 ? "" : "er"} fick ${antal} ${coinIcon("1em")} var.</span>` +
-          (misslyckade.length ? ` <span class="gc-err">Gick inte för: ${esc(misslyckade.join(", "))}.</span>` : "");
-      },
+        if (misslyckade.length && !syns(kropp)) sagMissat(`${antal} mynt till ${misslyckade.join(", ")}`, cls, new Error("Försök igen om en stund."), vem);
+        stangFragan();
+        const ingen = !klara && misslyckade.length > 0;
+        given(ingen ? null : antal);
+        flash.innerHTML = ingen ? `<span class="gc-err">Ingen elev fick några mynt. Försök igen om en stund.</span>`
+          : `<span class="gc-ok">✓ ${klara} elev${klara === 1 ? "" : "er"} fick ${antal} ${coinIcon("1em")} var.</span>` +
+            (misslyckade.length ? ` <span class="gc-err">Gick inte för: ${esc(misslyckade.join(", "))}.</span>` : "");
+      })()),
     });
   });
   amountEl.focus();

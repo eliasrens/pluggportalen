@@ -1,0 +1,33 @@
+/* A3 – Varm (#989): alla färger, storlekar, hörn och avstånd.
+   Sex textstorlekar, tre hörnradier och en avståndsskala (uppdraget §5).
+   Ämnesfärgerna är desamma som elevernas kort har (src/plugga-framsteg.js). */
+:root {
+  --t1: 0.75rem; --t2: 0.8125rem; --t3: 0.9375rem; --t4: 1.0625rem; --t5: 1.375rem; --t6: 2rem;
+  --r1: 12px; --r2: 16px; --r3: 24px;
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px; --s7: 48px;
+}
+/* grund = bakgrunden, yta = mjuka ytor på den, yta2 = knappar och fält på en yta.
+   djup = det gröna bandet "Just nu". */
+:root[data-tema="mork"] {
+  color-scheme: dark;
+  --grund: #141c17; --yta: #1f2a23; --yta2: #2c3a31; --linje: #33423a; --kant: #7d9085;
+  --text: #eef4ec; --svag: #b0beb4; --gron: #74dba0; --knapp: #45cd82; --knapptext: #06230f; --gronyta: #234632;
+  --djup: #1f5138; --djuptext: #f0f8f1; --djupsvag: #bfdccb; --djupknapp: #143a27; --djuplinje: #3a6d52; --djupstapel: #7fe3aa;
+  --varn: #f2c76b; --varnyta: #40341a; --fara: #ffa79c; --skugga: 0 16px 40px #0000008c; --skarm: #0009;
+  --bla: #aecdfb; --blayta: #22385a; --orange: #f9c493; --orangeyta: #4b331d; --gront: #9be3b7; --grontyta: #214833;
+  --lila: #d8bcf6; --lilayta: #3d2c54; --rosa: #fab3cb; --rosayta: #502838;
+}
+:root[data-tema="ljus"] {
+  color-scheme: light;
+  --grund: #eaf2e6; --yta: #fdfefb; --yta2: #e7efe2; --linje: #dde7d8; --kant: #708275;
+  --text: #1a2a1f; --svag: #4b5c50; --gron: #11683a; --knapp: #17783f; --knapptext: #ffffff; --gronyta: #d3ecd7;
+  --djup: #1b6840; --djuptext: #ffffff; --djupsvag: #d3ecdc; --djupknapp: #114a2b; --djuplinje: #46875f; --djupstapel: #a5ebbf;
+  --varn: #7a4e00; --varnyta: #fdeecb; --fara: #ae271d; --skugga: 0 16px 40px #1a2a1f33; --skarm: #1a2a1f73;
+  --bla: #1d4c94; --blayta: #dce9fd; --orange: #834000; --orangeyta: #fde6cf; --gront: #115f36; --grontyta: #d8f0de;
+  --lila: #66299f; --lilayta: #eee2fb; --rosa: #9a1c4d; --rosayta: #fddfe9;
+}
+[data-farg="bla"] { --f: var(--bla); --fyta: var(--blayta); }
+[data-farg="orange"] { --f: var(--orange); --fyta: var(--orangeyta); }
+[data-farg="gron"] { --f: var(--gront); --fyta: var(--grontyta); }
+[data-farg="lila"] { --f: var(--lila); --fyta: var(--lilayta); }
+[data-farg="rosa"] { --f: var(--rosa); --fyta: var(--rosayta); }

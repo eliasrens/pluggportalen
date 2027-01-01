@@ -2,7 +2,7 @@
 // Pluggporten – lärarsidan: inline-formulär för EN quizfråga / ett par / en text
 // (teacher-area-items-forms.js, issue #454)
 // ----------------------------------------------------------------------------
-// Formulären som öppnas i Innehållsstudions utfällda underrad (teacher-area-
+// Formulären som öppnas i områdets detaljer på Plugga-områden (teacher-area-
 // items.js) när läraren redigerar eller lägger till en post. Rena byggare: de
 // samlar fälten och anropar onSubmit(fields) → { ok, errors }; sparningen (färsk
 // kopia + validateArea + saveArea) sköts av underraden. Fel visas inline under
@@ -10,7 +10,9 @@
 // ============================================================================
 
 import { listPairImageKeys } from "./pair-images.js";
-import { el, esc, icon } from "./teacher-shared.js";
+import { harFokus } from "./larare-ui/grund.js";
+import { egetFormular, innehallI } from "./larare-material/vakt.js";
+import { el, esc } from "./teacher-shared.js";
 
 let uid = 0;
 const nextUid = () => `ai-f${++uid}`;
@@ -38,7 +40,7 @@ function imageSelect(label, name, value) {
     .join("");
   return `<div class="ai-field ai-field-${name}">
     <label for="${id}">${esc(label)}</label>
-    <select id="${id}" name="${name}" class="select">${opts}</select>
+    <select id="${id}" name="${name}">${opts}</select>
   </div>`;
 }
 
@@ -48,16 +50,19 @@ function imageSelect(label, name, value) {
  */
 function shell(title, bodyHtml, { collect, precheck, onSubmit, onCancel }) {
   const f = el(`<form class="ai-form" novalidate>
-    <div class="ai-form-title">${esc(title)}</div>
+    <h4>${esc(title)}</h4>
     <div class="ai-form-grid">${bodyHtml}</div>
     <div class="ai-form-errors" role="alert" aria-live="polite"></div>
-    <div class="ai-form-actions">
-      <button type="submit" class="btn gron small ai-save">${icon("save", 15)}<span>Spara</span></button>
-      <button type="button" class="btn ghost small ai-cancel">Avbryt</button>
+    <div class="lu-knappar">
+      <button type="submit" class="btn uv-huvud ai-save">Spara</button>
+      <button type="button" class="btn ghost ai-cancel">Avbryt</button>
     </div>
   </form>`);
   const errBox = f.querySelector(".ai-form-errors");
   const saveBtn = f.querySelector(".ai-save");
+  const forst = innehallI(f);
+  let klar = false; // sparat, tills detaljerna ritas om
+  const koll = egetFormular(f, { osparat: () => !klar && innehallI(f) !== forst, text: "Spara eller avbryt innan du går vidare.", knapp: saveBtn });
   const showErrors = (errors) => {
     errBox.innerHTML = errors.length
       ? `<div class="msg error"><div>Kunde inte spara. Rätta det här:</div>
@@ -75,11 +80,14 @@ function shell(title, bodyHtml, { collect, precheck, onSubmit, onCancel }) {
     saveBtn.textContent = "Sparar…";
     try {
       const res = await onSubmit(fields);
-      if (!res?.ok) showErrors(res?.errors || ["Okänt fel."]);
+      klar = !!res?.ok;
+      koll();
+      if (!klar) showErrors(res?.errors || ["Okänt fel."]);
     } finally {
       if (f.isConnected) {
         saveBtn.disabled = false;
         saveBtn.innerHTML = old;
+        if (!harFokus()) saveBtn.focus(); // låst tappade knappen fokus
       }
     }
   });

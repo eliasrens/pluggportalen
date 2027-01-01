@@ -1,0 +1,50 @@
+/* ==========================================================================
+   Lärarsidan – Klassen → Schema och fokus (#995). Bara tokens.
+   ========================================================================== */
+
+/* --- Fokusläget: läget just nu, och formuläret under ------------------------------ */
+.mk-page .kl-fokus .lu-avsnitt, .mk-page .kl-schema .lu-avsnitt { display: flex; align-items: center; gap: var(--lu-avst-12); }
+.mk-page .kl-nu { display: flex; flex-wrap: wrap; align-items: center; gap: var(--lu-avst-8) var(--lu-avst-16); min-height: 64px; margin-top: var(--lu-avst-8); padding: var(--lu-avst-12) 0; border-block: 1px solid var(--lu-linje); }
+.mk-page .kl-nu > .lu-ikon { color: var(--lu-text-svag); }
+.mk-page .kl-nu p { margin: 0; font-variant-numeric: tabular-nums; }
+.mk-page .kl-nu .kl-nu-text { color: var(--lu-text); font-size: var(--lu-text-4); font-weight: 600; }
+.mk-page .kl-nu-last :is(.kl-nu-text, .lu-ikon) { color: var(--lu-uppmarksamhet); }
+.mk-page .kl-nu .lu-vaxer { min-width: min(240px, 100%); }
+.mk-page .kl-lasform, .mk-page .kl-lektionsform { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--lu-avst-8); padding-top: var(--lu-avst-12); }
+.mk-page .kl-falt { display: flex; flex-wrap: wrap; align-items: center; gap: var(--lu-avst-4) var(--lu-avst-32); }
+.mk-page .kl-falt .lu-falt { min-width: 0; }
+.mk-page .kl-mal { max-width: min(320px, 100%); }
+.mk-page .kl-lasform > .lu-knappar { margin-top: var(--lu-avst-8); }
+
+/* --- Veckan: fem kolumner, och en lista per dag när den är smal ----------------------- */
+.mk-page .kl-schemadel { margin-top: var(--lu-avst-32); }
+.mk-page .kl-schema .lu-reglagerad { max-width: 560px; }
+.mk-page .kl-vecka-lage { margin: var(--lu-avst-4) 0 0; }
+.mk-page .kl-vecka-lage b, .mk-page .kl-okanda b { color: var(--lu-text); font-weight: 600; }
+.mk-page .kl-vecka { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--lu-avst-24); margin: var(--lu-avst-16) 0; }
+.mk-page .kl-vecka[hidden] { display: none; }
+.mk-page .kl-dagnamn { margin: 0; padding-bottom: var(--lu-avst-8); border-bottom: 1px solid var(--lu-kant); color: var(--lu-text); font: 600 var(--lu-text-2)/1.45 var(--lu-typsnitt); }
+.mk-page .kl-lektioner { margin: 0; padding: 0; list-style: none; }
+.mk-page .kl-lektion { position: relative; border-bottom: 1px solid var(--lu-linje); }
+.mk-page .kl-lektion-knapp { display: block; width: 100%; min-height: 56px; padding: var(--lu-avst-8) 0; border: 0; background: none; color: var(--lu-text); font: 400 var(--lu-text-2)/1.45 var(--lu-typsnitt); text-align: left; cursor: pointer; }
+.mk-page .kl-lektion-knapp > span { display: block; overflow-wrap: anywhere; }
+.mk-page .kl-lektion-knapp:hover .lu-radnamn { text-decoration: underline 1px; text-underline-offset: 5px; }
+.mk-page .kl-lektion.lu-vald::before { content: ""; position: absolute; top: 8px; bottom: 8px; left: calc(-1 * var(--lu-avst-12)); width: 3px; background: var(--lu-markering); }
+.mk-page .kl-varna { color: var(--lu-uppmarksamhet); }
+.mk-page .kl-dag-tom { margin: 0; padding: var(--lu-avst-16) 0; }
+/* Inte aktiverat: veckan gäller inte än */
+.mk-page .kl-vecka-av .lu-radnamn { color: var(--lu-text-svag); }
+.mk-page .kl-okanda { margin: 0 0 var(--lu-avst-8); }
+.mk-page .kl-schema .lu-fallbar { margin-top: var(--lu-avst-24); }
+.mk-page .kl-koppling { max-width: 560px; border-bottom: 1px solid var(--lu-linje); }
+@container kl-lista (max-width: 719px) {
+  .mk-page .kl-vecka { grid-template-columns: minmax(0, 1fr); gap: var(--lu-avst-16); }
+  .mk-page .kl-lektion-knapp { min-height: 44px; }
+  .mk-page .kl-lektion-knapp > span { display: inline; }
+  .mk-page .kl-lektion-knapp > .lu-tal { margin-left: var(--lu-avst-8); }
+  .mk-page .kl-lektion-knapp > .lu-hjalp { display: block; }
+  .mk-page .kl-dag-tom { padding: var(--lu-avst-8) 0; }
+}
+
+.mk-page .kl-dagval { display: flex; flex-wrap: wrap; gap: 0 var(--lu-avst-24); }
+.mk-page .kl-dagval .kl-kryss { min-height: 44px; gap: var(--lu-avst-8); }

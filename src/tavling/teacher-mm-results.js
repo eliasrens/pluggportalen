@@ -14,15 +14,16 @@
 // raderna – inga extra läsningar. Topp 25 är oförändrad.
 // ============================================================================
 
-import { el, esc, icon } from "../teacher-shared.js";
+import { el, esc } from "../teacher-shared.js";
 import { formatScore, TABLES } from "./mm-core.js";
 import { renderMmTable, tablesHtml } from "./teacher-mm-stats.js";
 import { getStudentsByIds } from "../data.js";
 import { ALLA, arskursLabel, arskurserIMatch, filtreraArskurs } from "./arskurs.js";
 import { skapaArskursFilter } from "./mm-arskurs-ui.js";
+import { h, fakta, fallbar } from "../larare-ui/index.js";
+import { onKlass, readSavedClass } from "../teacher-classes-store.js";
 
-const MEDALJ = { 1: "🥇", 2: "🥈", 3: "🥉" };
-const plats = (r) => MEDALJ[r] || `${r}.`;
+const plats = (r) => `${r}.`;
 const FOLLOW_MS = 30_000;
 
 /** Topp 25-lista (rows = topList-rader). */
@@ -50,8 +51,8 @@ export function classFightHtml(rows, ak = ALLA) {
 /** Två kort; Klasskampens kort har plats för årskursfiltret (.mmt-ak-host). */
 function twoCols(top, fight) {
   return `<div class="mmt-tva">
-    <section class="mmt-kort"><h3>${icon("trophy", 16)} Topp 25</h3>${top}</section>
-    <section class="mmt-kort mmt-klasskamp"><h3>${icon("users", 16)} Klasskamp <span class="hint">rätt / elever</span></h3>
+    <section class="mmt-kort"><h3>Topp 25</h3>${top}</section>
+    <section class="mmt-kort mmt-klasskamp"><h3>Klasskamp <span class="hint">rätt per elev</span></h3>
       <div class="mmt-ak-host"></div><div class="mmt-klasskamp-lista">${fight}</div></section>
   </div>`;
 }
@@ -64,9 +65,9 @@ function akFilter(classIds, classNames, onChange) {
 /** Följ en pågående tävling (Topp 25 + Klasskamp). */
 export function renderFollow(host, comp, classNames) {
   const box = el(`<div class="mmt-follow">
-    <div class="row-inline mmt-follow-topp">
+    <div class="mmt-follow-topp">
       <span class="hint mmt-uppdaterad"></span>
-      <button type="button" class="btn ghost small" data-uppdatera="1">Uppdatera</button>
+      <button type="button" class="btn" data-uppdatera="1">Uppdatera</button>
     </div>
     <div class="mmt-follow-body"><div class="spinner">Laddar topplistor…</div></div>
   </div>`);
@@ -120,32 +121,20 @@ export function renderHistoryResult(host, result, classNames) {
   const namnDa = new Map((result.classes || []).map((k) => [k.classId, k.name || classNames.get(k.classId) || k.classId]));
   const klasskamp = (ak) => classFightHtml(filtreraArskurs(result.classes, ak, namnDa, "score"), ak);
   const classIds = [...namnDa.keys()];
-  host.replaceChildren(el(`<div class="mmt-historik">
-    <div class="mmt-vinnare">
-      <div class="mmt-vinnare-kort"><span class="mmt-v-ikon">🥇</span><div>
-        <small>Vinnare individuellt</small>
-        <b>${w ? `${esc(w.name)}` : "Ingen"}</b>
-        <span class="hint">${w ? `${esc(classNames.get(w.classId) || w.classId)} · ${w.correct} rätt` : "Inga rätta svar"}</span>
-      </div></div>
-      <div class="mmt-vinnare-kort"><span class="mmt-v-ikon">🏆</span><div>
-        <small>Vinnande klass</small>
-        <b>${wc ? esc(wc.name) : "Ingen"}</b>
-        <span class="hint">${wc ? `${formatScore(wc.score)} poäng (${wc.correct} rätt / ${wc.students} elever)` : "Inga rätta svar"}</span>
-      </div></div>
-      <div class="mmt-vinnare-kort"><span class="mmt-v-ikon">🧮</span><div>
-        <small>Statistik</small>
-        <b>${t.total || 0} svar</b>
-        <span class="hint">${t.correct || 0} rätt · ${t.incorrect || 0} fel${pct == null ? "" : ` · ${pct}% rätt`} · ${t.participants || 0} elever</span>
-      </div></div>
-    </div>
-    ${twoCols(topHtml(result.top, classNames), klasskamp(ALLA))}
-    <details class="mmt-kort mmt-alla-tabeller"><summary>Hela tävlingen per tabell 0–10</summary>${tablesHtml(tables)}</details>
-  </div>`));
+  const rad = (namn, om) => h("span", {}, h("b", {}, namn), h("span", { class: "lu-svag" }, ` ${om}`));
+  host.replaceChildren(h("div", { class: "mmt-historik" },
+    fakta([
+      ["Vinnare individuellt", w ? rad(w.name, `${classNames.get(w.classId) || w.classId} · ${w.correct} rätt`) : "Ingen. Inga rätta svar."],
+      ["Vinnande klass", wc ? rad(wc.name, `${formatScore(wc.score)} poäng (${wc.correct} rätt av ${wc.students} elever)`) : "Ingen. Inga rätta svar."],
+      ["Statistik", rad(`${t.total || 0} svar`, `${t.correct || 0} rätt · ${t.incorrect || 0} fel${pct == null ? "" : ` · ${pct} % rätt`} · ${t.participants || 0} elever`)],
+    ]),
+    el(twoCols(topHtml(result.top, classNames), klasskamp(ALLA))),
+    fallbar({ rubrik: "Hela tävlingen per tabell 0–10", innehall: el(`<div>${tablesHtml(tables)}</div>`) })));
   const filter = akFilter(classIds, namnDa, (ak) => { host.querySelector(".mmt-klasskamp-lista").innerHTML = klasskamp(ak); });
   if (filter.el) host.querySelector(".mmt-ak-host").replaceChildren(filter.el);
 }
 
-/** Elevresultat: välj en deltagande klass → tabell. */
+/** Elevresultat: välj en deltagande klass → tabell. Klassen i menyn är förvald om den är med. */
 export function renderStudentResults(ctx, host, comp, classes, api) {
   const deltar = (comp.participatingClassIds || []).map((id) => classes.find((k) => k.id === id) || { id, name: id, studentIds: [] });
   const box = el(`<div class="mmt-elevres">
@@ -157,6 +146,8 @@ export function renderStudentResults(ctx, host, comp, classes, api) {
     <div class="mmt-elevres-body"></div>
   </div>`);
   const sel = box.querySelector(".mmt-klass-sel");
+  const iMenyn = (id) => deltar.some((k) => k.id === id);
+  if (iMenyn(readSavedClass())) sel.value = readSavedClass();
   const body = box.querySelector(".mmt-elevres-body");
   const show = async () => {
     const k = deltar.find((x) => x.id === sel.value);
@@ -167,7 +158,7 @@ export function renderStudentResults(ctx, host, comp, classes, api) {
       const [students, statsById] = await Promise.all([getStudentsByIds(ids), api.loadStatsFor(comp.id, ids, k.id)]);
       if (sel.value !== k.id) return;
       students.sort((a, b) => String(a.namn || "").localeCompare(String(b.namn || ""), "sv"));
-      renderMmTable(ctx, body, { students, statsById, competition: comp });
+      renderMmTable(ctx, body, { students, statsById, competition: comp, onOppna: klaRutan });
     } catch (err) {
       body.replaceChildren(el(`<div class="msg error">Kunde inte ladda elevresultat: ${esc(err.message)}</div>`));
     }
@@ -175,4 +166,19 @@ export function renderStudentResults(ctx, host, comp, classes, api) {
   sel.addEventListener("change", show);
   host.replaceChildren(box);
   if (deltar.length) show();
+  const sluta = onKlass((id) => {
+    if (!box.isConnected) return sluta();
+    if (iMenyn(id) && id !== sel.value) { sel.value = id; show(); }
+  });
+}
+
+/** Elevens ruta ligger utanför sidan: samma läge och utseende som rutorna under Undervisning. Stängs den får raden fokus igen. */
+function klaRutan(ruta, rad) {
+  ruta.classList.add("mmt-ruta");
+  const vakt = new MutationObserver(() => {
+    if (ruta.isConnected) return;
+    vakt.disconnect();
+    if (rad.isConnected) rad.focus();
+  });
+  vakt.observe(document.body, { childList: true });
 }

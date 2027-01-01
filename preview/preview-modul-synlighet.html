@@ -9,8 +9,12 @@
       rel="stylesheet"
     />
     <link rel="stylesheet" href="../src/styles.css" />
+    <link rel="stylesheet" href="../src/larare-ui/tokens.css" />
+    <link rel="stylesheet" href="../src/larare-ui/grund.css" />
+    <link rel="stylesheet" href="../src/larare-ui/delar.css" />
+    <link rel="stylesheet" href="../src/larare-klassen/ser.css" />
     <!-- Bara data.js stubbas (klasser + elev i minnet). Lärar-kontrollen
-         (teacher-class-modules.js), elevens sidomeny (ui.renderTopbar) och
+         (larare-klassen/ser-spel.js), elevens sidomeny (ui.renderTopbar) och
          grind-funktionerna (moduleForRoute + getHiddenModules, samma anrop som
          app.js-routern gör) är de RIKTIGA modulerna. -->
     <script type="importmap">
@@ -54,17 +58,17 @@
   </head>
   <body>
     <div class="pv-intro">
-      <b>Issue #412 – lärarstyrd modul-synlighet.</b> Vänster: lärarens nya kontroll
-      <i>Synliga moduler</i> på klasskortet (välj klass). Höger: elevens RIKTIGA sidomeny för
-      en elev i vald klass. Bocka ur t.ex. <b>Läsresan</b> + <b>Spara moduler</b> → länken
+      <b>Issue #412 – lärarstyrd modul-synlighet.</b> Vänster: lärarens reglage
+      under Vad eleverna ser → Spel och delar (välj klass). Höger: elevens RIKTIGA sidomeny för
+      en elev i vald klass. Slå av t.ex. <b>Läsresan</b> → länken
       försvinner direkt för klassens elever, och direktlänken skickar eleven hem. Allt
-      ikryssat = allt synligt (default). Alva går i både 4A och Specgrupp (union = striktast).
+      på = allt synligt. Alva går i både 4A och Specgrupp (union = striktast).
     </div>
     <div class="pv-wrap">
       <section class="teacher-page teacher-dark">
-        <div class="pv-h">Lärarsidan · klasskort → Synliga moduler</div>
+        <div class="pv-h">Lärarsidan · Vad eleverna ser → Spel och delar</div>
         <div class="pv-pick" id="pv-larare-klass"></div>
-        <div class="panel class-card"><div class="class-modules" id="pv-larare"></div></div>
+        <div class="larare-ui mk-page" id="pv-larare"></div>
       </section>
       <section>
         <div class="pv-h">Elevens sidomeny + direktlänkar</div>
@@ -93,7 +97,7 @@
 
     <script type="module">
       import * as data from "/src/data.js";
-      import { renderClassModules } from "/src/teacher-class-modules.js";
+      import { spelOchDelar } from "/src/larare-klassen/ser-spel.js";
       import { renderTopbar, getHiddenModules, flash } from "/src/ui.js";
       import { moduleForRoute } from "/src/gamemode-visibility.js";
 
@@ -127,7 +131,8 @@
           lararKlass = id;
           ritaLarare();
         }, (c) => c.name);
-        renderClassModules(ctx, classes.find((c) => c.id === lararKlass), document.getElementById("pv-larare"));
+        const vy = { ctx, cls: classes.find((c) => c.id === lararKlass), admin: false, nu: {}, store: { classes, state: { students: [] } }, oppnad: () => {} };
+        document.getElementById("pv-larare").replaceChildren(spelOchDelar(vy).el);
       }
 
       async function ritaElev() {

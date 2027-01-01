@@ -1,7 +1,7 @@
 # Fokusläget (klass-lås) och modulregistret
 
 Läraren kan låsa en klass till **ett mål** fram till ett klockslag (lärarsidan →
-Klasser → Fokusläge). Målet är antingen ett Plugga-område eller en låsbar modul
+Klassen → Schema och fokus). Målet är antingen ett Plugga-område eller en låsbar modul
 (Läsresan, Mattematchen, Hitta rätt!, Ekvationsresan, Bråkresan) – eller ett **provtillfälle**
 (#740), som bara sätts från provets "Kör i klass"/"Öppna". Datamodellen står i
 `docs/DATAMODELL.md` (ClassLock), logiken i `src/class-lock.js`.
@@ -98,7 +98,7 @@ Det betyder:
   `validLockShape` (`l.mal.typ in ['omrade', 'prov']` ⇒ id). Utan id = inget lås.
 - `lockHomeHash` = `#/elev/prov/skriv?t=<id>`: eleven hamnar **direkt i provet**.
 - `lockLabel` = provets namn (`mal.namn`) i Fokus-rutan.
-- Målet sätts inte i lärarens målväljare (Klasser → Fokusläge) utan från
+- Målet sätts inte i lärarens målväljare (Klassen → Schema och fokus) utan från
   "Kör i klass" (§5.2): standardtid = tidsgränsen + 10 min, annars 60 min,
   "Dölj allt annat" ikryssat. Målväljaren visar ett aktivt provlås och kan flytta
   sluttiden. **Stäng provet** och **Radera** tar bort låset om det är just det

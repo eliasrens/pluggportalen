@@ -10,6 +10,7 @@
     </script>
     <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="../src/styles.css" />
+    <link rel="stylesheet" href="./live-larare.css" />
     <style>
       body { margin: 0; padding: 16px 20px 40px; }
       .wrap { max-width: 1100px; margin: 0 auto; }
@@ -24,7 +25,7 @@
       fristående spelas en egen demomatch (dk-demo.js) till slut. Ingen
       Firestore, inga pluggmynt.
     -->
-    <div class="wrap" id="app"><div class="spinner">Laddar …</div></div>
+    <div class="wrap larare-ui uv-sida live-sida pv-larare" data-tema="ljus" id="app"><div class="spinner">Laddar …</div></div>
     <script type="module">
       import * as H from "../src/live/formats/datakuppen/datakuppen-history.js";
       import { createDkDemo } from "../src/live/formats/datakuppen/dk-demo.js";
@@ -44,13 +45,13 @@
       const answers = P.state().answers;
       const detail = await H.detailHtml(s, result, { getAnswers: async () => answers });
       const fmt = (t) => new Date(t).toLocaleString("sv-SE", { dateStyle: "medium", timeStyle: "short" });
-      document.getElementById("app").innerHTML = `<div class="panel live-history-detail">
+      document.getElementById("app").innerHTML = `<div class="panel uv-form teacher-dark live-history-detail">
           <a class="back-link">← Till Live</a>
-          <h2 class="live-h2">💾 ${s.name}</h2>
+          <h2>💾 ${s.name}</h2>
           <p class="hint">${fmt(s.startedAt)} · Multiplikation 0–10 · ${Math.round(s.durationSeconds / 60)} min · demo</p>
           ${detail}
         </div>
-        <div class="panel"><h2 class="live-h2">Statistik → Live (klass 4B)</h2>
+        <div class="panel uv-form teacher-dark live-history-detail"><h2>Statistik → Live (klass 4B)</h2>
           <h4>Matcher</h4>
           <table class="live-table"><thead><tr><th>Match</th><th>Datum</th>${H.classStats.head}<th class="num">Elever</th></tr></thead>
           <tbody><tr><th scope="row">${s.name}</th><td>${fmt(s.startedAt)}</td>${H.classStats.cells(s, result, "4b")}<td class="num">${P.state().players.length}</td></tr></tbody></table>

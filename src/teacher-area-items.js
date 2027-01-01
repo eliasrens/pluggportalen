@@ -1,21 +1,19 @@
 // ============================================================================
-// Pluggporten – lärarsidan: utfällda underrader per område (teacher-area-items.js,
-// issue #454)
+// Pluggporten – lärarsidan: ett områdes innehåll (teacher-area-items.js, issue #454)
 // ----------------------------------------------------------------------------
-// Klick på en rad i Innehållsstudions tabell (eller ögat) fäller ut den här
-// panelen: områdets innehåll i FLIKAR (#455, flikmotorn i teacher-area-items-tabs.js)
-// Quiz & läsförståelse (n) · Para ihop (n) · Lästexter (n) – kompakta listrader
-// med ✏️ Redigera och 🗑 Ta bort i en egen scrollyta per flik, "+ Lägg till …"
-// alltid synlig under den.
-// Generatorområden (Räkna) får en kort rad om räknegeneratorn (ändras via pennan).
-// Tidsjakten (#598): fliken "Tidsjakten" listar händelserna (årtal + fråga) med
-// samma redigera/ta bort/lägg till, och överst områdets tidsspann med en
-// minitidslinje som förhandsvisar ändringen innan den sparas (op "span").
+// Områdets innehåll i detaljytan på Plugga-områden, i ihopfällbara delar som öppnas var
+// för sig (#997, förut flikar #455): Quiz & läsförståelse · Para ihop · Tidsjakten ·
+// Ämnesläsning · Lästexter, med antal. I varje del: "Lägg till …" överst och en rad per
+// post med Redigera och Ta bort.
+// Generatorområden (Räkna) får en kort rad om räknegeneratorn (ändras med Redigera).
+// Tidsjakten (#598): händelserna (årtal + fråga) med samma redigera/ta bort/lägg till, och
+// överst områdets tidsspann med en minitidslinje som förhandsvisar ändringen innan den
+// sparas (op "span").
 //
 // SPARNING (saveArea = full överskrivning): hämta FÄRSK kopia med data.getArea,
 // applicera ENBART ändringen (teacher-area-items-ops.js → validateArea som grind)
-// och skriv hela dokumentet. Därefter onSaved(notice) → tabellen laddas om tyst
-// och fäller ut samma områden igen. Ta bort bekräftas INNE i sidan (två steg).
+// och skriv hela dokumentet. Därefter onSaved(besked) → listan läses om tyst och
+// detaljerna ritas om med samma delar öppna. Ta bort bekräftas INNE i sidan.
 //
 // BOOT-SÄKERT (#271): laddas BARA via import() från teacher-content-list.js.
 // ============================================================================
@@ -33,26 +31,27 @@ import {
 import { buildQuizForm, buildPairForm, buildTextForm, buildTimelineForm } from "./teacher-area-items-forms.js";
 import { miniTimelineHtml } from "./teacher-timeline-mini.js";
 import { formatYear } from "./validate-timeline.js";
-import { createTabs } from "./teacher-area-items-tabs.js";
+import { bekrafta, fallbar, h, knapp } from "./larare-ui/index.js";
+import { egetFormular, innehallI } from "./larare-material/vakt.js";
 import { el, esc, icon } from "./teacher-shared.js";
 import { generatorSummary } from "./teacher-generator-labels.js";
 import { buildAmnesSection } from "./teacher-amnes-texts.js";
 
 const SECTION = {
-  quiz: { title: "Quizfrågor", one: "frågan", add: "Lägg till fråga", ic: "📝" },
-  pairs: { title: "Par", one: "paret", add: "Lägg till par", ic: "🔗" },
-  texts: { title: "Lästexter", one: "texten", add: "Lägg till text", ic: "📄" },
-  timeline: { title: "Tidslinjehändelser", one: "händelsen", add: "Lägg till händelse", ic: "⏳" },
+  quiz: { title: "Quizfrågor", one: "frågan", add: "Lägg till fråga" },
+  pairs: { title: "Par", one: "paret", add: "Lägg till par" },
+  texts: { title: "Lästexter", one: "texten", add: "Lägg till text" },
+  timeline: { title: "Tidslinjehändelser", one: "händelsen", add: "Lägg till händelse" },
 };
 
-/** Flikarna i underraden (#455). Quiz-fliken rymmer även läsförståelse-frågorna
- *  (samma quiz[] med passage, #151) – därför EN flik, inte två. */
-const TAB = {
-  quiz: { label: "Quiz & läsförståelse", ic: "📝" },
-  pairs: { label: "Para ihop", ic: "🔗" },
-  texts: { label: "Lästexter", ic: "📄" },
-  timeline: { label: "Tidsjakten", ic: "⏳" },
-  amnes: { label: "Ämnesläsning", ic: "📖" }, // #673: teacher-amnes-texts.js
+/** Delarna. Quiz-delen rymmer även läsförståelse-frågorna
+ *  (samma quiz[] med passage, #151) – därför EN del, inte två. */
+const DEL = {
+  quiz: "Quiz & läsförståelse",
+  pairs: "Para ihop",
+  texts: "Lästexter",
+  timeline: "Tidsjakten",
+  amnes: "Ämnesläsning", // #673: teacher-amnes-texts.js
 };
 
 const SAVED = {
@@ -62,7 +61,6 @@ const SAVED = {
   span: { timeline: "Tidsspannet sparades." },
 };
 
-const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 const clip = (s, n = 140) => (s.length > n ? `${s.slice(0, n - 1)}…` : s);
 const imgTag = (key) => `<span class="ai-tag">${icon("eye", 12)} bild: ${esc(key)}</span>`;
 
@@ -73,7 +71,7 @@ function itemHtml(kind, it) {
     return `<div class="ai-text">${esc(it.question || "")}</div>
       <div class="ai-sub">
         <span class="ai-answer">${icon("check", 13)} ${esc(right == null ? "–" : String(right))}</span>
-        ${it.passage ? `<span class="ai-tag">📖 Källtext</span>` : ""}
+        ${it.passage ? `<span class="ai-tag">Källtext</span>` : ""}
       </div>`;
   }
   if (kind === "pairs") {
@@ -97,27 +95,18 @@ function itemHtml(kind, it) {
 }
 
 /**
- * Bygg underraden för ett område.
+ * Bygg innehållet för ett område.
  * @param {object} area  området som listan visar (från getAreas).
- * @param {{ subjectId:string, notice?:string, onSaved:(notice:string)=>void,
- *   tab?:string, onTabChange?:(id:string)=>void }} deps
- *   tab = senast vald flik (förvalet, tvingas fram), onTabChange = minns den.
- * @returns {HTMLElement & { selectTab:(id:string,opts?:{focus?:boolean})=>HTMLElement|null }}
+ * @param {object} deps
+ * @param {string} deps.subjectId, deps.subjectName
+ * @param {(besked:string)=>void} deps.onSaved
+ * @param {Set<string>} [deps.oppna]  delarna som är öppna; saknas → den första med innehåll
+ * @param {(oppna:Set<string>)=>void} deps.onOppna  minns dem
+ * @param {(stang:()=>void)=>boolean} deps.byt  ett formulär åt gången (ettFormular i larare-material/vakt.js)
+ * @returns {HTMLElement & { visaDel:(id:string)=>HTMLElement }}
  */
-export function buildItemsPanel(area, { subjectId, subjectName, notice, onSaved, tab, onTabChange }) {
-  const panel = el(`<div class="ai-panel" role="region" tabindex="-1" aria-label="Innehåll i ${esc(area.name)}"></div>`);
-  if (notice) {
-    const n = el(`<div class="msg ok ai-notice" role="status">${icon("check", 15)} ${esc(notice)}</div>`);
-    panel.append(n);
-    setTimeout(() => n.remove(), 4000);
-  }
-
-  // Ett formulär (eller en bekräftelse) åt gången: öppna ny → stäng föregående.
-  let closeActive = null;
-  const setActive = (close) => {
-    if (closeActive && closeActive !== close) closeActive();
-    closeActive = close;
-  };
+export function buildItemsPanel(area, { subjectId, subjectName, oppna, onOppna, byt, onSaved }) {
+  const panel = h("div", { class: "ai-panel" });
 
   /** Färsk kopia → ENBART ändringen → validateArea → spara hela dokumentet. */
   async function commit(op) {
@@ -134,7 +123,7 @@ export function buildItemsPanel(area, { subjectId, subjectName, notice, onSaved,
     }
   }
 
-  /** Scrolla ett öppnat formulär in i synfältet INNE i flikens scrollyta. */
+  /** Visa hela formuläret när det har öppnats. */
   const reveal = (node) => requestAnimationFrame(() => node.isConnected && node.scrollIntoView({ block: "nearest" }));
 
   const ref = (it, index) => ({ index, id: it?.id, snapshot: it });
@@ -159,25 +148,23 @@ export function buildItemsPanel(area, { subjectId, subjectName, notice, onSaved,
         <span class="ai-nr">${index + 1}</span>
         <div class="ai-main">${itemHtml(kind, it)}</div>
         <div class="ai-acts">
-          <button type="button" class="area-act" data-ai="edit" title="Redigera"
-            aria-label="Redigera ${s.one} ${index + 1}">${icon("pencil", 15)}</button>
-          <button type="button" class="area-act danger" data-ai="del" title="Ta bort"
-            aria-label="Ta bort ${s.one} ${index + 1}">${icon("trash", 15)}</button>
+          <button type="button" class="btn" data-ai="edit" title="Redigera"
+            aria-label="Redigera ${s.one} ${index + 1}">${icon("pencil", 16)}</button>
+          <button type="button" class="btn danger" data-ai="del" title="Ta bort"
+            aria-label="Ta bort ${s.one} ${index + 1}">${icon("trash", 16)}</button>
         </div>
       </div>
-      <div class="ai-slot" hidden></div>
+      <div class="ai-slot"></div>
     </li>`);
     const view = li.querySelector(".ai-view");
     const slot = li.querySelector(".ai-slot");
     const close = () => {
-      slot.hidden = true;
       slot.replaceChildren();
       view.hidden = false;
-      li.classList.remove("editing", "confirming");
     };
 
     li.querySelector('[data-ai="edit"]').addEventListener("click", () => {
-      setActive(close);
+      if (!byt(close)) return;
       const cancel = () => {
         close();
         li.querySelector('[data-ai="edit"]').focus();
@@ -185,96 +172,49 @@ export function buildItemsPanel(area, { subjectId, subjectName, notice, onSaved,
       const submit = (fields) => commit({ type: "update", kind, ref: ref(it, index), fields });
       slot.replaceChildren(formFor(kind, it, formOpts(kind, it, submit, cancel)));
       view.hidden = true;
-      slot.hidden = false;
-      li.classList.add("editing");
       reveal(slot);
     });
 
     li.querySelector('[data-ai="del"]').addEventListener("click", () => {
-      setActive(close);
+      if (!byt(close)) return;
       const warn = lastItemWarning({ [kind]: list }, kind);
-      const box = el(`<div class="ai-confirm" role="alertdialog" aria-label="Bekräfta borttagning">
-        <span class="ai-confirm-q">${esc(cap(`ta bort ${s.one}?`))}</span>
-        ${warn ? `<span class="ai-warn">${esc(warn)}</span>` : ""}
-        <div class="ai-confirm-acts">
-          <button type="button" class="btn small ai-confirm-yes">${icon("trash", 14)}<span>Ta bort</span></button>
-          <button type="button" class="btn ghost small ai-confirm-no">Ångra</button>
-        </div>
-        <div class="ai-form-errors" role="alert"></div>
-      </div>`);
-      const no = box.querySelector(".ai-confirm-no");
-      const yes = box.querySelector(".ai-confirm-yes");
-      no.addEventListener("click", () => {
-        close();
-        li.querySelector('[data-ai="del"]').focus();
-      });
-      yes.addEventListener("click", async () => {
-        yes.disabled = true;
+      reveal(bekrafta(slot, { text: `Ta bort ${s.one}?${warn ? ` ${warn}` : ""}`, knapp: "Ta bort", onJa: async () => {
         const res = await commit({ type: "remove", kind, ref: ref(it, index) });
-        if (!res.ok && box.isConnected) {
-          yes.disabled = false;
-          box.querySelector(".ai-form-errors").innerHTML = `<div class="msg error"><ul class="error-list">${res.errors
-            .map((e) => `<li>${esc(e)}</li>`)
-            .join("")}</ul></div>`;
-        }
-      });
-      box.addEventListener("keydown", (e) => {
-        if (e.key === "Escape") no.click();
-      });
-      slot.replaceChildren(box);
-      slot.hidden = false;
-      li.classList.add("confirming");
-      no.focus({ preventScroll: true });
-      reveal(slot);
+        if (!res.ok) throw new Error(res.errors.join(" "));
+      } }));
     });
     return li;
   }
 
-  /** Flikpanel för en lista: (notisrad) · egen scrollyta med listan + formulär ·
-   *  "+ Lägg till …" UTANFÖR scrollytan så den alltid syns (#455). */
+  /** En dels innehåll: "Lägg till …" överst, formuläret under den och sedan listan. */
   function buildSection(kind) {
     const s = SECTION[kind];
     const list = Array.isArray(area[kind]) ? area[kind] : [];
-    const sec = el(`<section class="ai-section ai-section-${kind}">
-      <div class="ai-scroll" tabindex="0" role="group" aria-label="${esc(s.title)}">
-        <ol class="ai-list"></ol>
-        <div class="ai-add-slot" hidden></div>
-      </div>
-      <button type="button" class="ai-add" aria-expanded="false">${icon("plus", 14)}<span>${esc(s.add)}</span></button>
-    </section>`);
-    if (kind === "quiz" && hasPassageMode(area)) {
-      sec.prepend(el(`<p class="ai-tabnote">📖 Frågor med källtext används även i Läsförståelse.</p>`));
-    }
-    if (kind === "timeline") sec.prepend(buildSpanEditor(list));
-    const ol = sec.querySelector(".ai-list");
-    list.forEach((it, i) => ol.append(buildRow(kind, it, i, list)));
-    if (!list.length) ol.replaceWith(el(`<p class="ai-empty">Inga ${esc(s.title.toLowerCase())} ännu.</p>`));
-
-    const addBtn = sec.querySelector(".ai-add");
-    const addSlot = sec.querySelector(".ai-add-slot");
+    const addSlot = h("div", {});
     const closeAdd = () => {
-      addSlot.hidden = true;
       addSlot.replaceChildren();
       addBtn.setAttribute("aria-expanded", "false");
     };
-    sec.openAdd = () => {
-      if (!addSlot.hidden) {
-        reveal(addSlot);
-        addSlot.querySelector("input, textarea, select")?.focus({ preventScroll: true });
-        return;
-      }
-      setActive(closeAdd);
-      const cancel = () => {
-        closeAdd();
-        addBtn.focus();
-      };
-      const submit = (fields) => commit({ type: "add", kind, fields });
-      addSlot.replaceChildren(formFor(kind, null, formOpts(kind, null, submit, cancel)));
-      addSlot.hidden = false;
-      addBtn.setAttribute("aria-expanded", "true");
+    const openAdd = () => {
+      if (!addSlot.firstChild) {
+        if (!byt(closeAdd)) return;
+        const cancel = () => {
+          closeAdd();
+          addBtn.focus();
+        };
+        addSlot.replaceChildren(formFor(kind, null, formOpts(kind, null, (fields) => commit({ type: "add", kind, fields }), cancel)));
+        addBtn.setAttribute("aria-expanded", "true");
+      } else addSlot.querySelector("input, textarea, select")?.focus({ preventScroll: true });
       reveal(addSlot);
     };
-    addBtn.addEventListener("click", sec.openAdd);
+    const addBtn = knapp({ text: s.add, ikon: "plus", onClick: openAdd });
+    addBtn.setAttribute("aria-expanded", "false");
+    const sec = h("section", { class: "ai-section" },
+      kind === "quiz" && hasPassageMode(area) && h("p", { class: "hint" }, "Frågor med källtext används även i Läsförståelse."),
+      kind === "timeline" && buildSpanEditor(list),
+      h("div", {}, addBtn), addSlot,
+      list.length ? h("ol", { class: "ai-list" }, list.map((it, i) => buildRow(kind, it, i, list))) : h("p", { class: "hint" }, `Inga ${s.title.toLowerCase()} ännu.`));
+    sec.openAdd = openAdd;
     return sec;
   }
 
@@ -287,11 +227,11 @@ export function buildItemsPanel(area, { subjectId, subjectName, notice, onSaved,
         <span class="ai-span-label">Tidslinjens spann</span>
         <label>Från <input type="number" step="1" name="from" value="${esc(span?.from ?? "")}" /></label>
         <label>Till <input type="number" step="1" name="to" value="${esc(span?.to ?? "")}" /></label>
-        <button type="submit" class="btn gron small ai-span-save">${icon("save", 14)}<span>Spara spann</span></button>
-        <button type="button" class="btn ghost small ai-span-auto"${span ? "" : " disabled"}>Automatiskt</button>
+        <button type="submit" class="btn ai-span-save">Spara spann</button>
+        <button type="button" class="btn ghost ai-span-auto"${span ? "" : " disabled"}>Automatiskt</button>
       </div>
       <div class="ai-span-preview">${miniTimelineHtml(list, span)}</div>
-      <p class="ai-hint">Negativt år = f.Kr. Lämna tomt (Automatiskt) så räcker linjen över alla händelser
+      <p class="hint">Negativt år = f.Kr. Lämna tomt (Automatiskt) så räcker linjen över alla händelser
         med lite marginal. Spannet ska passa hela området – inte centreras kring ett svar.</p>
       <div class="ai-form-errors" role="alert" aria-live="polite"></div>
     </form>`);
@@ -300,12 +240,17 @@ export function buildItemsPanel(area, { subjectId, subjectName, notice, onSaved,
     const preview = box.querySelector(".ai-span-preview");
     const errBox = box.querySelector(".ai-form-errors");
     const refresh = () => (preview.innerHTML = miniTimelineHtml(list, { from: from.value, to: to.value }));
+    const forst = innehallI(box);
+    let klar = false; // sparat, tills detaljerna ritas om
+    const koll = egetFormular(box, { osparat: () => !klar && innehallI(box) !== forst, text: "Spara spannet eller skriv tillbaka det innan du går vidare.", knapp: box.querySelector(".ai-span-save") });
     from.addEventListener("input", refresh);
     to.addEventListener("input", refresh);
     async function save(next, btn) {
       btn.disabled = true;
       errBox.innerHTML = "";
       const res = await commit({ type: "span", kind: "timeline", span: next });
+      klar = res.ok;
+      koll();
       if (!res.ok && box.isConnected) {
         btn.disabled = false;
         errBox.innerHTML = `<div class="msg error"><div>Kunde inte spara spannet. Rätta det här:</div>
@@ -320,50 +265,56 @@ export function buildItemsPanel(area, { subjectId, subjectName, notice, onSaved,
     return box;
   }
 
-  // --- Räknegenerator: kort rad, ändras via pennan (wizarden) ----------------
+  // --- Räknegenerator: kort rad, ändras i guiden (Redigera) ------------------
   if (isGeneratorArea(area)) {
     const g = generatorSummary(area.generator);
     const variants = g.variants;
-    panel.append(el(`<div class="ai-generator">${icon("sliders", 16)}
-      <span><b>Räknegenerator:</b> ${esc(g.topics)}${variants ? ` · ${variants} variant${variants > 1 ? "er" : ""}` : ""}</span>
-      <span class="ai-hint">Ändras via pennan (Redigera).</span></div>`));
+    panel.append(el(`<p><b>Räknegenerator:</b> ${esc(g.topics)}${variants ? ` · ${variants} variant${variants > 1 ? "er" : ""}` : ""}
+      <span class="hint">Ändras med Redigera.</span></p>`));
   }
 
-  // --- Flikar (#455): Quiz & läsförståelse · Para ihop · Lästexter -------------
-  const tabDef = (t) => ({ ...TAB[t.id], id: t.id, count: t.count });
-  const tabList = tabsFor(area, tab ? [tab] : []);
-  const tabs = createTabs({
-    ariaLabel: `Innehåll i ${area.name}`,
-    tabs: tabList.map(tabDef),
-    order: ITEM_TABS,
-    active: pickTab(tabList, tab),
-    render: (id) => (id === "amnes" ? buildAmnesSection(area, { subjectId, subjectName, onSaved }) : buildSection(id)),
-    onChange: (id) => onTabChange?.(id),
-  });
-
-  /** Visa (och vid behov lägg till) en flik – används av "+ Lästext". */
-  function selectTab(id, { focus = false } = {}) {
-    if (!tabs.has(id)) tabs.add(tabDef(tabsFor(area, [id]).find((t) => t.id === id)));
-    const p = tabs.select(id, { focus });
-    onTabChange?.(id);
-    return p;
+  // --- Delarna: innehållet byggs första gången delen öppnas och står sedan kvar ---
+  const delar = new Map();
+  const visade = tabsFor(area, [...(oppna || [])]);
+  const ar = oppna || new Set([pickTab(visade)].filter(Boolean));
+  const plats = h("div", {});
+  function nyDel({ id, count }) {
+    const yta = h("div", {});
+    const bygg = () => {
+      if (!yta.firstChild) yta.append(id === "amnes" ? buildAmnesSection(area, { subjectId, subjectName, byt, onSaved }) : buildSection(id));
+    };
+    if (ar.has(id)) bygg();
+    const el = fallbar({ rubrik: DEL[id], info: String(count), innehall: yta, oppen: ar.has(id), onVaxla: (oppen) => {
+      if (oppen) bygg();
+      ar[oppen ? "add" : "delete"](id);
+      onOppna(ar);
+    } });
+    delar.set(id, { el, yta });
+    // En sen del ("Lägg till lästext") hamnar på sin plats i ordningen, inte sist.
+    plats.replaceChildren(...ITEM_TABS.filter((t) => delar.has(t)).map((t) => delar.get(t).el));
   }
+  visade.forEach(nyDel);
 
-  // Lästexter är ingen övningstyp – saknas de finns "+ Lästext" sist i flikraden.
-  if (!tabs.has("texts") && !isGeneratorArea(area)) {
-    const addText = el(`<button type="button" class="ai-tab-add">${icon("plus", 13)}<span>Lästext</span></button>`);
-    addText.title = "Lägg till lästext";
-    addText.addEventListener("click", () => {
-      addText.remove();
-      selectTab("texts", { focus: true }).querySelector(".ai-section")?.openAdd();
-    });
-    tabs.row.append(addText);
-  }
+  /** Öppna (och vid behov lägg till) en del. Svarar med dess yta. */
+  panel.visaDel = (id) => {
+    if (!delar.has(id)) nyDel(tabsFor(area, [id]).find((t) => t.id === id));
+    const { el, yta } = delar.get(id);
+    const vaxel = el.querySelector(".lu-fallknapp");
+    if (vaxel.getAttribute("aria-expanded") === "false") vaxel.click();
+    return yta;
+  };
 
-  if (tabList.length || tabs.row.querySelector(".ai-tab-add")) panel.append(tabs.root);
-  if (!tabList.length && !isGeneratorArea(area)) {
-    panel.append(el(`<p class="hint">Området har inget innehåll ännu. Klicka pennan för att välja övningstyper.</p>`));
+  panel.append(plats);
+  if (!visade.length && !isGeneratorArea(area)) {
+    panel.append(h("p", { class: "hint" }, "Området har inget innehåll ännu. Tryck på Redigera för att välja övningstyper."));
   }
-  panel.selectTab = selectTab;
+  // Lästexter är ingen övningstyp – saknas de går det att lägga till den första här.
+  if (!delar.has("texts") && !isGeneratorArea(area)) {
+    const forsta = knapp({ text: "Lägg till lästext", ikon: "plus", typ: "tyst", onClick: () => {
+      forsta.parentElement.remove();
+      panel.visaDel("texts").querySelector(".ai-section").openAdd();
+    } });
+    panel.append(h("p", {}, forsta));
+  }
   return panel;
 }

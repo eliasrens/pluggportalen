@@ -15,11 +15,12 @@
 //                      det oanvända dokumentet vid nästa sparning).
 //
 //   bildHtml(it) → bildraden i en fråga (lhr-fragor.js)
-//   kopplaBild(rad, it, { packId, andrad, omrita })
+//   kopplaBild(rad, it, { packId, andrad, omrita })   omrita(knapp) = data-act som ska få fokus i den nya raden
 // Laddas bara dynamiskt (lärarfliken), aldrig i bootgrafen.
 // ============================================================================
 
-import { el, esc } from "../../teacher-shared.js";
+import { temaAttribut } from "../../larare-undervisning/vy.js";
+import { el, esc, icon } from "../../teacher-shared.js";
 import { attributionHtml, skapaBildCache } from "../hr-bild.js";
 import { skapaCommons, RUTNAT_PX } from "./commons.js";
 import { skalaBild } from "./lhr-skala.js";
@@ -36,13 +37,13 @@ export function bildHtml(it) {
     : b.kalla === "egen" ? `<span class="hint">Egen bild${it.bildInfo ? ` · ${esc(it.bildInfo)}` : ""}</span>`
       : `<span class="hint lhr-bild-attr">${attributionHtml(b, esc)}${it.bildInfo ? ` · ${esc(it.bildInfo)}` : ""}</span>`;
   return `<div class="lhr-bild" data-v="bild">
-    ${b ? `<img class="lhr-bild-tumme" alt="" data-v="tumme" />` : `<span class="lhr-bild-tom" aria-hidden="true">🖼️</span>`}
+    ${b ? `<img class="lhr-bild-tumme" alt="" data-v="tumme" />` : `<span class="lhr-bild-tom" aria-hidden="true">${icon("image", 18)}</span>`}
     <div class="lhr-bild-info">
       ${text}
       <div class="lhr-bild-knappar">
-        <button type="button" class="btn small ghost" data-act="bild-sok">🔍 <span>Sök bild online</span></button>
-        <button type="button" class="btn small ghost" data-act="bild-ladda">⬆️ <span>Ladda upp egen</span></button>
-        ${b ? `<button type="button" class="btn small ghost" data-act="bild-bort">Ingen bild</button>` : ""}
+        <button type="button" class="btn ghost" data-act="bild-sok">${icon("search", 16)}<span>Sök bild online</span></button>
+        <button type="button" class="btn ghost" data-act="bild-ladda">${icon("upload", 16)}<span>Ladda upp egen</span></button>
+        ${b ? `<button type="button" class="btn ghost" data-act="bild-bort">Ingen bild</button>` : ""}
       </div>
     </div>
   </div>`;
@@ -54,24 +55,24 @@ export function kopplaBild(rad, it, { packId, andrad = () => {}, omrita = () => 
     const lokal = it.bild.id && lokala.get(it.bild.id);
     (lokal ? Promise.resolve(lokal) : cache.url(it.bild)).then((u) => {
       if (u) tumme.src = u;
-      else tumme.replaceWith(el(`<span class="lhr-bild-tom" title="Bilden gick inte att läsa">⚠️</span>`));
+      else tumme.replaceWith(el(`<span class="lhr-bild-tom" title="Bilden gick inte att läsa">!</span>`));
     });
   }
-  const valj = async (lage) => {
+  const valj = async (lage, knapp) => {
     const ny = await bildval(rad, it, { packId, lage });
     if (!ny) return;
     it.bild = ny.bild;
     it.bildInfo = ny.info;
     andrad();
-    omrita();
+    omrita(knapp);
   };
-  rad.querySelector('[data-act="bild-sok"]').addEventListener("click", () => valj("sok"));
-  rad.querySelector('[data-act="bild-ladda"]').addEventListener("click", () => valj("ladda"));
+  rad.querySelector('[data-act="bild-sok"]').addEventListener("click", () => valj("sok", "bild-sok"));
+  rad.querySelector('[data-act="bild-ladda"]').addEventListener("click", () => valj("ladda", "bild-ladda"));
   rad.querySelector('[data-act="bild-bort"]')?.addEventListener("click", () => {
     delete it.bild;
     delete it.bildInfo;
     andrad();
-    omrita();
+    omrita("bild-sok");
   });
 }
 
@@ -86,30 +87,28 @@ async function spara(packId, blob, meta) {
 /** Dialogen. Löser ut { bild, info } eller null (Avbryt/Esc). */
 function bildval(rad, it, { packId, lage }) {
   return new Promise((klar) => {
-    const d = el(`<dialog class="lhr-bild-dialog" aria-label="Bild till frågan">
-      <div class="lhr-bild-dialog-topp">
-        <h3 class="subhead">Bild till ”${esc(it.name || "frågan")}”</h3>
-        <div class="lhr-bild-flikar" role="tablist">
-          <button type="button" class="btn small" role="tab" data-flik="sok">🔍 Sök bild online</button>
-          <button type="button" class="btn small" role="tab" data-flik="ladda">⬆️ Ladda upp egen</button>
-        </div>
-      </div>
+    const d = el(`<dialog class="larare-ui uv-ruta lhr-bild-dialog" ${temaAttribut()} aria-label="Bild till frågan"><div class="teacher-dark uv-form">
+      <h3>Bild till ”${esc(it.name || "frågan")}”</h3>
       <section data-panel="sok">
         <form class="lhr-bild-sok" role="search">
-          <input type="search" data-v="q" maxlength="80" value="${esc(it.name || "")}" placeholder="t.ex. Gävle rådhus" />
-          <button type="submit" class="btn small">Sök</button>
+          <input type="search" data-v="q" aria-label="Sökord" maxlength="80" value="${esc(it.name || "")}" placeholder="t.ex. Gävle rådhus" />
+          <button type="submit" class="btn">${icon("search", 16)}<span>Sök</span></button>
         </form>
         <p class="hint">Bilder från Wikimedia Commons med fri licens (Public domain, CC0, CC BY, CC BY-SA). Bilden kopieras till Pluggporten – eleverna hämtar inget från Commons.</p>
         <div class="lhr-bild-rutnat" aria-live="polite"></div>
       </section>
       <section data-panel="ladda" hidden>
-        <input type="file" accept="image/*" data-v="fil" />
+        <input type="file" accept="image/*" data-v="fil" aria-label="Bildfil" />
         <label class="lhr-check"><input type="checkbox" data-v="ratt" /><span><b>Jag har rätt att använda bilden</b> (jag har tagit den själv eller fått lov).</span></label>
-        <button type="button" class="btn small gron" data-act="ladda-upp" disabled>Ladda upp</button>
+        <div><button type="button" class="btn uv-huvud" data-act="ladda-upp" disabled>Ladda upp</button></div>
       </section>
       <p class="lhr-bild-status" role="status" aria-live="polite"></p>
-      <div class="lhr-knappar"><span class="lhr-spacer"></span><button type="button" class="btn ghost" data-act="stang">Avbryt</button></div>
-    </dialog>`);
+      <div class="lu-knappar">
+        <button type="button" class="btn ghost" data-act="stang">Avbryt</button>
+        <button type="button" class="btn ghost" data-flik="ladda">Ladda upp egen i stället</button>
+        <button type="button" class="btn ghost" data-flik="sok">Sök bild online i stället</button>
+      </div>
+    </div></dialog>`);
     const $ = (s) => d.querySelector(s);
     const status = (t, fel = false) => {
       $(".lhr-bild-status").textContent = t;
@@ -129,12 +128,13 @@ function bildval(rad, it, { packId, lage }) {
 
     const visaFlik = (f) => {
       d.querySelectorAll("[data-panel]").forEach((p) => { p.hidden = p.dataset.panel !== f; });
-      d.querySelectorAll("[data-flik]").forEach((b) => {
-        b.classList.toggle("ghost", b.dataset.flik !== f);
-        b.setAttribute("aria-selected", String(b.dataset.flik === f));
-      });
+      d.querySelectorAll("[data-flik]").forEach((b) => { b.hidden = b.dataset.flik === f; });
     };
-    d.querySelectorAll("[data-flik]").forEach((b) => b.addEventListener("click", () => visaFlik(b.dataset.flik)));
+    d.querySelectorAll("[data-flik]").forEach((b) => b.addEventListener("click", () => {
+      visaFlik(b.dataset.flik);
+      status("");
+      $(b.dataset.flik === "sok" ? '[data-v="q"]' : '[data-v="fil"]').focus();
+    }));
 
     const kor = async (fn) => {
       if (upptagen) return;
@@ -169,7 +169,7 @@ function bildval(rad, it, { packId, lage }) {
     const ruta = (t, forslag = false) => {
       const b = el(`<button type="button" class="lhr-bild-val${forslag ? " forslag" : ""}" title="${esc(`${t.fil.replace(/^File:/, "")} – ${t.fotograf}, ${t.licens}`)}">
         <img src="${esc(t.thumb)}" alt="" loading="lazy" width="${RUTNAT_PX}" />
-        <span>${forslag ? "⭐ Förslag från Wikidata · " : ""}${esc(t.licens)}</span></button>`);
+        <span>${forslag ? "Förslag från Wikidata · " : ""}${esc(t.licens)}</span></button>`);
       b.addEventListener("click", () => valjCommons(t));
       return b;
     };
@@ -214,7 +214,7 @@ function bildval(rad, it, { packId, lage }) {
       });
     });
 
-    (rad.closest(".teacher-dark") || document.body).append(d);
+    (rad.closest(".lhr-sida") || document.body).append(d); // följer med bort om sidan lämnas
     visaFlik(lage);
     d.showModal();
     if (lage === "sok") {

@@ -7,11 +7,13 @@
 // token efter att hen nedgraderats eller stängts av (via de riktiga
 // admin-funktionerna). "OKLART" = godtas i dag, se docs/QA-RAPPORT-lararkonton.md.
 //
-//   firebase emulators:exec --only functions,auth,firestore --project pluggportalen-so-2026 \
+//   firebase emulators:exec --only functions,auth,firestore --project demo-qa \
 //     "FUNCTIONS_EMULATOR_HOST=127.0.0.1:<port> node --test admin/qa-lararkonton-callables.mjs"
 // Kör i en FÄRSK emulator (skapar egna q682-konton och ett admin-dokument).
+// Körs bara med ett demo-projekt och lokala emulatoradresser (qa-vakt.mjs).
 // ============================================================================
 
+import "./qa-vakt.mjs?firestore,auth,functions"; // först av allt
 import assert from "node:assert/strict";
 import { test, after } from "node:test";
 import admin from "firebase-admin";
@@ -20,9 +22,9 @@ import { getAuth, signInWithEmailAndPassword, connectAuthEmulator } from "fireba
 import { getFunctions, httpsCallable, connectFunctionsEmulator } from "firebase/functions";
 import { usernameToEmail } from "../functions/login-core.js";
 
-const PROJECT_ID = process.env.GCLOUD_PROJECT || "pluggportalen-so-2026";
-const AUTH_HOST = process.env.FIREBASE_AUTH_EMULATOR_HOST || "127.0.0.1:9099";
-const FN_HOST = process.env.FUNCTIONS_EMULATOR_HOST || "127.0.0.1:5001";
+const PROJECT_ID = process.env.GCLOUD_PROJECT;
+const AUTH_HOST = process.env.FIREBASE_AUTH_EMULATOR_HOST;
+const FN_HOST = process.env.FUNCTIONS_EMULATOR_HOST;
 const adminApp = admin.initializeApp({ projectId: PROJECT_ID }, "qa682-admin");
 const adminAuth = admin.auth(adminApp);
 const adminDb = admin.firestore(adminApp);
@@ -37,8 +39,8 @@ async function klient(email, password) {
   connectAuthEmulator(auth, `http://${AUTH_HOST}`, { disableWarnings: true });
   await signInWithEmailAndPassword(auth, email, password);
   const fns = getFunctions(app, "europe-west1");
-  const [h, p] = FN_HOST.split(":");
-  connectFunctionsEmulator(fns, h, Number(p));
+  const kolon = FN_HOST.lastIndexOf(":"); // [::1]:5001 har flera
+  connectFunctionsEmulator(fns, FN_HOST.slice(0, kolon), Number(FN_HOST.slice(kolon + 1)));
   return (name, data = {}) => httpsCallable(fns, name)(data).then((r) => r.data);
 }
 const code = (e) => String(e?.code || "").replace(/^functions\//, "");

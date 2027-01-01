@@ -17,6 +17,7 @@
 
 import { avatarEmoji } from "./avatars.js";
 import { el, esc, icon } from "./teacher-shared.js";
+import { visaDetalj } from "./teacher-detalj.js";
 import { ALL_MODES } from "./gamemode-visibility.js";
 import { MAX_STARS_PER_MODE } from "./plugga-stats.js";
 import { lastActiveText, pctLevel, weakStrong } from "./plugga-teacher-rows.js";
@@ -173,19 +174,5 @@ export function openPluggaDetail(student, { row, scope }) {
     </div>
   </div>`);
 
-  const close = () => {
-    overlay.remove();
-    document.removeEventListener("keydown", onKey);
-  };
-  const onKey = (e) => {
-    if (e.key === "Escape") close();
-  };
-  overlay.querySelector(".cx-modal-close").addEventListener("click", close);
-  overlay.addEventListener("click", (e) => {
-    if (e.target === overlay) close();
-  });
-  document.addEventListener("keydown", onKey);
-  document.body.appendChild(overlay);
-  overlay.querySelector(".cx-modal-close").focus();
-  return { close };
+  return visaDetalj(overlay, student);
 }

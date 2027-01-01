@@ -1,0 +1,115 @@
+/* Variant A2 – Kompakt (#988). Fast stomme i fönstrets höjd: rad överst, meny, lista, detaljer.
+   Rutorna rullar var för sig om något inte ryms, aldrig hela sidan. Tokens kommer från bas.css. */
+:root { --valjare: 0px; --t6: 1.25rem; --r2: 6px; --r3: 8px; --rad: clamp(34px, 4.2vh, 46px); --elevrad: clamp(26px, calc((100vh - 128px) / 24.4), 38px); --menyrad: clamp(26px, 3.3vh, 34px); }
+body { font-size: var(--t2); }
+h2 { font-size: var(--t3); } h2 .svag { font-size: var(--t2); } h3, h4 { font-size: var(--t2); }
+.a2 { display: grid; grid-template: 44px minmax(0, 1fr) / 208px minmax(0, 1fr); height: 100vh; height: 100dvh; }
+.knapp { min-height: 30px; } .ikonknapp { width: 30px; height: 28px; }
+.reglage { width: 36px; height: 24px; padding: 4px; } .reglage i { width: 16px; height: 16px; } .reglage[aria-checked="true"] i { transform: translateX(12px); }
+.kapa { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+
+/* Raden överst: märket och sökfältet */
+.topp { grid-column: 1 / -1; position: relative; z-index: 50; display: flex; align-items: center; gap: var(--s3); padding: 0 var(--s4) 0 0; background: var(--yta2); border-bottom: 1px solid var(--linje); }
+.logga { display: flex; align-items: center; gap: var(--s2); width: 208px; padding-left: var(--s4); color: var(--gron); } .logga b { color: var(--text); font-size: var(--t3); }
+.topp .sok { width: 420px; } .sok-falt { min-height: 32px; background: var(--yta); } .sok input { min-height: 28px; }
+.menyknapp, .toppklass { display: none; }
+.hoppa { position: absolute; left: var(--s2); top: 7px; z-index: 2; } .hoppa:not(:focus) { clip-path: inset(50%); pointer-events: none; }
+
+/* Menyn */
+.meny { position: relative; z-index: 45; display: flex; flex-direction: column; padding: var(--s2); background: var(--yta2); border-right: 1px solid var(--linje); }
+.menylista { position: relative; flex: 1; min-height: 0; overflow: auto; }
+.grupp { display: grid; } .grupp + .grupp { margin-top: var(--s2); } .grupp h2 { padding: 2px var(--s2); font-size: var(--t1); font-weight: 600; color: var(--svag); }
+.menyval { position: relative; display: flex; align-items: center; gap: var(--s2); min-height: var(--menyrad); padding: 0 var(--s2); border-radius: var(--r1); color: var(--svag); }
+.menyval:hover { color: var(--text); background: var(--yta3); } .menyval[aria-current] { background: var(--gronyta); color: var(--gron); font-weight: 650; }
+.menyval .antal { margin-left: auto; }
+.meny .pw { display: flex; } .menylista .pop.bred { min-width: 0; right: 0; }
+.klassval { display: flex; align-items: center; gap: var(--s2); width: 100%; min-height: 32px; margin-bottom: 2px; padding: 0 var(--s2); border: 1px solid var(--kant); border-radius: var(--r2); background: var(--yta); } .klassval > .ik { margin-left: auto; }
+.meny .profil { width: 100%; } .meny .profil > .ik { margin-left: auto; }
+.meny :focus-visible, .lista :focus-visible, .flik:focus-visible { outline-offset: -2px; }
+
+/* Sidan: en rad med rubrik och knappar, sedan rutorna */
+main { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+.sidhuvud { flex: none; display: flex; align-items: center; gap: var(--s2) var(--s4); min-height: 48px; padding: var(--s1) var(--s4); border-bottom: 1px solid var(--linje); }
+.sidhuvud h1 { white-space: nowrap; } .sidhuvud .hoger { margin-left: auto; } .sida-hem .sidhuvud h1 .svag { margin-left: var(--s1); font-size: var(--t2); letter-spacing: 0; }
+.sidhuvud .knapp { padding: 0 10px; } .verktyg { flex: 1; } .filter { flex: 0 1 200px; min-height: 30px; } .filter input { width: 100%; min-height: 26px; }
+.sidhuvud .flikar { align-self: stretch; margin: calc(-1 * var(--s1)) 0 calc(-1 * var(--s1) - 1px) var(--s3); border: 0; } .sidhuvud .flik { margin: 0; }
+.dela { flex: 1; min-height: 0; display: grid; grid-template-rows: minmax(0, 1fr); }
+.tva { grid-template-columns: minmax(0, 1fr) clamp(380px, 32vw, 560px); } .tre { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) clamp(380px, 32vw, 560px); }
+.elevdela { grid-template-columns: minmax(0, 1fr) clamp(376px, 37vw, 720px); }
+.lista, .detalj { position: relative; min-width: 0; overflow: auto; } .lista + .lista { border-left: 1px solid var(--linje); }
+.detalj { border-left: 1px solid var(--linje); background: var(--yta2); padding: var(--s4); }
+
+/* Täta rader */
+.remsa { position: sticky; top: 0; z-index: 3; display: flex; align-items: center; min-height: 32px; padding: 0 var(--s4); background: var(--yta2); border-bottom: 1px solid var(--linje); font-size: var(--t2); }
+.lista section + section .remsa { border-top: 1px solid var(--linje); margin-top: -1px; }
+.rad { display: flex; align-items: center; gap: var(--s2); min-height: var(--rad); padding-right: var(--s4); border-bottom: 1px solid var(--linje); }
+.rad:hover { background: var(--yta3); } .vald > .rad { background: var(--gronyta); }
+.rad .knapp { min-width: 80px; min-height: 28px; background: none; box-shadow: inset 0 0 0 1px var(--linje); } .rad:hover .knapp, .vald .rad .knapp { background: var(--yta); }
+.radknapp { flex: 1; align-self: stretch; min-width: 0; display: grid; align-items: center; gap: var(--s3); padding: 0 var(--s2) 0 var(--s4); }
+.hemrad .radknapp { grid-template-columns: 16px minmax(230px, 20%) minmax(0, 1fr); } .lage-ik { display: grid; color: var(--svag); } .lage-ik.pagar { color: var(--varn); }
+.klassrad .radknapp { grid-template-columns: 28px minmax(80px, 160px) 64px 40px minmax(0, 1fr); } .marken { display: flex; gap: var(--s1); }
+.spelrad .radknapp { grid-template-columns: 24px auto minmax(0, 1fr) auto; } .spelrad .radknapp b { white-space: nowrap; } .spelikon { font-size: 1.0625rem; } .lage { white-space: nowrap; }
+.laxrad .radknapp { grid-template-columns: 76px minmax(180px, 1.2fr) minmax(0, 1fr) minmax(60px, 140px) 60px; } .laxrad .syns { grid-column: span 2; }
+.under { padding: var(--s2) var(--s4) var(--s4); } summary { min-height: 32px; padding: 6px 0; } .aldre li { padding: 6px 0; } .dolda { padding: var(--s2) var(--s4); margin: 0; }
+
+/* Detaljerna */
+.inne > header { display: none; } .detalj > header { display: flex; align-items: center; justify-content: space-between; gap: var(--s3); } #detalj-h { display: flex; align-items: center; gap: var(--s2); font-size: var(--t4); }
+:is(.detalj, .inne) > * + * { margin-top: var(--s3); } :is(.detalj, .inne) > header + .svag { margin-top: 2px; }
+:is(.detalj, .inne) > section { padding-top: var(--s3); margin-top: var(--s4); border-top: 1px solid var(--linje); } :is(.detalj, .inne) section h3 { margin-bottom: var(--s2); }
+:is(.detalj, .inne) section .fakta + .knappar { margin-top: var(--s3); }
+.fakta > div { min-height: 28px; } :is(.detalj, .inne) > .fakta > div, .detalj > section > .fakta > div, .inne > section > .fakta > div { display: grid; grid-template-columns: 150px minmax(0, 1fr); justify-content: start; padding: 3px 0; }
+.fakta .stapel { margin: var(--s1) 0 2px; max-width: 260px; }
+.smalista li { display: flex; align-items: center; gap: var(--s3); min-height: 40px; border-bottom: 1px solid var(--linje); } .smalista li:last-child { border: 0; }
+.namnlista { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: var(--s1) var(--s3); }
+.inst .falt { min-height: 34px; } .inst .knapp.lankknapp { min-width: 0; } .detalj .stapel { background: color-mix(in srgb, var(--yta3), var(--text) 10%); }
+
+/* Elever: raderna krymper så att alla 24 ryms, och panelen ligger bredvid */
+.tabell { border-collapse: separate; border-spacing: 0; } .tabell th { position: sticky; top: 0; z-index: 3; height: 30px; background: var(--yta2); } .tabell td { height: var(--elevrad); }
+.tabell :is(th, td):first-child { padding-left: var(--s4); } .tabell .valj { width: 44px; } .tabell .sist { width: 46px; padding-right: var(--s4); }
+.tabell tr:hover td { background: var(--yta3); } .tabell tr.vald td { background: var(--gronyta); } .tabell tbody tr { cursor: pointer; }
+.tabell :is(.elevnamn, .lankknapp) { min-height: 24px; } .tabell .ikonknapp { height: 24px; } .tomt { padding: var(--s4); }
+.detalj .panel { background: none; } .panel-topp h2 { font-size: var(--t4); } .panel section { padding-top: var(--s3); margin-top: var(--s3); } .panel h3 { margin-bottom: var(--s1); }
+.panel .falt { min-height: 34px; } .panel .fakta > div { min-height: 28px; } .panel .knapp:not(.lankknapp) { min-height: 30px; padding: 0 10px; } .panel select { min-height: 28px; }
+
+/* Områden: ett ämne per kolumn */
+.omrlista { padding: var(--s4); } .omraden { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); max-width: 1100px; } .omraden > :not(fieldset) { grid-column: 1 / -1; }
+.ovrig { padding: var(--s4); overflow: auto; } .ovrig .oritad { margin-top: var(--s4); }
+
+@media (min-width: 1600px) {
+  .panel { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: auto auto auto 1fr; column-gap: var(--s5); }
+  .panel-topp { grid-column: 1 / -1; } .panel section { grid-column: 1; } .panel section:nth-of-type(2) { grid-column: 2; grid-row: 2 / 5; }
+}
+@media (max-width: 1599px) { .spelrad .text { display: none; } .spelrad .radknapp { grid-template-columns: 24px minmax(0, 1fr) auto; } }
+@media (min-width: 1100px) and (max-width: 1599px) { .elevdela .anv { display: none; } }
+
+/* Under 1100 px: menyn blir ikoner och detaljerna fälls ut under raden */
+@media (max-width: 1099px) {
+  .tva, .en { grid-template-columns: minmax(0, 1fr); } .tre { grid-template-columns: 1fr 1fr; } .elevdela { grid-template-columns: minmax(0, 1fr) 360px; } .elevdela :is(.anv, .mynt) { display: none; }
+  .inne { padding: var(--s3) var(--s4) var(--s4); background: var(--yta2); border-bottom: 1px solid var(--linje); }
+  .sidhuvud { flex-wrap: wrap; }
+}
+@media (min-width: 800px) and (max-width: 1099px) {
+  .a2 { grid-template-columns: 56px minmax(0, 1fr); } .logga { width: 56px; padding: 0; justify-content: center; } .logga b { display: none; } .topp { gap: var(--s4); }
+  .menylista { overflow: visible; } .meny :is(.grupp h2, .elevantal, .profil-namn, .profil > .ik, .klassval > .ik, .klassval .marke) { display: none; }
+  .meny :is(.menyval, .klassval) { justify-content: center; padding: 0; } .meny .profil { padding: var(--s1) 5px; } .menylista .pop.bred { min-width: 232px; right: auto; }
+  .menyval .namn { position: absolute; left: calc(100% + 12px); padding: 6px 10px; border-radius: var(--r1); background: var(--text); color: var(--yta); font-weight: 550; white-space: nowrap; opacity: 0; pointer-events: none; }
+  .menyval:is(:hover, :focus-visible) .namn { opacity: 1; } .menyval .antal { position: absolute; top: -4px; right: -4px; min-width: 16px; padding: 0 4px; }
+}
+/* Under 800 px: vanlig sida som rullar, menyn bakom ☰ */
+@media (max-width: 799px) {
+  :root { --rad: 48px; --elevrad: 44px; --menyrad: 40px; }
+  .a2 { display: block; height: auto; } .logga, kbd { display: none; } .menyknapp { display: grid; width: 40px; height: 40px; } .toppklass { display: block; }
+  .topp { position: sticky; top: 0; gap: var(--s2); height: 48px; padding: 0 var(--s3) 0 var(--s1); } .topp .sok { flex: 1; width: auto; min-width: 0; } .sok-traffar { left: auto; right: -40px; }
+  .meny { display: none; } .meny.utfalld { position: fixed; inset: 48px auto 0 0; display: flex; width: 280px; box-shadow: var(--skugga); }
+  .skarm { position: fixed; inset: 48px 0 0; z-index: 40; background: #0009; }
+  .sidhuvud { padding: var(--s3); } .sidhuvud .hoger { margin-left: 0; } .sidhuvud .knapp { min-height: 36px; } .verktyg { flex-basis: 100%; } .filter { flex: 1 1 100%; max-width: none; min-height: 40px; }
+  .sidhuvud .flikar { width: 100%; margin: 0 0 -13px; }
+  .dela, .tre { display: block; } .lista { overflow: visible; } .lista + .lista { border: 0; } .detalj { padding: 0; border: 0; background: none; overflow: visible; }
+  .detalj .panel { background: var(--yta2); } .remsa, .tabell th { top: 48px; } .remsa, .under, .dolda { padding-left: var(--s3); padding-right: var(--s3); }
+  .rad { padding-right: var(--s3); } .radknapp { gap: 0 var(--s2); padding: var(--s1) var(--s1) var(--s1) var(--s3); } .kapa { white-space: normal; }
+  .hemrad .radknapp { grid-template-columns: 24px minmax(0, 1fr); } .hemrad .kapa { grid-column: 2; }
+  .klassrad .radknapp { grid-template-columns: 28px minmax(40px, 1fr) 60px 40px; } .klassrad .kapa { display: none; }
+  .laxrad .radknapp { grid-template-columns: minmax(0, 1fr) 72px 60px; min-height: 60px; } .laxrad b { grid-column: 1; grid-row: 1; } .laxrad .dag { grid-column: 2 / -1; grid-row: 1; text-align: right; } .laxrad .amne { grid-column: 1; grid-row: 2; } .laxrad .syns { grid-column: 2 / -1; grid-row: 2; text-align: right; }
+  .rad .knapp, .inst .knapp, .inne .knapp { min-height: 36px; } .inst .falt, .panel .falt { min-height: 44px; } .panel select, .inst select { min-height: 36px; }
+  .tabell :is(th, td):first-child { padding-left: var(--s3); } .tabell .tagg { margin-left: var(--s1); } .tabell :is(.elevnamn, .lankknapp) { min-height: 36px; } .tabell .ikonknapp { height: 36px; } .inne { padding: var(--s3); }
+}

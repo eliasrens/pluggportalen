@@ -1,7 +1,7 @@
 // ============================================================================
 // Pluggporten – lärarsidan: Läsresan-elevdetalj (teacher-lasresan-elev.js)
 // ----------------------------------------------------------------------------
-// Modal som öppnas från Läsresan-tabellen (teacher-lasresan.js, spec §19):
+// Öppnas från Läsresan-tabellen (teacher-lasresan.js, spec §19):
 //   * aktuell DOLD läsnivå (1–10, epic #516) – bara läraren ser den
 //   * lästa texter, frågor, rätt, fel, rätt %, värld + steg, pluggcoins
 //   * statistik per frågetyp (Fakta, Ordförståelse, Mellan raderna,
@@ -15,14 +15,13 @@
 //   * källfiltret (#674): nyckeltal, frågetyper och senaste texter följer
 //     tabellens filter Alla / Läsresan / Ämnesläsning; under "Alla" märks
 //     ämnestexterna med 📖 och områdets namn saknas (bara id i försöket).
-//   * "Ändra nivå" (#506) – ritas av `renderLevel` (teacher-lasresan-niva.js)
-//     när lärarvyn skickar med den.
-// Samma modal-skal (.cx-modal) och mörka tema som teacher-class-detail.js.
+// Nivån ändras under Klassen → Elever (#995). Visas av teacher-detalj.js.
 // All elevdata (namn, texttitlar) escapas.
 // ============================================================================
 
 import { avatarEmoji } from "./avatars.js";
 import { el, esc, icon } from "./teacher-shared.js";
+import { visaDetalj } from "./teacher-detalj.js";
 import { LEVEL_MAX } from "./lasresan/config.js";
 import { normalizeAttempt } from "./lasresan/level-scale.js";
 import { SOURCE_FILTERS, attemptSourceKey, categoryBreakdown, filterAttempts, parseSourceFilter, percent } from "./lasresan/stats.js";
@@ -129,14 +128,12 @@ export function attemptsHtml(attempts, source = "alla") {
  * Öppna Läsresan-detaljen för en elev.
  * @param {object} student  { id, namn, username, avatarId }
  * @param {{ row: object, lasresa?: (object|null), catStats?: object, source?: string,
- *   loadAttempts: (studentId:string, max:number) => Promise<object[]>,
- *   renderLevel?: ((slot:HTMLElement, {updateRow}) => void) | null }} opts
+ *   loadAttempts: (studentId:string, max:number) => Promise<object[]> }} opts
  *   `row` = elevens rad ur teacherClassRows (redan beräknad i tabellen).
  *   `source` = tabellens källfilter (#674), `catStats` dess frågetypsstatistik
  *   (saknas → lasresa.catStats).
- *   `renderLevel` ritar "Ändra nivå"-kontrollen (#506) i sin sektion.
  */
-export function openLasresanDetail(student, { row, lasresa, catStats, source = "lasresan", loadAttempts, renderLevel }) {
+export function openLasresanDetail(student, { row, lasresa, catStats, source = "lasresan", loadAttempts }) {
   const name = student.namn || student.username || student.id;
   const filter = parseSourceFilter(source);
   const filterLabel = SOURCE_FILTERS.find((f) => f.key === filter).label;
@@ -155,7 +152,6 @@ export function openLasresanDetail(student, { row, lasresa, catStats, source = "
       <div class="cx-modal-body">
         ${statsGridHtml(row, filter)}
         <p class="lrt-hidden-note">${icon("eye", 14)} Läsresan-nivån är dold för eleven – den styr bara vilka texter som väljs.</p>
-        ${renderLevel ? `<div class="cx-detail-sec lrn-sec"><h3>Ändra nivå</h3><div class="lrn-slot"></div></div>` : ""}
         <div class="cx-detail-sec">
           <h3>Per frågetyp</h3>
           ${categoryHtml(cats)}
@@ -172,29 +168,7 @@ export function openLasresanDetail(student, { row, lasresa, catStats, source = "
     </div>
   </div>`);
 
-  const close = () => {
-    overlay.remove();
-    document.removeEventListener("keydown", onKey);
-    window.removeEventListener("hashchange", close);
-  };
-  const onKey = (e) => {
-    if (e.key === "Escape") close();
-  };
-  overlay.querySelector(".cx-modal-close").addEventListener("click", close);
-  overlay.addEventListener("click", (e) => {
-    if (e.target === overlay) close();
-  });
-  document.addEventListener("keydown", onKey);
-  // Modalen ligger i body – stäng den vid ruttbyte (Tillbaka/hash-byte, #463).
-  window.addEventListener("hashchange", close);
-  document.body.appendChild(overlay);
-  // Efter ett nivåbyte ritas nyckeltalen om med elevens nya rad.
-  const updateRow = (r) => {
-    const grid = overlay.querySelector(".lrt-stat-grid");
-    if (grid && r) grid.replaceWith(el(statsGridHtml(r, filter)));
-  };
-  if (renderLevel) renderLevel(overlay.querySelector(".lrn-slot"), { updateRow });
-  overlay.querySelector(".cx-modal-close").focus();
+  const { close } = visaDetalj(overlay, student);
 
   // Försöken läses bara för den här eleven, och bara om den har börjat.
   if (row.started) {

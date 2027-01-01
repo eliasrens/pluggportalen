@@ -1,0 +1,89 @@
+/* ==========================================================================
+   Fråga klassen (#931, #933, ny design #996): listan, formuläret och resultatet.
+   Raderna: vy.css (.uv-rad). Knappar, fält och text i formuläret: former.css.
+   Projektorn (.fkp-) har sin egen fil: styles/56-fraga-projektor.css.
+   ========================================================================== */
+
+/* --- Listan ------------------------------------------------------------------------ */
+.fkl-sida { --uv-atgard: 390px; }
+.fkl-sida .fkl-snabbstart { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--lu-avst-24); margin: var(--lu-avst-8) 0 0; }
+.fkl-sida .fkl-kopiera { display: grid; justify-items: start; gap: var(--lu-avst-8); padding: var(--lu-avst-8) 0 var(--lu-avst-16); }
+.fkl-sida .fkl-kopiera label { display: flex; flex-wrap: wrap; align-items: center; gap: var(--lu-avst-4) var(--lu-avst-12); margin: 0; font-size: var(--lu-text-2); font-weight: 400; }
+.fkl-sida .fkl-kopiera p { margin: 0; }
+.fkl-sida .fkl-kopiera select { min-width: 120px; }
+.fkl-sida .fkl-detaljfraga { padding-top: var(--lu-avst-16); border-top: 1px solid var(--lu-linje); overflow-wrap: anywhere; }
+.fkl-sida .fkl-detaljfraga p { margin: 0; }
+.fkl-sida .fkl-detaljfraga ul { margin: var(--lu-avst-8) 0 0; padding: 0; list-style: none; font-size: var(--lu-text-2); }
+.fkl-sida .fkl-detaljfraga li { padding: var(--lu-avst-4) 0; }
+
+/* --- Formuläret ----------------------------------------------------------------------- */
+.fkl-sida .fkl-form { display: grid; gap: var(--lu-avst-24); margin-top: var(--lu-avst-16); }
+.fkl-sida .fkl-rad2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: var(--lu-avst-16) var(--lu-avst-32); }
+.fkl-sida .fkl-falt { display: flex; flex-direction: column; gap: var(--lu-avst-4); min-width: 0; margin: 0; }
+.fkl-sida .fkl-falt :is(input, select) { box-sizing: border-box; width: 100%; }
+.fkl-sida .fkl-etikett { padding: 0; color: var(--lu-text); font-size: var(--lu-text-2); font-weight: 600; }
+.fkl-sida .fkl-fel { color: var(--lu-uppmarksamhet); font-size: var(--lu-text-2); font-weight: 400; }
+.fkl-sida .fkl-fel:empty { display: none; }
+.fkl-sida .fkl-fel-summa { flex-basis: 100%; }
+.uv-sida.fkl-sida .fkl-form.uv-form.teacher-dark input[aria-invalid="true"][type="text"] { border-bottom: 2px solid var(--lu-uppmarksamhet); }
+
+/* En fråga: tunna linjer emellan, inga rutor */
+.fkl-sida .fkl-fragor { display: grid; }
+.fkl-sida .fkl-fraga { display: grid; gap: var(--lu-avst-16); padding: var(--lu-avst-24) 0; border-top: 1px solid var(--lu-linje); }
+.fkl-sida .fkl-fraga-huvud { display: flex; align-items: center; justify-content: space-between; gap: var(--lu-avst-12); }
+.uv-sida .uv-form.teacher-dark .fkl-fraga-huvud > .fkl-fraga-nr.fkl-fraga-nr { margin: 0; }
+.fkl-sida .fkl-typer { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: var(--lu-avst-8); }
+.fkl-sida .fkl-typ { display: grid; align-content: start; gap: 2px; padding: var(--lu-avst-12); border: 1px solid var(--lu-linje); border-radius: var(--lu-horn-2); background: none; color: var(--lu-text); font: 400 var(--lu-text-2)/1.45 var(--lu-typsnitt); text-align: left; cursor: pointer; }
+.fkl-sida .fkl-typ:hover { border-color: var(--lu-kant); }
+.fkl-sida .fkl-typ[aria-pressed="true"] { border-color: var(--lu-markering); box-shadow: inset 0 0 0 1px var(--lu-markering); }
+.fkl-sida .fkl-typ-namn { font-size: var(--lu-text-3); font-weight: 600; }
+.fkl-sida .fkl-typ-text { color: var(--lu-text-svag); }
+
+/* Typens fält */
+.fkl-sida .fkl-typfalt { display: grid; gap: var(--lu-avst-8); }
+.fkl-sida .fkl-typfalt .hint { margin: 0; }
+.fkl-sida .fkl-typfalt-rad { display: flex; flex-wrap: wrap; align-items: center; gap: var(--lu-avst-4) var(--lu-avst-24); }
+.fkl-sida .fkl-alt-lista { display: grid; gap: var(--lu-avst-8); }
+.fkl-sida .fkl-alt-rad { display: flex; align-items: center; gap: var(--lu-avst-12); min-width: 0; }
+.fkl-sida .fkl-alt-rad .fkl-emoji { flex: 0 0 56px; width: 56px; text-align: center; }
+.fkl-sida .fkl-alt-rad .fkl-alt-text { flex: 1 1 auto; width: 100%; min-width: 0; }
+.fkl-sida .fkl-kryss { display: inline-flex; align-items: center; gap: var(--lu-avst-8); min-height: 40px; margin: 0; font-size: var(--lu-text-2); font-weight: 400; cursor: pointer; }
+.fkl-sida .fkl-lagg-till-rad { display: flex; flex-wrap: wrap; align-items: center; gap: var(--lu-avst-4) var(--lu-avst-16); }
+.fkl-sida .fkl-lagg-till-rad .hint { margin: 0; }
+
+/* Visning och anonymt */
+.fkl-sida .fkl-val { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: var(--lu-avst-24) var(--lu-avst-32); }
+.fkl-sida .fkl-grupp { display: grid; align-content: start; gap: var(--lu-avst-12); min-width: 0; margin: 0; padding: 0; border: 0; }
+.fkl-sida .fkl-grupp legend { margin-bottom: var(--lu-avst-12); }
+.fkl-sida .fkl-valkort { display: flex; align-items: flex-start; gap: var(--lu-avst-12); margin: 0; font-weight: 400; cursor: pointer; }
+.fkl-sida .fkl-valkort > span { display: grid; min-width: 0; font-size: var(--lu-text-2); }
+.fkl-sida .fkl-valkort b { font-weight: 550; }
+.fkl-sida .fkl-valkort .hint { margin: 0; }
+
+/* --- Resultatet (#933) -------------------------------------------------------------------- */
+.fkl-sida .fkl-res-svarat { margin: var(--lu-avst-8) 0 0; font-size: var(--lu-text-4); font-weight: 600; }
+.fkl-sida .fkl-res-val { margin: var(--lu-avst-4) 0 var(--lu-avst-24); }
+.fkl-sida .fkl-res-namn { display: flex; flex-wrap: wrap; gap: var(--lu-avst-4) var(--lu-avst-24); margin: 0; padding: 0; list-style: none; font-size: var(--lu-text-2); overflow-wrap: anywhere; }
+.fkl-sida .fkl-res-alla { margin: 0; font-weight: 600; }
+.fkl-sida .fkl-res-typ { margin: 0 0 var(--lu-avst-4); color: var(--lu-text-svag); font-size: var(--lu-text-2); }
+.fkl-sida .fkl-res-fragetext { overflow-wrap: anywhere; }
+.fkl-sida .fkl-res-antal { margin: 0 0 var(--lu-avst-16); }
+
+/* Typernas renderResultat (klasserna kommer från src/fraga/typer/) */
+.fkl-sida .fkl-tomt { margin: 0; color: var(--lu-text-svag); }
+.fkl-sida .fkl-medel { margin: 0 0 var(--lu-avst-12); font-weight: 600; }
+.fkl-sida :is(.fkl-rosta, .fkl-skala) { display: grid; gap: var(--lu-avst-16); }
+.fkl-sida .fkl-stapel { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: var(--lu-avst-4) var(--lu-avst-12); font-size: var(--lu-text-2); }
+.fkl-sida .fkl-stapel-text { overflow-wrap: anywhere; }
+.fkl-sida .fkl-stapel-tal { color: var(--lu-text-svag); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.fkl-sida .fkl-stapel-fyll { grid-column: 1 / -1; grid-row: 2; height: 4px; background: linear-gradient(90deg, var(--lu-kant) var(--andel, 0%), var(--lu-linje) var(--andel, 0%)); }
+.fkl-sida .fkl-vinnare .fkl-stapel-fyll { background: linear-gradient(90deg, var(--lu-markering) var(--andel, 0%), var(--lu-linje) var(--andel, 0%)); }
+.fkl-sida .fkl-vinnare :is(.fkl-stapel-text, .fkl-stapel-tal) { color: var(--lu-text); font-weight: 650; }
+.fkl-sida .fkl-ordmoln { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--lu-avst-4) var(--lu-avst-24); margin-bottom: var(--lu-avst-16); }
+.fkl-sida .fkl-ord { font-size: var(--lu-text-2); line-height: 1.3; overflow-wrap: anywhere; }
+.fkl-sida .fkl-ord[data-niva="2"] { font-size: var(--lu-text-3); font-weight: 550; }
+.fkl-sida .fkl-ord[data-niva="3"] { font-size: var(--lu-text-4); font-weight: 600; }
+.fkl-sida .fkl-ord:is([data-niva="4"], [data-niva="5"]) { color: var(--lu-markering); font-size: var(--lu-text-5); font-weight: 650; }
+.fkl-sida .fkl-onskelista { margin: 0; padding-left: var(--lu-avst-24); font-size: var(--lu-text-2); }
+.fkl-sida .fkl-onskelista li { padding: var(--lu-avst-4) 0; overflow-wrap: anywhere; }
+.fkl-sida .fkl-antal { color: var(--lu-text-svag); }

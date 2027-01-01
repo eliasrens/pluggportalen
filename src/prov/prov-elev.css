@@ -17,6 +17,9 @@
   --provv-gul-bg: #fff4d6;
   --provv-rod: #b42318;
   --provv-rod-bg: #fde8e7;
+  --provv-falt-kant: #9aa6b4;
+  --provv-lucka-yta: #f2f5f9;
+  --provv-lucka-kant: #7b8796;
   color: var(--provv-text);
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   font-size: 1.12rem;
@@ -309,10 +312,10 @@ input.provv-kortsvar {
    standardstilar för rubriker, etiketter och fält ska inte nå elevens vy. */
 .teacher-dark .provv-rot :is(h1, h2, h3, label, legend, p, li) { color: var(--provv-text); }
 .teacher-dark .provv-rot :is(input.provv-kortsvar, textarea, select) {
-  background: #fff; color: var(--provv-text); border: 1px solid #9aa6b4; border-radius: 10px; box-shadow: none;
+  background: var(--provv-yta); color: var(--provv-text); border: 1px solid var(--provv-falt-kant); border-radius: 10px; box-shadow: none;
 }
 .teacher-dark .provv-rot input.provv-lucka {
-  background: #f2f5f9; color: var(--provv-text); border: 0; border-bottom: 2px solid #7b8796; border-radius: 4px 4px 0 0; box-shadow: none;
+  background: var(--provv-lucka-yta); color: var(--provv-text); border: 0; border-bottom: 2px solid var(--provv-lucka-kant); border-radius: 4px 4px 0 0; box-shadow: none;
 }
 .teacher-dark .provv-rot :is(.provv-hjalp, .provv-instruktion, .provv-ruta-hint, .provv-raknare, .provv-para-hjalp, .provv-ordna-hjalp) { color: var(--provv-svag); }
 .teacher-dark .provv-rot .provv-fel { color: var(--provv-rod); }

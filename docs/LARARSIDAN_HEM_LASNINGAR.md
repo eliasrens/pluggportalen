@@ -17,7 +17,7 @@ och i `test/lararsida-hem.test.js` (räknande adapter + de riktiga läsningarna 
 | # | Läsning | Ny? | Antal | När |
 | --- | --- | --- | --- | --- |
 | 1 | `classes` (alla klasser, `getClasses`) | nej, lästes redan av översikten (session-cache) | 1 fråga | varje besök (cache 30 s) |
-| 2 | `teacherAccounts/{uid}` (`myRole`) | nej, toppmenyn läser den ändå | 1 | cachad i sessionen |
+| 2 | `teacherAccounts/{uid}` (`myRole`) | nej, vänstermenyn läser den ändå | 1 | cachad i sessionen |
 | 3 | `liveSessions` where status in [lobby, live] (lyssnare) | nej, samma lyssnare som översikten hade | 1 + ändringar | så länge Hem är öppet |
 | 4 | `classProjections/{classId}` | **ja – den enda läsningen per klass** | 1 per synlig klass | varje besök (cache 30 s); admin: inte för dolda klasser (läses först vid "Visa alla") |
 | 5 | `provTillfallen` where classId in [klasserna] + attRatta == true | **ja – per lärare, inte per klass** | 1 fråga per 30 klasser; en läsning per tillfälle med orättade prov (minst 1, **högst 50** per fråga – märket visar då "50+") | delas med märket på Prov, cache 5 min, töms när räknarna skrivs |
@@ -33,8 +33,10 @@ och i `test/lararsida-hem.test.js` (räknande adapter + de riktiga läsningarna 
 `doc classProjections/4b` · `fråga provTillfallen (0 dok)` (öppna prov) · `fråga prov (0 dok)` · `fråga liveSessions (0 dok)`
 (Kom igång) · `fråga provTillfallen (2 dok)` (att rätta) = 6 läsningar enligt Firestores debitering (tom fråga = 1).
 
-Inga `students`, `studentData`, `svar`, `rattning` eller `expMembers` läses (testet kontrollerar det). Toppmenyns märke på varje
-annan lärarsida är fråga 5 – högst en gång per 5 minuter (och direkt efter att läraren själv ändrat räknarna). Värsta fall med
+Inga `students`, `studentData`, `svar`, `rattning` eller `expMembers` läses (testet kontrollerar det). Märket vid Prov i vänstermenyn på varje
+annan lärarsida är fråga 5 – högst en gång per 5 minuter (och vid nästa sidbyte efter att läraren själv ändrat räknarna). Medan läraren
+rättar räknas märket om på plats ur raderna som redan är lästa: 0 läsningar. Bara när ett färdigt prov får något att rätta igen, eller när
+raderna inte är lästa, ställs fråga 5 en gång till. Värsta fall med
 gamla, aldrig färdigrättade prov: 50 läsningar per 30 klasser och 5 minuter (taket `MAX_TILLFALLEN`, #807 F4); rutan Att rätta
 säger då att resten finns under Provtillfällen.
 
@@ -91,7 +93,7 @@ varje medlem i projektionen fått **`members.<uid>.ovat`** = dagen eleven senast
 
 - **Kostnad: 0 extra skrivningar.** Fältet följer med den skrivning som `awardExercise` (`game-shared.js`) redan gör efter varje
   övning (`{ ...awardProjectionPatch(sd), ovat }`). Specens gräns "högst en skrivning per elev och dag" hålls med marginal.
-- **Läsning:** samma `classProjections/{classId}` som Hem läser för klasskortet – en per klass.
+- **Läsning:** samma `classProjections/{classId}` som Hem läser för klassens rad – en per klass.
 - **"Övat den här veckan: 18 av 23"** = klassens elever (`studentIds`) med `ovat` ≥ måndagen. Raden visas bara när klassens
   projektion har datum alls (första övningen efter deployen).
 - **"3 elever i 4B har inte övat på 2 veckor"** = `ovat` äldre än 14 dagar. En elev **utan** datum räknas bara när datumen bevisligen
@@ -109,10 +111,16 @@ varje medlem i projektionen fått **`members.<uid>.ovat`** = dagen eleven senast
   kvar under Provtillfällen, och "Visa alla" på Hem visar dem igen).
 - **Kom igång:** utskriften av inloggningskort sätter `pp:larare:<uid>:kortUtskrivna` (per lärare, #807 F4); "Dölj" och avbockade steg sparas per lärare
   (`pp:larare:<uid>:komIgangDold`, `…:komIgangKlart`). Admin ser aldrig rutan.
-- **"Jobbar med: …"** på klasskorten: områdenas namn sparas i webbläsaren (`pp:larare:omradesnamn`) när biblioteket ändå laddas
-  (Mina klasser → Vad eleverna ser). Saknas namnet visas id:t snyggat ("vasatiden" → "Vasatiden") – Hem läser aldrig biblioteket.
+- **"Jobbar med: …"** på klassernas rader: områdenas namn sparas i webbläsaren (`pp:larare:omradesnamn`) när biblioteket ändå laddas
+  (Klassen → Vad eleverna ser). Saknas namnet visas id:t snyggat ("vasatiden" → "Vasatiden") – Hem läser aldrig biblioteket.
 - **Bootgrafen:** oförändrad (107 moduler, `admin/qa-bootgraf-bfs.mjs`). Hem, märket och "Att rätta" laddas med `import()`.
 - **Årskurslärare** ser inga admin-kontroller på Hem (Dölj den här/Visa alla, adminlänkar); behörigheterna är oförändrade.
+
+- **Detaljerna till höger (#996)** byggs av det som redan är läst. Att öppna en rad läser inget.
+- **Sökningen i menyn (#998)** läser inget när Hem laddas eller när fältet får fokus: Hem gör fortfarande 15 läsningar som admin och
+  9 som årskurslärare i förhandsvisningen. När läraren börjar skriva läses den valda klassens projektion (en läsning, eller ingen inom
+  30 s efter Hem) och sedan en läsning per elev som saknas i den. En annan klass läses först när läraren väljer den
+  (`src/larare-ram/sok-elever.js`, räknat i `test/larare-sok-falt.test.js`).
 
 ## 5. Deploy
 

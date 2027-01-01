@@ -1,0 +1,46 @@
+/* ==========================================================================
+   Lärarsidans Hem (#996), enligt skissen M2. Kolumnerna står rakt under varandra i
+   Att göra och Klasserna: klassen, vad det gäller, mer text och knappen.
+   ========================================================================== */
+.hem-sida .hem-snabbval { margin-top: var(--lu-avst-12); }
+.hem-sida .hem-delhuvud { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 var(--lu-avst-24); }
+.hem-sida .hem-delhuvud > .lu-avsnitt { margin-top: 0; }
+.hem-sida .hem-tom { margin: var(--lu-avst-8) 0 0; }
+
+.hem-sida .hem-klass { flex: none; width: var(--hem-klass, 36px); overflow-wrap: anywhere; }
+.hem-sida .hem-vad { flex: 1 1 auto; display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--lu-avst-12); min-width: 0; }
+.hem-sida .hem-extra { min-width: 0; overflow-wrap: anywhere; }
+.hem-sida .hem-atgard { display: flex; align-items: center; justify-content: flex-end; gap: var(--lu-avst-12); flex: none; min-width: 72px; }
+.hem-sida .hem-fokus { color: var(--lu-uppmarksamhet); font-size: var(--lu-text-2); font-weight: 600; }
+.hem-sida .hem-fokus .lu-ikon { margin-right: var(--lu-avst-4); vertical-align: -2px; }
+.hem-sida .hem-dold .hem-radknapp { color: var(--lu-text-svag); }
+.hem-sida .hem-dolda { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--lu-avst-12); margin: var(--lu-avst-8) 0 0; }
+
+.hem-sida .hem-steg { font-size: var(--lu-text-3); }
+.hem-sida .hem-stegklar { color: var(--lu-text-svag); }
+.hem-sida .hem-bock { display: grid; place-items: center; flex: none; width: 22px; height: 22px; border: 1.5px solid var(--lu-kant); border-radius: 50%; }
+.hem-sida .hem-stegklar .hem-bock { border-color: var(--lu-markering); color: var(--lu-markering); }
+
+/* Smal lista: texten ligger under, så att namnen på eleverna alltid syns */
+.hem-sida .hem-radknapp { display: grid; grid-template-columns: var(--hem-klass, 36px) minmax(0, 1fr) 18px; align-content: center; padding: var(--lu-avst-8) 0; row-gap: 0; }
+.hem-sida .hem-radknapp > .hem-klass { align-self: start; }
+.hem-sida .hem-radknapp > .hem-extra { grid-column: 2; grid-row: 2; }
+.hem-sida .hem-radknapp > .lu-pil { grid-column: 3; grid-row: 1 / span 2; align-self: center; }
+.hem-sida .hem-radknapp .uv-stapel { display: none; }
+
+@container uv-lista (min-width: 860px) {
+  .hem-sida .hem-radknapp { grid-template-columns: var(--hem-klass, 36px) minmax(0, 1fr) minmax(0, 1fr) 18px; padding: 0; }
+  .hem-sida .hem-radknapp > .hem-extra { grid-column: 3; grid-row: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .hem-sida .hem-radknapp > .lu-pil { grid-column: 4; grid-row: 1; }
+  .hem-sida .hem-radknapp > .hem-klass { align-self: center; }
+  .hem-sida .hem-radknapp .uv-stapel { display: block; }
+  .hem-sida .hem-atgard { width: 152px; }
+}
+@container uv-lista (max-width: 480px) {
+  .hem-sida .hem-radknapp { grid-template-columns: calc(var(--hem-klass, 36px) * 0.85) minmax(0, 1fr); column-gap: var(--lu-avst-8); }
+  .hem-sida .hem-klass { font-size: var(--lu-text-2); }
+  .hem-sida .hem-radknapp > .lu-pil { display: none; }
+}
+
+.hem-sida .hem-detalj { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--lu-avst-24); }
+.hem-sida .hem-detalj .lu-rad { min-height: 40px; }

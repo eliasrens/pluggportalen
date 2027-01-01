@@ -76,7 +76,7 @@ Två elever samtidigt: använd en vanlig flik och ett privat fönster, eller tv�
 
 ## Beslutspunkter
 
-- **Lärarens bockar:** logga in som **`qalarare`** och gå till **Klasser & elever → QA-klass 4A (14) → Klasscentret**. Under "Vem får inreda?" är Liam urbockad. Bocka ur någon mer och tryck Spara. Logga sedan in som den eleven och öppna rummet: verktygen saknas och raden säger "läraren har stängt av inredning för dig".
+- **Lärarens bockar:** logga in som **`qalarare`** och gå till **QA-klass 4A (14)** (i vänstermenyn) **→ Klassen → Klasscentret**. Under "Vem får inreda?" är Liam urbockad. Bocka ur någon mer och tryck Spara. Logga sedan in som den eleven och öppna rummet: verktygen saknas och raden säger "läraren har stängt av inredning för dig".
 - **Bockad elev:** **`kc03`** (Liam) ser rummet och kan donera, men inte inreda.
 - **Anonyma donationer:** i samma lärarsektion visar "Insamling" vem som donerat till varje föremål (t.ex. "Guldstaty – Alice 2 500 · Oskar 2 500"). Eleverna ser bara summan.
 - **Återställ-historik:** öppna rummet som `kc01` och tryck **🕘 Historik**. Där finns v1–v3. Välj en äldre version och tryck **Återställ**, så sparas den som en ny version.
@@ -105,7 +105,7 @@ Efter preview-skriptet: `FIRESTORE_EMULATOR_HOST=127.0.0.1:8520 node admin/qa-po
 
 1. **Mattematchen guld/silver/brons:** `qalarare` → Mattematchen → öppna "Mattematchen #528 (4 klasser)".
    Den arkiveras och delar ut: guld till QA-klass 4B, silver till 4A, brons till 4C, inget till 5A.
-2. **Läsresan-milstolpar:** `qalarare` → Klasser & elever → QA-klass 4A → Klasscentret → Pokaler.
+2. **Läsresan-milstolpar:** `qalarare` → QA-klass 4A → Klassen → Klasscentret → Pokaler.
    Raden säger "260 godkända Läsresan-texter … Nästa pokal vid 500", och listan har "Läsresan: 100 texter"
    och "Läsresan: 250 texter" (en gång var, hur många gånger du än öppnar).
 3. **Lärarens pokal:** i samma block – välj motiv, skriv titel + text, "Dela ut pokalen". Den syns i listan

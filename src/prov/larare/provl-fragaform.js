@@ -248,12 +248,12 @@ export function byggFragaForm(fraga, { ny = false, poangPa = true, stavfel = STA
       ${falt("Hjälptext <span class=\"hint\">(valfri – eleven ser den under frågan)</span>", "hjalptext", fraga.hjalptext, { max: GRANS.hjalptext })}
     </div>`;
   const form = el(`<form class="provl-form" novalidate>
-    <div class="provl-form-titel"><span aria-hidden="true">${typ.ikon}</span> ${ny ? "Ny fråga" : "Redigera"}: ${esc(typ.namn)}</div>
+    <div class="provl-form-titel">${ny ? "Ny fråga" : "Redigera"}: ${esc(typ.namn)}</div>
     ${gemensamt}
     ${kropp.html}
     <div class="provl-form-fel" role="alert" aria-live="polite"></div>
     <div class="provl-knappar">
-      <button type="submit" class="btn gron small">${icon("check", 15)}<span>${ny ? "Lägg till" : "Klar"}</span></button>
+      <button type="submit" class="btn small">${icon("check", 15)}<span>${ny ? "Lägg till" : "Klar"}</span></button>
       <button type="button" class="btn ghost small" data-avbryt>Avbryt</button>
     </div>
   </form>`);
