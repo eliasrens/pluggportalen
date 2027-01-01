@@ -168,6 +168,12 @@ De 37 plaggen:
 - Att skicka draken på guldjakt från 3D-rummet i appen. Serverns del är provad i testerna.
 - Två riktiga flikar som möblerar samtidigt. Den andra flikens ändring lades in i databasen av skriptet.
 - Att eleven pluggar, får mynt och därefter mer Rumstid. Skriptet lade in mynten.
+- Tappat nät på riktigt. Låtsasdatabasen nekade eller var tyst, men nätet var aldrig avstängt.
+- Att klicka på en kamrats hus i byn och komma till 3D-rummet.
+- Webbläsarens egen bakåtknapp, och alla resor med klick. Skriptet bytte adress.
+- Att figuren lyfter när eleven hoppar. Testerna provar hoppet.
+- Att ta på säsongsplagg och höga hattar i panelen Kläder.
+- En riktig dator utan WebGL. Skriptet stängde av det.
 - Att äta i samma runda som de 572 uppgifterna jämfördes. Maten provades för sig.
 - Att Rumstiden tar slut mot emulatorn. Det är sett i provappen.
 - Att byta till rum 2 mot emulatorn. Köpet och knappen Rum 2 är sedda där, men skriptet hittade inte knappen. Bytet är sett i provappen.
@@ -176,33 +182,36 @@ De 37 plaggen:
 
 ## 2. Provrundan
 
-Provappen, 1366 × 768, om inget annat står. Allt i tabellen är godkänt.
+Provappen, 1366 × 768, om inget annat står. Allt i tabellen är godkänt, så långt det provades.
+
+Startläget, till exempel 30 djur eller ett fullt rum, lades in i databasen före provet. Sedan styrde skriptet appen som en elev, med mus, tangenter och finger.
+Där själva handlingen var **efterliknad** står det i raden, och då står den också under [Inte provat](#inte-provat).
 
 | Prov | Vad som hände |
 | --- | --- |
 | Elev med 2D-rum öppnar 3D första gången | Tomt rum. Alla möbler låg i lådan i rätt antal, också de som står framme i 2D |
 | Möblera | Dra, vrid, ångra, lägg i lådan, väggfärg, golv och fönster. Allt stod kvar efter omladdning |
-| Gå in | Sitta, resa sig, sova, tända och släcka, hoppa, och genom dörren till nästa rum och tillbaka |
+| Gå in | Sitta, resa sig, sova, tända och släcka, och genom dörren till nästa rum och tillbaka. Hoppknappen trycktes utan fel, men ingen läste av att figuren lyfte |
 | Maten | Åtta rätter åts upp helt, fyra tuggor var: borta från rummet, hel i lådan. Pizzan och tårtan provades tidigare, i #1019 |
 | Djuren | Ett sjätte djur får nej. Klappa, döpa, hö, gåva (+8 mynt), Mysterymat och magiskt bär. Ett ägg kläcktes. Tecken som `<b>` i ett namn blir vanlig text |
-| Kläder | Figuren byter direkt. 14 säsongsplagg på 12 säsongsfigurer visades i 3D i soffan |
-| Höga hattar i soffa och fåtölj mot väggen | Sju hattar på räven och fyra på elefanten, pingvinen och grodan. Minst 43 cm till väggen |
-| Besök | Dana: gå, sitta, sova och lampor, noll skrivningar, och omladdning fungerar. Bilal: "har inte möblerat i 3D än". Emil: låst. En elev i en annan klass: tillbaka till byn |
-| Resor | Rum, hus och by, framåt och med bakåtknappen, och snabbt ut och in |
-| Rumstid | Läraren slår på, tiden tar slut, fel svar ger inget, två rätt gav 20 sekunder. Skriptet lade in tre mynt i dagens kvitto, och det gav 30 sekunder. Omladdning gav ingen tid tillbaka. Läraren slår av: klockan försvinner och inget mer skrivs |
+| Kläder | Keps och halsduk byttes i panelen Kläder och sparades. 14 säsongsplagg på 12 säsongsfigurer visades i 3D i soffan. De låg på figuren från start |
+| Höga hattar i soffa och fåtölj mot väggen | Sju hattar på räven och fyra på elefanten, pingvinen och grodan. Minst 43 cm till väggen. Hattarna låg på figuren från start |
+| Besök, vägen dit efterliknad | Skriptet öppnade kamratens adress i stället för att klicka på huset i byn. Dana: gå, sitta, sova och lampor, noll skrivningar, och omladdning fungerar. Bilal: "har inte möblerat i 3D än". Emil: låst. En elev i en annan klass: tillbaka till byn |
+| Resor, delvis efterliknat | **Gå ut** och skylten till byn klickades. De andra resorna mellan rum, hus och by, och snabbt ut och in, gjordes genom att skriptet bytte adress och gick bakåt i historiken |
+| Rumstid, delvis efterliknat | Provappens knapp **Byt Rumstid i 4B** slog på. Klockan gick till noll av sig själv, med förkortad tid. Fel svar gav inget, två rätt gav 20 sekunder. Skriptet lade in tre mynt i dagens kvitto, och det gav 30 sekunder. Omladdning gav ingen tid tillbaka. Av igen: klockan försvann och inget mer skrevs. Lärarens egen sida provades mot emulatorn |
 | Litet rum, fullt | Går att gå in, med tipset "Det är trångt här" |
 | 40 och 60 saker | Går att öppna och gå in. Sak 61 får nej |
 | Sju rum | Alla går att byta mellan. Tre fåtöljer gick att ställa ut, inte fler än eleven äger |
 | 30 djur | Alla ligger i lådan. Fem får plats |
 | Sak utan recept | Visas som ett paket med frågetecken. Tolv sådana i ett rum, ingen försvann |
-| Delad dator | Alva loggade ut med något osparat. Bilal såg inget av det. När Alva loggade in igen sparades det |
+| Delad dator | Alva loggade ut med något osparat, för att låtsasdatabasen nekade. Båda loggade in med namn och lösenord. Bilal såg inget av det. När Alva loggade in igen sparades det |
 | Två flikar, efterliknat | Skriptet lade in en annan fliks ändring i databasen medan rummet stod öppet. Bådas ändringar fanns kvar efter omladdning |
 | Tappat nät, efterliknat | Låtsasdatabasen nekade, och svarade sedan inte alls. "Inget försvinner. Vi försöker igen." Det sparades när den svarade igen, också efter omladdning |
-| Utan WebGL | Rutan "går inte att visa på den här datorn" med vägar vidare, dator och mobil, och på besök |
-| För långsam dator | Utan grafikkort, 1920 × 1080 och 60 saker: rutan "Datorn orkar inte" kom efter ungefär 20 sekunder. "Försök igen" öppnade rummet |
+| Utan WebGL, efterliknat | WebGL stängdes av med ett skript i sidan. Rutan "går inte att visa på den här datorn" med vägar vidare, dator och mobil, och på besök |
+| För långsam dator | Chrome ritade på riktigt utan grafikkort, och skriptet snurrade på rummet hela tiden. I 1920 × 1080 med 60 saker kom rutan "Datorn orkar inte" efter ungefär 20 sekunder. "Försök igen" öppnade rummet |
 | Smala fönster, 390 och 683 px | Djurens panel, drakens panel, menyn Verktyg, Måla om, Nytt hus, Trädgård, Kläder och rumstidens klocka. Inget hamnar utanför skärmen och ingen knapp är tom |
 | Efterliknad pekskärm | Dra ut en soffa, nypa, gå med plattan, och knappen "Sätt dig" |
-| Namnskyltar på mobil | Går att läsa på nivåerna Mellan och Hög |
+| Namnskyltar på mobil | Går att läsa på nivåerna Mellan och Hög. Skriptet valde Hög |
 
 **Appen mot emulatorn**, med de riktiga reglerna, serverns kod och påhittade konton som loggar in på riktigt. Kördes på `9d32e4ab`, och skillnaden mot `66a7bf02` är bara knappens stil och ett nytt test:
 
