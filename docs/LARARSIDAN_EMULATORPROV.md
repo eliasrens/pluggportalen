@@ -149,17 +149,50 @@ Dela upp körningen. Varje grupp är ett eget `emulators:exec`, alltså en nysta
 | De fem importfilerna (`test:import`) | Alla i ett enda kommando mot en nystartad emulator | `elevkonto-klient` blir röd om `importera-elever` har körts före i samma emulator |
 | Functions-testerna (`test:functions`) | Mindre grupper, eller en fil i taget | 21 filer på en gång når gränsen på 3 GB och avbryts |
 
-"Test 14" i `importera-elever` frågar git om en mapp är ignorerad, men kopian saknar `.git`. Peka ut arbetskopian med `GIT_DIR` och
-`GIT_WORK_TREE`, bara för det kommandot. Exportera dem inte: då tror kontrollen i "Städa" att kopian ligger i ett repo.
+**Sätt aldrig `GIT_DIR` eller `GIT_WORK_TREE` när tester körs.** Ett test som skriver med git skriver då i det riktiga repot. Det hände
+i #999.
+
+"Test 14" i `importera-elever` frågar git om en mapp är ignorerad, men kopian saknar `.git`. Ge kopian ett eget, tomt repo först:
 
 ```bash
-ARBETSKOPIA=             # hela sökvägen till arbetskopian
+bash -euo pipefail -c '
+: "${KOPIA:?Sätt KOPIA först}"
+unset ${!GIT_@}                   # inga GIT_-variabler från terminalen
+cd "$KOPIA"
+test -f .emulatorkopia
+test ! -e .git
+git init -q
+test "$(git rev-parse --absolute-git-dir)" -ef "$KOPIA/.git" || { echo "Fel repo" >&2; exit 1; }
+echo "Kopian har ett eget repo"
+'
+```
 
+Kör sedan filerna:
+
+```bash
 cd "${KOPIA:?}" && test -f .emulatorkopia && \
-GIT_DIR="$(git -C "${ARBETSKOPIA:?}" rev-parse --absolute-git-dir)" GIT_WORK_TREE="$ARBETSKOPIA" \
 systemd-run --user --scope -q -p MemoryMax=3G -p MemorySwapMax=0 timeout 560 \
   firebase emulators:exec --config firebase.demo.json --project demo-997 --only auth,firestore \
   "node --test --test-concurrency=1 test/importera-elever.test.mjs test/elevkonto-klient.test.mjs test/egen-klass-klient.test.mjs test/egen-klass-live-klient.test.mjs test/kontokontroll.test.mjs"
+```
+
+Andra testfiler läser äldre commits eller filerna som git följer, och behöver ingen emulator: `fraga-karna-sync`, `klass-schema`,
+`klass-schema-larare`, `matchdagen-glapp-tester-878` och `mynt-dag`. Kör dem i arbetskopian eller i en fristående klon.
+Klonen delar inget med arbetskopian och kan inte pusha:
+
+```bash
+export ARBETSKOPIA=      # hela sökvägen till arbetskopian
+export KLON=             # hela sökvägen till en mapp som inte finns än
+
+bash -euo pipefail -c '
+: "${ARBETSKOPIA:?}" "${KLON:?}"
+unset ${!GIT_@}
+mkdir "$KLON"                     # stannar om mappen redan finns
+git clone -q --no-local "$ARBETSKOPIA" "$KLON"
+git -C "$KLON" remote remove origin
+cd "$KLON"
+node --test test/fraga-karna-sync.test.js test/klass-schema.test.mjs test/klass-schema-larare.test.mjs test/matchdagen-glapp-tester-878.test.js test/mynt-dag.test.js
+'
 ```
 
 Resultaten står i [`QA-RAPPORT-lararsida-ny-design.md`](QA-RAPPORT-lararsida-ny-design.md).
@@ -194,7 +227,10 @@ ss -ltn | grep -E ':(19997|18997|18998|15997|14997|14998)\b'   # ska vara tomt
 bash -euo pipefail -c '
 : "${KOPIA:?Sätt KOPIA först}"
 test -f "$KOPIA/.emulatorkopia" || { echo "Ingen emulatorkopia: $KOPIA" >&2; exit 1; }
-if git -C "$KOPIA" rev-parse --git-dir >/dev/null 2>&1; then echo "KOPIA ligger i ett repo" >&2; exit 1; fi
+unset ${!GIT_@}
+REPO="$(git -C "$KOPIA" rev-parse --absolute-git-dir 2>/dev/null || true)"   # tomt, eller kopians eget .git
+if test -n "$REPO" && ! test "$REPO" -ef "$KOPIA/.git"; then echo "KOPIA ligger i ett repo" >&2; exit 1; fi
+if test -f "$KOPIA/.git"; then echo "KOPIA är en arbetskopia" >&2; exit 1; fi
 rm -rf -- "$KOPIA"                # bara den egna kopian
 '
 ```
