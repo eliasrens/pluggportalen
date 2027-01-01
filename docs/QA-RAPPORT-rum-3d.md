@@ -459,7 +459,9 @@ Den nya lärarsidan (#985) kom till `main` och togs in i epicen i `34d3d5b3`. Si
 | `qa-vakt.test.mjs` | Ett paket, `firebase-admin`, saknades där testen kördes | Grön, 10 av 10, med paketet på plats |
 | `adventure-flee.test.js` | Ett slumptest som missar ungefär en gång av 50, också på `main` | Inte ändrad |
 
-**Med det nya reglaget**, på `960176eb`. Hela sviten är inte körd om på den koden.
+**Alla vanliga testfiler igen, med det nya reglaget**, på `082f3164`: 539 filer och 7471 test. 7461 gröna, 7 överhoppade och 3 röda. De tre röda är `qa-vakt.test.mjs`, som saknar sitt paket i den mappen och är grön där paketet finns.
+
+**De berörda testfilerna med det nya reglaget**, på `960176eb`:
 
 | Testfiler | Filer | Test | Röda |
 | --- | --- | --- | --- |
