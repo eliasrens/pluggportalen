@@ -54,7 +54,6 @@ Behöver demo-projekt och lokala emulatoradresser.
 - `admin/qa-koket-927-seed.mjs`
 - `admin/qa-kurragomma-dump.mjs`
 - `admin/qa-kurragomma-e2e.sh`
-- `admin/qa-lararkonton-callables.mjs`
 - `admin/qa-lararkonton-drift.mjs`
 - `admin/qa-lararsida-slut-preview.sh`
 - `admin/qa-lararsida-slut-seed.mjs`
@@ -82,7 +81,6 @@ Behöver demo-projekt och lokala emulatoradresser.
 - `admin/qa-laxor-939-seed.mjs`
 - `admin/qa-laxor-941-seed.mjs`
 - `admin/qa-live-elevskarm-preview.sh`
-- `admin/qa-live-seed.mjs`
 - `admin/qa-live-svarssatt-preview.sh`
 - `admin/qa-mat-925-preview.sh`
 - `admin/qa-matchdagen-867-preview.sh`

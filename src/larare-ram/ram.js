@@ -18,7 +18,8 @@
 //
 // Varje sida anropar teacherNav(ctx, sida), som laddar den här filen med import()
 // (#271) och anropar visaRam. Läser inget nytt: klasserna och kontot är redan
-// cachade, och "att rätta" läses högst var femte minut (prov-att-ratta.js).
+// cachade, och "att rätta" läses högst var femte minut (prov-att-ratta.js). När läraren
+// rättar räknas märket om ur det som redan är läst.
 // ============================================================================
 
 import { h, ikon, laddaLarareUi } from "../larare-ui/grund.js";
@@ -38,6 +39,7 @@ import { sokfalt } from "./sok.js";
 import { allaSparade, sparar } from "../larare-klassen/tur.js";
 import { harMissat, minnsOsparat, sagOsparat } from "../larare-klassen/missat.js";
 import { sparaKlart, TAK_MS } from "./utloggning.js";
+import { onRaknare } from "../prov/prov-raknare.js";
 import "./kontobyte.js";
 
 /** Låset och kalendern vid klasserna följer klockan. */
@@ -238,11 +240,12 @@ function byggRam(admin, uid) {
   const bredd = () => stang();
   liten.addEventListener("change", bredd);
 
-  async function ritaMarke() {
-    const min = nr;
+  let markeNr = 0; // ett äldre svar skriver inte över ett nyare
+  async function ritaMarke(paPlats = false) {
+    const min = nr, mitt = ++markeNr;
     const { provMarke } = await import("../prov/prov-att-ratta.js");
-    const antal = await provMarke({ classes: klasser, role: roll });
-    if (min !== nr) return;
+    const antal = await provMarke({ classes: klasser, role: roll, paPlats });
+    if (min !== nr || mitt !== markeNr) return;
     for (const m of markeN) {
       m.hidden = !antal;
       m.textContent = antal ? `${antal} att rätta` : "";
@@ -254,6 +257,8 @@ function byggRam(admin, uid) {
     if (!id && !egna) await lasKlasser();
     ritaKlass();
   });
+  const market = (paPlats) => ritaMarke(paPlats).catch((err) => console.warn("Menyn: märket på Prov kunde inte läsas", err));
+  const slutaRaknare = onRaknare(() => { if (roll) market(true); }); // rättat på sidan man står på
   const tick = setInterval(ritaKlass, TICK_MS);
   const slutaKonto = onAuthChange((nu) => { if (!nu.teacher || nu.uid !== uid) taBort(); });
   document.body.prepend(rot);
@@ -265,6 +270,7 @@ function byggRam(admin, uid) {
     stada() {
       stang();
       sluta();
+      slutaRaknare();
       slutaKonto();
       clearInterval(tick);
       liten.removeEventListener("change", bredd);
@@ -291,7 +297,7 @@ function byggRam(admin, uid) {
       prof.namn(roll.name);
       foljAdressen();
       ritaKlass();
-      ritaMarke().catch((err) => console.warn("Menyn: märket på Prov kunde inte läsas", err));
+      market();
     },
   };
 }

@@ -2,7 +2,7 @@
 
 > **Kör alltid med `--project demo-…`, aldrig med det riktiga projektet.** Ett id som börjar på `demo-` finns inte på riktigt.
 >
-> **Kör inte npm-skripten som startar emulatorn** (`test:rules`, `test:functions`, `test:import`, `test:e2e`, `emulators` med flera). De saknar `--project` och använder det riktiga projektets id från `.firebaserc`. Skriv kommandot själv, som nedan.
+> **Kör inte npm-skripten som startar emulatorn** (`test:rules`, `test:functions`, `test:import`, `test:e2e`, `emulators` med flera). Skriv kommandot själv med demo-projektet, som nedan.
 >
 > Kör aldrig `firebase deploy` eller `firebase hosting:*`, inte heller i en kopia.
 
@@ -61,7 +61,7 @@ echo "Kopian är klar"
 
 Gå inte vidare om det inte står "Kopian är klar". Blocken nedan börjar med samma kontroll och gör inget utanför kopian.
 
-Bytet av id gäller alla filer i kopian, bland annat `.firebaserc`, `src/firebase-config.js` och testerna. Webbnyckeln (`apiKey`) byts för att ett anrop som ändå hamnar fel inte ska godtas av det riktiga projektet. Kör bytena aldrig i arbetskopian.
+Bytet av id gäller alla filer i kopian, bland annat `.firebaserc`, `src/firebase-config.js` och testerna. Webbnyckeln (`apiKey`) byts också, så att kopian bara har påhittade uppgifter. Kör bytena aldrig i arbetskopian.
 
 ## 2. Egna portar
 
@@ -95,12 +95,33 @@ I #997 fanns inte filen. Då byttes `test/helpers/fb-emu/functions.js` i kopian,
 
 Titta på `free -m` först. Under 3 GB tillgängligt: vänta. Kör en tung sak i taget.
 
+Sätt miljön först, i samma terminal som körningarna. Import- och functions-testerna i #999 kördes med en tom `XDG_CONFIG_HOME` och
+alla fem adresserna satta.
+
 ```bash
 export PATH=~/.barista/uppdrag/verktyg/jre25/bin:$PATH
 export JAVA_TOOL_OPTIONS=-Xmx512m
-export FUNCTIONS_EMULATOR_HOST=127.0.0.1:15997
 unset GOOGLE_APPLICATION_CREDENTIALS
+export XDG_CONFIG_HOME="$(mktemp -d)"                 # en tom mapp: datorns inloggning används inte
 
+# Samma demo-projekt överallt, även i --project nedan
+export GCLOUD_PROJECT=demo-997 GOOGLE_CLOUD_PROJECT=demo-997
+export FIREBASE_CONFIG='{"projectId":"demo-997"}'     # bara om den används
+
+# Alla fem adresserna, även för emulatorer som inte startas
+export FIRESTORE_EMULATOR_HOST=127.0.0.1:18997
+export FIREBASE_AUTH_EMULATOR_HOST=127.0.0.1:19997
+export FUNCTIONS_EMULATOR_HOST=127.0.0.1:15997
+export FIREBASE_DATABASE_EMULATOR_HOST=127.0.0.1:17997
+export FIREBASE_STORAGE_EMULATOR_HOST=127.0.0.1:16997
+```
+
+Portarna till Auth, Firestore och Functions är de i `firebase.demo.json`. Databasen och lagringen finns inte i filen. Testerna som
+behöver databasen kräver att den läggs till, med samma port som ovan.
+
+Sedan de sex flödena och åtta andra testfiler:
+
+```bash
 cd "${KOPIA:?}" && test -f .emulatorkopia && \
 systemd-run --user --scope -q -p MemoryMax=3G -p MemorySwapMax=0 timeout 560 \
   firebase emulators:exec --config firebase.demo.json --project demo-997 --only functions,auth,firestore \
@@ -116,7 +137,32 @@ systemd-run --user --scope -q -p MemoryMax=3G -p MemorySwapMax=0 timeout 400 \
   "node --test --test-concurrency=1 test/functions-teacher-accounts.test.mjs"
 ```
 
-`emulators:exec` stoppar emulatorerna själv när testerna är klara. Adresserna till Auth och Firestore sätter den också. Alla körningar höll sig under gränsen på 3 GB, med 4,4–4,8 GB tillgängligt på datorn. Själva testerna tog 64 sekunder i den stora körningen och 25 sekunder i den ensamma.
+`emulators:exec` stoppar emulatorerna själv när testerna är klara. Alla körningar höll sig under gränsen på 3 GB, med 4,4–4,8 GB tillgängligt på datorn. Själva testerna tog 64 sekunder i den stora körningen och 25 sekunder i den ensamma.
+
+### Många testfiler (#999)
+
+Dela upp körningen. Varje grupp är ett eget `emulators:exec`, alltså en nystartad emulator, med samma `systemd-run` som ovan.
+
+| Testfiler | Så delas de | Annars |
+| --- | --- | --- |
+| Regelfilerna (`test:rules`) | Högst ungefär 40 filer per start | Emulatorns Java-minne på 512 MB tar slut efter ungefär 50 filer, och resten blir röda |
+| De fem importfilerna (`test:import`) | Alla i ett enda kommando mot en nystartad emulator | `elevkonto-klient` blir röd om `importera-elever` har körts före i samma emulator |
+| Functions-testerna (`test:functions`) | Mindre grupper, eller en fil i taget | 21 filer på en gång når gränsen på 3 GB och avbryts |
+
+"Test 14" i `importera-elever` frågar git om en mapp är ignorerad, men kopian saknar `.git`. Peka ut arbetskopian med `GIT_DIR` och
+`GIT_WORK_TREE`, bara för det kommandot. Exportera dem inte: då tror kontrollen i "Städa" att kopian ligger i ett repo.
+
+```bash
+ARBETSKOPIA=             # hela sökvägen till arbetskopian
+
+cd "${KOPIA:?}" && test -f .emulatorkopia && \
+GIT_DIR="$(git -C "${ARBETSKOPIA:?}" rev-parse --absolute-git-dir)" GIT_WORK_TREE="$ARBETSKOPIA" \
+systemd-run --user --scope -q -p MemoryMax=3G -p MemorySwapMax=0 timeout 560 \
+  firebase emulators:exec --config firebase.demo.json --project demo-997 --only auth,firestore \
+  "node --test --test-concurrency=1 test/importera-elever.test.mjs test/elevkonto-klient.test.mjs test/egen-klass-klient.test.mjs test/egen-klass-live-klient.test.mjs test/kontokontroll.test.mjs"
+```
+
+Resultaten står i [`QA-RAPPORT-lararsida-ny-design.md`](QA-RAPPORT-lararsida-ny-design.md).
 
 ## Resultat
 

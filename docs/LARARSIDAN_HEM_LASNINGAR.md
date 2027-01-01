@@ -34,7 +34,9 @@ och i `test/lararsida-hem.test.js` (räknande adapter + de riktiga läsningarna 
 (Kom igång) · `fråga provTillfallen (2 dok)` (att rätta) = 6 läsningar enligt Firestores debitering (tom fråga = 1).
 
 Inga `students`, `studentData`, `svar`, `rattning` eller `expMembers` läses (testet kontrollerar det). Toppmenyns märke på varje
-annan lärarsida är fråga 5 – högst en gång per 5 minuter (och direkt efter att läraren själv ändrat räknarna). Värsta fall med
+annan lärarsida är fråga 5 – högst en gång per 5 minuter (och vid nästa sidbyte efter att läraren själv ändrat räknarna). Medan läraren
+rättar räknas märket om på plats ur raderna som redan är lästa: 0 läsningar. Bara när ett färdigt prov får något att rätta igen, eller när
+raderna inte är lästa, ställs fråga 5 en gång till. Värsta fall med
 gamla, aldrig färdigrättade prov: 50 läsningar per 30 klasser och 5 minuter (taket `MAX_TILLFALLEN`, #807 F4); rutan Att rätta
 säger då att resten finns under Provtillfällen.
 
