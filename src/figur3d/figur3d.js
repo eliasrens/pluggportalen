@@ -259,6 +259,12 @@ export function skapaFigur(T, { avatarId, evo, avatarItems = [], rorelse = "sta"
       return p;
     },
 
+    /** Hur mycket av det på ryggen som ska utanpå ett ryggstöd, 0–1: en mantel hela, vingar och säck halva. Inget på ryggen = 0. */
+    utanpa() {
+      const sak = burna.find((plagg) => plagg.plats === "rygg");
+      return sak ? sak.utanpa ?? 0.5 : 0;
+    },
+
     hatthojd() {
       const hatt = kropp && burna.find((plagg) => plagg.plats === "hatt");
       if (!hatt) return 0;
