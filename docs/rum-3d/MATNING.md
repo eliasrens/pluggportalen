@@ -13,7 +13,8 @@ Chrome 159 utan fönster. Den är troligen snabbare än en skoldator. Riktig tel
 Mätt den 1 januari 2027, klockan 07:25 till 07:46, på `6b06e855`, med alla kläder inne och stoppet rättat. Mätkommandot är från #1045, och appens kod är densamma som i `6b06e855`.
 
 **† Inte mätt om efter rättningen:** längs möblerna, vakten, stilla, minnet och litet rum med 60 saker. De talen är från klockan 05:24 till 06:16 samma dag, på `4ccc7826`.
-Rättningen ändrar bara hur figuren och kläderna byggs (`src/figur3d/`), och de fallen mäter inte när figuren går in.
+Rättningen ändrar bara hur figuren och kläderna byggs (`src/figur3d/`), och fyra av de fem fallen mäter inte när figuren går in.
+Undantaget är vakten, när rummet tappar grafiken en gång: då går eleven in igen medan det mäts. Det talet kan alltså ha ändrats.
 
 Verktygets hela utskrift från båda gångerna: [matning-1045.txt](matning-1045.txt).
 
@@ -69,7 +70,8 @@ Det tar ungefär 25 minuter. Kör inget annat tungt under tiden. Enskilda fall: 
 
 **Så gick den här mätningen till:** varje körning tog några av fallen. Sju fall mättes om efter rättningen, i två varv. **40 saker kördes då en gång**, för att få plats i tiden.
 Av de fem fallen med † kördes längs möblerna och stilla två gånger, och de andra en gång.
-Inga körningar är bortvalda. Före rättningen mättes alla tolv fall, och också de talen finns i utskriften. Den sämsta räknas mot målen.
+Inga körningar är bortvalda. Före rättningen mättes alla tolv fall, och också de talen finns i utskriften.
+Den sämsta körningen i tabellerna räknas mot målen. Före rättningen var den sämsta sekunden 43, på Hög när figuren gick in. Också det klarade målet.
 
 ## Alla moment
 
@@ -177,12 +179,12 @@ Längsta stoppet i en profil med processorn fyra gånger långsammare, tre varv 
 | Fem plagg | 967, 867 och 783 ms | 233, 300 och 250 ms |
 | Inga plagg | 267, 217 och 217 ms | 183, 150 och 150 ms |
 
-Ingen kontrollerade att datorn var tyst. Talen är en jämförelse och hör inte till de andra tabellerna.
+Utskriften: [profil-1045.txt](profil-1045.txt). Ingen kontrollerade att datorn var tyst. Talen är en jämförelse och hör inte till de andra tabellerna.
 
 - **Det som är kvar** är ungefär en tredjedel av stoppet med fem plagg. Ett steg bygger kroppen eller högst ett plagg, och ett enda steg kan fortfarande ta mer än en bildruta.
 - **I mätningen** #1024, utan kläder, var det 83 ms, och 200 ms med långsammare processor. Talen före och efter står i tabellen här under.
 - **Ett annat stopp är nu längst:** när det blir kväll, 150 ms med 40 saker och 217 ms med långsammare processor. Det fanns före rättningen också, med 150 och 200 ms.
-- **Kläderna var skillnaden, inte ny kod.** En tidigare profil på `909ab43f` gav 183 ms utan plagg och 483 ms med luciakrona.
+- **Kläderna var skillnaden, inte ny kod.** En tidigare profil på `909ab43f` gav 183 ms utan plagg och 483 ms med luciakrona, ett prov var. Det gjordes med en äldre version av skriptet. Utskriften finns i samma fil.
 
 Samma sak i mätningen, på en tyst dator:
 

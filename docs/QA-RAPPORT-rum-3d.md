@@ -21,7 +21,7 @@ Görs av den som sköter utläggningen, i den här ordningen, **efter ditt ja**.
 - **Rummet** är tomt första gången. Allt eleven äger ligger i lådan. Högst fem djur får plats i varje rum.
 - **Det gamla rummet är orört:** av 627 uppgifter var 623 lika efter en hel runda. De fyra andra ändrade eleven själv, med en tugga pizza och ett ägg som kläcktes ([så mättes det](#uppgifterna-i-databasen)).
 - **Eleven kan** gå, sitta, sova, tända lampor, äta, sköta djuren, byta kläder, gå till nästa rum och besöka en kamrat.
-- **Alla 42 figurer och alla 70 plagg finns i 3D.** Sju figurer med fem plagg var har sovit och suttit i appen, och allt syntes ([bilder](#kläderna)).
+- **Alla 42 figurer och alla 70 plagg finns i 3D.** Sju figurer med fem plagg var har sovit och suttit i appen. På stolen syns alla fem plaggen. I sängen ligger det som bärs runt halsen oftast under täcket ([bilder](#kläderna)).
 - **Rumstid** är av från början. Läraren slår på den, och klockan börjar direkt.
 - **Farten klarar målen** på en bärbar dator med Intel-grafik, också med fem plagg på figuren, på besök och längs möblerna ([talen](#talen)).
 - **Stoppet när en figur med kläder går in i rummet är rättat** (#1048). Med långsammare processor stod bilden still 0,68 sekunder förut, och 0,18 nu. Lite är kvar, se [Kvar](#kvar).
@@ -47,7 +47,7 @@ Felet `EADDRINUSE` betyder att den redan är igång. Allt är låtsaselever.
 1. **[Alva](http://localhost:4175/preview/preview-rum-3d-app.html?reset&som=elev1)**, tre rum: dra ut en soffa och ett djur. Tryck på **Gå in i rummet**, gå med pilarna och tryck E vid soffan.
 2. **Klä figuren.** Tryck på **Möblera**. Dra ut **Enkelsäng** och **Hängmatta** ur fliken Sovrum, **Barnstol** ur Matplats och **Fåtölj** ur Vardagsrum.
    Gå in igen, öppna **Verktyg** och **Kläder** och ta på trollkarlshatten, hjärtglasögonen, guldmedaljen, ballongen och hjältemanteln. Stäng med Esc.
-   Gå till en säng och tryck E, och sedan till en stol. Alla fem plaggen ska synas.
+   Gå till en säng och tryck E, och sedan till en stol. På stolen ska alla fem plaggen synas. I sängen ligger medaljen under täcket, och det ska den göra.
 3. Tryck på **Gå ut**, gå till klassbyn, klicka på Danas hus och gå in genom dörren.
 4. **[Frida](http://localhost:4175/preview/preview-rum-3d-app.html?reset&som=elev6&tid=1&snabb=30)**, kort Rumstid: gå in, vänta en minut och räkna två tal. **Byt Rumstid i 4B** är lärarens reglage. Efter första klicket står det "Rumstid av" eller "Rumstid på" på knappen i stället.
 
@@ -134,7 +134,7 @@ Alla val finns med skäl i: [VAL.md](rum-3d/VAL.md) (data, möblering, gåendet,
 ## Talen
 
 Mätta på `6b06e855`, med ett plagg på var och en av figurens fem platser. Förra mätningen gjordes på `909ab43f`, och figuren hade då inga kläder på sig.
-Det är sämsta värdet av alla körningar som står.
+Det är sämsta värdet av körningarna i tabellerna här. Före rättningen i #1048 (`4ccc7826`) var den sämsta sekunden 43, på nivån Hög när figuren gick in. Också det klarade målet.
 
 | Vad, med 40 saker | Mål | Förra, utan kläder | Nu, fem plagg | Nått |
 | --- | --- | --- | --- | --- |
@@ -191,6 +191,8 @@ Antalet testfiler står i [§5](#5-testerna).
 ### Inte provat
 
 - Elevernas HP-datorer och Chromebooks.
+- Vägen från byn till Danas hus i mobilstorlek. Där öppnades huset med adressen.
+- Om figuren verkligen byggdes just när eleven gick ut direkt. Skriptet gick ut vid tre olika tider och inget gick fel, men det läste inte av det.
 - Kläderna i appen på fler än sju figurer, och alla 70 plagg på varje figur. De andra är provade i testerna och på bilder (#1039, #1043).
 - Alla sju figurer i mobilstorlek. Räven och pingvinen är provade där. Knappen trycktes med finger, och vägen till möbeln gicks med tangenter.
 - Testerna av functions, import, inloggningskedjan och marginalen i Matchdagen på den nya koden. De kördes i #1024. Reglerna och functions är oförändrade sedan dess.
@@ -400,7 +402,6 @@ Ingen testfil från `main` är borttagen, och 83 är nya i epicen. Reglerna för
 - `test/elevkonto-klient.test.mjs` har ett rött test när den körs direkt efter `importera-elever.test.mjs`, som lämnar kvar klasser i emulatorn. Det är likadant på `main`. Ensam är den grön på båda sidor.
 - `test/firestore-rules-matchdagen-namne-919.test.js` föll 8 av 8 på grenen när hela gruppen kördes. Det berodde på en inställning i testarens egen uppställning, inte på koden. Filen räknas som grön.
   - **Så vet vi:** filen kördes om med och utan inställningen: ensam, i en grupp med sju filer och i en med 50. Utan den var alla 8 test gröna varje gång, och med den var alla 8 röda. Alla andra filer i grupperna var gröna båda gångerna.
-  - **Felen i loggen:** `4 !== 5`, och sedan `Expected request to fail, but it succeeded.` Filen startar ett admin-skript som lägger till spelare. Felen passar med att skriptet aldrig gjorde det. Skriptets eget felmeddelande sparades inte.
   - På `main` var filen grön både i gruppen och ensam, utan inställningen.
 - `laxor-lank-982.test.js` har varit röd ibland på en upptagen dator, också utan våra ändringar. Den här gången var den grön på båda sidor.
 - När läraren loggar in skrivs ett fel i webbläsarens logg (`Failed to construct 'URL'`, `pages-varld.js`). Inloggningen fungerar ändå, och läraren ser inget. Det är likadant på `main`.
