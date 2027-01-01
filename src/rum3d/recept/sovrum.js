@@ -74,14 +74,14 @@ export const SOVRUM = {
   },
   hangmatta: {
     yta: [2, 1], hojd: 1.4,
-    sov: { hojd: 0.62, huvud: -0.38, fran: -0.85, till: 0.72, bredd: 0.92, tacke: ["#f49e4c", "#fde9a8"], langs: "x", stang: [0.585, 0.82] },
+    sov: { hojd: 0.62, huvud: -0.38, fran: -0.84, till: 0.8, bredd: 0.92, tacke: ["#f49e4c", "#fde9a8"], langs: "x", stang: [0.585, 0.82] },
     delar: [
       ...[-1, 1].flatMap((s) => [
         // Stolparna står så långt ut att en hög hatt ryms innanför dem.
-        ror([s * 0.93, 0, -0.4], [s * 0.91, 1.32, 0], 0.045, TRA),
-        ror([s * 0.88, 0, 0.4], [s * 0.91, 1.32, 0], 0.045, TRA),
-        kula(0.07, TRA, [s * 0.91, 1.31, 0]),
-        ...[-0.32, 0, 0.32].map((z) => ror([s * 0.91, 1.27, 0], [s * 0.58, 0.79, z], 0.012, INK, { sidor: 6, kant: 0 })),
+        ror([s * 0.94, 0, -0.4], [s * 0.94, 1.32, 0], 0.045, TRA),
+        ror([s * 0.94, 0, 0.4], [s * 0.94, 1.32, 0], 0.045, TRA),
+        kula(0.07, TRA, [s * 0.94, 1.31, 0]),
+        ...[-0.32, 0, 0.32].map((z) => ror([s * 0.94, 1.27, 0], [s * 0.58, 0.79, z], 0.012, INK, { sidor: 6, kant: 0 })),
         ror([s * 0.585, 0.78, -0.38], [s * 0.585, 0.78, 0.38], 0.03, TRAM, { andar: true }),
       ]),
       // En mörk list längs varje långsida: kontur utan streck i skarvarna, och duken syns underifrån.
