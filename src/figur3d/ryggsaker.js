@@ -6,7 +6,7 @@
 //   vingyta(bak, nat)            hur långt bak ett par vingar sitter, bak(x): nästan platta, och närmast ryggraden in mot kroppen
 //   fall(bak, …)                 hur ett tyg hänger över det som är bakom det, bak(x, y)
 //   vingar(…), tyg(…)            formerna
-//   ligglage(recept, delar, matt) hur saken läggs platt i sängen, till satLage i skelett.js
+//   ligglage(recept, delar, matt, over) hur saken läggs platt i sängen, till satLage i skelett.js. over = så högt över figurens rygg madrassen är
 //
 // Allt är i bildens mått. Avstånd bakåt är positiva: z = −bak.
 // ============================================================================
@@ -19,6 +19,7 @@ import { SJUNK } from "./rorelser.js";
 
 const B = 101, H = 118, TOMT = -40, LUFT = 2; // kartans storlek, inget där, och så brett runt varje punkt kartan räknar
 const TACKE = 77; // höjden på figuren där täcket börjar, ungefär
+const UNDER_HUVUDET = { upp: 16, lut: 26 }; // i en mjuk säng med täcke: så långt upp mot kudden flyttas saken, och så mycket lutar den minst, upp på kudden
 const VAGG = 1; // radianer: så långt svänger armen när figuren springer
 
 /** Trianglarnas största avstånd bakåt i varje ruta. */
@@ -188,13 +189,14 @@ export function vingar(bak, d, mitt, farg, { tjock = 1.5, streck = LINJE, steg =
  *   tjock  så tjock den är som mest när den ligger
  *   lut    grader som den lutar upp mot kudden, vik = grader som vingarna är vikta uppåt, sida = så långt åt sidan den flyttas
  *   bred   [upptill, nertill] så mycket bredare tyget breds ut på madrassen, så att kanten syns bredvid figuren, eller matt → samma
- * Svaret: { platt, fram, lut, vik, sida, bred } platt = så mycket av tjockleken som är kvar.
+ * Med over ligger saken på en madrass som figuren har sjunkit ner i, med ett täcke över kroppen. Då sticker den fram bredvid huvudet, på kudden.
+ * Svaret: { platt, fram, upp, lut, vik, sida, bred } platt = så mycket av tjockleken som är kvar.
  */
-export function ligglage({ sover = {} }, delar, matt) {
-  const { tjock = 3, lut = 0, vik = 0, sida = 0, bred: utbredd = [1, 1] } = sover, { rygg, leder } = matt, [, y0, z0] = leder.rygg.vid, G = Math.PI / 180, c = Math.cos(lut * G), s = Math.sin(lut * G);
+export function ligglage({ sover = {} }, delar, matt, over = 0) {
+  const upp = over && UNDER_HUVUDET.upp, { tjock = 3, lut: egen = 0, vik = 0, sida = 0, bred: utbredd = [1, 1] } = sover, lut = over ? Math.max(egen, UNDER_HUVUDET.lut) : egen, { rygg, leder } = matt, [, y0, z0] = leder.rygg.vid, G = Math.PI / 180, c = Math.cos(lut * G), s = Math.sin(lut * G);
   const p = delar.filter((d) => d.kant && !d.faste).flatMap((d) => { const n = normaler(d.nat); return d.nat.pos.map((q, i) => [q[1] + n[i][1] * d.kant, q[2] + n[i][2] * d.kant]); });
   const bred = typeof utbredd === "function" ? utbredd(matt) : utbredd, platt = Math.min(1, tjock / (Math.max(...p.map(([, z]) => z)) - Math.min(...p.map(([, z]) => z))));
   // Det lägsta som ligger ovanför täcket vilar på madrassen, också när saken lutar.
-  const lagst = Math.min(...p.filter(([y]) => y < TACKE).map(([y, z]) => platt * (z - z0) * c + (y0 - y) * s));
-  return { platt, fram: -(rygg.djup + LINJE - SJUNK - rygg.sjunk) + 0.3 - z0 - lagst, lut: lut * G, vik: vik * G, sida, bred };
+  const lagst = Math.min(...p.filter(([y]) => y < TACKE + upp).map(([y, z]) => platt * (z - z0) * c + (y0 - y) * s));
+  return { platt, fram: -(rygg.djup + LINJE - SJUNK - rygg.sjunk) + 0.3 + over - z0 - lagst, upp, lut: lut * G, vik: vik * G, sida, bred };
 }

@@ -3,8 +3,9 @@
 //
 //   stallning(rorelse, t, matt, val) → hur alla leder står t sekunder in i rörelsen
 //     matt  figurens mått (fasten.js)
-//     val   { hojd, tid, langd }   hojd = sitsens, liggytans eller hoppets höjd i bildens mått, tid = hela hoppet i
-//           sekunder, langd = tempot som stegen är så långa som i, bar = figuren har något i höger hand
+//     val   { hojd, tid, langd, sjunk }   hojd = sitsens, liggytans eller hoppets höjd i bildens mått, tid = hela hoppet i
+//           sekunder, langd = tempot som stegen är så långa som i, bar = figuren har något i höger hand,
+//           sjunk = så mycket djupare än vanligt figuren ligger i en mjuk madrass
 //
 // Vinklar i radianer. lyft och bak = hela figurens läge i bildens mått. lut = hela figuren bakåt (−π/2 = på rygg).
 // fotV och fotH = benet uppåt i förhållande till kroppen.
@@ -132,10 +133,10 @@ const POSER = {
     p.svans = [0, 0.18 * sin(t * 1.7), 0];
     p.fall = [0, p.svans[1], 0];
   },
-  sova(p, t, { rygg, vila }, { hojd }) {
+  sova(p, t, { rygg, vila }, { hojd, sjunk }) {
     const a = sin(t * 1.3);
     p.lut = -PI / 2;
-    p.lyft = hojd + rygg.djup + LINJE - SJUNK - rygg.sjunk;
+    p.lyft = hojd + rygg.djup + LINJE - SJUNK - rygg.sjunk - sjunk;
     p.bak = 44; // figurens mitt hamnar över gruppens mitt, med huvudet bakåt
     p.bred = 1 + 0.02 * a;
     p.huvud = [0.16, 0, 0.12];
@@ -169,11 +170,11 @@ function medSak(rorelse, p, bar) {
   }
 }
 
-export function stallning(rorelse, t, matt, { hojd = HOJDER[rorelse], tid = HOPP_TID, langd = 1, bar = false } = {}) {
+export function stallning(rorelse, t, matt, { hojd = HOJDER[rorelse], tid = HOPP_TID, langd = 1, bar = false, sjunk = 0 } = {}) {
   const p = RAK();
   p.armV.ut = matt.vila.armV * G;
   p.armH.ut = (bar ? matt.vila.bar : matt.vila.armH) * G;
-  POSER[rorelse](p, t, matt, { hojd, tid, langd, bar });
+  POSER[rorelse](p, t, matt, { hojd, tid, langd, bar, sjunk });
   if (bar) medSak(rorelse, p, matt.vila.bar * G);
   p.blund = max(p.blund, blink(t));
   return p;
