@@ -111,7 +111,16 @@ Materialet är som möblernas i `rum3d/rum-bygg.js`: matt, färg per hörn, och 
 
 ### Den enklare formen
 
-Samma recept med färre steg i varje form, mellan en fjärdedel och en tredjedel av trianglarna. Använd den när figuren är **under 200 bildpunkter hög** på skärmen. Då syns ingen skillnad. I närbild blir konturen kantig.
+Samma recept med färre steg i varje form, mellan en fjärdedel och en tredjedel av trianglarna. I närbild blir konturen kantig. Under 200 bildpunkters höjd på skärmen syns ingen skillnad.
+
+**När ska den användas?** Rådet bygger på [fartmätningen](#farten-på-inbyggd-grafik-1039):
+
+- **Elevens egen figur:** alltid den hela formen.
+- **Några få figurer till, upp till ungefär fem:** den hela formen går bra. Byt till den enklare för dem som är under 200 bildpunkter höga.
+- **Fler än så, till exempel en klass:** den enklare formen på alla utom elevens egen. Med 25 tungt klädda figurer i hel form tar bara figurerna 17–18 ms per bild, och gränsen för 60 bilder per sekund är 16,7 ms.
+- **Skapa en figur i taget** när många ska in, med en ritad bild emellan. Varje figur tar 50–100 ms i den hela formen och 20–50 ms i den enklare, och under den tiden står bilden still.
+
+Gränsen fem är en bedömning som lämnar plats åt rummet, ingen egen mätning.
 
 | | Hel | Enklare | Hel, fem plagg | Enklare, fem plagg |
 |---|---|---|---|---|
@@ -287,13 +296,45 @@ Med keps och pärlhalsband ligger alla över 91 % utom räven bakifrån (85,8 %)
 - **I rörelse:** mantlarna och vingarna är granskade i gång, hopp, sömn, vinkning och sittande, också i den enklare formen, och mätta i 60 bilder per sekund genom alla övergångar. Inget hoppar eller fastnar.
 
 ```js
-await matFart({ antal: 10, enkel: true, klader: "tunga" }) // tid per bild, ritanrop, trianglar, tid att skapa
+await matFart({ antal: 10, enkel: true, klader: "tunga", sekunder: 10 }) // tid per bild, ritanrop, trianglar, tid att skapa
 await matMinne(50)                                         // geometrier och bilder före, som mest och efter
 grafikkort()                                               // vilket kort som ritar. SwiftShader = processorn
 blandning(3)                                               // figur och fem plagg, samma för samma nummer
 ```
 
 De finns i `preview/figurer-3d/fart.js`.
+
+### Farten på inbyggd grafik (#1039)
+
+Mätt 2027-01-01 på datorns inbyggda Intel-kort. Chrome uppgav `ANGLE (Intel, Mesa Intel(R) Graphics (ADL GT2), OpenGL ES 3.2)`, alltså varken programvaruritning eller datorns NVIDIA-kort. Processorn är en i5-12450H, på nätström. Bilden är 1280 × 720 och alla figurer går samtidigt. Varje fall kördes 10 sekunder i två varv, och tabellen visar det sämre av de två. Tiden är processorns och kortets arbete för en hel bild med bara figurerna, utan rum.
+
+"Tunga" är det tyngsta plagget på varje plats: luciakrona, tomteskägg, fjäderboa, blomma och hjältemantel. "Blandade" är slumpade figurer med fem slumpade plagg.
+
+| Figurer | Kläder | Form | Medel | Sämsta sekunden | Ritanrop per figur | Trianglar | Skapa en figur |
+|---|---|---|---|---|---|---|---|
+| 1 | tunga | hel | 3,5 ms | 4,3 ms | 4 | 40 174 | 105 ms |
+| 10 | tunga | hel | 9,3 ms | 10,9 ms | 4 | 376 061 | 71 ms |
+| 25 | tunga | hel | 17,7 ms | 21,4 ms | 4 | 944 990 | 69 ms |
+| 1 | tunga | enklare | 3,2 ms | 3,8 ms | 4 | 12 708 | 52 ms |
+| 10 | tunga | enklare | 6,9 ms | 7,7 ms | 4 | 122 371 | 36 ms |
+| 25 | tunga | enklare | 12,7 ms | 13,9 ms | 4 | 307 405 | 33 ms |
+| 1 | blandade | hel | 3,5 ms | 4,1 ms | 3 | 27 716 | 77 ms |
+| 10 | blandade | hel | 8,2 ms | 9,2 ms | 3,1 | 253 947 | 48 ms |
+| 25 | blandade | hel | 15,4 ms | 17,8 ms * | 3,1 | 633 115 | 50 ms |
+| 1 | blandade | enklare | 3,2 ms | 3,7 ms | 3 | 9 002 | 42 ms |
+| 10 | blandade | enklare | 5,8 ms | 6,6 ms | 3,1 | 86 110 | 26 ms |
+| 25 | blandade | enklare | 10,6 ms | 11,8 ms | 3,1 | 211 995 | 25 ms |
+| 1, koalan | bara stråhatt | hel | 3,7 ms | 3,8 ms | 3 | 17 490 | 63 ms |
+| 1, koalan | bara stråhatt | enklare | 3,3 ms | 3,6 ms | 3 | 4 896 | 21 ms |
+
+\* Här är varv 1 inte med: det fick 17,9 ms i medel och 60,7 ms den sämsta sekunden. Orsaken är okänd. Varv 2 och två omkörningar gav 17,6–17,9 ms den sämsta sekunden.
+
+- **En figur kostar ungefär lika mycket i båda formerna.** Det mesta av de 3 ms är fast kostnad för bilden. Skillnaden märks först när figurerna är många.
+- **Ritanropen är högst 4 per figur**, gränsen är 6. De är lika många i båda formerna.
+- **Andra program** tog upp till en processorkärna under mätningen. Försök där de tog mer gjordes om.
+- **Inte mätt:** svagare datorer, som skolans Chromebooks, och figurerna inne i 3D-rummet. Räkna med längre tider där.
+
+Trianglarna räknar med skuggan, två per figur. Tiden att skapa en figur är mätt när recepten redan är hämtade.
 
 ### Nedladdningen (#1039)
 
@@ -430,7 +471,7 @@ Allt som skiljer mot dagens platta bild och får vara kvar. Varför står i [Val
 
 ## Valen
 
-- **En figur är ett skinn med leder.** Kroppen och konturen är en geometri, som möblerna i 3D-rummet. Alla kläder slås ihop till en till, som byggs om vid klädbyte (runt 20 ms). Annars hade fem plagg blivit sju ritanrop.
+- **En figur är ett skinn med leder.** Kroppen och konturen är en geometri, som möblerna i 3D-rummet. Alla kläder slås ihop till en till, som byggs om vid klädbyte. Annars hade fem plagg blivit sju ritanrop.
 - **Saknas något göms hela 3D-figuren** i stället för att visas utan plagget.
 - **Sista klädvalet vinner.** Varje val väntar in sina recept, och ett val som inte längre är det senaste byggs aldrig. Alla löften svarar för det som visas till slut.
 - **Fästena räknas ut ur figurens form** (`skapaMatt`), så att ett recept bara anger det som skiljer.
