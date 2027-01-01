@@ -1,6 +1,6 @@
 # Figurerna i 3D
 
-Elevens figur med kläder i 3D: `src/figur3d/` (#1032, epic #1031). Alla 42 figurer, robotens fyra senare utseenden och alla 70 plagg finns. Slutkontrollen gjordes i #1039. Modulen är inte inkopplad i den här grenen, se [Koppla in modulen](#koppla-in-modulen). Provet som ledde hit finns i [FIGURER-3D-PROV.md](FIGURER-3D-PROV.md).
+Elevens figur med kläder i 3D: `src/figur3d/` (#1032, epic #1031). Alla 42 figurer, robotens fyra senare utseenden och alla 70 plagg finns. Slutkontrollen gjordes i #1039. 3D-rummet visar figuren med alla kläder, se [Plaggen i 3D-rummet](#plaggen-i-3d-rummet-1043). Ska figuren visas på ett nytt ställe: [Koppla in modulen](#koppla-in-modulen). Provet som ledde hit finns i [FIGURER-3D-PROV.md](FIGURER-3D-PROV.md).
 
 Titta själv: `preview/preview-figurer-3d.html`. Bilder: [alla figurer fram och bak bredvid dagens bild](figurer-3d/alla-figurer.webp), [alla plagg fram och bak bredvid dagens bild](figurer-3d/alla-plagg.webp), [14 slumpade klädval i alla rörelser](figurer-3d/stickprov.webp).
 

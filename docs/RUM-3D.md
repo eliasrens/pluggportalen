@@ -45,7 +45,7 @@ PORT=8000 node server.mjs
 | I adressen | Vad som händer |
 | --- | --- |
 | `?reset` | Börjar om med tomma 3D-rum. Ta bort det ur adressen innan du laddar om, annars börjar allt om igen |
-| `?som=elev1` | Alva: tre rum, möbler av alla slag, tio djur, två maträtter, kläder och två pokaler. Ett ägg kläcks en minut efter `?reset` |
+| `?som=elev1` | Alva: tre rum, möbler av alla slag, tio djur, två maträtter, två pokaler och kläder till figurens alla fem platser. Ett ägg kläcks en minut efter `?reset` |
 | `?som=elev2` | Bilal: ett rum och få saker |
 | `?som=elev3` | Cleo: sju rum och tre av nästan varje sak, för en full låda |
 | `?som=elev4` | Dana: en klasskamrat att besöka, med tre rum som redan är möblerade i 3D (det tredje är tomt) |
@@ -60,6 +60,9 @@ eller "visar inte dagens mynt" (kvittot går inte att läsa). Utloggning och inl
 
 En runda att prova: dra ut fem saker, vrid en, ångra, byt rum, ladda om. Allt ska stå kvar. Tryck sedan på **Gå in i rummet**:
 sätt dig i soffan, släck en lampa, gå genom dörren till höger och tillbaka.
+
+En runda för kläderna (#1045), som `elev1`: ställ ut enkelsängen och fåtöljen, gå in, öppna **Verktyg** och **Kläder** och ta på en sak av varje slag.
+Sov i sängen och sitt i fåtöljen. Allt ska synas i 3D.
 
 En runda för besöket (#1020), som `elev1`: gå ut till klassbyn, klicka på Danas hus, gå genom dörren, tillbaka till byn och hem.
 Bilal och Cleo har inte möblerat i 3D, och Emils hus är låst.
@@ -401,5 +404,5 @@ och `rum3d-matare-sida.test.js` prövar själva mätkommandot utan webbläsare.
 node admin/qa-rum3d-matning.mjs
 ```
 
-Tar 15 till 20 minuter. Resultatet och hur man läser det står i [rum-3d/MATNING.md](rum-3d/MATNING.md), och vad en ny
+Tar ungefär 25 minuter. Resultatet och hur man läser det står i [rum-3d/MATNING.md](rum-3d/MATNING.md), och vad en ny
 möbel får kosta i [rum-3d/matning-1013.md](rum-3d/matning-1013.md).
