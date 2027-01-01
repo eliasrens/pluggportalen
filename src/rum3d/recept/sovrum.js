@@ -24,21 +24,21 @@ const LJUS = { [GRONT]: "#c9f0dc", [ROSA]: "#ffd3e2" };
 
 export const SOVRUM = {
   sang: {
-    yta: [1.5, 2.5], hojd: 1.1,
+    yta: [1.5, 2.5], hojd: 0.96,
     sov: { hojd: 0.72, huvud: -0.8, fran: -1.08, till: 1.08, bredd: 1.38, tacke: [BLA, "#ddf0fb"] },
     delar: [
       ...ben(0.6, 1.05, 0.2, TRAM, 0.07),
       lada([1.45, 0.26, 2.35], TRA, [0, 0.3, 0]),
-      lada([1.45, 1, 0.14], TRA, [0, 0.62, -1.15]),
+      lada([1.45, 0.84, 0.14], TRA, [0, 0.54, -1.15]), // går fri under fönsterbrädan, också med konturen
       lada([1.45, 0.6, 0.12], TRA, [0, 0.4, 1.15]),
       lada([1.32, 0.22, 2.12], KRAM, [0, 0.5, 0], { runda: 0.09 }),
       lada([1.36, 0.18, 1.4], BLA, [0, 0.58, 0.38], { runda: 0.08 }),
       lada([1.38, 0.12, 0.3], "#ddf0fb", [0, 0.64, -0.28], { runda: 0.05 }),
       lada([0.85, 0.2, 0.42], ROSA, [0, 0.69, -0.8], { runda: 0.09 }),
       ...[[-0.35, 0.2], [0.3, 0.45], [-0.1, 0.8]].map(([x, z]) => cyl([0.05, 0.05, 0.01], GUL, [x, 0.672, z], { kant: 0 })),
-      // Hjärtat på gaveln.
-      ...[-0.04, 0.04].map((x) => skiva(0.0566, 0.02, ROSA, [x, 0.98, -1.075], { kant: 0 })),
-      skiva(0.08, 0.02, ROSA, [0, 0.94, -1.075], { sidor: 4, kant: 0 }),
+      // Hjärtat på gaveln, mellan kudden och gavelns rundade överkant.
+      ...[-0.024, 0.024].map((x) => skiva(0.034, 0.02, ROSA, [x, 0.892, -1.075], { kant: 0 })),
+      skiva(0.048, 0.02, ROSA, [0, 0.868, -1.075], { sidor: 4, kant: 0 }),
     ],
   },
   enkelsang: {
