@@ -23,13 +23,14 @@ import { medUppstick } from "./genom.js";
 import { liggvinkel } from "./handsaker.js";
 import { medDetalj, normaler } from "./nat.js";
 import { REGISTER, STANDARD, figurLaddare, saknasI3d } from "./register.js";
-import { GANGFART, HOPP_TID, LUGN_DEL, RORELSER, VILA, blanda, gangKlocka, stallning } from "./rorelser.js";
+import { GANGFART, HOPP_TID, LANGT, LUGN_DEL, RORELSER, VILA, blanda, gangKlocka, stallning } from "./rorelser.js";
 import { ligglage } from "./ryggsaker.js";
 import { byggSkelett } from "./skelett.js";
 
 export { GANGFART, RORELSER, saknasI3d };
 
 const OVERGANG = 0.3; // sekunder mellan två rörelser
+const INTILL_TAKT = 7; // så mjukt dras det den bär in när en möbel är nära, också med minskad rörelse
 const STEGBYTE = 0.15; // sekunder: så mjukt blir stegen längre och kortare när tempot ändras
 const ENKEL = 0.5; // den enklare formen har hälften så många steg åt varje håll, alltså runt en fjärdedel av trianglarna
 const RACKVIDD = 1.8; // meter från figurens mitt: allt den når och bär, till kamerans bortsållning
@@ -59,6 +60,8 @@ export function skapaFigur(T, { avatarId, evo, avatarItems = [], rorelse = "sta"
   // fran = ställningen vi glider ifrån, glidit = sekunder sedan dess
   let nu = { namn: rorelse, tempo: 1 }, sedan = { namn: "sta" }, t = 0, fran = null, glidit = 0, stall = null;
   let langd = 1; // tempot som stegen är så långa som i. Följer efter tempot, så att benen inte hoppar till
+  let sang = { sjunk: 0, tacke: 0 }; // sängen den ligger i, eller senast låg i
+  let intill = LANGT, intillMal = LANGT; // så långt in är det den bär draget nu, och dit det är på väg
   let andrad = false, medSkugga = true, ljus = 0xffffff;
   koll(rorelse);
 
@@ -141,11 +144,16 @@ export function skapaFigur(T, { avatarId, evo, avatarItems = [], rorelse = "sta"
     const { tata, genom } = dela(byggda.flat());
     satMesh("klader", tata, material.tat);
     satMesh("genom", genom, material.genom);
-    const sak = burna.find((plagg) => plagg.plats === "hand");
-    kropp.bas.satLigger(sak ? liggvinkel(sak, matt) : 0);
-    const pa = burna.findIndex((plagg) => plagg.plats === "rygg");
-    if (pa >= 0) kropp.bas.satLage(ligglage(burna[pa], byggda[pa], matt));
+    kropp.byggda = byggda;
+    laggSaker();
     satStall(stallNu());
+  }
+
+  /** Hur det figuren bär ligger i sängen: det på ryggen på madrassen, och det i handen på täcket, också när figuren själv sjunker ner. */
+  function laggSaker() {
+    const { bas, byggda, recept: { matt } } = kropp, sak = burna.find((plagg) => plagg.plats === "hand"), pa = burna.findIndex((plagg) => plagg.plats === "rygg");
+    bas.satLigger(sak ? liggvinkel(sak, matt, (sang.sjunk + sang.tacke) * PER_METER) : 0);
+    if (pa >= 0) bas.satLage(ligglage(burna[pa], byggda[pa], matt, sang.sjunk * PER_METER));
   }
 
   // --- Rörelser -------------------------------------------------------------
@@ -156,17 +164,26 @@ export function skapaFigur(T, { avatarId, evo, avatarItems = [], rorelse = "sta"
 
   /** Ställningen nu, med övergången från den förra rörelsen. */
   function stallNu() {
-    const { matt } = kropp.recept, val = { tid: nu.tid, langd, bar: bar() };
+    const { matt } = kropp.recept, val = { tid: nu.tid, langd, bar: bar(), intill };
     if (nu.hojd !== undefined) val.hojd = nu.hojd * PER_METER;
+    val.sjunk = sang.sjunk * PER_METER;
     if (lugnt && hoppar()) {
       // Bara upp och ner, i ställningen figuren hade.
       const lyft = stallning("hoppa", t, matt, val).lyft / LUGN_DEL;
-      return { ...stallning("sta", 0, matt, { bar: bar() }), lyft };
+      return { ...stallning("sta", 0, matt, { bar: bar(), intill }), lyft };
     }
     const mal = stallning(lugnt && nu.namn === "ga" ? "sta" : nu.namn, stilla() ? 0 : t, matt, val);
     if (!fran) return mal;
     const k = Math.min(1, glidit / OVERGANG);
     return blanda(fran, mal, k * k * (3 - 2 * k));
+  }
+
+  /** Armen ett steg närmare intillMal. → rörde den sig? */
+  function dra(dt) {
+    const kvar = Math.max(Math.abs(intillMal.sida - intill.sida), Math.abs(intillMal.fram - intill.fram));
+    if (!kvar) return false;
+    intill = kvar < 0.004 ? intillMal : blanda(intill, intillMal, 1 - Math.exp(-INTILL_TAKT * dt));
+    return true;
   }
 
   function satStall(p) {
@@ -194,8 +211,13 @@ export function skapaFigur(T, { avatarId, evo, avatarItems = [], rorelse = "sta"
     get rorelse() { return nu.namn; },
     kla,
 
-    satRorelse(namn, { hojd, tid, tempo = 1 } = {}) {
+    satRorelse(namn, { hojd, tid, tempo = 1, sjunk = 0, tacke = 0 } = {}) {
       koll(namn);
+      if (namn === "sova" && (sjunk !== sang.sjunk || tacke !== sang.tacke)) {
+        sang = { sjunk, tacke };
+        if (kropp) laggSaker();
+        andrad = true;
+      }
       const ny = { namn, hojd, tid, tempo };
       if (hoppar()) {
         if (namn !== "hoppa") sedan = ny; // hoppet görs klart först
@@ -209,6 +231,9 @@ export function skapaFigur(T, { avatarId, evo, avatarItems = [], rorelse = "sta"
       byt(ny);
     },
 
+    /** Så nära en möbel är det figuren bär, 0–1: { sida, fram }. Armen glider in framför kroppen, eller bakåt från det som är framför. */
+    satIntill(mal) { intillMal = mal; },
+
     /** Av och på medan figuren lever. Figuren glider till och från den stilla ställningen. */
     satAndas(pa) {
       if (pa === andas) return;
@@ -218,7 +243,7 @@ export function skapaFigur(T, { avatarId, evo, avatarItems = [], rorelse = "sta"
 
     stega(dt) {
       if (slappt || !kropp) return false;
-      const glider = !!fran;
+      const drar = bar() && dra(dt), glider = !!fran;
       if (nu.namn === "ga") {
         langd += (nu.tempo - langd) * (1 - Math.exp(-dt / STEGBYTE));
         t += dt * gangKlocka(nu.tempo, langd, kropp.recept.matt);
@@ -235,16 +260,22 @@ export function skapaFigur(T, { avatarId, evo, avatarItems = [], rorelse = "sta"
       if (glidit >= OVERGANG) fran = null;
       const ny = andrad; // läses sist: landningen ovan är också en ändring
       andrad = false;
-      return ny || glider || hoppar() || !stilla();
+      return ny || drar || glider || hoppar() || !stilla();
     },
 
     huvud() {
       if (!kropp) return null;
       const { matt } = kropp.recept, mal = hoppar() ? sedan : nu;
-      kropp.bas.stall(stallning(mal.namn, 0, matt, { bar: bar(), ...(mal.hojd === undefined ? {} : { hojd: mal.hojd * PER_METER }) }));
+      kropp.bas.stall(stallning(mal.namn, 0, matt, { bar: bar(), sjunk: sang.sjunk * PER_METER, ...(mal.hojd === undefined ? {} : { hojd: mal.hojd * PER_METER }) }));
       const p = kropp.bas.punkt("huvud", matt.huvud.mitt);
       kropp.bas.stall(stall);
       return p;
+    },
+
+    /** Hur mycket av det på ryggen som ska utanpå ett ryggstöd, 0–1: en mantel hela, vingar och säck halva. Inget på ryggen = 0. */
+    utanpa() {
+      const sak = burna.find((plagg) => plagg.plats === "rygg");
+      return sak ? sak.utanpa ?? 0.5 : 0;
     },
 
     hatthojd() {

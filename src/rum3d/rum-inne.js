@@ -26,6 +26,7 @@ import { dorrGolv, rumDorrar } from "./rum-dorrar.js";
 import { byggRumsfigur } from "./rum-figur.js";
 import { skapaGaStyr } from "./rum-ga-styr.js";
 import { skapaGolv } from "./rum-golv.js";
+import { intill } from "./rum-intill.js";
 import { foljDjuren, lasSaker } from "./rum-nara.js";
 import { skapaSkymt } from "./rum-skymt.js";
 import { skapaTacke } from "./rum-tacke.js";
@@ -67,7 +68,7 @@ export function skapaInne({ scen, utseende, lugnt, yta, rum: forstaRum, plats = 
     figur = byggRumsfigur(T, nytt, { lugnt });
     kvall = null;
     scen.varld.add(figur.grupp);
-    if (vilar?.sort === "sova") lagg(saker.find((s) => s.nyckel === vilar.nyckel)); // den nya figuren har egna mått
+    if (vilar) (vilar.sort === "sova" ? lagg : satt)(saker.find((s) => s.nyckel === vilar.nyckel)); // den nya figuren har egna mått
     scen.andrat({ skugga: false });
   }
 
@@ -83,6 +84,7 @@ export function skapaInne({ scen, utseende, lugnt, yta, rum: forstaRum, plats = 
     slappt = false;
     vilat = vantar = 0;
   }
+  const satt = (sak) => vila(sittplats(sak, p, figur.utanpa()));
   function lagg(sak) {
     const matt = figur.matt();
     vila(sovplats(sak, matt));
@@ -121,7 +123,7 @@ export function skapaInne({ scen, utseende, lugnt, yta, rum: forstaRum, plats = 
     get p() { return p; },
     get spar() { return vid.spar; },
     arTand: vid.arTand, tand: vid.tand, sag: vid.sag, gaTill: vid.gaTill, visa: vid.visa,
-    sitt: (sak) => vila(sittplats(sak, p)),
+    sitt: satt,
     sov: lagg,
   };
 
@@ -194,6 +196,7 @@ export function skapaInne({ scen, utseende, lugnt, yta, rum: forstaRum, plats = 
       if (lugnt || vantar < SOVER.takt - 0.001) return false;
       [dt, vantar] = [vantar, 0];
     }
+    figur.satIntill(intill(p, styrning.riktning, lador));
     const ror = figur.stega({ p, golv: mattHojd(saker, p), riktning: styrning.riktning, kam: kam.position, dt, gar, fart, vila: vilar });
     tacke?.stega(dt, kam);
     return ror || sover;

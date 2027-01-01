@@ -33,6 +33,8 @@ export function skapaPlattFigur(T, bilder, { lugnt }) {
     grupp, kropp,
     get vy() { return figur.vy; },
     matt: () => MATT,
+    utanpa: () => 0,
+    satIntill() {},
     hoppa() {
       if (luft <= 0) luft = HOPP_TID;
       figur.hoppa({ hojd: HOPP.hojd });
