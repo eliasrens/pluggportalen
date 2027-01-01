@@ -78,9 +78,8 @@ export { AVATARS, avatarEmoji } from "./avatars.js";
 // diskreta "Lärare →"-länken på porten) – lärarspärren renderGate är kvar
 // oförändrad på #/larare/klasser.
 
-// Delad kontext som lärarsidorna (teacher-*.js) får: app-ytan, navigering och
-// topbar-renderaren. Håller lärarmodulen fri från globala beroenden. En per navigering:
-// galler() blir false när läraren går vidare (lamnad() i teacher-shared.js).
+// Lärarsidornas ctx (app-ytan, navigering, topbar), så att de slipper globala beroenden. En per
+// navigering: galler() blir false när läraren går vidare, och sidorna frågar med lamnad() (teacher-shared.js).
 function larareCtx() {
   const seq = routeSeq;
   return { app, go, renderTopbar, galler: () => seq === routeSeq };
