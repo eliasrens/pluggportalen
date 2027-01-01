@@ -61,5 +61,6 @@ export function onSnapshot(ref, ...rest) {
   lyssnare.add(jag);
   las();
   const klocka = setInterval(las, 300);
+  klocka.unref?.(); // i testerna ska en glömd lyssnare inte hålla processen igång
   return () => { clearInterval(klocka); lyssnare.delete(jag); };
 }
