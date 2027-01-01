@@ -11,7 +11,7 @@ och provade igen. Småfel och kända begränsningar står längre ned.
 | `cf8dadb5` | Koden med rättningen av fel 1 | Regler och functions, bildjämförelsen, Hitta-provet |
 | `06d5dc55` | Märket "att rätta" följer med medan man rättar | Tangentbord, kontrast, två lärare efter varandra, skärmdumparna, 99 skrivande rader |
 | `466fcdb3` | Fel 3, 4 och småfelen rättade | Omproven, emulatorn igen, bildjämförelsen igen, 237 skrivande rader |
-| `9ba6d3e5` | **Slutkoden** | Alla tester i node |
+| `9ba6d3e5` | **Slutkoden** | Alla tester i node, och läxor och bilder med filer i emulatorn |
 
 - `9ba6d3e5` skiljer sig från `466fcdb3` bara i en kommentar i `src/app.js`. Proven på `466fcdb3` gäller därför även slutkoden.
 - Mellan `06d5dc55` och `466fcdb3` ändrades 28 filer i `src/`. De gäller sidor som laddas sent, Escape på Elever, en uppdelning av
@@ -143,7 +143,8 @@ tillbaka på elevens ⋯ eller på knappen. Avbryt är förvalt i de två frågo
 
 **463 filer, 6 414 tester: 6 407 godkända, 0 röda, 1 överhoppat och 6 avbrutna.** De sex avbrutna ligger i en fil som behöver emulatorn,
 `firestore-rules-amneslasning-texter`. Mot emulatorn är den grön, 6 av 6. Filen ingår inte i något kommando i `package.json`, varken här
-eller på `main`.
+eller på `main`. Det överhoppade är "demo: en stubbe vägras" i `test/brakresan-data-core.test.js`. Det gäller utmaningar i Bråkresan som inte är
+byggda, och alla är byggda.
 
 Det finns 673 testfiler. De 210 som inte räknas ovan är:
 - 209 filer i emulatorkommandona i `package.json`. Se nästa avsnitt om vilka av dem som är körda.
@@ -329,11 +330,12 @@ En tidigare version av rapporten sa 19 för båda. Det var antalet anrop till em
 
 ### Allt som sparar, raderar eller styr vad eleverna ser
 
-Inventeringen har 662 rader. 347 av dem sparar, raderar, betalar ut, skapar konton eller styr vad eleverna ser. **336 är körda i appen**,
-i förhandsvisningen med påhittade data eller mot emulatorn, och ändringen kontrollerades i databasen. 237 är körda på `466fcdb3` och 99 på
-`06d5dc55`. **11 är inte körda**, se del 3.
+Inventeringen har 662 rader. 347 av dem sparar, raderar, betalar ut, skapar konton eller styr vad eleverna ser. **339 är körda i appen**,
+i förhandsvisningen med påhittade data eller mot emulatorn, och ändringen kontrollerades i databasen. 240 är körda på `466fcdb3` eller
+slutkoden och 99 på `06d5dc55`. **8 är inte körda**, se del 3. Här räknas det som ändrar databasen eller fillagringen.
 
-Av de övriga 315, som visar, sorterar, öppnar eller leder vidare, är 36 körda i webbläsaren. 279 är bara kontrollerade i koden eller node.
+Av de övriga 315, som visar, sorterar, öppnar eller leder vidare, är 37 körda i webbläsaren. 278 är bara kontrollerade i koden eller node.
+Tretton av de 315 sparar ett val i webbläsaren, till exempel mörkt eller ljust, vald klass och dolda klasser.
 Radnumren står i [`LARARSIDAN_INVENTERING.md`](LARARSIDAN_INVENTERING.md) §12.
 
 ### QA-skript med spärr
@@ -367,6 +369,18 @@ Projektorn visade eleverna, rätt andel rätta svar, felsvaret och pallen. Resul
 - Tillbakalämnat till fyra elever: 5, 10, 15 och 20 mynt.
 - Årskurslärarens 23 adresser: 0 nekade läsningar och 0 fel i konsolen.
 
+**Filer, på slutkoden `9ba6d3e5`.** Storage-emulatorn kördes med grenens `storage.rules`. Alla anrop gick till den lokala adressen.
+
+| Prov | Resultat |
+| --- | --- |
+| Läxa med PDF och bild: välja, byta, spara, öppna och visa på tavlan | Godkänt. En fil som bara heter .pdf nekas med ett tydligt besked |
+| Byta fil, ta bort en fil och radera läxan | Godkänt. Filerna försvinner ur lagringen |
+| Eleven i 4A | Godkänt. Ser och kan öppna och ladda ner båda filerna, men inte ladda upp eller radera |
+| Eleven i 4B | Godkänt. Ser inte läxan, varken i listan eller via adressen. Databasen och lagringen nekar läxan, filerna och mappen |
+| Hitta rätt!, egen bild | Godkänt. Ladda upp är avstängd tills en fil är vald och rutan om rätten till bilden är ikryssad. Att byta bild och välja Ingen bild fungerar, och den gamla bilden tas bort |
+
+En ny läxa syns direkt för den som loggar in efter en minut. En elev som redan är inne får den inom några minuter. Så är det även på `main`.
+
 **Prov 4, nekade försök.** Samma resultat på `03f72508` och `06d5dc55`.
 - En elev bytte klass medan läraren rättade. Sidan sa "Pluggmynten kunde inte betalas ut till 1 elev – det görs nästa gång du öppnar
   rättningen." Den andra eleven fick sina mynt. När eleven var tillbaka och rättningen öppnades igen betalades mynten ut, en gång.
@@ -377,20 +391,19 @@ Projektorn visade eleverna, rätt andel rätta svar, felsvaret och pallen. Resul
 
 ## Del 3. Inte provat
 
-**Skrivande rader som inte är körda i appen (11)**
+**Skrivande rader som inte är körda i appen (8)**
 
 | Rad i inventeringen | Vad | Varför |
 | --- | --- | --- |
-| 590 | Läxa med PDF eller bild | Behöver fillagring, som inte ingår i de lokala proven |
 | 757, 769, 770, 771 | Klassmatchen i formuläret Ny match | Formuläret erbjuder inte Klassmatchen sedan 62775724, varken före eller efter |
-| 777 | Meteorstormens läge och attacker | Går bara att välja med två klasser, och Live spelas med en i taget |
+| 777 | Meteorstormens läge och attacker | Går bara att välja med två klasser, och Live spelas med en i taget. Läst, inte kört: inställningarna, reglerna och functions är oförändrade mot `main` |
 | 794 | Vissla i Kurragömma | Behöver elever i 3D-kartan |
 | 947, 948 | Sök plats och bild på nätet i Hitta rätt! | Anropar tjänster på nätet |
-| 949, 950 | Ladda upp egen bild och Ingen bild i Hitta rätt! | Behöver fillagring. Rutan om rätten till bilden visas |
 
 **Inte provat i webbläsaren**
-- **279 rader som inte skriver något**, till exempel sortering och detaljer i Bråkresans och Matchdagens tabeller. De är bara kontrollerade i
-  koden eller node. Sidorna de ligger på är öppnade.
+- **278 rader som inte ändrar databasen**, till exempel sortering och detaljer i Bråkresans och Matchdagens tabeller. De är bara kontrollerade i
+  koden eller node. Sidorna de ligger på är öppnade. Tolv av dem sparar ett val i webbläsaren: 283, 302, 319–321, 330, 576,
+  699, 700, 708, 786 och 787 i inventeringen.
 - **Live:** Kurragömma i 3D, och elevens vy i Snilleblixten, Guldrushen, Datakuppen och Klassmatchen.
 - **Märket "att rätta"** när ett färdigt prov får något att rätta igen.
 - **Andra webbläsare än Chrome**, riktiga surfplattor och mobiler, och en riktig skärmläsare.

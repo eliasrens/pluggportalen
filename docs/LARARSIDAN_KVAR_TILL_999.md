@@ -49,7 +49,8 @@ Bocka av med commit eller prov. Filerna och raderna gäller den gren där felet 
 - [x] **Två lärare efter varandra i samma flik:** logga ut som en och in som en annan utan att ladda om. Inget från den förra får
   finnas kvar: klasser, elever, vald klass, ifyllda fält eller öppna detaljer. Prova alla sidor, som två årskurslärare och som admin
   följd av årskurslärare. Sökfältet är rättat men bara provat i node. Felet fanns i sökningen (#998) och kan finnas på fler ställen som sparar i minnet.
-  **Klart:** `71d79cf5`. Provat i förhandsvisningen (utan server): admin, sedan två årskurslärare. Inget fanns kvar på någon sida. Testaren provar det igen.
+  **Klart:** `71d79cf5`. Provat i förhandsvisningen (utan server): admin, sedan två årskurslärare. Inget fanns kvar på någon sida. Provat igen på `06d5dc55`: 38 sidor ifyllda som admin,
+  inget kvar på de 29 sidor årskursläraren kan öppna.
 - [x] Hela sviten med firebase-paketen på plats: 19 testfiler kunde inte starta utan dem (#997).
   **Klart:** `9ba6d3e5`. 463 filer, 6 407 av 6 414 gröna och 0 röda. De sju andra är förklarade i QA-rapporten.
 - [x] De sex flödena mot emulatorn, som guiden listar. Testfilen är borta och skrivs om (#997). Även sidorna i webbläsaren mot emulatorn.
