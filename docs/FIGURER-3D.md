@@ -54,7 +54,7 @@ figur.slapp();
 |---|---|
 | `grupp` | en `THREE.Group`. Anroparen flyttar och vrider den fritt |
 | `klar` | löfte `{ visas, saknas }` för det senaste klädvalet |
-| `kla(avatarItems)` | byter alla kläder. Samma löfte. De gamla syns tills de nya är klara |
+| `kla(avatarItems)` | byter alla kläder. Samma löfte. De gamla syns tills alla nya är klara, se [Bygget sker i steg](#bygget-sker-i-steg-1048) |
 | `satRorelse(namn, { hojd, tid, tempo, sjunk, tacke })` | se Rörelserna |
 | `rorelse` | rörelsen just nu |
 | `satAndas(pa)` | andningen av och på medan figuren lever |
@@ -65,7 +65,7 @@ figur.slapp();
 | `satIntill({ sida, fram })` | 0–1: så nära en möbel är det figuren bär, vid sidan och framför. Armen glider in framför kroppen, eller bakåt. Gäller när den står, går och vinkar |
 | `visaSkugga(pa)` | gömmer och visar den mjuka fläcken under fötterna |
 | `satEgenljus(farg)` | färgen på det figuren lyser själv, se Ljuset |
-| `satEnkel(pa)` | byter mellan den hela och den enklare formen |
+| `satEnkel(pa)` | byter mellan den hela och den enklare formen. Svarar med samma löfte som `kla()`, och den gamla formen syns tills den nya är klar |
 | `trianglar()` | antal trianglar just nu |
 | `slapp()` | tar bort figuren ur scenen och släpper allt. Får anropas flera gånger och mitt i laddningen |
 
@@ -74,6 +74,24 @@ figur.slapp();
 Byter eleven figur skapas en ny med `skapaFigur`.
 
 **Utvecklingen.** `evo` väljer utseende precis som i den platta bilden: steg 1 när inget anges, Megarobot i steg 2, och Kraftrobot, Taggrobot eller Blixtrobot i steg 3 (`branch` = `kraft`, `vass`, `blixt`). Steg 3 utan vald gren ser ut som steg 2. Figurer utan utveckling struntar i `evo`. Utseendena står under `utveckling` i `register.js`, och `figurLaddare(id, evo)` där gör valet. Appen skickar inte med `evo` än.
+
+### Bygget sker i steg (#1048)
+
+Kroppen och kläderna räknas ut i steg (`steg.js`), med en paus mellan stegen så att webbläsaren hinner rita. Ett steg bygger högst kroppen eller ett plagg. När allt är uträknat byts allt på en gång.
+
+- **Inget halvfärdigt syns.** Gruppen är tom tills figuren och alla plagg är klara. Vid ett byte är den gamla figuren orörd, och går och andas som vanligt under tiden.
+- **Det sista valet vinner.** Ett nytt `kla()` eller `satEnkel()` avbryter bygget som pågår, och det äldre löftet svarar som det nya. `slapp()` avbryter också.
+- **`klar` kommer några bildrutor senare** än om allt byggts i ett svep: runt tio pauser med fem plagg. Vänta på löftet och mät eller rita sedan.
+- **I en dold flik** ritas inga bilder, och bygget fortsätter ändå.
+
+Det längsta stoppet när eleven går in i rummet, med processorn fyra gånger långsammare, tre körningar var växelvis:
+
+| | I ett svep | I steg |
+|---|---|---|
+| Fem plagg | 717, 733, 733 ms | 217, 217, 233 ms |
+| Utan plagg | 200, 200, 217 ms | 117, 117, 133 ms |
+
+Det som tar längst nu är luciakronan, där öronen går genom hatten (`medUppstick` i `genom.js`), runt 165 ms.
 
 ### Mått och håll
 
@@ -121,7 +139,7 @@ Samma recept med färre steg i varje form, mellan en fjärdedel och en tredjedel
 - **Elevens egen figur:** alltid den hela formen.
 - **Några få figurer till, upp till ungefär fem:** den hela formen går bra. Byt till den enklare för dem som är under 200 bildpunkter höga.
 - **Fler än så, till exempel en klass:** den enklare formen på alla utom elevens egen. Med 25 tungt klädda figurer i hel form tar bara figurerna 17–18 ms per bild, och gränsen för 60 bilder per sekund är 16,7 ms.
-- **Skapa en figur i taget** när många ska in, med en ritad bild emellan. Varje figur tar 50–100 ms i den hela formen och 20–50 ms i den enklare, och under den tiden står bilden still.
+- **Skapa en figur i taget** när många ska in, med en ritad bild emellan. Varje figur tar 50–100 ms i den hela formen och 20–50 ms i den enklare. Arbetet är delat i [steg](#bygget-sker-i-steg-1048), men byggs flera samtidigt hamnar deras steg i samma bildruta.
 
 Gränsen fem är en bedömning som lämnar plats åt rummet, ingen egen mätning.
 
@@ -399,7 +417,7 @@ Ett ryggstöd som står närmare än så går igenom saken. Provsidans stol har 
 
 ## Tester
 
-`test/figur3d-rum.test.js` (det rummet räknar med), `test/figur3d-klader.test.js` (ritanrop, klädval, frigöring) och `test/figur3d-register.test.js` (katalogerna, recepten, laddningen). `test/figur3d-figurer.test.js` jämför de 21 med dagens konst: färgerna, att ingen del är lös och att fästena stämmer. `test/figur3d-halsband.test.js` prövar lyfta armar på alla utseenden: varje pärla är hel utanför armen eller helt dold, handen går inte in i huvudet, och armarna går fria från svansen genom hela steget. `test/figur3d-egna.test.js` gör samma sak som testet för de 21 för de sex och robotens steg, och prövar valet av steg, hattens storlek, halsbandet och armarnas plats på alla. `test/figur3d-plagg-hatt-hals.test.js` prövar att armarna går fria från alla halssaker på alla figurer i alla rörelser, att varje hatt når ner i huvudet, och att öron, horn och antenner som syns bredvid hatten i dagens bild syns i 3D med ett helt streck, och att det som inte syns där är borta. `test/figur3d-sasong.test.js` prövar de tolv på samma sätt, att det egna plagget ryms under ett köpt, och att en säsongsfigur inte laddar säsongens konst. `test/figur3d-plagg-hand-ansikte.test.js` prövar att handen håller i saken i alla rörelser, att saken går fri från kroppen, madrassen och golvet, att bandaget och ögonlappens band syns runt hela huvudet, att de andra ansiktssakerna högst syns som en smal kant bakifrån, att glasen täcker ögonen och att tomteskägget ligger framför halsdukarna, slipsen och vampyrkragen. `test/figur3d-plagg-rygg.test.js` prövar på alla figurer att ryggsakerna går fria från kroppen, huvudet, svansen och armarna i alla rörelser, från pallen och golvet, att de ligger platt på madrassen, och att de syns helt bakifrån utanpå figurens egna vingar, skal och mantel och utanpå halssakerna. Det mäter också att de små vingarna syns på båda sidor framifrån, att en kant av saken syns i sängen på alla figurer, att mantlarna når in till halsen, att remmen ligger nära kroppen, och att tabellen med räckvidden stämmer medan svansen svänger. Listan över det som saknar 3D ska stämma exakt: testet blir rött både när ett id saknas i listan och när ett står kvar för länge.
+`test/figur3d-rum.test.js` (det rummet räknar med), `test/figur3d-klader.test.js` (ritanrop, klädval, frigöring), `test/figur3d-steg.test.js` (bygget i steg, och allt som kan hända i en paus) och `test/figur3d-register.test.js` (katalogerna, recepten, laddningen). `test/figur3d-figurer.test.js` jämför de 21 med dagens konst: färgerna, att ingen del är lös och att fästena stämmer. `test/figur3d-halsband.test.js` prövar lyfta armar på alla utseenden: varje pärla är hel utanför armen eller helt dold, handen går inte in i huvudet, och armarna går fria från svansen genom hela steget. `test/figur3d-egna.test.js` gör samma sak som testet för de 21 för de sex och robotens steg, och prövar valet av steg, hattens storlek, halsbandet och armarnas plats på alla. `test/figur3d-plagg-hatt-hals.test.js` prövar att armarna går fria från alla halssaker på alla figurer i alla rörelser, att varje hatt når ner i huvudet, och att öron, horn och antenner som syns bredvid hatten i dagens bild syns i 3D med ett helt streck, och att det som inte syns där är borta. `test/figur3d-sasong.test.js` prövar de tolv på samma sätt, att det egna plagget ryms under ett köpt, och att en säsongsfigur inte laddar säsongens konst. `test/figur3d-plagg-hand-ansikte.test.js` prövar att handen håller i saken i alla rörelser, att saken går fri från kroppen, madrassen och golvet, att bandaget och ögonlappens band syns runt hela huvudet, att de andra ansiktssakerna högst syns som en smal kant bakifrån, att glasen täcker ögonen och att tomteskägget ligger framför halsdukarna, slipsen och vampyrkragen. `test/figur3d-plagg-rygg.test.js` prövar på alla figurer att ryggsakerna går fria från kroppen, huvudet, svansen och armarna i alla rörelser, från pallen och golvet, att de ligger platt på madrassen, och att de syns helt bakifrån utanpå figurens egna vingar, skal och mantel och utanpå halssakerna. Det mäter också att de små vingarna syns på båda sidor framifrån, att en kant av saken syns i sängen på alla figurer, att mantlarna når in till halsen, att remmen ligger nära kroppen, och att tabellen med räckvidden stämmer medan svansen svänger. Listan över det som saknar 3D ska stämma exakt: testet blir rött både när ett id saknas i listan och när ett står kvar för länge.
 
 ## Kända skillnader mot dagens bild
 

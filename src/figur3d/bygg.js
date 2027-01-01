@@ -2,6 +2,7 @@
 // Figurerna i 3D (#1032): från recept till geometri, material och skugga i three. T = three-modulen.
 //
 //   byggGeo(T, delar, nummer, golv) → en geometri: alla delar och deras kontur, alltså ett ritanrop
+//   raknaGeo(T, delar, nummer, golv) → en bit av den, bara tal        skarvaGeo(T, bitar) → bitarna som en geometri
 //   dela(delar)                     → { tata, genom }   de genomskinliga delarna måste ritas för sig
 //   byggMaterial(T)                 → { tat, genom, egenljus, slapp() }   ett material var, delat av kropp och kläder
 //   byggSkugga(T)                   → den mjuka fläcken under fötterna
@@ -22,8 +23,8 @@ export const tillMeter = (golv) => ([x, y, z]) => [(x - 50) / PER_METER, (golv -
 
 export const dela = (delar) => ({ tata: delar.filter((d) => d.genom === undefined), genom: delar.filter((d) => d.genom !== undefined) });
 
-/** Alla delar i en geometri: färg, glod och högst fyra leder per hörn. nummer = ledens nummer i skelettet. */
-export function byggGeo(T, delar, nummer, golv) {
+/** Talen till en geometri: färg, glod och högst fyra leder per hörn. nummer = ledens nummer i skelettet. */
+export function raknaGeo(T, delar, nummer, golv) {
   const pos = [], norm = [], farger = [], glod = [], led = [], vikt = [], index = [];
   const farg = new T.Color(), rum = tillMeter(golv), genom = delar.some((d) => d.genom !== undefined);
   const lagg = (d, n, farghex, lyser, ut, vand) => {
@@ -47,17 +48,33 @@ export function byggGeo(T, delar, nummer, golv) {
     lagg(d, n, d.farg, d.glod, 0, false);
     if (d.kant) lagg(d, n, BLACK, 2, d.kant, true);
   }
-  const geo = new T.BufferGeometry();
-  const satt = (namn, lista, antal) => geo.setAttribute(namn, new T.Float32BufferAttribute(lista, antal));
-  satt("position", pos, 3);
-  satt("normal", norm, 3);
-  satt("color", farger, genom ? 4 : 3); // fyra tal: three läser det sista som hur mycket färg som är kvar
-  satt("glod", glod, 1);
-  geo.setAttribute("skinIndex", new T.Uint16BufferAttribute(led, 4));
-  satt("skinWeight", vikt, 4);
+  return {
+    position: new Float32Array(pos), normal: new Float32Array(norm), color: new Float32Array(farger), glod: new Float32Array(glod),
+    skinIndex: new Uint16Array(led), skinWeight: new Float32Array(vikt), index, genom,
+  };
+}
+
+/** Bitarna efter varandra i en geometri. De är alla täta eller alla genomskinliga. */
+export function skarvaGeo(T, bitar) {
+  const geo = new T.BufferGeometry(), index = [];
+  // Genomskinlig färg har fyra tal: three läser det sista som hur mycket färg som är kvar.
+  for (const [namn, antal] of Object.entries({ position: 3, normal: 3, color: bitar.some((b) => b.genom) ? 4 : 3, glod: 1, skinIndex: 4, skinWeight: 4 })) {
+    const alla = new bitar[0][namn].constructor(bitar.reduce((s, b) => s + b[namn].length, 0));
+    let plats = 0;
+    for (const b of bitar) { alla.set(b[namn], plats); plats += b[namn].length; }
+    geo.setAttribute(namn, new T.BufferAttribute(alla, antal));
+  }
+  let start = 0;
+  for (const b of bitar) {
+    for (const i of b.index) index.push(start + i);
+    start += b.glod.length;
+  }
   geo.setIndex(index);
   return geo;
 }
+
+/** Alla delar i en geometri, på en gång. */
+export const byggGeo = (T, delar, nummer, golv) => skarvaGeo(T, [raknaGeo(T, delar, nummer, golv)]);
 
 /** egenljus = färgen på det figuren lyser själv. Bläcket har samma färg i allt ljus, som möblernas kontur. */
 function mattMaterial(T, egenljus, val = {}) {
