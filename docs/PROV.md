@@ -679,7 +679,7 @@ stubbar i `preview/prov-ratta-stubs/`, `?nollstall` börjar om). Skärmdumpar:
 (`antal > rattade`) följer alltid med (`raknareFalt` i `prov-raknare.js`). De skrivs av rättningens sparningar (som
 förut), av **Stäng** (antal = svaren som stängningen läser) och **Öppna igen** (hela räkneverket ur svaren och
 rättningarna som läses där) – aldrig genom att läsa svar eller rättningar bara för att räkna. Rättningsvyn rättar
-räkneverket när den öppnas om det inte stämmer. Märket "Prov 18" i toppmenyn och rutan "Att rätta" på Mina prov
+räkneverket när den öppnas om det inte stämmer. Märket "18 att rätta" vid Prov i vänstermenyn och rutan "Att rätta" på Mina prov
 (`prov-att-ratta.js`) gör EN fråga: `where classId in … + where attRatta == true` (cache 5 min, töms vid skrivningarna).
 En elevs inlämning medan provet är öppet räknas först vid Stäng eller när rättningen öppnas (en elevskrivning på
 tillfället skulle gå ut till alla elevers lyssnare). Detaljer: [`LARARSIDAN_HEM_LASNINGAR.md`](LARARSIDAN_HEM_LASNINGAR.md).

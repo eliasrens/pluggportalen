@@ -17,7 +17,7 @@ och i `test/lararsida-hem.test.js` (räknande adapter + de riktiga läsningarna 
 | # | Läsning | Ny? | Antal | När |
 | --- | --- | --- | --- | --- |
 | 1 | `classes` (alla klasser, `getClasses`) | nej, lästes redan av översikten (session-cache) | 1 fråga | varje besök (cache 30 s) |
-| 2 | `teacherAccounts/{uid}` (`myRole`) | nej, toppmenyn läser den ändå | 1 | cachad i sessionen |
+| 2 | `teacherAccounts/{uid}` (`myRole`) | nej, vänstermenyn läser den ändå | 1 | cachad i sessionen |
 | 3 | `liveSessions` where status in [lobby, live] (lyssnare) | nej, samma lyssnare som översikten hade | 1 + ändringar | så länge Hem är öppet |
 | 4 | `classProjections/{classId}` | **ja – den enda läsningen per klass** | 1 per synlig klass | varje besök (cache 30 s); admin: inte för dolda klasser (läses först vid "Visa alla") |
 | 5 | `provTillfallen` where classId in [klasserna] + attRatta == true | **ja – per lärare, inte per klass** | 1 fråga per 30 klasser; en läsning per tillfälle med orättade prov (minst 1, **högst 50** per fråga – märket visar då "50+") | delas med märket på Prov, cache 5 min, töms när räknarna skrivs |
@@ -33,7 +33,7 @@ och i `test/lararsida-hem.test.js` (räknande adapter + de riktiga läsningarna 
 `doc classProjections/4b` · `fråga provTillfallen (0 dok)` (öppna prov) · `fråga prov (0 dok)` · `fråga liveSessions (0 dok)`
 (Kom igång) · `fråga provTillfallen (2 dok)` (att rätta) = 6 läsningar enligt Firestores debitering (tom fråga = 1).
 
-Inga `students`, `studentData`, `svar`, `rattning` eller `expMembers` läses (testet kontrollerar det). Toppmenyns märke på varje
+Inga `students`, `studentData`, `svar`, `rattning` eller `expMembers` läses (testet kontrollerar det). Märket vid Prov i vänstermenyn på varje
 annan lärarsida är fråga 5 – högst en gång per 5 minuter (och vid nästa sidbyte efter att läraren själv ändrat räknarna). Medan läraren
 rättar räknas märket om på plats ur raderna som redan är lästa: 0 läsningar. Bara när ett färdigt prov får något att rätta igen, eller när
 raderna inte är lästa, ställs fråga 5 en gång till. Värsta fall med

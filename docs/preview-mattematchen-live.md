@@ -48,7 +48,7 @@ Lärare loggar in **per flik**, vilket är så det fungerar redan i dag.
 
 ## 4. Mattematchen – läraren
 
-1. Logga in som `elias` och klicka **Mattematchen** i lärarmenyn.
+1. Logga in som `elias` och klicka **Mattematchen** under Undervisning i vänstermenyn.
 2. Öppna **Mattematchen oktober**: Topp 25, Klasskamp och elevtabellen per klass. Klicka på en elev för att se
    detaljer per tabell och "Totalt i multiplikation (MM + Live)".
 3. **Skapa Mattematch**: ange namn, kryssa i klass 6A, välj start om ett par minuter och spara.
@@ -57,7 +57,7 @@ Lärare loggar in **per flik**, vilket är så det fungerar redan i dag.
    och flyttar tävlingen till *Historik*.
 5. **Nollställ / teståterställ** längst ned: knappen går bara att trycka på när du har skrivit tävlingens exakta namn.
 6. **Mattematchen september** i Historik arkiveras första gången du öppnar den.
-7. Under **Klasser & elever → 4B → Statistik** finns flikarna *Mattematchen* och *Live*.
+7. Välj 4B i vänstermenyn. Under **Klassen → Hur går det?** finns delarna *Mattematchen* och *Live*.
 
 ## 5. Live – två lärare och två klassrum
 
