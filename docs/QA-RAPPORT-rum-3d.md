@@ -4,7 +4,7 @@
 
 @@TESTINGRESS@@
 
-**Gäller commit `@@COMMIT@@`**, med alla 70 plagg i 3D. Vad som provades på vilken version står i [§1](#1-så-testades-det), och alla tal i [Talen](#talen).
+**Gäller commit `4ccc7826`**, med alla 70 plagg i 3D. Vad som provades på vilken version står i [§1](#1-så-testades-det), och alla tal i [Talen](#talen).
 
 ## Innan det läggs ut
 
@@ -63,6 +63,7 @@ De här märks mest. Alla andra står i [listan](#alla-val-som-märks).
 
 - Det blir ingen gård i 3D. Den förblir gömd, och uppgifterna raderas inte. Det har du bestämt.
 - Ett rum rymmer 60 saker. Ägg räknas som djur.
+- Den stora sängens gavel är lägre än förut, 0,96 m i stället för 1,12, och hjärtat på den är mindre. Fönsterbrädan gick genom gaveln.
 - Den som bär något ligger lite åt vänster i sängen, med saken ovanpå täcket. Nära en möbel hålls saken framför magen.
 - En kamrat som inte har möblerat i 3D har ett tomt rum. De gamla möblerna visas inte.
 - Högst 20 minuters Rumstid per dag gäller all tid, också den eleven räknar ihop.
@@ -137,7 +138,7 @@ Alla val finns med skäl i: [VAL.md](rum-3d/VAL.md) (data, möblering, gåendet,
 
 ## 1. Så testades det
 
-- **Kläderna** provades i #1045, 1 januari 2027, på `5f3a3c5a`. Farten är mätt på `@@COMMIT@@`. Provappens Alva fick då kläder till alla fem platser.
+- **Kläderna** provades i #1045, 1 januari 2027, på `5f3a3c5a`. Besöket hos Dana och den stora sängen provades på `4ccc7826`, där sängens gavel är rättad. Farten är mätt på `4ccc7826`. Provappens Alva fick då kläder till alla fem platser.
 - **Resten** provades i #1024, före kläderna. Version: `9d32e4ab`, provad 31 december 2026 och 1 januari 2027. Jämfört med `main` i `9e32f1d3`. Efter provrundan togs `66a7bf02` in, där bara en knapps utseende är ändrad (`src/styles/65-rum-3d.css`, `src/styles.css` och ett nytt test). På den koden kördes alla 50 testfiler som börjar på `rum3d-` om, och knappen provades i fem skärmbredder. Där kördes också en hel runda i provappen igen, alla plagg i panelen Kläder och Rumstiden mot emulatorn.
 - **Dator:** en bärbar med Intel Core i5-12450H, 16 GB minne, Linux och Chrome 159 utan fönster. Den inbyggda Intel-grafiken ritade, om inget annat står.
 - **Mus, tangentbord och finger** skickades av skript till webbläsaren. Pekskärmen är efterliknad, 390 × 844.
@@ -185,9 +186,9 @@ Provade i #1045, i provappen på 1366 × 768. Skriptet valde figur, kläder och 
 | Mantel i barnstolen | Skålen syns inte genom magen. Sett från sidan och bakifrån på provsidan, med mantel och säck |
 | Längs en möbelrad med gitarr | Båda hållen på dator, och ett håll med finger på plattan i 390 × 844. Armen dras in vid möblerna |
 | Mobil, 390 × 844 | Räven och pingvinen i de fyra möblerna |
-| Hos Dana | Alva gick in genom Danas dörr med fem plagg, satt i soffan, sov i sängen och gick längs möblerna. Inget skrevs i databasen från det att hen kom in tills hen hade sovit |
+| Hos Dana | Alva gick in genom Danas dörr med fem plagg, satt i soffan, gick längs möblerna och sov i sängen i Rum 2. Inget skrevs i databasen under besöket |
 | "Så provspelar du" | Stegen för Alva, Dana och Frida följda. Rumstiden tog slut efter 58 sekunder, två rätta svar gav 20 sekunder, och reglaget slog av och på klockan |
-@@DANA@@
+| Stor säng under ett fönster | Hos Dana och i eget rum, på `4ccc7826`. Fönsterbrädan går fri från gaveln, och figuren sov där med trollkarlshatten på |
 
 ![Sju figurer med fem plagg var, i enkelsäng, hängmatta, barnstol och fåtölj](qa-rum-3d/klader-sang-och-stol.webp)
 
@@ -298,17 +299,24 @@ Varje testfil i git har körts, på grenen och på `main`. **Inget som fortfaran
 
 | Testfiler | Grenen | `main` |
 | --- | --- | --- |
-| Gröna, en av dem först vid omkörning | 723 | 644 |
+| Gröna, en av dem först vid omkörning | 727 | 644 |
 | Röda | 1 | 1 |
 | Körda i två delar, mäter bara | 1 | 1 |
 | Inte körda | 0 | 0 |
-| **Summa** | **725** | **646** |
+| **Summa** | **729** | **646** |
+
+**Vilken version talen gäller:**
+
+- **Alla vanliga testfiler** kördes på `5f3a3c5a`, med alla kläder inne: 511 filer och 7116 test, inget rött. Efter det lades ett test till om sängens gavel, så nu är de 7117.
+- **Rummets och figurernas 62 testfiler** kördes om på `4ccc7826`, där gaveln är rättad: 961 test, alla gröna. De andra vanliga filerna kördes inte om där.
+- **Reglerna och Räknare i Prov** kördes på `5f3a3c5a`: 135 filer och 1463 test, inget rött. [Fil för fil](rum-3d/regeltester-1045.md). Reglerna är desamma i `4ccc7826`.
+- **Functions, import, inloggningskedjan och Matchdagen** är från #1024 och kördes inte om. Det är `main` också.
 
 Antal filer, och antal test i dem:
 
 | Grupp | Grenen | `main` |
 | --- | --- | --- |
-| Vanliga, utan emulator | 507 filer, 7078 test | 432 filer, 6060 test |
+| Vanliga, utan emulator | 511 filer, 7117 test | 432 filer, 6060 test |
 | Reglerna i Firestore | 129 filer, 1414 test | 125 filer, 1386 test |
 | Reglerna för filer | 1 fil, 14 test | 1 fil, 14 test |
 | Reglerna i Realtime Database | 2 filer, 24 test | 2 filer, 24 test |
@@ -323,7 +331,7 @@ Antal filer, och antal test i dem:
 - Två test i Functions är märkta som ännu inte gjorda, på båda sidor.
 - Fem äldre testfiler har färre test än på `main`. De borttagna testen gällde hur 2D-rummet ritades och möblerades.
 
-Ingen testfil från `main` är borttagen, och 79 är nya i epicen. Reglerna för 3D-rummet (`firestore-rules-rum3d.test.js`) och för Rumstid
+Ingen testfil från `main` är borttagen, och 83 är nya i epicen. Reglerna för 3D-rummet (`firestore-rules-rum3d.test.js`) och för Rumstid
 (`firestore-rules-rumstid.test.js`) är gröna mot emulatorn.
 
 **Så kördes de:**
@@ -335,6 +343,7 @@ Ingen testfil från `main` är borttagen, och 79 är nya i epicen. Reglerna för
 
 **Bra att veta:**
 
+- `test/rum3d-djur-hela.test.js` var röd en gång i #1045, för att testet tryckte innan panelen var klar. Testet är rättat, inte appen. Efter det var den grön fem gånger i rad.
 - **Functions-testerna klarar inte att köras i ett svep med 3 GB.** Emulatorn startar en process per funktion och behåller dem. Minnet tog slut två gånger, efter 28 filer och sedan efter sex. Inget test blev rött av det, och filen som var igång kördes om. Därför kördes de första 34 filerna på grenen i större omgångar, och resten med tre filer i taget. På `main` kördes alla med tre i taget.
 - `admin/qa-matchdagen-marginal.test.js` mäter marginalen i Matchdagens regler och ställer inga krav. Den kördes i två delar, för den blev inte klar i ett svep på någon sida: på grenen tog emulatorns minne slut, på `main` tiden.
   Alla 18 mätningar är klara, och talen är lika på grenen och `main`. En av dem, `lagerMatch`, får nej direkt på båda sidor och ger därför inget mått.
