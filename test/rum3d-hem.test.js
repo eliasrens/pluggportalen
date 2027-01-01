@@ -5,7 +5,10 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { GRUPPER, receptFor } from "../src/rum3d/recept.js";
+import { RUMMET } from "../src/rum3d/recept/rummet.js";
 import { byggForm } from "../src/rum3d/rum-bygg.js";
+import { fonsterPlats } from "../src/rum3d/rum-plats.js";
+import { RUM_MATT } from "../src/rum3d/rum-tal.js";
 import { laddaThree } from "../src/tre/tre-ladda.js";
 
 const T = await laddaThree();
@@ -81,4 +84,33 @@ test("alla småsaker står på varje bord, hylla och byrå utan att sväva, sjun
     }
   }
   assert.equal(fel.join(", "), "");
+});
+
+test("sängens gavel går fri under fönsterbrädan, och hjärtat sitter på gaveln ovanför kudden", (t) => {
+  const { delar, sov } = receptFor("sang");
+  const gavel = delar.filter((d) => d.form === "lada").reduce((a, b) => (b.pos[2] < a.pos[2] ? b : a));
+  const kudde = delar.find((d) => d.form === "lada" && d.pos[2] === sov.huvud);
+  const hjarta = delar.filter((d) => d.form === "cyl" && d.farg === kudde.farg);
+  assert.equal(hjarta.length, 3);
+  const alla = () => true, hel = (del) => byggForm(T, [del]).kant; // konturen är det yttersta
+
+  const topp = spann(hel(gavel), "y", alla)[1];
+  for (const [storlek, matt] of Object.entries(RUM_MATT)) for (const id of ["fonster", "fonster-kvall"]) {
+    const brada = RUMMET[id].delar.reduce((a, b) => (b.matt[0] > a.matt[0] ? b : a));
+    const under = fonsterPlats({ matt }).y + spann(hel(brada), "y", alla)[0];
+    t.diagnostic(`${storlek}, ${id}: gaveln ${topp.toFixed(3)}, brädan ${under.toFixed(3)}`);
+    assert.ok(topp < under, `${storlek}, ${id}: gaveln når ${topp.toFixed(3)}, brädan börjar på ${under.toFixed(3)}`);
+  }
+
+  // Gavelns plana framsida, innanför de rundade kanterna.
+  const tra = byggForm(T, [gavel]).kropp, fram = spann(tra, "z", alla)[1], plan = (v) => v.z > fram - 1e-4;
+  const form = byggForm(T, hjarta.map((d) => ({ ...d, kant: 0.001 }))).kropp;
+  for (const axel of ["x", "y"]) {
+    const [fran, till] = spann(form, axel, alla), [min, max] = spann(tra, axel, plan);
+    assert.ok(fran >= min && till <= max, `hjärtat ${axel} ${fran.toFixed(3)}…${till.toFixed(3)}, gaveln ${min.toFixed(3)}…${max.toFixed(3)}`);
+  }
+  const [bak, framst] = spann(form, "z", alla);
+  assert.ok(bak <= fram && framst > fram, "hjärtat sitter mot gaveln och syns");
+  const kuddtopp = spann(hel(kudde), "y", alla)[1], nederst = spann(form, "y", alla)[0];
+  assert.ok(nederst > kuddtopp, `hjärtat börjar på ${nederst.toFixed(3)}, kudden når ${kuddtopp.toFixed(3)}`);
 });
