@@ -47,7 +47,7 @@ Felet `EADDRINUSE` betyder att den redan är igång. Allt är låtsaselever.
 1. **[Alva](http://localhost:4175/preview/preview-rum-3d-app.html?reset&som=elev1)**, tre rum: dra ut en soffa och ett djur. Tryck på **Gå in i rummet**, gå med pilarna och tryck E vid soffan.
 2. **Klä figuren.** Tryck på **Möblera**. Dra ut **Enkelsäng** och **Hängmatta** ur fliken Sovrum, **Barnstol** ur Matplats och **Fåtölj** ur Vardagsrum.
    Gå in igen, öppna **Verktyg** och **Kläder** och ta på trollkarlshatten, hjärtglasögonen, guldmedaljen, ballongen och hjältemanteln. Stäng med Esc.
-   Gå till en säng och tryck E, och sedan till en stol. På stolen ska alla fem plaggen synas. I sängen ligger medaljen under täcket, och det ska den göra.
+   Gå till en säng och tryck E, och sedan till en stol. Håll in vänster eller höger pil när figuren sitter, tills den syns framifrån. Då ska alla fem plaggen synas. I sängen ligger medaljen under täcket, och det ska den göra.
 3. Tryck på **Gå ut**, gå till klassbyn, klicka på Danas hus och gå in genom dörren.
 4. **[Frida](http://localhost:4175/preview/preview-rum-3d-app.html?reset&som=elev6&tid=1&snabb=30)**, kort Rumstid: gå in, vänta en minut och räkna två tal. **Byt Rumstid i 4B** är lärarens reglage. Efter första klicket står det "Rumstid av" eller "Rumstid på" på knappen i stället.
 
@@ -228,7 +228,7 @@ Provade i #1045, i provappen på 1366 × 768. Skriptet valde figur, kläder och 
 | Mobil, 390 × 844 | Räven och pingvinen i de fyra möblerna |
 | Hos Dana | Alva gick in genom Danas dörr med fem plagg, satt i soffan, gick längs möblerna och sov i sängen i Rum 2. Inget skrevs i databasen under besöket |
 | Hos Dana på mobil, 390 × 844 | Skriptet tryckte med finger på dörren, satte figuren i soffan, gick längs möblerna och lät den sova i Rum 2, med fem plagg i 3D. Inget skrevs i databasen. Huset öppnades med adressen, inte från byn |
-| "Så provspelar du" | Stegen för Alva, kläderna, Dana och Frida följda. I steg 2 drogs möblerna ut och räven sov i båda sängarna. Stolarna provades i en omgång där möblerna klickades ut i stället. Rumstiden tog slut efter 58 sekunder, två rätta svar gav 20 sekunder, och reglaget slog av och på klockan |
+| "Så provspelar du" | Stegen för Alva, kläderna, Dana och Frida följda. Steg 2 gjordes om ordagrant i ett svep på `bb49bf24`: ett skript drog ut de fyra möblerna, tog på de fem plaggen och använde båda sängarna och båda stolarna, i 3D. Från sidan syns inte alla plagg på stolen. Med vänster pil intryckt vänds vyn, och då syntes alla fem. Det står nu i guiden. Rumstiden tog slut efter 58 sekunder, två rätta svar gav 20 sekunder, och reglaget slog av och på klockan |
 | Stor säng under ett fönster | Hos Dana och i eget rum, på `4ccc7826`. Fönsterbrädan går fri från gaveln, och figuren sov där med trollkarlshatten på |
 
 ![Sju figurer med fem plagg var, i enkelsäng, hängmatta, barnstol och fåtölj](qa-rum-3d/klader-sang-och-stol.webp)
